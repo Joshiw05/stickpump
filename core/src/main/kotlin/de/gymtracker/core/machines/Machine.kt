@@ -14,10 +14,7 @@ data class Machine(
     val externalId: String get() = EXTERNAL_PREFIX + id
 
     /** Anzeigename der Übung, z. B. "Hoist · Chest Press (RS-2301)". */
-    val exerciseName: String get() = buildString {
-        append(brand).append(" · ").append(name)
-        if (model != null) append(" (").append(model).append(')')
-    }
+    val exerciseName: String get() = de.gymtracker.core.seed.SeedNames.machineName(brand, name, model)
 
     companion object {
         const val EXTERNAL_PREFIX = "machine:"

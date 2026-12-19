@@ -403,7 +403,7 @@ class WorkoutRepository @Inject constructor(
         val available = gym?.equipment ?: Equipment.entries.toSet()
         val pool = db.exerciseDao().activeStrength().map {
             de.gymtracker.core.generator.CandidateExercise(
-                id = it.exercise.id, externalId = it.exercise.externalId, name = it.exercise.name,
+                id = it.exercise.id, externalId = it.exercise.externalId, name = it.exercise.name, matchName = it.exercise.nameEn.ifBlank { it.exercise.name },
                 equipment = it.exercise.equipment, mechanic = it.exercise.mechanic, force = it.exercise.force,
                 primary = it.primary, secondary = it.secondary, isCustom = it.exercise.isCustom,
             ) to it.exercise
@@ -411,7 +411,7 @@ class WorkoutRepository @Inject constructor(
         val current = pool.firstOrNull { it.first.id == se.exerciseId }?.first
             ?: db.exerciseDao().getWithMuscles(se.exerciseId)?.let {
                 de.gymtracker.core.generator.CandidateExercise(
-                    id = it.exercise.id, externalId = it.exercise.externalId, name = it.exercise.name,
+                    id = it.exercise.id, externalId = it.exercise.externalId, name = it.exercise.name, matchName = it.exercise.nameEn.ifBlank { it.exercise.name },
                     equipment = it.exercise.equipment, mechanic = it.exercise.mechanic, force = it.exercise.force,
                     primary = it.primary, secondary = it.secondary, isCustom = it.exercise.isCustom,
                 )

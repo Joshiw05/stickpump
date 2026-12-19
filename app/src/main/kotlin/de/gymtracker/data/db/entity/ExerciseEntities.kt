@@ -25,6 +25,9 @@ data class ExerciseEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val externalId: String? = null,
     val name: String,
+    /** Englischer Originalname der Seed-Quelle (Suche auf Englisch, Zuordnung der Animationen). Leer bei eigenen Übungen. */
+    @androidx.room.ColumnInfo(defaultValue = "")
+    val nameEn: String = "",
     val equipment: Equipment,
     val category: ExerciseCategory = ExerciseCategory.STRENGTH,
     val mechanic: Mechanic? = null,
@@ -67,3 +70,6 @@ data class ExerciseWithMuscles(
     val primary: List<Muscle> get() = muscles.filter { it.role == MuscleRole.PRIMARY }.map { it.muscle }
     val secondary: List<Muscle> get() = muscles.filter { it.role == MuscleRole.SECONDARY }.map { it.muscle }
 }
+
+/** Name für die Einordnung nach Schlüsselwörtern (englisch, falls vorhanden). */
+val ExerciseEntity.matchName: String get() = nameEn.ifBlank { name }

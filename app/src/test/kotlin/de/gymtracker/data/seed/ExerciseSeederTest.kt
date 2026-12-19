@@ -96,6 +96,40 @@ class ExerciseSeederTest {
     }
 
     @Test
+    fun everySeedExerciseHasGermanNameAndIsFoundInBothLanguages() = runTest {
+        seeder.seed()
+        val dao = db.exerciseDao()
+        val all = dao.search("", emptyList()).first()
+        assertTrue(all.all { it.exercise.nameEn.isNotBlank() && it.exercise.name.isNotBlank() })
+        val bench = assertNotNull(dao.getByExternalId("Barbell_Bench_Press_-_Medium_Grip"))
+        assertEquals("Barbell Bench Press - Medium Grip", bench.nameEn)
+        assertTrue("Bankdrücken" in bench.name, bench.name)
+        assertTrue(dao.search("bankdrücken", emptyList()).first().any { it.exercise.id == bench.id })
+        assertTrue(dao.search("bench press", emptyList()).first().any { it.exercise.id == bench.id })
+        // Mindestens 90 % der Übungen sind tatsächlich übersetzt (Eigennamen wie "Burpees" dürfen gleich bleiben).
+        val translated = all.count { it.exercise.name != it.exercise.nameEn }
+        assertTrue(translated >= all.size * 0.9, "nur $translated von ${all.size} übersetzt")
+        // Geräte bleiben über Marke und Modell auffindbar.
+        assertTrue(dao.search("RS-1103", emptyList()).first().isNotEmpty())
+        assertTrue(dao.search("Triceps Extension", emptyList()).first().any { it.exercise.nameEn.startsWith("Hoist") && it.exercise.name.startsWith("Hoist") })
+    }
+
+    @Test
+    fun upgradeTranslatesOriginalNamesButKeepsUserRenames() = runTest {
+        val dao = db.exerciseDao()
+        // Stand vor dem Update: englische Namen, kein nameEn.
+        dao.insert(ExerciseEntity(externalId = "Barbell_Bench_Press_-_Medium_Grip", name = "Barbell Bench Press - Medium Grip", equipment = Equipment.BARBELL))
+        dao.insert(ExerciseEntity(externalId = "Barbell_Squat", name = "Meine Kniebeuge", equipment = Equipment.BARBELL))
+        seeder.seed()
+        val bench = assertNotNull(dao.getByExternalId("Barbell_Bench_Press_-_Medium_Grip"))
+        assertTrue("Bankdrücken" in bench.name, bench.name)
+        assertEquals("Barbell Bench Press - Medium Grip", bench.nameEn)
+        val squat = assertNotNull(dao.getByExternalId("Barbell_Squat"))
+        assertEquals("Meine Kniebeuge", squat.name)
+        assertEquals("Barbell Squat", squat.nameEn)
+    }
+
+    @Test
     fun seedKeepsUserChanges() = runTest {
         seeder.seed()
         val dao = db.exerciseDao()

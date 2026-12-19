@@ -19,6 +19,8 @@ import de.gymtracker.core.model.ForceType
 import de.gymtracker.core.model.Mechanic
 import de.gymtracker.core.model.Muscle
 import org.json.JSONArray
+import org.json.JSONObject
+import de.gymtracker.core.seed.SeedNames
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -46,19 +48,37 @@ class ExerciseSeeder @Inject constructor(
     suspend fun seed(): Int {
         val mapped = parse(context.assets.open(ASSET_FILE).bufferedReader().use { it.readText() })
             .map(SeedMapping::map)
+        val de = GermanNames.load(context)
         val dao = db.exerciseDao()
         return db.withTransaction {
             var inserted = 0
             for (m in mapped) {
-                if (dao.getByExternalId(m.externalId) != null) continue
-                dao.insertWithMuscles(m.toEntity(), m.toMuscleEntities())
+                val german = de.exercises[m.externalId]
+                val existing = dao.getByExternalId(m.externalId)
+                if (existing != null) {
+                    SeedNames.forExisting(existing.name, existing.nameEn, m.name, german)?.let {
+                        dao.update(existing.copy(name = it.name, nameEn = it.nameEn))
+                    }
+                    continue
+                }
+                val names = SeedNames.forInsert(m.name, german)
+                dao.insertWithMuscles(m.toEntity().copy(name = names.name, nameEn = names.nameEn), m.toMuscleEntities())
                 inserted++
             }
             // Gerätekatalog (Hoist, Hammer Strength, Gym80) als Übungen mit Maschinen-Equipment.
             for (seed in machines.seeds) {
-                val externalId = seed.machine.externalId
-                if (dao.getByExternalId(externalId) != null) continue
-                dao.insertWithMuscles(seed.toEntity(), seed.toMuscleEntities())
+                val mc = seed.machine
+                val english = mc.exerciseName
+                val german = de.machines[mc.name]?.let { SeedNames.machineName(mc.brand, it, mc.model) }
+                val existing = dao.getByExternalId(mc.externalId)
+                if (existing != null) {
+                    SeedNames.forExisting(existing.name, existing.nameEn, english, german)?.let {
+                        dao.update(existing.copy(name = it.name, nameEn = it.nameEn))
+                    }
+                    continue
+                }
+                val names = SeedNames.forInsert(english, german)
+                dao.insertWithMuscles(seed.toEntity().copy(name = names.name, nameEn = names.nameEn), seed.toMuscleEntities())
                 inserted++
             }
             inserted
@@ -68,7 +88,7 @@ class ExerciseSeeder @Inject constructor(
     companion object {
         const val ASSET_FILE = "exercises.json"
         /** Bei neuen Seed-Daten erhöhen. Der Import ergänzt nur fehlende Übungen. */
-        const val SEED_VERSION = 2
+        const val SEED_VERSION = 3
         private const val KEY_VERSION = "exercise_seed_version"
 
         fun parse(json: String): List<SeedExercise> {
@@ -126,3 +146,23 @@ internal fun MachineSeed.toEntity() = ExerciseEntity(
 internal fun MachineSeed.toMuscleEntities(): List<ExerciseMuscleEntity> =
     primary.map { ExerciseMuscleEntity(0, Muscle.valueOf(it), MuscleRole.PRIMARY) } +
         secondary.map { ExerciseMuscleEntity(0, Muscle.valueOf(it), MuscleRole.SECONDARY) }
+
+/** Deutsche Namen aus `exercise_names_de.json` (eigene Übersetzung): Seed-ID bzw. englischer Gerätename -> Deutsch. */
+internal class GermanNames(val exercises: Map<String, String>, val machines: Map<String, String>) {
+    companion object {
+        const val ASSET = "exercise_names_de.json"
+
+        fun parse(json: String): GermanNames {
+            val o = JSONObject(json)
+            fun map(key: String): Map<String, String> {
+                val m = o.optJSONObject(key) ?: return emptyMap()
+                return m.keys().asSequence().associateWith { m.getString(it) }
+            }
+            return GermanNames(map("exercises"), map("machines"))
+        }
+
+        fun load(context: Context): GermanNames =
+            runCatching { parse(context.assets.open(ASSET).bufferedReader().use { it.readText() }) }
+                .getOrElse { GermanNames(emptyMap(), emptyMap()) }
+    }
+}

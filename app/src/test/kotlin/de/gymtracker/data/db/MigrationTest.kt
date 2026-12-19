@@ -24,7 +24,7 @@ class MigrationTest {
     fun tearDown() { ctx.deleteDatabase("migration-test.db") }
 
     @Test
-    fun migrationFrom1To2KeepsDataAndAddsBodyMetric() {
+    fun migrationFrom1ToCurrentKeepsDataAddsBodyMetricAndEnglishName() {
         V1Schema.create(file, exerciseName = "Kniebeuge")
         val db = Room.databaseBuilder(ctx, GymDatabase::class.java, "migration-test.db")
             .addMigrations(*ALL_MIGRATIONS).allowMainThreadQueries().build()
@@ -34,6 +34,9 @@ class MigrationTest {
                 buildList { while (c.moveToNext()) add(c.getString(0)) }
             }
             assertEquals(listOf("Kniebeuge"), names)
+            // 2 -> 3: neue Spalte nameEn, für Altbestand leer (wird beim nächsten Seed-Lauf gefüllt).
+            val nameEn = db.openHelper.readableDatabase.query("SELECT nameEn FROM exercise").use { c -> c.moveToFirst(); c.getString(0) }
+            assertEquals("", nameEn)
             val dao = db.bodyMetricDao()
             runBlocking {
                 dao.upsertAll(listOf(BodyMetricEntity(timestampMs = 1, weightKg = 80.0, source = MetricSource.HEALTH_CONNECT, externalId = "w:1")))
@@ -50,7 +53,7 @@ class MigrationTest {
                 )
                 assertEquals(3, dao.count())
             }
-            assertEquals(2, db.openHelper.readableDatabase.version)
+            assertEquals(de.gymtracker.data.db.GymDatabase.VERSION, db.openHelper.readableDatabase.version)
         } finally {
             db.close()
         }

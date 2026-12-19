@@ -9,3 +9,4 @@
 - Echte Gerätefotos/-animationen je Hersteller (Bildrechte klären oder selbst fotografieren); aktuell generische Demos.
 - Weitere Gerätelinien (Hammer Strength Select/HD, Hoist Mi6, Gym80 Edition Line), Gerätesuche per Barcode/QR im Gym.
 - Bottom-Nav hat 6 Tabs: Einstellungen in ein Overflow-Menü verlegen.
+- Ausführungshinweise der 887 free-exercise-db-Übungen ins Deutsche übersetzen (Namen sind seit 1.1.3 deutsch).

@@ -238,7 +238,7 @@ class ProgramRepository @Inject constructor(
             .filter { it.exercise.equipment in available }
             .map {
                 CandidateExercise(
-                    id = it.exercise.id, externalId = it.exercise.externalId, name = it.exercise.name,
+                    id = it.exercise.id, externalId = it.exercise.externalId, name = it.exercise.name, matchName = it.exercise.nameEn.ifBlank { it.exercise.name },
                     equipment = it.exercise.equipment, mechanic = it.exercise.mechanic, force = it.exercise.force,
                     primary = it.primary, secondary = it.secondary, isCustom = it.exercise.isCustom,
                 )

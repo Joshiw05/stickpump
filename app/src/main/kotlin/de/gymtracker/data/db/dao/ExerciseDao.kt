@@ -51,7 +51,7 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercise WHERE externalId = :externalId")
     suspend fun getByExternalId(externalId: String): ExerciseEntity?
 
-    @Query("SELECT * FROM exercise WHERE name = :name COLLATE NOCASE LIMIT 1")
+    @Query("SELECT * FROM exercise WHERE name = :name COLLATE NOCASE OR nameEn = :name COLLATE NOCASE ORDER BY (name = :name COLLATE NOCASE) DESC LIMIT 1")
     suspend fun findByName(name: String): ExerciseEntity?
 
     /** Alle nicht archivierten Kraftübungen samt Muskeln (Grundlage für den Plan-Generator). */
@@ -68,7 +68,7 @@ interface ExerciseDao {
         """
         SELECT * FROM exercise
         WHERE isArchived = 0
-          AND name LIKE '%' || :query || '%'
+          AND (name LIKE '%' || :query || '%' OR nameEn LIKE '%' || :query || '%')
           AND (:filterEquipment = 0 OR equipment IN (:equipment))
         ORDER BY name COLLATE NOCASE
         """,

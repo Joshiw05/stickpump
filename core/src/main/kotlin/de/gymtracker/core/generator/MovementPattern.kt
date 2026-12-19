@@ -40,6 +40,8 @@ data class CandidateExercise(
     val primary: List<Muscle>,
     val secondary: List<Muscle>,
     val isCustom: Boolean = false,
+    /** Name für die Schlüsselwort-Einordnung (englischer Originalname); Anzeige bleibt `name`. */
+    val matchName: String = name,
 )
 
 /**
@@ -118,7 +120,7 @@ object PatternCatalog {
             if (id in curatedIds) return null
         }
         if (pattern !in heuristicPatterns(c)) return null
-        val n = c.name.lowercase()
+        val n = c.matchName.lowercase()
         val base = if (c.isCustom) 400 else 200
         return base - penaltyWords.count { it in n } * 50 - n.length
     }
@@ -126,7 +128,7 @@ object PatternCatalog {
     /** Muster, die eine Übung ohne kuratierten Eintrag bedienen kann. */
     fun heuristicPatterns(c: CandidateExercise): Set<MovementPattern> {
         val m = c.primary.firstOrNull() ?: return emptySet()
-        val n = c.name.lowercase()
+        val n = c.matchName.lowercase()
         // Ohne Mechanik-Angabe ist die Einordnung zu unsicher; nur eigene Übungen werden dann als Grundübung angenommen.
         if (c.mechanic == null && !c.isCustom) return emptySet()
         val compound = c.mechanic != Mechanic.ISOLATION

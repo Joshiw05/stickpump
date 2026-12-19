@@ -44,7 +44,7 @@ class MachineCatalog @Inject constructor(@ApplicationContext private val context
         primary: List<de.gymtracker.core.model.Muscle> = emptyList(),
     ): de.gymtracker.core.machines.MotionSpec =
         motionFor(exercise.externalId) ?: de.gymtracker.core.machines.MotionResolver.resolve(
-            name = exercise.name,
+            name = exercise.nameEn.ifBlank { exercise.name },
             equipment = exercise.equipment,
             category = exercise.category,
             primary = primary,

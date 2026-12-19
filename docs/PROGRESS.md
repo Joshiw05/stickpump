@@ -286,3 +286,13 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Farbmarkierungen (`WorkoutMarks`): jede Supersatz-Gruppe hat eine eigene Farbe (Rahmen, Buchstaben-Badge und Fortschrittsbalken in der Übungsleiste, farbiges Label "Supersatz A" an der Übung). Aufwärmsätze (W) gelb-orange, Dropsätze (D) rot als gefüllter Kreis mit Rand. Cardio-Einträge mit grünem Symbol.
 - "+" in der Navigation öffnet eine Auswahl (`StartWorkoutSheet`, Logik `StartChoices` mit Test): nächster Plantag (markiert), übrige Tage der aktuellen Planwoche, freies Training, Plan wechseln. Läuft schon ein Training, wird nur "fortsetzen" angeboten (es kann nur eine Session laufen).
 - Version 1.1.2 (Code 5). App 146 Tests grün (ein bekannter flakiger Test in `WorkoutViewModelTest` lief beim Wiederholen grün).
+
+## Phase 14: Deutsche Übungsnamen, Bilder im Trainingsplan (gebaut, Tests grün, nie auf Gerät)
+- Eigene Übersetzung aller 887 Übungsnamen (free-exercise-db) und der 97 Gerätenamen ins Deutsche (`assets/exercise_names_de.json`). 54 Namen bleiben bewusst englisch, weil sie im Studio so heißen (Burpees, Face Pull, Good Morning …).
+- Datenbank 2 -> 3: neue Spalte `exercise.nameEn` (`MIGRATION_2_3`, Schema `3.json`). Angezeigt wird der deutsche Name; die Suche trifft deutschen und englischen Namen, auch Programm-Import per Name.
+- Update bestehender Installationen (`SEED_VERSION = 3`, Logik `SeedNames` in `:core` mit Tests): Übungen mit unverändertem englischem Namen werden umbenannt, vom Nutzer umbenannte behalten ihren Namen und bekommen nur den englischen Namen für die Suche. Verlauf und Pläne bleiben (gleiche IDs).
+- Animationen, Plan-Generator und Übungstausch ordnen weiter über den englischen Namen ein (`matchName`), die Übersetzung ändert also nichts an der Zuordnung.
+- Sicherungen mit Datenbankversion 2 sind weiter wiederherstellbar (`LEGACY_IDENTITY_HASHES`).
+- Trainingsplan-Ansicht (Plan bearbeiten): jede Übung mit Strichfigur (Startpose) links.
+- Ausführungshinweise (instructions) der free-exercise-db bleiben englisch; siehe BACKLOG.
+- Version 1.1.3 (Code 6). core 140, app 148 Tests grün (zwei bekannte wacklige Tests liefen beim Wiederholen grün).

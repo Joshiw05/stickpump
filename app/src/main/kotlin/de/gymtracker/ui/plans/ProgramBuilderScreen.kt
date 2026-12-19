@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -233,6 +236,7 @@ private fun DayCard(
     onRemove: (Long) -> Unit,
 ) {
     val exercises = day.exercises.sortedBy { it.plannedExercise.position }
+    val motions: de.gymtracker.ui.training.MotionLookupViewModel = hiltViewModel()
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -245,6 +249,18 @@ private fun DayCard(
             }
             exercises.forEachIndexed { i, pe ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Strichfigur der Übung (Startpose, nicht animiert), wie in der Übungsliste.
+                    val motion = androidx.compose.runtime.remember(pe.exercise) { motions.catalog.motionFor(pe.exercise) }
+                    androidx.compose.foundation.layout.Box(
+                        Modifier
+                            .padding(end = 10.dp)
+                            .size(52.dp)
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .clickable { onEdit(pe) },
+                    ) {
+                        de.gymtracker.ui.common.ExerciseDemo(motion, Modifier.fillMaxSize(), contentDescription = null, animate = false)
+                    }
                     Column(Modifier.weight(1f).clickable { onEdit(pe) }) {
                         Text(pe.exercise.name, style = MaterialTheme.typography.bodyLarge)
                         Text(
