@@ -240,3 +240,11 @@ Bekannte Lücken:
 - Der Schlüssel liegt nur in diesem Arbeitsbereich und wird dem Nutzer als Datei übergeben; ohne ihn sind spätere Updates mit gleicher Signatur nicht möglich.
 
 Projektplan (Phasen 0–10) ist damit abgeschlossen.
+
+## Phase 11: Redesign, Gerätekatalog, Animationen, Kalender (gebaut, Tests grün, nie auf Gerät)
+- Theme: dunkles Anthrazit/Navy, Lime-Akzent, runde Karten (`ui/theme`, `AppCard`), an die Anmutung von MacroFactor Workouts angelehnt, aber eigenständig (keine Marken/Assets). Dynamic Color standardmäßig aus.
+- Gerätekatalog: 104 Geräte (Hoist ROC-IT 21, Hammer Strength MTS 12 + Plate-Loaded 35, Gym80 Sygnum 20 + Pure Kraft 16) in `assets/machines.json`, als Übungen geseedet (Seed-Version 2, kein Schema-Update). Filter Hersteller/Linie im Übungs-Tab, Suche nach Name oder Modellnummer. Logik in `:core` (`MachineCatalogIndex`, Tests).
+- Animation: `ExerciseAnimation` blendet Start-/Endbild im Loop (alle Übungen mit Bildern). Gerätedemos zeigen ein ähnliches generisches Gerät und sind so gekennzeichnet. 14 Übungen ohne Bilder bleiben ohne Animation.
+- Kalender: neuer Tab, Monatsraster (`MonthGrid` in `:core`), Tag antippen zeigt die Trainings, Tipp öffnet die Session-Details.
+- Tests: 113 core + 115 app grün (Robolectric via gcp.mirrors.maven.org).
+- Offen: nie auf Gerät gelaufen; 6 Tabs in der Navigation; Bewegungsmuster-Zuordnung der Geräte ist eine Näherung.

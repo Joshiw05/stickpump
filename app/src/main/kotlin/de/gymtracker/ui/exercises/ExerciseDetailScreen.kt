@@ -88,18 +88,33 @@ fun ExerciseDetailScreen(
     ) { padding ->
         val d = data ?: return@Scaffold
         val ex = d.exercise
+        val machine = viewModel.catalog.index.forExternalId(ex.externalId)
         Column(
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (ex.imagePaths.isNotEmpty()) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(ex.imagePaths) { path ->
-                        de.gymtracker.ui.common.ExerciseImage(
-                            path,
-                            Modifier.width(280.dp).aspectRatio(850f / 567f).clip(RoundedCornerShape(12.dp)),
-                        )
-                    }
+                de.gymtracker.ui.common.ExerciseAnimation(
+                    paths = ex.imagePaths,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(850f / 567f).clip(RoundedCornerShape(16.dp)),
+                    contentDescription = "Bewegungsablauf: ${ex.name}",
+                )
+                Text(
+                    if (machine != null) {
+                        "Animation zeigt die Bewegung an einem ähnlichen Gerät (generische Darstellung, nicht das Original-Gerät von ${machine.brand})."
+                    } else {
+                        "Animation: Start- und Endposition im Wechsel."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (machine != null) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SuggestionChip(onClick = {}, label = { Text(machine.brand) })
+                    SuggestionChip(onClick = {}, label = { Text(machine.line) })
+                    SuggestionChip(onClick = {}, label = { Text(machine.type.label) })
+                    machine.model?.let { SuggestionChip(onClick = {}, label = { Text("Modell $it") }) }
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

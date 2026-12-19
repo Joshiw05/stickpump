@@ -42,7 +42,7 @@ class ExerciseSeederTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         context = ApplicationProvider.getApplicationContext()
         db = Room.inMemoryDatabaseBuilder(context, GymDatabase::class.java).allowMainThreadQueries().build()
-        seeder = ExerciseSeeder(context, db)
+        seeder = ExerciseSeeder(context, db, de.gymtracker.data.machines.MachineCatalog(context))
     }
 
     @After
@@ -60,17 +60,17 @@ class ExerciseSeederTest {
 
     @Test
     fun seedImportsEverythingAndIsIdempotent() = runTest {
-        assertEquals(887, seeder.seed())
-        assertEquals(887, db.exerciseDao().count())
+        assertEquals(TOTAL, seeder.seed())
+        assertEquals(TOTAL, db.exerciseDao().count())
         assertEquals(0, seeder.seed())
-        assertEquals(887, db.exerciseDao().count())
+        assertEquals(TOTAL, db.exerciseDao().count())
     }
 
     @Test
     fun everyImportedExerciseHasPrimaryMuscleAndExistingImages() = runTest {
         seeder.seed()
         val all = db.exerciseDao().search("", emptyList()).first()
-        assertEquals(887, all.size)
+        assertEquals(TOTAL, all.size)
         assertTrue(all.all { it.primary.isNotEmpty() }, "Übung ohne primären Muskel")
         assertTrue(all.none { e -> e.primary.any { it in e.secondary } })
         val missing = all.flatMap { it.exercise.imagePaths }.filter { p ->
@@ -128,7 +128,7 @@ class ExerciseSeederTest {
     @Test
     fun viewModelFiltersByEquipmentMuscleAndCategory() = runTest {
         seeder.seed()
-        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), de.gymtracker.data.repo.GymRepository(db))
+        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), de.gymtracker.data.repo.GymRepository(db), de.gymtracker.data.machines.MachineCatalog(context))
         val job = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).also {
             it.launch { vm.exercises.collect {} }
         }
@@ -145,4 +145,6 @@ class ExerciseSeederTest {
         vm.exercises.first { it.isEmpty() }
         job.coroutineContext[kotlinx.coroutines.Job]?.cancel()
     }
+
+    private val TOTAL get() = 887 + de.gymtracker.data.machines.MachineCatalog(context).seeds.size
 }

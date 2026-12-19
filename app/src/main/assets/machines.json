@@ -1,0 +1,2840 @@
+[
+ {
+  "id": "hoist-roc-it-selectorized-rs-1103-triceps-extension",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-1103",
+  "name": "Triceps Extension",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz einstellen, Oberarme am Polster.",
+   "Griffe greifen.",
+   "Arme strecken, Ellbogen fest.",
+   "Kontrolliert zurück bis zur Dehnung."
+  ],
+  "images": [
+   "Machine_Triceps_Extension/0.webp",
+   "Machine_Triceps_Extension/1.webp"
+  ],
+  "demoRef": "Machine_Triceps_Extension"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-1502-lateral-raise",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-1502",
+  "name": "Lateral Raise",
+  "primary": [
+   "SIDE_DELTS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Drehachse auf Schulterhöhe liegt.",
+   "Unterarme/Ellbogen an die Pads legen.",
+   "Arme seitlich bis etwa Schulterhöhe anheben.",
+   "Langsam absenken, ohne Schwung."
+  ],
+  "images": [
+   "Cable_Seated_Lateral_Raise/0.webp",
+   "Cable_Seated_Lateral_Raise/1.webp"
+  ],
+  "demoRef": "Cable_Seated_Lateral_Raise"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2101-seated-dip",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2101",
+  "name": "Seated Dip",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "CHEST",
+   "FRONT_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Griffe neben der Hüfte beginnen.",
+   "Schultern tief halten.",
+   "Nach unten drücken bis die Arme gestreckt sind.",
+   "Langsam zurück."
+  ],
+  "images": [
+   "Dip_Machine/0.webp",
+   "Dip_Machine/1.webp"
+  ],
+  "demoRef": "Dip_Machine"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2102-biceps-curl",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2102",
+  "name": "Biceps Curl",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitzhöhe so einstellen, dass die Oberarme flach auf dem Polster liegen.",
+   "Griffe greifen.",
+   "Curlen, Ellbogen bleiben am Polster.",
+   "Langsam strecken."
+  ],
+  "images": [
+   "Machine_Bicep_Curl/0.webp",
+   "Machine_Bicep_Curl/1.webp"
+  ],
+  "demoRef": "Machine_Bicep_Curl"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2201-lat-pulldown",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2201",
+  "name": "Lat Pulldown",
+  "primary": [
+   "LATS"
+  ],
+  "secondary": [
+   "BICEPS",
+   "UPPER_BACK"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Oberschenkelpolster so einstellen, dass du fest sitzt.",
+   "Griffe greifen, leicht zurücklehnen.",
+   "Ellbogen nach unten zu den Hüften ziehen.",
+   "Langsam hochführen, Schultern nicht hochziehen."
+  ],
+  "images": [
+   "Wide-Grip_Lat_Pulldown/0.webp",
+   "Wide-Grip_Lat_Pulldown/1.webp"
+  ],
+  "demoRef": "Wide-Grip_Lat_Pulldown"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2203-seated-mid-row",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2203",
+  "name": "Seated Mid Row",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "LATS",
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Brustpolster so einstellen, dass die Arme gestreckt die Griffe erreichen.",
+   "Aufrecht sitzen, Schulterblätter leicht zusammen.",
+   "Griffe zum Oberkörper ziehen, Ellbogen nah am Körper.",
+   "Langsam strecken, Schulterblätter mitführen."
+  ],
+  "images": [
+   "Seated_Cable_Rows/0.webp",
+   "Seated_Cable_Rows/1.webp"
+  ],
+  "demoRef": "Seated_Cable_Rows"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2204-low-back",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2204",
+  "name": "Low Back",
+  "primary": [
+   "LOWER_BACK"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Becken fixieren, Polster an Schulterblättern.",
+   "Aus dem unteren Rücken aufrichten.",
+   "Nicht überstrecken.",
+   "Langsam zurück."
+  ],
+  "images": [
+   "Hyperextensions_Back_Extensions/0.webp",
+   "Hyperextensions_Back_Extensions/1.webp"
+  ],
+  "demoRef": "Hyperextensions_Back_Extensions"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2301-chest-press",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2301",
+  "name": "Chest Press",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Stell den Sitz so ein, dass die Griffe auf Brusthöhe liegen.",
+   "Schulterblätter zusammenziehen, Rücken fest an die Lehne.",
+   "Griffe kontrolliert nach vorn drücken, ohne die Ellbogen ganz zu sperren.",
+   "Langsam zurückführen, bis du eine Dehnung in der Brust spürst."
+  ],
+  "images": [
+   "Leverage_Chest_Press/0.webp",
+   "Leverage_Chest_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Chest_Press"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2302-pec-fly",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2302",
+  "name": "Pec Fly",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitzhöhe so wählen, dass Ellbogen/Unterarme etwa auf Schulterhöhe liegen.",
+   "Brust raus, Schulterblätter an die Lehne.",
+   "Arme in einem Bogen vor der Brust zusammenführen.",
+   "Langsam öffnen, Dehnung in der Brust, nicht über die Schulterlinie hinaus."
+  ],
+  "images": [
+   "Butterfly/0.webp",
+   "Butterfly/1.webp"
+  ],
+  "demoRef": "Butterfly"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2401-leg-extension",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2401",
+  "name": "Leg Extension",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Rückenlehne so einstellen, dass die Knie an der Drehachse liegen.",
+   "Fußpolster knapp über den Knöcheln.",
+   "Beine strecken, oben kurz halten.",
+   "Langsam absenken."
+  ],
+  "images": [
+   "Leg_Extensions/0.webp",
+   "Leg_Extensions/1.webp"
+  ],
+  "demoRef": "Leg_Extensions"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2402-leg-curl",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2402",
+  "name": "Leg Curl",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "CALVES"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Knie an der Drehachse, Oberschenkelpolster fest.",
+   "Fersen unter das Polster.",
+   "Beine nach unten beugen.",
+   "Langsam zurück, nicht ins Hohlkreuz."
+  ],
+  "images": [
+   "Seated_Leg_Curl/0.webp",
+   "Seated_Leg_Curl/1.webp"
+  ],
+  "demoRef": "Seated_Leg_Curl"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2403-leg-press",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2403",
+  "name": "Leg Press",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Rücken und Gesäß flach auf die Lehne.",
+   "Füße schulterbreit auf die Platte.",
+   "Plattform wegdrücken, Knie nicht sperren.",
+   "Kontrolliert zurück, Becken bleibt am Polster."
+  ],
+  "images": [
+   "Leg_Press/0.webp",
+   "Leg_Press/1.webp"
+  ],
+  "demoRef": "Leg_Press"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2406-inner-thigh",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2406",
+  "name": "Inner Thigh",
+  "primary": [
+   "ADDUCTORS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Aufrecht sitzen, Polster innen an den Knien.",
+   "Beine zusammendrücken.",
+   "Kurz halten.",
+   "Langsam öffnen."
+  ],
+  "images": [
+   "Thigh_Adductor/0.webp",
+   "Thigh_Adductor/1.webp"
+  ],
+  "demoRef": "Thigh_Adductor"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2407-outer-thigh",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2407",
+  "name": "Outer Thigh",
+  "primary": [
+   "ABDUCTORS"
+  ],
+  "secondary": [
+   "GLUTES"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Aufrecht sitzen, Polster außen an den Knien.",
+   "Beine kontrolliert nach außen drücken.",
+   "Kurz halten.",
+   "Langsam zurück."
+  ],
+  "images": [
+   "Thigh_Abductor/0.webp",
+   "Thigh_Abductor/1.webp"
+  ],
+  "demoRef": "Thigh_Abductor"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2408-prone-leg-curl",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2408",
+  "name": "Prone Leg Curl",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "CALVES"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Knie knapp über der Bankkante, Polster über den Fersen.",
+   "Hüfte am Polster halten.",
+   "Fersen Richtung Gesäß ziehen.",
+   "Langsam senken."
+  ],
+  "images": [
+   "Lying_Leg_Curls/0.webp",
+   "Lying_Leg_Curls/1.webp"
+  ],
+  "demoRef": "Lying_Leg_Curls"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2412-glute-master",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2412",
+  "name": "Glute Master",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Stütz dich ab, Fuß am Polster.",
+   "Bein nach hinten strecken, Gesäß anspannen.",
+   "Oben kurz halten.",
+   "Langsam zurück, Rücken bleibt stabil."
+  ],
+  "images": [
+   "One-Legged_Cable_Kickback/0.webp",
+   "One-Legged_Cable_Kickback/1.webp"
+  ],
+  "demoRef": "One-Legged_Cable_Kickback"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2415-rotary-calf",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2415",
+  "name": "Rotary Calf",
+  "primary": [
+   "CALVES"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Ballen auf die Platte, Knie unter dem Polster.",
+   "Ferse tief sinken lassen (Dehnung).",
+   "Hoch auf die Zehenspitzen drücken.",
+   "Oben kurz halten."
+  ],
+  "images": [
+   "Seated_Calf_Raise/0.webp",
+   "Seated_Calf_Raise/1.webp"
+  ],
+  "demoRef": "Seated_Calf_Raise"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2501-shoulder-press",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2501",
+  "name": "Shoulder Press",
+  "primary": [
+   "FRONT_DELTS"
+  ],
+  "secondary": [
+   "SIDE_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Griffe auf Kinn-/Schulterhöhe starten.",
+   "Rücken anlegen, Rumpf anspannen.",
+   "Griffe nach oben drücken, Ellbogen nicht ganz sperren.",
+   "Kontrolliert bis auf Schulterhöhe absenken."
+  ],
+  "images": [
+   "Leverage_Shoulder_Press/0.webp",
+   "Leverage_Shoulder_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Shoulder_Press"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2601-abdominals",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2601",
+  "name": "Abdominals",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitz so einstellen, dass die Drehachse auf Höhe des Nabels liegt.",
+   "Griffe/Polster fassen.",
+   "Oberkörper einrollen, Bauch anspannen.",
+   "Langsam zurück."
+  ],
+  "images": [
+   "Ab_Crunch_Machine/0.webp",
+   "Ab_Crunch_Machine/1.webp"
+  ],
+  "demoRef": "Ab_Crunch_Machine"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2602-rotary-torso",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2602",
+  "name": "Rotary Torso",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Becken fixieren, Polster an Arme/Schultern.",
+   "Oberkörper aus dem Rumpf drehen.",
+   "Kurz halten.",
+   "Kontrolliert zurück, andere Seite wiederholen."
+  ],
+  "images": [
+   "Torso_Rotation/0.webp",
+   "Torso_Rotation/1.webp"
+  ],
+  "demoRef": "Torso_Rotation"
+ },
+ {
+  "id": "hoist-roc-it-selectorized-rs-2700-chin-dip-assist",
+  "brand": "Hoist",
+  "line": "ROC-IT Selectorized",
+  "type": "STACK",
+  "model": "RS-2700",
+  "name": "Chin/Dip Assist",
+  "primary": [
+   "LATS",
+   "TRICEPS"
+  ],
+  "secondary": [
+   "BICEPS",
+   "CHEST"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Gegengewicht wählen (mehr Gewicht = leichter).",
+   "Knie auf das Polster, Griffe fassen.",
+   "Klimmzug oder Dip ausführen, Körper kontrolliert halten.",
+   "Langsam zurück, nicht fallen lassen."
+  ],
+  "images": [
+   "Dip_Machine/0.webp",
+   "Dip_Machine/1.webp"
+  ],
+  "demoRef": "Dip_Machine"
+ },
+ {
+  "id": "hammer-strength-mts-select-mts-abdominal-crunch",
+  "brand": "Hammer Strength",
+  "line": "MTS (Select)",
+  "type": "STACK",
+  "model": null,
+  "name": "MTS Abdominal Crunch",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitz so einstellen, dass die Drehachse auf Höhe des Nabels liegt.",
+   "Griffe/Polster fassen.",
+   "Oberkörper einrollen, Bauch anspannen.",
+   "Langsam zurück."
+  ],
+  "images": [
+   "Ab_Crunch_Machine/0.webp",
+   "Ab_Crunch_Machine/1.webp"
+  ],
+  "demoRef": "Ab_Crunch_Machine"
+ },
+ {
+  "id": "hammer-strength-mts-select-mts-iso-lateral-biceps-curl",
+  "brand": "Hammer Strength",
+  "line": "MTS (Select)",
+  "type": "STACK",
+  "model": null,
+  "name": "MTS Iso-Lateral Biceps Curl",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitzhöhe so einstellen, dass die Oberarme flach auf dem Polster liegen.",
+   "Griffe greifen.",
+   "Curlen, Ellbogen bleiben am Polster.",
+   "Langsam strecken."
+  ],
+  "images": [
+   "Machine_Bicep_Curl/0.webp",
+   "Machine_Bicep_Curl/1.webp"
+  ],
+  "demoRef": "Machine_Bicep_Curl"
+ },
+ {
+  "id": "hammer-strength-mts-select-mts-iso-lateral-chest-press",
+  "brand": "Hammer Strength",
+  "line": "MTS (Select)",
+  "type": "STACK",
+  "model": null,
+  "name": "MTS Iso-Lateral Chest Press",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Stell den Sitz so ein, dass die Griffe auf Brusthöhe liegen.",
+   "Schulterblätter zusammenziehen, Rücken fest an die Lehne.",
+   "Griffe kontrolliert nach vorn drücken, ohne die Ellbogen ganz zu sperren.",
+   "Langsam zurückführen, bis du eine Dehnung in der Brust spürst."
+  ],
+  "images": [
+   "Leverage_Chest_Press/0.webp",
+   "Leverage_Chest_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Chest_Press"
+ },
+ {
+  "id": "hammer-strength-mts-select-mts-iso-lateral-decline-press",
+  "brand": "Hammer Strength",
+  "line": "MTS (Select)",
+  "type": "STACK",
+  "model": null,
+  "name": "MTS Iso-Lateral Decline Press",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "FRONT_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Griffe auf Höhe der unteren Brust starten.",
+   "Rücken fest anlegen, Brustkorb heben.",
+   "Schräg nach unten/vorn drücken.",
+   "Langsam zurück, Spannung halten."
+  ],
+  "images": [
+   "Leverage_Decline_Chest_Press/0.webp",
+   "Leverage_Decline_Chest_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Decline_Chest_Press"
+ },
+ {
+  "id": "hammer-strength-mts-select-mts-iso-lateral-front-pulldown",
+  "brand": "Hammer Strength",
+  "line": "MTS (Select)",
+  "type": "STACK",
+  "model": null,
+  "name": "MTS Iso-Lateral Front Pulldown",
+  "primary": [
+   "LATS"
+  ],
+  "secondary": [
+   "BICEPS",
+   "UPPER_BACK"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Sitz und Polster einstellen, Brust leicht heraus.",
+   "Beide Arme ziehen unabhängig.",
+   "Ellbogen zu den Rippen ziehen.",
+   "Kontrolliert in die volle Streckung zurück."
+  ],
+  "images": [
+   "Full_Range-Of-Motion_Lat_Pulldown/0.webp",
+   "Full_Range-Of-Motion_Lat_Pulldown/1.webp"
+  ],
+  "demoRef": "Full_Range-Of-Motion_Lat_Pulldown"
+ },
+ {
+  "id": "hammer-strength-mts-select-mts-iso-lateral-high-row",
+  "brand": "Hammer Strength",
+  "line": "MTS (Select)",
+  "type": "STACK",
+  "model": null,
+  "name": "MTS Iso-Lateral High Row",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "LATS",
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Brustpolster einstellen, Griffe über Kopfhöhe greifen.",
+   "Aufrecht sitzen.",
+   "Griffe nach unten/hinten zur Brust ziehen.",
+   "Kontrolliert zurück, volle Streckung der Schulterblätter."
+  ],
+  "images": [
+   "Leverage_High_Row/0.webp",
+   "Leverage_High_Row/1.webp"
+  ],
+  "demoRef": "Leverage_High_Row"
+ },
+ {
+  "id": "hammer-strength-mts-select-mts-iso-lateral-incline-press",
+  "brand": "Hammer Strength",
+  "line": "MTS (Select)",
+  "type": "STACK",
+  "model": null,
+  "name": "MTS Iso-Lateral Incline Press",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Griffe auf Höhe der oberen Brust starten.",
+   "Schulterblätter an die Lehne ziehen.",
+   "Schräg nach oben drücken, Ellbogen nicht sperren.",
+   "Kontrolliert zurück bis zur Dehnung."
+  ],
+  "images": [
+   "Leverage_Incline_Chest_Press/0.webp",
+   "Leverage_Incline_Chest_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Incline_Chest_Press"
+ },
+ {
+  "id": "hammer-strength-mts-select-mts-iso-lateral-row",
+  "brand": "Hammer Strength",
+  "line": "MTS (Select)",
+  "type": "STACK",
+  "model": null,
+  "name": "MTS Iso-Lateral Row",
+  "primary": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Brust ans Pad, Rücken gerade.",
+   "Beide Arme ziehen unabhängig voneinander (Iso-Lateral).",
+   "Zum Körper ziehen, Schulterblätter zusammen.",
+   "Kontrolliert strecken."
+  ],
+  "images": [
+   "Leverage_Iso_Row/0.webp",
+   "Leverage_Iso_Row/1.webp"
+  ],
+  "demoRef": "Leverage_Iso_Row"
+ },
+ {
+  "id": "hammer-strength-mts-select-mts-iso-lateral-shoulder-press",
+  "brand": "Hammer Strength",
+  "line": "MTS (Select)",
+  "type": "STACK",
+  "model": null,
+  "name": "MTS Iso-Lateral Shoulder Press",
+  "primary": [
+   "FRONT_DELTS"
+  ],
+  "secondary": [
+   "SIDE_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Griffe auf Kinn-/Schulterhöhe starten.",
+   "Rücken anlegen, Rumpf anspannen.",
+   "Griffe nach oben drücken, Ellbogen nicht ganz sperren.",
+   "Kontrolliert bis auf Schulterhöhe absenken."
+  ],
+  "images": [
+   "Leverage_Shoulder_Press/0.webp",
+   "Leverage_Shoulder_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Shoulder_Press"
+ },
+ {
+  "id": "hammer-strength-mts-select-mts-iso-lateral-triceps-extension",
+  "brand": "Hammer Strength",
+  "line": "MTS (Select)",
+  "type": "STACK",
+  "model": null,
+  "name": "MTS Iso-Lateral Triceps Extension",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz einstellen, Oberarme am Polster.",
+   "Griffe greifen.",
+   "Arme strecken, Ellbogen fest.",
+   "Kontrolliert zurück bis zur Dehnung."
+  ],
+  "images": [
+   "Machine_Triceps_Extension/0.webp",
+   "Machine_Triceps_Extension/1.webp"
+  ],
+  "demoRef": "Machine_Triceps_Extension"
+ },
+ {
+  "id": "hammer-strength-mts-select-mts-iso-lateral-leg-extension",
+  "brand": "Hammer Strength",
+  "line": "MTS (Select)",
+  "type": "STACK",
+  "model": null,
+  "name": "MTS Iso-Lateral Leg Extension",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Rückenlehne so einstellen, dass die Knie an der Drehachse liegen.",
+   "Fußpolster knapp über den Knöcheln.",
+   "Beine strecken, oben kurz halten.",
+   "Langsam absenken."
+  ],
+  "images": [
+   "Leg_Extensions/0.webp",
+   "Leg_Extensions/1.webp"
+  ],
+  "demoRef": "Leg_Extensions"
+ },
+ {
+  "id": "hammer-strength-mts-select-mts-iso-lateral-kneeling-leg-curl",
+  "brand": "Hammer Strength",
+  "line": "MTS (Select)",
+  "type": "STACK",
+  "model": null,
+  "name": "MTS Iso-Lateral Kneeling Leg Curl",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "CALVES"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Knie knapp über der Bankkante, Polster über den Fersen.",
+   "Hüfte am Polster halten.",
+   "Fersen Richtung Gesäß ziehen.",
+   "Langsam senken."
+  ],
+  "images": [
+   "Lying_Leg_Curls/0.webp",
+   "Lying_Leg_Curls/1.webp"
+  ],
+  "demoRef": "Lying_Leg_Curls"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-4-way-neck",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "4-Way Neck",
+  "primary": [
+   "NECK"
+  ],
+  "secondary": [
+   "TRAPS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Kopf an das Polster, Sitz einstellen.",
+   "Mit dem Kopf gegen den Widerstand drücken.",
+   "Kurz halten.",
+   "Sehr kontrolliert zurück, leichtes Gewicht."
+  ],
+  "images": [
+   "Neck_Press/0.webp",
+   "Neck_Press/1.webp"
+  ],
+  "demoRef": "Neck_Press"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-t-bar-row",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "T-Bar Row",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "LATS",
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Brust ans Pad, Griffe fest umfassen.",
+   "Rücken gerade halten.",
+   "Zur Brust ziehen, Ellbogen eng.",
+   "Langsam senken, volle Dehnung."
+  ],
+  "images": [
+   "Lying_T-Bar_Row/0.webp",
+   "Lying_T-Bar_Row/1.webp"
+  ],
+  "demoRef": "Lying_T-Bar_Row"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-bench-press",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral Bench Press",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Stell den Sitz so ein, dass die Griffe auf Brusthöhe liegen.",
+   "Schulterblätter zusammenziehen, Rücken fest an die Lehne.",
+   "Griffe kontrolliert nach vorn drücken, ohne die Ellbogen ganz zu sperren.",
+   "Langsam zurückführen, bis du eine Dehnung in der Brust spürst."
+  ],
+  "images": [
+   "Leverage_Chest_Press/0.webp",
+   "Leverage_Chest_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Chest_Press"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-abdominal-oblique-crunch",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Abdominal / Oblique Crunch",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitz so einstellen, dass die Drehachse auf Höhe des Nabels liegt.",
+   "Griffe/Polster fassen.",
+   "Oberkörper einrollen, Bauch anspannen.",
+   "Langsam zurück."
+  ],
+  "images": [
+   "Ab_Crunch_Machine/0.webp",
+   "Ab_Crunch_Machine/1.webp"
+  ],
+  "demoRef": "Ab_Crunch_Machine"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-chest-back",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral Chest / Back",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Stell den Sitz so ein, dass die Griffe auf Brusthöhe liegen.",
+   "Schulterblätter zusammenziehen, Rücken fest an die Lehne.",
+   "Griffe kontrolliert nach vorn drücken, ohne die Ellbogen ganz zu sperren.",
+   "Langsam zurückführen, bis du eine Dehnung in der Brust spürst."
+  ],
+  "images": [
+   "Leverage_Chest_Press/0.webp",
+   "Leverage_Chest_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Chest_Press"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-d-y-row",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral D.Y. Row",
+  "primary": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Brust ans Pad, Rücken gerade.",
+   "Beide Arme ziehen unabhängig voneinander (Iso-Lateral).",
+   "Zum Körper ziehen, Schulterblätter zusammen.",
+   "Kontrolliert strecken."
+  ],
+  "images": [
+   "Leverage_Iso_Row/0.webp",
+   "Leverage_Iso_Row/1.webp"
+  ],
+  "demoRef": "Leverage_Iso_Row"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-decline-chest-press",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral Decline Chest Press",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "FRONT_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Griffe auf Höhe der unteren Brust starten.",
+   "Rücken fest anlegen, Brustkorb heben.",
+   "Schräg nach unten/vorn drücken.",
+   "Langsam zurück, Spannung halten."
+  ],
+  "images": [
+   "Leverage_Decline_Chest_Press/0.webp",
+   "Leverage_Decline_Chest_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Decline_Chest_Press"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-front-lat-pulldown",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral Front Lat Pulldown",
+  "primary": [
+   "LATS"
+  ],
+  "secondary": [
+   "BICEPS",
+   "UPPER_BACK"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Sitz und Polster einstellen, Brust leicht heraus.",
+   "Beide Arme ziehen unabhängig.",
+   "Ellbogen zu den Rippen ziehen.",
+   "Kontrolliert in die volle Streckung zurück."
+  ],
+  "images": [
+   "Full_Range-Of-Motion_Lat_Pulldown/0.webp",
+   "Full_Range-Of-Motion_Lat_Pulldown/1.webp"
+  ],
+  "demoRef": "Full_Range-Of-Motion_Lat_Pulldown"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-high-row",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral High Row",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "LATS",
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Brustpolster einstellen, Griffe über Kopfhöhe greifen.",
+   "Aufrecht sitzen.",
+   "Griffe nach unten/hinten zur Brust ziehen.",
+   "Kontrolliert zurück, volle Streckung der Schulterblätter."
+  ],
+  "images": [
+   "Leverage_High_Row/0.webp",
+   "Leverage_High_Row/1.webp"
+  ],
+  "demoRef": "Leverage_High_Row"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-horizontal-bench-press",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral Horizontal Bench Press",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Stell den Sitz so ein, dass die Griffe auf Brusthöhe liegen.",
+   "Schulterblätter zusammenziehen, Rücken fest an die Lehne.",
+   "Griffe kontrolliert nach vorn drücken, ohne die Ellbogen ganz zu sperren.",
+   "Langsam zurückführen, bis du eine Dehnung in der Brust spürst."
+  ],
+  "images": [
+   "Leverage_Chest_Press/0.webp",
+   "Leverage_Chest_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Chest_Press"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-incline-press",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral Incline Press",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Griffe auf Höhe der oberen Brust starten.",
+   "Schulterblätter an die Lehne ziehen.",
+   "Schräg nach oben drücken, Ellbogen nicht sperren.",
+   "Kontrolliert zurück bis zur Dehnung."
+  ],
+  "images": [
+   "Leverage_Incline_Chest_Press/0.webp",
+   "Leverage_Incline_Chest_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Incline_Chest_Press"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-low-row",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral Low Row",
+  "primary": [
+   "LATS"
+  ],
+  "secondary": [
+   "UPPER_BACK",
+   "BICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Brust ans Pad, Füße fest aufstellen.",
+   "Griffe greifen, Schulterblätter nach hinten/unten.",
+   "Zum Körper ziehen, Ellbogen eng.",
+   "Langsam zurück, Dehnung im Latissimus."
+  ],
+  "images": [
+   "Leverage_Iso_Row/0.webp",
+   "Leverage_Iso_Row/1.webp"
+  ],
+  "demoRef": "Leverage_Iso_Row"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-row",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral Row",
+  "primary": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Brust ans Pad, Rücken gerade.",
+   "Beide Arme ziehen unabhängig voneinander (Iso-Lateral).",
+   "Zum Körper ziehen, Schulterblätter zusammen.",
+   "Kontrolliert strecken."
+  ],
+  "images": [
+   "Leverage_Iso_Row/0.webp",
+   "Leverage_Iso_Row/1.webp"
+  ],
+  "demoRef": "Leverage_Iso_Row"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-shoulder-press",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral Shoulder Press",
+  "primary": [
+   "FRONT_DELTS"
+  ],
+  "secondary": [
+   "SIDE_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Griffe auf Kinn-/Schulterhöhe starten.",
+   "Rücken anlegen, Rumpf anspannen.",
+   "Griffe nach oben drücken, Ellbogen nicht ganz sperren.",
+   "Kontrolliert bis auf Schulterhöhe absenken."
+  ],
+  "images": [
+   "Leverage_Shoulder_Press/0.webp",
+   "Leverage_Shoulder_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Shoulder_Press"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-super-incline-press",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral Super Incline Press",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Griffe auf Höhe der oberen Brust starten.",
+   "Schulterblätter an die Lehne ziehen.",
+   "Schräg nach oben drücken, Ellbogen nicht sperren.",
+   "Kontrolliert zurück bis zur Dehnung."
+  ],
+  "images": [
+   "Leverage_Incline_Chest_Press/0.webp",
+   "Leverage_Incline_Chest_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Incline_Chest_Press"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-wide-chest",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral Wide Chest",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitzhöhe so wählen, dass Ellbogen/Unterarme etwa auf Schulterhöhe liegen.",
+   "Brust raus, Schulterblätter an die Lehne.",
+   "Arme in einem Bogen vor der Brust zusammenführen.",
+   "Langsam öffnen, Dehnung in der Brust, nicht über die Schulterlinie hinaus."
+  ],
+  "images": [
+   "Butterfly/0.webp",
+   "Butterfly/1.webp"
+  ],
+  "demoRef": "Butterfly"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-wide-pulldown",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral Wide Pulldown",
+  "primary": [
+   "LATS"
+  ],
+  "secondary": [
+   "BICEPS",
+   "UPPER_BACK"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Oberschenkelpolster so einstellen, dass du fest sitzt.",
+   "Griffe greifen, leicht zurücklehnen.",
+   "Ellbogen nach unten zu den Hüften ziehen.",
+   "Langsam hochführen, Schultern nicht hochziehen."
+  ],
+  "images": [
+   "Wide-Grip_Lat_Pulldown/0.webp",
+   "Wide-Grip_Lat_Pulldown/1.webp"
+  ],
+  "demoRef": "Wide-Grip_Lat_Pulldown"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-lateral-raise",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Lateral Raise",
+  "primary": [
+   "SIDE_DELTS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Drehachse auf Schulterhöhe liegt.",
+   "Unterarme/Ellbogen an die Pads legen.",
+   "Arme seitlich bis etwa Schulterhöhe anheben.",
+   "Langsam absenken, ohne Schwung."
+  ],
+  "images": [
+   "Cable_Seated_Lateral_Raise/0.webp",
+   "Cable_Seated_Lateral_Raise/1.webp"
+  ],
+  "demoRef": "Cable_Seated_Lateral_Raise"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-pullover",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Pullover",
+  "primary": [
+   "LATS"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "CHEST"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitz so einstellen, dass die Drehachse auf Schulterhöhe liegt.",
+   "Ellbogen aufs Polster/Griff greifen.",
+   "Arme in einem Bogen nach unten zum Körper führen.",
+   "Langsam zurück, Dehnung des Latissimus."
+  ],
+  "images": [
+   "Straight-Arm_Dumbbell_Pullover/0.webp",
+   "Straight-Arm_Dumbbell_Pullover/1.webp"
+  ],
+  "demoRef": "Straight-Arm_Dumbbell_Pullover"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-seated-biceps",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Seated Biceps",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitzhöhe so einstellen, dass die Oberarme flach auf dem Polster liegen.",
+   "Griffe greifen.",
+   "Curlen, Ellbogen bleiben am Polster.",
+   "Langsam strecken."
+  ],
+  "images": [
+   "Machine_Bicep_Curl/0.webp",
+   "Machine_Bicep_Curl/1.webp"
+  ],
+  "demoRef": "Machine_Bicep_Curl"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-seated-dip",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Seated Dip",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "CHEST",
+   "FRONT_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Griffe neben der Hüfte beginnen.",
+   "Schultern tief halten.",
+   "Nach unten drücken bis die Arme gestreckt sind.",
+   "Langsam zurück."
+  ],
+  "images": [
+   "Dip_Machine/0.webp",
+   "Dip_Machine/1.webp"
+  ],
+  "demoRef": "Dip_Machine"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-seated-standing-shrug",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Seated / Standing Shrug",
+  "primary": [
+   "TRAPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Aufrecht stehen oder sitzen, Griffe fassen.",
+   "Schultern gerade nach oben zu den Ohren ziehen.",
+   "Kurz halten.",
+   "Langsam senken."
+  ],
+  "images": [
+   "Leverage_Shrug/0.webp",
+   "Leverage_Shrug/1.webp"
+  ],
+  "demoRef": "Leverage_Shrug"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-super-fly",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Super Fly",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitzhöhe so wählen, dass Ellbogen/Unterarme etwa auf Schulterhöhe liegen.",
+   "Brust raus, Schulterblätter an die Lehne.",
+   "Arme in einem Bogen vor der Brust zusammenführen.",
+   "Langsam öffnen, Dehnung in der Brust, nicht über die Schulterlinie hinaus."
+  ],
+  "images": [
+   "Butterfly/0.webp",
+   "Butterfly/1.webp"
+  ],
+  "demoRef": "Butterfly"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-t-bar-row",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral T-Bar Row",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "LATS",
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Brust ans Pad, Griffe fest umfassen.",
+   "Rücken gerade halten.",
+   "Zur Brust ziehen, Ellbogen eng.",
+   "Langsam senken, volle Dehnung."
+  ],
+  "images": [
+   "Lying_T-Bar_Row/0.webp",
+   "Lying_T-Bar_Row/1.webp"
+  ],
+  "demoRef": "Lying_T-Bar_Row"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-glute-ham-reverse-hyper",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Glute Ham / Reverse Hyper",
+  "primary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "LOWER_BACK"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Oberkörper aufs Polster, Beine hängen.",
+   "Beine kontrolliert bis in Körperlinie anheben.",
+   "Gesäß anspannen.",
+   "Ohne Schwung zurück."
+  ],
+  "images": [
+   "Reverse_Hyperextension/0.webp",
+   "Reverse_Hyperextension/1.webp"
+  ],
+  "demoRef": "Reverse_Hyperextension"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-glute-drive",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Glute Drive",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Stütz dich ab, Fuß am Polster.",
+   "Bein nach hinten strecken, Gesäß anspannen.",
+   "Oben kurz halten.",
+   "Langsam zurück, Rücken bleibt stabil."
+  ],
+  "images": [
+   "One-Legged_Cable_Kickback/0.webp",
+   "One-Legged_Cable_Kickback/1.webp"
+  ],
+  "demoRef": "One-Legged_Cable_Kickback"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-leg-curl",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral Leg Curl",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "CALVES"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Knie knapp über der Bankkante, Polster über den Fersen.",
+   "Hüfte am Polster halten.",
+   "Fersen Richtung Gesäß ziehen.",
+   "Langsam senken."
+  ],
+  "images": [
+   "Lying_Leg_Curls/0.webp",
+   "Lying_Leg_Curls/1.webp"
+  ],
+  "demoRef": "Lying_Leg_Curls"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-hack-squat",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Hack Squat",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Schultern unter die Polster, Rücken fest anlegen.",
+   "Füße etwa schulterbreit.",
+   "Sicherung lösen und tief beugen.",
+   "Aus den Beinen hochdrücken, Knie nicht sperren."
+  ],
+  "images": [
+   "Hack_Squat/0.webp",
+   "Hack_Squat/1.webp"
+  ],
+  "demoRef": "Hack_Squat"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-linear-leg-press",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Linear Leg Press",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Rücken und Gesäß flach auf die Lehne.",
+   "Füße schulterbreit auf die Platte.",
+   "Plattform wegdrücken, Knie nicht sperren.",
+   "Kontrolliert zurück, Becken bleibt am Polster."
+  ],
+  "images": [
+   "Leg_Press/0.webp",
+   "Leg_Press/1.webp"
+  ],
+  "demoRef": "Leg_Press"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-seated-calf-raise",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Seated Calf Raise",
+  "primary": [
+   "CALVES"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Ballen auf die Platte, Knie unter dem Polster.",
+   "Ferse tief sinken lassen (Dehnung).",
+   "Hoch auf die Zehenspitzen drücken.",
+   "Oben kurz halten."
+  ],
+  "images": [
+   "Seated_Calf_Raise/0.webp",
+   "Seated_Calf_Raise/1.webp"
+  ],
+  "demoRef": "Seated_Calf_Raise"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-iso-lateral-leg-extension",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Iso-Lateral Leg Extension",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Rückenlehne so einstellen, dass die Knie an der Drehachse liegen.",
+   "Fußpolster knapp über den Knöcheln.",
+   "Beine strecken, oben kurz halten.",
+   "Langsam absenken."
+  ],
+  "images": [
+   "Leg_Extensions/0.webp",
+   "Leg_Extensions/1.webp"
+  ],
+  "demoRef": "Leg_Extensions"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-pendulum-x-squat",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Pendulum-X Squat",
+  "primary": [
+   "QUADS",
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "LOWER_BACK"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Schultern unter die Polster, Füße etwa schulterbreit.",
+   "Sicherung lösen.",
+   "Kontrolliert tief beugen.",
+   "Kraftvoll hochdrücken."
+  ],
+  "images": [
+   "Hack_Squat/0.webp",
+   "Hack_Squat/1.webp"
+  ],
+  "demoRef": "Hack_Squat"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-super-squat-press",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Super Squat Press",
+  "primary": [
+   "QUADS",
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "LOWER_BACK"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Schultern unter die Polster, Füße etwa schulterbreit.",
+   "Sicherung lösen.",
+   "Kontrolliert tief beugen.",
+   "Kraftvoll hochdrücken."
+  ],
+  "images": [
+   "Hack_Squat/0.webp",
+   "Hack_Squat/1.webp"
+  ],
+  "demoRef": "Hack_Squat"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-reverse-v-squat",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Reverse V-Squat",
+  "primary": [
+   "QUADS",
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "LOWER_BACK"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Schultern unter die Polster, Füße etwa schulterbreit.",
+   "Sicherung lösen.",
+   "Kontrolliert tief beugen.",
+   "Kraftvoll hochdrücken."
+  ],
+  "images": [
+   "Hack_Squat/0.webp",
+   "Hack_Squat/1.webp"
+  ],
+  "demoRef": "Hack_Squat"
+ },
+ {
+  "id": "hammer-strength-plate-loaded-belt-squat",
+  "brand": "Hammer Strength",
+  "line": "Plate-Loaded",
+  "type": "PLATE",
+  "model": null,
+  "name": "Belt Squat",
+  "primary": [
+   "QUADS",
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "LOWER_BACK"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Schultern unter die Polster, Füße etwa schulterbreit.",
+   "Sicherung lösen.",
+   "Kontrolliert tief beugen.",
+   "Kraftvoll hochdrücken."
+  ],
+  "images": [
+   "Hack_Squat/0.webp",
+   "Hack_Squat/1.webp"
+  ],
+  "demoRef": "Hack_Squat"
+ },
+ {
+  "id": "gym80-sygnum-3001-leg-extension",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3001",
+  "name": "Leg Extension",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Rückenlehne so einstellen, dass die Knie an der Drehachse liegen.",
+   "Fußpolster knapp über den Knöcheln.",
+   "Beine strecken, oben kurz halten.",
+   "Langsam absenken."
+  ],
+  "images": [
+   "Leg_Extensions/0.webp",
+   "Leg_Extensions/1.webp"
+  ],
+  "demoRef": "Leg_Extensions"
+ },
+ {
+  "id": "gym80-sygnum-3002-lying-leg-curl",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3002",
+  "name": "Lying Leg Curl",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "CALVES"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Knie knapp über der Bankkante, Polster über den Fersen.",
+   "Hüfte am Polster halten.",
+   "Fersen Richtung Gesäß ziehen.",
+   "Langsam senken."
+  ],
+  "images": [
+   "Lying_Leg_Curls/0.webp",
+   "Lying_Leg_Curls/1.webp"
+  ],
+  "demoRef": "Lying_Leg_Curls"
+ },
+ {
+  "id": "gym80-sygnum-3003-seated-leg-curl",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3003",
+  "name": "Seated Leg Curl",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "CALVES"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Knie an der Drehachse, Oberschenkelpolster fest.",
+   "Fersen unter das Polster.",
+   "Beine nach unten beugen.",
+   "Langsam zurück, nicht ins Hohlkreuz."
+  ],
+  "images": [
+   "Seated_Leg_Curl/0.webp",
+   "Seated_Leg_Curl/1.webp"
+  ],
+  "demoRef": "Seated_Leg_Curl"
+ },
+ {
+  "id": "gym80-sygnum-3004-kneeling-glutes-kick",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3004",
+  "name": "Kneeling Glutes Kick",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Stütz dich ab, Fuß am Polster.",
+   "Bein nach hinten strecken, Gesäß anspannen.",
+   "Oben kurz halten.",
+   "Langsam zurück, Rücken bleibt stabil."
+  ],
+  "images": [
+   "One-Legged_Cable_Kickback/0.webp",
+   "One-Legged_Cable_Kickback/1.webp"
+  ],
+  "demoRef": "One-Legged_Cable_Kickback"
+ },
+ {
+  "id": "gym80-sygnum-3005-gluteus-kick-radial",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3005",
+  "name": "Gluteus Kick Radial",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Stütz dich ab, Fuß am Polster.",
+   "Bein nach hinten strecken, Gesäß anspannen.",
+   "Oben kurz halten.",
+   "Langsam zurück, Rücken bleibt stabil."
+  ],
+  "images": [
+   "One-Legged_Cable_Kickback/0.webp",
+   "One-Legged_Cable_Kickback/1.webp"
+  ],
+  "demoRef": "One-Legged_Cable_Kickback"
+ },
+ {
+  "id": "gym80-sygnum-3006-total-hip-machine",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3006",
+  "name": "Total Hip Machine",
+  "primary": [
+   "ABDUCTORS"
+  ],
+  "secondary": [
+   "GLUTES"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Aufrecht sitzen, Polster außen an den Knien.",
+   "Beine kontrolliert nach außen drücken.",
+   "Kurz halten.",
+   "Langsam zurück."
+  ],
+  "images": [
+   "Thigh_Abductor/0.webp",
+   "Thigh_Abductor/1.webp"
+  ],
+  "demoRef": "Thigh_Abductor"
+ },
+ {
+  "id": "gym80-sygnum-3007-lower-back-machine",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3007",
+  "name": "Lower Back Machine",
+  "primary": [
+   "LOWER_BACK"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Becken fixieren, Polster an Schulterblättern.",
+   "Aus dem unteren Rücken aufrichten.",
+   "Nicht überstrecken.",
+   "Langsam zurück."
+  ],
+  "images": [
+   "Hyperextensions_Back_Extensions/0.webp",
+   "Hyperextensions_Back_Extensions/1.webp"
+  ],
+  "demoRef": "Hyperextensions_Back_Extensions"
+ },
+ {
+  "id": "gym80-sygnum-3008-abdominal-crunch",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3008",
+  "name": "Abdominal Crunch",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitz so einstellen, dass die Drehachse auf Höhe des Nabels liegt.",
+   "Griffe/Polster fassen.",
+   "Oberkörper einrollen, Bauch anspannen.",
+   "Langsam zurück."
+  ],
+  "images": [
+   "Ab_Crunch_Machine/0.webp",
+   "Ab_Crunch_Machine/1.webp"
+  ],
+  "demoRef": "Ab_Crunch_Machine"
+ },
+ {
+  "id": "gym80-sygnum-3010-biceps-machine",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3010",
+  "name": "Biceps Machine",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitzhöhe so einstellen, dass die Oberarme flach auf dem Polster liegen.",
+   "Griffe greifen.",
+   "Curlen, Ellbogen bleiben am Polster.",
+   "Langsam strecken."
+  ],
+  "images": [
+   "Machine_Bicep_Curl/0.webp",
+   "Machine_Bicep_Curl/1.webp"
+  ],
+  "demoRef": "Machine_Bicep_Curl"
+ },
+ {
+  "id": "gym80-sygnum-3011-triceps-extension",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3011",
+  "name": "Triceps Extension",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz einstellen, Oberarme am Polster.",
+   "Griffe greifen.",
+   "Arme strecken, Ellbogen fest.",
+   "Kontrolliert zurück bis zur Dehnung."
+  ],
+  "images": [
+   "Machine_Triceps_Extension/0.webp",
+   "Machine_Triceps_Extension/1.webp"
+  ],
+  "demoRef": "Machine_Triceps_Extension"
+ },
+ {
+  "id": "gym80-sygnum-3012n-pull-over-machine",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3012N",
+  "name": "Pull Over Machine",
+  "primary": [
+   "LATS"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "CHEST"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitz so einstellen, dass die Drehachse auf Schulterhöhe liegt.",
+   "Ellbogen aufs Polster/Griff greifen.",
+   "Arme in einem Bogen nach unten zum Körper führen.",
+   "Langsam zurück, Dehnung des Latissimus."
+  ],
+  "images": [
+   "Straight-Arm_Dumbbell_Pullover/0.webp",
+   "Straight-Arm_Dumbbell_Pullover/1.webp"
+  ],
+  "demoRef": "Straight-Arm_Dumbbell_Pullover"
+ },
+ {
+  "id": "gym80-sygnum-3013-standing-leg-curl",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3013",
+  "name": "Standing Leg Curl",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "CALVES"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Standbein fest, Hüfte am Polster.",
+   "Polster hinter die Ferse legen.",
+   "Bein beugen, Ferse zum Gesäß.",
+   "Kontrolliert senken."
+  ],
+  "images": [
+   "Standing_Leg_Curl/0.webp",
+   "Standing_Leg_Curl/1.webp"
+  ],
+  "demoRef": "Standing_Leg_Curl"
+ },
+ {
+  "id": "gym80-sygnum-3014-chest-crossover-machine",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3014",
+  "name": "Chest Crossover Machine",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Leicht vorgebeugt, ein Fuß vor.",
+   "Griffe in einem Bogen vor der Brust zusammenführen.",
+   "Kurz halten.",
+   "Langsam öffnen."
+  ],
+  "images": [
+   "Cable_Crossover/0.webp",
+   "Cable_Crossover/1.webp"
+  ],
+  "demoRef": "Cable_Crossover"
+ },
+ {
+  "id": "gym80-sygnum-3016-seated-chest-press",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3016",
+  "name": "Seated Chest Press",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Stell den Sitz so ein, dass die Griffe auf Brusthöhe liegen.",
+   "Schulterblätter zusammenziehen, Rücken fest an die Lehne.",
+   "Griffe kontrolliert nach vorn drücken, ohne die Ellbogen ganz zu sperren.",
+   "Langsam zurückführen, bis du eine Dehnung in der Brust spürst."
+  ],
+  "images": [
+   "Leverage_Chest_Press/0.webp",
+   "Leverage_Chest_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Chest_Press"
+ },
+ {
+  "id": "gym80-sygnum-3017-kneeling-chinning-dipping-machine",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3017",
+  "name": "Kneeling / Chinning-Dipping Machine",
+  "primary": [
+   "LATS",
+   "TRICEPS"
+  ],
+  "secondary": [
+   "BICEPS",
+   "CHEST"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Gegengewicht wählen (mehr Gewicht = leichter).",
+   "Knie auf das Polster, Griffe fassen.",
+   "Klimmzug oder Dip ausführen, Körper kontrolliert halten.",
+   "Langsam zurück, nicht fallen lassen."
+  ],
+  "images": [
+   "Dip_Machine/0.webp",
+   "Dip_Machine/1.webp"
+  ],
+  "demoRef": "Dip_Machine"
+ },
+ {
+  "id": "gym80-sygnum-3018-standing-calf-raise-machine",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3018",
+  "name": "Standing Calf Raise Machine",
+  "primary": [
+   "CALVES"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Schultern unter die Polster, Ballen auf die Kante.",
+   "Ferse tief absenken.",
+   "Hoch auf die Zehenspitzen.",
+   "Kurz halten, langsam senken."
+  ],
+  "images": [
+   "Standing_Calf_Raises/0.webp",
+   "Standing_Calf_Raises/1.webp"
+  ],
+  "demoRef": "Standing_Calf_Raises"
+ },
+ {
+  "id": "gym80-sygnum-3020-lat-pulldown-machine",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3020",
+  "name": "Lat Pulldown Machine",
+  "primary": [
+   "LATS"
+  ],
+  "secondary": [
+   "BICEPS",
+   "UPPER_BACK"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Oberschenkelpolster so einstellen, dass du fest sitzt.",
+   "Griffe greifen, leicht zurücklehnen.",
+   "Ellbogen nach unten zu den Hüften ziehen.",
+   "Langsam hochführen, Schultern nicht hochziehen."
+  ],
+  "images": [
+   "Wide-Grip_Lat_Pulldown/0.webp",
+   "Wide-Grip_Lat_Pulldown/1.webp"
+  ],
+  "demoRef": "Wide-Grip_Lat_Pulldown"
+ },
+ {
+  "id": "gym80-sygnum-3021-butterfly-with-pads",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3021",
+  "name": "Butterfly with Pads",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitzhöhe so wählen, dass Ellbogen/Unterarme etwa auf Schulterhöhe liegen.",
+   "Brust raus, Schulterblätter an die Lehne.",
+   "Arme in einem Bogen vor der Brust zusammenführen.",
+   "Langsam öffnen, Dehnung in der Brust, nicht über die Schulterlinie hinaus."
+  ],
+  "images": [
+   "Butterfly/0.webp",
+   "Butterfly/1.webp"
+  ],
+  "demoRef": "Butterfly"
+ },
+ {
+  "id": "gym80-sygnum-3022-butterfly",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3022",
+  "name": "Butterfly",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitzhöhe so wählen, dass Ellbogen/Unterarme etwa auf Schulterhöhe liegen.",
+   "Brust raus, Schulterblätter an die Lehne.",
+   "Arme in einem Bogen vor der Brust zusammenführen.",
+   "Langsam öffnen, Dehnung in der Brust, nicht über die Schulterlinie hinaus."
+  ],
+  "images": [
+   "Butterfly/0.webp",
+   "Butterfly/1.webp"
+  ],
+  "demoRef": "Butterfly"
+ },
+ {
+  "id": "gym80-sygnum-3023n-incline-chest-press",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3023N",
+  "name": "Incline Chest Press",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Griffe auf Höhe der oberen Brust starten.",
+   "Schulterblätter an die Lehne ziehen.",
+   "Schräg nach oben drücken, Ellbogen nicht sperren.",
+   "Kontrolliert zurück bis zur Dehnung."
+  ],
+  "images": [
+   "Leverage_Incline_Chest_Press/0.webp",
+   "Leverage_Incline_Chest_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Incline_Chest_Press"
+ },
+ {
+  "id": "gym80-pure-kraft-4018-t-bar-row",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4018",
+  "name": "T-Bar Row",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "LATS",
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Brust ans Pad, Griffe fest umfassen.",
+   "Rücken gerade halten.",
+   "Zur Brust ziehen, Ellbogen eng.",
+   "Langsam senken, volle Dehnung."
+  ],
+  "images": [
+   "Lying_T-Bar_Row/0.webp",
+   "Lying_T-Bar_Row/1.webp"
+  ],
+  "demoRef": "Lying_T-Bar_Row"
+ },
+ {
+  "id": "gym80-pure-kraft-4023-45-degrees-linear-leg-press",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4023",
+  "name": "45 Degrees Linear Leg Press",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Rücken und Gesäß flach auf die Lehne.",
+   "Füße schulterbreit auf die Platte.",
+   "Plattform wegdrücken, Knie nicht sperren.",
+   "Kontrolliert zurück, Becken bleibt am Polster."
+  ],
+  "images": [
+   "Leg_Press/0.webp",
+   "Leg_Press/1.webp"
+  ],
+  "demoRef": "Leg_Press"
+ },
+ {
+  "id": "gym80-pure-kraft-4026-seated-calf-raise",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4026",
+  "name": "Seated Calf Raise",
+  "primary": [
+   "CALVES"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Ballen auf die Platte, Knie unter dem Polster.",
+   "Ferse tief sinken lassen (Dehnung).",
+   "Hoch auf die Zehenspitzen drücken.",
+   "Oben kurz halten."
+  ],
+  "images": [
+   "Seated_Calf_Raise/0.webp",
+   "Seated_Calf_Raise/1.webp"
+  ],
+  "demoRef": "Seated_Calf_Raise"
+ },
+ {
+  "id": "gym80-pure-kraft-4038n-squat-machine",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4038N",
+  "name": "Squat Machine",
+  "primary": [
+   "QUADS",
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "LOWER_BACK"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Schultern unter die Polster, Füße etwa schulterbreit.",
+   "Sicherung lösen.",
+   "Kontrolliert tief beugen.",
+   "Kraftvoll hochdrücken."
+  ],
+  "images": [
+   "Hack_Squat/0.webp",
+   "Hack_Squat/1.webp"
+  ],
+  "demoRef": "Hack_Squat"
+ },
+ {
+  "id": "gym80-pure-kraft-4159n-hack-squat",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4159N",
+  "name": "Hack Squat",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Schultern unter die Polster, Rücken fest anlegen.",
+   "Füße etwa schulterbreit.",
+   "Sicherung lösen und tief beugen.",
+   "Aus den Beinen hochdrücken, Knie nicht sperren."
+  ],
+  "images": [
+   "Hack_Squat/0.webp",
+   "Hack_Squat/1.webp"
+  ],
+  "demoRef": "Hack_Squat"
+ },
+ {
+  "id": "gym80-pure-kraft-4307-lying-abdominal",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4307",
+  "name": "Lying Abdominal",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitz so einstellen, dass die Drehachse auf Höhe des Nabels liegt.",
+   "Griffe/Polster fassen.",
+   "Oberkörper einrollen, Bauch anspannen.",
+   "Langsam zurück."
+  ],
+  "images": [
+   "Ab_Crunch_Machine/0.webp",
+   "Ab_Crunch_Machine/1.webp"
+  ],
+  "demoRef": "Ab_Crunch_Machine"
+ },
+ {
+  "id": "gym80-pure-kraft-4311-lat-pulldown-dual",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4311",
+  "name": "Lat Pulldown Dual",
+  "primary": [
+   "LATS"
+  ],
+  "secondary": [
+   "BICEPS",
+   "UPPER_BACK"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Oberschenkelpolster so einstellen, dass du fest sitzt.",
+   "Griffe greifen, leicht zurücklehnen.",
+   "Ellbogen nach unten zu den Hüften ziehen.",
+   "Langsam hochführen, Schultern nicht hochziehen."
+  ],
+  "images": [
+   "Wide-Grip_Lat_Pulldown/0.webp",
+   "Wide-Grip_Lat_Pulldown/1.webp"
+  ],
+  "demoRef": "Wide-Grip_Lat_Pulldown"
+ },
+ {
+  "id": "gym80-pure-kraft-4314-seated-leg-press-dual",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4314",
+  "name": "Seated Leg Press Dual",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Rücken und Gesäß flach auf die Lehne.",
+   "Füße schulterbreit auf die Platte.",
+   "Plattform wegdrücken, Knie nicht sperren.",
+   "Kontrolliert zurück, Becken bleibt am Polster."
+  ],
+  "images": [
+   "Leg_Press/0.webp",
+   "Leg_Press/1.webp"
+  ],
+  "demoRef": "Leg_Press"
+ },
+ {
+  "id": "gym80-pure-kraft-4317-ab-swing",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4317",
+  "name": "Ab Swing",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitz so einstellen, dass die Drehachse auf Höhe des Nabels liegt.",
+   "Griffe/Polster fassen.",
+   "Oberkörper einrollen, Bauch anspannen.",
+   "Langsam zurück."
+  ],
+  "images": [
+   "Ab_Crunch_Machine/0.webp",
+   "Ab_Crunch_Machine/1.webp"
+  ],
+  "demoRef": "Ab_Crunch_Machine"
+ },
+ {
+  "id": "gym80-pure-kraft-4318-bent-over-row",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4318",
+  "name": "Bent Over Row",
+  "primary": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Brust ans Pad, Rücken gerade.",
+   "Beide Arme ziehen unabhängig voneinander (Iso-Lateral).",
+   "Zum Körper ziehen, Schulterblätter zusammen.",
+   "Kontrolliert strecken."
+  ],
+  "images": [
+   "Leverage_Iso_Row/0.webp",
+   "Leverage_Iso_Row/1.webp"
+  ],
+  "demoRef": "Leverage_Iso_Row"
+ },
+ {
+  "id": "gym80-pure-kraft-4319-low-row-dual",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4319",
+  "name": "Low Row Dual",
+  "primary": [
+   "LATS"
+  ],
+  "secondary": [
+   "UPPER_BACK",
+   "BICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Brust ans Pad, Füße fest aufstellen.",
+   "Griffe greifen, Schulterblätter nach hinten/unten.",
+   "Zum Körper ziehen, Ellbogen eng.",
+   "Langsam zurück, Dehnung im Latissimus."
+  ],
+  "images": [
+   "Leverage_Iso_Row/0.webp",
+   "Leverage_Iso_Row/1.webp"
+  ],
+  "demoRef": "Leverage_Iso_Row"
+ },
+ {
+  "id": "gym80-pure-kraft-4320-shoulder-press-dual",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4320",
+  "name": "Shoulder Press Dual",
+  "primary": [
+   "FRONT_DELTS"
+  ],
+  "secondary": [
+   "SIDE_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Griffe auf Kinn-/Schulterhöhe starten.",
+   "Rücken anlegen, Rumpf anspannen.",
+   "Griffe nach oben drücken, Ellbogen nicht ganz sperren.",
+   "Kontrolliert bis auf Schulterhöhe absenken."
+  ],
+  "images": [
+   "Leverage_Shoulder_Press/0.webp",
+   "Leverage_Shoulder_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Shoulder_Press"
+ },
+ {
+  "id": "gym80-pure-kraft-4321-gluteus-kick-machine",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4321",
+  "name": "Gluteus Kick Machine",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Stütz dich ab, Fuß am Polster.",
+   "Bein nach hinten strecken, Gesäß anspannen.",
+   "Oben kurz halten.",
+   "Langsam zurück, Rücken bleibt stabil."
+  ],
+  "images": [
+   "One-Legged_Cable_Kickback/0.webp",
+   "One-Legged_Cable_Kickback/1.webp"
+  ],
+  "demoRef": "One-Legged_Cable_Kickback"
+ },
+ {
+  "id": "gym80-pure-kraft-4322-seated-row-dual",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4322",
+  "name": "Seated Row Dual",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "LATS",
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Brustpolster so einstellen, dass die Arme gestreckt die Griffe erreichen.",
+   "Aufrecht sitzen, Schulterblätter leicht zusammen.",
+   "Griffe zum Oberkörper ziehen, Ellbogen nah am Körper.",
+   "Langsam strecken, Schulterblätter mitführen."
+  ],
+  "images": [
+   "Seated_Cable_Rows/0.webp",
+   "Seated_Cable_Rows/1.webp"
+  ],
+  "demoRef": "Seated_Cable_Rows"
+ },
+ {
+  "id": "gym80-pure-kraft-4324-45-degrees-pivot-leg-press",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4324",
+  "name": "45 Degrees Pivot Leg Press",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Rücken und Gesäß flach auf die Lehne.",
+   "Füße schulterbreit auf die Platte.",
+   "Plattform wegdrücken, Knie nicht sperren.",
+   "Kontrolliert zurück, Becken bleibt am Polster."
+  ],
+  "images": [
+   "Leg_Press/0.webp",
+   "Leg_Press/1.webp"
+  ],
+  "demoRef": "Leg_Press"
+ },
+ {
+  "id": "gym80-pure-kraft-4325-shoulder-lateral-raise-dual",
+  "brand": "Gym80",
+  "line": "Pure Kraft",
+  "type": "PLATE",
+  "model": "4325",
+  "name": "Shoulder Lateral Raise Dual",
+  "primary": [
+   "SIDE_DELTS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Drehachse auf Schulterhöhe liegt.",
+   "Unterarme/Ellbogen an die Pads legen.",
+   "Arme seitlich bis etwa Schulterhöhe anheben.",
+   "Langsam absenken, ohne Schwung."
+  ],
+  "images": [
+   "Cable_Seated_Lateral_Raise/0.webp",
+   "Cable_Seated_Lateral_Raise/1.webp"
+  ],
+  "demoRef": "Cable_Seated_Lateral_Raise"
+ }
+]

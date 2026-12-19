@@ -11,6 +11,13 @@ import de.gymtracker.core.seed.SeedMapping
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.ExerciseMuscleEntity
+import de.gymtracker.data.machines.MachineCatalog
+import de.gymtracker.data.machines.MachineSeed
+import de.gymtracker.core.model.Equipment
+import de.gymtracker.core.model.ExerciseCategory
+import de.gymtracker.core.model.ForceType
+import de.gymtracker.core.model.Mechanic
+import de.gymtracker.core.model.Muscle
 import org.json.JSONArray
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -24,6 +31,7 @@ import javax.inject.Singleton
 class ExerciseSeeder @Inject constructor(
     @ApplicationContext private val context: Context,
     private val db: GymDatabase,
+    private val machines: MachineCatalog,
 ) {
     private val prefs get() = context.getSharedPreferences("seed", Context.MODE_PRIVATE)
 
@@ -46,6 +54,13 @@ class ExerciseSeeder @Inject constructor(
                 dao.insertWithMuscles(m.toEntity(), m.toMuscleEntities())
                 inserted++
             }
+            // Gerätekatalog (Hoist, Hammer Strength, Gym80) als Übungen mit Maschinen-Equipment.
+            for (seed in machines.seeds) {
+                val externalId = seed.machine.externalId
+                if (dao.getByExternalId(externalId) != null) continue
+                dao.insertWithMuscles(seed.toEntity(), seed.toMuscleEntities())
+                inserted++
+            }
             inserted
         }
     }
@@ -53,7 +68,7 @@ class ExerciseSeeder @Inject constructor(
     companion object {
         const val ASSET_FILE = "exercises.json"
         /** Bei neuen Seed-Daten erhöhen. Der Import ergänzt nur fehlende Übungen. */
-        const val SEED_VERSION = 1
+        const val SEED_VERSION = 2
         private const val KEY_VERSION = "exercise_seed_version"
 
         fun parse(json: String): List<SeedExercise> {
@@ -95,3 +110,18 @@ internal fun MappedExercise.toEntity() = ExerciseEntity(
 internal fun MappedExercise.toMuscleEntities(): List<ExerciseMuscleEntity> =
     primary.map { ExerciseMuscleEntity(0, it, MuscleRole.PRIMARY) } +
         secondary.map { ExerciseMuscleEntity(0, it, MuscleRole.SECONDARY) }
+
+internal fun MachineSeed.toEntity() = ExerciseEntity(
+    externalId = machine.externalId,
+    name = machine.exerciseName,
+    equipment = Equipment.MACHINE,
+    category = ExerciseCategory.STRENGTH,
+    mechanic = Mechanic.valueOf(mechanic),
+    force = ForceType.valueOf(force),
+    instructions = instructions.joinToString("\n"),
+    imagePaths = images,
+)
+
+internal fun MachineSeed.toMuscleEntities(): List<ExerciseMuscleEntity> =
+    primary.map { ExerciseMuscleEntity(0, Muscle.valueOf(it), MuscleRole.PRIMARY) } +
+        secondary.map { ExerciseMuscleEntity(0, Muscle.valueOf(it), MuscleRole.SECONDARY) }

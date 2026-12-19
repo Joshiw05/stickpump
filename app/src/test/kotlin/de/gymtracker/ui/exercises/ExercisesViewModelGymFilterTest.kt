@@ -51,7 +51,7 @@ class ExercisesViewModelGymFilterTest {
         db.exerciseDao().insert(ExerciseEntity(name = "Kurzhantel-Rudern", equipment = Equipment.DUMBBELL, isCustom = true))
         db.exerciseDao().insert(ExerciseEntity(name = "Klimmzug", equipment = Equipment.BODYWEIGHT, isCustom = true))
 
-        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), gyms)
+        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), gyms, de.gymtracker.data.machines.MachineCatalog(androidx.test.core.app.ApplicationProvider.getApplicationContext()))
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.exercises.collect {} }
 
         assertEquals(3, vm.exercises.first { it.size == 3 }.size)

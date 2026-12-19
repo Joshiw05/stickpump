@@ -53,6 +53,8 @@ fun ExercisesScreen(
     val strengthOnly by viewModel.strengthOnly.collectAsState()
     val gymOnly by viewModel.gymOnly.collectAsState()
     val exercises by viewModel.exercises.collectAsState()
+    val brand by viewModel.brand.collectAsState()
+    val line by viewModel.line.collectAsState()
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -69,6 +71,40 @@ fun ExercisesScreen(
                 },
                 singleLine = true,
             )
+            // Gerätesuche: Hersteller (und Linie) wählen, um Übungen am konkreten Gerät zu finden.
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                item {
+                    FilterChip(
+                        selected = brand == null,
+                        onClick = { viewModel.selectBrand(null) },
+                        label = { Text("Alle Geräte") },
+                    )
+                }
+                items(viewModel.catalog.index.brands) { b ->
+                    FilterChip(
+                        selected = brand == b,
+                        onClick = { viewModel.selectBrand(if (brand == b) null else b) },
+                        label = { Text(b) },
+                    )
+                }
+            }
+            if (brand != null) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(viewModel.catalog.index.lines(brand)) { l ->
+                        FilterChip(
+                            selected = line == l,
+                            onClick = { viewModel.selectLine(l) },
+                            label = { Text(l) },
+                        )
+                    }
+                }
+            }
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
                     FilterChip(

@@ -39,6 +39,12 @@ val LICENSE_ENTRIES = listOf(
         "github.com/yuhonas/free-exercise-db",
     ),
     LicenseEntry(
+        "Gerätekatalog (Hoist, Hammer Strength, Gym80)",
+        "eigene Zusammenstellung",
+        "Gerätenamen und Modellnummern aus den öffentlichen Herstellerkatalogen (nur Fakten, keine Texte oder Bilder). Hoist, Hammer Strength und Gym80 sind Marken ihrer Inhaber, die App steht in keiner Verbindung zu ihnen. Beschreibungen sind eigene Texte, die Bewegungsanimationen nutzen die gemeinfreien Bilder von free-exercise-db.",
+        "hoistfitness.com, lifefitness.com, gym80.de",
+    ),
+    LicenseEntry(
         "react-native-body-highlighter",
         "MIT, © 2022 ELABBASSI Hicham",
         "Umrisse der Körperkarte (vorne und hinten). Die Pfade wurden in ein eigenes Format umgewandelt, der volle Lizenztext steht unten.",

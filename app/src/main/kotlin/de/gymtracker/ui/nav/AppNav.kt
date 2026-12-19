@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.Settings
@@ -54,6 +55,7 @@ enum class TopLevelDestination(
     val icon: ImageVector,
 ) {
     TODAY("today", R.string.nav_today, Icons.Filled.Today),
+    CALENDAR("calendar", R.string.nav_calendar, Icons.Filled.CalendarMonth),
     PLANS("plans", R.string.nav_plans, Icons.AutoMirrored.Filled.ListAlt),
     EXERCISES("exercises", R.string.nav_exercises, Icons.Filled.FitnessCenter),
     PROGRESS("progress", R.string.nav_progress, Icons.Filled.BarChart),
@@ -92,10 +94,13 @@ fun AppNav() {
             modifier = Modifier.padding(innerPadding),
         ) {
             TopLevelDestination.entries
-                .filter { it != TopLevelDestination.EXERCISES && it != TopLevelDestination.PROGRESS && it != TopLevelDestination.TODAY && it != TopLevelDestination.PLANS && it != TopLevelDestination.SETTINGS }
+                .filter { it != TopLevelDestination.CALENDAR && it != TopLevelDestination.EXERCISES && it != TopLevelDestination.PROGRESS && it != TopLevelDestination.TODAY && it != TopLevelDestination.PLANS && it != TopLevelDestination.SETTINGS }
                 .forEach { destination ->
                     composable(destination.route) { PlaceholderScreen(destination) }
                 }
+            composable(TopLevelDestination.CALENDAR.route) {
+                de.gymtracker.ui.calendar.CalendarScreen(onOpenSession = { navController.navigate("today/session/$it") })
+            }
             composable(TopLevelDestination.PROGRESS.route) { de.gymtracker.ui.progress.ProgressScreen() }
             composable(TopLevelDestination.TODAY.route) {
                 TrainingScreen(

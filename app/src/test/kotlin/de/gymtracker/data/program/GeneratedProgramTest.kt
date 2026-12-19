@@ -34,7 +34,7 @@ class GeneratedProgramTest {
     fun setUp() = runTest {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(ctx, GymDatabase::class.java).allowMainThreadQueries().build()
-        ExerciseSeeder(ctx, db).seedIfNeeded()
+        ExerciseSeeder(ctx, db, de.gymtracker.data.machines.MachineCatalog(ctx)).seedIfNeeded()
     }
 
     @After

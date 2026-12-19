@@ -32,7 +32,15 @@ import javax.inject.Inject
 class ExercisesViewModel @Inject constructor(
     private val repo: ExerciseRepository,
     gymRepo: GymRepository,
+    val catalog: de.gymtracker.data.machines.MachineCatalog,
 ) : ViewModel() {
+
+    /** Hersteller- und Linienfilter (Gerätekatalog). */
+    val brand = MutableStateFlow<String?>(null)
+    val line = MutableStateFlow<String?>(null)
+
+    fun selectBrand(b: String?) { brand.value = b; line.value = null }
+    fun selectLine(l: String?) { line.value = if (line.value == l) null else l }
 
     val query = MutableStateFlow("")
     val equipment = MutableStateFlow<Set<Equipment>>(emptySet())
@@ -50,6 +58,9 @@ class ExercisesViewModel @Inject constructor(
             .combine(strengthOnly) { list, only ->
                 if (only) list.filter { it.exercise.category == ExerciseCategory.STRENGTH || it.exercise.isCustom } else list
             }
+            .combine(combine(brand, line) { b, l -> b to l }) { list, (b, l) ->
+                if (b == null && l == null) list else list.filter { catalog.index.matches(it.exercise.externalId, b, l) }
+            }
             .combine(gymOnly) { list, only -> list to only }
             .combine(gymEquipment) { (list, only), available ->
                 if (only && available != null) list.filter { it.exercise.equipment in available } else list
@@ -65,6 +76,7 @@ class ExerciseDetailViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val repo: ExerciseRepository,
     private val gymRepo: GymRepository,
+    val catalog: de.gymtracker.data.machines.MachineCatalog,
 ) : ViewModel() {
     private val id: Long = checkNotNull(savedState["id"])
     val exercise = MutableStateFlow<ExerciseWithMuscles?>(null)
