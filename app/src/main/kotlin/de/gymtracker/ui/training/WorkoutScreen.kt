@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -33,6 +35,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.CardDefaults
+import de.gymtracker.core.workout.CardioMath
+import de.gymtracker.data.db.entity.CardioLogEntity
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -82,7 +95,29 @@ fun WorkoutScreen(
     val restDefault by viewModel.restSeconds.collectAsState()
     val previous by viewModel.previous.collectAsState()
     val suggestions by viewModel.suggestions.collectAsState()
+    val message by viewModel.message.collectAsState()
+    val supersetHint by viewModel.supersetHint.collectAsState()
+    val revisions by viewModel.revisions.collectAsState()
     var showFinish by remember { mutableStateOf(false) }
+    var showCardio by remember { mutableStateOf(false) }
+    var topMenu by remember { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(message) {
+        message?.let {
+            snackbar.showSnackbar(it)
+            viewModel.consumeMessage()
+        }
+    }
+
+    // Ab Android 13 braucht die Benachrichtigung der Pause eine Erlaubnis; einmal beim Start des Trainings fragen.
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            androidx.core.content.ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
 
     // Bildschirm anlassen, solange trainiert wird.
     val view = LocalView.current
@@ -93,7 +128,7 @@ fun WorkoutScreen(
 
     LaunchedEffect(pickedExerciseId) {
         if (pickedExerciseId != null) {
-            viewModel.addExercise(pickedExerciseId)
+            viewModel.onPicked(pickedExerciseId)
             onPickedConsumed()
         }
     }
@@ -116,14 +151,38 @@ fun WorkoutScreen(
                     IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
                 },
                 actions = {
+                    Box {
+                        IconButton(onClick = { topMenu = true }) { Icon(Icons.Filled.MoreVert, null) }
+                        DropdownMenu(expanded = topMenu, onDismissRequest = { topMenu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.workout_warmups_all)) },
+                                onClick = { viewModel.addWarmupsForAll(); topMenu = false },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.workout_add_cardio)) },
+                                onClick = { showCardio = true; topMenu = false },
+                            )
+                        }
+                    }
                     Button(onClick = { showFinish = true }, modifier = Modifier.padding(end = 8.dp)) {
                         Text(stringResource(R.string.workout_finish))
                     }
                 },
             )
         },
+        snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             Column {
+                supersetHint?.let { hint ->
+                    Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            hint,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        )
+                    }
+                }
                 RestBar(
                     timer = rest,
                     nowMs = now,
@@ -147,8 +206,17 @@ fun WorkoutScreen(
                     ex = ex,
                     previous = previous[ex.exercise.id].orEmpty(),
                     suggestion = suggestions[ex.sessionExercise.id],
+                    revision = revisions[ex.sessionExercise.id] ?: 0,
+                    supersetLetter = ex.sessionExercise.supersetGroup?.let { 'A' + ((it - 1).coerceAtLeast(0) % 26) },
+                    onPickFromLibrary = {
+                        viewModel.prepareSwapFromLibrary(ex.sessionExercise.id)
+                        onAddExercise()
+                    },
                     viewModel = viewModel,
                 )
+            }
+            items(full?.cardio.orEmpty().sortedBy { it.performedAt }, key = { "cardio-${it.id}" }) { log ->
+                CardioCard(log, onDelete = { viewModel.deleteCardio(log) })
             }
             item {
                 OutlinedButton(onClick = onAddExercise, modifier = Modifier.fillMaxWidth()) {
@@ -157,6 +225,16 @@ fun WorkoutScreen(
                 }
             }
         }
+    }
+
+    if (showCardio) {
+        CardioDialog(
+            onDismiss = { showCardio = false },
+            onSave = { activity, seconds, meters ->
+                viewModel.addCardio(activity, seconds, meters)
+                showCardio = false
+            },
+        )
     }
 
     if (showFinish) {
@@ -224,7 +302,7 @@ private fun RestBar(
 }
 
 @Composable
-private fun SuggestionLine(s: Suggestion) {
+private fun SuggestionLine(s: Suggestion, onApply: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     val reps = s.reps.distinct().let { if (it.size == 1) "${s.sets}×${it.single()}" else s.reps.joinToString("/") }
     val weight = if (s.weightKg > 0) NumberInput.formatWeight(s.weightKg) + " kg × " else ""
@@ -240,6 +318,9 @@ private fun SuggestionLine(s: Suggestion) {
             color = color,
         )
         if (expanded) Text(s.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    TextButton(onClick = onApply, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
+        Text(stringResource(R.string.workout_apply_suggestion), style = MaterialTheme.typography.labelMedium)
     }
 }
 
@@ -264,17 +345,38 @@ private fun ExerciseCard(
     ex: SessionExerciseWithSets,
     previous: List<SetHistoryRow>,
     suggestion: Suggestion?,
+    revision: Int,
+    supersetLetter: Char?,
+    onPickFromLibrary: () -> Unit,
     viewModel: WorkoutViewModel,
 ) {
     var menu by remember { mutableStateOf(false) }
+    var showSwap by remember { mutableStateOf(false) }
     var showPlates by remember { mutableStateOf(false) }
     var showNotes by remember(ex.sessionExercise.id) { mutableStateOf(ex.sessionExercise.notes.isNotEmpty()) }
     val sets = ex.sets.sortedBy { it.position }
-    Card(Modifier.fillMaxWidth()) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = if (supersetLetter != null) {
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f))
+        } else {
+            CardDefaults.cardColors()
+        },
+    ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(ex.exercise.name, style = MaterialTheme.typography.titleMedium)
+                    if (supersetLetter != null) {
+                        Text(
+                            stringResource(R.string.workout_superset_label, supersetLetter.toString()),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                    }
+                    Text(
+                        ex.exercise.name + (ex.sessionExercise.replacedExerciseId?.let { " ⇄" } ?: ""),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
                     if (previous.isNotEmpty()) {
                         Text(
                             stringResource(R.string.workout_last_time) + " " + previous.take(5).joinToString(" · ") {
@@ -284,7 +386,7 @@ private fun ExerciseCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    if (suggestion != null) SuggestionLine(suggestion)
+                    if (suggestion != null) SuggestionLine(suggestion, onApply = { viewModel.applySuggestion(ex.sessionExercise.id) })
                 }
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, null) }
@@ -293,6 +395,25 @@ private fun ExerciseCard(
                             text = { Text(stringResource(R.string.exercise_notes)) },
                             onClick = { showNotes = !showNotes; menu = false },
                         )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.workout_add_warmups)) },
+                            onClick = { viewModel.addWarmups(ex.sessionExercise.id); menu = false },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.workout_swap_exercise)) },
+                            onClick = { viewModel.loadAlternatives(ex.sessionExercise.id); showSwap = true; menu = false },
+                        )
+                        if (ex.sessionExercise.supersetGroup == null) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.workout_superset_link)) },
+                                onClick = { viewModel.linkSuperset(ex.sessionExercise.id); menu = false },
+                            )
+                        } else {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.workout_superset_unlink)) },
+                                onClick = { viewModel.unlinkSuperset(ex.sessionExercise.id); menu = false },
+                            )
+                        }
                         if (ex.exercise.equipment in plateEquipment) {
                             DropdownMenuItem(
                                 text = { Text("Scheibenrechner") },
@@ -305,6 +426,35 @@ private fun ExerciseCard(
                         )
                     }
                 }
+            }
+            if (showSwap) {
+                val alternatives by viewModel.alternatives.collectAsState()
+                AlertDialog(
+                    onDismissRequest = { showSwap = false },
+                    title = { Text(stringResource(R.string.workout_swap_title, ex.exercise.name)) },
+                    text = {
+                        Column(Modifier.verticalScroll(rememberScrollState())) {
+                            if (alternatives.isEmpty()) {
+                                Text(stringResource(R.string.workout_swap_none), style = MaterialTheme.typography.bodyMedium)
+                            }
+                            alternatives.forEach { alt ->
+                                TextButton(
+                                    onClick = { viewModel.swap(ex.sessionExercise.id, alt.id); showSwap = false },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Column(Modifier.fillMaxWidth()) {
+                                        Text(alt.name)
+                                        Text(alt.equipment.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showSwap = false; onPickFromLibrary() }) { Text(stringResource(R.string.workout_swap_library)) }
+                    },
+                    dismissButton = { TextButton(onClick = { showSwap = false }) { Text(stringResource(R.string.cancel)) } },
+                )
             }
             if (showPlates) {
                 PlateCalculatorDialog(
@@ -330,7 +480,7 @@ private fun ExerciseCard(
                     SetType.DROP -> "D"
                     SetType.WORKING -> (++workingIndex).toString()
                 }
-                key(set.id) { SetRow(set, label, viewModel) }
+                key(set.id, revision) { SetRow(set, label, viewModel) }
             }
             TextButton(onClick = { viewModel.addSet(ex.sessionExercise.id) }) {
                 Icon(Icons.Filled.Add, null)
@@ -400,6 +550,10 @@ private fun SetRow(set: LoggedSetEntity, label: String, vm: WorkoutViewModel) {
                         },
                     )
                     DropdownMenuItem(
+                        text = { Text(stringResource(R.string.set_add_drop)) },
+                        onClick = { vm.addDropSet(current()); menu = false },
+                    )
+                    DropdownMenuItem(
                         text = { Text(stringResource(R.string.set_delete)) },
                         onClick = { vm.deleteSet(set); menu = false },
                     )
@@ -457,4 +611,69 @@ fun setTypeLabel(t: SetType): Int = when (t) {
     SetType.WORKING -> R.string.set_type_working
     SetType.WARMUP -> R.string.set_type_warmup
     SetType.DROP -> R.string.set_type_drop
+}
+
+
+@Composable
+private fun CardioCard(log: CardioLogEntity, onDelete: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.DirectionsRun, null, modifier = Modifier.padding(end = 12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(log.activity, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    CardioMath.summary(log.activity, log.durationSeconds, log.distanceMeters),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, stringResource(R.string.set_delete)) }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CardioDialog(onDismiss: () -> Unit, onSave: (String, Int, Double?) -> Unit) {
+    var activity by remember { mutableStateOf(CardioMath.ACTIVITIES.first()) }
+    var minutes by remember { mutableStateOf("") }
+    var km by remember { mutableStateOf("") }
+    val seconds = CardioMath.parsePositive(minutes)?.let { (it * 60).toInt() }
+    val distanceText = km.trim()
+    val meters = CardioMath.parsePositive(distanceText)?.let { it * 1000 }
+    val distanceInvalid = distanceText.isNotEmpty() && meters == null
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.workout_add_cardio)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    CardioMath.ACTIVITIES.forEach { a ->
+                        FilterChip(selected = a == activity, onClick = { activity = a }, label = { Text(a) })
+                    }
+                }
+                OutlinedTextField(
+                    value = minutes,
+                    onValueChange = { minutes = it },
+                    label = { Text(stringResource(R.string.cardio_minutes)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                )
+                OutlinedTextField(
+                    value = km,
+                    onValueChange = { km = it },
+                    label = { Text(stringResource(R.string.cardio_km)) },
+                    isError = distanceInvalid,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = seconds != null && seconds > 0 && !distanceInvalid, onClick = { onSave(activity, seconds!!, meters) }) {
+                Text(stringResource(R.string.edit_save))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }

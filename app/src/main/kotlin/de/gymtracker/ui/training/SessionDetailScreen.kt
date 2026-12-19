@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.workout.CardioMath
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -72,10 +73,21 @@ fun SessionDetailScreen(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
+            items(f.cardio.sortedBy { it.performedAt }, key = { "cardio-${it.id}" }) { log ->
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(log.activity, style = MaterialTheme.typography.titleMedium)
+                        Text(CardioMath.summary(log.activity, log.durationSeconds, log.distanceMeters))
+                    }
+                }
+            }
             items(f.exercises.sortedBy { it.sessionExercise.position }, key = { it.sessionExercise.id }) { ex ->
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(ex.exercise.name, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            ex.exercise.name + (ex.sessionExercise.replacedExerciseId?.let { " ⇄" } ?: ""),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
                         var n = 0
                         ex.sets.sortedBy { it.position }.forEach { s ->
                             val label = when (s.setType) {

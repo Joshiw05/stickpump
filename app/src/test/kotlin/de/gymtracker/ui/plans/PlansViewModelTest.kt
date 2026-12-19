@@ -67,6 +67,7 @@ class PlansViewModelTest {
 
         vm.addWeek(copyLast = true)
         val two = vm.program.first { p -> p?.weeks?.size == 2 && p.weeks.all { w -> w.days.isNotEmpty() && w.days.all { it.exercises.isNotEmpty() } } }!!
+        vm.selectedWeek.first { it == 1 } // wird erst nach dem DB-Update gesetzt
         assertEquals(1, vm.selectedWeek.value)
         assertEquals(1, two.weeks.first { it.week.weekIndex == 1 }.days.single().exercises.size)
 
@@ -75,6 +76,7 @@ class PlansViewModelTest {
 
         vm.deleteWeek()
         vm.program.first { it?.weeks?.size == 1 }
+        vm.selectedWeek.first { it == 0 }
         assertEquals(0, vm.selectedWeek.value)
 
         val pe = vm.program.value!!.weeks.single().days.single().exercises.single().plannedExercise.id

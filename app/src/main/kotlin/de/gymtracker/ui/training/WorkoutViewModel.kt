@@ -5,7 +5,14 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.gymtracker.core.model.SetType
 import de.gymtracker.core.workout.RestTimerState
+import de.gymtracker.AppState
 import de.gymtracker.data.Haptics
+import de.gymtracker.data.RestNotifier
+import de.gymtracker.core.workout.CardioMath
+import de.gymtracker.core.workout.Superset
+import de.gymtracker.core.workout.SupersetMember
+import de.gymtracker.data.db.entity.CardioLogEntity
+import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.LoggedSetEntity
 import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.SessionFull
@@ -43,6 +50,7 @@ class WorkoutViewModel @Inject constructor(
     private val repo: WorkoutRepository,
     private val haptics: Haptics,
     private val progression: ProgressionService,
+    private val restNotifier: RestNotifier,
 ) : ViewModel() {
 
     val session: StateFlow<SessionFull?> = repo.observeRunning()
@@ -102,6 +110,115 @@ class WorkoutViewModel @Inject constructor(
         }
     }
 
+    /** Übung, die gerade über die Bibliothek getauscht wird (der Picker liefert nur eine ID zurück). */
+    private var pendingSwap: Long? = null
+
+    fun prepareSwapFromLibrary(sessionExerciseId: Long) {
+        pendingSwap = sessionExerciseId
+    }
+
+    /** Ergebnis des Übungs-Pickers: tauscht, wenn ein Tausch vorbereitet wurde, sonst hinzufügen. */
+    fun onPicked(exerciseId: Long) {
+        val swap = pendingSwap
+        pendingSwap = null
+        if (swap != null) swap(swap, exerciseId) else addExercise(exerciseId)
+    }
+
+    /** Wird hochgezählt, wenn Sätze von außen geändert wurden und die Eingabefelder neu starten müssen. */
+    val revisions = MutableStateFlow<Map<Long, Int>>(emptyMap())
+
+    private fun bump(sessionExerciseId: Long) = revisions.update { it + (sessionExerciseId to ((it[sessionExerciseId] ?: 0) + 1)) }
+
+    /** Ergebnis der letzten Aktion zum Anzeigen (Snackbar-artige Meldung); wird von der UI konsumiert. */
+    val message = MutableStateFlow<String?>(null)
+
+    fun consumeMessage() {
+        message.value = null
+    }
+
+    fun addWarmups(sessionExerciseId: Long) {
+        viewModelScope.launch {
+            val n = repo.addWarmups(sessionExerciseId)
+            message.value = if (n > 0) "$n Aufwärmsätze hinzugefügt" else "Kein Aufwärmen nötig oder noch kein Arbeitsgewicht eingetragen"
+            bump(sessionExerciseId)
+        }
+    }
+
+    fun addWarmupsForAll() {
+        viewModelScope.launch {
+            val s = repo.runningSessionId() ?: return@launch
+            val n = repo.addWarmupsForAll(s)
+            message.value = if (n > 0) "$n Aufwärmsätze hinzugefügt" else "Kein Aufwärmen nötig oder noch keine Arbeitsgewichte eingetragen"
+            session.value?.exercises?.forEach { bump(it.sessionExercise.id) }
+        }
+    }
+
+    fun addDropSet(set: LoggedSetEntity) {
+        viewModelScope.launch {
+            val id = repo.addDropSet(set.id, set.sessionExerciseId)
+            if (id == null) message.value = "Kein leichteres Gewicht einstellbar"
+            bump(set.sessionExerciseId)
+        }
+    }
+
+    /** Ersatzvorschläge für den Tausch-Dialog. */
+    val alternatives = MutableStateFlow<List<ExerciseEntity>>(emptyList())
+
+    fun loadAlternatives(sessionExerciseId: Long) {
+        alternatives.value = emptyList()
+        viewModelScope.launch { alternatives.value = repo.alternatives(sessionExerciseId) }
+    }
+
+    fun swap(sessionExerciseId: Long, newExerciseId: Long) {
+        viewModelScope.launch {
+            val old = repo.runningSessionId()?.let { repo.getFull(it) }?.exercises?.firstOrNull { it.sessionExercise.id == sessionExerciseId }
+            val target = repo.swapExercise(sessionExerciseId, newExerciseId)
+            // Vorschlag der alten Übung gilt nicht mehr, der neue wird mit der Historie der Ersatzübung berechnet.
+            suggestions.update { it - sessionExerciseId - target }
+            val full = repo.runningSessionId()?.let { repo.getFull(it) }
+            val planned = full?.exercises?.firstOrNull { it.sessionExercise.id == target }?.sessionExercise?.plannedExerciseId
+            if (planned != null) {
+                progression.suggest(planned, full.session.gymProfileId, newExerciseId)?.let { sg -> suggestions.update { it + (target to sg) } }
+            }
+            if (newExerciseId !in previous.value) previous.update { it + (newExerciseId to repo.lastPerformance(newExerciseId)) }
+            bump(sessionExerciseId); bump(target)
+            if (old != null) message.value = "${old.exercise.name} getauscht"
+        }
+    }
+
+    /** Übernimmt den Progressionsvorschlag in die offenen Sätze. */
+    fun applySuggestion(sessionExerciseId: Long) {
+        val sg = suggestions.value[sessionExerciseId] ?: return
+        viewModelScope.launch {
+            repo.applySuggestion(sessionExerciseId, sg)
+            bump(sessionExerciseId)
+        }
+    }
+
+    fun linkSuperset(sessionExerciseId: Long) {
+        viewModelScope.launch {
+            if (!repo.linkSuperset(sessionExerciseId)) message.value = "Es gibt keine nächste Übung für einen Supersatz"
+        }
+    }
+
+    fun unlinkSuperset(sessionExerciseId: Long) {
+        viewModelScope.launch { repo.unlinkSuperset(sessionExerciseId) }
+    }
+
+    /** "Weiter mit: X" im Supersatz (ohne Pause zwischen den Übungen). */
+    val supersetHint = MutableStateFlow<String?>(null)
+
+    fun addCardio(activity: String, durationSeconds: Int, distanceMeters: Double?) {
+        viewModelScope.launch {
+            val s = repo.runningSessionId() ?: return@launch
+            repo.addCardio(s, activity, durationSeconds, distanceMeters, Instant.now())
+        }
+    }
+
+    fun deleteCardio(log: CardioLogEntity) {
+        viewModelScope.launch { repo.deleteCardio(log) }
+    }
+
     fun addSet(sessionExerciseId: Long) {
         viewModelScope.launch { repo.addSet(sessionExerciseId) }
     }
@@ -110,14 +227,57 @@ class WorkoutViewModel @Inject constructor(
         viewModelScope.launch { repo.updateSet(set) }
     }
 
-    /** Hakt einen Satz ab oder öffnet ihn wieder. Beim Abhaken startet die Pause. */
+    /**
+     * Hakt einen Satz ab oder öffnet ihn wieder. Pausen-Regeln:
+     * Aufwärmsätze kurze Pause; Drop-Ketten ohne Pause bis zum letzten Drop; im Supersatz erst nach der Runde.
+     */
     fun setCompleted(set: LoggedSetEntity, completed: Boolean) {
         viewModelScope.launch {
             repo.updateSet(set.copy(isCompleted = completed, completedAt = if (completed) Instant.now() else null))
-            if (completed) {
-                startRest(if (set.setType == SetType.WARMUP) RestDefaults.WARMUP_SECONDS else restSeconds.value)
+            if (!completed) {
+                supersetHint.value = null
+                return@launch
+            }
+            val full = repo.runningSessionId()?.let { repo.getFull(it) }
+            val exercises = full?.exercises.orEmpty().sortedBy { it.sessionExercise.position }
+            val own = exercises.firstOrNull { it.sessionExercise.id == set.sessionExerciseId }
+            val sets = own?.sets.orEmpty()
+            when {
+                set.setType == SetType.WARMUP -> startRest(RestDefaults.WARMUP_SECONDS)
+                else -> {
+                    val chainRoot = if (set.setType == SetType.DROP) set.parentSetId else set.id
+                    val dropStillOpen = sets.any { it.setType == SetType.DROP && it.parentSetId == chainRoot && !it.isCompleted }
+                    if (dropStillOpen) {
+                        supersetHint.value = null // direkt weiter mit dem nächsten Drop
+                    } else {
+                        restAfterRound(exercises, set.sessionExerciseId, own)
+                    }
+                }
             }
         }
+    }
+
+    private fun restAfterRound(
+        exercises: List<de.gymtracker.data.db.entity.SessionExerciseWithSets>,
+        justCompletedId: Long,
+        own: de.gymtracker.data.db.entity.SessionExerciseWithSets?,
+    ) {
+        val group = own?.sessionExercise?.supersetGroup
+        if (group == null) {
+            supersetHint.value = null
+            startRest(restSeconds.value)
+            return
+        }
+        val members = exercises.filter { it.sessionExercise.supersetGroup == group }
+        val step = Superset.afterSet(
+            members.map { m ->
+                val working = m.sets.filter { it.setType == SetType.WORKING }
+                SupersetMember(m.sessionExercise.id, working.count { it.isCompleted }, working.size)
+            },
+            justCompletedId,
+        )
+        supersetHint.value = step.nextId?.let { id -> members.firstOrNull { it.sessionExercise.id == id }?.exercise?.name?.let { "Weiter mit: $it" } }
+        if (step.startRest) startRest(restSeconds.value) else stopRest()
     }
 
     fun deleteSet(set: LoggedSetEntity) {
@@ -159,6 +319,7 @@ class WorkoutViewModel @Inject constructor(
     fun startRest(seconds: Int) {
         val state = RestTimerState.start(seconds, System.currentTimeMillis())
         restTimer.value = state
+        restNotifier.start(state.endAtMs)
         scheduleRestEnd(state)
     }
 
@@ -166,12 +327,14 @@ class WorkoutViewModel @Inject constructor(
         val current = restTimer.value ?: return
         val state = current.adjust(deltaSeconds, System.currentTimeMillis())
         restTimer.value = state
+        restNotifier.start(state.endAtMs)
         scheduleRestEnd(state)
     }
 
     fun stopRest() {
         restJob?.cancel()
         restTimer.value = null
+        restNotifier.stop()
     }
 
     fun setDefaultRest(seconds: Int) {
@@ -183,7 +346,8 @@ class WorkoutViewModel @Inject constructor(
         restJob = viewModelScope.launch {
             delay(state.remainingMs(System.currentTimeMillis()))
             if (restTimer.value == state) {
-                haptics.restFinished()
+                // Im Hintergrund meldet der Service das Pausenende, sonst vibriert es doppelt.
+                if (AppState.inForeground) haptics.restFinished()
                 // Kurz sichtbar lassen, dann ausblenden.
                 delay(3_000)
                 if (restTimer.value == state) restTimer.value = null

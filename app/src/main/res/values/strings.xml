@@ -70,4 +70,22 @@
     <string name="session_delete_title">Training löschen?</string>
     <string name="session_delete_text">Das Training mit allen Sätzen wird endgültig gelöscht.</string>
     <string name="session_summary">%1$d Min. · %2$s t Volumen</string>
+    <string name="rest_notification_title">Pause läuft</string>
+    <string name="rest_notification_over_text">Nächster Satz!</string>
+    <string name="rest_channel_countdown">Pausentimer</string>
+    <string name="rest_channel_alert">Pause vorbei</string>
+    <string name="workout_warmups_all">Aufwärmsätze für alle Übungen</string>
+    <string name="workout_add_warmups">Aufwärmsätze hinzufügen</string>
+    <string name="workout_add_cardio">Cardio hinzufügen</string>
+    <string name="workout_apply_suggestion">Vorschlag übernehmen</string>
+    <string name="workout_swap_exercise">Übung tauschen</string>
+    <string name="workout_swap_title">%1$s tauschen</string>
+    <string name="workout_swap_none">Keine passende Alternative im Equipment dieses Gyms gefunden.</string>
+    <string name="workout_swap_library">Aus Bibliothek wählen…</string>
+    <string name="workout_superset_link">Superset mit nächster Übung</string>
+    <string name="workout_superset_unlink">Superset lösen</string>
+    <string name="workout_superset_label">Superset %1$s</string>
+    <string name="set_add_drop">Drop-Satz anfügen</string>
+    <string name="cardio_minutes">Dauer (Minuten)</string>
+    <string name="cardio_km">Distanz (km, optional)</string>
 </resources>

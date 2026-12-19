@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.workout.CardioMath
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -39,6 +40,7 @@ data class HistoryItem(
     val exerciseCount: Int,
     val workingSets: Int,
     val tonnageKg: Double,
+    val cardio: List<String> = emptyList(),
 )
 
 private val dayFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy")
@@ -82,7 +84,10 @@ class TrainingViewModel @Inject constructor(
             sessions.take(100).mapNotNull { s ->
                 repo.getFull(s.id)?.let { full ->
                     val sets = full.exercises.flatMap { it.sets }.map { it.toLite() }
-                    HistoryItem(s, full.exercises.size, WorkoutMath.workingSetCount(sets), WorkoutMath.tonnageKg(sets))
+                    HistoryItem(
+                        s, full.exercises.size, WorkoutMath.workingSetCount(sets), WorkoutMath.tonnageKg(sets),
+                        cardio = full.cardio.sortedBy { it.performedAt }.map { "${it.activity}: ${CardioMath.summary(it.activity, it.durationSeconds, it.distanceMeters)}" },
+                    )
                 }
             }
         }

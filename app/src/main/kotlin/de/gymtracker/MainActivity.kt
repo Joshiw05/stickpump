@@ -10,6 +10,16 @@ import de.gymtracker.ui.theme.GymTrackerTheme
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    override fun onStart() {
+        super.onStart()
+        AppState.inForeground = true
+    }
+
+    override fun onStop() {
+        AppState.inForeground = false
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

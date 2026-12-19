@@ -156,3 +156,30 @@ Bekannte Lücken:
 - UI nicht auf Gerät/Emulator geprüft.
 
 Nächster Schritt: Phase 8 (Aufwärmsätze, Übungstausch, Drop-Sätze, Supersätze, Cardio, Pausentimer im Hintergrund). Empfohlenes Modell: Sonnet 5.5.
+
+## Phase 8: Aufwärmen, Tausch, Drop-/Supersätze, Cardio, Pausen-Service (gebaut, Tests grün, Debug-APK)
+Erledigt:
+- `:core`
+  - `WarmupCalculator`: Rampe aus dem Arbeitsgewicht (Grundübung 40/60/80 % × 8/5/3, ab 100 kg zusätzlich 90 % × 1; Isolation 1 Satz mit 50 %; "schon warm" = früherer Übung mit gleichem Hauptmuskel → nur 1 Satz bzw. keiner). Gewichte auf das einstellbare Raster gerundet, Duplikate und Sätze ≥ 95 % des Arbeitsgewichts entfallen.
+  - `DropSets`: ~20 % weniger, auf Hantelscheiben- bzw. Stapelraster abgerundet, strikt fallend.
+  - `Superset`: Reihenfolge der Übungen, Pause erst nach der Runde, kürzere Übungen werden übersprungen.
+  - `CardioMath` (Tempo, km/h) und `Alternatives` (Ersatzübungen: gleicher Hauptmuskel, ähnliche Bewegung zuerst, nur Equipment des Gyms).
+- Daten: `WorkoutRepository.addWarmups/addWarmupsForAll/addDropSet/swapExercise/applySuggestion/linkSuperset/unlinkSuperset/addCardio/alternatives`.
+  - Tausch ohne abgehakte Sätze ersetzt die Übung an Ort und Stelle; mit abgehakten Sätzen bleiben diese bei der Original-Übung und die offenen wandern zur Ersatzübung direkt dahinter (Supersatz-Gruppe bleibt). Vorschlag aus der Plan-Regel mit der Historie der Ersatzübung.
+  - Training mit nur Cardio wird gespeichert, ein leeres weiterhin verworfen.
+- UI (Training): Menü je Übung (Aufwärmsätze, Übung tauschen mit Alternativen oder Bibliothek, Superset verbinden/lösen), Menü je Satz (Drop-Satz anfügen), "Vorschlag übernehmen" bei Smart Progression, Cardio-Karten und -Dialog, Menü oben (Aufwärmen für alle, Cardio), Superset-Markierung, Hinweisleiste "Weiter mit: …", Meldungen als Snackbar, Verlauf und Session-Detail zeigen Cardio und getauschte Übungen (⇄).
+- Pausenregeln: Aufwärmsatz 60 s; Drop-Kette ohne Pause bis zum letzten Drop; Superset ohne Pause innerhalb der Runde.
+- Pausentimer im Hintergrund: Foreground-Service (`specialUse`) mit Countdown in der Benachrichtigung; am Ende Vibration und Benachrichtigung nur, wenn die App im Hintergrund ist (sonst übernimmt das ViewModel, damit nichts doppelt kommt). Benachrichtigungsberechtigung (Android 13+) wird beim Training-Start einmal erfragt.
+- Tests: 84 core + 87 app (Repository, ViewModel-Pausenregeln, Robolectric für den Service).
+- Flaky Test `PlansViewModelTest.builderAddsPickedExercise…` repariert (Test wartete nicht, bis die kopierte Woche ihre Übungen hatte).
+
+Entscheidungen:
+- Beim Tausch werden offene Aufwärmsätze entfernt (sie gehörten zum alten Gewicht); neu aufwärmen per Menü.
+- Cardio gehört zur Session (keine automatische Programmierung, wie gewünscht).
+
+Bekannte Lücken:
+- Pausen-Service und Benachrichtigungen sind per Robolectric getestet, aber nie auf einem echten Gerät (Herstellerabhängige Energiesparregeln können den Service dennoch beenden).
+- Aufwärmen kennt keine Mobilitäts- oder Aktivierungsübungen (bewusst nicht gewünscht).
+- UI nicht auf Gerät/Emulator geprüft.
+
+Nächster Schritt: Phase 9 (Dashboard, Volumen je Region, Levels-Körperkarte, Verlauf nachträglich bearbeiten). Empfohlenes Modell: Sonnet 5.5.

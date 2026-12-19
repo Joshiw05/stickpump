@@ -6,6 +6,7 @@ import de.gymtracker.data.db.entity.CardioLogEntity
 import de.gymtracker.core.workout.WarmupCalculator
 import de.gymtracker.core.workout.DropSets
 import de.gymtracker.core.progression.Suggestion
+import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.Mechanic
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.dao.ProgramDao
@@ -305,6 +306,35 @@ class WorkoutRepository @Inject constructor(
             )
         }
         targetId
+    }
+
+    /** Ersatzübungen für den Tausch: gleicher Hauptmuskel, Equipment des Gyms der Session, ähnliche Bewegung zuerst. */
+    suspend fun alternatives(sessionExerciseId: Long, limit: Int = 8): List<de.gymtracker.data.db.entity.ExerciseEntity> {
+        val se = dao.getSessionExercise(sessionExerciseId) ?: return emptyList()
+        val session = dao.getSession(se.sessionId)
+        val gymDao = db.gymProfileDao()
+        val gym = session?.gymProfileId?.let { gymDao.get(it)?.profile } ?: gymDao.getDefault()
+        val available = gym?.equipment ?: Equipment.entries.toSet()
+        val pool = db.exerciseDao().activeStrength().map {
+            de.gymtracker.core.generator.CandidateExercise(
+                id = it.exercise.id, externalId = it.exercise.externalId, name = it.exercise.name,
+                equipment = it.exercise.equipment, mechanic = it.exercise.mechanic, force = it.exercise.force,
+                primary = it.primary, secondary = it.secondary, isCustom = it.exercise.isCustom,
+            ) to it.exercise
+        }
+        val current = pool.firstOrNull { it.first.id == se.exerciseId }?.first
+            ?: db.exerciseDao().getWithMuscles(se.exerciseId)?.let {
+                de.gymtracker.core.generator.CandidateExercise(
+                    id = it.exercise.id, externalId = it.exercise.externalId, name = it.exercise.name,
+                    equipment = it.exercise.equipment, mechanic = it.exercise.mechanic, force = it.exercise.force,
+                    primary = it.primary, secondary = it.secondary, isCustom = it.exercise.isCustom,
+                )
+            } ?: return emptyList()
+        val byId = pool.associate { it.first.id to it.second }
+        // Übungen, die schon im Training stehen, sind keine sinnvolle Alternative.
+        val used = dao.exercisesOf(se.sessionId).map { it.exerciseId }.toSet() - se.exerciseId
+        return de.gymtracker.core.generator.Alternatives.find(current, pool.map { it.first }.filter { it.id !in used }, available, limit)
+            .mapNotNull { byId[it.id] }
     }
 
     // Supersätze

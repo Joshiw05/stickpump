@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.SetType
 import de.gymtracker.data.Haptics
+import de.gymtracker.data.RestNotifier
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.repo.FinishResult
@@ -44,7 +45,7 @@ class WorkoutViewModelTest {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         db = Room.inMemoryDatabaseBuilder(ctx, GymDatabase::class.java).allowMainThreadQueries().build()
         repo = WorkoutRepository(db, db.sessionDao(), db.programDao(), ProgressionService(db))
-        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db))
+        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx))
     }
 
     @After
