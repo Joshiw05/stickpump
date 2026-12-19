@@ -280,3 +280,9 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Ausnahmslos Strichfiguren: Alle Fotos (free-exercise-db-Bilder) sind aus App und APK entfernt. 30 weitere eigene Bewegungsmuster für freie Gewichte, Kabel, Körpergewicht und Cardio (`FreeMotions`), Gewicht in der Hand passend zum Equipment (Langhantel, SZ, Kurzhantel, Kettlebell, Kabel, Band). `MotionResolver` ordnet jeder Übung (auch eigenen) über Name, Equipment, Kategorie und Hauptmuskel ein Muster zu, immer mit Ergebnis. Test: alle 887 Seed-Übungen und 104 Geräte bekommen eine Animation (`core/build/motion-mapping.txt` zur Prüfung).
 - Ursache der grauen aktiven Kachel: Die Bild-Überblendung hatte innen keine Größe (matchParentSize in Crossfade) und blieb leer; entfällt mit den Strichfiguren.
 - Version 1.1.1 (Code 4).
+
+## Phase 13c: Training-Screen nach Gerätetest 2 (gebaut, Tests grün, nie auf Gerät)
+- Pausenleiste unten entfernt. Der Pausentimer oben zeigt die Standardpause; Tippen öffnet ein Menü: Dauer wählen (1:00 bis 4:00, wird neue Standardpause) und starten, bei laufender Pause -15 s, +15 s, Überspringen.
+- Farbmarkierungen (`WorkoutMarks`): jede Supersatz-Gruppe hat eine eigene Farbe (Rahmen, Buchstaben-Badge und Fortschrittsbalken in der Übungsleiste, farbiges Label "Supersatz A" an der Übung). Aufwärmsätze (W) gelb-orange, Dropsätze (D) rot als gefüllter Kreis mit Rand. Cardio-Einträge mit grünem Symbol.
+- "+" in der Navigation öffnet eine Auswahl (`StartWorkoutSheet`, Logik `StartChoices` mit Test): nächster Plantag (markiert), übrige Tage der aktuellen Planwoche, freies Training, Plan wechseln. Läuft schon ein Training, wird nur "fortsetzen" angeboten (es kann nur eine Session laufen).
+- Version 1.1.2 (Code 5). App 146 Tests grün (ein bekannter flakiger Test in `WorkoutViewModelTest` lief beim Wiederholen grün).

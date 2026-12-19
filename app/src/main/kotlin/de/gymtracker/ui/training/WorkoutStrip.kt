@@ -24,6 +24,10 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -83,6 +87,33 @@ fun rirColor(rir: Int?): Color = when (rir) {
     else -> Color(0xFF3D7BF2)
 }
 
+/**
+ * Farbmarkierungen im Training: jede Supersatz-Gruppe bekommt eine eigene Farbe (A, B, C …),
+ * Aufwärm- und Dropsätze haben feste Farben. Arbeitssätze bleiben neutral.
+ */
+object WorkoutMarks {
+    val SUPERSET_PALETTE = listOf(
+        Color(0xFF8B5CF6), // violett
+        Color(0xFF14B8A6), // türkis
+        Color(0xFF3B82F6), // blau
+        Color(0xFFEC4899), // pink
+        Color(0xFF84CC16), // lime
+        Color(0xFFF97316), // orange
+    )
+    val WARMUP = Color(0xFFF59E0B)
+    val DROP = Color(0xFFE5384F)
+
+    /** Gruppen sind 1-basiert; 0 oder negativ wird wie Gruppe 1 behandelt. */
+    fun supersetIndex(group: Int): Int = (group - 1).coerceAtLeast(0)
+    fun supersetLetter(group: Int): Char = 'A' + supersetIndex(group) % 26
+    fun supersetColor(group: Int): Color = SUPERSET_PALETTE[supersetIndex(group) % SUPERSET_PALETTE.size]
+    fun setTypeColor(type: SetType): Color? = when (type) {
+        SetType.WORKING -> null
+        SetType.WARMUP -> WARMUP
+        SetType.DROP -> DROP
+    }
+}
+
 /** Liefert die 2D-Bewegungsdaten zu Geräteübungen (Hilt, damit WorkoutViewModel unverändert bleibt). */
 @HiltViewModel
 class MotionLookupViewModel @Inject constructor(val catalog: MachineCatalog) : ViewModel()
@@ -107,11 +138,15 @@ fun ExerciseStrip(
             val working = ex.sets.filter { it.setType == SetType.WORKING }
             val fraction = if (working.isEmpty()) 0f else working.count { it.isCompleted }.toFloat() / working.size
             val motion = remember(ex.exercise) { catalog.motionFor(ex.exercise) }
+            val group = ex.sessionExercise.supersetGroup
+            val groupColor = group?.let(WorkoutMarks::supersetColor)
             Column(
                 Modifier
                     .width(64.dp)
                     .semantics(mergeDescendants = true) {
-                        contentDescription = ex.exercise.name + if (done) ", erledigt" else ""
+                        contentDescription = ex.exercise.name +
+                            (group?.let { ", Supersatz " + WorkoutMarks.supersetLetter(it) } ?: "") +
+                            if (done) ", erledigt" else ""
                         selected = active
                     }
                     .clickable(onClickLabel = "Übung anzeigen") { onSelect(id) },
@@ -122,11 +157,31 @@ fun ExerciseStrip(
                         .clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .then(
-                            if (active) Modifier.border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary), RoundedCornerShape(14.dp))
-                            else Modifier,
+                            when {
+                                groupColor != null -> Modifier.border(BorderStroke(if (active) 3.dp else 2.dp, groupColor), RoundedCornerShape(14.dp))
+                                active -> Modifier.border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary), RoundedCornerShape(14.dp))
+                                else -> Modifier
+                            },
                         ),
                 ) {
                     ExerciseDemo(motion, Modifier.fillMaxSize(), animate = active)
+                    if (group != null && groupColor != null) {
+                        Box(
+                            Modifier
+                                .align(Alignment.TopStart)
+                                .padding(3.dp)
+                                .size(16.dp)
+                                .background(groupColor, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                WorkoutMarks.supersetLetter(group).toString(),
+                                color = Color.White,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
                     if (done) {
                         Box(
                             Modifier.align(Alignment.Center).size(26.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
@@ -142,7 +197,7 @@ fun ExerciseStrip(
                         Modifier
                             .fillMaxWidth(fraction.coerceIn(0f, 1f))
                             .fillMaxHeight()
-                            .background(if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant),
+                            .background(groupColor ?: if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant),
                     )
                 }
             }

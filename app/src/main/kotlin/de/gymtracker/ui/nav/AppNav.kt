@@ -24,6 +24,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -90,12 +93,38 @@ fun AppNav() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
-    // Der "+"-Button nutzt dieselbe Start-Logik wie die Trainingsseite: laufendes Training fortsetzen,
-    // sonst den nächsten Plantag starten, sonst ein freies Training.
+    // Der "+"-Button öffnet eine Auswahl: laufendes Training fortsetzen, einen Tag des aktiven Plans
+    // starten (der nächste ist markiert) oder ein freies Training.
     val training: TrainingViewModel = hiltViewModel()
     val running by training.running.collectAsState()
     val nextDay by training.nextDay.collectAsState()
     val inWorkout = currentDestination?.route == "today/workout"
+    var showStart by remember { mutableStateOf(false) }
+
+    if (showStart) {
+        val r = running
+        StartWorkoutSheet(
+            choices = StartChoices.build(r?.id, r?.name, nextDay),
+            programName = nextDay?.program?.name,
+            weekLabel = nextDay?.let { "Woche ${it.weekNumber} von ${it.totalWeeks}" },
+            onDismiss = { showStart = false },
+            onPick = { choice ->
+                showStart = false
+                when (choice) {
+                    is StartChoice.Continue -> navController.navigate("today/workout")
+                    is StartChoice.PlanDay -> training.startDay(choice.dayId) { navController.navigate("today/workout") }
+                    StartChoice.Free -> training.start { navController.navigate("today/workout") }
+                }
+            },
+            onOpenPlans = {
+                showStart = false
+                navController.navigate(TopLevelDestination.PLANS.route) {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                }
+            },
+        )
+    }
 
     Scaffold(
         bottomBar = {
@@ -120,15 +149,7 @@ fun AppNav() {
                     Box(Modifier.weight(1f).align(Alignment.CenterVertically), contentAlignment = Alignment.Center) {
                         val label = stringResource(R.string.nav_start_workout)
                         FilledIconButton(
-                            onClick = {
-                                val next = nextDay
-                                when {
-                                    running != null -> navController.navigate("today/workout")
-                                    next != null && next.exerciseCount > 0 ->
-                                        training.startDay(next.dayId) { navController.navigate("today/workout") }
-                                    else -> training.start { navController.navigate("today/workout") }
-                                }
-                            },
+                            onClick = { showStart = true },
                             modifier = Modifier.size(56.dp).semantics { contentDescription = label },
                             colors = IconButtonDefaults.filledIconButtonColors(
                                 containerColor = MaterialTheme.colorScheme.primary,

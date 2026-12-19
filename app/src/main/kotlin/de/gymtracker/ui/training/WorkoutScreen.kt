@@ -87,6 +87,7 @@ import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.ui.draw.clip
+import de.gymtracker.ui.theme.appColors
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
 import de.gymtracker.core.progression.ProgressionAction
@@ -172,7 +173,10 @@ fun WorkoutScreen(
                 timer = rest,
                 nowMs = now,
                 onClose = onClose,
-                onStartRest = { viewModel.startRest(restDefault) },
+                restDefault = restDefault,
+                onStartRest = { seconds -> viewModel.setDefaultRest(seconds); viewModel.startRest(seconds) },
+                onAdjustRest = viewModel::adjustRest,
+                onSkipRest = viewModel::stopRest,
                 onFinish = { showFinish = true },
                 menu = {
                     Box {
@@ -204,15 +208,6 @@ fun WorkoutScreen(
                         )
                     }
                 }
-                RestBar(
-                    timer = rest,
-                    nowMs = now,
-                    defaultSeconds = restDefault,
-                    onDefault = viewModel::setDefaultRest,
-                    onAdjust = viewModel::adjustRest,
-                    onSkip = viewModel::stopRest,
-                    onStart = { viewModel.startRest(restDefault) },
-                )
             }
         },
     ) { padding ->
@@ -243,7 +238,7 @@ fun WorkoutScreen(
                             previous = previous[current.exercise.id].orEmpty(),
                             suggestion = suggestions[current.sessionExercise.id],
                             revision = revisions[current.sessionExercise.id] ?: 0,
-                            supersetLetter = current.sessionExercise.supersetGroup?.let { 'A' + ((it - 1).coerceAtLeast(0) % 26) },
+                            supersetGroup = current.sessionExercise.supersetGroup,
                             motion = motionLookup.catalog.motionFor(current.exercise),
                             onPickFromLibrary = {
                                 viewModel.prepareSwapFromLibrary(current.sessionExercise.id)
@@ -305,46 +300,6 @@ fun WorkoutScreen(
 }
 
 @Composable
-private fun RestBar(
-    timer: de.gymtracker.core.workout.RestTimerState?,
-    nowMs: Long,
-    defaultSeconds: Int,
-    onDefault: (Int) -> Unit,
-    onAdjust: (Int) -> Unit,
-    onSkip: () -> Unit,
-    onStart: () -> Unit,
-) {
-    Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (timer != null) {
-                val finished = timer.isFinished(nowMs)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = if (finished) stringResource(R.string.rest_over) else TimeFormat.duration(timer.remainingSeconds(nowMs).toLong()),
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.width(96.dp),
-                    )
-                    OutlinedButton(onClick = { onAdjust(-15) }) { Text("-15") }
-                    OutlinedButton(onClick = { onAdjust(15) }) { Text("+15") }
-                    Box(Modifier.weight(1f))
-                    TextButton(onClick = onSkip) { Text(stringResource(R.string.rest_skip)) }
-                }
-                LinearProgressIndicator(progress = { timer.progress(nowMs) }, modifier = Modifier.fillMaxWidth())
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.rest_label), style = MaterialTheme.typography.labelLarge)
-                    RestDefaults.PRESETS.forEach { s ->
-                        FilterChip(selected = s == defaultSeconds, onClick = { onDefault(s) }, label = { Text(TimeFormat.duration(s.toLong())) })
-                    }
-                    Box(Modifier.weight(1f))
-                    TextButton(onClick = onStart) { Text(stringResource(R.string.rest_start)) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun SuggestionLine(s: Suggestion, onApply: () -> Unit) {
     val unit = LocalWeightUnit.current
     var expanded by remember { mutableStateOf(false) }
@@ -390,7 +345,10 @@ private fun WorkoutTopBar(
     timer: de.gymtracker.core.workout.RestTimerState?,
     nowMs: Long,
     onClose: () -> Unit,
-    onStartRest: () -> Unit,
+    restDefault: Int,
+    onStartRest: (Int) -> Unit,
+    onAdjustRest: (Int) -> Unit,
+    onSkipRest: () -> Unit,
     onFinish: () -> Unit,
     menu: @Composable () -> Unit,
 ) {
@@ -402,27 +360,51 @@ private fun WorkoutTopBar(
             IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
             Text(elapsedText, style = MaterialTheme.typography.titleMedium)
             Box(Modifier.weight(1f))
-            // Pausentimer mit Balken; Tippen startet die Standardpause.
+            // Pausentimer mit Balken. Tippen öffnet ein kleines Menü: Dauer wählen und starten,
+            // oder bei laufender Pause -15/+15 Sekunden und Überspringen. Ersetzt die frühere Leiste unten.
             val finished = timer?.isFinished(nowMs) == true
-            Row(
-                Modifier
-                    .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable(enabled = timer == null, onClickLabel = stringResource(R.string.workout_rest_tap), onClick = onStartRest)
-                    .padding(horizontal = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Icon(Icons.Filled.Timer, null, modifier = Modifier.size(18.dp))
-                Text(
-                    if (timer == null) "0:00" else if (finished) stringResource(R.string.rest_over) else TimeFormat.duration(timer.remainingSeconds(nowMs).toLong()),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                LinearProgressIndicator(
-                    progress = { timer?.progress(nowMs) ?: 0f },
-                    modifier = Modifier.width(56.dp).height(8.dp).clip(CircleShape),
-                    strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
-                )
+            var restMenu by remember { mutableStateOf(false) }
+            Box {
+                Row(
+                    Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(onClickLabel = stringResource(R.string.workout_rest_tap), onClick = { restMenu = true })
+                        .padding(horizontal = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(Icons.Filled.Timer, null, modifier = Modifier.size(18.dp))
+                    Text(
+                        if (timer == null) TimeFormat.duration(restDefault.toLong()) else if (finished) stringResource(R.string.rest_over) else TimeFormat.duration(timer.remainingSeconds(nowMs).toLong()),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (timer == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                    )
+                    LinearProgressIndicator(
+                        progress = { timer?.progress(nowMs) ?: 0f },
+                        modifier = Modifier.width(56.dp).height(8.dp).clip(CircleShape),
+                        strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
+                    )
+                }
+                DropdownMenu(expanded = restMenu, onDismissRequest = { restMenu = false }) {
+                    if (timer != null && !finished) {
+                        DropdownMenuItem(text = { Text("-15 s") }, onClick = { onAdjustRest(-15) })
+                        DropdownMenuItem(text = { Text("+15 s") }, onClick = { onAdjustRest(15) })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.rest_skip)) }, onClick = { onSkipRest(); restMenu = false })
+                    } else {
+                        RestDefaults.PRESETS.forEach { s ->
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        stringResource(R.string.rest_label) + " " + TimeFormat.duration(s.toLong()),
+                                        fontWeight = if (s == restDefault) androidx.compose.ui.text.font.FontWeight.Bold else null,
+                                    )
+                                },
+                                onClick = { onStartRest(s); restMenu = false },
+                            )
+                        }
+                    }
+                }
             }
             Button(onClick = onFinish, modifier = Modifier.padding(horizontal = 4.dp)) { Text(stringResource(R.string.workout_finish)) }
             menu()
@@ -451,7 +433,7 @@ private fun ExerciseCard(
     previous: List<SetHistoryRow>,
     suggestion: Suggestion?,
     revision: Int,
-    supersetLetter: Char?,
+    supersetGroup: Int?,
     motion: de.gymtracker.core.machines.MotionSpec,
     onPickFromLibrary: () -> Unit,
     viewModel: WorkoutViewModel,
@@ -466,12 +448,20 @@ private fun ExerciseCard(
     val (setNo, setTotal) = currentSetNumber(ex)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            if (supersetLetter != null) {
-                Text(
-                    stringResource(R.string.workout_superset_label, supersetLetter.toString()),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
+            if (supersetGroup != null) {
+                val c = WorkoutMarks.supersetColor(supersetGroup)
+                Surface(color = c.copy(alpha = 0.16f), shape = RoundedCornerShape(8.dp)) {
+                    Row(Modifier.padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(8.dp).clip(CircleShape).background(c))
+                        Text(
+                            stringResource(R.string.workout_superset_label, WorkoutMarks.supersetLetter(supersetGroup).toString()),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = c,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            modifier = Modifier.padding(start = 6.dp),
+                        )
+                    }
+                }
             }
             Text(
                 ex.exercise.name + (ex.sessionExercise.replacedExerciseId?.let { " ⇄" } ?: ""),
@@ -683,21 +673,20 @@ private fun SetRow(set: LoggedSetEntity, label: String, auto: SetHistoryRow?, vm
     Column {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(Modifier.width(SET_WIDTH)) {
+                val typeColor = WorkoutMarks.setTypeColor(set.setType)
                 Surface(
                     onClick = { menu = true },
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    color = typeColor?.copy(alpha = 0.18f) ?: MaterialTheme.colorScheme.surfaceVariant,
+                    border = typeColor?.let { androidx.compose.foundation.BorderStroke(1.5.dp, it) },
                     modifier = Modifier.size(40.dp).semantics { contentDescription = "Satz $label, Satztyp und weitere Aktionen" },
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             label,
                             style = MaterialTheme.typography.titleSmall,
-                            color = when (set.setType) {
-                                SetType.WORKING -> MaterialTheme.colorScheme.onSurface
-                                SetType.WARMUP -> MaterialTheme.colorScheme.tertiary
-                                SetType.DROP -> MaterialTheme.colorScheme.error
-                            },
+                            color = typeColor ?: MaterialTheme.colorScheme.onSurface,
+                            fontWeight = if (typeColor != null) androidx.compose.ui.text.font.FontWeight.Bold else null,
                         )
                     }
                 }
@@ -822,7 +811,7 @@ fun setTypeLabel(t: SetType): Int = when (t) {
 private fun CardioCard(log: CardioLogEntity, onDelete: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.DirectionsRun, null, modifier = Modifier.padding(end = 12.dp))
+            Icon(Icons.Filled.DirectionsRun, null, tint = MaterialTheme.appColors.green, modifier = Modifier.padding(end = 12.dp))
             Column(Modifier.weight(1f)) {
                 Text(log.activity, style = MaterialTheme.typography.titleMedium)
                 Text(
