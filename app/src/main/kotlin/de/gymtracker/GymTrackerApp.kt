@@ -2,6 +2,23 @@ package de.gymtracker
 
 import android.app.Application
 import dagger.hilt.android.HiltAndroidApp
+import de.gymtracker.data.seed.ExerciseSeeder
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltAndroidApp
-class GymTrackerApp : Application()
+class GymTrackerApp : Application() {
+
+    @Inject lateinit var exerciseSeeder: ExerciseSeeder
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onCreate() {
+        super.onCreate()
+        // Erster Start: Seed-Übungen importieren (läuft im Hintergrund, die UI beobachtet die DB).
+        appScope.launch { exerciseSeeder.seedIfNeeded() }
+    }
+}

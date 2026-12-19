@@ -23,11 +23,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import de.gymtracker.R
+import de.gymtracker.ui.exercises.ExerciseDetailScreen
+import de.gymtracker.ui.exercises.ExerciseEditScreen
+import de.gymtracker.ui.exercises.ExercisesScreen
 
 /** Hauptziele der Bottom-Navigation. Inhalte folgen in den späteren Phasen. */
 enum class TopLevelDestination(
@@ -53,7 +58,7 @@ fun AppNav() {
             NavigationBar {
                 TopLevelDestination.entries.forEach { destination ->
                     NavigationBarItem(
-                        selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true,
+                        selected = currentDestination?.hierarchy?.any { it.route?.startsWith(destination.route) == true } == true,
                         onClick = {
                             navController.navigate(destination.route) {
                                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -73,8 +78,40 @@ fun AppNav() {
             startDestination = TopLevelDestination.TODAY.route,
             modifier = Modifier.padding(innerPadding),
         ) {
-            TopLevelDestination.entries.forEach { destination ->
-                composable(destination.route) { PlaceholderScreen(destination) }
+            TopLevelDestination.entries
+                .filter { it != TopLevelDestination.EXERCISES }
+                .forEach { destination ->
+                    composable(destination.route) { PlaceholderScreen(destination) }
+                }
+            composable(TopLevelDestination.EXERCISES.route) {
+                ExercisesScreen(
+                    onOpen = { navController.navigate("exercises/detail/$it") },
+                    onCreate = { navController.navigate("exercises/edit/0") },
+                )
+            }
+            composable(
+                "exercises/detail/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.LongType }),
+            ) {
+                ExerciseDetailScreen(
+                    onBack = { navController.popBackStack() },
+                    onEdit = { navController.navigate("exercises/edit/$it") },
+                )
+            }
+            composable(
+                "exercises/edit/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.LongType }),
+            ) {
+                ExerciseEditScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = { id ->
+                        navController.popBackStack()
+                        // Nach dem Anlegen direkt die Detailansicht zeigen.
+                        if (navController.currentDestination?.route == TopLevelDestination.EXERCISES.route) {
+                            navController.navigate("exercises/detail/$id")
+                        }
+                    },
+                )
             }
         }
     }

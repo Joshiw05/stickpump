@@ -1,0 +1,145 @@
+package de.gymtracker.ui.exercises
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import de.gymtracker.R
+import de.gymtracker.core.model.Equipment
+import de.gymtracker.core.model.Muscle
+import de.gymtracker.data.db.entity.ExerciseWithMuscles
+import de.gymtracker.ui.common.ExerciseImage
+
+@Composable
+fun ExercisesScreen(
+    onOpen: (Long) -> Unit,
+    onCreate: () -> Unit,
+    viewModel: ExercisesViewModel = hiltViewModel(),
+) {
+    val query by viewModel.query.collectAsState()
+    val equipment by viewModel.equipment.collectAsState()
+    val muscle by viewModel.muscle.collectAsState()
+    val strengthOnly by viewModel.strengthOnly.collectAsState()
+    val exercises by viewModel.exercises.collectAsState()
+
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { viewModel.query.value = it },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                placeholder = { Text(stringResource(R.string.exercises_search)) },
+                leadingIcon = { Icon(Icons.Filled.Search, null) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { viewModel.query.value = "" }) { Icon(Icons.Filled.Clear, null) }
+                    }
+                },
+                singleLine = true,
+            )
+            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    FilterChip(
+                        selected = strengthOnly,
+                        onClick = { viewModel.strengthOnly.value = !strengthOnly },
+                        label = { Text(stringResource(R.string.exercises_strength_only)) },
+                    )
+                }
+                items(Equipment.entries.toList()) { e ->
+                    FilterChip(
+                        selected = e in equipment,
+                        onClick = { viewModel.toggleEquipment(e) },
+                        label = { Text(e.label) },
+                    )
+                }
+            }
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                item {
+                    FilterChip(
+                        selected = muscle == null,
+                        onClick = { viewModel.selectMuscle(null) },
+                        label = { Text(stringResource(R.string.exercises_all_muscles)) },
+                    )
+                }
+                items(Muscle.entries.toList()) { m ->
+                    FilterChip(
+                        selected = muscle == m,
+                        onClick = { viewModel.selectMuscle(if (muscle == m) null else m) },
+                        label = { Text(m.label) },
+                    )
+                }
+            }
+            if (exercises.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(stringResource(R.string.exercises_empty))
+                }
+            } else {
+                LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
+                    items(exercises, key = { it.exercise.id }) { ex ->
+                        ExerciseRow(ex, onClick = { onOpen(ex.exercise.id) })
+                    }
+                }
+            }
+        }
+        FloatingActionButton(
+            onClick = onCreate,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+        ) { Icon(Icons.Filled.Add, stringResource(R.string.exercises_add)) }
+    }
+}
+
+@Composable
+private fun ExerciseRow(ex: ExerciseWithMuscles, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        ExerciseImage(
+            path = ex.exercise.imagePaths.firstOrNull(),
+            modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)),
+        )
+        Column(Modifier.weight(1f)) {
+            Text(ex.exercise.name, style = MaterialTheme.typography.titleMedium, maxLines = 2)
+            Text(
+                text = (ex.primary.map { it.label } + ex.exercise.equipment.label).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+    }
+}

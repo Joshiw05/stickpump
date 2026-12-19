@@ -31,4 +31,17 @@ Entscheidungen:
 
 Hinweis: Robolectric braucht den Host `gcp.mirrors.maven.org` (freigegeben).
 
-Nächster Schritt: Phase 2 (Übungsdatenbank, Import). Empfohlenes Modell: Sonnet 5.5.
+## Phase 2: Übungsdatenbank (gebaut, Tests grün: 16 core + 22 app, Debug-APK)
+Erledigt:
+- Seed: 887 Übungen aus free-exercise-db als `assets/exercises.json`, 1746 Bilder als WebP (480 px, ca. 26 MB) unter `assets/exercises/`.
+- `:core` `SeedMapping`: Muskel-, Equipment- und Kategorie-Mapping. Die Quelle kennt nur "shoulders", der Anteil (vorn/seitlich/hinten) wird aus dem Übungsnamen abgeleitet.
+- Olympic Weightlifting und Strongman sind Kategorie OTHER (Power ist Nicht-Ziel). Powerlifting zählt als STRENGTH.
+- `ExerciseSeeder`: Import beim ersten Start, idempotent, überschreibt keine Nutzeränderungen.
+- UI: Übungsliste (Suche, Filter für Equipment, Muskel, "Nur Kraft"), Detailansicht (Bilder, Muskeln, Ausführung, Video-Link), eigene Übungen anlegen/bearbeiten (Video als Link oder lokale Datei), Archivieren.
+
+Entscheidungen:
+- Übungsnamen bleiben Englisch (Quelle). Deutsche Namen siehe BACKLOG.
+- Bilder liegen in der APK (offline-first), dafür ca. 26 MB größer.
+- Die Schulteranteil-Zuordnung ist eine Heuristik, Einzelfälle per Override korrigierbar (BACKLOG).
+
+Nächster Schritt: Phase 3 (Logging-Kern). Empfohlenes Modell: Sonnet 5.5.

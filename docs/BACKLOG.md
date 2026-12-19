@@ -1,5 +1,7 @@
 # Backlog
 
-- Schultern in der Seed-DB nur als "shoulders": pro Übung Front/Side/Rear-Delts per Override-Tabelle zuordnen (Phase 2).
+- Schulteranteile sind per Namens-Heuristik zugeordnet (Phase 2). Einzelne Fehlzuordnungen per Override-Tabelle korrigieren.
+- Deutsche Übungsnamen (Übersetzungstabelle) und deutsche Ausführungstexte.
+- 14 Seed-Übungen haben keine Bilder.
 - Optional: eigene Demo-Video-Bibliothek (lokale Dateien oder Links).
 - Optional: Health Connect für Körpergewicht.

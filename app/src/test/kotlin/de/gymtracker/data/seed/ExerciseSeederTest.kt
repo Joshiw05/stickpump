@@ -1,0 +1,148 @@
+package de.gymtracker.data.seed
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import de.gymtracker.core.model.Equipment
+import de.gymtracker.core.model.ExerciseCategory
+import de.gymtracker.core.model.Muscle
+import de.gymtracker.data.db.GymDatabase
+import de.gymtracker.data.db.entity.ExerciseEntity
+import de.gymtracker.data.repo.ExerciseRepository
+import de.gymtracker.ui.exercises.ExercisesViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class ExerciseSeederTest {
+
+    private lateinit var context: Context
+    private lateinit var db: GymDatabase
+    private lateinit var seeder: ExerciseSeeder
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        context = ApplicationProvider.getApplicationContext()
+        db = Room.inMemoryDatabaseBuilder(context, GymDatabase::class.java).allowMainThreadQueries().build()
+        seeder = ExerciseSeeder(context, db)
+    }
+
+    @After
+    fun tearDown() {
+        db.close()
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun parsesAllSeedExercises() {
+        val seeds = ExerciseSeeder.parse(context.assets.open("exercises.json").bufferedReader().readText())
+        assertEquals(887, seeds.size)
+        assertEquals(seeds.size, seeds.map { it.id }.toSet().size)
+    }
+
+    @Test
+    fun seedImportsEverythingAndIsIdempotent() = runTest {
+        assertEquals(887, seeder.seed())
+        assertEquals(887, db.exerciseDao().count())
+        assertEquals(0, seeder.seed())
+        assertEquals(887, db.exerciseDao().count())
+    }
+
+    @Test
+    fun everyImportedExerciseHasPrimaryMuscleAndExistingImages() = runTest {
+        seeder.seed()
+        val all = db.exerciseDao().search("", emptyList()).first()
+        assertEquals(887, all.size)
+        assertTrue(all.all { it.primary.isNotEmpty() }, "Übung ohne primären Muskel")
+        assertTrue(all.none { e -> e.primary.any { it in e.secondary } })
+        val missing = all.flatMap { it.exercise.imagePaths }.filter { p ->
+            runCatching { context.assets.open("exercises/$p").close() }.isFailure
+        }
+        assertEquals(emptyList(), missing, "Bilder fehlen in den Assets")
+    }
+
+    @Test
+    fun knownExercisesAreMappedSensibly() = runTest {
+        seeder.seed()
+        val dao = db.exerciseDao()
+        val bench = dao.getByExternalId("Barbell_Bench_Press_-_Medium_Grip")
+        assertNotNull(bench)
+        assertEquals(Equipment.BARBELL, bench.equipment)
+        val benchFull = assertNotNull(dao.getWithMuscles(bench.id))
+        assertEquals(listOf(Muscle.CHEST), benchFull.primary)
+        assertTrue(Muscle.TRICEPS in benchFull.secondary)
+
+        val facePull = assertNotNull(dao.search("face pull", emptyList()).first().firstOrNull())
+        assertTrue(Muscle.REAR_DELTS in facePull.primary)
+    }
+
+    @Test
+    fun seedKeepsUserChanges() = runTest {
+        seeder.seed()
+        val dao = db.exerciseDao()
+        val e = assertNotNull(dao.getByExternalId("Barbell_Bench_Press_-_Medium_Grip"))
+        dao.update(e.copy(notes = "mein Hinweis"))
+        // Erneuter Import (z. B. nach Seed-Update) darf Notizen nicht überschreiben.
+        seeder.seed()
+        assertEquals("mein Hinweis", dao.getByExternalId(e.externalId!!)?.notes)
+    }
+
+    @Test
+    fun repositorySavesCustomExerciseAndUpdates() = runTest {
+        val repo = ExerciseRepository(db.exerciseDao())
+        val id = repo.save(
+            ExerciseEntity(name = "Meine Maschine", equipment = Equipment.MACHINE, videoUri = "https://example.com/v"),
+            primary = setOf(Muscle.LATS),
+            secondary = setOf(Muscle.LATS, Muscle.BICEPS),
+        )
+        val saved = assertNotNull(repo.get(id))
+        assertTrue(saved.exercise.isCustom)
+        assertEquals(listOf(Muscle.LATS), saved.primary)
+        assertEquals(listOf(Muscle.BICEPS), saved.secondary)
+
+        repo.save(saved.exercise.copy(name = "Meine Maschine 2"), setOf(Muscle.CHEST), emptySet())
+        val updated = assertNotNull(repo.get(id))
+        assertEquals("Meine Maschine 2", updated.exercise.name)
+        assertEquals(listOf(Muscle.CHEST), updated.primary)
+        assertTrue(updated.secondary.isEmpty())
+    }
+
+    @Test
+    fun viewModelFiltersByEquipmentMuscleAndCategory() = runTest {
+        seeder.seed()
+        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()))
+        val job = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).also {
+            it.launch { vm.exercises.collect {} }
+        }
+
+        vm.selectMuscle(Muscle.CHEST)
+        vm.toggleEquipment(Equipment.BARBELL)
+        // Room-Flows laufen asynchron, daher auf das gefilterte Ergebnis warten.
+        val chestBarbell = vm.exercises.first { l -> l.isNotEmpty() && l.all { it.exercise.equipment == Equipment.BARBELL && Muscle.CHEST in it.primary } }
+        assertTrue(chestBarbell.isNotEmpty())
+        assertTrue(chestBarbell.all { Muscle.CHEST in it.primary && it.exercise.equipment == Equipment.BARBELL })
+        assertTrue(chestBarbell.all { it.exercise.category == ExerciseCategory.STRENGTH })
+
+        vm.query.value = "zzzzqqq"
+        vm.exercises.first { it.isEmpty() }
+        job.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+    }
+}
