@@ -48,6 +48,8 @@ class ExercisesViewModel @Inject constructor(
     /** Vorauswahl aus dem Übungs-Browser (Route `exercises/muscle/{muscle}`). */
     val muscle = MutableStateFlow(savedState.get<String>("muscle")?.let { m -> Muscle.entries.firstOrNull { it.name == m } })
     val strengthOnly = MutableStateFlow(true)
+    /** Unterkategorie des gewählten Muskels (z. B. obere Brust), null = alle. */
+    val subgroup = MutableStateFlow<de.gymtracker.core.model.MuscleSubgroup?>(null)
 
     /** Nur Übungen mit Equipment, das im Standard-Gym verfügbar ist. */
     val gymOnly = MutableStateFlow(false)
@@ -63,6 +65,10 @@ class ExercisesViewModel @Inject constructor(
             .combine(combine(brand, line) { b, l -> b to l }) { list, (b, l) ->
                 if (b == null && l == null) list else list.filter { catalog.index.matches(it.exercise.externalId, b, l) }
             }
+            .combine(subgroup) { list, sub ->
+                if (sub == null) list
+                else list.filter { de.gymtracker.core.model.MuscleSubgroup.classify(sub.muscle, it.exercise.nameEn, it.exercise.name) == sub }
+            }
             .combine(gymOnly) { list, only -> list to only }
             .combine(gymEquipment) { (list, only), available ->
                 if (only && available != null) list.filter { it.exercise.equipment in available } else list
@@ -70,7 +76,8 @@ class ExercisesViewModel @Inject constructor(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun toggleEquipment(e: Equipment) = equipment.update { if (e in it) it - e else it + e }
-    fun selectMuscle(m: Muscle?) { muscle.value = m }
+    fun selectMuscle(m: Muscle?) { muscle.value = m; subgroup.value = null }
+    fun selectSubgroup(s: de.gymtracker.core.model.MuscleSubgroup?) { subgroup.value = s }
 }
 
 @HiltViewModel

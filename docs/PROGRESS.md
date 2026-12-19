@@ -327,3 +327,16 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Sobald sie erteilt ist, liest der nächste Sync einmalig den gesamten Verlauf (30 Jahre zurück, `BodyMetrics.FULL_HISTORY_DAYS`), danach wieder inkrementell. Einstellungen zeigen "Gesamten Verlauf freigeben", solange sie fehlt.
 - Tests: `BodyMetricsTest` (Fenster), `HealthSyncRepositoryTest` (einmal voll, dann inkrementell). core 142, app 150 grün.
 - Version 1.1.7 (Code 10). Nie auf Gerät: ob Health Connect auf Joshuas Handy das Verlaufs-Feature anbietet, ist ungeprüft.
+
+## Phase 14f – Plan-Editor, Muskel-Unterkategorien (1.1.8)
+- Plan-Editor neu: Tage als einklappbare Abschnitte (Name, Anzahl Übungen, Menü Umbenennen/Löschen),
+  jede Übung ist ein eigenes Lazy-Item mit stabilem Key (vorher alle Übungen eines Tages in einer Karte).
+  Kompakte Zeile: Strichfigur 44 dp, Name max. 2 Zeilen, "2×8 · Supersatz A"; RIR und Pause nur mit den
+  Einstellungen "RIR anzeigen" / "Pausenzeiten anzeigen". Hoch/Runter/Entfernen im Zeilenmenü.
+- Performance: `MotionAnimation` merkt sich Frame und Farbtabelle (vorher bei jedem Zeichnen neu berechnet);
+  Bewegungsmuster je Übung werden im `PlanDisplayViewModel` gecacht.
+- `MuscleSubgroup` (core, getestet): obere/mittlere/untere Brust, Bizeps langer/kurzer Kopf/Brachialis,
+  Trizeps langer/seitlicher Kopf, oberer/unterer/seitlicher Bauch. Heuristik über den Übungsnamen.
+  Übungsauswahl: nach Wahl des Hauptmuskels erscheint eine zweite Chip-Reihe mit den Unterkategorien.
+- Gym80 3014 heißt jetzt "Brust-Crossover-Maschine (beidarmig, sitzend)", Hinweise angepasst, SEED_VERSION 5.
+- Tests: core 145 / app 150 grün, assembleDebug OK. Nicht auf einem Gerät ausgeführt.

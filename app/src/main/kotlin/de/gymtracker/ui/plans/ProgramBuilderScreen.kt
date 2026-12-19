@@ -21,7 +21,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -48,6 +51,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,6 +83,10 @@ fun ProgramBuilderScreen(
     var renameDay by remember { mutableStateOf<ProgramDayEntity?>(null) }
     var deleteDay by remember { mutableStateOf<ProgramDayEntity?>(null) }
     var deleteWeek by remember { mutableStateOf(false) }
+    val display: PlanDisplayViewModel = hiltViewModel()
+    val settings by display.settings.collectAsState()
+    // Eingeklappte Tage (überlebt den Weg zur Übungsauswahl und zurück).
+    var collapsed by rememberSaveable(stateSaver = CollapsedSaver) { mutableStateOf(emptySet<Long>()) }
 
     LaunchedEffect(pickedExerciseId) {
         if (pickedExerciseId != null) {
@@ -104,7 +112,7 @@ fun ProgramBuilderScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             item {
                 Text(
@@ -160,16 +168,46 @@ fun ProgramBuilderScreen(
                 }
             }
             val days = week.days.sortedBy { it.day.dayIndex }
-            items(days, key = { it.day.id }) { day ->
-                DayCard(
-                    day = day,
-                    onRename = { renameDay = day.day },
-                    onDelete = { deleteDay = day.day },
-                    onAddExercise = { viewModel.prepareAddExercise(day.day.id); onAddExercise() },
-                    onEdit = { editScheme = it },
-                    onMove = { id, d -> viewModel.moveExercise(day.day.id, id, d) },
-                    onRemove = { viewModel.deleteExercise(day.day.id, it) },
-                )
+            // Jede Übung ist ein eigenes Lazy-Item (statt alle Übungen eines Tages in einer Karte),
+            // damit beim Scrollen nur sichtbare Zeilen komponiert und gezeichnet werden.
+            days.forEach { day ->
+                val dayId = day.day.id
+                val exercises = day.exercises.sortedBy { it.plannedExercise.position }
+                val open = dayId !in collapsed
+                item(key = "day-$dayId", contentType = "day") {
+                    DayHeader(
+                        day = day,
+                        open = open,
+                        onToggle = { collapsed = if (open) collapsed + dayId else collapsed - dayId },
+                        onRename = { renameDay = day.day },
+                        onDelete = { deleteDay = day.day },
+                    )
+                }
+                if (open) {
+                    items(exercises, key = { it.plannedExercise.id }, contentType = { "exercise" }) { pe ->
+                        val i = exercises.indexOf(pe)
+                        PlannedExerciseRow(
+                            pe = pe,
+                            display = display,
+                            showRir = settings.showRir,
+                            showRest = settings.showRestTimes,
+                            canMoveUp = i > 0,
+                            canMoveDown = i < exercises.lastIndex,
+                            onEdit = { editScheme = pe },
+                            onMove = { d -> viewModel.moveExercise(dayId, pe.plannedExercise.id, d) },
+                            onRemove = { viewModel.deleteExercise(dayId, pe.plannedExercise.id) },
+                        )
+                    }
+                    item(key = "add-$dayId", contentType = "add") {
+                        TextButton(
+                            onClick = { viewModel.prepareAddExercise(dayId); onAddExercise() },
+                            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+                        ) {
+                            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text("Übung hinzufügen", modifier = Modifier.padding(start = 6.dp))
+                        }
+                    }
+                }
             }
             item { OutlinedButton(onClick = viewModel::addDay, modifier = Modifier.fillMaxWidth()) { Text("Trainingstag hinzufügen") } }
         }
@@ -225,58 +263,156 @@ fun ProgramBuilderScreen(
     }
 }
 
+private val CollapsedSaver = androidx.compose.runtime.saveable.Saver<Set<Long>, LongArray>(
+    save = { it.toLongArray() },
+    restore = { it.toSet() },
+)
+
+/** Liefert Gerätekatalog (Strichfiguren) und Anzeige-Einstellungen für den Plan-Editor. */
+@dagger.hilt.android.lifecycle.HiltViewModel
+class PlanDisplayViewModel @javax.inject.Inject constructor(
+    val catalog: de.gymtracker.data.machines.MachineCatalog,
+    store: de.gymtracker.data.settings.SettingsStore,
+) : androidx.lifecycle.ViewModel() {
+    val settings = store.settings
+    private val motions = HashMap<Long, de.gymtracker.core.machines.MotionSpec>()
+    fun motionFor(e: de.gymtracker.data.db.entity.ExerciseEntity) = motions.getOrPut(e.id) { catalog.motionFor(e) }
+}
+
 @Composable
-private fun DayCard(
+private fun DayHeader(
     day: ProgramDayWithExercises,
+    open: Boolean,
+    onToggle: () -> Unit,
     onRename: () -> Unit,
     onDelete: () -> Unit,
-    onAddExercise: () -> Unit,
-    onEdit: (PlannedExerciseWithSets) -> Unit,
-    onMove: (Long, Int) -> Unit,
-    onRemove: (Long) -> Unit,
 ) {
-    val exercises = day.exercises.sortedBy { it.plannedExercise.position }
-    val motions: de.gymtracker.ui.training.MotionLookupViewModel = hiltViewModel()
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(day.day.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                IconButton(onClick = onRename) { Icon(Icons.Filled.Edit, contentDescription = "Tag umbenennen") }
-                IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = "Tag löschen") }
+    var menu by remember { mutableStateOf(false) }
+    val count = day.exercises.size
+    androidx.compose.material3.Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+    ) {
+        Row(
+            Modifier.clickable(onClick = onToggle).padding(start = 14.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(day.day.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (count == 1) "1 Übung" else "$count Übungen",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            if (exercises.isEmpty()) {
-                Text("Noch keine Übungen.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            }
-            exercises.forEachIndexed { i, pe ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // Strichfigur der Übung (Startpose, nicht animiert), wie in der Übungsliste.
-                    val motion = androidx.compose.runtime.remember(pe.exercise) { motions.catalog.motionFor(pe.exercise) }
-                    androidx.compose.foundation.layout.Box(
-                        Modifier
-                            .padding(end = 10.dp)
-                            .size(52.dp)
-                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .clickable { onEdit(pe) },
-                    ) {
-                        de.gymtracker.ui.common.ExerciseDemo(motion, Modifier.fillMaxSize(), contentDescription = null, animate = false)
-                    }
-                    Column(Modifier.weight(1f).clickable { onEdit(pe) }) {
-                        Text(pe.exercise.name, style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            schemeSummary(pe),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    IconButton(onClick = { onMove(pe.plannedExercise.id, -1) }, enabled = i > 0) { Icon(Icons.Filled.ArrowUpward, contentDescription = "Nach oben") }
-                    IconButton(onClick = { onMove(pe.plannedExercise.id, 1) }, enabled = i < exercises.lastIndex) { Icon(Icons.Filled.ArrowDownward, contentDescription = "Nach unten") }
-                    IconButton(onClick = { onRemove(pe.plannedExercise.id) }) { Icon(Icons.Filled.Delete, contentDescription = "Übung entfernen") }
+            Icon(
+                if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                contentDescription = if (open) "Einklappen" else "Ausklappen",
+            )
+            Box {
+                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Tagesmenü") }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text("Umbenennen") }, onClick = { menu = false; onRename() })
+                    DropdownMenuItem(text = { Text("Tag löschen") }, onClick = { menu = false; onDelete() })
                 }
             }
-            Button(onClick = onAddExercise, modifier = Modifier.fillMaxWidth()) { Text("Übung hinzufügen") }
         }
     }
+}
+
+@Composable
+private fun PlannedExerciseRow(
+    pe: PlannedExerciseWithSets,
+    display: PlanDisplayViewModel,
+    showRir: Boolean,
+    showRest: Boolean,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onEdit: () -> Unit,
+    onMove: (Int) -> Unit,
+    onRemove: () -> Unit,
+) {
+    var menu by remember { mutableStateOf(false) }
+    val group = pe.plannedExercise.supersetGroup
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .clickable(onClick = onEdit)
+            .padding(start = 4.dp, top = 2.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // Supersatz-Markierung wie im Workout: farbiger Balken links.
+        Box(
+            Modifier
+                .size(width = 4.dp, height = 40.dp)
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp))
+                .background(group?.let { de.gymtracker.ui.training.WorkoutMarks.supersetColor(it) } ?: androidx.compose.ui.graphics.Color.Transparent),
+        )
+        val motion = remember(pe.exercise.id) { display.motionFor(pe.exercise) }
+        Box(
+            Modifier
+                .padding(start = 6.dp, end = 12.dp)
+                .size(44.dp)
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),
+        ) {
+            de.gymtracker.ui.common.ExerciseDemo(motion, Modifier.fillMaxSize(), contentDescription = null, animate = false)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                pe.exercise.name,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+            Text(
+                compactSummary(pe, showRir, showRest),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+        Box {
+            IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Übungsmenü") }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(
+                    text = { Text("Sätze bearbeiten") },
+                    leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                    onClick = { menu = false; onEdit() },
+                )
+                DropdownMenuItem(
+                    text = { Text("Nach oben") },
+                    leadingIcon = { Icon(Icons.Filled.ArrowUpward, contentDescription = null) },
+                    enabled = canMoveUp,
+                    onClick = { menu = false; onMove(-1) },
+                )
+                DropdownMenuItem(
+                    text = { Text("Nach unten") },
+                    leadingIcon = { Icon(Icons.Filled.ArrowDownward, contentDescription = null) },
+                    enabled = canMoveDown,
+                    onClick = { menu = false; onMove(1) },
+                )
+                DropdownMenuItem(
+                    text = { Text("Entfernen") },
+                    leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                    onClick = { menu = false; onRemove() },
+                )
+            }
+        }
+    }
+}
+
+/** Kurze Zeile für den Plan-Editor: "2×8 · SS A", RIR und Pause nur, wenn in den Einstellungen aktiviert. */
+internal fun compactSummary(pe: PlannedExerciseWithSets, showRir: Boolean, showRest: Boolean): String {
+    val working = pe.sets.sortedBy { it.position }
+    val first = working.firstOrNull() ?: return "keine Sätze"
+    val reps = if (first.repsMin == first.repsMax) "${first.repsMin}" else "${first.repsMin}–${first.repsMax}"
+    val parts = mutableListOf("${working.size}×$reps")
+    if (showRir) first.targetRir?.let { parts += "RIR $it" }
+    if (showRest) parts += "${pe.plannedExercise.restSeconds} s Pause"
+    pe.plannedExercise.supersetGroup?.let { parts += "Supersatz ${de.gymtracker.ui.training.WorkoutMarks.supersetLetter(it)}" }
+    return parts.joinToString(" · ")
 }
 
 internal fun schemeSummary(pe: PlannedExerciseWithSets): String {

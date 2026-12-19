@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -53,14 +54,18 @@ fun MotionAnimation(
     val scheme = MaterialTheme.colorScheme
     val focus = MaterialTheme.appColors.coral
     val body = scheme.onSurface
-    val colors = mapOf(
+    val colors = remember(scheme, focus) {
+        mapOf(
         DrawRole.FLOOR to scheme.outlineVariant,
         DrawRole.MACHINE to scheme.onSurfaceVariant.copy(alpha = 0.55f),
         DrawRole.MACHINE_MOVING to scheme.onSurfaceVariant.copy(alpha = 0.9f),
         DrawRole.BODY_FAR to body.copy(alpha = 0.45f),
         DrawRole.BODY to body,
         DrawRole.BODY_FOCUS to focus,
-    )
+        )
+    }
+    // Für Standbilder (animate = false) wird der Frame nur einmal berechnet statt bei jedem Zeichnen.
+    val frame = remember(spec, t) { MotionEngine.frame(spec, t) }
     Box(
         modifier
             .background(scheme.surfaceVariant)
@@ -70,7 +75,7 @@ fun MotionAnimation(
             val scale = min(size.width / MotionEngine.WIDTH, size.height / MotionEngine.HEIGHT)
             val ox = (size.width - MotionEngine.WIDTH * scale) / 2f
             val oy = (size.height - MotionEngine.HEIGHT * scale) / 2f
-            for (item in MotionEngine.frame(spec, t)) {
+            for (item in frame) {
                 val c = colors[item.role] ?: Color.Gray
                 when (item) {
                     is DrawItem.Seg -> drawLine(

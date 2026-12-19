@@ -902,7 +902,7 @@
 "Biceps Machine": "Bizepsmaschine",
 "Butterfly": "Butterfly (Arme gestreckt)",
 "Butterfly with Pads": "Butterfly mit Polstern (Arme angewinkelt)",
-"Chest Crossover Machine": "Brust-Crossover-Maschine (einarmig, sitzend)",
+"Chest Crossover Machine": "Brust-Crossover-Maschine (beidarmig, sitzend)",
 "Chest Press": "Brustpresse",
 "Chin/Dip Assist": "Klimmzug-/Dip-Assistenz",
 "Glute Drive": "Glute Drive (Hip Thrust)",
@@ -995,7 +995,8 @@
 "Stirndrücken mit SZ-Stange"
 ],
 "machine:gym80-sygnum-3014-chest-crossover-machine": [
-"Gym80 · Brust-Crossover-Maschine (3014)"
+"Gym80 · Brust-Crossover-Maschine (3014)",
+"Gym80 · Brust-Crossover-Maschine (einarmig, sitzend) (3014)"
 ],
 "machine:gym80-sygnum-3021-butterfly-with-pads": [
 "Gym80 · Butterfly mit Polstern (3021)"

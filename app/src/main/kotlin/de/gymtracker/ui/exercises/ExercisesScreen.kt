@@ -146,6 +146,30 @@ fun ExercisesScreen(
                     )
                 }
             }
+            // Unterkategorien öffnen sich erst, wenn ein Hauptmuskel gewählt ist (z. B. Brust -> obere/mittlere/untere).
+            val subgroups = muscle?.let { de.gymtracker.core.model.MuscleSubgroup.of(it) }.orEmpty()
+            if (subgroups.isNotEmpty()) {
+                val subgroup by viewModel.subgroup.collectAsState()
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    item {
+                        FilterChip(
+                            selected = subgroup == null,
+                            onClick = { viewModel.selectSubgroup(null) },
+                            label = { Text("Alle") },
+                        )
+                    }
+                    items(subgroups) { sg ->
+                        FilterChip(
+                            selected = subgroup == sg,
+                            onClick = { viewModel.selectSubgroup(if (subgroup == sg) null else sg) },
+                            label = { Text(sg.label) },
+                        )
+                    }
+                }
+            }
             if (exercises.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.exercises_empty))

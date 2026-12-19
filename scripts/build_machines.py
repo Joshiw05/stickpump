@@ -24,7 +24,7 @@ P = {
  "fly_straight": ("Butterfly", ["CHEST"], ["FRONT_DELTS"], "ISOLATION", "PUSH",
    ["Sitzhöhe so wählen, dass die Griffe auf Schulterhöhe liegen.", "Griffe mit fast gestreckten Armen fassen, Ellbogen leicht gebeugt und fixiert.", "Arme in einem weiten Bogen vor der Brust zusammenführen.", "Langsam öffnen bis zur Dehnung in der Brust, Ellbogenwinkel bleibt gleich."]),
  "chest_lever_seated": ("Cable_Crossover", ["CHEST"], ["FRONT_DELTS"], "ISOLATION", "PUSH",
-   ["Seitlich neben die Maschine auf den Sitz setzen, Füße fest am Boden.", "Griff auf Schulterhöhe fassen, Ellbogen leicht gebeugt.", "Griff mit dem Arm in einem Bogen vor die Brust führen, Brust anspannen.", "Langsam zurück bis zur Dehnung, dann Seite wechseln."]),
+   ["Mit dem Rücken zur Lehne auf den Sitz setzen, Füße fest am Boden.", "Beide Griffe auf Schulterhöhe fassen, Ellbogen leicht gebeugt.", "Beide Griffe gleichzeitig in einem Bogen vor der Brust zusammenführen, Brust anspannen.", "Langsam zurück bis zur Dehnung."]),
  "shoulder_press": ("Leverage_Shoulder_Press", ["FRONT_DELTS"], ["SIDE_DELTS", "TRICEPS"], "COMPOUND", "PUSH",
    ["Sitz so einstellen, dass die Griffe auf Kinn-/Schulterhöhe starten.", "Rücken anlegen, Rumpf anspannen.", "Griffe nach oben drücken, Ellbogen nicht ganz sperren.", "Kontrolliert bis auf Schulterhöhe absenken."]),
  "lateral_raise": ("Cable_Seated_Lateral_Raise", ["SIDE_DELTS"], [], "ISOLATION", "PUSH",
