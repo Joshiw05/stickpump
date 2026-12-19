@@ -44,4 +44,23 @@ Entscheidungen:
 - Bilder liegen in der APK (offline-first), dafür ca. 26 MB größer.
 - Die Schulteranteil-Zuordnung ist eine Heuristik, Einzelfälle per Override korrigierbar (BACKLOG).
 
-Nächster Schritt: Phase 3 (Logging-Kern). Empfohlenes Modell: Sonnet 5.5.
+## Phase 3: Logging-Kern (gebaut, Tests grün: 24 core + 34 app, Debug-APK)
+Erledigt:
+- `:core`: `WorkoutMath` (Tonnage, Arbeitssätze, Epley-1RM), `NumberInput` (Komma-Eingabe), `TimeFormat`, `RestTimerState`.
+- `WorkoutRepository`: Session starten/fortsetzen, Übung hinzufügen, Sätze mit Vorbefüllung (letzter Satz bzw. letztes Training), Beenden (offene Sätze und leere Übungen werden entfernt, leere Session wird verworfen), Verwerfen.
+- Tab "Training": Start/Fortsetzen, Verlauf (Datum, Dauer, Übungen, Arbeitssätze, Volumen in t), schreibgeschützte Detailansicht, Löschen.
+- Workout-Screen: Session-Uhr, Satzeingabe (kg, Wdh., RIR 0 bis 6+, Abhaken), "Letztes Mal", Satztyp (Arbeit/Aufwärmen/Drop), Teilwiederholungen, Notizen je Übung, Übung aus der Bibliothek hinzufügen, Bildschirm bleibt an.
+- Pausentimer: startet beim Abhaken (Aufwärmsatz 60 s, sonst Standard 60 bis 240 s wählbar), ±15 s, Überspringen, Vibration am Ende.
+
+Entscheidungen:
+- Eingabefelder halten ihren Zustand lokal, damit Tippen nicht von DB-Updates gestört wird.
+- ViewModel greift für Aktionen auf die DB zu statt auf den UI-Zustand (Race beim Hinzufügen einer Übung behoben).
+
+Bekannte Lücken (bewusst verschoben):
+- Pausentimer läuft nur im Vordergrund, kein Foreground-Service/Benachrichtigung (Phase 8).
+- Gewichtsanzeige fest in kg, Umschaltung kg/lb in Phase 10.
+- Drop-Satz-Automatik und Supersatz-Oberfläche folgen in Phase 8.
+- Training aus Plan starten folgt nach Phase 4.
+- UI nicht auf Gerät/Emulator geprüft, nur kompiliert und per ViewModel-/DB-Tests abgesichert.
+
+Nächster Schritt: Phase 4 (Plan-Builder, JSON-Import/Export). Empfohlenes Modell: Sonnet 5.5.

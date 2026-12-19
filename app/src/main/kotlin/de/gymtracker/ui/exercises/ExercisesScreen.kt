@@ -44,6 +44,7 @@ import de.gymtracker.ui.common.ExerciseImage
 fun ExercisesScreen(
     onOpen: (Long) -> Unit,
     onCreate: () -> Unit,
+    showCreate: Boolean = true,
     viewModel: ExercisesViewModel = hiltViewModel(),
 ) {
     val query by viewModel.query.collectAsState()
@@ -114,10 +115,12 @@ fun ExercisesScreen(
                 }
             }
         }
-        FloatingActionButton(
-            onClick = onCreate,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-        ) { Icon(Icons.Filled.Add, stringResource(R.string.exercises_add)) }
+        if (showCreate) {
+            FloatingActionButton(
+                onClick = onCreate,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            ) { Icon(Icons.Filled.Add, stringResource(R.string.exercises_add)) }
+        }
     }
 }
 

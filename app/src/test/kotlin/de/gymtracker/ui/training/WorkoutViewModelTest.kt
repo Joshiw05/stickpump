@@ -1,0 +1,128 @@
+package de.gymtracker.ui.training
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import de.gymtracker.core.model.Equipment
+import de.gymtracker.core.model.SetType
+import de.gymtracker.data.Haptics
+import de.gymtracker.data.db.GymDatabase
+import de.gymtracker.data.db.entity.ExerciseEntity
+import de.gymtracker.data.repo.FinishResult
+import de.gymtracker.data.repo.WorkoutRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.Instant
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class WorkoutViewModelTest {
+    private lateinit var db: GymDatabase
+    private lateinit var repo: WorkoutRepository
+    private lateinit var vm: WorkoutViewModel
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        db = Room.inMemoryDatabaseBuilder(ctx, GymDatabase::class.java).allowMainThreadQueries().build()
+        repo = WorkoutRepository(db, db.sessionDao())
+        vm = WorkoutViewModel(repo, Haptics(ctx))
+    }
+
+    @After
+    fun tearDown() {
+        vm.stopRest()
+        db.close()
+        Dispatchers.resetMain()
+    }
+
+    private suspend fun startWithExercise(): Long {
+        val ex = db.exerciseDao().insert(ExerciseEntity(name = "Bankdrücken", equipment = Equipment.BARBELL))
+        repo.startSession("T", Instant.now())
+        vm.addExercise(ex)
+        // Session wird asynchron aus Room geladen
+        vm.session.first { it?.exercises?.isNotEmpty() == true }
+        return ex
+    }
+
+    @Test
+    fun completingWorkingSetStartsDefaultRest() = runTest {
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
+        startWithExercise()
+        val set = vm.session.value!!.exercises.single().sets.single()
+
+        vm.setDefaultRest(90)
+        vm.setCompleted(set.copy(weightKg = 80.0, reps = 8), true)
+        val timer = vm.restTimer.first { it != null }
+        assertEquals(90, timer!!.totalSeconds)
+        val saved = vm.session.first { s -> s?.exercises?.single()?.sets?.single()?.isCompleted == true }
+        assertNotNull(saved!!.exercises.single().sets.single().completedAt)
+        collector.cancel()
+    }
+
+    @Test
+    fun warmupSetUsesShortRestAndUncheckKeepsTimer() = runTest {
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
+        startWithExercise()
+        val set = vm.session.value!!.exercises.single().sets.single()
+        vm.setCompleted(set.copy(setType = SetType.WARMUP, weightKg = 40.0, reps = 10), true)
+        assertEquals(RestDefaults.WARMUP_SECONDS, vm.restTimer.first { it != null }!!.totalSeconds)
+
+        vm.adjustRest(15)
+        assertEquals(RestDefaults.WARMUP_SECONDS + 15, vm.restTimer.value!!.totalSeconds)
+        vm.stopRest()
+        assertNull(vm.restTimer.value)
+        collector.cancel()
+    }
+
+    @Test
+    fun finishSavesCompletedWorkAndClearsRunningSession() = runTest {
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
+        startWithExercise()
+        val set = vm.session.value!!.exercises.single().sets.single()
+        vm.setCompleted(set.copy(weightKg = 60.0, reps = 10), true)
+        vm.session.first { s -> s?.exercises?.single()?.sets?.single()?.isCompleted == true }
+
+        var result: FinishResult? = null
+        vm.finish { result = it }
+        vm.session.first { it == null }
+        assertEquals(FinishResult.SAVED, result)
+        assertNull(vm.restTimer.value)
+        assertEquals(1, repo.observeHistory().first().size)
+        collector.cancel()
+    }
+
+    @Test
+    fun previousPerformanceIsLoadedForNewExercise() = runTest {
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
+        val ex = startWithExercise()
+        val set = vm.session.value!!.exercises.single().sets.single()
+        vm.setCompleted(set.copy(weightKg = 70.0, reps = 9), true)
+        vm.session.first { s -> s?.exercises?.single()?.sets?.single()?.isCompleted == true }
+        vm.finish { }
+        vm.session.first { it == null }
+
+        repo.startSession("T2", Instant.now().plusSeconds(100))
+        vm.addExercise(ex)
+        val prev = vm.previous.first { it[ex]?.isNotEmpty() == true }
+        assertTrue(prev.getValue(ex).any { it.weightKg == 70.0 && it.reps == 9 })
+        collector.cancel()
+    }
+}

@@ -35,6 +35,40 @@ interface SessionDao {
     @Update suspend fun updateCardio(log: CardioLogEntity)
     @Delete suspend fun deleteCardio(log: CardioLogEntity)
 
+    @Query("SELECT * FROM logged_set WHERE sessionExerciseId = :sessionExerciseId ORDER BY position DESC LIMIT 1")
+    suspend fun lastSetOf(sessionExerciseId: Long): LoggedSetEntity?
+
+    @Query("SELECT * FROM session_exercise WHERE id = :id")
+    suspend fun getSessionExercise(id: Long): SessionExerciseEntity?
+
+    @Query("SELECT COALESCE(MAX(position), -1) FROM session_exercise WHERE sessionId = :sessionId")
+    suspend fun maxExercisePosition(sessionId: Long): Int
+
+    @Query("SELECT COUNT(*) FROM session_exercise WHERE sessionId = :sessionId")
+    suspend fun exerciseCount(sessionId: Long): Int
+
+    @Query(
+        """
+        DELETE FROM logged_set WHERE isCompleted = 0 AND sessionExerciseId IN
+        (SELECT id FROM session_exercise WHERE sessionId = :sessionId)
+        """,
+    )
+    suspend fun deleteUncompletedSets(sessionId: Long)
+
+    @Query(
+        """
+        DELETE FROM session_exercise WHERE sessionId = :sessionId
+        AND id NOT IN (SELECT sessionExerciseId FROM logged_set)
+        """,
+    )
+    suspend fun deleteEmptyExercises(sessionId: Long)
+
+    @Query("DELETE FROM workout_session WHERE id = :id")
+    suspend fun deleteSessionById(id: Long)
+
+    @Query("SELECT * FROM workout_session WHERE endedAt IS NULL ORDER BY startedAt DESC LIMIT 1")
+    suspend fun getRunning(): WorkoutSessionEntity?
+
     /** Laufende Session (endedAt ist null), höchstens eine. */
     @Query("SELECT * FROM workout_session WHERE endedAt IS NULL ORDER BY startedAt DESC LIMIT 1")
     fun observeRunning(): Flow<WorkoutSessionEntity?>

@@ -1,0 +1,110 @@
+package de.gymtracker.ui.training
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import de.gymtracker.R
+import de.gymtracker.core.model.RepType
+import de.gymtracker.core.model.Rir
+import de.gymtracker.core.model.SetType
+import de.gymtracker.core.workout.NumberInput
+
+/** Schreibgeschützte Ansicht einer abgeschlossenen Session. Bearbeiten folgt in Phase 9. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SessionDetailScreen(
+    onBack: () -> Unit,
+    viewModel: SessionDetailViewModel = hiltViewModel(),
+) {
+    val full by viewModel.session.collectAsState()
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(full?.session?.startedAt?.formatDate().orEmpty()) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
+                },
+                actions = {
+                    TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.session_delete)) }
+                },
+            )
+        },
+    ) { padding ->
+        val f = full ?: return@Scaffold
+        LazyColumn(
+            Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                val minutes = f.session.duration()?.toMinutes() ?: 0
+                Text(
+                    stringResource(R.string.session_summary, minutes, NumberInput.formatWeight(f.tonnageKg() / 1000.0)),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            items(f.exercises.sortedBy { it.sessionExercise.position }, key = { it.sessionExercise.id }) { ex ->
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(ex.exercise.name, style = MaterialTheme.typography.titleMedium)
+                        var n = 0
+                        ex.sets.sortedBy { it.position }.forEach { s ->
+                            val label = when (s.setType) {
+                                SetType.WARMUP -> "W"
+                                SetType.DROP -> "D"
+                                SetType.WORKING -> (++n).toString()
+                            }
+                            val partial = if (s.repType == RepType.PARTIAL && s.partialReps > 0) " +${s.partialReps}T" else ""
+                            val rir = s.rir?.let { " · RIR ${Rir.of(it).label}" }.orEmpty()
+                            Text("$label  ${NumberInput.formatWeight(s.weightKg)} kg × ${s.reps}$partial$rir")
+                        }
+                        if (ex.sessionExercise.notes.isNotBlank()) {
+                            Text(ex.sessionExercise.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.session_delete_title)) },
+            text = { Text(stringResource(R.string.session_delete_text)) },
+            confirmButton = {
+                TextButton(onClick = { confirmDelete = false; viewModel.delete(onBack) }) { Text(stringResource(R.string.session_delete)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
