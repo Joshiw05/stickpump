@@ -307,3 +307,9 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Tausch-Schnellübersicht zeigt Strichfiguren.
 - Butterfly: neues Bewegungsmuster `fly_straight` (gestreckte Arme, Griffe) neben `fly` (Polster, angewinkelt). Gym80 3022, Hoist RS-2302, Hammer Strength Super Fly und die freie "Butterfly" gestreckt, Gym80 3021 angewinkelt; Namen zeigen "Arme gestreckt/angewinkelt", Hinweise passend.
 - Version 1.1.4 (Code 7).
+
+## Phase 14c: Verlauf mit Bildern, Übungs-Browser (gebaut, Tests grün, nie auf Gerät)
+- Training im Verlauf (Session-Details): jede Übung mit Strichfigur; RIR dort nur, wenn "RIR anzeigen" an ist.
+- Übungs-Browser (`ExerciseBrowserScreen`, Route `exercises/browse`, über Mehr > Übungen): Kacheln je Muskel, nach Körperpartie gruppiert, mit Strichfigur und Anzahl; Tippen öffnet die Liste mit vorausgewähltem Muskel (`exercises/muscle/{muscle}`). Oben "Alle Übungen durchsuchen".
+- Import-Datei für Joshuas Trainingswoche aus der anderen App erstellt (`plaene/trainingswoche-brust-ruecken-beine.json`, nur in den Projektdateien, nicht im Repo) und per Test gegen den Importer geprüft.
+- Version 1.1.5 (Code 8). core 141, app 149 Tests grün.

@@ -117,7 +117,10 @@ class TrainingViewModel @Inject constructor(
 class SessionDetailViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val repo: WorkoutRepository,
+    val catalog: de.gymtracker.data.machines.MachineCatalog,
+    settings: de.gymtracker.data.settings.SettingsStore,
 ) : ViewModel() {
+    val appSettings = settings.settings
     private val id: Long = checkNotNull(savedState["id"])
 
     /** Beobachtet die Session, damit Änderungen aus dem Bearbeiten-Screen sofort sichtbar sind. */

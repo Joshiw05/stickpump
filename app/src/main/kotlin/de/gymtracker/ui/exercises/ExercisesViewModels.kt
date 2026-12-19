@@ -33,6 +33,7 @@ class ExercisesViewModel @Inject constructor(
     private val repo: ExerciseRepository,
     gymRepo: GymRepository,
     val catalog: de.gymtracker.data.machines.MachineCatalog,
+    savedState: androidx.lifecycle.SavedStateHandle = androidx.lifecycle.SavedStateHandle(),
 ) : ViewModel() {
 
     /** Hersteller- und Linienfilter (Gerätekatalog). */
@@ -44,7 +45,8 @@ class ExercisesViewModel @Inject constructor(
 
     val query = MutableStateFlow("")
     val equipment = MutableStateFlow<Set<Equipment>>(emptySet())
-    val muscle = MutableStateFlow<Muscle?>(null)
+    /** Vorauswahl aus dem Übungs-Browser (Route `exercises/muscle/{muscle}`). */
+    val muscle = MutableStateFlow(savedState.get<String>("muscle")?.let { m -> Muscle.entries.firstOrNull { it.name == m } })
     val strengthOnly = MutableStateFlow(true)
 
     /** Nur Übungen mit Equipment, das im Standard-Gym verfügbar ist. */

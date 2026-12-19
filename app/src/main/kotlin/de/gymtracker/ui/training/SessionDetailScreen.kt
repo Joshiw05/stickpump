@@ -1,5 +1,11 @@
 package de.gymtracker.ui.training
 
+import androidx.compose.ui.draw.clip
+
+import androidx.compose.foundation.background
+
+import androidx.compose.foundation.layout.size
+
 import de.gymtracker.ui.common.LocalWeightUnit
 import de.gymtracker.core.workout.CardioMath
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +53,7 @@ fun SessionDetailScreen(
     viewModel: SessionDetailViewModel = hiltViewModel(),
 ) {
     val full by viewModel.session.collectAsState()
+    val appSettings by viewModel.appSettings.collectAsState()
     val unit = LocalWeightUnit.current
     var confirmDelete by remember { mutableStateOf(false) }
 
@@ -87,7 +94,17 @@ fun SessionDetailScreen(
             }
             items(f.exercises.sortedBy { it.sessionExercise.position }, key = { it.sessionExercise.id }) { ex ->
                 Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                  androidx.compose.foundation.layout.Row(Modifier.padding(12.dp)) {
+                    // Strichfigur der Übung (Startpose), wie in Plan und Übungsliste.
+                    val motion = remember(ex.exercise) { viewModel.catalog.motionFor(ex.exercise) }
+                    androidx.compose.foundation.layout.Box(
+                        Modifier
+                            .padding(end = 12.dp)
+                            .size(64.dp)
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                    ) { de.gymtracker.ui.common.ExerciseDemo(motion, Modifier.fillMaxSize(), animate = false) }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             ex.exercise.name + (ex.sessionExercise.replacedExerciseId?.let { " ⇄" } ?: ""),
                             style = MaterialTheme.typography.titleMedium,
@@ -100,13 +117,14 @@ fun SessionDetailScreen(
                                 SetType.WORKING -> (++n).toString()
                             }
                             val partial = if (s.repType == RepType.PARTIAL && s.partialReps > 0) " +${s.partialReps}T" else ""
-                            val rir = s.rir?.let { " · RIR ${Rir.of(it).label}" }.orEmpty()
+                            val rir = s.rir?.takeIf { appSettings.showRir }?.let { " · RIR ${Rir.of(it).label}" }.orEmpty()
                             Text("$label  ${unit.format(s.weightKg)} ${unit.symbol} × ${s.reps}$partial$rir")
                         }
                         if (ex.sessionExercise.notes.isNotBlank()) {
                             Text(ex.sessionExercise.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
+                  }
                 }
             }
         }

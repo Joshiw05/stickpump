@@ -169,7 +169,7 @@ fun AppNav() {
         ) {
             composable(TopLevelDestination.MORE.route) {
                 MoreScreen(
-                    onOpenExercises = { navController.navigate(TopLevelDestination.EXERCISES.route) },
+                    onOpenExercises = { navController.navigate("exercises/browse") },
                     onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
                     onOpenSettings = { navController.navigate(TopLevelDestination.SETTINGS.route) },
                     onOpenBody = { navController.navigate("body") },
@@ -299,6 +299,19 @@ fun AppNav() {
                 arguments = listOf(navArgument("id") { type = NavType.LongType }),
             ) {
                 GymEditScreen(onBack = { navController.popBackStack() })
+            }
+            composable("exercises/browse") {
+                de.gymtracker.ui.exercises.ExerciseBrowserScreen(
+                    onBack = { navController.popBackStack() },
+                    onSearchAll = { navController.navigate(TopLevelDestination.EXERCISES.route) },
+                    onOpenMuscle = { m -> navController.navigate("exercises/muscle/${m.name}") },
+                )
+            }
+            composable("exercises/muscle/{muscle}", arguments = listOf(navArgument("muscle") { type = NavType.StringType })) {
+                ExercisesScreen(
+                    onOpen = { navController.navigate("exercises/detail/$it") },
+                    onCreate = { navController.navigate("exercises/edit/0") },
+                )
             }
             composable(TopLevelDestination.EXERCISES.route) {
                 ExercisesScreen(
