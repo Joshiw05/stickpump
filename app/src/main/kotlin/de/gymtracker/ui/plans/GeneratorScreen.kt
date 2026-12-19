@@ -84,9 +84,9 @@ fun GeneratorScreen(
     val gymName by viewModel.gymName.collectAsState()
     val busy by viewModel.busy.collectAsState()
     var goal by remember { mutableStateOf(ProgramGoal.HYPERTROPHY) }
-    var days by remember { mutableStateOf(4) }
-    var minutes by remember { mutableStateOf(60) }
-    var weeks by remember { mutableStateOf(5) }
+    var days by remember { androidx.compose.runtime.mutableIntStateOf(4) }
+    var minutes by remember { androidx.compose.runtime.mutableIntStateOf(60) }
+    var weeks by remember { androidx.compose.runtime.mutableIntStateOf(5) }
     var deload by remember { mutableStateOf(true) }
     var activate by remember { mutableStateOf(true) }
     var focus by remember { mutableStateOf(setOf<Muscle>()) }

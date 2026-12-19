@@ -158,6 +158,11 @@ class ProgramBuilderViewModel @Inject constructor(
     fun updateScheme(plannedExerciseId: Long, scheme: SetScheme, superset: Int?, notes: String) =
         viewModelScope.launch { repo.updateScheme(plannedExerciseId, scheme, superset, notes) }
 
+    /** Setzt die Werte für alle Übungen des Plans oder nur der angezeigten Woche. */
+    fun applySchemeToAll(scheme: SetScheme, onlyThisWeek: Boolean) = viewModelScope.launch {
+        repo.applySchemeToAll(programId, if (onlyThisWeek) currentWeek()?.week?.id else null, scheme)
+    }
+
     fun moveExercise(dayId: Long, id: Long, delta: Int) = viewModelScope.launch { repo.moveExercise(dayId, id, delta) }
     fun deleteExercise(dayId: Long, id: Long) = viewModelScope.launch { repo.deleteExercise(dayId, id) }
 

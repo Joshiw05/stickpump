@@ -54,8 +54,10 @@ internal object FreeMotions {
         l += spec("kb_swing", p(38, 44), -35f, p(50, 57), p(68, 24), footA = p(49, 67), hipB = STAND, torsoB = -95f, focus = Focus.LEG)
         l += spec("lunge", p(44, 38), -90f, p(45, 38), p(45, 51), footA = p(60, 67), hipB = p(44, 51), farFoot = p(26, 67), focus = Focus.LEG)
         l += spec(
-            "hip_thrust", p(52, 64.5f), 180f, p(52, 61.5f), p(52, 49), footA = p(68, 67), hipB = p(52, 52), torsoB = 150f,
+            // Schultern auf der Bank, Hüfte aus der Tiefe bis in die Waagrechte.
+            "hip_thrust", p(54, 62), -158f, p(53, 60), p(54, 50.5f), footA = p(70, 67), hipB = p(55, 53), torsoB = -185f,
             focus = Focus.LEG, propAtHip = true,
+            shapes = listOf(pad(18, 57.5f, 38, 57.5f), line(22, 59, 22, FLOOR), line(35, 59, 35, FLOOR)),
         )
         l += spec(
             "leg_raise", p(52, 64.5f), 180f, p(45, 66), p(45, 66), elbowDir = -1, footA = p(81, 66), footB = p(56, 36), kneeDir = 1, focus = Focus.TORSO,
@@ -81,8 +83,19 @@ internal object FreeMotions {
             "plank", p(40, 56.5f), -14f, p(71, 66.5f), p(71, 66.5f), footA = p(16, 67), hipB = p(40, 54.5f), elbowDir = 1, kneeDir = 1, focus = Focus.TORSO,
         )
         l += spec(
-            "dip_bars", p(47, 38), -86f, p(50, 38.5f), p(50, 38.5f), footA = p(36, 58), footB = p(36, 66), hipB = p(47, 48), kneeDir = 1,
-            shapes = listOf(line(42, 39, 62, 39, 2.4), line(60, 39, 60, FLOOR, 2.2)),
+            // Barren-Dips: frei hängend, Unterschenkel nach hinten angewinkelt, Füße nie am Boden.
+            "dip_bars", p(47, 33), -84f, p(50, 33.5f), p(50, 33.5f), footA = p(42, 60), footB = p(43, 65), hipB = p(48, 41), torsoB = -76f, kneeDir = -1,
+            shapes = listOf(line(40, 34, 64, 34, 2.4), line(61, 34, 61, FLOOR, 2.2), line(43, 34, 43, 45, 2.2)),
+        )
+        // Kabelcurl liegend mit SZ-Stange: Rückenlage auf der Bank, Füße zum Kabelturm, Oberarme bleiben am Körper.
+        l += spec(
+            "cable_curl_lying", p(60, 47), 180f, p(59.5f, 43.5f), p(40, 40.5f), handMid = p(49, 35), footA = p(71, 67), elbowDir = 1,
+            cableAnchor = p(84, 52), shapes = bench + listOf(line(86, 8, 86, FLOOR, 2.2), line(78, 8, 90, 8, 2.2), line(84, 50, 88, 50, 1.6)),
+        )
+        // Bank-Dips: Hände hinter dem Körper auf der Bank, Beine gestreckt nach vorn, Fersen am Boden.
+        l += spec(
+            "bench_dip", p(40, 44), -88f, p(35, 45), p(35, 45), footA = p(72, 67), hipB = p(41, 55), torsoB = -84f, elbowDir = 1, kneeDir = -1,
+            shapes = listOf(pad(18, 46.5f, 35, 46.5f), line(21, 48, 21, FLOOR), line(32, 48, 32, FLOOR)),
         )
         run {
             val hip = p(46, 53); val s = sh(hip, -92f)

@@ -42,7 +42,7 @@ object MotionResolver {
         return spec.copy(prop = if (noProp) Prop.NONE else prop)
     }
 
-    private val NO_PROP = setOf("run", "bike", "row_erg", "pushup", "plank", "pullup", "dip_bars", "stretch", "leg_raise", "floor_crunch")
+    private val NO_PROP = setOf("run", "bike", "row_erg", "pushup", "plank", "pullup", "dip_bars", "bench_dip", "stretch", "leg_raise", "floor_crunch")
 
     /** Muster, die ihr Gerät selbst zeichnen (aus dem Gerätekatalog). */
     private val MACHINE_DRAWN: Set<String> by lazy { MotionLibrary.all.keys - FreeMotions.build().map { it.id }.toSet() }
@@ -88,6 +88,7 @@ object MotionResolver {
             has(n, "front") && has(n, "raise") -> "front_raise"
             has(n, "push-up", "pushup", "push up", "press-up") -> "pushup"
             has(n, "plank", "bridge") -> "plank"
+            has(n, "bench dip", "dips - bench", "bank-dip", "bankdip") -> "bench_dip"
             has(n, "dip") -> if (machine) "dip" else "dip_bars"
             has(n, "pullover") -> "pullover"
             has(n, "pull-up", "pullup", "pull up", "chin-up", "chinup", "chin up", "muscle up") -> if (machine) "assist_dip_chin" else "pullup"
@@ -111,6 +112,7 @@ object MotionResolver {
             has(n, "pushdown", "push-down", "pressdown") -> "pushdown"
             has(n, "skull", "french", "overhead tricep", "overhead extension", "triceps extension", "tricep extension", "lying tricep") ->
                 if (machine) "triceps" else "triceps_overhead"
+            has(n, "curl") && has(n, "lying") && cable && !has(n, "high pulley") -> "cable_curl_lying"
             has(n, "curl") -> if (machine || has(n, "preacher")) "biceps" else "curl"
             has(n, "incline") && has(n, "press", "bench") -> if (machine) "incline_press" else "incline_bench"
             has(n, "decline") && has(n, "press", "bench") -> if (machine) "decline_press" else "bench"

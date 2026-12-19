@@ -340,3 +340,20 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   Übungsauswahl: nach Wahl des Hauptmuskels erscheint eine zweite Chip-Reihe mit den Unterkategorien.
 - Gym80 3014 heißt jetzt "Brust-Crossover-Maschine (beidarmig, sitzend)", Hinweise angepasst, SEED_VERSION 5.
 - Tests: core 145 / app 150 grün, assembleDebug OK. Nicht auf einem Gerät ausgeführt.
+
+## Phase 14g – Animationen, Körperdiagramm, Performance, Plan-Werte (1.1.9)
+- Alle 71 Bewegungsmuster als Kontaktbogen gerendert und gesichtet. Korrigiert: Gym80 3014 (jetzt Frontansicht,
+  beidarmiger Bogen statt unlesbarer Seitenansicht), Maschinen-Dips (Ellbogen nach hinten), Kabel-Crossover
+  (Hände treffen sich vor dem Bauch), Reverse Butterfly (Start auf Brusthöhe), Barren-Dips (frei hängend),
+  neues Muster Bank-Dips, Hip Thrust mit Bank unter den Schultern, neues Muster Kabelcurl liegend.
+- Körperdaten-Diagramm: runde Zwischenwerte (Y) und vier Datumsmarken (X) über `ChartAxis` (core, getestet);
+  Antippen/Wischen wählt den nächsten Messpunkt und zeigt Datum, Wert und 7-Tage-Schnitt.
+- Performance: compose-rules (ktlint, nur als Prüfwerkzeug, nicht in der App) über die App laufen lassen;
+  Autoboxing-Funde behoben. `MachineCatalog.motionFor` cacht jetzt (wurde bei jeder Neuzusammensetzung neu
+  aufgelöst, im Workout jede Sekunde). Neuer Build-Typ `fast`: wie Release, nicht debugbar, mit Baseline-Profil der
+  Bibliotheken, signiert mit dem Debug-Schlüssel (installiert sich als Update über die Debug-App).
+- `Lying_Cable_Curl` heißt "Cable Curls liegend mit SZ-Stange (Kabelcurl auf der Bank)", eigene Strichfigur;
+  Suche toleriert englische Mehrzahl ("curls"). SEED_VERSION 6.
+- Neue Planübungen: 2 Sätze, 8–12 Wdh., RIR 0, Pause 0, doppelte Progression (`PlanDefaults.MANUAL`).
+  Plan-Editor: "Werte für alle Übungen" (ganzer Plan oder nur diese Woche), Supersätze und Notizen bleiben.
+- Tests: core 148 / app 152 grün, assembleDebug und assembleFast OK. Nicht auf einem Gerät ausgeführt.

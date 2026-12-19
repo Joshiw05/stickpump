@@ -63,7 +63,7 @@ class PlansViewModelTest {
         vm.addPicked(ex) // zweiter Aufruf ohne neuen Tag: ignoriert
         val withEx = vm.program.first { p -> p?.weeks?.single()?.days?.single()?.exercises?.isNotEmpty() == true }!!
         assertEquals(1, withEx.weeks.single().days.single().exercises.size)
-        assertEquals(4, withEx.weeks.single().days.single().exercises.single().sets.size)
+        assertEquals(2, withEx.weeks.single().days.single().exercises.single().sets.size)
 
         vm.addWeek(copyLast = true)
         val two = vm.program.first { p -> p?.weeks?.size == 2 && p.weeks.all { w -> w.days.isNotEmpty() && w.days.all { it.exercises.isNotEmpty() } } }!!
@@ -81,7 +81,7 @@ class PlansViewModelTest {
 
         val pe = vm.program.value!!.weeks.single().days.single().exercises.single().plannedExercise.id
         vm.updateScheme(pe, SetScheme(2, 10, 12, 1, 60, ProgressionRule.NONE), null, "x")
-        val upd = vm.program.first { p -> p?.weeks?.single()?.days?.single()?.exercises?.single()?.sets?.size == 2 }!!
+        val upd = vm.program.first { p -> p?.weeks?.single()?.days?.single()?.exercises?.single()?.plannedExercise?.restSeconds == 60 }!!
         assertEquals(60, upd.weeks.single().days.single().exercises.single().plannedExercise.restSeconds)
         collector.cancel()
     }

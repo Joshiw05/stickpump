@@ -18,11 +18,19 @@ class ExerciseRepository @Inject constructor(
 ) {
     /** Suche nach Name, optional nach Equipment und primärem Muskel gefiltert. */
     fun search(query: String, equipment: Set<Equipment>, muscle: Muscle?): Flow<List<ExerciseWithMuscles>> =
-        dao.search(query.trim(), equipment).map { list ->
+        dao.search(searchStem(query), equipment).map { list ->
             if (muscle == null) list else list.filter { muscle in it.primary }
         }
 
     suspend fun get(id: Long): ExerciseWithMuscles? = dao.getWithMuscles(id)
+
+    companion object {
+        /** Englische Mehrzahl tolerieren: "curls" findet auch "Curl", "dips" auch "Dip". */
+        fun searchStem(query: String): String {
+            val q = query.trim()
+            return if (q.length > 4 && q.endsWith("s", ignoreCase = true) && !q.endsWith("ss", ignoreCase = true)) q.dropLast(1) else q
+        }
+    }
 
     /**
      * Speichert eine Übung. `exercise.id == 0` legt eine neue an (immer als eigene Übung),

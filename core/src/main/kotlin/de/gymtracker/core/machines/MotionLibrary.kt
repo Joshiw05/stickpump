@@ -105,9 +105,9 @@ object MotionLibrary {
             extra = listOf(dot(sh.x + 5, sh.y - 1, 2.0, Follow.HAND), line(sh.x - 1, sh.y - 1, sh.x + 9, sh.y - 1, 1.8, Follow.HAND)),
         )
         list += seated(
-            "dip", torso = -92f,
-            handA = p(sh.x + 2, sh.y + 4), handB = p(sh.x + 3, sh.y + 21),
-            extra = listOf(dot(sh.x + 2, sh.y + 4, 2.0, Follow.HAND), link(sh.x + 14, sh.y - 2, Follow.HAND)),
+            "dip", torso = -92f, elbowDir = -1,
+            handA = p(sh.x + 3, sh.y + 9), handB = p(sh.x + 3, sh.y + 21),
+            extra = listOf(dot(sh.x + 3, sh.y + 9, 2.0, Follow.HAND), link(sh.x + 14, sh.y + 9, Follow.HAND)),
         )
         // --- Ziehen ---
         run {
@@ -209,16 +209,6 @@ object MotionLibrary {
         }
         // Gym80-artige Brustmaschine (z. B. 3014): einarmig, seitlich zur Maschine auf einem Hocker sitzend.
         // Der Hebelarm schwenkt den Griff von Schulterhöhe neben dem Körper vor die Brust (horizontale Adduktion).
-        list += MotionSpec(
-            id = "chest_lever_seated", focus = Focus.ARM, hip = p(56, 49), torso = -86f,
-            handA = p(45, 33), handB = p(77, 31), elbowDir = -1,
-            footA = p(70, 67.5f), footB = p(70, 67.5f), farFoot = p(54, 67.5f), stackX = 12f,
-            shapes = listOf(
-                line(26, 8, 26, 68, 2.4), pad(4, 8, 28, 8, w = 2.6f),
-                dot(30, 33, 2.6), link(30, 33, Follow.HAND, 1.8), dot(45, 33, 1.9, Follow.HAND),
-                pad(50, 52.5f, 62, 52.5f), line(56, 53, 56, 68, 2.2), line(26, 64, 56, 64, 1.6),
-            ),
-        )
         list += MotionSpec(
             id = "shrug", focus = Focus.TORSO, hip = p(46, 37.6f), torso = -90f,
             handA = p(47, 38), handB = p(47, 34.5f), footA = p(47, 67), footB = p(47, 67), stackX = null,
@@ -361,15 +351,26 @@ object MotionLibrary {
             kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15),
             shapes = frontSeat + listOf(dot(frontShoulder.x + 21, frontShoulder.y + 0.5f, 2.0, Follow.HAND, mirror = true)),
         )
+        // Gym80 3014 (Brust-Crossover sitzend, beidarmig): Frontansicht wie fly_straight, Griffe auf Schulterhöhe,
+        // beide Arme fast gestreckt im Bogen vor der Brust zusammen. In der Seitenansicht wäre der Bogen nicht lesbar.
+        list += MotionSpec(
+            id = "chest_lever_seated", view = MotionView.FRONT, focus = Focus.ARM, hip = fHip,
+            elbowA = p(10.5f, 1.5f), elbowB = p(5, 4), handA = p(21, 2), handB = p(-2, 5),
+            kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15),
+            shapes = frontSeat + listOf(
+                dot(frontShoulder.x + 21, frontShoulder.y + 2, 2.0, Follow.HAND, mirror = true),
+                line(frontShoulder.x + 27, frontShoulder.y - 14, frontShoulder.x + 27, MotionEngine.FLOOR_Y, 2.2, mirror = true),
+            ),
+        )
         list += MotionSpec(
             id = "rear_delt", view = MotionView.FRONT, focus = Focus.ARM, hip = fHip,
-            elbowA = p(-1, 9), elbowB = p(11, 0.5f), handA = p(-6, 16), handB = p(21, 1),
+            elbowA = p(4, 4), elbowB = p(11, 0.5f), handA = p(-2, 6), handB = p(21, 1),
             kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15),
-            shapes = frontSeat + listOf(dot(frontShoulder.x - 6, frontShoulder.y + 16, 2.0, Follow.HAND, mirror = true)),
+            shapes = frontSeat + listOf(dot(frontShoulder.x - 2, frontShoulder.y + 6, 2.0, Follow.HAND, mirror = true)),
         )
         list += MotionSpec(
             id = "cable_cross", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 38),
-            elbowA = p(11, -4), elbowB = p(5, 6), handA = p(21, -10), handB = p(-7, 13),
+            elbowA = p(11, -4), elbowB = p(1, 10), handA = p(21, -10), handB = p(-7, 17),
             kneeA = p(2, 15), footA = p(3, 30), footB = p(3, 30), stackX = null,
             shapes = listOf(line(88, 6, 88, 68, 2.2, mirror = true), link(87, 8, Follow.HAND), dot(frontShoulder.x + 21, 38 - 20 - 10f, 1.8, Follow.HAND, mirror = true)),
         )

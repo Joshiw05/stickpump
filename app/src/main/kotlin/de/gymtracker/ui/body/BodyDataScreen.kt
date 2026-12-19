@@ -1,6 +1,12 @@
 package de.gymtracker.ui.body
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import de.gymtracker.core.health.ChartAxis
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,6 +75,7 @@ import java.util.Locale
 
 private val dateFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.GERMANY)
 private val shortFmt = DateTimeFormatter.ofPattern("dd.MM.", Locale.GERMANY)
+private val monthFmt = DateTimeFormatter.ofPattern("MM/yy", Locale.GERMANY)
 private fun fmtDate(ms: Long, f: DateTimeFormatter = dateFmt) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).format(f)
 private fun fmtPercent(v: Double) = String.format(Locale.GERMANY, "%.1f", v)
 
@@ -136,6 +143,7 @@ fun BodyDataScreen(
                         avgColor = colors.coral,
                         valueText = { v -> String.format(Locale.GERMANY, "%.1f", v) },
                         legend = "Messungen · 7-Tage-Schnitt",
+                        unitSuffix = " " + unit.symbol,
                     )
                 }
                 if (state.bodyFat.isNotEmpty() || state.latestBodyFat != null) {
@@ -150,6 +158,7 @@ fun BodyDataScreen(
                             avgColor = colors.green,
                             valueText = { v -> fmtPercent(v) },
                             legend = null,
+                            unitSuffix = " %",
                         )
                     }
                 }
@@ -207,6 +216,7 @@ private fun TrendCard(
     avgColor: Color,
     valueText: (Double) -> String,
     legend: String?,
+    unitSuffix: String = "",
 ) {
     AppCard(Modifier.fillMaxWidth()) {
         Text(title, style = MaterialTheme.typography.titleMedium)
@@ -224,42 +234,98 @@ private fun TrendCard(
         val all = points.map { it.value } + average.map { it.value }
         val min = all.min()
         val max = all.max()
-        Row(Modifier.fillMaxWidth()) {
-            Column(Modifier.height(160.dp).width(44.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                Text(valueText(max), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(valueText(min), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            val grid = MaterialTheme.colorScheme.outlineVariant
-            Box(
-                Modifier.weight(1f).height(160.dp).semantics {
+        // Ausgewählter Messpunkt (Antippen oder Wischen über das Diagramm).
+        var selected by remember(points) { mutableStateOf<Int?>(null) }
+        val sel = selected?.let { points.getOrNull(it) }
+        val selAvg = sel?.let { s -> ChartAxis.nearestIndex(average, s.timeMs)?.let { average[it] }?.takeIf { kotlin.math.abs(it.timeMs - s.timeMs) < 36L * 3600 * 1000 } }
+        Text(
+            if (sel != null) fmtDate(sel.timeMs) + " · " + valueText(sel.value) + unitSuffix + (selAvg?.let { " · Schnitt " + valueText(it.value) + unitSuffix } ?: "")
+            else "Tippe oder wische über das Diagramm, um einzelne Messpunkte zu sehen.",
+            style = MaterialTheme.typography.bodySmall,
+            color = if (sel != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(6.dp))
+        val grid = MaterialTheme.colorScheme.outlineVariant
+        val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+        val markColor = MaterialTheme.colorScheme.onSurface
+        val measurer = rememberTextMeasurer()
+        val labelStyle = MaterialTheme.typography.labelSmall.copy(color = labelColor)
+        val t0 = points.first().timeMs
+        val t1 = points.last().timeMs
+        val yTicks = remember(min, max) { ChartAxis.niceTicks(min, max, 4) }
+        val xTicks = remember(t0, t1) { ChartAxis.timeTicks(t0, t1, 4) }
+        val xFmt = if (t1 - t0 > 300L * 24 * 3600 * 1000) monthFmt else shortFmt
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .semantics {
                     contentDescription = "$title-Verlauf: ${points.size} Messungen, von ${valueText(points.first().value)} bis ${valueText(points.last().value)}"
                 },
+        ) {
+            val left = with(androidx.compose.ui.platform.LocalDensity.current) { 40.dp.toPx() }
+            val bottom = with(androidx.compose.ui.platform.LocalDensity.current) { 20.dp.toPx() }
+            val pad = with(androidx.compose.ui.platform.LocalDensity.current) { 6.dp.toPx() }
+            fun pick(x: Float, width: Float) {
+                if (points.size == 1) { selected = 0; return }
+                val frac = ((x - left - pad) / (width - left - 2 * pad)).coerceIn(0f, 1f)
+                selected = ChartAxis.nearestIndex(points, t0 + ((t1 - t0) * frac).toLong())
+            }
+            Canvas(
+                Modifier
+                    .fillMaxSize()
+                    .pointerInput(points) { detectTapGestures { o -> pick(o.x, size.width.toFloat()) } }
+                    .pointerInput(points) {
+                        detectHorizontalDragGestures(
+                            onDragStart = { o -> pick(o.x, size.width.toFloat()) },
+                            onHorizontalDrag = { change, _ -> change.consume(); pick(change.position.x, size.width.toFloat()) },
+                        )
+                    },
             ) {
-                Canvas(Modifier.fillMaxSize()) {
-                    val t0 = points.first().timeMs
-                    val t1 = points.last().timeMs
-                    val span = (t1 - t0).coerceAtLeast(1L).toFloat()
-                    val vSpan = (max - min).let { if (it < 1e-6) 1.0 else it }
-                    val pad = 6.dp.toPx()
-                    fun x(t: Long) = if (points.size == 1) size.width / 2 else pad + (t - t0) / span * (size.width - 2 * pad)
-                    fun y(v: Double) = if (max - min < 1e-6) size.height / 2 else (pad + (1 - (v - min) / vSpan) * (size.height - 2 * pad)).toFloat()
-                    drawLine(grid, Offset(0f, pad), Offset(size.width, pad), 1f)
-                    drawLine(grid, Offset(0f, size.height - pad), Offset(size.width, size.height - pad), 1f)
-                    fun line(ps: List<TrendPoint>, c: Color, w: Float) {
-                        if (ps.size < 2) return
-                        val path = Path()
-                        ps.forEachIndexed { i, p -> if (i == 0) path.moveTo(x(p.timeMs), y(p.value)) else path.lineTo(x(p.timeMs), y(p.value)) }
-                        drawPath(path, c, style = Stroke(width = w, cap = StrokeCap.Round))
+                val w = size.width - left
+                val h = size.height - bottom
+                val span = (t1 - t0).coerceAtLeast(1L).toFloat()
+                val vSpan = (max - min).let { if (it < 1e-6) 1.0 else it }
+                fun x(t: Long) = if (points.size == 1) left + w / 2 else left + pad + (t - t0) / span * (w - 2 * pad)
+                fun y(v: Double) = if (max - min < 1e-6) h / 2 else (pad + (1 - (v - min) / vSpan) * (h - 2 * pad)).toFloat()
+                // Y-Achse: Hilfslinien mit runden Zwischenwerten.
+                for (v in yTicks) {
+                    val yy = y(v)
+                    drawLine(grid, Offset(left, yy), Offset(size.width, yy), 1f)
+                    val layout = measurer.measure(valueText(v), labelStyle)
+                    drawText(layout, topLeft = Offset(left - layout.size.width - 6f, yy - layout.size.height / 2f))
+                }
+                // X-Achse: Datum an mehreren Stellen.
+                if (points.size > 1) {
+                    xTicks.forEachIndexed { i, t ->
+                        val layout = measurer.measure(fmtDate(t, xFmt), labelStyle)
+                        val cx = x(t)
+                        val lx = when (i) {
+                            0 -> cx - pad
+                            xTicks.lastIndex -> cx - layout.size.width + pad
+                            else -> cx - layout.size.width / 2f
+                        }.coerceIn(left, size.width - layout.size.width)
+                        drawLine(grid, Offset(cx, h), Offset(cx, h + 4f), 1f)
+                        drawText(layout, topLeft = Offset(lx, h + 6f))
                     }
-                    line(points, lineColor.copy(alpha = if (average.isEmpty()) 1f else 0.55f), 2.dp.toPx())
-                    points.forEach { p -> drawCircle(lineColor, 3.dp.toPx(), Offset(x(p.timeMs), y(p.value))) }
-                    line(average, avgColor, 3.dp.toPx())
+                }
+                fun line(ps: List<TrendPoint>, c: Color, sw: Float) {
+                    if (ps.size < 2) return
+                    val path = Path()
+                    ps.forEachIndexed { i, p -> if (i == 0) path.moveTo(x(p.timeMs), y(p.value)) else path.lineTo(x(p.timeMs), y(p.value)) }
+                    drawPath(path, c, style = Stroke(width = sw, cap = StrokeCap.Round))
+                }
+                line(points, lineColor.copy(alpha = if (average.isEmpty()) 1f else 0.55f), 2.dp.toPx())
+                val r = if (points.size > 150) 2.dp.toPx() else 3.dp.toPx()
+                points.forEach { p -> drawCircle(lineColor, r, Offset(x(p.timeMs), y(p.value))) }
+                line(average, avgColor, 3.dp.toPx())
+                sel?.let { s ->
+                    val sx = x(s.timeMs)
+                    drawLine(markColor.copy(alpha = 0.6f), Offset(sx, 0f), Offset(sx, h), 1.5f)
+                    drawCircle(markColor, 6.dp.toPx(), Offset(sx, y(s.value)))
+                    drawCircle(lineColor, 4.dp.toPx(), Offset(sx, y(s.value)))
                 }
             }
-        }
-        Row(Modifier.fillMaxWidth().padding(start = 44.dp)) {
-            Text(fmtDate(points.first().timeMs, shortFmt), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            Text(fmtDate(points.last().timeMs, shortFmt), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         legend?.let {
             Spacer(Modifier.height(4.dp))

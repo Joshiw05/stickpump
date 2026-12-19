@@ -19,3 +19,4 @@ Die Lizenzseite in der App (Einstellungen > Lizenzen und Quellen, `ui/settings/L
 spiegelt diese Tabelle. Wer eine Quelle ergänzt, pflegt beide Stellen.
 
 Geprüft und bewusst NICHT verwendet: wger-Bilder/Daten (AGPL/CC-BY-SA), ExerciseDB-Animationen (Lizenz/Quelle unklar), Lottie-/GIF-Pakete ohne klare Lizenz.
+Entwicklungswerkzeuge (nicht in der App, kein Code übernommen, daher nicht auf der Lizenzseite): compose-rules (mrmans0n/compose-rules, Apache-2.0) mit ktlint (MIT) als lokale Compose-Prüfung.

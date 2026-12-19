@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -83,6 +84,7 @@ fun ProgramBuilderScreen(
     var renameDay by remember { mutableStateOf<ProgramDayEntity?>(null) }
     var deleteDay by remember { mutableStateOf<ProgramDayEntity?>(null) }
     var deleteWeek by remember { mutableStateOf(false) }
+    var bulkEdit by remember { mutableStateOf(false) }
     val display: PlanDisplayViewModel = hiltViewModel()
     val settings by display.settings.collectAsState()
     // Eingeklappte Tage (überlebt den Weg zur Übungsauswahl und zurück).
@@ -101,7 +103,10 @@ fun ProgramBuilderScreen(
             TopAppBar(
                 title = { Text(program?.program?.name ?: "") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück") } },
-                actions = { IconButton(onClick = { editHeader = true }) { Icon(Icons.Filled.Edit, contentDescription = "Plan bearbeiten") } },
+                actions = {
+                    IconButton(onClick = { bulkEdit = true }) { Icon(Icons.Filled.Tune, contentDescription = "Werte für alle Übungen") }
+                    IconButton(onClick = { editHeader = true }) { Icon(Icons.Filled.Edit, contentDescription = "Plan bearbeiten") }
+                },
             )
         },
     ) { padding ->
@@ -223,6 +228,12 @@ fun ProgramBuilderScreen(
         }
     }
 
+    if (bulkEdit) {
+        BulkSchemeDialog(
+            onDismiss = { bulkEdit = false },
+            onSave = { scheme, onlyWeek -> viewModel.applySchemeToAll(scheme, onlyWeek); bulkEdit = false },
+        )
+    }
     editScheme?.let { pe ->
         SchemeDialog(
             pe = pe,
@@ -505,6 +516,57 @@ private fun SchemeDialog(
         confirmButton = {
             TextButton(onClick = { scheme?.let { onSave(it, superset.toIntOrNull(), notes) } }, enabled = scheme != null) { Text("Speichern") }
         },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+    )
+}
+
+/** Setzt Sätze, Wiederholungen, RIR, Pause und Progression für alle Übungen auf einmal. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BulkSchemeDialog(onDismiss: () -> Unit, onSave: (SetScheme, Boolean) -> Unit) {
+    val d = de.gymtracker.core.program.PlanDefaults.MANUAL
+    var setCount by remember { mutableStateOf(d.sets.toString()) }
+    var repsMin by remember { mutableStateOf(d.repsMin.toString()) }
+    var repsMax by remember { mutableStateOf(d.repsMax.toString()) }
+    var rir by remember { mutableStateOf(d.targetRir?.toString() ?: "") }
+    var rest by remember { mutableStateOf(d.restSeconds.toString()) }
+    var rule by remember { mutableStateOf(d.progression) }
+    var onlyWeek by remember { mutableStateOf(false) }
+    val scheme = runCatching {
+        SetScheme(setCount.toInt(), repsMin.toInt(), repsMax.toInt(), rir.takeIf { it.isNotBlank() }?.toInt(), rest.toInt(), rule)
+    }.getOrNull()
+    val num = KeyboardOptions(keyboardType = KeyboardType.Number)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Werte für alle Übungen") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    "Überschreibt Sätze, Wiederholungen, RIR, Pause und Progression. Supersätze und Notizen bleiben.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = !onlyWeek, onClick = { onlyWeek = false }, label = { Text("Ganzer Plan") })
+                    FilterChip(selected = onlyWeek, onClick = { onlyWeek = true }, label = { Text("Nur diese Woche") })
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(setCount, { setCount = it.filter(Char::isDigit) }, label = { Text("Sätze") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(rir, { rir = it.filter(Char::isDigit).take(1) }, label = { Text("RIR (0–6)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(repsMin, { repsMin = it.filter(Char::isDigit) }, label = { Text("Wdh. von") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(repsMax, { repsMax = it.filter(Char::isDigit) }, label = { Text("bis") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                }
+                OutlinedTextField(rest, { rest = it.filter(Char::isDigit) }, label = { Text("Pause (s)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.fillMaxWidth())
+                Text("Progression", style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ProgressionRule.entries.forEach { FilterChip(selected = rule == it, onClick = { rule = it }, label = { Text(it.label()) }) }
+                }
+                if (scheme == null) Text("Bitte gültige Werte eingeben (Wdh. von ≤ bis, RIR 0–6).", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = { TextButton(onClick = { scheme?.let { onSave(it, onlyWeek) } }, enabled = scheme != null) { Text("Auf alle anwenden") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
     )
 }

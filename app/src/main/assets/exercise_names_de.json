@@ -443,7 +443,7 @@
 "Lunge_Pass_Through": "Ausfallschritt mit Durchreichen",
 "Lunge_Sprint": "Ausfallschritt-Sprint",
 "Lying_Bent_Leg_Groin": "Leistendehnung liegend mit gebeugtem Bein",
-"Lying_Cable_Curl": "Liegender Curl am Kabelzug",
+"Lying_Cable_Curl": "Cable Curls liegend mit SZ-Stange (Kabelcurl auf der Bank)",
 "Lying_Cambered_Barbell_Row": "Liegendes Rudern mit gekröpfter Langhantel",
 "Lying_Close-Grip_Bar_Curl_On_High_Pulley": "Liegender Curl mit Stange am hohen Kabelzug – enger Griff",
 "Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head": "Liegendes Trizepsstrecken mit Langhantel hinter dem Kopf – enger Griff",
@@ -988,6 +988,9 @@
 "Triceps Extension": "Trizepsstrecken an der Maschine"
 },
 "previous": {
+"Lying_Cable_Curl": [
+"Liegender Curl am Kabelzug"
+],
 "Butterfly": [
 "Butterfly (Brustmaschine)"
 ],

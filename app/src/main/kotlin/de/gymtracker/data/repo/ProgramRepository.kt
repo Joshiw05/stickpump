@@ -130,7 +130,7 @@ class ProgramRepository @Inject constructor(
     /** Fügt eine Übung mit zielabhängigem Standardschema an. */
     suspend fun addExercise(dayId: Long, exerciseId: Long, goal: ProgramGoal): Long = db.withTransaction {
         val exercise = exerciseDao.getWithMuscles(exerciseId)?.exercise ?: error("Exercise $exerciseId not found")
-        val scheme = PlanDefaults.scheme(goal, exercise.mechanic)
+        val scheme = PlanDefaults.MANUAL
         val peId = dao.insertPlannedExercise(
             PlannedExerciseEntity(
                 dayId = dayId,
@@ -142,6 +142,18 @@ class ProgramRepository @Inject constructor(
         )
         writeSets(peId, scheme)
         peId
+    }
+
+    /**
+     * Setzt [scheme] für alle Übungen des Plans (oder nur einer Woche, [weekId]).
+     * Supersatz-Gruppen und Notizen bleiben erhalten. Gibt die Anzahl geänderter Übungen zurück.
+     */
+    suspend fun applySchemeToAll(programId: Long, weekId: Long?, scheme: SetScheme): Int = db.withTransaction {
+        val full = dao.getFull(programId) ?: return@withTransaction 0
+        val targets = full.weeks.filter { weekId == null || it.week.id == weekId }
+            .flatMap { w -> w.days.flatMap { d -> d.exercises.map { it.plannedExercise } } }
+        for (pe in targets) updateScheme(pe.id, scheme, pe.supersetGroup, pe.notes)
+        targets.size
     }
 
     /** Ersetzt die Arbeitssätze einer geplanten Übung durch ein einheitliches Schema. */

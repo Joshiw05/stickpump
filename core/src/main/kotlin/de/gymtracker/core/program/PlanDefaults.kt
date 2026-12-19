@@ -22,6 +22,9 @@ data class SetScheme(
 
 object PlanDefaults {
 
+    /** Standard beim manuellen Hinzufügen einer Übung: 2 Sätze à 8–12 Wdh., RIR 0, keine Pause, doppelte Progression. */
+    val MANUAL = SetScheme(2, 8, 12, 0, 0, ProgressionRule.DOUBLE_PROGRESSION)
+
     /** Vorschlagswerte beim Hinzufügen einer Übung. Der Nutzer kann alles ändern. */
     fun scheme(goal: ProgramGoal, mechanic: Mechanic?): SetScheme {
         val isolation = mechanic == Mechanic.ISOLATION

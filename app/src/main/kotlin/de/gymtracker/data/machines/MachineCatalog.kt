@@ -42,13 +42,28 @@ class MachineCatalog @Inject constructor(@ApplicationContext private val context
     fun motionFor(
         exercise: de.gymtracker.data.db.entity.ExerciseEntity,
         primary: List<de.gymtracker.core.model.Muscle> = emptyList(),
-    ): de.gymtracker.core.machines.MotionSpec =
-        motionFor(exercise.externalId) ?: de.gymtracker.core.machines.MotionResolver.resolve(
-            name = exercise.nameEn.ifBlank { exercise.name },
-            equipment = exercise.equipment,
-            category = exercise.category,
-            primary = primary,
-        )
+    ): de.gymtracker.core.machines.MotionSpec {
+        // Zwischenspeicher: Listen rufen das beim Scrollen und bei jeder Neuzusammensetzung auf.
+        val key = MotionKey(exercise.externalId, exercise.nameEn.ifBlank { exercise.name }, exercise.equipment, exercise.category, primary)
+        return motionCache.getOrPut(key) {
+            motionFor(exercise.externalId) ?: de.gymtracker.core.machines.MotionResolver.resolve(
+                name = key.name,
+                equipment = exercise.equipment,
+                category = exercise.category,
+                primary = primary,
+            )
+        }
+    }
+
+    private data class MotionKey(
+        val externalId: String?,
+        val name: String,
+        val equipment: Any?,
+        val category: Any?,
+        val primary: List<de.gymtracker.core.model.Muscle>,
+    )
+
+    private val motionCache = java.util.concurrent.ConcurrentHashMap<MotionKey, de.gymtracker.core.machines.MotionSpec>()
 
     private val seedsByExternalId: Map<String, MachineSeed> by lazy { seeds.associateBy { it.machine.externalId } }
 

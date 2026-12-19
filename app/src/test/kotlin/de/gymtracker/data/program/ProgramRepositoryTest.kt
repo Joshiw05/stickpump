@@ -72,17 +72,50 @@ class ProgramRepositoryTest {
     }
 
     @Test
-    fun addExerciseUsesGoalDefaults() = runTest {
+    fun addExerciseUsesManualDefaults() = runTest {
         val id = repo.createProgram("P", ProgramGoal.STRENGTH, t0)
         val day = repo.getFull(id)!!.weeks.single().days.single().day.id
         repo.addExercise(day, bench(), ProgramGoal.STRENGTH)
         repo.addExercise(day, curl(), ProgramGoal.STRENGTH)
         val ex = repo.getFull(id)!!.weeks.single().days.single().exercises.sortedBy { it.plannedExercise.position }
         assertEquals(listOf(0, 1), ex.map { it.plannedExercise.position })
-        assertEquals(4, ex[0].sets.size)
-        assertEquals(ProgressionRule.LINEAR, ex[0].plannedExercise.progressionRule)
-        assertEquals(3, ex[1].sets.size)
-        assertEquals(ProgressionRule.DOUBLE_PROGRESSION, ex[1].plannedExercise.progressionRule)
+        for (e in ex) {
+            // 2 Sätze, 8–12 Wdh., RIR 0, Pause 0, doppelte Progression (Wunsch des Nutzers).
+            assertEquals(2, e.sets.size)
+            assertTrue(e.sets.all { it.repsMin == 8 && it.repsMax == 12 && it.targetRir == 0 })
+            assertEquals(0, e.plannedExercise.restSeconds)
+            assertEquals(ProgressionRule.DOUBLE_PROGRESSION, e.plannedExercise.progressionRule)
+        }
+    }
+
+    @Test
+    fun applySchemeToAllKeepsSupersetsAndNotes() = runTest {
+        val id = repo.createProgram("P", ProgramGoal.HYPERTROPHY, t0)
+        repo.addWeek(id, copyLast = false)
+        val weeks = repo.getFull(id)!!.weeks.sortedBy { it.week.weekIndex }
+        val d1 = weeks[0].days.single().day.id
+        val pe = repo.addExercise(d1, bench(), ProgramGoal.HYPERTROPHY)
+        repo.updateScheme(pe, SetScheme(4, 5, 5, 2, 180, ProgressionRule.LINEAR), supersetGroup = 2, notes = "eng")
+        val curlId = curl()
+        repo.addExercise(d1, curlId, ProgramGoal.HYPERTROPHY)
+        val w2Day = repo.getFull(id)!!.weeks.sortedBy { it.week.weekIndex }[1].days.firstOrNull()?.day?.id
+        if (w2Day != null) repo.addExercise(w2Day, curlId, ProgramGoal.HYPERTROPHY)
+        val scheme = SetScheme(3, 10, 15, 1, 60, ProgressionRule.RIR_AUTOREGULATED)
+
+        // Nur Woche 1.
+        assertEquals(2, repo.applySchemeToAll(id, weeks[0].week.id, scheme))
+        val all = repo.getFull(id)!!
+        val w1 = all.weeks.first { it.week.id == weeks[0].week.id }.days.single().exercises
+        assertTrue(w1.all { it.sets.size == 3 && it.plannedExercise.restSeconds == 60 && it.plannedExercise.progressionRule == ProgressionRule.RIR_AUTOREGULATED })
+        val b = w1.first { it.plannedExercise.id == pe }
+        assertEquals(2, b.plannedExercise.supersetGroup)
+        assertEquals("eng", b.plannedExercise.notes)
+        if (w2Day != null) {
+            val w2 = all.weeks.first { it.week.id == weeks[1].week.id }.days.flatMap { it.exercises }
+            assertTrue(w2.all { it.sets.size == 2 })
+            // Ganzer Plan.
+            assertEquals(3, repo.applySchemeToAll(id, null, scheme))
+        }
     }
 
     @Test
@@ -243,7 +276,7 @@ class ProgramRepositoryTest {
         val day = repo.getFull(id)!!.weeks.single().days.single().day.id
         val ex = bench()
         val pe = repo.addExercise(day, ex, ProgramGoal.STRENGTH)
-        // Letzte Leistung mit 15 Wdh. (außerhalb des Plans 3-6)
+        // Letzte Leistung mit 15 Wdh. (außerhalb des Plans 8-12)
         val s0 = workouts.startSession("old", t0)
         workouts.addExercise(s0, ex)
         val set = workouts.getFull(s0)!!.exercises.single().sets.single()
@@ -252,7 +285,7 @@ class ProgramRepositoryTest {
 
         val s = workouts.startFromDay(day, t0.plusSeconds(1000))
         val sets = workouts.getFull(s)!!.exercises.single().sets
-        assertTrue(sets.all { it.reps == 6 && it.weightKg == 50.0 })
+        assertTrue(sets.all { it.reps == 12 && it.weightKg == 50.0 })
         assertNotNull(pe)
     }
 
