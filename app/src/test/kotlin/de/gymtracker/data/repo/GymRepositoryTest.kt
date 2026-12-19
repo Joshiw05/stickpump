@@ -115,7 +115,7 @@ class GymRepositoryTest {
 
     @Test
     fun sessionsRecordDefaultGymAndKeepItWhenGymIsDeleted() = runTest {
-        val workouts = WorkoutRepository(db, db.sessionDao(), db.programDao())
+        val workouts = WorkoutRepository(db, db.sessionDao(), db.programDao(), ProgressionService(db))
         assertNull(db.sessionDao().getRunning(), "kein Lauf vorab")
         val a = repo.create("A")
         repo.create("B")

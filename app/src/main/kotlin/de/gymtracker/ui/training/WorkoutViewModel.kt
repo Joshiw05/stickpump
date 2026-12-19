@@ -11,6 +11,8 @@ import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.SessionFull
 import de.gymtracker.data.db.entity.SetHistoryRow
 import de.gymtracker.data.repo.FinishResult
+import de.gymtracker.core.progression.Suggestion
+import de.gymtracker.data.repo.ProgressionService
 import de.gymtracker.data.repo.WorkoutRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -40,6 +42,7 @@ object RestDefaults {
 class WorkoutViewModel @Inject constructor(
     private val repo: WorkoutRepository,
     private val haptics: Haptics,
+    private val progression: ProgressionService,
 ) : ViewModel() {
 
     val session: StateFlow<SessionFull?> = repo.observeRunning()
@@ -61,14 +64,27 @@ class WorkoutViewModel @Inject constructor(
     /** Letzte Leistung je Übung (für "Letztes Mal"). */
     val previous = MutableStateFlow<Map<Long, List<SetHistoryRow>>>(emptyMap())
 
+    /** Progressionsvorschlag je Session-Übung (nur für Übungen aus einem Plan). */
+    val suggestions = MutableStateFlow<Map<Long, Suggestion>>(emptyMap())
+
     init {
         viewModelScope.launch {
             var lastSessionId: Long? = null
             session.collect { full ->
-                // Neue Session: "Letztes Mal" neu laden, da sich die Historie geändert hat.
+                // Neue Session: "Letztes Mal" und Vorschläge neu laden, da sich die Historie geändert hat.
                 if (full?.session?.id != lastSessionId) {
                     lastSessionId = full?.session?.id
                     previous.value = emptyMap()
+                    suggestions.value = emptyMap()
+                }
+                val planned = full?.exercises.orEmpty()
+                    .filter { it.sessionExercise.plannedExerciseId != null && it.sessionExercise.id !in suggestions.value }
+                if (planned.isNotEmpty()) {
+                    val loaded = planned.mapNotNull { se ->
+                        progression.suggest(se.sessionExercise.plannedExerciseId!!, full?.session?.gymProfileId)
+                            ?.let { se.sessionExercise.id to it }
+                    }.toMap()
+                    suggestions.update { it + loaded }
                 }
                 val missing = full?.exercises.orEmpty().map { it.exercise.id }.filter { it !in previous.value }.distinct()
                 if (missing.isNotEmpty()) {

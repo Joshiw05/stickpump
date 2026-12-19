@@ -105,3 +105,28 @@ Bekannte Lücken:
 - UI nicht auf Gerät/Emulator geprüft.
 
 Nächster Schritt: Phase 6 (Progressionsengine). Empfohlenes Modell: Opus 5.5.
+
+## Phase 6: Progressionsengine (gebaut, Tests grün: 62 core + 59 app, Debug-APK)
+Erledigt:
+- `:core` `ProgressionEngine` mit Begründung je Vorschlag (deutsch):
+  - NONE: letztes Training wiederholen.
+  - LINEAR: alle geplanten Sätze mit ≥ repsMin → eine Gewichtsstufe mehr.
+  - DOUBLE_PROGRESSION: je Satz +1 Wdh. bis repsMax in allen Sätzen, dann Gewicht hoch und zurück auf repsMin.
+  - RIR_AUTOREGULATED: Gewicht aus geschätztem 1RM (Epley mit Wdh. + RIR) für mittlere Ziel-Wdh. und Ziel-RIR, Änderung auf +10 %/−15 % begrenzt; fehlender RIR wird als Ziel-RIR angenommen und so benannt.
+  - Smart-Regeln: RIR deutlich unter Ziel verhindert Steigerung, RIR ≥ Ziel+2 in allen Sätzen erlaubt Doppelschritt; zweimal in Folge unter repsMin beim selben Gewicht → eine Stufe zurück; unvollständige Satzzahl verhindert Gewichtssprung; Stagnation (3 Trainings ohne 1RM-Anstieg ohne zwischenzeitliche Reduktion) → Deload; Deload-Woche laut Plan → ~90 %, halbe Sätze, RIR +2; Körpergewicht → nur Wiederholungen, an der Obergrenze Hinweis auf Zusatzgewicht.
+  - Alle Gewichte über `LoadGrid` (`GymLoadGrid`) auf einstellbare Werte des Gyms bzw. Gerätestapels.
+- `ProgressionService` (App): Plan-Schema, Verlauf abgeschlossener Trainings (nur abgehakte Arbeitssätze), Gym der Session bzw. Standard-Gym, Stapel der Übung, Deload-Markierung der Woche.
+- Start aus Plan befüllt Arbeitssätze mit Vorschlag (festes Zielgewicht im Plan hat Vorrang, Aufwärmsätze bleiben, Deload kürzt Arbeitssätze).
+- Workout: Zeile "Smart Progression" je geplanter Übung (Aktion, Gewicht × Wdh., RIR), Antippen zeigt die Begründung.
+
+Entscheidungen:
+- Vorschläge werden nicht gespeichert, sondern aus dem Verlauf berechnet (keine DB-Migration nötig, immer aktuell).
+- Freie Trainings ohne Plan bekommen weiterhin "Letztes Mal" statt eines Vorschlags.
+- Der beim Start vorbefüllte RIR zählt als gemeldet, wenn er nicht geändert wird.
+
+Bekannte Lücken:
+- Keine Schaltfläche "Vorschlag übernehmen" während des Trainings (Eingabefelder halten lokalen Zustand; kommt mit der Satz-Überarbeitung in Phase 8).
+- Kein Vorschlag für frei hinzugefügte Übungen.
+- UI nicht auf Gerät/Emulator geprüft.
+
+Nächster Schritt: Phase 7 (Plan-Generator). Empfohlenes Modell: Opus 5.5.

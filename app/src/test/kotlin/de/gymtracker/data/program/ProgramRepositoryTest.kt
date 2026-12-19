@@ -1,5 +1,6 @@
 package de.gymtracker.data.program
 
+import de.gymtracker.data.repo.ProgressionService
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import de.gymtracker.core.model.Equipment
@@ -46,7 +47,7 @@ class ProgramRepositoryTest {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), GymDatabase::class.java)
             .allowMainThreadQueries().build()
         repo = ProgramRepository(db)
-        workouts = WorkoutRepository(db, db.sessionDao(), db.programDao())
+        workouts = WorkoutRepository(db, db.sessionDao(), db.programDao(), ProgressionService(db))
     }
 
     @After
@@ -230,10 +231,10 @@ class ProgramRepositoryTest {
         assertEquals(FinishResult.SAVED, workouts.finish(s, t0.plusSeconds(3000)))
         assertEquals(d2, repo.nextDay()!!.dayId)
 
-        // Nächstes Training am selben Tag: Vorbefüllung aus der letzten Leistung, Reps im Bereich begrenzt
+        // Nächstes Training: doppelte Progression, 3×9 bei 6–10 → gleiches Gewicht, eine Wdh. mehr
         val s2 = workouts.startFromDay(d1.id, t0.plusSeconds(86_400))
         val sets2 = workouts.getFull(s2)!!.exercises.single().sets
-        assertTrue(sets2.all { it.weightKg == 80.0 && it.reps == 9 })
+        assertTrue(sets2.all { it.weightKg == 80.0 && it.reps == 10 }, sets2.toString())
     }
 
     @Test

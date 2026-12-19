@@ -7,6 +7,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import de.gymtracker.data.db.entity.PlannedExerciseEntity
 import de.gymtracker.data.db.entity.PlannedSetEntity
+import de.gymtracker.data.db.entity.PlannedExerciseWithSets
 import de.gymtracker.data.db.entity.ProgramDayEntity
 import de.gymtracker.data.db.entity.ProgramDayWithExercises
 import de.gymtracker.data.db.entity.ProgramEntity
@@ -41,6 +42,17 @@ interface ProgramDao {
     @Query("SELECT * FROM program_week WHERE programId = :programId ORDER BY weekIndex") suspend fun weeks(programId: Long): List<ProgramWeekEntity>
     @Query("SELECT * FROM program_day WHERE weekId = :weekId ORDER BY dayIndex") suspend fun days(weekId: Long): List<ProgramDayEntity>
     @Query("SELECT * FROM planned_exercise WHERE dayId = :dayId ORDER BY position") suspend fun exercisesOf(dayId: Long): List<PlannedExerciseEntity>
+    @Transaction
+    @Query("SELECT * FROM planned_exercise WHERE id = :id") suspend fun getPlannedWithSets(id: Long): PlannedExerciseWithSets?
+    @Query(
+        """
+        SELECT w.isDeload FROM program_week w
+        JOIN program_day d ON d.weekId = w.id
+        JOIN planned_exercise p ON p.dayId = d.id
+        WHERE p.id = :plannedExerciseId
+        """,
+    )
+    suspend fun isDeloadWeek(plannedExerciseId: Long): Boolean?
     @Query("SELECT * FROM planned_exercise WHERE id = :id") suspend fun getPlannedExercise(id: Long): PlannedExerciseEntity?
     @Query("SELECT COALESCE(MAX(weekIndex), -1) FROM program_week WHERE programId = :programId") suspend fun maxWeekIndex(programId: Long): Int
     @Query("SELECT COALESCE(MAX(dayIndex), -1) FROM program_day WHERE weekId = :weekId") suspend fun maxDayIndex(weekId: Long): Int

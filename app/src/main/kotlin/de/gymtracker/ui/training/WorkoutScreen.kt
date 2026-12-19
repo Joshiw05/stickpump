@@ -54,6 +54,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import de.gymtracker.R
+import androidx.compose.foundation.clickable
+import de.gymtracker.core.progression.ProgressionAction
+import de.gymtracker.core.progression.Suggestion
 import de.gymtracker.core.model.RepType
 import de.gymtracker.core.model.Rir
 import de.gymtracker.core.model.SetType
@@ -78,6 +81,7 @@ fun WorkoutScreen(
     val rest by viewModel.restTimer.collectAsState()
     val restDefault by viewModel.restSeconds.collectAsState()
     val previous by viewModel.previous.collectAsState()
+    val suggestions by viewModel.suggestions.collectAsState()
     var showFinish by remember { mutableStateOf(false) }
 
     // Bildschirm anlassen, solange trainiert wird.
@@ -142,6 +146,7 @@ fun WorkoutScreen(
                 ExerciseCard(
                     ex = ex,
                     previous = previous[ex.exercise.id].orEmpty(),
+                    suggestion = suggestions[ex.sessionExercise.id],
                     viewModel = viewModel,
                 )
             }
@@ -218,6 +223,36 @@ private fun RestBar(
     }
 }
 
+@Composable
+private fun SuggestionLine(s: Suggestion) {
+    var expanded by remember { mutableStateOf(false) }
+    val reps = s.reps.distinct().let { if (it.size == 1) "${s.sets}×${it.single()}" else s.reps.joinToString("/") }
+    val weight = if (s.weightKg > 0) NumberInput.formatWeight(s.weightKg) + " kg × " else ""
+    val color = when (s.action) {
+        ProgressionAction.INCREASE_WEIGHT, ProgressionAction.INCREASE_REPS -> MaterialTheme.colorScheme.primary
+        ProgressionAction.DECREASE_WEIGHT, ProgressionAction.DELOAD -> MaterialTheme.colorScheme.tertiary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Column(Modifier.clickable { expanded = !expanded }) {
+        Text(
+            "Smart Progression: ${actionLabel(s.action)} · $weight$reps" + (s.targetRir?.let { " @ RIR $it" } ?: "") + if (expanded) "" else " ⓘ",
+            style = MaterialTheme.typography.bodySmall,
+            color = color,
+        )
+        if (expanded) Text(s.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+fun actionLabel(a: ProgressionAction) = when (a) {
+    ProgressionAction.START -> "Startgewicht wählen"
+    ProgressionAction.INCREASE_WEIGHT -> "Gewicht erhöhen"
+    ProgressionAction.INCREASE_REPS -> "Wdh. steigern"
+    ProgressionAction.HOLD -> "Halten"
+    ProgressionAction.DECREASE_WEIGHT -> "Gewicht reduzieren"
+    ProgressionAction.DELOAD -> "Deload"
+    ProgressionAction.REPEAT -> "Wiederholen"
+}
+
 private val plateEquipment = setOf(
     de.gymtracker.core.model.Equipment.BARBELL,
     de.gymtracker.core.model.Equipment.EZ_BAR,
@@ -228,6 +263,7 @@ private val plateEquipment = setOf(
 private fun ExerciseCard(
     ex: SessionExerciseWithSets,
     previous: List<SetHistoryRow>,
+    suggestion: Suggestion?,
     viewModel: WorkoutViewModel,
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -248,6 +284,7 @@ private fun ExerciseCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    if (suggestion != null) SuggestionLine(suggestion)
                 }
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, null) }
