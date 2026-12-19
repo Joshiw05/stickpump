@@ -359,6 +359,7 @@ object MotionLibrary {
             kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15),
             shapes = frontSeat + listOf(pad(41, 33, 59, 33, Follow.SHOULDER)),
         )
+        list += FreeMotions.build()
         return list
     }
 }

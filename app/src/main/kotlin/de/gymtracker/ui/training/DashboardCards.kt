@@ -161,7 +161,7 @@ fun DashboardSections(
     habitsSubtitle: String,
     thisWeekText: String,
     onOpenCalendar: () -> Unit,
-    onOpenProgress: () -> Unit,
+    onOpenBody: () -> Unit,
     weightTrend: List<Double> = emptyList(),
 ) {
     val colors = MaterialTheme.appColors
@@ -176,7 +176,7 @@ fun DashboardSections(
             InsightCard(
                 title = weightTitle, subtitle = weightSubtitle, value = bodyWeightText, unit = weightUnit,
                 description = "$weightTitle: $bodyWeightText $weightUnit",
-                modifier = Modifier.weight(1f), onClick = onOpenProgress,
+                modifier = Modifier.weight(1f), onClick = onOpenBody,
             ) { MiniLine(weightTrend, colors.violet) }
         }
         SectionTitle(habitsTitle)

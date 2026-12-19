@@ -67,16 +67,17 @@ class ExerciseSeederTest {
     }
 
     @Test
-    fun everyImportedExerciseHasPrimaryMuscleAndExistingImages() = runTest {
+    fun everyImportedExerciseHasPrimaryMuscleAndAStickFigureAnimation() = runTest {
         seeder.seed()
         val all = db.exerciseDao().search("", emptyList()).first()
         assertEquals(TOTAL, all.size)
         assertTrue(all.all { it.primary.isNotEmpty() }, "Übung ohne primären Muskel")
         assertTrue(all.none { e -> e.primary.any { it in e.secondary } })
-        val missing = all.flatMap { it.exercise.imagePaths }.filter { p ->
-            runCatching { context.assets.open("exercises/$p").close() }.isFailure
-        }
-        assertEquals(emptyList(), missing, "Bilder fehlen in den Assets")
+        // Fotos gibt es nicht mehr: jede Übung nutzt die eigene 2D-Animation.
+        assertTrue(all.all { it.exercise.imagePaths.isEmpty() }, "Seed-Übung verweist noch auf Bilder")
+        val catalog = de.gymtracker.data.machines.MachineCatalog(context)
+        val known = de.gymtracker.core.machines.MotionLibrary.all.keys
+        assertTrue(all.all { catalog.motionFor(it.exercise, it.primary).id in known })
     }
 
     @Test

@@ -274,3 +274,9 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Eigene 2D-Ausführungsanimationen für alle 104 Geräte: 38 Bewegungsmuster (`MotionLibrary`) mit Strichfigur am vereinfachten Gerät, Seitenansicht per Zweigelenk-IK (Gliedmaßen bleiben gleich lang) oder Vorderansicht für seitliche Bewegungen (Abduktoren, Seitheben, Butterfly, Reverse Fly, Kabelzug, Rotation). Arbeitende Körperpartie in Koralle, Gewichtsturm hebt sich mit (nur Stapelgeräte). Gezeichnet mit Compose Canvas (`MotionAnimation`), keine fremden Bilder. Tests prüfen, dass jedes Muster im Katalog eine Animation hat, Gliedmaßenlängen und Zeichenbereich; ein Test schreibt `core/build/motion-preview.png` zur Sichtprüfung.
 - Version 1.1.0 (Code 3).
 - Offen: alles nie auf Gerät gelaufen. Die Figuren sind schematisch (Strichmännchen, keine Gerätefotos). Freie-Gewichte-Übungen behalten den Start-/Endbild-Wechsel aus free-exercise-db.
+
+## Phase 13b: Fixes nach dem ersten Gerätetest (gebaut, Tests grün)
+- Gewichtstrend-Karte führt jetzt zum neuen Screen "Körperdaten" (Verlauf mit 7-Tage-Schnitt, Körperfett, Messungsliste, Gewicht eintragen/löschen, Zeitraum 30 T/90 T/1 J/Alles; Logik `BodyTrend` in `:core`). Auch über Mehr > Körperdaten erreichbar.
+- Ausnahmslos Strichfiguren: Alle Fotos (free-exercise-db-Bilder) sind aus App und APK entfernt. 30 weitere eigene Bewegungsmuster für freie Gewichte, Kabel, Körpergewicht und Cardio (`FreeMotions`), Gewicht in der Hand passend zum Equipment (Langhantel, SZ, Kurzhantel, Kettlebell, Kabel, Band). `MotionResolver` ordnet jeder Übung (auch eigenen) über Name, Equipment, Kategorie und Hauptmuskel ein Muster zu, immer mit Ergebnis. Test: alle 887 Seed-Übungen und 104 Geräte bekommen eine Animation (`core/build/motion-mapping.txt` zur Prüfung).
+- Ursache der grauen aktiven Kachel: Die Bild-Überblendung hatte innen keine Größe (matchParentSize in Crossfade) und blieb leer; entfällt mit den Strichfiguren.
+- Version 1.1.1 (Code 4).

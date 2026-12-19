@@ -25,6 +25,15 @@ interface BodyMetricDao {
     @Query("SELECT * FROM body_metric WHERE weightKg IS NOT NULL ORDER BY timestampMs DESC LIMIT 1")
     suspend fun latestWeight(): BodyMetricEntity?
 
+    @Query("SELECT * FROM body_metric ORDER BY timestampMs DESC")
+    fun observeAll(): Flow<List<BodyMetricEntity>>
+
+    @Insert
+    suspend fun insert(item: BodyMetricEntity): Long
+
+    @Query("DELETE FROM body_metric WHERE id = :id AND source = 'MANUAL'")
+    suspend fun deleteManual(id: Long)
+
     @Query("SELECT COUNT(*) FROM body_metric")
     suspend fun count(): Int
 

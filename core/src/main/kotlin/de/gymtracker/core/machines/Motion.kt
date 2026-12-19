@@ -29,6 +29,9 @@ enum class Focus { ARM, LEG, TORSO }
 enum class Follow { NONE, HAND, FOOT, KNEE, ELBOW, HIP, SHOULDER }
 enum class ShapeKind { LINE, PAD, DOT, LINK }
 
+/** Gerät in der Hand (freie Gewichte, Kabel, Band). */
+enum class Prop { NONE, BARBELL, EZ_BAR, DUMBBELL, KETTLEBELL, CABLE, BAND }
+
 /**
  * Teil des Geräts. Koordinaten gelten für Pose A; mit [follow] wandert das Teil mit dem Gelenk mit.
  * LINE/PAD: Strecke (x1,y1)-(x2,y2), PAD ist dick (Polster). DOT: Kreis bei (x1,y1), Radius [width].
@@ -76,6 +79,11 @@ data class MotionSpec(
     /** Mitte des Gewichtsturms (nur bei Stapel-Geräten), null = kein Turm. */
     val stackX: Float? = 9f,
     val shapes: List<MotionShape> = emptyList(),
+    /** Gewicht/Griff an der Hand; bei [Prop.BARBELL] an der Hüfte, falls [propAtHip]. */
+    val prop: Prop = Prop.NONE,
+    /** Umlenkrolle für Kabel/Band. */
+    val cableAnchor: Pt? = null,
+    val propAtHip: Boolean = false,
 )
 
 enum class DrawRole { FLOOR, MACHINE, MACHINE_MOVING, BODY_FAR, BODY, BODY_FOCUS }
@@ -201,10 +209,12 @@ object MotionEngine {
             drawShape(out, s, pose, poseA, mirrored = false)
             if (s.mirror && spec.view == MotionView.FRONT) drawShape(out, s, pose, poseA, mirrored = true)
         }
+        drawCable(out, spec, pose)
         when (spec.view) {
             MotionView.SIDE -> drawSide(out, spec, pose)
             MotionView.FRONT -> drawFront(out, spec, pose)
         }
+        drawProp(out, spec, pose)
         return out
     }
 
@@ -223,6 +233,50 @@ object MotionEngine {
             out += DrawItem.Seg(x - 4.6f, y, x + 4.6f, y, 2.0f, DrawRole.MACHINE_MOVING)
         }
         out += DrawItem.Seg(x, top, x, FLOOR_Y - 1.6f - 6 * 2.6f - lift, 0.7f, DrawRole.MACHINE_MOVING)
+    }
+
+    private fun drawCable(out: MutableList<DrawItem>, spec: MotionSpec, pose: Pose) {
+        if (spec.prop != Prop.CABLE && spec.prop != Prop.BAND) return
+        val a = spec.cableAnchor ?: Pt(94f, pose.hand.y)
+        val w = if (spec.prop == Prop.BAND) 0.9f else 0.8f
+        out += DrawItem.Seg(a.x, a.y, pose.hand.x, pose.hand.y, w, DrawRole.MACHINE_MOVING)
+        if (spec.view == MotionView.FRONT) {
+            out += DrawItem.Seg(2 * pose.hip.x - a.x, a.y, 2 * pose.hip.x - pose.hand.x, pose.hand.y, w, DrawRole.MACHINE_MOVING)
+        }
+        if (spec.prop == Prop.CABLE) {
+            out += DrawItem.Dot(a.x, a.y, 1.6f, DrawRole.MACHINE)
+            if (spec.view == MotionView.FRONT) out += DrawItem.Dot(2 * pose.hip.x - a.x, a.y, 1.6f, DrawRole.MACHINE)
+        }
+    }
+
+    private fun drawProp(out: MutableList<DrawItem>, spec: MotionSpec, pose: Pose) {
+        val hands = if (spec.view == MotionView.FRONT) listOf(pose.hand, Pt(2 * pose.hip.x - pose.hand.x, pose.hand.y)) else listOf(pose.hand)
+        when (spec.prop) {
+            Prop.BARBELL, Prop.EZ_BAR -> {
+                val r = if (spec.prop == Prop.BARBELL) 6.2f else 4.2f
+                if (spec.view == MotionView.FRONT) {
+                    val y = pose.hand.y
+                    val l = 2 * pose.hip.x - pose.hand.x
+                    out += DrawItem.Seg(minOf(l, pose.hand.x) - 12f, y, maxOf(l, pose.hand.x) + 12f, y, 1.3f, DrawRole.MACHINE_MOVING)
+                    out += DrawItem.Seg(minOf(l, pose.hand.x) - 10f, y - r, minOf(l, pose.hand.x) - 10f, y + r, 2.4f, DrawRole.MACHINE_MOVING)
+                    out += DrawItem.Seg(maxOf(l, pose.hand.x) + 10f, y - r, maxOf(l, pose.hand.x) + 10f, y + r, 2.4f, DrawRole.MACHINE_MOVING)
+                } else {
+                    val c = if (spec.propAtHip) Pt(pose.hip.x, pose.hip.y - r + 1f) else pose.hand
+                    out += DrawItem.Dot(c.x, c.y, r, DrawRole.MACHINE_MOVING)
+                    out += DrawItem.Dot(c.x, c.y, 1.0f, DrawRole.MACHINE)
+                }
+            }
+            Prop.DUMBBELL -> for (h in hands) {
+                out += DrawItem.Seg(h.x - 2.6f, h.y, h.x + 2.6f, h.y, 1.0f, DrawRole.MACHINE_MOVING)
+                out += DrawItem.Dot(h.x - 2.8f, h.y, 1.9f, DrawRole.MACHINE_MOVING)
+                out += DrawItem.Dot(h.x + 2.8f, h.y, 1.9f, DrawRole.MACHINE_MOVING)
+            }
+            Prop.KETTLEBELL -> for (h in hands) {
+                out += DrawItem.Dot(h.x, h.y + 3.4f, 2.9f, DrawRole.MACHINE_MOVING)
+            }
+            Prop.CABLE -> for (h in hands) out += DrawItem.Dot(h.x, h.y, 1.3f, DrawRole.MACHINE_MOVING)
+            Prop.BAND, Prop.NONE -> Unit
+        }
     }
 
     private fun mx(x: Float, m: Boolean) = if (m) 2 * CENTER_X - x else x

@@ -58,9 +58,37 @@ class MotionLibraryTest {
         assertTrue(abs(MotionEngine.progress(1f)) < 1e-4)
     }
 
+    /** Jede Übung aus free-exercise-db bekommt eine Animation; schreibt build/motion-mapping.txt zur Prüfung. */
+    @Test fun everySeedExerciseResolves() {
+        val f = File("../app/src/main/assets/exercises.json")
+        val text = f.readText()
+        val objs = Regex("\\{\"name\":\"(.*?)\",.*?\"equipment\":(null|\"(.*?)\"),.*?\"primaryMuscles\":\\[(.*?)\\].*?\"category\":\"(.*?)\"").findAll(text).toList()
+        assertTrue(objs.size > 850, "nur ${objs.size} Übungen erkannt")
+        val report = StringBuilder()
+        val counts = HashMap<String, Int>()
+        for (m in objs) {
+            val name = m.groupValues[1]
+            val seedEq = m.groupValues[3].ifEmpty { null }
+            val prim = m.groupValues[4].split(',').map { it.trim('"', ' ') }.filter { it.isNotEmpty() }
+            val cat = m.groupValues[5]
+            val mapped = de.gymtracker.core.seed.SeedMapping.map(
+                de.gymtracker.core.seed.SeedExercise(name, name, null, null, seedEq, cat, prim, emptyList(), emptyList(), emptyList()),
+            )
+            val spec = MotionResolver.resolve(mapped.name, mapped.equipment, mapped.category, mapped.primary)
+            assertTrue(spec.id in MotionLibrary.all.keys)
+            counts.merge(spec.id, 1, Int::plus)
+            report.append(spec.id).append('\t').append(mapped.equipment).append('\t').append(name).append('\n')
+        }
+        File("build").mkdirs()
+        File("build/motion-mapping.txt").writeText(counts.entries.sortedByDescending { it.value }.joinToString("\n") { "${it.key}: ${it.value}" } + "\n\n" + report)
+    }
+
     /** Schreibt eine Kontaktbogen-Vorschau (A, Mitte, B je Muster) zur Sichtprüfung nach build/motion-preview.png. */
     @Test fun renderPreviewSheet() {
+        val only = System.getenv("MOTION_ONLY")?.split(',')?.toSet()
         val specs = MotionLibrary.all.values.sortedBy { it.id }
+            .filter { only == null || it.id in only }
+            .map { MotionResolver.withProp(it, if (it.id == "curl" || it.id == "lunge") de.gymtracker.core.model.Equipment.DUMBBELL else de.gymtracker.core.model.Equipment.BARBELL) }
         val s = 3
         val cw = (MotionEngine.WIDTH * s).toInt()
         val ch = (MotionEngine.HEIGHT * s).toInt() + 14

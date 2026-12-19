@@ -104,7 +104,8 @@ internal fun MappedExercise.toEntity() = ExerciseEntity(
     mechanic = mechanic,
     force = force,
     instructions = instructions,
-    imagePaths = imagePaths,
+    // Fotos werden nicht mehr verwendet (eigene 2D-Animationen).
+    imagePaths = emptyList(),
 )
 
 internal fun MappedExercise.toMuscleEntities(): List<ExerciseMuscleEntity> =
@@ -119,7 +120,7 @@ internal fun MachineSeed.toEntity() = ExerciseEntity(
     mechanic = Mechanic.valueOf(mechanic),
     force = ForceType.valueOf(force),
     instructions = instructions.joinToString("\n"),
-    imagePaths = images,
+    imagePaths = emptyList(),
 )
 
 internal fun MachineSeed.toMuscleEntities(): List<ExerciseMuscleEntity> =

@@ -81,7 +81,7 @@ private val leftItems = listOf(
 )
 private val rightItems = listOf(
     BarItem(TopLevelDestination.PROGRESS, listOf("progress")),
-    BarItem(TopLevelDestination.MORE, listOf("more", "exercises", "settings")),
+    BarItem(TopLevelDestination.MORE, listOf("more", "exercises", "settings", "body")),
 )
 
 @Composable
@@ -151,6 +151,13 @@ fun AppNav() {
                     onOpenExercises = { navController.navigate(TopLevelDestination.EXERCISES.route) },
                     onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
                     onOpenSettings = { navController.navigate(TopLevelDestination.SETTINGS.route) },
+                    onOpenBody = { navController.navigate("body") },
+                )
+            }
+            composable("body") {
+                de.gymtracker.ui.body.BodyDataScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenSettings = { navController.navigate(TopLevelDestination.SETTINGS.route) },
                 )
             }
             composable(TopLevelDestination.CALENDAR.route) {
@@ -163,13 +170,7 @@ fun AppNav() {
                     onOpenSession = { navController.navigate("today/session/$it") },
                     onBackfilled = { navController.navigate("today/session/$it/edit") },
                     onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
-                    onOpenProgress = {
-                        navController.navigate(TopLevelDestination.PROGRESS.route) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onOpenBody = { navController.navigate("body") },
                 )
             }
             composable("today/workout") { entry ->

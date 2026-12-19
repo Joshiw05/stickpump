@@ -38,7 +38,6 @@ import de.gymtracker.R
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.data.db.entity.ExerciseWithMuscles
-import de.gymtracker.ui.common.ExerciseImage
 
 @Composable
 fun ExercisesScreen(
@@ -154,7 +153,7 @@ fun ExercisesScreen(
             } else {
                 LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
                     items(exercises, key = { it.exercise.id }) { ex ->
-                        ExerciseRow(ex, onClick = { onOpen(ex.exercise.id) })
+                        ExerciseRow(ex, viewModel.catalog, onClick = { onOpen(ex.exercise.id) })
                     }
                 }
             }
@@ -169,15 +168,16 @@ fun ExercisesScreen(
 }
 
 @Composable
-private fun ExerciseRow(ex: ExerciseWithMuscles, onClick: () -> Unit) {
+private fun ExerciseRow(ex: ExerciseWithMuscles, catalog: de.gymtracker.data.machines.MachineCatalog, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ExerciseImage(
-            path = ex.exercise.imagePaths.firstOrNull(),
+        de.gymtracker.ui.common.ExerciseDemo(
+            motion = androidx.compose.runtime.remember(ex.exercise, ex.primary) { catalog.motionFor(ex.exercise, ex.primary) },
             modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)),
+            animate = false,
         )
         Column(Modifier.weight(1f)) {
             Text(ex.exercise.name, style = MaterialTheme.typography.titleMedium, maxLines = 2)

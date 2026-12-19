@@ -44,7 +44,7 @@ fun TrainingScreen(
     onOpenSession: (Long) -> Unit,
     onBackfilled: (Long) -> Unit,
     onOpenCalendar: () -> Unit = {},
-    onOpenProgress: () -> Unit = {},
+    onOpenBody: () -> Unit = {},
     viewModel: TrainingViewModel = hiltViewModel(),
     dashboard: DashboardViewModel = hiltViewModel(),
 ) {
@@ -95,7 +95,7 @@ fun TrainingScreen(
                 habitsSubtitle = stringResource(R.string.dash_last_30_days),
                 thisWeekText = stringResource(R.string.dash_this_week, DashboardStats.daysThisWeek(trained, today)),
                 onOpenCalendar = onOpenCalendar,
-                onOpenProgress = onOpenProgress,
+                onOpenBody = onOpenBody,
                 weightTrend = weightTrend,
             )
         }

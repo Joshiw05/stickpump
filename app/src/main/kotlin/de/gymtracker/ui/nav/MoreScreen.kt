@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +35,7 @@ fun MoreScreen(
     onOpenExercises: () -> Unit,
     onOpenCalendar: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenBody: () -> Unit = {},
 ) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -46,6 +48,7 @@ fun MoreScreen(
         )
         MoreEntry(Icons.Filled.FitnessCenter, stringResource(R.string.nav_exercises), stringResource(R.string.more_exercises_sub), onOpenExercises)
         MoreEntry(Icons.Filled.CalendarMonth, stringResource(R.string.nav_calendar), stringResource(R.string.more_calendar_sub), onOpenCalendar)
+        MoreEntry(Icons.Filled.MonitorWeight, "Körperdaten", "Gewicht und Körperfett im Verlauf", onOpenBody)
         MoreEntry(Icons.Filled.Settings, stringResource(R.string.nav_settings), stringResource(R.string.more_settings_sub), onOpenSettings)
     }
 }

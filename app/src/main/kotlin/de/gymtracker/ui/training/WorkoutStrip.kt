@@ -42,7 +42,6 @@ import de.gymtracker.core.model.SetType
 import de.gymtracker.data.db.entity.SessionExerciseWithSets
 import de.gymtracker.data.machines.MachineCatalog
 import de.gymtracker.ui.common.ExerciseDemo
-import de.gymtracker.ui.common.ExerciseImage
 import javax.inject.Inject
 
 /** Welche Übung des Trainingstages gerade angezeigt wird. Reine Logik, ohne Android. */
@@ -107,7 +106,7 @@ fun ExerciseStrip(
             val done = isExerciseDone(ex)
             val working = ex.sets.filter { it.setType == SetType.WORKING }
             val fraction = if (working.isEmpty()) 0f else working.count { it.isCompleted }.toFloat() / working.size
-            val motion = remember(ex.exercise.externalId) { catalog.motionFor(ex.exercise.externalId) }
+            val motion = remember(ex.exercise) { catalog.motionFor(ex.exercise) }
             Column(
                 Modifier
                     .width(64.dp)
@@ -127,7 +126,7 @@ fun ExerciseStrip(
                             else Modifier,
                         ),
                 ) {
-                    ExerciseDemo(ex.exercise.imagePaths, motion, Modifier.fillMaxSize(), animate = active)
+                    ExerciseDemo(motion, Modifier.fillMaxSize(), animate = active)
                     if (done) {
                         Box(
                             Modifier.align(Alignment.Center).size(26.dp).background(MaterialTheme.colorScheme.primary, CircleShape),

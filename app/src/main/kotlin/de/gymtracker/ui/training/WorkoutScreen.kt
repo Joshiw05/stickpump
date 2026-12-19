@@ -244,7 +244,7 @@ fun WorkoutScreen(
                             suggestion = suggestions[current.sessionExercise.id],
                             revision = revisions[current.sessionExercise.id] ?: 0,
                             supersetLetter = current.sessionExercise.supersetGroup?.let { 'A' + ((it - 1).coerceAtLeast(0) % 26) },
-                            motion = motionLookup.catalog.motionFor(current.exercise.externalId),
+                            motion = motionLookup.catalog.motionFor(current.exercise),
                             onPickFromLibrary = {
                                 viewModel.prepareSwapFromLibrary(current.sessionExercise.id)
                                 onAddExercise()
@@ -452,7 +452,7 @@ private fun ExerciseCard(
     suggestion: Suggestion?,
     revision: Int,
     supersetLetter: Char?,
-    motion: de.gymtracker.core.machines.MotionSpec?,
+    motion: de.gymtracker.core.machines.MotionSpec,
     onPickFromLibrary: () -> Unit,
     viewModel: WorkoutViewModel,
 ) {
@@ -538,14 +538,11 @@ private fun ExerciseCard(
                 title = { Text(ex.exercise.name) },
                 text = {
                     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (ex.exercise.imagePaths.isNotEmpty()) {
-                            de.gymtracker.ui.common.ExerciseDemo(
-                                ex.exercise.imagePaths,
-                                motion,
-                                Modifier.fillMaxWidth().aspectRatio(850f / 567f).clip(RoundedCornerShape(12.dp)),
-                                contentDescription = "Bewegungsablauf: ${ex.exercise.name}",
-                            )
-                        }
+                        de.gymtracker.ui.common.ExerciseDemo(
+                            motion,
+                            Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(12.dp)),
+                            contentDescription = "Bewegungsablauf: ${ex.exercise.name}",
+                        )
                         Text(ex.exercise.equipment.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         if (ex.exercise.instructions.isNotBlank()) Text(ex.exercise.instructions, style = MaterialTheme.typography.bodyMedium)
                     }

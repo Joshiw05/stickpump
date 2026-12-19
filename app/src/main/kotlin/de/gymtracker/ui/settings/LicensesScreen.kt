@@ -35,7 +35,7 @@ val LICENSE_ENTRIES = listOf(
     LicenseEntry(
         "free-exercise-db",
         "Unlicense (gemeinfrei)",
-        "Rund 880 Übungen mit Muskeln, Equipment, Anleitung und Bildern. Die Namen sind englisch.",
+        "Rund 880 Übungen mit Muskeln, Equipment und Anleitung. Die Namen sind englisch. Die Animationen sind eigene Strichfiguren.",
         "github.com/yuhonas/free-exercise-db",
     ),
     LicenseEntry(

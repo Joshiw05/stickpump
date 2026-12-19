@@ -35,6 +35,21 @@ class MachineCatalog @Inject constructor(@ApplicationContext private val context
         return if (seed.machine.type == MachineType.PLATE) spec.copy(stackX = null) else spec
     }
 
+    /**
+     * Eigene 2D-Animation für JEDE Übung: Geräte über ihr Bewegungsmuster, alle anderen
+     * (auch eigene Übungen) über Name, Equipment, Kategorie und Hauptmuskeln.
+     */
+    fun motionFor(
+        exercise: de.gymtracker.data.db.entity.ExerciseEntity,
+        primary: List<de.gymtracker.core.model.Muscle> = emptyList(),
+    ): de.gymtracker.core.machines.MotionSpec =
+        motionFor(exercise.externalId) ?: de.gymtracker.core.machines.MotionResolver.resolve(
+            name = exercise.name,
+            equipment = exercise.equipment,
+            category = exercise.category,
+            primary = primary,
+        )
+
     private val seedsByExternalId: Map<String, MachineSeed> by lazy { seeds.associateBy { it.machine.externalId } }
 
     val index: MachineCatalogIndex by lazy { MachineCatalogIndex(seeds.map { it.machine }) }
