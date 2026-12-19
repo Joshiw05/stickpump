@@ -9,6 +9,8 @@ import de.gymtracker.core.workout.WorkoutMath
 import de.gymtracker.data.db.entity.LoggedSetEntity
 import de.gymtracker.data.db.entity.SessionFull
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
+import de.gymtracker.data.db.entity.GymProfileWithStacks
+import de.gymtracker.data.repo.GymRepository
 import de.gymtracker.data.repo.NextDay
 import de.gymtracker.data.repo.ProgramRepository
 import de.gymtracker.data.repo.WorkoutRepository
@@ -50,7 +52,13 @@ fun Instant.formatTime(): String = timeFormat.format(atZone(ZoneId.systemDefault
 class TrainingViewModel @Inject constructor(
     private val repo: WorkoutRepository,
     private val programs: ProgramRepository,
+    private val gyms: GymRepository,
 ) : ViewModel() {
+
+    val gymList: StateFlow<List<GymProfileWithStacks>> = gyms.observeAll()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun selectGym(id: Long) = viewModelScope.launch { gyms.setDefault(id) }
 
     /** Nächster Tag des aktiven Plans; aktualisiert sich bei Plan-, Session- und Verlaufsänderungen. */
     val nextDay: StateFlow<NextDay?> = combine(

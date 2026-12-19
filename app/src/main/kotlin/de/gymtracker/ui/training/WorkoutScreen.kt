@@ -218,6 +218,12 @@ private fun RestBar(
     }
 }
 
+private val plateEquipment = setOf(
+    de.gymtracker.core.model.Equipment.BARBELL,
+    de.gymtracker.core.model.Equipment.EZ_BAR,
+    de.gymtracker.core.model.Equipment.SMITH_MACHINE,
+)
+
 @Composable
 private fun ExerciseCard(
     ex: SessionExerciseWithSets,
@@ -225,6 +231,7 @@ private fun ExerciseCard(
     viewModel: WorkoutViewModel,
 ) {
     var menu by remember { mutableStateOf(false) }
+    var showPlates by remember { mutableStateOf(false) }
     var showNotes by remember(ex.sessionExercise.id) { mutableStateOf(ex.sessionExercise.notes.isNotEmpty()) }
     val sets = ex.sets.sortedBy { it.position }
     Card(Modifier.fillMaxWidth()) {
@@ -249,12 +256,25 @@ private fun ExerciseCard(
                             text = { Text(stringResource(R.string.exercise_notes)) },
                             onClick = { showNotes = !showNotes; menu = false },
                         )
+                        if (ex.exercise.equipment in plateEquipment) {
+                            DropdownMenuItem(
+                                text = { Text("Scheibenrechner") },
+                                onClick = { showPlates = true; menu = false },
+                            )
+                        }
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.workout_remove_exercise)) },
                             onClick = { viewModel.deleteExercise(ex.sessionExercise); menu = false },
                         )
                     }
                 }
+            }
+            if (showPlates) {
+                PlateCalculatorDialog(
+                    equipment = ex.exercise.equipment,
+                    initialKg = sets.lastOrNull { it.weightKg > 0 }?.weightKg ?: 0.0,
+                    onDismiss = { showPlates = false },
+                )
             }
             if (showNotes) {
                 var notes by remember(ex.sessionExercise.id) { mutableStateOf(ex.sessionExercise.notes) }

@@ -36,7 +36,7 @@ class WorkoutRepository @Inject constructor(
     suspend fun startSession(name: String, now: Instant, gymProfileId: Long? = null): Long =
         db.withTransaction {
             dao.getRunning()?.id ?: dao.insertSession(
-                WorkoutSessionEntity(name = name, startedAt = now, gymProfileId = gymProfileId),
+                WorkoutSessionEntity(name = name, startedAt = now, gymProfileId = gymProfileId ?: db.gymProfileDao().getDefault()?.id),
             )
         }
 
@@ -50,7 +50,12 @@ class WorkoutRepository @Inject constructor(
         dao.getRunning()?.let { return@withTransaction it.id }
         val day = programDao.getDay(dayId) ?: error("Plan day $dayId not found")
         val sessionId = dao.insertSession(
-            WorkoutSessionEntity(name = day.day.name, startedAt = now, programDayId = dayId, gymProfileId = gymProfileId),
+            WorkoutSessionEntity(
+                name = day.day.name,
+                startedAt = now,
+                programDayId = dayId,
+                gymProfileId = gymProfileId ?: db.gymProfileDao().getDefault()?.id,
+            ),
         )
         for (pe in day.exercises.sortedBy { it.plannedExercise.position }) {
             val seId = dao.insertSessionExercise(

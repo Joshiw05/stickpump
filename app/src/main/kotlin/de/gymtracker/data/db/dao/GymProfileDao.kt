@@ -43,6 +43,16 @@ interface GymProfileDao {
     @Query("SELECT * FROM gym_profile WHERE isDefault = 1 LIMIT 1")
     suspend fun getDefault(): GymProfileEntity?
 
+    @Transaction
+    @Query("SELECT * FROM gym_profile WHERE isDefault = 1 LIMIT 1")
+    fun observeDefault(): Flow<GymProfileWithStacks?>
+
+    @Query("SELECT COUNT(*) FROM gym_profile")
+    suspend fun count(): Int
+
+    @Query("SELECT id FROM gym_profile ORDER BY name COLLATE NOCASE LIMIT 1")
+    suspend fun firstId(): Long?
+
     @Query("UPDATE gym_profile SET isDefault = (id = :id)")
     suspend fun setDefault(id: Long)
 

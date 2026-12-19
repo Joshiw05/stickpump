@@ -43,6 +43,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.material3.Card
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import de.gymtracker.R
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -53,6 +57,8 @@ fun ExerciseDetailScreen(
     viewModel: ExerciseDetailViewModel = hiltViewModel(),
 ) {
     val data by viewModel.exercise.collectAsState()
+    val gym by viewModel.gym.collectAsState()
+    var stackDialog by remember { mutableStateOf<de.gymtracker.data.db.entity.MachineStackEntity?>(null) }
     val context = LocalContext.current
 
     // Nach dem Bearbeiten neu laden.
@@ -100,6 +106,25 @@ fun ExerciseDetailScreen(
                 SuggestionChip(onClick = {}, label = { Text(ex.equipment.label) })
                 if (ex.isCustom) SuggestionChip(onClick = {}, label = { Text(stringResource(R.string.exercise_custom_badge)) })
             }
+            val g = gym
+            if (g != null && ex.equipment in stackEquipment) {
+                val stack = g.stacks.firstOrNull { it.exerciseId == ex.id }
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Gewichtsstapel · ${g.profile.name}", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            stack?.let { de.gymtracker.ui.settings.stackSummary(it) } ?: "Noch nicht festgelegt",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        OutlinedButton(onClick = {
+                            stackDialog = stack ?: de.gymtracker.data.db.entity.MachineStackEntity(
+                                gymProfileId = g.profile.id, exerciseId = ex.id, name = ex.name, minKg = 0.0, maxKg = 0.0, stepKg = 0.0,
+                            )
+                        }) { Text(if (stack == null) "Stapel festlegen" else "Stapel bearbeiten") }
+                    }
+                }
+            }
             if (d.primary.isNotEmpty()) {
                 Text(stringResource(R.string.exercise_primary), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -135,4 +160,17 @@ fun ExerciseDetailScreen(
             }
         }
     }
+    stackDialog?.let { template ->
+        de.gymtracker.ui.gym.StackDialog(
+            template = template,
+            onDismiss = { stackDialog = null },
+            onSave = { viewModel.saveStack(it); stackDialog = null },
+            onDelete = if (template.id != 0L) ({ viewModel.deleteStack(template); stackDialog = null }) else null,
+        )
+    }
 }
+
+private val stackEquipment = setOf(
+    de.gymtracker.core.model.Equipment.MACHINE,
+    de.gymtracker.core.model.Equipment.CABLE,
+)

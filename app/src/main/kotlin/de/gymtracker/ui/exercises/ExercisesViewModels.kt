@@ -10,6 +10,12 @@ import de.gymtracker.core.model.Muscle
 import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.ExerciseWithMuscles
 import de.gymtracker.data.repo.ExerciseRepository
+import de.gymtracker.data.repo.GymRepository
+import de.gymtracker.data.repo.loadSpec
+import de.gymtracker.data.db.entity.MachineStackEntity
+import de.gymtracker.data.db.entity.GymProfileWithStacks
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,6 +31,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ExercisesViewModel @Inject constructor(
     private val repo: ExerciseRepository,
+    gymRepo: GymRepository,
 ) : ViewModel() {
 
     val query = MutableStateFlow("")
@@ -32,12 +39,20 @@ class ExercisesViewModel @Inject constructor(
     val muscle = MutableStateFlow<Muscle?>(null)
     val strengthOnly = MutableStateFlow(true)
 
+    /** Nur Übungen mit Equipment, das im Standard-Gym verfügbar ist. */
+    val gymOnly = MutableStateFlow(false)
+    private val gymEquipment: Flow<Set<Equipment>?> = gymRepo.observeDefault().map { it?.profile?.equipment }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val exercises: StateFlow<List<ExerciseWithMuscles>> =
         combine(query, equipment, muscle) { q, e, m -> Triple(q, e, m) }
             .flatMapLatest { (q, e, m) -> repo.search(q, e, m) }
             .combine(strengthOnly) { list, only ->
                 if (only) list.filter { it.exercise.category == ExerciseCategory.STRENGTH || it.exercise.isCustom } else list
+            }
+            .combine(gymOnly) { list, only -> list to only }
+            .combine(gymEquipment) { (list, only), available ->
+                if (only && available != null) list.filter { it.exercise.equipment in available } else list
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -49,9 +64,22 @@ class ExercisesViewModel @Inject constructor(
 class ExerciseDetailViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val repo: ExerciseRepository,
+    private val gymRepo: GymRepository,
 ) : ViewModel() {
     private val id: Long = checkNotNull(savedState["id"])
     val exercise = MutableStateFlow<ExerciseWithMuscles?>(null)
+
+    /** Standard-Gym mit seinen Stapeln, für den Abschnitt "Gewichtsstapel". */
+    val gym: StateFlow<GymProfileWithStacks?> = gymRepo.observeDefault()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun saveStack(stack: MachineStackEntity) {
+        viewModelScope.launch { gymRepo.saveStack(stack) }
+    }
+
+    fun deleteStack(stack: MachineStackEntity) {
+        viewModelScope.launch { gymRepo.deleteStack(stack) }
+    }
 
     init { reload() }
 

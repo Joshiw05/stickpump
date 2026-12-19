@@ -41,6 +41,9 @@ fun TrainingScreen(
     val history by viewModel.history.collectAsState()
     val nextDay by viewModel.nextDay.collectAsState()
     var chooseDay by remember { mutableStateOf(false) }
+    var chooseGym by remember { mutableStateOf(false) }
+    val gyms by viewModel.gymList.collectAsState()
+    val activeGym = gyms.firstOrNull { it.profile.isDefault }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -86,6 +89,11 @@ fun TrainingScreen(
                             }
                         }
                     }
+                    if (activeGym != null) {
+                        TextButton(onClick = { if (gyms.size > 1) chooseGym = true }, enabled = gyms.size > 1) {
+                            Text("Gym: ${activeGym.profile.name}" + if (gyms.size > 1) " (wechseln)" else "")
+                        }
+                    }
                     OutlinedButton(onClick = { viewModel.start { onOpenWorkout() } }, modifier = Modifier.fillMaxWidth()) {
                         Text(if (next != null) "Freies Training" else stringResource(R.string.training_start))
                     }
@@ -118,6 +126,23 @@ fun TrainingScreen(
                 }
             }
         }
+    }
+    if (chooseGym) {
+        AlertDialog(
+            onDismissRequest = { chooseGym = false },
+            title = { Text("Gym wählen") },
+            text = {
+                Column {
+                    gyms.forEach { g ->
+                        TextButton(onClick = { chooseGym = false; viewModel.selectGym(g.profile.id) }, modifier = Modifier.fillMaxWidth()) {
+                            Text(g.profile.name + if (g.profile.isDefault) " ✓" else "")
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { chooseGym = false }) { Text("Abbrechen") } },
+        )
     }
     val next = nextDay
     if (chooseDay && next != null) {

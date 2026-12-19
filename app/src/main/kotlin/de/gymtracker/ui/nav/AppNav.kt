@@ -36,6 +36,9 @@ import de.gymtracker.ui.exercises.ExerciseEditScreen
 import de.gymtracker.ui.exercises.ExercisesScreen
 import de.gymtracker.ui.plans.PlansScreen
 import de.gymtracker.ui.plans.ProgramBuilderScreen
+import de.gymtracker.ui.settings.GymEditScreen
+import de.gymtracker.ui.settings.GymsScreen
+import de.gymtracker.ui.settings.SettingsScreen
 import de.gymtracker.ui.training.SessionDetailScreen
 import de.gymtracker.ui.training.TrainingScreen
 import de.gymtracker.ui.training.WorkoutScreen
@@ -85,7 +88,7 @@ fun AppNav() {
             modifier = Modifier.padding(innerPadding),
         ) {
             TopLevelDestination.entries
-                .filter { it != TopLevelDestination.EXERCISES && it != TopLevelDestination.TODAY && it != TopLevelDestination.PLANS }
+                .filter { it != TopLevelDestination.EXERCISES && it != TopLevelDestination.TODAY && it != TopLevelDestination.PLANS && it != TopLevelDestination.SETTINGS }
                 .forEach { destination ->
                     composable(destination.route) { PlaceholderScreen(destination) }
                 }
@@ -144,6 +147,21 @@ fun AppNav() {
                     onCreate = {},
                     showCreate = false,
                 )
+            }
+            composable(TopLevelDestination.SETTINGS.route) {
+                SettingsScreen(onOpenGyms = { navController.navigate("settings/gyms") })
+            }
+            composable("settings/gyms") {
+                GymsScreen(
+                    onOpen = { navController.navigate("settings/gyms/$it") },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(
+                "settings/gyms/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.LongType }),
+            ) {
+                GymEditScreen(onBack = { navController.popBackStack() })
             }
             composable(TopLevelDestination.EXERCISES.route) {
                 ExercisesScreen(

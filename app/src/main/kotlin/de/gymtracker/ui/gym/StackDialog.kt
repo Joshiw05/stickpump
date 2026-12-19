@@ -1,0 +1,95 @@
+package de.gymtracker.ui.gym
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import de.gymtracker.core.workout.NumberInput
+import de.gymtracker.data.db.entity.MachineStackEntity
+
+/** Zahlenliste mit Leerzeichen oder Semikolon als Trenner (Komma ist das Dezimalzeichen). */
+fun parseNumberList(text: String): List<Double>? {
+    val parts = text.split(Regex("[\\s;]+")).filter { it.isNotBlank() }
+    val values = parts.map { NumberInput.parseWeight(it) ?: return null }
+    return if (values.any { it <= 0 }) null else values
+}
+
+fun formatNumberList(values: List<Double>): String = values.joinToString(" ") { NumberInput.formatWeight(it) }
+
+/** Dialog zum Anlegen oder Bearbeiten eines Gewichtsstapels. `template` trägt Profil, Übung und Namen. */
+@Composable
+fun StackDialog(
+    template: MachineStackEntity,
+    onDismiss: () -> Unit,
+    onSave: (MachineStackEntity) -> Unit,
+    onDelete: (() -> Unit)? = null,
+) {
+    var name by remember(template) { mutableStateOf(template.name) }
+    var min by remember(template) { mutableStateOf(if (template.id == 0L && template.maxKg == 0.0) "" else NumberInput.formatWeight(template.minKg)) }
+    var max by remember(template) { mutableStateOf(if (template.maxKg == 0.0) "" else NumberInput.formatWeight(template.maxKg)) }
+    var step by remember(template) { mutableStateOf(if (template.stepKg == 0.0) "" else NumberInput.formatWeight(template.stepKg)) }
+    var addOns by remember(template) { mutableStateOf(formatNumberList(template.addOnWeightsKg)) }
+
+    val minV = NumberInput.parseWeight(min)
+    val maxV = NumberInput.parseWeight(max)
+    val stepV = NumberInput.parseWeight(step)
+    val addV = parseNumberList(addOns)
+    val valid = name.isNotBlank() && minV != null && maxV != null && stepV != null && stepV > 0 && maxV >= minV && addV != null
+    val num = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Gewichtsstapel") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(min, { min = it }, label = { Text("Min (kg)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(max, { max = it }, label = { Text("Max (kg)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                }
+                OutlinedTextField(step, { step = it }, label = { Text("Schritt (kg)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    addOns, { addOns = it },
+                    label = { Text("Zusatzgewichte (kg, optional)") },
+                    placeholder = { Text("z. B. 1,25 2,5") },
+                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                )
+                if (!valid) {
+                    Text(
+                        "Bitte Werte prüfen: Max ≥ Min, Schritt > 0, Zusatzgewichte mit Leerzeichen trennen.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = valid,
+                onClick = { onSave(template.copy(name = name.trim(), minKg = minV!!, maxKg = maxV!!, stepKg = stepV!!, addOnWeightsKg = addV!!)) },
+            ) { Text("Speichern") }
+        },
+        dismissButton = {
+            Row {
+                if (onDelete != null) TextButton(onClick = onDelete) { Text("Löschen") }
+                TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            }
+        },
+    )
+}

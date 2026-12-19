@@ -128,7 +128,7 @@ class ExerciseSeederTest {
     @Test
     fun viewModelFiltersByEquipmentMuscleAndCategory() = runTest {
         seeder.seed()
-        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()))
+        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), de.gymtracker.data.repo.GymRepository(db))
         val job = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).also {
             it.launch { vm.exercises.collect {} }
         }

@@ -85,3 +85,23 @@ Bekannte Lücken:
 - UI nicht auf Gerät/Emulator geprüft.
 
 Nächster Schritt: Phase 5 (Gym-Profile, Gewichtsstapel, Scheibenrechner). Empfohlenes Modell: Sonnet 5.5.
+
+## Phase 5: Gym-Profile und Gewichtsstufen (gebaut, Tests grün: 43 core + 54 app, Debug-APK)
+Erledigt:
+- `:core`: `PlateCalculator` (Scheiben pro Seite, rundet nie über das Ziel, rechnet in 0,01-kg-Einheiten), `GymLoadSpec`/`StackSpec`, `GymLoad` (einstellbare Gewichte je Gerät: Stapel inkl. kombinierbarer Zusatzgewichte, Kurzhantelraster, Langhantel nach Scheiben, Kabel; `snapDown`, `snapNearest`, `next` hoch/runter). Das ist die Grundlage, damit Progressionsvorschläge in Phase 6 auf ladbare Werte fallen.
+- `GymRepository`: Standard-Gym wird beim Start automatisch angelegt, Profile anlegen/ändern/löschen (das letzte bleibt, beim Löschen des Standards rückt ein anderes nach), Stapel je Profil und Übung (höchstens einer, validiert).
+- Sessions speichern das Standard-Gym; wird ein Gym gelöscht, bleiben die Trainings erhalten.
+- UI: Einstellungen → Gym-Profile (Liste, Standard setzen, Anlegen), Profil bearbeiten (Equipment, Stange, SZ-Stange, Scheiben, Kurzhantelbereich, Kabelschritt, Stapelliste), Stapel in der Detailansicht von Maschinen- und Kabelübungen festlegen, Filter "Nur mein Gym" in der Übungsliste und beim Auswählen, Scheibenrechner im Workout (Menü der Übung, mit Plus/Minus auf ladbare Stufen und Farbdarstellung), Gym-Wechsel im Training-Tab.
+
+Entscheidungen:
+- Scheiben werden paarweise in beliebiger Anzahl angenommen (kein Bestand je Scheibe).
+- Kommazahlen mit Leerzeichen als Listentrenner (Komma bleibt Dezimalzeichen).
+- Der Scheibenrechner ist rein informativ und ändert keine Satzwerte.
+
+Bekannte Lücken:
+- Plus/Minus-Schritte direkt im Satzfeld des Workouts fehlen (Raster liegt bereit, UI folgt mit der Progression, Phase 6/8).
+- Stapel lassen sich nur über die Übungsdetails anlegen, nicht aus der Gym-Verwaltung heraus.
+- Plan und Gym sind noch nicht verknüpft (`program.gymProfileId` bleibt ungenutzt).
+- UI nicht auf Gerät/Emulator geprüft.
+
+Nächster Schritt: Phase 6 (Progressionsengine). Empfohlenes Modell: Opus 5.5.

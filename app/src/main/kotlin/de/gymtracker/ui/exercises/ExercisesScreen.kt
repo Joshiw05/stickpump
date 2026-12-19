@@ -51,6 +51,7 @@ fun ExercisesScreen(
     val equipment by viewModel.equipment.collectAsState()
     val muscle by viewModel.muscle.collectAsState()
     val strengthOnly by viewModel.strengthOnly.collectAsState()
+    val gymOnly by viewModel.gymOnly.collectAsState()
     val exercises by viewModel.exercises.collectAsState()
 
     Box(Modifier.fillMaxSize()) {
@@ -74,6 +75,13 @@ fun ExercisesScreen(
                         selected = strengthOnly,
                         onClick = { viewModel.strengthOnly.value = !strengthOnly },
                         label = { Text(stringResource(R.string.exercises_strength_only)) },
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = gymOnly,
+                        onClick = { viewModel.gymOnly.value = !gymOnly },
+                        label = { Text("Nur mein Gym") },
                     )
                 }
                 items(Equipment.entries.toList()) { e ->
