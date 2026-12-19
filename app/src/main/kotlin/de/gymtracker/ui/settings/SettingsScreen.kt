@@ -153,6 +153,12 @@ fun SettingsScreen(
             }
         }
 
+        SectionTitle("Automatische Sicherung")
+        AutoBackupSection()
+
+        SectionTitle("Health Connect")
+        HealthConnectSection()
+
         SectionTitle("Über")
         ListItem(
             headlineContent = { Text("Lizenzen und Quellen") },
@@ -214,7 +220,7 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun MessageDialog(title: String, message: String, onDismiss: () -> Unit) {
+internal fun MessageDialog(title: String, message: String, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },

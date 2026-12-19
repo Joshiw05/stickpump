@@ -1,0 +1,146 @@
+package de.gymtracker.data.health
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import de.gymtracker.core.health.BodyMetricSample
+import de.gymtracker.data.db.GymDatabase
+import de.gymtracker.data.stats.ProfileStore
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.Instant
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+private class FakeGateway(
+    var availability: HcAvailability = HcAvailability.AVAILABLE,
+    var granted: Set<String> = setOf("W", "F"),
+    var data: List<BodyMetricSample> = emptyList(),
+) : HealthConnectGateway {
+    var lastRange: Pair<Instant, Instant>? = null
+    var fail: Exception? = null
+    override fun availability() = availability
+    override val permissions = setOf("W", "F")
+    override suspend fun grantedPermissions() = granted
+    override suspend fun read(from: Instant, to: Instant): List<BodyMetricSample> {
+        fail?.let { throw it }
+        lastRange = from to to
+        return data.filter { it.timestampMs >= from.toEpochMilli() && it.timestampMs < to.toEpochMilli() }
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = android.app.Application::class)
+class HealthSyncRepositoryTest {
+    private val ctx = ApplicationProvider.getApplicationContext<Context>()
+    private lateinit var db: GymDatabase
+    private lateinit var gateway: FakeGateway
+    private lateinit var settings: HealthSettings
+    private lateinit var profile: ProfileStore
+    private lateinit var repo: HealthSyncRepository
+    private val now = Instant.parse("2026-12-19T12:00:00Z")
+    private val day = 24L * 3600 * 1000
+
+    @Before
+    fun setUp() {
+        ctx.getSharedPreferences("health", Context.MODE_PRIVATE).edit().clear().commit()
+        ctx.getSharedPreferences("profile", Context.MODE_PRIVATE).edit().clear().commit()
+        db = Room.inMemoryDatabaseBuilder(ctx, GymDatabase::class.java).allowMainThreadQueries().build()
+        gateway = FakeGateway()
+        settings = HealthSettings(ctx)
+        profile = ProfileStore(ctx)
+        repo = HealthSyncRepository(gateway, db.bodyMetricDao(), settings, profile)
+    }
+
+    @After
+    fun tearDown() = db.close()
+
+    private fun ms(daysAgo: Long) = now.toEpochMilli() - daysAgo * day
+
+    @Test
+    fun importsDedupesAndAdoptsNewestWeight() = runBlocking {
+        gateway.data = listOf(
+            BodyMetricSample("w:1", ms(3), weightKg = 82.0),
+            BodyMetricSample("w:2", ms(1), weightKg = 81.0),
+            BodyMetricSample("bf:1", ms(1), bodyFatPercent = 17.5),
+            BodyMetricSample("w:3", ms(2), weightKg = 900.0), // unplausibel -> verworfen
+        )
+        val r = assertIs<SyncResult.Success>(repo.sync(now))
+        assertEquals(3, r.imported)
+        assertTrue(r.adoptedWeight)
+        assertEquals(81.0, profile.bodyWeightKg, 0.001)
+        assertTrue(profile.weightFromHealth)
+        assertEquals(now.toEpochMilli(), settings.lastSyncMs.value)
+
+        // zweiter Lauf mit überlappender Menge erzeugt keine Duplikate
+        repo.sync(now.plusSeconds(3600))
+        assertEquals(3, db.bodyMetricDao().count())
+    }
+
+    @Test
+    fun firstSyncReadsOneYearThenIncremental() = runBlocking {
+        repo.sync(now)
+        assertEquals(now.toEpochMilli() - 365 * day, gateway.lastRange!!.first.toEpochMilli())
+        val later = now.plusSeconds(10 * 24 * 3600)
+        repo.sync(later)
+        assertEquals(now.toEpochMilli() - 2 * day, gateway.lastRange!!.first.toEpochMilli())
+    }
+
+    @Test
+    fun newerManualWeightIsNotOverwritten() = runBlocking {
+        gateway.data = listOf(BodyMetricSample("w:1", ms(5), weightKg = 90.0))
+        profile.bodyWeightKg = 75.0 // manuell, Zeitpunkt = jetzt (Systemzeit), neuer als die Messung von vor 5 Tagen
+        val r = assertIs<SyncResult.Success>(repo.sync(now))
+        assertFalse(r.adoptedWeight)
+        assertEquals(75.0, profile.bodyWeightKg, 0.001)
+        assertFalse(profile.weightFromHealth)
+    }
+
+    @Test
+    fun adoptionCanBeSwitchedOff() = runBlocking {
+        settings.setAdoptWeight(false)
+        gateway.data = listOf(BodyMetricSample("w:1", ms(1), weightKg = 90.0))
+        val r = assertIs<SyncResult.Success>(repo.sync(now))
+        assertFalse(r.adoptedWeight)
+        assertEquals(1, db.bodyMetricDao().count()) // Werte werden trotzdem gespeichert
+        assertEquals(ProfileStore.DEFAULT_WEIGHT, profile.bodyWeightKg, 0.001)
+    }
+
+    @Test
+    fun unavailableAndNoPermissionAndFailureAreReported() = runBlocking {
+        gateway.availability = HcAvailability.UPDATE_REQUIRED
+        assertEquals(SyncResult.NotAvailable(HcAvailability.UPDATE_REQUIRED), repo.sync(now))
+        gateway.availability = HcAvailability.AVAILABLE
+        gateway.granted = emptySet()
+        assertEquals(SyncResult.NoPermission, repo.sync(now))
+        assertNull(repo.syncIfPermitted(now))
+        gateway.granted = setOf("W")
+        gateway.fail = IllegalStateException("kaputt")
+        val f = assertIs<SyncResult.Failed>(repo.sync(now))
+        assertTrue(f.message.contains("kaputt"))
+        assertNull(settings.lastSyncMs.value, "Bei Fehler darf der Sync-Zeitpunkt nicht vorrücken")
+        gateway.fail = SecurityException("entzogen")
+        assertEquals(SyncResult.NoPermission, repo.sync(now))
+        assertFalse(repo.syncing.value)
+    }
+
+    @Test
+    fun clearImportedKeepsManualAndResetsSync() = runBlocking {
+        gateway.data = listOf(BodyMetricSample("w:1", ms(1), weightKg = 80.0))
+        repo.sync(now)
+        db.bodyMetricDao().upsertAll(
+            listOf(de.gymtracker.data.db.entity.BodyMetricEntity(timestampMs = 5, weightKg = 70.0, source = de.gymtracker.data.db.entity.MetricSource.MANUAL)),
+        )
+        repo.clearImported()
+        assertEquals(1, db.bodyMetricDao().count())
+        assertNull(settings.lastSyncMs.value)
+    }
+}

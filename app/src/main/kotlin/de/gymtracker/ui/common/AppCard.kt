@@ -10,14 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-/** Große, flache Karte im App-Stil. Mit `onClick` anklickbar. */
+/** Große, flache, rahmenlose Karte im App-Stil (weiß im hellen, #2A2A2A im dunklen Theme). Mit `onClick` anklickbar. */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     val shape = MaterialTheme.shapes.large
     if (onClick != null) {
         Card(onClick = onClick, modifier = modifier, shape = shape, colors = colors) {

@@ -32,6 +32,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import de.gymtracker.R
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import de.gymtracker.core.stats.DashboardStats
 import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.core.workout.TimeFormat
 
@@ -40,7 +43,10 @@ fun TrainingScreen(
     onOpenWorkout: () -> Unit,
     onOpenSession: (Long) -> Unit,
     onBackfilled: (Long) -> Unit,
+    onOpenCalendar: () -> Unit = {},
+    onOpenProgress: () -> Unit = {},
     viewModel: TrainingViewModel = hiltViewModel(),
+    dashboard: DashboardViewModel = hiltViewModel(),
 ) {
     val unit = LocalWeightUnit.current
     val running by viewModel.running.collectAsState()
@@ -52,11 +58,47 @@ fun TrainingScreen(
     val gyms by viewModel.gymList.collectAsState()
     val activeGym = gyms.firstOrNull { it.profile.isDefault }
 
+    val zone = remember { java.time.ZoneId.systemDefault() }
+    val today = java.time.LocalDate.now(zone)
+    val trained = remember(history) { DashboardStats.trainedDates(history.map { it.session.startedAt }, zone) }
+    val bodyWeightKg by dashboard.bodyWeightKg.collectAsState()
+    val weightTrend by dashboard.weightTrend.collectAsState()
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item {
+            Text(
+                stringResource(R.string.dash_title),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+        item {
+            val lastSets = DashboardStats.lastWorkoutSets(history.map { it.workingSets })
+            DashboardSections(
+                lastSets = lastSets,
+                habitDays = DashboardStats.habitDays(trained, today),
+                daysThisWeek = DashboardStats.daysThisWeek(trained, today),
+                bodyWeightText = unit.format(bodyWeightKg),
+                weightUnit = unit.symbol,
+                insightsTitle = stringResource(R.string.dash_insights),
+                workoutsTitle = stringResource(R.string.dash_workouts),
+                workoutsSubtitle = stringResource(R.string.dash_last_workouts),
+                setsValue = lastSets.lastOrNull()?.toString() ?: "–",
+                setsUnit = stringResource(R.string.dash_sets_unit),
+                weightTitle = stringResource(R.string.dash_weight_trend),
+                weightSubtitle = stringResource(R.string.dash_body_weight),
+                habitsTitle = stringResource(R.string.dash_habits),
+                habitsSubtitle = stringResource(R.string.dash_last_30_days),
+                thisWeekText = stringResource(R.string.dash_this_week, DashboardStats.daysThisWeek(trained, today)),
+                onOpenCalendar = onOpenCalendar,
+                onOpenProgress = onOpenProgress,
+                weightTrend = weightTrend,
+            )
+        }
         item {
             val r = running
             if (r != null) {

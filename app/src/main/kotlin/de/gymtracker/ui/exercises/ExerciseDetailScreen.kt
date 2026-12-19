@@ -93,15 +93,17 @@ fun ExerciseDetailScreen(
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (ex.imagePaths.isNotEmpty()) {
-                de.gymtracker.ui.common.ExerciseAnimation(
-                    paths = ex.imagePaths,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(850f / 567f).clip(RoundedCornerShape(16.dp)),
+            val motion = viewModel.catalog.motionFor(ex.externalId)
+            if (motion != null || ex.imagePaths.isNotEmpty()) {
+                de.gymtracker.ui.common.ExerciseDemo(
+                    imagePaths = ex.imagePaths,
+                    motion = motion,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)),
                     contentDescription = "Bewegungsablauf: ${ex.name}",
                 )
                 Text(
-                    if (machine != null) {
-                        "Animation zeigt die Bewegung an einem ähnlichen Gerät (generische Darstellung, nicht das Original-Gerät von ${machine.brand})."
+                    if (motion != null) {
+                        "Eigene 2D-Animation des Bewegungsablaufs (vereinfachte Darstellung, nicht das Original-Gerät von ${machine?.brand ?: "Hersteller"}). Orange: arbeitende Körperpartie."
                     } else {
                         "Animation: Start- und Endposition im Wechsel."
                     },

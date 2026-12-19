@@ -160,7 +160,7 @@ for x in M:
     out.append(dict(
         id=mid, brand=x["brand"], line=x["line"], type=x["type"], model=x["model"],
         name=x["name"], primary=prim, secondary=sec, mechanic=mech, force=force,
-        instructions=instr, images=imgs, demoRef=ref,
+        instructions=instr, images=imgs, demoRef=ref, pattern=x["pattern"],
     ))
 dest = ROOT / "app/src/main/assets/machines.json"
 dest.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")

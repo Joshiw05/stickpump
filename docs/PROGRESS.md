@@ -248,3 +248,29 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Kalender: neuer Tab, Monatsraster (`MonthGrid` in `:core`), Tag antippen zeigt die Trainings, Tipp öffnet die Session-Details.
 - Tests: 113 core + 115 app grün (Robolectric via gcp.mirrors.maven.org).
 - Offen: nie auf Gerät gelaufen; 6 Tabs in der Navigation; Bewegungsmuster-Zuordnung der Geräte ist eine Näherung.
+
+## Phase 11b: Automatische Ordner-Sicherung (gebaut, Logik getestet, nie auf Gerät)
+- Entscheidung: Auto-Backup in einen vom Nutzer gewählten Ordner (SAF-Tree, dauerhafte Berechtigung), kein Account, kein Server. Funktioniert mit Google Drive, Nextcloud, Syncthing-Ordnern.
+- `:core` `AutoBackupPlanner` (Dateinamen `gymtracker-auto-yyyyMMdd-HHmmss.zip`, Aufbewahrung, Fälligkeit mit 15 min Toleranz) mit Tests; fasst nur eigene Dateien an.
+- App: `BackupFolder`/`SafBackupFolder`, `AutoBackupStore` (eigene Prefs "autobackup", bewusst nicht in der Sicherung), `AutoBackupRunner` (nutzt `BackupManager.export/restore` unverändert, unvollständige Dateien werden entfernt, Rotation, Mutex), `AutoBackupWorker` + `AutoBackupScheduler` (WorkManager 2.10.0, täglich/wöchentlich periodisch, zusätzlich 2 min nach Ende eines Trainings, entprellt), Einstellungen-Abschnitt "Automatische Sicherung" (Ordner, Intervall, Aufbewahrung 1–30, Status/Fehler, Jetzt sichern, Aus Ordner wiederherstellen).
+- Wiederherstellen aus dem Ordner läuft über die bestehende strenge Prüfung inkl. before-restore.zip; es wird nie automatisch wiederhergestellt.
+- Offen: SAF-Ordner und WorkManager-Ausführung nie auf Gerät getestet; Hersteller-Energiesparmodi (z. B. HyperOS) können periodische Läufe verzögern.
+
+## Phase 12: Health-Connect-Sync (gebaut, Tests grün, nie auf Gerät)
+- Nur Lesen: `READ_WEIGHT`, `READ_BODY_FAT` (Manifest, `<queries>`, Rationale-Activity `ui/health/PermissionsRationaleActivity` und Android-14-Alias `ViewPermissionUsageActivity`, deutscher Datenschutztext).
+- Datenbank 1 -> 2: neue Tabelle `body_metric` (`MIGRATION_1_2`, Schema `app/schemas/.../2.json`, eindeutige `externalId` gegen Duplikate). Migrationstest (`MigrationTest`) baut aus `1.json` eine echte v1-Datenbank.
+- Backup: Sicherungen mit Datenbankversion 1 sind weiter wiederherstellbar. Sicherer Weg: Schema muss exakt dem bekannten v1-Hash entsprechen, die Kopie wird vor dem Austausch mit Room und den Migrationen auf v2 gebracht (Fehler ändern nichts). Neuere Versionen, fremde Schemas und andere Versionen werden abgelehnt. Bei jedem künftigen Schema-Update `LEGACY_IDENTITY_HASHES` und `TABLES_ADDED_AFTER` in `BackupManager` ergänzen.
+- Sync (`HealthSyncRepository`, hinter `HealthConnectGateway`): erster Lauf 365 Tage, danach seit dem letzten Sync minus 2 Tage, paginiert; unplausible Werte (Gewicht 20 bis 400 kg, Körperfett 1 bis 75 %) werden verworfen; Logik rein in `:core` (`BodyMetrics`). Sync manuell (Einstellungen > Health Connect) und beim App-Start, wenn schon freigegeben (kein Dialog).
+- Gewichtsübernahme (Schalter, Standard an): Das Profilgewicht für die Levels wird nur durch eine NEUERE Messung ersetzt; eine neuere manuelle Eingabe bleibt. Quelle und Datum werden angezeigt (Einstellungen, Fortschritt > Körperdaten). Nach einer Wiederherstellung fehlen Zeitpunkt und Quelle des Gewichts (nicht im Backup), eine neuere Messung kann es dann ersetzen.
+- Dashboard-Gewichtstrend zeigt die letzten 7 Messungen, Körperfett steht im Fortschritt (Körperdaten-Karte).
+- Build-Änderung: `androidx.health.connect:connect-client` 1.1.0 verlangt AGP >= 8.9.1 und compileSdk 36. AGP 8.7.3 -> 8.9.1, compileSdk 35 -> 36 (targetSdk bleibt 35). SDK-Plattform 36 installiert.
+- Tests: `BodyMetricsTest` (core), `HealthSyncRepositoryTest` (Fake-Gateway), `MigrationTest`, zwei neue Backup-Tests; app 140, core 127 grün.
+- Nie auf Gerät gelaufen: Health-Connect-Verfügbarkeit, Berechtigungsdialog, echte Lesezugriffe, Rationale-Activity, UI-Abschnitt. Die Sandbox hat kein Health Connect, getestet wird nur gegen ein Fake.
+
+## Phase 13: Designsprache, Übungsleiste im Training, eigene 2D-Geräteanimationen (gebaut, Tests grün, nie auf Gerät)
+- Designsprache nach Joshuas Referenzbildern (MacroFactor Workouts, nur nachempfunden): Hell (#F5F5F5, weiße Karten) und Dunkel (#1E1E1E, Karten #2A2A2A), Koralle als Akzent, Grün/Violett für Gewicht und Trends, runde Pills, weiße Primärbuttons im Dunkelmodus. Navigation mit 5 Einträgen: Dashboard, Workout, rundes "+" (Training fortsetzen/starten), Levels, Mehr (Übungen, Kalender, Einstellungen).
+- Dashboard: Karten "Insights & Analytics" (Sätze der letzten 7 Trainings, Gewichtstrend) und "Gewohnheiten" (Trainings der letzten 30 Tage), Logik in `:core` (`DashboardStats`).
+- Workout-Screen: Leiste oben mit allen Übungen des Trainingstags (Vorschau, aktive animiert, erledigte mit Haken, "+" zum Hinzufügen); Tippen wechselt die Übung. Darunter Name, "Satz x von y", Chips (Info, Aufwärmen, Tauschen, Notiz), Satztabelle mit RIR-Farben. Alle bisherigen Werkzeuge bleiben erreichbar.
+- Eigene 2D-Ausführungsanimationen für alle 104 Geräte: 38 Bewegungsmuster (`MotionLibrary`) mit Strichfigur am vereinfachten Gerät, Seitenansicht per Zweigelenk-IK (Gliedmaßen bleiben gleich lang) oder Vorderansicht für seitliche Bewegungen (Abduktoren, Seitheben, Butterfly, Reverse Fly, Kabelzug, Rotation). Arbeitende Körperpartie in Koralle, Gewichtsturm hebt sich mit (nur Stapelgeräte). Gezeichnet mit Compose Canvas (`MotionAnimation`), keine fremden Bilder. Tests prüfen, dass jedes Muster im Katalog eine Animation hat, Gliedmaßenlängen und Zeichenbereich; ein Test schreibt `core/build/motion-preview.png` zur Sichtprüfung.
+- Version 1.1.0 (Code 3).
+- Offen: alles nie auf Gerät gelaufen. Die Figuren sind schematisch (Strichmännchen, keine Gerätefotos). Freie-Gewichte-Übungen behalten den Start-/Endbild-Wechsel aus free-exercise-db.

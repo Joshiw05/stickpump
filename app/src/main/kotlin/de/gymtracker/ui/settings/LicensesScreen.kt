@@ -41,8 +41,14 @@ val LICENSE_ENTRIES = listOf(
     LicenseEntry(
         "Gerätekatalog (Hoist, Hammer Strength, Gym80)",
         "eigene Zusammenstellung",
-        "Gerätenamen und Modellnummern aus den öffentlichen Herstellerkatalogen (nur Fakten, keine Texte oder Bilder). Hoist, Hammer Strength und Gym80 sind Marken ihrer Inhaber, die App steht in keiner Verbindung zu ihnen. Beschreibungen sind eigene Texte, die Bewegungsanimationen nutzen die gemeinfreien Bilder von free-exercise-db.",
+        "Gerätenamen und Modellnummern aus den öffentlichen Herstellerkatalogen (nur Fakten, keine Texte oder Bilder). Hoist, Hammer Strength und Gym80 sind Marken ihrer Inhaber, die App steht in keiner Verbindung zu ihnen. Beschreibungen und die 2D-Ausführungsanimationen der Geräte sind eigene Arbeit.",
         "hoistfitness.com, lifefitness.com, gym80.de",
+    ),
+    LicenseEntry(
+        "AndroidX Health Connect (connect-client 1.1.0)",
+        "Apache License 2.0",
+        "Liest Körpergewicht und Körperfett aus Health Connect (nur lesen, Daten bleiben lokal).",
+        "developer.android.com/health-and-fitness/guides/health-connect",
     ),
     LicenseEntry(
         "react-native-body-highlighter",
@@ -51,9 +57,9 @@ val LICENSE_ENTRIES = listOf(
         "github.com/HichamELBSI/react-native-body-highlighter",
     ),
     LicenseEntry(
-        "AndroidX, Jetpack Compose, Material 3, Room, Navigation, Lifecycle",
+        "AndroidX, Jetpack Compose, Material 3, Room, Navigation, Lifecycle, WorkManager",
         "Apache License 2.0",
-        "Oberfläche, lokale Datenbank, Navigation.",
+        "Oberfläche, lokale Datenbank, Navigation, geplante automatische Sicherung.",
         "developer.android.com/jetpack",
     ),
     LicenseEntry("Dagger und Hilt", "Apache License 2.0", "Dependency Injection.", "dagger.dev"),

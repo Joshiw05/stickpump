@@ -18,6 +18,8 @@ data class MachineSeed(
     val force: String,
     val instructions: List<String>,
     val images: List<String>,
+    /** Bewegungsmuster-Schlüssel für [de.gymtracker.core.machines.MotionLibrary]. */
+    val pattern: String? = null,
 )
 
 @Singleton
@@ -25,6 +27,16 @@ class MachineCatalog @Inject constructor(@ApplicationContext private val context
     val seeds: List<MachineSeed> by lazy {
         parse(context.assets.open(ASSET_FILE).bufferedReader().use { it.readText() })
     }
+    /** 2D-Ausführungsanimation für ein Gerät (per `externalId` der Übung), sonst null. */
+    fun motionFor(externalId: String?): de.gymtracker.core.machines.MotionSpec? {
+        val seed = externalId?.let { id -> seedsByExternalId[id] } ?: return null
+        val spec = de.gymtracker.core.machines.MotionLibrary.forPattern(seed.pattern) ?: return null
+        // Plate-Loaded-Geräte haben keinen Gewichtsturm.
+        return if (seed.machine.type == MachineType.PLATE) spec.copy(stackX = null) else spec
+    }
+
+    private val seedsByExternalId: Map<String, MachineSeed> by lazy { seeds.associateBy { it.machine.externalId } }
+
     val index: MachineCatalogIndex by lazy { MachineCatalogIndex(seeds.map { it.machine }) }
 
     companion object {
@@ -54,6 +66,7 @@ class MachineCatalog @Inject constructor(@ApplicationContext private val context
                     force = o.getString("force"),
                     instructions = strings("instructions"),
                     images = strings("images"),
+                    pattern = o.optString("pattern").takeIf { it.isNotEmpty() && it != "null" },
                 )
             }
         }

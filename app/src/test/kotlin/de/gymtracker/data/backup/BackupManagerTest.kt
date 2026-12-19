@@ -52,7 +52,8 @@ class BackupManagerTest {
         ctx.deleteDatabase(GymDatabase.NAME)
     }
 
-    private fun openDb() = Room.databaseBuilder(ctx, GymDatabase::class.java, GymDatabase.NAME).allowMainThreadQueries().build()
+    private fun openDb() = Room.databaseBuilder(ctx, GymDatabase::class.java, GymDatabase.NAME)
+        .addMigrations(*de.gymtracker.data.db.ALL_MIGRATIONS).allowMainThreadQueries().build()
 
     private fun addExercise(name: String) = runBlocking {
         db.exerciseDao().insert(ExerciseEntity(name = name, equipment = Equipment.BARBELL, isCustom = true))
@@ -201,5 +202,34 @@ class BackupManagerTest {
         assertEquals(VolumeLandmarks(1.0, 2.0, 3.0, 4.0), settings.current.landmarks(Muscle.CHEST))
         assertEquals(ProfileStore.DEFAULT_WEIGHT, ProfileStore(ctx).bodyWeightKg, 0.001)
         assertTrue(ctx.getSharedPreferences("other", Context.MODE_PRIVATE).all.isEmpty())
+    }
+
+    // Sicherungen aus der App-Version mit Datenbank 1 bleiben wiederherstellbar (Migration auf der Kopie vor dem Austausch).
+    private fun v1Backup(hash: String? = null): ByteArray {
+        val good = entries(exportBytes())
+        val tmp = File(ctx.cacheDir, "v1.db")
+        de.gymtracker.data.db.V1Schema.create(tmp, exerciseName = "Aus Version 1")
+        if (hash != null) SQLiteDatabase.openDatabase(tmp.path, null, SQLiteDatabase.OPEN_READWRITE).use {
+            it.execSQL("UPDATE room_master_table SET identity_hash = '$hash' WHERE id = 42")
+        }
+        val manifest = org.json.JSONObject(String(good.getValue("manifest.json")))
+            .put("dbVersion", 1).put("identityHash", hash ?: de.gymtracker.data.db.V1Schema.identityHash)
+        return zipOf(good + ("gymtracker.db" to tmp.readBytes()) + ("manifest.json" to manifest.toString().toByteArray()))
+    }
+
+    @Test
+    fun version1BackupIsRestoredAndMigrated() {
+        addExercise("Aktuell")
+        restore(v1Backup())
+        manager.restartApp()
+        db = openDb() // Room migriert beim Öffnen nicht mehr, die Kopie wurde schon migriert
+        assertEquals(listOf("Aus Version 1"), names(db))
+        assertEquals(GymDatabase.VERSION, db.openHelper.readableDatabase.version)
+        assertEquals(0, runBlocking { db.bodyMetricDao().count() })
+    }
+
+    @Test
+    fun version1BackupWithForeignSchemaIsRejected() {
+        assertRejected(v1Backup(hash = "00000000000000000000000000000000"), "Datenbankschema")
     }
 }

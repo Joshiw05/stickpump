@@ -4,14 +4,19 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Today
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -23,7 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -46,21 +54,35 @@ import de.gymtracker.ui.settings.SettingsScreen
 import de.gymtracker.ui.training.SessionDetailScreen
 import de.gymtracker.ui.training.SessionEditScreen
 import de.gymtracker.ui.training.TrainingScreen
+import de.gymtracker.ui.training.TrainingViewModel
 import de.gymtracker.ui.training.WorkoutScreen
 
-/** Hauptziele der Bottom-Navigation. Inhalte folgen in den späteren Phasen. */
+/** Routen der Hauptbereiche. In der Leiste erscheinen Dashboard, Workout, "+", Levels und Mehr. */
 enum class TopLevelDestination(
     val route: String,
     @StringRes val label: Int,
     val icon: ImageVector,
 ) {
-    TODAY("today", R.string.nav_today, Icons.Filled.Today),
+    TODAY("today", R.string.nav_dashboard, Icons.Filled.Dashboard),
+    PLANS("plans", R.string.nav_workout, Icons.Filled.FitnessCenter),
+    PROGRESS("progress", R.string.nav_levels, Icons.Filled.BarChart),
+    MORE("more", R.string.nav_more, Icons.Filled.MoreHoriz),
     CALENDAR("calendar", R.string.nav_calendar, Icons.Filled.CalendarMonth),
-    PLANS("plans", R.string.nav_plans, Icons.AutoMirrored.Filled.ListAlt),
     EXERCISES("exercises", R.string.nav_exercises, Icons.Filled.FitnessCenter),
-    PROGRESS("progress", R.string.nav_progress, Icons.Filled.BarChart),
     SETTINGS("settings", R.string.nav_settings, Icons.Filled.Settings),
 }
+
+/** Einträge in der unteren Leiste und die Routen, die sie als "aktiv" markieren. */
+private data class BarItem(val destination: TopLevelDestination, val activeRoots: List<String>)
+
+private val leftItems = listOf(
+    BarItem(TopLevelDestination.TODAY, listOf("today", "calendar")),
+    BarItem(TopLevelDestination.PLANS, listOf("plans")),
+)
+private val rightItems = listOf(
+    BarItem(TopLevelDestination.PROGRESS, listOf("progress")),
+    BarItem(TopLevelDestination.MORE, listOf("more", "exercises", "settings")),
+)
 
 @Composable
 fun AppNav() {
@@ -68,22 +90,53 @@ fun AppNav() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
+    // Der "+"-Button nutzt dieselbe Start-Logik wie die Trainingsseite: laufendes Training fortsetzen,
+    // sonst den nächsten Plantag starten, sonst ein freies Training.
+    val training: TrainingViewModel = hiltViewModel()
+    val running by training.running.collectAsState()
+    val nextDay by training.nextDay.collectAsState()
+    val inWorkout = currentDestination?.route == "today/workout"
+
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                TopLevelDestination.entries.forEach { destination ->
-                    NavigationBarItem(
-                        selected = currentDestination?.hierarchy?.any { it.route?.startsWith(destination.route) == true } == true,
-                        onClick = {
-                            navController.navigate(destination.route) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(destination.icon, contentDescription = null) },
-                        label = { Text(stringResource(destination.label)) },
-                    )
+            if (!inWorkout) {
+                NavigationBar {
+                    fun go(route: String) = navController.navigate(route) {
+                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                    @Composable
+                    fun item(i: BarItem) {
+                        val route = currentDestination?.route.orEmpty()
+                        NavigationBarItem(
+                            selected = i.activeRoots.any { route == it || route.startsWith("$it/") },
+                            onClick = { go(i.destination.route) },
+                            icon = { Icon(i.destination.icon, contentDescription = null) },
+                            label = { Text(stringResource(i.destination.label), maxLines = 1) },
+                        )
+                    }
+                    leftItems.forEach { item(it) }
+                    Box(Modifier.weight(1f).align(Alignment.CenterVertically), contentAlignment = Alignment.Center) {
+                        val label = stringResource(R.string.nav_start_workout)
+                        FilledIconButton(
+                            onClick = {
+                                val next = nextDay
+                                when {
+                                    running != null -> navController.navigate("today/workout")
+                                    next != null && next.exerciseCount > 0 ->
+                                        training.startDay(next.dayId) { navController.navigate("today/workout") }
+                                    else -> training.start { navController.navigate("today/workout") }
+                                }
+                            },
+                            modifier = Modifier.size(56.dp).semantics { contentDescription = label },
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                            ),
+                        ) { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(30.dp)) }
+                    }
+                    rightItems.forEach { item(it) }
                 }
             }
         },
@@ -93,11 +146,13 @@ fun AppNav() {
             startDestination = TopLevelDestination.TODAY.route,
             modifier = Modifier.padding(innerPadding),
         ) {
-            TopLevelDestination.entries
-                .filter { it != TopLevelDestination.CALENDAR && it != TopLevelDestination.EXERCISES && it != TopLevelDestination.PROGRESS && it != TopLevelDestination.TODAY && it != TopLevelDestination.PLANS && it != TopLevelDestination.SETTINGS }
-                .forEach { destination ->
-                    composable(destination.route) { PlaceholderScreen(destination) }
-                }
+            composable(TopLevelDestination.MORE.route) {
+                MoreScreen(
+                    onOpenExercises = { navController.navigate(TopLevelDestination.EXERCISES.route) },
+                    onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
+                    onOpenSettings = { navController.navigate(TopLevelDestination.SETTINGS.route) },
+                )
+            }
             composable(TopLevelDestination.CALENDAR.route) {
                 de.gymtracker.ui.calendar.CalendarScreen(onOpenSession = { navController.navigate("today/session/$it") })
             }
@@ -107,6 +162,14 @@ fun AppNav() {
                     onOpenWorkout = { navController.navigate("today/workout") },
                     onOpenSession = { navController.navigate("today/session/$it") },
                     onBackfilled = { navController.navigate("today/session/$it/edit") },
+                    onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
+                    onOpenProgress = {
+                        navController.navigate(TopLevelDestination.PROGRESS.route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
                 )
             }
             composable("today/workout") { entry ->
@@ -240,15 +303,5 @@ fun AppNav() {
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun PlaceholderScreen(destination: TopLevelDestination) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(
-            text = stringResource(destination.label) + "\n" +
-                stringResource(R.string.placeholder_coming_soon),
-        )
     }
 }

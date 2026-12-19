@@ -74,6 +74,7 @@ class BackupManager @Inject constructor(
         try {
             val archive = readArchive(input, staging)
             verifyDatabase(archive.dbFile)
+            migrateStaged(archive.dbFile)
             File(context.filesDir, SAFETY_COPY).outputStream().use { export(it) }
 
             val target = context.getDatabasePath(GymDatabase.NAME)
@@ -91,6 +92,29 @@ class BackupManager @Inject constructor(
             BackupInfo(archive.createdAt, archive.appVersion, archive.dbFile.length())
         } finally {
             staging.deleteRecursively()
+        }
+    }
+
+    /**
+     * Ältere Datenbankversion: Die Kopie wird vor dem Austausch mit Room und den echten Migrationen auf den
+     * aktuellen Stand gebracht (Room prüft dabei das Schema). Schlägt das fehl, bleibt die bestehende Datenbank unberührt.
+     */
+    private fun migrateStaged(file: File) {
+        val version = SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { d ->
+            d.rawQuery("PRAGMA user_version", null).use { if (it.moveToFirst()) it.getInt(0) else -1 }
+        }
+        if (version == GymDatabase.VERSION) return
+        val migrated = androidx.room.Room.databaseBuilder(context, GymDatabase::class.java, file.absolutePath)
+            .addMigrations(*de.gymtracker.data.db.ALL_MIGRATIONS)
+            .build()
+        try {
+            val sdb = migrated.openHelper.writableDatabase
+            sdb.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+        } catch (e: Exception) {
+            throw BackupException("Die Sicherung (Datenbankversion $version) lässt sich nicht auf die aktuelle Version umstellen.", e)
+        } finally {
+            migrated.close()
+            listOf("-wal", "-shm", "-journal").forEach { File(file.path + it).delete() }
         }
     }
 
@@ -136,7 +160,7 @@ class BackupManager @Inject constructor(
         }
         val dbVersion = m.optInt("dbVersion", -1)
         if (dbVersion > GymDatabase.VERSION) throw BackupException("Die Sicherung stammt aus einer neueren App-Version. Bitte zuerst die App aktualisieren.")
-        if (dbVersion != GymDatabase.VERSION) throw BackupException("Die Sicherung hat eine nicht unterstützte Datenbankversion ($dbVersion).")
+        if (dbVersion != GymDatabase.VERSION && dbVersion !in LEGACY_IDENTITY_HASHES) throw BackupException("Die Sicherung hat eine nicht unterstützte Datenbankversion ($dbVersion).")
         return Archive(db, validatePrefs(prefs), m.optString("createdAt"), m.optString("appVersion"))
     }
 
@@ -166,10 +190,17 @@ class BackupManager @Inject constructor(
             val check = d.rawQuery("PRAGMA integrity_check", null).use { if (it.moveToFirst()) it.getString(0) else "leer" }
             if (check != "ok") throw BackupException("Die Datenbank in der Sicherung ist beschädigt ($check).")
             val version = d.rawQuery("PRAGMA user_version", null).use { if (it.moveToFirst()) it.getInt(0) else -1 }
-            if (version != GymDatabase.VERSION) throw BackupException("Die Datenbankversion der Sicherung ($version) passt nicht zu dieser App (${GymDatabase.VERSION}).")
-            val missing = expectedTables - tableNames(d)
+            if (version != GymDatabase.VERSION && version !in LEGACY_IDENTITY_HASHES) {
+                throw BackupException("Die Datenbankversion der Sicherung ($version) passt nicht zu dieser App (${GymDatabase.VERSION}).")
+            }
+            // Ältere Sicherungen: Tabellen, die erst später dazukamen, dürfen fehlen; das Schema muss exakt dem
+            // bekannten Stand dieser Version entsprechen. Die Migration passiert danach auf der Kopie (migrateStaged).
+            val older = version != GymDatabase.VERSION
+            val allowedMissing = if (older) TABLES_ADDED_AFTER[version].orEmpty() else emptySet()
+            val missing = expectedTables - allowedMissing - tableNames(d)
             if (missing.isNotEmpty()) throw BackupException("In der Sicherung fehlen Tabellen: ${missing.sorted().joinToString()}")
-            if (identityHash(d) != expectedHash) throw BackupException("Das Datenbankschema der Sicherung passt nicht zu dieser App.")
+            val hashOk = if (older) identityHash(d) == LEGACY_IDENTITY_HASHES[version] else identityHash(d) == expectedHash
+            if (!hashOk) throw BackupException("Das Datenbankschema der Sicherung passt nicht zu dieser App.")
         }
     }
 
@@ -286,6 +317,11 @@ class BackupManager @Inject constructor(
         const val ENTRY_PREFS = "preferences.json"
         const val SAFETY_COPY = "before-restore.zip"
         private val ALLOWED_ENTRIES = setOf(ENTRY_MANIFEST, ENTRY_DB, ENTRY_PREFS)
+        /** Room-Identity-Hash je älterer Datenbankversion (aus app/schemas/<version>.json), erlaubt ein Wiederherstellen mit Migration. */
+        private val LEGACY_IDENTITY_HASHES = mapOf(1 to "87c882c9e63777385124da06027a61a4")
+
+        /** Tabellen, die in der Version danach hinzukamen und in älteren Sicherungen fehlen dürfen. */
+        private val TABLES_ADDED_AFTER = mapOf(1 to setOf("body_metric"))
         private const val MAX_DB_BYTES = 512L * 1024 * 1024
         private const val MAX_JSON_BYTES = 1L * 1024 * 1024
         private const val MAX_PREF_STRING = 8_192

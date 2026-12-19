@@ -1,0 +1,44 @@
+package de.gymtracker.core.backup
+
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+/** Wie oft die automatische Sicherung laufen soll. */
+enum class BackupInterval(val label: String, val hours: Long) {
+    DAILY("Täglich", 24),
+    WEEKLY("Wöchentlich", 168),
+}
+
+/**
+ * Reine Regeln der automatischen Ordner-Sicherung: Dateinamen, Aufbewahrung und Fälligkeit.
+ * Es werden nur Dateien mit dem Präfix [PREFIX] angefasst, andere Dateien im Ordner bleiben unberührt.
+ */
+object AutoBackupPlanner {
+    const val PREFIX = "gymtracker-auto-"
+    const val EXTENSION = ".zip"
+    const val DEFAULT_KEEP = 7
+    val KEEP_RANGE = 1..30
+
+    /** Toleranz, weil periodische Arbeit vom System nicht auf die Minute genau startet. */
+    private const val DUE_TOLERANCE_MS = 15L * 60_000
+
+    private val STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
+    private val NAME = Regex("^" + Regex.escape(PREFIX) + "(\\d{8}-\\d{6})" + Regex.escape(EXTENSION) + "$")
+
+    fun fileName(time: LocalDateTime): String = PREFIX + STAMP.format(time) + EXTENSION
+
+    fun isAutoBackup(name: String): Boolean = NAME.matches(name)
+
+    fun parseTimestamp(name: String): LocalDateTime? =
+        NAME.find(name)?.groupValues?.get(1)?.let { runCatching { LocalDateTime.parse(it, STAMP) }.getOrNull() }
+
+    /** Eigene Sicherungen, neueste zuerst (der Zeitstempel im Namen sortiert chronologisch). */
+    fun newestFirst(names: List<String>): List<String> = names.filter(::isAutoBackup).sortedDescending()
+
+    /** Namen, die nach dem Behalten der [keep] neuesten gelöscht werden. Fremde Dateien nie. */
+    fun filesToDelete(names: List<String>, keep: Int): List<String> =
+        newestFirst(names).drop(keep.coerceIn(KEEP_RANGE))
+
+    fun isDue(lastSuccessMs: Long?, nowMs: Long, interval: BackupInterval): Boolean =
+        lastSuccessMs == null || nowMs - lastSuccessMs >= interval.hours * 3_600_000 - DUE_TOLERANCE_MS
+}

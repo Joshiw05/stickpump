@@ -3,10 +3,12 @@ package de.gymtracker.data.db
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import de.gymtracker.data.db.dao.BodyMetricDao
 import de.gymtracker.data.db.dao.ExerciseDao
 import de.gymtracker.data.db.dao.GymProfileDao
 import de.gymtracker.data.db.dao.ProgramDao
 import de.gymtracker.data.db.dao.SessionDao
+import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.CardioLogEntity
 import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.ExerciseMuscleEntity
@@ -42,6 +44,7 @@ import de.gymtracker.data.db.entity.WorkoutSessionEntity
         SessionExerciseEntity::class,
         LoggedSetEntity::class,
         CardioLogEntity::class,
+        BodyMetricEntity::class,
     ],
     version = GymDatabase.VERSION,
     exportSchema = true,
@@ -52,9 +55,10 @@ abstract class GymDatabase : RoomDatabase() {
     abstract fun gymProfileDao(): GymProfileDao
     abstract fun programDao(): ProgramDao
     abstract fun sessionDao(): SessionDao
+    abstract fun bodyMetricDao(): BodyMetricDao
 
     companion object {
         const val NAME = "gymtracker.db"
-        const val VERSION = 1
+        const val VERSION = 2
     }
 }

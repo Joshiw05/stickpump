@@ -1,0 +1,101 @@
+package de.gymtracker.core.machines
+
+import java.awt.BasicStroke
+import java.awt.Color
+import java.awt.RenderingHints
+import java.awt.geom.Ellipse2D
+import java.awt.geom.Line2D
+import java.awt.image.BufferedImage
+import java.io.File
+import javax.imageio.ImageIO
+import kotlin.math.abs
+import kotlin.math.hypot
+import kotlin.test.Test
+import kotlin.test.assertTrue
+import kotlin.test.fail
+
+class MotionLibraryTest {
+
+    private fun patternsInCatalog(): Set<String> {
+        val f = File("../app/src/main/assets/machines.json")
+        if (!f.exists()) return emptySet()
+        return Regex("\"pattern\":\\s*\"([a-z_]+)\"").findAll(f.readText()).map { it.groupValues[1] }.toSet()
+    }
+
+    @Test fun everyCatalogPatternHasAMotion() {
+        val patterns = patternsInCatalog()
+        assertTrue(patterns.isNotEmpty(), "machines.json nicht gefunden oder ohne pattern")
+        val missing = patterns - MotionLibrary.all.keys
+        if (missing.isNotEmpty()) fail("Ohne Animation: $missing")
+    }
+
+    @Test fun sideLimbsKeepTheirLengthAndStayInCanvas() {
+        for (spec in MotionLibrary.all.values) {
+            for (i in 0..10) {
+                val t = i / 10f
+                val p = MotionEngine.pose(spec, t)
+                if (spec.view == MotionView.SIDE) {
+                    fun len(a: Pt, b: Pt) = hypot(a.x - b.x, a.y - b.y)
+                    assertTrue(abs(len(p.shoulder, p.elbow) - MotionEngine.UPPER_ARM) < 0.05f, spec.id)
+                    assertTrue(abs(len(p.hip, p.knee) - MotionEngine.THIGH) < 0.05f, spec.id)
+                }
+                for (item in MotionEngine.frame(spec, t)) {
+                    val pts = when (item) {
+                        is DrawItem.Seg -> listOf(item.x1 to item.y1, item.x2 to item.y2)
+                        is DrawItem.Dot -> listOf(item.x to item.y)
+                    }
+                    for ((x, y) in pts) {
+                        assertTrue(x in -1f..101f && y in -1f..76f, "${spec.id} außerhalb: $x,$y bei t=$t")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test fun progressIsPingPong() {
+        assertTrue(MotionEngine.progress(0f) == 0f)
+        assertTrue(abs(MotionEngine.progress(0.5f) - 1f) < 1e-4)
+        assertTrue(abs(MotionEngine.progress(1f)) < 1e-4)
+    }
+
+    /** Schreibt eine Kontaktbogen-Vorschau (A, Mitte, B je Muster) zur Sichtprüfung nach build/motion-preview.png. */
+    @Test fun renderPreviewSheet() {
+        val specs = MotionLibrary.all.values.sortedBy { it.id }
+        val s = 3
+        val cw = (MotionEngine.WIDTH * s).toInt()
+        val ch = (MotionEngine.HEIGHT * s).toInt() + 14
+        val cols = 3
+        val img = BufferedImage(cw * cols, ch * specs.size, BufferedImage.TYPE_INT_RGB)
+        val g = img.createGraphics()
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+        g.color = Color(0x1E1E1E); g.fillRect(0, 0, img.width, img.height)
+        specs.forEachIndexed { row, spec ->
+            listOf(0f, 0.5f, 1f).forEachIndexed { col, t ->
+                val ox = col * cw
+                val oy = row * ch
+                g.color = Color.GRAY
+                g.drawString("${spec.id} t=$t", ox + 4, oy + 12)
+                for (item in MotionEngine.frame(spec, t)) {
+                    g.color = when (item.role) {
+                        DrawRole.FLOOR -> Color(0x555555)
+                        DrawRole.MACHINE -> Color(0x6B6B6B)
+                        DrawRole.MACHINE_MOVING -> Color(0x9A9A9A)
+                        DrawRole.BODY_FAR -> Color(0x8C8C8C)
+                        DrawRole.BODY -> Color(0xEDEDED)
+                        DrawRole.BODY_FOCUS -> Color(0xFF8A65)
+                    }
+                    when (item) {
+                        is DrawItem.Seg -> {
+                            g.stroke = BasicStroke(item.width * s, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+                            g.draw(Line2D.Float(ox + item.x1 * s, oy + 14 + item.y1 * s, ox + item.x2 * s, oy + 14 + item.y2 * s))
+                        }
+                        is DrawItem.Dot -> g.fill(Ellipse2D.Float(ox + (item.x - item.r) * s, oy + 14 + (item.y - item.r) * s, item.r * 2 * s, item.r * 2 * s))
+                    }
+                }
+            }
+        }
+        g.dispose()
+        File("build").mkdirs()
+        ImageIO.write(img, "png", File("build/motion-preview.png"))
+    }
+}

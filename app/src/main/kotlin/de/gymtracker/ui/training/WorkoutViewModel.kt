@@ -106,10 +106,18 @@ class WorkoutViewModel @Inject constructor(
         }
     }
 
+    /** Angezeigte Übung (Session-Übungs-ID). `null` = automatisch (erste offene), siehe [WorkoutSelection]. */
+    val selectedId = MutableStateFlow<Long?>(null)
+
+    fun select(sessionExerciseId: Long) {
+        selectedId.value = sessionExerciseId
+    }
+
     fun addExercise(exerciseId: Long) {
         viewModelScope.launch {
             val s = repo.runningSessionId() ?: return@launch
-            repo.addExercise(s, exerciseId)
+            // Die neu hinzugefügte Übung gleich anzeigen.
+            selectedId.value = repo.addExercise(s, exerciseId)
         }
     }
 
@@ -185,6 +193,7 @@ class WorkoutViewModel @Inject constructor(
             }
             if (newExerciseId !in previous.value) previous.update { it + (newExerciseId to repo.lastPerformance(newExerciseId)) }
             bump(sessionExerciseId); bump(target)
+            if (selectedId.value == sessionExerciseId) selectedId.value = target
             if (old != null) message.value = "${old.exercise.name} getauscht"
         }
     }

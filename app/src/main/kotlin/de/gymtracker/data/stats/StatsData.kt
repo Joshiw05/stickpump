@@ -80,8 +80,29 @@ class ProfileStore @Inject constructor(@ApplicationContext context: Context) {
         get() = prefs.getFloat(KEY_WEIGHT, DEFAULT_WEIGHT.toFloat()).toDouble()
         set(value) {
             require(value in MIN_WEIGHT..MAX_WEIGHT) { "Körpergewicht außerhalb von $MIN_WEIGHT–$MAX_WEIGHT kg" }
-            prefs.edit().putFloat(KEY_WEIGHT, value.toFloat()).apply()
+            // Manuelle Eingabe: merkt sich Zeitpunkt und Quelle, damit eine ältere Health-Connect-Messung sie nicht überschreibt.
+            prefs.edit()
+                .putFloat(KEY_WEIGHT, value.toFloat())
+                .putString(KEY_SOURCE, SOURCE_MANUAL)
+                .putLong(KEY_AT, System.currentTimeMillis())
+                .apply()
         }
+
+    /** Zeitpunkt des gespeicherten Gewichts (Eingabe bzw. Messung), 0 = unbekannt. */
+    val weightAtMs: Long get() = prefs.getLong(KEY_AT, 0L)
+
+    /** Kommt das Gewicht aus Health Connect (sonst manuell eingegeben)? */
+    val weightFromHealth: Boolean get() = prefs.getString(KEY_SOURCE, SOURCE_MANUAL) == SOURCE_HEALTH
+
+    /** Übernimmt ein Health-Connect-Gewicht samt Messzeit, ohne es als manuelle Eingabe zu zählen. */
+    fun setWeightFromHealth(kg: Double, measuredAtMs: Long) {
+        if (kg !in MIN_WEIGHT..MAX_WEIGHT) return
+        prefs.edit()
+            .putFloat(KEY_WEIGHT, kg.toFloat())
+            .putString(KEY_SOURCE, SOURCE_HEALTH)
+            .putLong(KEY_AT, measuredAtMs)
+            .apply()
+    }
 
     var sex: Sex
         get() = runCatching { Sex.valueOf(prefs.getString(KEY_SEX, null) ?: Sex.MALE.name) }.getOrDefault(Sex.MALE)
@@ -93,5 +114,9 @@ class ProfileStore @Inject constructor(@ApplicationContext context: Context) {
         const val MAX_WEIGHT = 300.0
         private const val KEY_WEIGHT = "bodyWeightKg"
         private const val KEY_SEX = "sex"
+        private const val KEY_SOURCE = "weightSource"
+        private const val KEY_AT = "weightAtMs"
+        private const val SOURCE_MANUAL = "MANUAL"
+        private const val SOURCE_HEALTH = "HEALTH_CONNECT"
     }
 }

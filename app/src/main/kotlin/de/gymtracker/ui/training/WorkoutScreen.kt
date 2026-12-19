@@ -70,6 +70,24 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import de.gymtracker.R
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
 import de.gymtracker.core.progression.ProgressionAction
 import de.gymtracker.core.progression.Suggestion
@@ -143,17 +161,20 @@ fun WorkoutScreen(
         if (session != null) seenSession = true else if (seenSession) onClose()
     }
 
+    val motionLookup: MotionLookupViewModel = hiltViewModel()
+    val selectedId by viewModel.selectedId.collectAsState()
+
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    val elapsed = session?.let { Duration.between(it.startedAt, java.time.Instant.ofEpochMilli(now)).seconds } ?: 0
-                    Text(TimeFormat.duration(elapsed))
-                },
-                navigationIcon = {
-                    IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
-                },
-                actions = {
+            val elapsed = session?.let { Duration.between(it.startedAt, java.time.Instant.ofEpochMilli(now)).seconds } ?: 0
+            WorkoutTopBar(
+                elapsedText = TimeFormat.duration(elapsed),
+                timer = rest,
+                nowMs = now,
+                onClose = onClose,
+                onStartRest = { viewModel.startRest(restDefault) },
+                onFinish = { showFinish = true },
+                menu = {
                     Box {
                         IconButton(onClick = { topMenu = true }) { Icon(Icons.Filled.MoreVert, "Weitere Aktionen zum Training") }
                         DropdownMenu(expanded = topMenu, onDismissRequest = { topMenu = false }) {
@@ -166,9 +187,6 @@ fun WorkoutScreen(
                                 onClick = { showCardio = true; topMenu = false },
                             )
                         }
-                    }
-                    Button(onClick = { showFinish = true }, modifier = Modifier.padding(end = 8.dp)) {
-                        Text(stringResource(R.string.workout_finish))
                     }
                 },
             )
@@ -199,32 +217,54 @@ fun WorkoutScreen(
         },
     ) { padding ->
         val exercises = full?.exercises.orEmpty().sortedBy { it.sessionExercise.position }
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            items(exercises, key = { it.sessionExercise.id }) { ex ->
-                ExerciseCard(
-                    ex = ex,
-                    previous = previous[ex.exercise.id].orEmpty(),
-                    suggestion = suggestions[ex.sessionExercise.id],
-                    revision = revisions[ex.sessionExercise.id] ?: 0,
-                    supersetLetter = ex.sessionExercise.supersetGroup?.let { 'A' + ((it - 1).coerceAtLeast(0) % 26) },
-                    onPickFromLibrary = {
-                        viewModel.prepareSwapFromLibrary(ex.sessionExercise.id)
-                        onAddExercise()
-                    },
-                    viewModel = viewModel,
-                )
-            }
-            items(full?.cardio.orEmpty().sortedBy { it.performedAt }, key = { "cardio-${it.id}" }) { log ->
-                CardioCard(log, onDelete = { viewModel.deleteCardio(log) })
-            }
-            item {
-                OutlinedButton(onClick = onAddExercise, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Filled.Add, null)
-                    Text(stringResource(R.string.workout_add_exercise), modifier = Modifier.padding(start = 8.dp))
+        val currentId = WorkoutSelection.resolve(
+            order = exercises.map { it.sessionExercise.id },
+            doneIds = exercises.filter(::isExerciseDone).map { it.sessionExercise.id }.toSet(),
+            selected = selectedId,
+        )
+        val current = exercises.firstOrNull { it.sessionExercise.id == currentId }
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            ExerciseStrip(
+                exercises = exercises,
+                currentId = currentId,
+                catalog = motionLookup.catalog,
+                onSelect = viewModel::select,
+                onAdd = onAddExercise,
+            )
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (current != null) {
+                    item(key = "exercise-${current.sessionExercise.id}") {
+                        ExerciseCard(
+                            ex = current,
+                            previous = previous[current.exercise.id].orEmpty(),
+                            suggestion = suggestions[current.sessionExercise.id],
+                            revision = revisions[current.sessionExercise.id] ?: 0,
+                            supersetLetter = current.sessionExercise.supersetGroup?.let { 'A' + ((it - 1).coerceAtLeast(0) % 26) },
+                            motion = motionLookup.catalog.motionFor(current.exercise.externalId),
+                            onPickFromLibrary = {
+                                viewModel.prepareSwapFromLibrary(current.sessionExercise.id)
+                                onAddExercise()
+                            },
+                            viewModel = viewModel,
+                        )
+                    }
+                } else {
+                    item {
+                        Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(stringResource(R.string.workout_empty_day), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            OutlinedButton(onClick = onAddExercise, modifier = Modifier.padding(top = 12.dp)) {
+                                Icon(Icons.Filled.Add, null)
+                                Text(stringResource(R.string.workout_add_exercise), modifier = Modifier.padding(start = 8.dp))
+                            }
+                        }
+                    }
+                }
+                items(full?.cardio.orEmpty().sortedBy { it.performedAt }, key = { "cardio-${it.id}" }) { log ->
+                    CardioCard(log, onDelete = { viewModel.deleteCardio(log) })
                 }
             }
         }
@@ -345,69 +385,118 @@ private val plateEquipment = setOf(
 )
 
 @Composable
+private fun WorkoutTopBar(
+    elapsedText: String,
+    timer: de.gymtracker.core.workout.RestTimerState?,
+    nowMs: Long,
+    onClose: () -> Unit,
+    onStartRest: () -> Unit,
+    onFinish: () -> Unit,
+    menu: @Composable () -> Unit,
+) {
+    Surface(color = MaterialTheme.colorScheme.background) {
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
+            Text(elapsedText, style = MaterialTheme.typography.titleMedium)
+            Box(Modifier.weight(1f))
+            // Pausentimer mit Balken; Tippen startet die Standardpause.
+            val finished = timer?.isFinished(nowMs) == true
+            Row(
+                Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(enabled = timer == null, onClickLabel = stringResource(R.string.workout_rest_tap), onClick = onStartRest)
+                    .padding(horizontal = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(Icons.Filled.Timer, null, modifier = Modifier.size(18.dp))
+                Text(
+                    if (timer == null) "0:00" else if (finished) stringResource(R.string.rest_over) else TimeFormat.duration(timer.remainingSeconds(nowMs).toLong()),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                LinearProgressIndicator(
+                    progress = { timer?.progress(nowMs) ?: 0f },
+                    modifier = Modifier.width(56.dp).height(8.dp).clip(CircleShape),
+                    strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
+                )
+            }
+            Button(onClick = onFinish, modifier = Modifier.padding(horizontal = 4.dp)) { Text(stringResource(R.string.workout_finish)) }
+            menu()
+        }
+    }
+}
+
+@Composable
+private fun Pill(text: String, onClick: () -> Unit, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.heightIn(min = 48.dp),
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (icon != null) Icon(icon, null, modifier = Modifier.size(18.dp))
+            Text(text, style = MaterialTheme.typography.titleSmall)
+        }
+    }
+}
+
+@Composable
 private fun ExerciseCard(
     ex: SessionExerciseWithSets,
     previous: List<SetHistoryRow>,
     suggestion: Suggestion?,
     revision: Int,
     supersetLetter: Char?,
+    motion: de.gymtracker.core.machines.MotionSpec?,
     onPickFromLibrary: () -> Unit,
     viewModel: WorkoutViewModel,
 ) {
     var menu by remember { mutableStateOf(false) }
     var showSwap by remember { mutableStateOf(false) }
     var showPlates by remember { mutableStateOf(false) }
+    var showInfo by remember(ex.sessionExercise.id) { mutableStateOf(false) }
     var showNotes by remember(ex.sessionExercise.id) { mutableStateOf(ex.sessionExercise.notes.isNotEmpty()) }
     val sets = ex.sets.sortedBy { it.position }
     val unit = LocalWeightUnit.current
-    Card(
-        Modifier.fillMaxWidth(),
-        colors = if (supersetLetter != null) {
-            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f))
-        } else {
-            CardDefaults.cardColors()
-        },
-    ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    if (supersetLetter != null) {
-                        Text(
-                            stringResource(R.string.workout_superset_label, supersetLetter.toString()),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                    }
-                    Text(
-                        ex.exercise.name + (ex.sessionExercise.replacedExerciseId?.let { " ⇄" } ?: ""),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    if (previous.isNotEmpty()) {
-                        Text(
-                            stringResource(R.string.workout_last_time) + " " + previous.take(5).joinToString(" · ") {
-                                "${unit.format(it.weightKg)}×${it.reps}"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (suggestion != null) SuggestionLine(suggestion, onApply = { viewModel.applySuggestion(ex.sessionExercise.id) })
-                }
+    val (setNo, setTotal) = currentSetNumber(ex)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (supersetLetter != null) {
+                Text(
+                    stringResource(R.string.workout_superset_label, supersetLetter.toString()),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
+            Text(
+                ex.exercise.name + (ex.sessionExercise.replacedExerciseId?.let { " ⇄" } ?: ""),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            )
+            if (setTotal > 0) {
+                Text(
+                    stringResource(R.string.workout_set_of, setNo, setTotal),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item { Pill(stringResource(R.string.workout_chip_info), { showInfo = true }, Icons.Filled.BarChart) }
+            item { Pill(stringResource(R.string.workout_chip_warmup), { viewModel.addWarmups(ex.sessionExercise.id) }, Icons.Filled.WbSunny) }
+            item {
+                Pill(stringResource(R.string.workout_chip_swap), { viewModel.loadAlternatives(ex.sessionExercise.id); showSwap = true }, Icons.Filled.SwapHoriz)
+            }
+            item { Pill(stringResource(R.string.workout_chip_note), { showNotes = !showNotes }, Icons.Filled.EditNote) }
+            item {
                 Box {
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Aktionen für ${ex.exercise.name}") }
+                    Pill(stringResource(R.string.workout_chip_more), { menu = true }, Icons.Filled.MoreHoriz)
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.exercise_notes)) },
-                            onClick = { showNotes = !showNotes; menu = false },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.workout_add_warmups)) },
-                            onClick = { viewModel.addWarmups(ex.sessionExercise.id); menu = false },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.workout_swap_exercise)) },
-                            onClick = { viewModel.loadAlternatives(ex.sessionExercise.id); showSwap = true; menu = false },
-                        )
                         if (ex.sessionExercise.supersetGroup == null) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.workout_superset_link)) },
@@ -432,84 +521,150 @@ private fun ExerciseCard(
                     }
                 }
             }
-            if (showSwap) {
-                val alternatives by viewModel.alternatives.collectAsState()
-                AlertDialog(
-                    onDismissRequest = { showSwap = false },
-                    title = { Text(stringResource(R.string.workout_swap_title, ex.exercise.name)) },
-                    text = {
-                        Column(Modifier.verticalScroll(rememberScrollState())) {
-                            if (alternatives.isEmpty()) {
-                                Text(stringResource(R.string.workout_swap_none), style = MaterialTheme.typography.bodyMedium)
-                            }
-                            alternatives.forEach { alt ->
-                                TextButton(
-                                    onClick = { viewModel.swap(ex.sessionExercise.id, alt.id); showSwap = false },
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) {
-                                    Column(Modifier.fillMaxWidth()) {
-                                        Text(alt.name)
-                                        Text(alt.equipment.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
+        }
+        if (previous.isNotEmpty()) {
+            Text(
+                stringResource(R.string.workout_last_time) + " " + previous.take(5).joinToString(" · ") {
+                    "${unit.format(it.weightKg)}×${it.reps}"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (suggestion != null) Column { SuggestionLine(suggestion, onApply = { viewModel.applySuggestion(ex.sessionExercise.id) }) }
+        if (showInfo) {
+            AlertDialog(
+                onDismissRequest = { showInfo = false },
+                title = { Text(ex.exercise.name) },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (ex.exercise.imagePaths.isNotEmpty()) {
+                            de.gymtracker.ui.common.ExerciseDemo(
+                                ex.exercise.imagePaths,
+                                motion,
+                                Modifier.fillMaxWidth().aspectRatio(850f / 567f).clip(RoundedCornerShape(12.dp)),
+                                contentDescription = "Bewegungsablauf: ${ex.exercise.name}",
+                            )
+                        }
+                        Text(ex.exercise.equipment.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        if (ex.exercise.instructions.isNotBlank()) Text(ex.exercise.instructions, style = MaterialTheme.typography.bodyMedium)
+                    }
+                },
+                confirmButton = { TextButton(onClick = { showInfo = false }) { Text(stringResource(R.string.back)) } },
+            )
+        }
+        if (showSwap) {
+            val alternatives by viewModel.alternatives.collectAsState()
+            AlertDialog(
+                onDismissRequest = { showSwap = false },
+                title = { Text(stringResource(R.string.workout_swap_title, ex.exercise.name)) },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        if (alternatives.isEmpty()) {
+                            Text(stringResource(R.string.workout_swap_none), style = MaterialTheme.typography.bodyMedium)
+                        }
+                        alternatives.forEach { alt ->
+                            TextButton(
+                                onClick = { viewModel.swap(ex.sessionExercise.id, alt.id); showSwap = false },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(Modifier.fillMaxWidth()) {
+                                    Text(alt.name)
+                                    Text(alt.equipment.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
-                    },
-                    confirmButton = {
-                        TextButton(onClick = { showSwap = false; onPickFromLibrary() }) { Text(stringResource(R.string.workout_swap_library)) }
-                    },
-                    dismissButton = { TextButton(onClick = { showSwap = false }) { Text(stringResource(R.string.cancel)) } },
-                )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showSwap = false; onPickFromLibrary() }) { Text(stringResource(R.string.workout_swap_library)) }
+                },
+                dismissButton = { TextButton(onClick = { showSwap = false }) { Text(stringResource(R.string.cancel)) } },
+            )
+        }
+        if (showPlates) {
+            PlateCalculatorDialog(
+                equipment = ex.exercise.equipment,
+                initialKg = sets.lastOrNull { it.weightKg > 0 }?.weightKg ?: 0.0,
+                onDismiss = { showPlates = false },
+            )
+        }
+        if (showNotes) {
+            var notes by remember(ex.sessionExercise.id) { mutableStateOf(ex.sessionExercise.notes) }
+            OutlinedTextField(
+                value = notes,
+                onValueChange = { notes = it; viewModel.updateExerciseNotes(ex.sessionExercise, it) },
+                label = { Text(stringResource(R.string.exercise_notes)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        SetHeader()
+        var workingIndex = 0
+        sets.forEach { set ->
+            val label = when (set.setType) {
+                SetType.WARMUP -> "W"
+                SetType.DROP -> "D"
+                SetType.WORKING -> (++workingIndex).toString()
             }
-            if (showPlates) {
-                PlateCalculatorDialog(
-                    equipment = ex.exercise.equipment,
-                    initialKg = sets.lastOrNull { it.weightKg > 0 }?.weightKg ?: 0.0,
-                    onDismiss = { showPlates = false },
-                )
-            }
-            if (showNotes) {
-                var notes by remember(ex.sessionExercise.id) { mutableStateOf(ex.sessionExercise.notes) }
-                OutlinedTextField(
-                    value = notes,
-                    onValueChange = { notes = it; viewModel.updateExerciseNotes(ex.sessionExercise, it) },
-                    label = { Text(stringResource(R.string.exercise_notes)) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            SetHeader()
-            var workingIndex = 0
-            sets.forEach { set ->
-                val label = when (set.setType) {
-                    SetType.WARMUP -> "W"
-                    SetType.DROP -> "D"
-                    SetType.WORKING -> (++workingIndex).toString()
-                }
-                key(set.id, revision) { SetRow(set, label, viewModel) }
-            }
-            TextButton(onClick = { viewModel.addSet(ex.sessionExercise.id) }) {
-                Icon(Icons.Filled.Add, null)
-                Text(stringResource(R.string.workout_add_set), modifier = Modifier.padding(start = 4.dp))
-            }
+            val auto = if (set.setType == SetType.WORKING) previous.filter { it.setType == SetType.WORKING }.getOrNull(workingIndex - 1) else null
+            key(set.id, revision) { SetRow(set, label, auto, viewModel) }
+        }
+        TextButton(onClick = { viewModel.addSet(ex.sessionExercise.id) }) {
+            Icon(Icons.Filled.Add, null)
+            Text(stringResource(R.string.workout_add_set), modifier = Modifier.padding(start = 4.dp))
         }
     }
 }
 
+private val AUTO_WIDTH = 92.dp
+private val SET_WIDTH = 40.dp
+private val RIR_WIDTH = 48.dp
+private val CHECK_WIDTH = 48.dp
+
 @Composable
 private fun SetHeader() {
     val unit = LocalWeightUnit.current
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        val style = MaterialTheme.typography.labelSmall
-        Text(stringResource(R.string.set_col_set), style = style, modifier = Modifier.width(36.dp))
-        Text(unit.symbol, style = style, modifier = Modifier.weight(1.2f))
-        Text(stringResource(R.string.set_col_reps), style = style, modifier = Modifier.weight(1f))
-        Text(stringResource(R.string.set_col_rir), style = style, modifier = Modifier.width(56.dp))
-        Box(Modifier.width(48.dp))
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        val style = MaterialTheme.typography.labelMedium
+        val color = MaterialTheme.colorScheme.onSurfaceVariant
+        Text(stringResource(R.string.set_col_set), style = style, color = color, modifier = Modifier.width(SET_WIDTH))
+        Text(stringResource(R.string.set_col_auto), style = style, color = color, modifier = Modifier.width(AUTO_WIDTH))
+        Text(unit.symbol, style = style, color = color, modifier = Modifier.weight(1.2f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(stringResource(R.string.set_col_reps), style = style, color = color, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(stringResource(R.string.set_col_rir), style = style, color = color, modifier = Modifier.width(RIR_WIDTH), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Box(Modifier.width(CHECK_WIDTH))
     }
 }
 
+/** Dunkle, abgerundete Eingabezelle der Satztabelle. */
 @Composable
-private fun SetRow(set: LoggedSetEntity, label: String, vm: WorkoutViewModel) {
+private fun SetCell(value: String, onValueChange: (String) -> Unit, keyboard: KeyboardType, description: String, modifier: Modifier) {
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
+        textStyle = MaterialTheme.typography.titleMedium.copy(
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        ),
+        cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
+        modifier = modifier.semantics { contentDescription = description },
+        decorationBox = { inner ->
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center,
+            ) { inner() }
+        },
+    )
+}
+
+@Composable
+private fun SetRow(set: LoggedSetEntity, label: String, auto: SetHistoryRow?, vm: WorkoutViewModel) {
     // Eingaben leben lokal, damit Tippen nicht durch Datenbank-Updates gestört wird.
     val unit = LocalWeightUnit.current
     var weight by remember(set.id, unit) { mutableStateOf(if (set.weightKg == 0.0) "" else unit.format(set.weightKg)) }
@@ -530,17 +685,24 @@ private fun SetRow(set: LoggedSetEntity, label: String, vm: WorkoutViewModel) {
 
     Column {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box(Modifier.width(36.dp)) {
-                TextButton(
+            Box(Modifier.width(SET_WIDTH)) {
+                Surface(
                     onClick = { menu = true },
-                    contentPadding = PaddingValues(0.dp),
-                    modifier = Modifier.semantics { contentDescription = "Satz $label, Satztyp und weitere Aktionen" },
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.size(40.dp).semantics { contentDescription = "Satz $label, Satztyp und weitere Aktionen" },
                 ) {
-                    Text(label, color = when (set.setType) {
-                        SetType.WORKING -> MaterialTheme.colorScheme.onSurface
-                        SetType.WARMUP -> MaterialTheme.colorScheme.tertiary
-                        SetType.DROP -> MaterialTheme.colorScheme.error
-                    })
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            label,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = when (set.setType) {
+                                SetType.WORKING -> MaterialTheme.colorScheme.onSurface
+                                SetType.WARMUP -> MaterialTheme.colorScheme.tertiary
+                                SetType.DROP -> MaterialTheme.colorScheme.error
+                            },
+                        )
+                    }
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     SetType.entries.forEach { t ->
@@ -570,35 +732,63 @@ private fun SetRow(set: LoggedSetEntity, label: String, vm: WorkoutViewModel) {
                     )
                 }
             }
-            OutlinedTextField(
+            // Auto: Leistung beim letzten Mal; Tippen übernimmt Gewicht und Wiederholungen.
+            Box(
+                Modifier
+                    .width(AUTO_WIDTH)
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(enabled = auto != null, onClickLabel = "Werte vom letzten Mal übernehmen") {
+                        if (auto != null) {
+                            weight = unit.format(auto.weightKg)
+                            reps = auto.reps.toString()
+                            vm.updateSet(current())
+                        }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    if (auto != null) "${unit.format(auto.weightKg)} ${unit.symbol} × ${auto.reps}" else "–",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+            SetCell(
                 value = weight,
                 onValueChange = { weight = it; vm.updateSet(current()) },
-                modifier = Modifier.weight(1.2f).semantics { contentDescription = "Gewicht in ${unit.symbol}, Satz $label" },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                keyboard = KeyboardType.Decimal,
+                description = "Gewicht in ${unit.symbol}, Satz $label",
+                modifier = Modifier.weight(1.2f),
             )
-            OutlinedTextField(
+            SetCell(
                 value = reps,
                 onValueChange = { reps = it.filter(Char::isDigit); vm.updateSet(current()) },
-                modifier = Modifier.weight(1f).semantics { contentDescription = "Wiederholungen, Satz $label" },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                keyboard = KeyboardType.Number,
+                description = "Wiederholungen, Satz $label",
+                modifier = Modifier.weight(1f),
             )
-            Box(Modifier.width(56.dp)) {
-                OutlinedButton(
-                    onClick = { rirMenu = true },
-                    contentPadding = PaddingValues(0.dp),
-                    modifier = Modifier.fillMaxWidth().semantics {
-                        contentDescription = "Wiederholungen in Reserve, Satz $label: " + (rir?.let { Rir.of(it).label } ?: "nicht gesetzt")
-                    },
+            Box(Modifier.width(RIR_WIDTH), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .clickable(onClickLabel = "RIR wählen") { rirMenu = true }
+                        .semantics {
+                            contentDescription = "Wiederholungen in Reserve, Satz $label: " + (rir?.let { Rir.of(it).label } ?: "nicht gesetzt")
+                        },
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Text(rir?.let { Rir.of(it).label } ?: "–")
+                    Box(Modifier.size(28.dp).background(rirColor(rir), CircleShape), contentAlignment = Alignment.Center) {
+                        Text(rir?.let { Rir.of(it).label } ?: "", style = MaterialTheme.typography.labelMedium, color = Color.White)
+                    }
                 }
                 DropdownMenu(expanded = rirMenu, onDismissRequest = { rirMenu = false }) {
                     DropdownMenuItem(text = { Text("–") }, onClick = { rir = null; vm.updateSet(current()); rirMenu = false })
                     (Rir.MIN..Rir.MAX).forEach { v ->
                         DropdownMenuItem(
                             text = { Text(Rir.of(v).label) },
+                            leadingIcon = { Box(Modifier.size(12.dp).background(rirColor(v), CircleShape)) },
                             onClick = { rir = v; vm.updateSet(current()); rirMenu = false },
                         )
                     }
@@ -608,7 +798,7 @@ private fun SetRow(set: LoggedSetEntity, label: String, vm: WorkoutViewModel) {
                 checked = set.isCompleted,
                 enabled = canComplete,
                 onCheckedChange = { vm.setCompleted(current(), it) },
-                modifier = Modifier.width(48.dp).semantics { contentDescription = "Satz $label abgeschlossen" },
+                modifier = Modifier.width(CHECK_WIDTH).semantics { contentDescription = "Satz $label abgeschlossen" },
             )
         }
         if (set.repType == RepType.PARTIAL) {

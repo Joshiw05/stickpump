@@ -22,7 +22,8 @@
    "Machine_Triceps_Extension/0.webp",
    "Machine_Triceps_Extension/1.webp"
   ],
-  "demoRef": "Machine_Triceps_Extension"
+  "demoRef": "Machine_Triceps_Extension",
+  "pattern": "triceps"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-1502-lateral-raise",
@@ -47,7 +48,8 @@
    "Cable_Seated_Lateral_Raise/0.webp",
    "Cable_Seated_Lateral_Raise/1.webp"
   ],
-  "demoRef": "Cable_Seated_Lateral_Raise"
+  "demoRef": "Cable_Seated_Lateral_Raise",
+  "pattern": "lateral_raise"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2101-seated-dip",
@@ -75,7 +77,8 @@
    "Dip_Machine/0.webp",
    "Dip_Machine/1.webp"
   ],
-  "demoRef": "Dip_Machine"
+  "demoRef": "Dip_Machine",
+  "pattern": "dip"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2102-biceps-curl",
@@ -102,7 +105,8 @@
    "Machine_Bicep_Curl/0.webp",
    "Machine_Bicep_Curl/1.webp"
   ],
-  "demoRef": "Machine_Bicep_Curl"
+  "demoRef": "Machine_Bicep_Curl",
+  "pattern": "biceps"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2201-lat-pulldown",
@@ -130,7 +134,8 @@
    "Wide-Grip_Lat_Pulldown/0.webp",
    "Wide-Grip_Lat_Pulldown/1.webp"
   ],
-  "demoRef": "Wide-Grip_Lat_Pulldown"
+  "demoRef": "Wide-Grip_Lat_Pulldown",
+  "pattern": "pulldown"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2203-seated-mid-row",
@@ -159,7 +164,8 @@
    "Seated_Cable_Rows/0.webp",
    "Seated_Cable_Rows/1.webp"
   ],
-  "demoRef": "Seated_Cable_Rows"
+  "demoRef": "Seated_Cable_Rows",
+  "pattern": "row_seated"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2204-low-back",
@@ -187,7 +193,8 @@
    "Hyperextensions_Back_Extensions/0.webp",
    "Hyperextensions_Back_Extensions/1.webp"
   ],
-  "demoRef": "Hyperextensions_Back_Extensions"
+  "demoRef": "Hyperextensions_Back_Extensions",
+  "pattern": "low_back"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2301-chest-press",
@@ -215,7 +222,8 @@
    "Leverage_Chest_Press/0.webp",
    "Leverage_Chest_Press/1.webp"
   ],
-  "demoRef": "Leverage_Chest_Press"
+  "demoRef": "Leverage_Chest_Press",
+  "pattern": "chest_press"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2302-pec-fly",
@@ -242,7 +250,8 @@
    "Butterfly/0.webp",
    "Butterfly/1.webp"
   ],
-  "demoRef": "Butterfly"
+  "demoRef": "Butterfly",
+  "pattern": "fly"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2401-leg-extension",
@@ -267,7 +276,8 @@
    "Leg_Extensions/0.webp",
    "Leg_Extensions/1.webp"
   ],
-  "demoRef": "Leg_Extensions"
+  "demoRef": "Leg_Extensions",
+  "pattern": "leg_ext"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2402-leg-curl",
@@ -294,7 +304,8 @@
    "Seated_Leg_Curl/0.webp",
    "Seated_Leg_Curl/1.webp"
   ],
-  "demoRef": "Seated_Leg_Curl"
+  "demoRef": "Seated_Leg_Curl",
+  "pattern": "leg_curl_seated"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2403-leg-press",
@@ -322,7 +333,8 @@
    "Leg_Press/0.webp",
    "Leg_Press/1.webp"
   ],
-  "demoRef": "Leg_Press"
+  "demoRef": "Leg_Press",
+  "pattern": "leg_press"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2406-inner-thigh",
@@ -347,7 +359,8 @@
    "Thigh_Adductor/0.webp",
    "Thigh_Adductor/1.webp"
   ],
-  "demoRef": "Thigh_Adductor"
+  "demoRef": "Thigh_Adductor",
+  "pattern": "adductor"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2407-outer-thigh",
@@ -374,7 +387,8 @@
    "Thigh_Abductor/0.webp",
    "Thigh_Abductor/1.webp"
   ],
-  "demoRef": "Thigh_Abductor"
+  "demoRef": "Thigh_Abductor",
+  "pattern": "abductor"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2408-prone-leg-curl",
@@ -401,7 +415,8 @@
    "Lying_Leg_Curls/0.webp",
    "Lying_Leg_Curls/1.webp"
   ],
-  "demoRef": "Lying_Leg_Curls"
+  "demoRef": "Lying_Leg_Curls",
+  "pattern": "leg_curl_lying"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2412-glute-master",
@@ -428,7 +443,8 @@
    "One-Legged_Cable_Kickback/0.webp",
    "One-Legged_Cable_Kickback/1.webp"
   ],
-  "demoRef": "One-Legged_Cable_Kickback"
+  "demoRef": "One-Legged_Cable_Kickback",
+  "pattern": "glute_kick"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2415-rotary-calf",
@@ -453,7 +469,8 @@
    "Seated_Calf_Raise/0.webp",
    "Seated_Calf_Raise/1.webp"
   ],
-  "demoRef": "Seated_Calf_Raise"
+  "demoRef": "Seated_Calf_Raise",
+  "pattern": "calf_seated"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2501-shoulder-press",
@@ -481,7 +498,8 @@
    "Leverage_Shoulder_Press/0.webp",
    "Leverage_Shoulder_Press/1.webp"
   ],
-  "demoRef": "Leverage_Shoulder_Press"
+  "demoRef": "Leverage_Shoulder_Press",
+  "pattern": "shoulder_press"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2601-abdominals",
@@ -506,7 +524,8 @@
    "Ab_Crunch_Machine/0.webp",
    "Ab_Crunch_Machine/1.webp"
   ],
-  "demoRef": "Ab_Crunch_Machine"
+  "demoRef": "Ab_Crunch_Machine",
+  "pattern": "crunch"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2602-rotary-torso",
@@ -531,7 +550,8 @@
    "Torso_Rotation/0.webp",
    "Torso_Rotation/1.webp"
   ],
-  "demoRef": "Torso_Rotation"
+  "demoRef": "Torso_Rotation",
+  "pattern": "rotary"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2700-chin-dip-assist",
@@ -560,7 +580,8 @@
    "Dip_Machine/0.webp",
    "Dip_Machine/1.webp"
   ],
-  "demoRef": "Dip_Machine"
+  "demoRef": "Dip_Machine",
+  "pattern": "assist_dip_chin"
  },
  {
   "id": "hammer-strength-mts-select-mts-abdominal-crunch",
@@ -585,7 +606,8 @@
    "Ab_Crunch_Machine/0.webp",
    "Ab_Crunch_Machine/1.webp"
   ],
-  "demoRef": "Ab_Crunch_Machine"
+  "demoRef": "Ab_Crunch_Machine",
+  "pattern": "crunch"
  },
  {
   "id": "hammer-strength-mts-select-mts-iso-lateral-biceps-curl",
@@ -612,7 +634,8 @@
    "Machine_Bicep_Curl/0.webp",
    "Machine_Bicep_Curl/1.webp"
   ],
-  "demoRef": "Machine_Bicep_Curl"
+  "demoRef": "Machine_Bicep_Curl",
+  "pattern": "biceps"
  },
  {
   "id": "hammer-strength-mts-select-mts-iso-lateral-chest-press",
@@ -640,7 +663,8 @@
    "Leverage_Chest_Press/0.webp",
    "Leverage_Chest_Press/1.webp"
   ],
-  "demoRef": "Leverage_Chest_Press"
+  "demoRef": "Leverage_Chest_Press",
+  "pattern": "chest_press"
  },
  {
   "id": "hammer-strength-mts-select-mts-iso-lateral-decline-press",
@@ -668,7 +692,8 @@
    "Leverage_Decline_Chest_Press/0.webp",
    "Leverage_Decline_Chest_Press/1.webp"
   ],
-  "demoRef": "Leverage_Decline_Chest_Press"
+  "demoRef": "Leverage_Decline_Chest_Press",
+  "pattern": "decline_press"
  },
  {
   "id": "hammer-strength-mts-select-mts-iso-lateral-front-pulldown",
@@ -696,7 +721,8 @@
    "Full_Range-Of-Motion_Lat_Pulldown/0.webp",
    "Full_Range-Of-Motion_Lat_Pulldown/1.webp"
   ],
-  "demoRef": "Full_Range-Of-Motion_Lat_Pulldown"
+  "demoRef": "Full_Range-Of-Motion_Lat_Pulldown",
+  "pattern": "pulldown_front"
  },
  {
   "id": "hammer-strength-mts-select-mts-iso-lateral-high-row",
@@ -725,7 +751,8 @@
    "Leverage_High_Row/0.webp",
    "Leverage_High_Row/1.webp"
   ],
-  "demoRef": "Leverage_High_Row"
+  "demoRef": "Leverage_High_Row",
+  "pattern": "high_row"
  },
  {
   "id": "hammer-strength-mts-select-mts-iso-lateral-incline-press",
@@ -753,7 +780,8 @@
    "Leverage_Incline_Chest_Press/0.webp",
    "Leverage_Incline_Chest_Press/1.webp"
   ],
-  "demoRef": "Leverage_Incline_Chest_Press"
+  "demoRef": "Leverage_Incline_Chest_Press",
+  "pattern": "incline_press"
  },
  {
   "id": "hammer-strength-mts-select-mts-iso-lateral-row",
@@ -782,7 +810,8 @@
    "Leverage_Iso_Row/0.webp",
    "Leverage_Iso_Row/1.webp"
   ],
-  "demoRef": "Leverage_Iso_Row"
+  "demoRef": "Leverage_Iso_Row",
+  "pattern": "iso_row"
  },
  {
   "id": "hammer-strength-mts-select-mts-iso-lateral-shoulder-press",
@@ -810,7 +839,8 @@
    "Leverage_Shoulder_Press/0.webp",
    "Leverage_Shoulder_Press/1.webp"
   ],
-  "demoRef": "Leverage_Shoulder_Press"
+  "demoRef": "Leverage_Shoulder_Press",
+  "pattern": "shoulder_press"
  },
  {
   "id": "hammer-strength-mts-select-mts-iso-lateral-triceps-extension",
@@ -835,7 +865,8 @@
    "Machine_Triceps_Extension/0.webp",
    "Machine_Triceps_Extension/1.webp"
   ],
-  "demoRef": "Machine_Triceps_Extension"
+  "demoRef": "Machine_Triceps_Extension",
+  "pattern": "triceps"
  },
  {
   "id": "hammer-strength-mts-select-mts-iso-lateral-leg-extension",
@@ -860,7 +891,8 @@
    "Leg_Extensions/0.webp",
    "Leg_Extensions/1.webp"
   ],
-  "demoRef": "Leg_Extensions"
+  "demoRef": "Leg_Extensions",
+  "pattern": "leg_ext"
  },
  {
   "id": "hammer-strength-mts-select-mts-iso-lateral-kneeling-leg-curl",
@@ -887,7 +919,8 @@
    "Lying_Leg_Curls/0.webp",
    "Lying_Leg_Curls/1.webp"
   ],
-  "demoRef": "Lying_Leg_Curls"
+  "demoRef": "Lying_Leg_Curls",
+  "pattern": "leg_curl_lying"
  },
  {
   "id": "hammer-strength-plate-loaded-4-way-neck",
@@ -914,7 +947,8 @@
    "Neck_Press/0.webp",
    "Neck_Press/1.webp"
   ],
-  "demoRef": "Neck_Press"
+  "demoRef": "Neck_Press",
+  "pattern": "neck"
  },
  {
   "id": "hammer-strength-plate-loaded-t-bar-row",
@@ -943,7 +977,8 @@
    "Lying_T-Bar_Row/0.webp",
    "Lying_T-Bar_Row/1.webp"
   ],
-  "demoRef": "Lying_T-Bar_Row"
+  "demoRef": "Lying_T-Bar_Row",
+  "pattern": "tbar"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-bench-press",
@@ -971,7 +1006,8 @@
    "Leverage_Chest_Press/0.webp",
    "Leverage_Chest_Press/1.webp"
   ],
-  "demoRef": "Leverage_Chest_Press"
+  "demoRef": "Leverage_Chest_Press",
+  "pattern": "chest_press"
  },
  {
   "id": "hammer-strength-plate-loaded-abdominal-oblique-crunch",
@@ -996,7 +1032,8 @@
    "Ab_Crunch_Machine/0.webp",
    "Ab_Crunch_Machine/1.webp"
   ],
-  "demoRef": "Ab_Crunch_Machine"
+  "demoRef": "Ab_Crunch_Machine",
+  "pattern": "crunch"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-chest-back",
@@ -1024,7 +1061,8 @@
    "Leverage_Chest_Press/0.webp",
    "Leverage_Chest_Press/1.webp"
   ],
-  "demoRef": "Leverage_Chest_Press"
+  "demoRef": "Leverage_Chest_Press",
+  "pattern": "chest_press"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-d-y-row",
@@ -1053,7 +1091,8 @@
    "Leverage_Iso_Row/0.webp",
    "Leverage_Iso_Row/1.webp"
   ],
-  "demoRef": "Leverage_Iso_Row"
+  "demoRef": "Leverage_Iso_Row",
+  "pattern": "iso_row"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-decline-chest-press",
@@ -1081,7 +1120,8 @@
    "Leverage_Decline_Chest_Press/0.webp",
    "Leverage_Decline_Chest_Press/1.webp"
   ],
-  "demoRef": "Leverage_Decline_Chest_Press"
+  "demoRef": "Leverage_Decline_Chest_Press",
+  "pattern": "decline_press"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-front-lat-pulldown",
@@ -1109,7 +1149,8 @@
    "Full_Range-Of-Motion_Lat_Pulldown/0.webp",
    "Full_Range-Of-Motion_Lat_Pulldown/1.webp"
   ],
-  "demoRef": "Full_Range-Of-Motion_Lat_Pulldown"
+  "demoRef": "Full_Range-Of-Motion_Lat_Pulldown",
+  "pattern": "pulldown_front"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-high-row",
@@ -1138,7 +1179,8 @@
    "Leverage_High_Row/0.webp",
    "Leverage_High_Row/1.webp"
   ],
-  "demoRef": "Leverage_High_Row"
+  "demoRef": "Leverage_High_Row",
+  "pattern": "high_row"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-horizontal-bench-press",
@@ -1166,7 +1208,8 @@
    "Leverage_Chest_Press/0.webp",
    "Leverage_Chest_Press/1.webp"
   ],
-  "demoRef": "Leverage_Chest_Press"
+  "demoRef": "Leverage_Chest_Press",
+  "pattern": "chest_press"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-incline-press",
@@ -1194,7 +1237,8 @@
    "Leverage_Incline_Chest_Press/0.webp",
    "Leverage_Incline_Chest_Press/1.webp"
   ],
-  "demoRef": "Leverage_Incline_Chest_Press"
+  "demoRef": "Leverage_Incline_Chest_Press",
+  "pattern": "incline_press"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-low-row",
@@ -1222,7 +1266,8 @@
    "Leverage_Iso_Row/0.webp",
    "Leverage_Iso_Row/1.webp"
   ],
-  "demoRef": "Leverage_Iso_Row"
+  "demoRef": "Leverage_Iso_Row",
+  "pattern": "low_row"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-row",
@@ -1251,7 +1296,8 @@
    "Leverage_Iso_Row/0.webp",
    "Leverage_Iso_Row/1.webp"
   ],
-  "demoRef": "Leverage_Iso_Row"
+  "demoRef": "Leverage_Iso_Row",
+  "pattern": "iso_row"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-shoulder-press",
@@ -1279,7 +1325,8 @@
    "Leverage_Shoulder_Press/0.webp",
    "Leverage_Shoulder_Press/1.webp"
   ],
-  "demoRef": "Leverage_Shoulder_Press"
+  "demoRef": "Leverage_Shoulder_Press",
+  "pattern": "shoulder_press"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-super-incline-press",
@@ -1307,7 +1354,8 @@
    "Leverage_Incline_Chest_Press/0.webp",
    "Leverage_Incline_Chest_Press/1.webp"
   ],
-  "demoRef": "Leverage_Incline_Chest_Press"
+  "demoRef": "Leverage_Incline_Chest_Press",
+  "pattern": "incline_press"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-wide-chest",
@@ -1334,7 +1382,8 @@
    "Butterfly/0.webp",
    "Butterfly/1.webp"
   ],
-  "demoRef": "Butterfly"
+  "demoRef": "Butterfly",
+  "pattern": "fly"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-wide-pulldown",
@@ -1362,7 +1411,8 @@
    "Wide-Grip_Lat_Pulldown/0.webp",
    "Wide-Grip_Lat_Pulldown/1.webp"
   ],
-  "demoRef": "Wide-Grip_Lat_Pulldown"
+  "demoRef": "Wide-Grip_Lat_Pulldown",
+  "pattern": "pulldown"
  },
  {
   "id": "hammer-strength-plate-loaded-lateral-raise",
@@ -1387,7 +1437,8 @@
    "Cable_Seated_Lateral_Raise/0.webp",
    "Cable_Seated_Lateral_Raise/1.webp"
   ],
-  "demoRef": "Cable_Seated_Lateral_Raise"
+  "demoRef": "Cable_Seated_Lateral_Raise",
+  "pattern": "lateral_raise"
  },
  {
   "id": "hammer-strength-plate-loaded-pullover",
@@ -1415,7 +1466,8 @@
    "Straight-Arm_Dumbbell_Pullover/0.webp",
    "Straight-Arm_Dumbbell_Pullover/1.webp"
   ],
-  "demoRef": "Straight-Arm_Dumbbell_Pullover"
+  "demoRef": "Straight-Arm_Dumbbell_Pullover",
+  "pattern": "pullover"
  },
  {
   "id": "hammer-strength-plate-loaded-seated-biceps",
@@ -1442,7 +1494,8 @@
    "Machine_Bicep_Curl/0.webp",
    "Machine_Bicep_Curl/1.webp"
   ],
-  "demoRef": "Machine_Bicep_Curl"
+  "demoRef": "Machine_Bicep_Curl",
+  "pattern": "biceps"
  },
  {
   "id": "hammer-strength-plate-loaded-seated-dip",
@@ -1470,7 +1523,8 @@
    "Dip_Machine/0.webp",
    "Dip_Machine/1.webp"
   ],
-  "demoRef": "Dip_Machine"
+  "demoRef": "Dip_Machine",
+  "pattern": "dip"
  },
  {
   "id": "hammer-strength-plate-loaded-seated-standing-shrug",
@@ -1497,7 +1551,8 @@
    "Leverage_Shrug/0.webp",
    "Leverage_Shrug/1.webp"
   ],
-  "demoRef": "Leverage_Shrug"
+  "demoRef": "Leverage_Shrug",
+  "pattern": "shrug"
  },
  {
   "id": "hammer-strength-plate-loaded-super-fly",
@@ -1524,7 +1579,8 @@
    "Butterfly/0.webp",
    "Butterfly/1.webp"
   ],
-  "demoRef": "Butterfly"
+  "demoRef": "Butterfly",
+  "pattern": "fly"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-t-bar-row",
@@ -1553,7 +1609,8 @@
    "Lying_T-Bar_Row/0.webp",
    "Lying_T-Bar_Row/1.webp"
   ],
-  "demoRef": "Lying_T-Bar_Row"
+  "demoRef": "Lying_T-Bar_Row",
+  "pattern": "tbar"
  },
  {
   "id": "hammer-strength-plate-loaded-glute-ham-reverse-hyper",
@@ -1581,7 +1638,8 @@
    "Reverse_Hyperextension/0.webp",
    "Reverse_Hyperextension/1.webp"
   ],
-  "demoRef": "Reverse_Hyperextension"
+  "demoRef": "Reverse_Hyperextension",
+  "pattern": "glute_ham"
  },
  {
   "id": "hammer-strength-plate-loaded-glute-drive",
@@ -1608,7 +1666,8 @@
    "One-Legged_Cable_Kickback/0.webp",
    "One-Legged_Cable_Kickback/1.webp"
   ],
-  "demoRef": "One-Legged_Cable_Kickback"
+  "demoRef": "One-Legged_Cable_Kickback",
+  "pattern": "glute_kick"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-leg-curl",
@@ -1635,7 +1694,8 @@
    "Lying_Leg_Curls/0.webp",
    "Lying_Leg_Curls/1.webp"
   ],
-  "demoRef": "Lying_Leg_Curls"
+  "demoRef": "Lying_Leg_Curls",
+  "pattern": "leg_curl_lying"
  },
  {
   "id": "hammer-strength-plate-loaded-hack-squat",
@@ -1663,7 +1723,8 @@
    "Hack_Squat/0.webp",
    "Hack_Squat/1.webp"
   ],
-  "demoRef": "Hack_Squat"
+  "demoRef": "Hack_Squat",
+  "pattern": "hack"
  },
  {
   "id": "hammer-strength-plate-loaded-linear-leg-press",
@@ -1691,7 +1752,8 @@
    "Leg_Press/0.webp",
    "Leg_Press/1.webp"
   ],
-  "demoRef": "Leg_Press"
+  "demoRef": "Leg_Press",
+  "pattern": "leg_press"
  },
  {
   "id": "hammer-strength-plate-loaded-seated-calf-raise",
@@ -1716,7 +1778,8 @@
    "Seated_Calf_Raise/0.webp",
    "Seated_Calf_Raise/1.webp"
   ],
-  "demoRef": "Seated_Calf_Raise"
+  "demoRef": "Seated_Calf_Raise",
+  "pattern": "calf_seated"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-leg-extension",
@@ -1741,7 +1804,8 @@
    "Leg_Extensions/0.webp",
    "Leg_Extensions/1.webp"
   ],
-  "demoRef": "Leg_Extensions"
+  "demoRef": "Leg_Extensions",
+  "pattern": "leg_ext"
  },
  {
   "id": "hammer-strength-plate-loaded-pendulum-x-squat",
@@ -1770,7 +1834,8 @@
    "Hack_Squat/0.webp",
    "Hack_Squat/1.webp"
   ],
-  "demoRef": "Hack_Squat"
+  "demoRef": "Hack_Squat",
+  "pattern": "squat_machine"
  },
  {
   "id": "hammer-strength-plate-loaded-super-squat-press",
@@ -1799,7 +1864,8 @@
    "Hack_Squat/0.webp",
    "Hack_Squat/1.webp"
   ],
-  "demoRef": "Hack_Squat"
+  "demoRef": "Hack_Squat",
+  "pattern": "squat_machine"
  },
  {
   "id": "hammer-strength-plate-loaded-reverse-v-squat",
@@ -1828,7 +1894,8 @@
    "Hack_Squat/0.webp",
    "Hack_Squat/1.webp"
   ],
-  "demoRef": "Hack_Squat"
+  "demoRef": "Hack_Squat",
+  "pattern": "squat_machine"
  },
  {
   "id": "hammer-strength-plate-loaded-belt-squat",
@@ -1857,7 +1924,8 @@
    "Hack_Squat/0.webp",
    "Hack_Squat/1.webp"
   ],
-  "demoRef": "Hack_Squat"
+  "demoRef": "Hack_Squat",
+  "pattern": "squat_machine"
  },
  {
   "id": "gym80-sygnum-3001-leg-extension",
@@ -1882,7 +1950,8 @@
    "Leg_Extensions/0.webp",
    "Leg_Extensions/1.webp"
   ],
-  "demoRef": "Leg_Extensions"
+  "demoRef": "Leg_Extensions",
+  "pattern": "leg_ext"
  },
  {
   "id": "gym80-sygnum-3002-lying-leg-curl",
@@ -1909,7 +1978,8 @@
    "Lying_Leg_Curls/0.webp",
    "Lying_Leg_Curls/1.webp"
   ],
-  "demoRef": "Lying_Leg_Curls"
+  "demoRef": "Lying_Leg_Curls",
+  "pattern": "leg_curl_lying"
  },
  {
   "id": "gym80-sygnum-3003-seated-leg-curl",
@@ -1936,7 +2006,8 @@
    "Seated_Leg_Curl/0.webp",
    "Seated_Leg_Curl/1.webp"
   ],
-  "demoRef": "Seated_Leg_Curl"
+  "demoRef": "Seated_Leg_Curl",
+  "pattern": "leg_curl_seated"
  },
  {
   "id": "gym80-sygnum-3004-kneeling-glutes-kick",
@@ -1963,7 +2034,8 @@
    "One-Legged_Cable_Kickback/0.webp",
    "One-Legged_Cable_Kickback/1.webp"
   ],
-  "demoRef": "One-Legged_Cable_Kickback"
+  "demoRef": "One-Legged_Cable_Kickback",
+  "pattern": "glute_kick"
  },
  {
   "id": "gym80-sygnum-3005-gluteus-kick-radial",
@@ -1990,7 +2062,8 @@
    "One-Legged_Cable_Kickback/0.webp",
    "One-Legged_Cable_Kickback/1.webp"
   ],
-  "demoRef": "One-Legged_Cable_Kickback"
+  "demoRef": "One-Legged_Cable_Kickback",
+  "pattern": "glute_kick"
  },
  {
   "id": "gym80-sygnum-3006-total-hip-machine",
@@ -2017,7 +2090,8 @@
    "Thigh_Abductor/0.webp",
    "Thigh_Abductor/1.webp"
   ],
-  "demoRef": "Thigh_Abductor"
+  "demoRef": "Thigh_Abductor",
+  "pattern": "abductor"
  },
  {
   "id": "gym80-sygnum-3007-lower-back-machine",
@@ -2045,7 +2119,8 @@
    "Hyperextensions_Back_Extensions/0.webp",
    "Hyperextensions_Back_Extensions/1.webp"
   ],
-  "demoRef": "Hyperextensions_Back_Extensions"
+  "demoRef": "Hyperextensions_Back_Extensions",
+  "pattern": "low_back"
  },
  {
   "id": "gym80-sygnum-3008-abdominal-crunch",
@@ -2070,7 +2145,8 @@
    "Ab_Crunch_Machine/0.webp",
    "Ab_Crunch_Machine/1.webp"
   ],
-  "demoRef": "Ab_Crunch_Machine"
+  "demoRef": "Ab_Crunch_Machine",
+  "pattern": "crunch"
  },
  {
   "id": "gym80-sygnum-3010-biceps-machine",
@@ -2097,7 +2173,8 @@
    "Machine_Bicep_Curl/0.webp",
    "Machine_Bicep_Curl/1.webp"
   ],
-  "demoRef": "Machine_Bicep_Curl"
+  "demoRef": "Machine_Bicep_Curl",
+  "pattern": "biceps"
  },
  {
   "id": "gym80-sygnum-3011-triceps-extension",
@@ -2122,7 +2199,8 @@
    "Machine_Triceps_Extension/0.webp",
    "Machine_Triceps_Extension/1.webp"
   ],
-  "demoRef": "Machine_Triceps_Extension"
+  "demoRef": "Machine_Triceps_Extension",
+  "pattern": "triceps"
  },
  {
   "id": "gym80-sygnum-3012n-pull-over-machine",
@@ -2150,7 +2228,8 @@
    "Straight-Arm_Dumbbell_Pullover/0.webp",
    "Straight-Arm_Dumbbell_Pullover/1.webp"
   ],
-  "demoRef": "Straight-Arm_Dumbbell_Pullover"
+  "demoRef": "Straight-Arm_Dumbbell_Pullover",
+  "pattern": "pullover"
  },
  {
   "id": "gym80-sygnum-3013-standing-leg-curl",
@@ -2177,7 +2256,8 @@
    "Standing_Leg_Curl/0.webp",
    "Standing_Leg_Curl/1.webp"
   ],
-  "demoRef": "Standing_Leg_Curl"
+  "demoRef": "Standing_Leg_Curl",
+  "pattern": "leg_curl_standing"
  },
  {
   "id": "gym80-sygnum-3014-chest-crossover-machine",
@@ -2204,7 +2284,8 @@
    "Cable_Crossover/0.webp",
    "Cable_Crossover/1.webp"
   ],
-  "demoRef": "Cable_Crossover"
+  "demoRef": "Cable_Crossover",
+  "pattern": "cable_cross"
  },
  {
   "id": "gym80-sygnum-3016-seated-chest-press",
@@ -2232,7 +2313,8 @@
    "Leverage_Chest_Press/0.webp",
    "Leverage_Chest_Press/1.webp"
   ],
-  "demoRef": "Leverage_Chest_Press"
+  "demoRef": "Leverage_Chest_Press",
+  "pattern": "chest_press"
  },
  {
   "id": "gym80-sygnum-3017-kneeling-chinning-dipping-machine",
@@ -2261,7 +2343,8 @@
    "Dip_Machine/0.webp",
    "Dip_Machine/1.webp"
   ],
-  "demoRef": "Dip_Machine"
+  "demoRef": "Dip_Machine",
+  "pattern": "assist_dip_chin"
  },
  {
   "id": "gym80-sygnum-3018-standing-calf-raise-machine",
@@ -2286,7 +2369,8 @@
    "Standing_Calf_Raises/0.webp",
    "Standing_Calf_Raises/1.webp"
   ],
-  "demoRef": "Standing_Calf_Raises"
+  "demoRef": "Standing_Calf_Raises",
+  "pattern": "calf_standing"
  },
  {
   "id": "gym80-sygnum-3020-lat-pulldown-machine",
@@ -2314,7 +2398,8 @@
    "Wide-Grip_Lat_Pulldown/0.webp",
    "Wide-Grip_Lat_Pulldown/1.webp"
   ],
-  "demoRef": "Wide-Grip_Lat_Pulldown"
+  "demoRef": "Wide-Grip_Lat_Pulldown",
+  "pattern": "pulldown"
  },
  {
   "id": "gym80-sygnum-3021-butterfly-with-pads",
@@ -2341,7 +2426,8 @@
    "Butterfly/0.webp",
    "Butterfly/1.webp"
   ],
-  "demoRef": "Butterfly"
+  "demoRef": "Butterfly",
+  "pattern": "fly"
  },
  {
   "id": "gym80-sygnum-3022-butterfly",
@@ -2368,7 +2454,8 @@
    "Butterfly/0.webp",
    "Butterfly/1.webp"
   ],
-  "demoRef": "Butterfly"
+  "demoRef": "Butterfly",
+  "pattern": "fly"
  },
  {
   "id": "gym80-sygnum-3023n-incline-chest-press",
@@ -2396,7 +2483,8 @@
    "Leverage_Incline_Chest_Press/0.webp",
    "Leverage_Incline_Chest_Press/1.webp"
   ],
-  "demoRef": "Leverage_Incline_Chest_Press"
+  "demoRef": "Leverage_Incline_Chest_Press",
+  "pattern": "incline_press"
  },
  {
   "id": "gym80-pure-kraft-4018-t-bar-row",
@@ -2425,7 +2513,8 @@
    "Lying_T-Bar_Row/0.webp",
    "Lying_T-Bar_Row/1.webp"
   ],
-  "demoRef": "Lying_T-Bar_Row"
+  "demoRef": "Lying_T-Bar_Row",
+  "pattern": "tbar"
  },
  {
   "id": "gym80-pure-kraft-4023-45-degrees-linear-leg-press",
@@ -2453,7 +2542,8 @@
    "Leg_Press/0.webp",
    "Leg_Press/1.webp"
   ],
-  "demoRef": "Leg_Press"
+  "demoRef": "Leg_Press",
+  "pattern": "leg_press"
  },
  {
   "id": "gym80-pure-kraft-4026-seated-calf-raise",
@@ -2478,7 +2568,8 @@
    "Seated_Calf_Raise/0.webp",
    "Seated_Calf_Raise/1.webp"
   ],
-  "demoRef": "Seated_Calf_Raise"
+  "demoRef": "Seated_Calf_Raise",
+  "pattern": "calf_seated"
  },
  {
   "id": "gym80-pure-kraft-4038n-squat-machine",
@@ -2507,7 +2598,8 @@
    "Hack_Squat/0.webp",
    "Hack_Squat/1.webp"
   ],
-  "demoRef": "Hack_Squat"
+  "demoRef": "Hack_Squat",
+  "pattern": "squat_machine"
  },
  {
   "id": "gym80-pure-kraft-4159n-hack-squat",
@@ -2535,7 +2627,8 @@
    "Hack_Squat/0.webp",
    "Hack_Squat/1.webp"
   ],
-  "demoRef": "Hack_Squat"
+  "demoRef": "Hack_Squat",
+  "pattern": "hack"
  },
  {
   "id": "gym80-pure-kraft-4307-lying-abdominal",
@@ -2560,7 +2653,8 @@
    "Ab_Crunch_Machine/0.webp",
    "Ab_Crunch_Machine/1.webp"
   ],
-  "demoRef": "Ab_Crunch_Machine"
+  "demoRef": "Ab_Crunch_Machine",
+  "pattern": "crunch"
  },
  {
   "id": "gym80-pure-kraft-4311-lat-pulldown-dual",
@@ -2588,7 +2682,8 @@
    "Wide-Grip_Lat_Pulldown/0.webp",
    "Wide-Grip_Lat_Pulldown/1.webp"
   ],
-  "demoRef": "Wide-Grip_Lat_Pulldown"
+  "demoRef": "Wide-Grip_Lat_Pulldown",
+  "pattern": "pulldown"
  },
  {
   "id": "gym80-pure-kraft-4314-seated-leg-press-dual",
@@ -2616,7 +2711,8 @@
    "Leg_Press/0.webp",
    "Leg_Press/1.webp"
   ],
-  "demoRef": "Leg_Press"
+  "demoRef": "Leg_Press",
+  "pattern": "leg_press"
  },
  {
   "id": "gym80-pure-kraft-4317-ab-swing",
@@ -2641,7 +2737,8 @@
    "Ab_Crunch_Machine/0.webp",
    "Ab_Crunch_Machine/1.webp"
   ],
-  "demoRef": "Ab_Crunch_Machine"
+  "demoRef": "Ab_Crunch_Machine",
+  "pattern": "crunch"
  },
  {
   "id": "gym80-pure-kraft-4318-bent-over-row",
@@ -2670,7 +2767,8 @@
    "Leverage_Iso_Row/0.webp",
    "Leverage_Iso_Row/1.webp"
   ],
-  "demoRef": "Leverage_Iso_Row"
+  "demoRef": "Leverage_Iso_Row",
+  "pattern": "iso_row"
  },
  {
   "id": "gym80-pure-kraft-4319-low-row-dual",
@@ -2698,7 +2796,8 @@
    "Leverage_Iso_Row/0.webp",
    "Leverage_Iso_Row/1.webp"
   ],
-  "demoRef": "Leverage_Iso_Row"
+  "demoRef": "Leverage_Iso_Row",
+  "pattern": "low_row"
  },
  {
   "id": "gym80-pure-kraft-4320-shoulder-press-dual",
@@ -2726,7 +2825,8 @@
    "Leverage_Shoulder_Press/0.webp",
    "Leverage_Shoulder_Press/1.webp"
   ],
-  "demoRef": "Leverage_Shoulder_Press"
+  "demoRef": "Leverage_Shoulder_Press",
+  "pattern": "shoulder_press"
  },
  {
   "id": "gym80-pure-kraft-4321-gluteus-kick-machine",
@@ -2753,7 +2853,8 @@
    "One-Legged_Cable_Kickback/0.webp",
    "One-Legged_Cable_Kickback/1.webp"
   ],
-  "demoRef": "One-Legged_Cable_Kickback"
+  "demoRef": "One-Legged_Cable_Kickback",
+  "pattern": "glute_kick"
  },
  {
   "id": "gym80-pure-kraft-4322-seated-row-dual",
@@ -2782,7 +2883,8 @@
    "Seated_Cable_Rows/0.webp",
    "Seated_Cable_Rows/1.webp"
   ],
-  "demoRef": "Seated_Cable_Rows"
+  "demoRef": "Seated_Cable_Rows",
+  "pattern": "row_seated"
  },
  {
   "id": "gym80-pure-kraft-4324-45-degrees-pivot-leg-press",
@@ -2810,7 +2912,8 @@
    "Leg_Press/0.webp",
    "Leg_Press/1.webp"
   ],
-  "demoRef": "Leg_Press"
+  "demoRef": "Leg_Press",
+  "pattern": "leg_press"
  },
  {
   "id": "gym80-pure-kraft-4325-shoulder-lateral-raise-dual",
@@ -2835,6 +2938,7 @@
    "Cable_Seated_Lateral_Raise/0.webp",
    "Cable_Seated_Lateral_Raise/1.webp"
   ],
-  "demoRef": "Cable_Seated_Lateral_Raise"
+  "demoRef": "Cable_Seated_Lateral_Raise",
+  "pattern": "lateral_raise"
  }
 ]

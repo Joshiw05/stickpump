@@ -1,0 +1,364 @@
+package de.gymtracker.core.machines
+
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+/**
+ * Bewegungsmuster der Geräte (Schlüssel = `pattern` in `assets/machines.json`).
+ * Jede Animation ist selbst entworfen: Pose A (Start) und Pose B (Endposition) plus vereinfachtes Gerät.
+ */
+object MotionLibrary {
+
+    private fun p(x: Number, y: Number) = Pt(x.toFloat(), y.toFloat())
+    private fun line(x1: Number, y1: Number, x2: Number, y2: Number, w: Number = 1.6f, f: Follow = Follow.NONE, mirror: Boolean = false) =
+        MotionShape(ShapeKind.LINE, x1.toFloat(), y1.toFloat(), x2.toFloat(), y2.toFloat(), f, w.toFloat(), mirror)
+    private fun pad(x1: Number, y1: Number, x2: Number, y2: Number, f: Follow = Follow.NONE, w: Number = 3.2f, mirror: Boolean = false) =
+        MotionShape(ShapeKind.PAD, x1.toFloat(), y1.toFloat(), x2.toFloat(), y2.toFloat(), f, w.toFloat(), mirror)
+    private fun dot(x: Number, y: Number, r: Number = 1.8f, f: Follow = Follow.NONE, mirror: Boolean = false) =
+        MotionShape(ShapeKind.DOT, x.toFloat(), y.toFloat(), 0f, 0f, f, r.toFloat(), mirror)
+    private fun link(x: Number, y: Number, f: Follow, w: Number = 1.4f) =
+        MotionShape(ShapeKind.LINK, x.toFloat(), y.toFloat(), 0f, 0f, f, w.toFloat())
+
+    private fun rad(d: Float) = d * PI.toFloat() / 180f
+    private fun shoulderOf(hip: Pt, torso: Float) =
+        Pt(hip.x + MotionEngine.TORSO_LEN * cos(rad(torso)), hip.y + MotionEngine.TORSO_LEN * sin(rad(torso)))
+
+    /** Sitz, Sitzpfosten und Rückenpolster hinter dem Rumpf. */
+    private fun seat(hip: Pt, torso: Float, back: Boolean = true, backLen: Float = 21f): List<MotionShape> {
+        val out = mutableListOf(
+            pad(hip.x - 7, hip.y + 3.2f, hip.x + 7, hip.y + 3.2f),
+            line(hip.x, hip.y + 4.5f, hip.x, MotionEngine.FLOOR_Y, 2.2f),
+            line(hip.x - 6, MotionEngine.FLOOR_Y, hip.x + 6, MotionEngine.FLOOR_Y, 2.2f),
+        )
+        if (back) {
+            // Polster parallel zum Rumpf, um 3,6 Einheiten nach hinten versetzt.
+            val ux = cos(rad(torso))
+            val uy = sin(rad(torso))
+            val nx = uy
+            val ny = -ux // senkrecht, zeigt nach hinten
+            val o = 3.8f
+            val a = Pt(hip.x + nx * o + ux * 1f, hip.y + ny * o + uy * 1f)
+            val b = Pt(a.x + ux * backLen, a.y + uy * backLen)
+            out += pad(a.x, a.y, b.x, b.y)
+            out += line(a.x + ux * 2 + nx * 1.5f, a.y + uy * 2 + ny * 1.5f, hip.x - 2, MotionEngine.FLOOR_Y, 1.6f)
+        }
+        return out
+    }
+
+    private val SEAT_HIP = p(46, 53)
+    private const val SEAT_TORSO = -95f
+    private val SEAT_FOOT = p(60, 67)
+
+    private fun seated(
+        id: String,
+        handA: Pt, handB: Pt,
+        torso: Float = SEAT_TORSO,
+        hip: Pt = SEAT_HIP,
+        foot: Pt = SEAT_FOOT,
+        handMid: Pt? = null,
+        elbowDir: Int = 1,
+        focus: Focus = Focus.ARM,
+        extra: List<MotionShape> = emptyList(),
+        back: Boolean = true,
+    ) = MotionSpec(
+        id = id, focus = focus, hip = hip, torso = torso,
+        handA = handA, handB = handB, handMid = handMid, footA = foot, footB = foot,
+        elbowDir = elbowDir, shapes = seat(hip, torso, back) + extra,
+    )
+
+    val all: Map<String, MotionSpec> by lazy { build().associateBy { it.id } }
+
+    fun forPattern(pattern: String?): MotionSpec? = pattern?.let { all[it] }
+
+    private fun build(): List<MotionSpec> {
+        val list = mutableListOf<MotionSpec>()
+        val sh = shoulderOf(SEAT_HIP, SEAT_TORSO)
+
+        // --- Drücken ---
+        list += seated(
+            "chest_press", handA = p(sh.x + 5, sh.y + 5), handB = p(sh.x + 21, sh.y + 3),
+            extra = listOf(link(sh.x + 6, 12, Follow.HAND), dot(sh.x + 5, sh.y + 5, 2.0, Follow.HAND), line(sh.x + 6, 12, sh.x + 6, 6, 2.2), line(sh.x + 6, 6, 18, 6, 2.2)),
+        )
+        run {
+            val hip = p(48, 54)
+            val t = -115f
+            val s = shoulderOf(hip, t)
+            list += seated(
+                "incline_press", hip = hip, torso = t, foot = p(62, 67),
+                handA = p(s.x + 5, s.y - 1), handB = p(s.x + 15, s.y - 16),
+                extra = listOf(link(s.x + 26, s.y + 12, Follow.HAND), dot(s.x + 5, s.y - 1, 2.0, Follow.HAND)),
+            )
+        }
+        run {
+            val t = -85f
+            val s = shoulderOf(SEAT_HIP, t)
+            list += seated(
+                "decline_press", torso = t,
+                handA = p(s.x + 5, s.y + 6), handB = p(s.x + 19, s.y + 11),
+                extra = listOf(link(s.x + 8, 10, Follow.HAND), dot(s.x + 5, s.y + 6, 2.0, Follow.HAND), line(s.x + 8, 10, s.x + 8, 5, 2.2), line(s.x + 8, 5, 18, 5, 2.2)),
+            )
+        }
+        list += seated(
+            "shoulder_press", torso = -92f,
+            handA = p(sh.x + 5, sh.y - 1), handB = p(sh.x + 4, sh.y - 21),
+            extra = listOf(dot(sh.x + 5, sh.y - 1, 2.0, Follow.HAND), line(sh.x - 1, sh.y - 1, sh.x + 9, sh.y - 1, 1.8, Follow.HAND)),
+        )
+        list += seated(
+            "dip", torso = -92f,
+            handA = p(sh.x + 2, sh.y + 4), handB = p(sh.x + 3, sh.y + 21),
+            extra = listOf(dot(sh.x + 2, sh.y + 4, 2.0, Follow.HAND), link(sh.x + 14, sh.y - 2, Follow.HAND)),
+        )
+        // --- Ziehen ---
+        run {
+            val t = -88f
+            val s = shoulderOf(SEAT_HIP, t)
+            val chest = listOf(pad(s.x + 6, s.y + 2, s.x + 6, s.y + 14))
+            list += seated(
+                "row_seated", torso = t, back = false,
+                handA = p(s.x + 21, s.y + 4), handB = p(s.x + 4, s.y + 8),
+                extra = chest + listOf(link(84, s.y + 4, Follow.HAND), dot(s.x + 21, s.y + 4, 2.0, Follow.HAND)),
+            )
+            list += seated(
+                "iso_row", torso = -82f, back = false,
+                handA = p(s.x + 22, s.y + 6), handB = p(s.x + 5, s.y + 9),
+                extra = chest + listOf(link(s.x + 22, 60, Follow.HAND), dot(s.x + 22, s.y + 6, 2.0, Follow.HAND)),
+            )
+            list += seated(
+                "cable_row", torso = t, back = false, foot = p(66, 60),
+                handA = p(s.x + 21, s.y + 6), handB = p(s.x + 4, s.y + 9),
+                extra = listOf(link(90, 60, Follow.HAND), dot(s.x + 21, s.y + 6, 2.0, Follow.HAND), pad(71, 54, 71, 66)),
+            )
+            list += seated(
+                "high_row", torso = t, back = false,
+                handA = p(s.x + 14, s.y - 16), handB = p(s.x + 3, s.y + 6),
+                extra = chest + listOf(link(s.x + 22, 4, Follow.HAND), dot(s.x + 14, s.y - 16, 2.0, Follow.HAND)),
+            )
+        }
+        run {
+            val t = -75f
+            val s = shoulderOf(SEAT_HIP, t)
+            list += seated(
+                "low_row", torso = t, back = false,
+                handA = p(s.x + 16, s.y + 17), handB = p(s.x + 1, s.y + 12),
+                extra = listOf(pad(s.x + 5, s.y + 3, s.x + 4, s.y + 15), link(s.x + 18, 66, Follow.HAND), dot(s.x + 16, s.y + 17, 2.0, Follow.HAND)),
+            )
+        }
+        run {
+            val t = -100f
+            val hip = SEAT_HIP
+            val s = shoulderOf(hip, t)
+            val bar = { y: Float -> line(s.x - 6, y, s.x + 12, y, 1.8, Follow.HAND) }
+            val thigh = pad(hip.x + 8, hip.y - 4.5f, hip.x + 15, hip.y - 4.5f)
+            list += seated(
+                "pulldown", torso = t, back = false,
+                handA = p(s.x + 5, s.y - 21), handB = p(s.x + 6, s.y - 2),
+                extra = listOf(thigh, bar(s.y - 21), link(s.x + 4, 3, Follow.HAND), line(s.x + 4, 3, 18, 3, 2.2)),
+            )
+            list += seated(
+                "pulldown_front", torso = -96f, back = false,
+                handA = p(s.x + 8, s.y - 20), handB = p(s.x + 8, s.y + 1),
+                extra = listOf(thigh, dot(s.x + 8, s.y - 20, 2.0, Follow.HAND), link(s.x - 10, 8, Follow.HAND)),
+            )
+            list += MotionSpec(
+                id = "assist_dip_chin", focus = Focus.ARM,
+                hip = p(46, 50), hipB = p(46, 42), torso = -88f,
+                handA = p(48, 6.5), handB = p(48, 6.5),
+                footA = p(33, 62), footB = p(33, 54), kneeDir = 1,
+                shapes = listOf(
+                    line(40, 6.5, 58, 6.5, 2.4), line(58, 6.5, 58, 68, 2.4),
+                    pad(30, 65.5, 46, 65.5, Follow.FOOT), line(38, 67, 38, 68, 1.6, Follow.FOOT),
+                ),
+            )
+        }
+        list += seated(
+            "pullover", torso = -95f,
+            handA = p(sh.x - 2, sh.y - 20), handB = p(sh.x + 10, sh.y + 16), handMid = p(sh.x + 24, sh.y - 12),
+            extra = listOf(dot(sh.x - 2, sh.y - 20, 2.0, Follow.HAND), link(sh.x, sh.y, Follow.HAND, 1.2)),
+        )
+        // T-Bar-Rudern (stehend, Brust auf Polster)
+        run {
+            val hip = p(40, 38)
+            val t = -22f
+            val s = shoulderOf(hip, t)
+            list += MotionSpec(
+                id = "tbar", hip = hip, torso = t,
+                handA = p(s.x + 2, s.y + 21), handB = p(s.x - 4, s.y + 9),
+                footA = p(42, 67), footB = p(42, 67), elbowDir = 1, stackX = null,
+                shapes = listOf(
+                    pad(s.x - 12, s.y + 9, s.x + 2, s.y + 3.5f), line(s.x - 5, s.y + 7, 40, 68, 1.8),
+                    link(90, 64, Follow.HAND), dot(s.x + 2, s.y + 21, 2.0, Follow.HAND), dot(80, 60, 5.5, Follow.HAND),
+                ),
+            )
+        }
+        // --- Arme ---
+        run {
+            val t = -80f
+            val hip = SEAT_HIP
+            val s = shoulderOf(hip, t)
+            list += seated(
+                "biceps", torso = t, back = false,
+                handA = p(s.x + 18, s.y + 13), handB = p(s.x + 6, s.y - 4),
+                extra = listOf(pad(s.x + 4, s.y + 5, s.x + 13, s.y + 11), line(s.x + 9, s.y + 10, s.x + 9, 68, 1.8), dot(s.x + 18, s.y + 13, 2.0, Follow.HAND)),
+            )
+            list += seated(
+                "triceps", torso = -86f, back = true,
+                handA = p(s.x + 6, s.y - 4), handB = p(s.x + 18, s.y + 13),
+                extra = listOf(pad(s.x + 4, s.y + 5, s.x + 13, s.y + 11), dot(s.x + 6, s.y - 4, 2.0, Follow.HAND)),
+            )
+        }
+        list += MotionSpec(
+            id = "shrug", focus = Focus.TORSO, hip = p(46, 37.6f), torso = -90f,
+            handA = p(47, 38), handB = p(47, 34.5f), footA = p(47, 67), footB = p(47, 67), stackX = null,
+            shapes = listOf(line(38, 38, 56, 38, 2.0, Follow.HAND), dot(38, 38, 4.5, Follow.HAND), dot(56, 38, 4.5, Follow.HAND)),
+        )
+        // --- Beine ---
+        val legSeat = SEAT_HIP
+        val handsOnSeat = p(legSeat.x + 2, legSeat.y + 1)
+        list += MotionSpec(
+            id = "leg_ext", focus = Focus.LEG, hip = legSeat, torso = -100f,
+            handA = handsOnSeat, handB = handsOnSeat, footA = p(59, 67), footB = p(74, 49),
+            shapes = seat(legSeat, -100f) + listOf(pad(60, 62.5f, 60, 66.5f, Follow.FOOT), link(61, 52.5f, Follow.FOOT, 1.6)),
+        )
+        list += MotionSpec(
+            id = "leg_curl_seated", focus = Focus.LEG, hip = legSeat, torso = -100f,
+            handA = handsOnSeat, handB = handsOnSeat, footA = p(74, 51), footB = p(55, 66),
+            shapes = seat(legSeat, -100f) + listOf(pad(54, 48.5f, 61, 48.5f), pad(68, 55.5f, 74, 55.5f, Follow.FOOT), link(61, 53, Follow.FOOT, 1.6)),
+        )
+        list += MotionSpec(
+            id = "leg_curl_lying", focus = Focus.LEG, hip = p(52, 47), torso = 180f,
+            handA = p(25, 57), handB = p(25, 57), footA = p(81, 48), footB = p(66, 31), kneeDir = 1, stackX = 92f,
+            shapes = listOf(pad(22, 51, 66, 51), line(26, 52, 26, 68, 2.0), line(60, 52, 60, 68, 2.0), pad(75, 45, 80, 45, Follow.FOOT), link(67, 50, Follow.FOOT, 1.6)),
+        )
+        list += MotionSpec(
+            id = "leg_curl_standing", focus = Focus.LEG, hip = p(46, 37.5), torso = -84f,
+            handA = p(56, 26), handB = p(56, 26), footA = p(47, 67), footB = p(31, 55), farFoot = p(47, 67),
+            shapes = listOf(pad(52, 38, 52, 47), line(52, 42, 64, 42, 1.6), line(64, 20, 64, 68, 2.2), dot(56, 26, 1.8),
+                pad(44.5f, 62, 44.5f, 66, Follow.FOOT), link(52, 48, Follow.FOOT, 1.6)),
+        )
+        run {
+            val hip = p(40, 52)
+            val t = -125f
+            list += MotionSpec(
+                id = "leg_press", focus = Focus.LEG, hip = hip, torso = t,
+                handA = p(42, 55), handB = p(42, 55), footA = p(53, 42), footB = p(66, 33), kneeDir = -1,
+                shapes = seat(hip, t, backLen = 22f) + listOf(line(53, 35, 59, 49, 2.6, Follow.FOOT), line(70, 30, 92, 68, 1.6), line(56, 42, 70, 30, 1.2, Follow.FOOT)),
+            )
+        }
+        fun squat(id: String, t: Float, hipA: Pt, hipB: Pt, foot: Pt, rail: Boolean): MotionSpec {
+            val sA = shoulderOf(hipA, t)
+            val sB = shoulderOf(hipB, t)
+            val ux = cos(rad(t))
+            val uy = sin(rad(t))
+            val nx = uy
+            val ny = -ux
+            val shapes = mutableListOf(
+                pad(sA.x + nx * 4f, sA.y + ny * 4f, hipA.x + nx * 4f + ux * 6, hipA.y + ny * 4f + uy * 6, Follow.HIP),
+                pad(sA.x - 1, sA.y - 1, sA.x + 4, sA.y + 1, Follow.HIP, 2.6),
+                line(foot.x - 4, foot.y + 1.2f, foot.x + 10, foot.y + 1.2f, 2.4),
+            )
+            if (rail) shapes += line(hipA.x + nx * 7f - ux * 30, hipA.y + ny * 7f - uy * 30, hipB.x + nx * 7f + ux * 8, MotionEngine.FLOOR_Y, 1.8)
+            return MotionSpec(
+                id = id, focus = Focus.LEG, hip = hipA, hipB = hipB, torso = t,
+                handA = p(sA.x + 3, sA.y - 1), handB = p(sB.x + 3, sB.y - 1),
+                footA = foot, footB = foot, stackX = null, shapes = shapes,
+            )
+        }
+        list += squat("hack", -105f, p(46, 38), p(49.5f, 51.5f), p(52, 66.5f), rail = true)
+        list += squat("squat_machine", -96f, p(44, 38), p(41, 52), p(50, 66.5f), rail = true)
+        list += MotionSpec(
+            id = "calf_seated", focus = Focus.LEG, hip = legSeat, torso = -95f,
+            handA = p(57, 46), handB = p(57, 46), footA = p(61, 67.5f), footB = p(61, 64), stackX = null,
+            shapes = seat(legSeat, -95f, back = false) + listOf(pad(53, 47.8f, 64, 47.8f, Follow.FOOT), line(64, 47.8f, 66, 68, 1.6), pad(61, 68.6f, 68, 68.6f, w = 2.0)),
+        )
+        list += MotionSpec(
+            id = "calf_standing", focus = Focus.LEG, hip = p(46, 38.5), hipB = p(46, 34.5), torso = -90f,
+            handA = p(50, 17), handB = p(50, 13), footA = p(47, 67.5f), footB = p(47, 63.5f), stackX = 12f,
+            shapes = listOf(pad(43, 15.5f, 50, 15.5f, Follow.HIP), line(50, 15.5f, 60, 15.5f, 1.6, Follow.HIP), line(60, 10, 60, 68, 2.2), pad(46, 68.6f, 54, 68.6f, w = 2.0)),
+        )
+        list += MotionSpec(
+            id = "glute_kick", focus = Focus.LEG, hip = p(44, 40), torso = -18f,
+            handA = p(68, 38), handB = p(68, 38), footA = p(52, 62), footB = p(20, 46), footMid = p(28, 62),
+            farFoot = p(46, 67), stackX = 88f,
+            shapes = listOf(pad(52, 37, 64, 33), line(58, 36, 58, 68, 2.0), line(68, 32, 68, 68, 2.0), dot(68, 38, 1.8),
+                pad(53, 59, 53, 64, Follow.FOOT), link(46, 54, Follow.FOOT, 1.6)),
+        )
+        list += MotionSpec(
+            id = "glute_ham", focus = Focus.LEG, hip = p(54, 40), torso = 180f,
+            handA = p(30, 55), handB = p(30, 55), footA = p(55, 67), footB = p(83, 41), footMid = p(78, 66), stackX = null,
+            shapes = listOf(pad(24, 44, 55, 44), line(30, 45, 30, 68, 2.0), line(50, 45, 50, 68, 2.0), pad(56, 63, 61, 63, Follow.FOOT), link(56, 45, Follow.FOOT, 1.6)),
+        )
+        // --- Rumpf ---
+        run {
+            val hip = SEAT_HIP
+            val sA = shoulderOf(hip, -95f)
+            val sB = shoulderOf(hip, -55f)
+            list += MotionSpec(
+                id = "crunch", focus = Focus.TORSO, hip = hip, torso = -95f, torsoB = -55f,
+                handA = p(sA.x + 4, sA.y + 2), handB = p(sB.x + 4, sB.y + 2), footA = SEAT_FOOT, footB = SEAT_FOOT,
+                shapes = seat(hip, -95f, back = false) + listOf(pad(sA.x + 3, sA.y - 1, sA.x + 7, sA.y + 6, Follow.SHOULDER), link(sA.x - 12, sA.y - 6, Follow.SHOULDER, 1.6)),
+            )
+            val lA = shoulderOf(hip, -62f)
+            val lB = shoulderOf(hip, -100f)
+            list += MotionSpec(
+                id = "low_back", focus = Focus.TORSO, hip = hip, torso = -62f, torsoB = -100f,
+                handA = p(lA.x + 3, lA.y + 7), handB = p(lB.x + 3, lB.y + 7), footA = SEAT_FOOT, footB = SEAT_FOOT,
+                shapes = seat(hip, -95f, back = false) + listOf(pad(lA.x - 4.5f, lA.y + 1, lA.x - 1, lA.y + 6, Follow.SHOULDER), link(hip.x - 12, hip.y - 10, Follow.SHOULDER, 1.6)),
+            )
+            list += MotionSpec(
+                id = "neck", focus = Focus.TORSO, hip = hip, torso = -93f, torsoB = -84f,
+                handA = p(sh.x + 5, sh.y + 21), handB = p(sh.x + 5, sh.y + 21), footA = SEAT_FOOT, footB = SEAT_FOOT,
+                shapes = seat(hip, -93f, back = false) + listOf(pad(sh.x + 6, sh.y - 10, sh.x + 6, sh.y - 5, Follow.SHOULDER), link(sh.x + 18, sh.y - 7, Follow.SHOULDER, 1.6)),
+            )
+        }
+        // --- Vorderansicht (Bewegungen zur Seite) ---
+        val fHip = p(50, 52)
+        val frontSeat = listOf(pad(38, 55.5f, 62, 55.5f), line(50, 56, 50, 68, 2.2), line(42, 68, 58, 68, 2.2))
+        val seatedLegs = { k: Pt, f: Pt -> Triple(k, f, k) }
+        list += MotionSpec(
+            id = "abductor", view = MotionView.FRONT, focus = Focus.LEG, hip = fHip,
+            handA = p(4, 22), handB = p(4, 22), elbowA = p(3, 11), elbowB = p(3, 11),
+            kneeA = p(2, 6), kneeB = p(12, 5), footA = p(2, 15), footB = p(9, 15), stackX = null,
+            shapes = frontSeat + listOf(pad(fHip.x + 4.5f + 2 + 2.2f, 54, fHip.x + 4.5f + 2 + 2.2f, 60, Follow.KNEE, mirror = true)),
+        ).also { seatedLegs(it.kneeA!!, it.footA) }
+        list += MotionSpec(
+            id = "adductor", view = MotionView.FRONT, focus = Focus.LEG, hip = fHip,
+            handA = p(4, 22), handB = p(4, 22), elbowA = p(3, 11), elbowB = p(3, 11),
+            kneeA = p(13, 5), kneeB = p(1.5f, 6), footA = p(10, 15), footB = p(2, 15), stackX = null,
+            shapes = frontSeat + listOf(pad(fHip.x + 4.5f + 13 - 2.2f, 54, fHip.x + 4.5f + 13 - 2.2f, 60, Follow.KNEE, mirror = true)),
+        )
+        val frontShoulder = Pt(fHip.x + 8.5f, fHip.y - MotionEngine.TORSO_LEN + 2f)
+        list += MotionSpec(
+            id = "lateral_raise", view = MotionView.FRONT, focus = Focus.ARM, hip = fHip,
+            elbowA = p(2.5f, 10.5f), elbowB = p(10.5f, -1.5f), handA = p(5, 20), handB = p(20, -1),
+            kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15),
+            shapes = frontSeat + listOf(pad(frontShoulder.x + 2.5f + 2.6f, frontShoulder.y + 5, frontShoulder.x + 2.5f + 2.6f, frontShoulder.y + 10, Follow.ELBOW, mirror = true),
+                line(frontShoulder.x + 1, frontShoulder.y - 3, 80, frontShoulder.y - 3, 1.4)),
+        )
+        list += MotionSpec(
+            id = "fly", view = MotionView.FRONT, focus = Focus.ARM, hip = fHip,
+            elbowA = p(13, 1), elbowB = p(4, 2), handA = p(13, -10), handB = p(1.5f, -9),
+            kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15),
+            shapes = frontSeat + listOf(pad(frontShoulder.x + 13, frontShoulder.y - 8, frontShoulder.x + 13, frontShoulder.y + 1, Follow.HAND, mirror = true)),
+        )
+        list += MotionSpec(
+            id = "rear_delt", view = MotionView.FRONT, focus = Focus.ARM, hip = fHip,
+            elbowA = p(-1, 9), elbowB = p(11, 0.5f), handA = p(-6, 16), handB = p(21, 1),
+            kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15),
+            shapes = frontSeat + listOf(dot(frontShoulder.x - 6, frontShoulder.y + 16, 2.0, Follow.HAND, mirror = true)),
+        )
+        list += MotionSpec(
+            id = "cable_cross", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 38),
+            elbowA = p(11, -4), elbowB = p(5, 6), handA = p(21, -10), handB = p(-7, 13),
+            kneeA = p(2, 15), footA = p(3, 30), footB = p(3, 30), stackX = null,
+            shapes = listOf(line(88, 6, 88, 68, 2.2, mirror = true), link(87, 8, Follow.HAND), dot(frontShoulder.x + 21, 38 - 20 - 10f, 1.8, Follow.HAND, mirror = true)),
+        )
+        list += MotionSpec(
+            id = "rotary", view = MotionView.FRONT, focus = Focus.TORSO, hip = fHip, shoulderScaleB = 0.45f,
+            elbowA = p(6, 6), elbowB = p(4, 6), handA = p(-2, 9), handB = p(-3, 9),
+            kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15),
+            shapes = frontSeat + listOf(pad(41, 33, 59, 33, Follow.SHOULDER)),
+        )
+        return list
+    }
+}

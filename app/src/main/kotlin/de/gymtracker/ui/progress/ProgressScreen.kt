@@ -329,6 +329,7 @@ private fun LevelsTab(vm: ProgressViewModel) {
     val parsed = unit.parse(weightText)
     val invalid = weightText.isNotBlank() && (parsed == null || parsed < 30.0 || parsed > 300.0)
 
+    BodyDataCard()
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
             value = weightText,

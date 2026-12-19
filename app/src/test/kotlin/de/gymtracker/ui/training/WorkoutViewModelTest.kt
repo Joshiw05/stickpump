@@ -151,4 +151,22 @@ class WorkoutViewModelTest {
         assertTrue(prev.getValue(ex).any { it.weightKg == 70.0 && it.reps == 9 })
         collector.cancel()
     }
+
+    @Test
+    fun selectionFollowsAddedExerciseAndSticksAfterCompletingSets() = runTest {
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
+        startWithExercise()
+        val first = vm.session.value!!.exercises.single().sessionExercise.id
+        assertEquals(first, vm.selectedId.value) // die zuerst hinzugefügte Übung wird angezeigt
+        val second = db.exerciseDao().insert(ExerciseEntity(name = "Kniebeuge", equipment = Equipment.BARBELL))
+        vm.addExercise(second)
+        vm.session.first { it?.exercises?.size == 2 }
+        val secondId = vm.session.value!!.exercises.first { it.exercise.id == second }.sessionExercise.id
+        assertEquals(secondId, vm.selectedId.value) // neu hinzugefügt wird angezeigt
+        vm.select(first)
+        val set = vm.session.value!!.exercises.first { it.sessionExercise.id == first }.sets.single()
+        vm.setCompleted(set.copy(weightKg = 80.0, reps = 5), true)
+        assertEquals(first, vm.selectedId.value) // kein Springen nach dem Abhaken
+        collector.cancel()
+    }
 }

@@ -1,0 +1,75 @@
+package de.gymtracker.data.backup
+
+import android.content.Context
+import android.net.Uri
+import android.provider.DocumentsContract
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.InputStream
+import java.io.OutputStream
+
+/** Eine Datei im Sicherungsordner. [id] ist bei SAF die Dokument-URI. */
+data class FolderEntry(val name: String, val id: String, val size: Long, val modifiedMs: Long)
+
+/** Zugriff auf den vom Nutzer gewählten Sicherungsordner. Abstrahiert, damit die Logik ohne SAF testbar ist. */
+interface BackupFolder {
+    suspend fun list(): List<FolderEntry>
+    suspend fun create(name: String): FolderEntry
+    suspend fun openForWrite(entry: FolderEntry): OutputStream
+    suspend fun openForRead(entry: FolderEntry): InputStream
+    suspend fun delete(entry: FolderEntry)
+}
+
+/** SAF-Ordner (Tree-URI mit dauerhafter Berechtigung): Google Drive, Nextcloud, lokale Ordner usw. */
+class SafBackupFolder(private val context: Context, private val tree: Uri) : BackupFolder {
+    private val resolver get() = context.contentResolver
+
+    private val rootDoc: Uri
+        get() = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+
+    override suspend fun list(): List<FolderEntry> = withContext(Dispatchers.IO) {
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        val projection = arrayOf(
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_SIZE,
+            DocumentsContract.Document.COLUMN_LAST_MODIFIED,
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
+        )
+        val cursor = resolver.query(children, projection, null, null, null)
+            ?: throw BackupException("Der Sicherungsordner ist nicht erreichbar.")
+        cursor.use { c ->
+            buildList {
+                while (c.moveToNext()) {
+                    if (c.getString(4) == DocumentsContract.Document.MIME_TYPE_DIR) continue
+                    val docUri = DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0))
+                    add(FolderEntry(c.getString(1).orEmpty(), docUri.toString(), if (c.isNull(2)) 0L else c.getLong(2), if (c.isNull(3)) 0L else c.getLong(3)))
+                }
+            }
+        }
+    }
+
+    override suspend fun create(name: String): FolderEntry = withContext(Dispatchers.IO) {
+        val uri = try {
+            DocumentsContract.createDocument(resolver, rootDoc, "application/zip", name)
+        } catch (e: Exception) {
+            throw BackupException("Im Sicherungsordner konnte keine Datei angelegt werden. Bitte den Ordner neu wählen.", e)
+        } ?: throw BackupException("Im Sicherungsordner konnte keine Datei angelegt werden. Bitte den Ordner neu wählen.")
+        // Manche Anbieter hängen eine Endung an oder ändern den Namen; der echte Name zählt für die Rotation.
+        val real = resolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: name
+        FolderEntry(real, uri.toString(), 0L, 0L)
+    }
+
+    override suspend fun openForWrite(entry: FolderEntry): OutputStream = withContext(Dispatchers.IO) {
+        resolver.openOutputStream(Uri.parse(entry.id), "wt") ?: throw BackupException("Sicherungsdatei konnte nicht geöffnet werden.")
+    }
+
+    override suspend fun openForRead(entry: FolderEntry): InputStream = withContext(Dispatchers.IO) {
+        resolver.openInputStream(Uri.parse(entry.id)) ?: throw BackupException("Sicherungsdatei konnte nicht geöffnet werden.")
+    }
+
+    override suspend fun delete(entry: FolderEntry) {
+        withContext(Dispatchers.IO) { DocumentsContract.deleteDocument(resolver, Uri.parse(entry.id)) }
+    }
+}
