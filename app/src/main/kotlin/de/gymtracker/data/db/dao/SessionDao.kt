@@ -1,0 +1,95 @@
+package de.gymtracker.data.db.dao
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+import de.gymtracker.core.model.Muscle
+import de.gymtracker.data.db.entity.CardioLogEntity
+import de.gymtracker.data.db.entity.LoggedSetEntity
+import de.gymtracker.data.db.entity.SessionExerciseEntity
+import de.gymtracker.data.db.entity.SessionFull
+import de.gymtracker.data.db.entity.SetHistoryRow
+import de.gymtracker.data.db.entity.WorkoutSessionEntity
+import kotlinx.coroutines.flow.Flow
+import java.time.Instant
+
+@Dao
+interface SessionDao {
+
+    @Insert suspend fun insertSession(session: WorkoutSessionEntity): Long
+    @Update suspend fun updateSession(session: WorkoutSessionEntity)
+    @Delete suspend fun deleteSession(session: WorkoutSessionEntity)
+
+    @Insert suspend fun insertSessionExercise(exercise: SessionExerciseEntity): Long
+    @Update suspend fun updateSessionExercise(exercise: SessionExerciseEntity)
+    @Delete suspend fun deleteSessionExercise(exercise: SessionExerciseEntity)
+
+    @Insert suspend fun insertSet(set: LoggedSetEntity): Long
+    @Update suspend fun updateSet(set: LoggedSetEntity)
+    @Delete suspend fun deleteSet(set: LoggedSetEntity)
+
+    @Insert suspend fun insertCardio(log: CardioLogEntity): Long
+    @Update suspend fun updateCardio(log: CardioLogEntity)
+    @Delete suspend fun deleteCardio(log: CardioLogEntity)
+
+    /** Laufende Session (endedAt ist null), höchstens eine. */
+    @Query("SELECT * FROM workout_session WHERE endedAt IS NULL ORDER BY startedAt DESC LIMIT 1")
+    fun observeRunning(): Flow<WorkoutSessionEntity?>
+
+    @Transaction
+    @Query("SELECT * FROM workout_session WHERE id = :id")
+    fun observeFull(id: Long): Flow<SessionFull?>
+
+    @Transaction
+    @Query("SELECT * FROM workout_session WHERE id = :id")
+    suspend fun getFull(id: Long): SessionFull?
+
+    @Query("SELECT * FROM workout_session WHERE endedAt IS NOT NULL ORDER BY startedAt DESC")
+    fun observeHistory(): Flow<List<WorkoutSessionEntity>>
+
+    @Query("UPDATE workout_session SET endedAt = :endedAt WHERE id = :id")
+    suspend fun finish(id: Long, endedAt: Instant)
+
+    /** Arbeitssätze einer Übung, neueste zuerst. Grundlage für Progression und Charts. */
+    @Query(
+        """
+        SELECT s.id AS sessionId, s.startedAt AS startedAt, l.weightKg AS weightKg,
+               l.reps AS reps, l.rir AS rir, l.setType AS setType
+        FROM logged_set l
+        JOIN session_exercise se ON se.id = l.sessionExerciseId
+        JOIN workout_session s ON s.id = se.sessionId
+        WHERE se.exerciseId = :exerciseId AND l.setType = 'WORKING' AND l.isCompleted = 1
+          AND s.endedAt IS NOT NULL
+        ORDER BY s.startedAt DESC, l.position ASC
+        LIMIT :limit
+        """,
+    )
+    suspend fun workingSetHistory(exerciseId: Long, limit: Int = 200): List<SetHistoryRow>
+
+    /**
+     * Gewichtetes Wochenvolumen je Muskel im Zeitraum [from, to).
+     * Primär zählt 1.0, sekundär [secondaryWeight]. Nur abgeschlossene Arbeitssätze.
+     */
+    @Query(
+        """
+        SELECT m.muscle AS muscle,
+               SUM(CASE WHEN m.role = 'PRIMARY' THEN 1.0 ELSE :secondaryWeight END) AS sets
+        FROM logged_set l
+        JOIN session_exercise se ON se.id = l.sessionExerciseId
+        JOIN workout_session s ON s.id = se.sessionId
+        JOIN exercise_muscle m ON m.exerciseId = se.exerciseId
+        WHERE l.setType = 'WORKING' AND l.isCompleted = 1
+          AND s.startedAt >= :from AND s.startedAt < :to
+        GROUP BY m.muscle
+        """,
+    )
+    suspend fun volumeByMuscle(from: Instant, to: Instant, secondaryWeight: Double = 0.5): List<MuscleVolumeRow>
+}
+
+data class MuscleVolumeRow(
+    val muscle: Muscle,
+    val sets: Double,
+)
