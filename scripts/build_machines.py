@@ -21,6 +21,8 @@ P = {
    ["Sitz so einstellen, dass die Griffe auf Höhe der unteren Brust starten.", "Rücken fest anlegen, Brustkorb heben.", "Schräg nach unten/vorn drücken.", "Langsam zurück, Spannung halten."]),
  "fly": ("Butterfly", ["CHEST"], ["FRONT_DELTS"], "ISOLATION", "PUSH",
    ["Sitzhöhe so wählen, dass Ellbogen/Unterarme etwa auf Schulterhöhe liegen.", "Brust raus, Schulterblätter an die Lehne.", "Arme in einem Bogen vor der Brust zusammenführen.", "Langsam öffnen, Dehnung in der Brust, nicht über die Schulterlinie hinaus."]),
+ "fly_straight": ("Butterfly", ["CHEST"], ["FRONT_DELTS"], "ISOLATION", "PUSH",
+   ["Sitzhöhe so wählen, dass die Griffe auf Schulterhöhe liegen.", "Griffe mit fast gestreckten Armen fassen, Ellbogen leicht gebeugt und fixiert.", "Arme in einem weiten Bogen vor der Brust zusammenführen.", "Langsam öffnen bis zur Dehnung in der Brust, Ellbogenwinkel bleibt gleich."]),
  "shoulder_press": ("Leverage_Shoulder_Press", ["FRONT_DELTS"], ["SIDE_DELTS", "TRICEPS"], "COMPOUND", "PUSH",
    ["Sitz so einstellen, dass die Griffe auf Kinn-/Schulterhöhe starten.", "Rücken anlegen, Rumpf anspannen.", "Griffe nach oben drücken, Ellbogen nicht ganz sperren.", "Kontrolliert bis auf Schulterhöhe absenken."]),
  "lateral_raise": ("Cable_Seated_Lateral_Raise", ["SIDE_DELTS"], [], "ISOLATION", "PUSH",
@@ -102,7 +104,7 @@ M = []
 for model, name, pat in [
  ("RS-1103","Triceps Extension","triceps"),("RS-1502","Lateral Raise","lateral_raise"),("RS-2101","Seated Dip","dip"),
  ("RS-2102","Biceps Curl","biceps"),("RS-2201","Lat Pulldown","pulldown"),("RS-2203","Seated Mid Row","row_seated"),
- ("RS-2204","Low Back","low_back"),("RS-2301","Chest Press","chest_press"),("RS-2302","Pec Fly","fly"),
+ ("RS-2204","Low Back","low_back"),("RS-2301","Chest Press","chest_press"),("RS-2302","Pec Fly","fly_straight"),
  ("RS-2401","Leg Extension","leg_ext"),("RS-2402","Leg Curl","leg_curl_seated"),("RS-2403","Leg Press","leg_press"),
  ("RS-2406","Inner Thigh","adductor"),("RS-2407","Outer Thigh","abductor"),("RS-2408","Prone Leg Curl","leg_curl_lying"),
  ("RS-2412","Glute Master","glute_kick"),("RS-2415","Rotary Calf","calf_seated"),("RS-2501","Shoulder Press","shoulder_press"),
@@ -121,7 +123,7 @@ for name, pat in [("4-Way Neck","neck"),("T-Bar Row","tbar"),("Iso-Lateral Bench
  ("Iso-Lateral Incline Press","incline_press"),("Iso-Lateral Low Row","low_row"),("Iso-Lateral Row","iso_row"),
  ("Iso-Lateral Shoulder Press","shoulder_press"),("Iso-Lateral Super Incline Press","incline_press"),("Iso-Lateral Wide Chest","fly"),
  ("Iso-Lateral Wide Pulldown","pulldown"),("Lateral Raise","lateral_raise"),("Pullover","pullover"),("Seated Biceps","biceps"),
- ("Seated Dip","dip"),("Seated / Standing Shrug","shrug"),("Super Fly","fly"),("Iso-Lateral T-Bar Row","tbar"),
+ ("Seated Dip","dip"),("Seated / Standing Shrug","shrug"),("Super Fly","fly_straight"),("Iso-Lateral T-Bar Row","tbar"),
  ("Glute Ham / Reverse Hyper","glute_ham"),("Glute Drive","glute_kick"),("Iso-Lateral Leg Curl","leg_curl_lying"),
  ("Hack Squat","hack"),("Linear Leg Press","leg_press"),("Seated Calf Raise","calf_seated"),("Iso-Lateral Leg Extension","leg_ext"),
  ("Pendulum-X Squat","squat_machine"),("Super Squat Press","squat_machine"),("Reverse V-Squat","squat_machine"),("Belt Squat","squat_machine")]:
@@ -134,7 +136,7 @@ for model, name, pat in [
  ("3011","Triceps Extension","triceps"),("3012N","Pull Over Machine","pullover"),("3013","Standing Leg Curl","leg_curl_standing"),
  ("3014","Chest Crossover Machine","cable_cross"),("3016","Seated Chest Press","chest_press"),
  ("3017","Kneeling / Chinning-Dipping Machine","assist_dip_chin"),("3018","Standing Calf Raise Machine","calf_standing"),
- ("3020","Lat Pulldown Machine","pulldown"),("3021","Butterfly with Pads","fly"),("3022","Butterfly","fly"),("3023N","Incline Chest Press","incline_press")]:
+ ("3020","Lat Pulldown Machine","pulldown"),("3021","Butterfly with Pads","fly"),("3022","Butterfly","fly_straight"),("3023N","Incline Chest Press","incline_press")]:
     M.append(m(G, "Sygnum", "STACK", name, pat, model))
 # Gym80 Pure Kraft (Plate-Loaded)
 for model, name, pat in [

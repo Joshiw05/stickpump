@@ -68,7 +68,8 @@ interface ExerciseDao {
         """
         SELECT * FROM exercise
         WHERE isArchived = 0
-          AND (name LIKE '%' || :query || '%' OR nameEn LIKE '%' || :query || '%')
+          AND (REPLACE(REPLACE(name, ' ', ''), '-', '') LIKE '%' || REPLACE(REPLACE(:query, ' ', ''), '-', '') || '%'
+               OR REPLACE(REPLACE(nameEn, ' ', ''), '-', '') LIKE '%' || REPLACE(REPLACE(:query, ' ', ''), '-', '') || '%')
           AND (:filterEquipment = 0 OR equipment IN (:equipment))
         ORDER BY name COLLATE NOCASE
         """,

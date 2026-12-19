@@ -48,13 +48,16 @@ class WorkoutViewModelToolsTest {
     private lateinit var vm: WorkoutViewModel
     private lateinit var timerCollector: kotlinx.coroutines.Job
 
+    private lateinit var settings: SettingsStore
+
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         db = Room.inMemoryDatabaseBuilder(ctx, GymDatabase::class.java).allowMainThreadQueries().build()
         repo = WorkoutRepository(db, db.sessionDao(), db.programDao(), ProgressionService(db))
-        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), SettingsStore(ctx))
+        settings = SettingsStore(ctx)
+        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), settings)
         seen.clear()
         timerCollector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher()).launch { vm.restTimer.collect { seen += it } }
     }
@@ -84,6 +87,7 @@ class WorkoutViewModelToolsTest {
 
     private suspend fun withWorkingSets(vararg ids: Long, sets: Int = 1): List<Long> {
         val s = repo.startSession("T", Instant.now())
+        settings.setRestEnabled(s, true) // Pausen sind standardmäßig aus
         return ids.map { id ->
             val se = repo.addExercise(s, id)
             repeat(sets - 1) { repo.addSet(se) }

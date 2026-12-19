@@ -341,6 +341,14 @@ object MotionLibrary {
             kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15),
             shapes = frontSeat + listOf(pad(frontShoulder.x + 13, frontShoulder.y - 8, frontShoulder.x + 13, frontShoulder.y + 1, Follow.HAND, mirror = true)),
         )
+        // Butterfly mit gestreckten Armen (Griffe): Arme waagrecht zur Seite, dann vor der Brust zusammen.
+        // Gegenstück zu "fly" (Polster, Unterarme senkrecht, Ellbogen 90°).
+        list += MotionSpec(
+            id = "fly_straight", view = MotionView.FRONT, focus = Focus.ARM, hip = fHip,
+            elbowA = p(10.5f, 0.5f), elbowB = p(4, 4), handA = p(21, 0.5f), handB = p(-5, 3),
+            kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15),
+            shapes = frontSeat + listOf(dot(frontShoulder.x + 21, frontShoulder.y + 0.5f, 2.0, Follow.HAND, mirror = true)),
+        )
         list += MotionSpec(
             id = "rear_delt", view = MotionView.FRONT, focus = Focus.ARM, hip = fHip,
             elbowA = p(-1, 9), elbowB = p(11, 0.5f), handA = p(-6, 16), handB = p(21, 1),

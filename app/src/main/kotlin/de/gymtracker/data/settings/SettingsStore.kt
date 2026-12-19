@@ -19,7 +19,15 @@ data class AppSettings(
     val warmupRestSeconds: Int = DEFAULT_WARMUP_REST_SECONDS,
     val secondaryWeight: Double = DEFAULT_SECONDARY_WEIGHT,
     val landmarkOverrides: Map<Muscle, VolumeLandmarks> = emptyMap(),
+    /** RIR im Training und in Plänen anzeigen. Standard aus. */
+    val showRir: Boolean = false,
+    /** Pausenzeiten in Plänen anzeigen. Standard aus. */
+    val showRestTimes: Boolean = false,
+    /** Session, in der der Pausentimer eingeschaltet wurde. Standard: Pausen aus (null). */
+    val restEnabledSessionId: Long? = null,
 ) {
+    fun restEnabledFor(sessionId: Long?): Boolean = sessionId != null && sessionId == restEnabledSessionId
+
     fun landmarks(m: Muscle): VolumeLandmarks = landmarkOverrides[m] ?: VolumeLandmarks.defaults(m)
 
     companion object {
@@ -46,7 +54,27 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         secondaryWeight = prefs.getFloat(KEY_SECONDARY, AppSettings.DEFAULT_SECONDARY_WEIGHT.toFloat()).toDouble()
             .coerceIn(AppSettings.SECONDARY_RANGE),
         landmarkOverrides = VolumeLandmarks.decodeOverrides(prefs.getString(KEY_LANDMARKS, null)),
+        showRir = prefs.getBoolean(KEY_SHOW_RIR, false),
+        showRestTimes = prefs.getBoolean(KEY_SHOW_REST_TIMES, false),
+        restEnabledSessionId = prefs.getLong(KEY_REST_SESSION, -1L).takeIf { it >= 0 },
     )
+
+    fun setShowRir(show: Boolean) {
+        prefs.edit().putBoolean(KEY_SHOW_RIR, show).apply()
+        state.value = state.value.copy(showRir = show)
+    }
+
+    fun setShowRestTimes(show: Boolean) {
+        prefs.edit().putBoolean(KEY_SHOW_REST_TIMES, show).apply()
+        state.value = state.value.copy(showRestTimes = show)
+    }
+
+    /** Schaltet den Pausentimer für genau eine Session ein oder aus; neue Trainings starten ohne Pausen. */
+    fun setRestEnabled(sessionId: Long, enabled: Boolean) {
+        val v = if (enabled) sessionId else null
+        prefs.edit().putLong(KEY_REST_SESSION, v ?: -1L).apply()
+        state.value = state.value.copy(restEnabledSessionId = v)
+    }
 
     /** Liest nach einer Wiederherstellung die Datei neu ein. */
     fun reload() {
@@ -97,5 +125,8 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         private const val KEY_WARMUP_REST = "warmupRestSeconds"
         private const val KEY_SECONDARY = "secondaryWeight"
         private const val KEY_LANDMARKS = "landmarks"
+        private const val KEY_SHOW_RIR = "showRir"
+        private const val KEY_SHOW_REST_TIMES = "showRestTimes"
+        private const val KEY_REST_SESSION = "restEnabledSessionId"
     }
 }

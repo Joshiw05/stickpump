@@ -241,17 +241,17 @@
   "mechanic": "ISOLATION",
   "force": "PUSH",
   "instructions": [
-   "Sitzhöhe so wählen, dass Ellbogen/Unterarme etwa auf Schulterhöhe liegen.",
-   "Brust raus, Schulterblätter an die Lehne.",
-   "Arme in einem Bogen vor der Brust zusammenführen.",
-   "Langsam öffnen, Dehnung in der Brust, nicht über die Schulterlinie hinaus."
+   "Sitzhöhe so wählen, dass die Griffe auf Schulterhöhe liegen.",
+   "Griffe mit fast gestreckten Armen fassen, Ellbogen leicht gebeugt und fixiert.",
+   "Arme in einem weiten Bogen vor der Brust zusammenführen.",
+   "Langsam öffnen bis zur Dehnung in der Brust, Ellbogenwinkel bleibt gleich."
   ],
   "images": [
    "Butterfly/0.webp",
    "Butterfly/1.webp"
   ],
   "demoRef": "Butterfly",
-  "pattern": "fly"
+  "pattern": "fly_straight"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2401-leg-extension",
@@ -1570,17 +1570,17 @@
   "mechanic": "ISOLATION",
   "force": "PUSH",
   "instructions": [
-   "Sitzhöhe so wählen, dass Ellbogen/Unterarme etwa auf Schulterhöhe liegen.",
-   "Brust raus, Schulterblätter an die Lehne.",
-   "Arme in einem Bogen vor der Brust zusammenführen.",
-   "Langsam öffnen, Dehnung in der Brust, nicht über die Schulterlinie hinaus."
+   "Sitzhöhe so wählen, dass die Griffe auf Schulterhöhe liegen.",
+   "Griffe mit fast gestreckten Armen fassen, Ellbogen leicht gebeugt und fixiert.",
+   "Arme in einem weiten Bogen vor der Brust zusammenführen.",
+   "Langsam öffnen bis zur Dehnung in der Brust, Ellbogenwinkel bleibt gleich."
   ],
   "images": [
    "Butterfly/0.webp",
    "Butterfly/1.webp"
   ],
   "demoRef": "Butterfly",
-  "pattern": "fly"
+  "pattern": "fly_straight"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-t-bar-row",
@@ -2417,10 +2417,10 @@
   "mechanic": "ISOLATION",
   "force": "PUSH",
   "instructions": [
-   "Sitzhöhe so wählen, dass Ellbogen/Unterarme etwa auf Schulterhöhe liegen.",
-   "Brust raus, Schulterblätter an die Lehne.",
-   "Arme in einem Bogen vor der Brust zusammenführen.",
-   "Langsam öffnen, Dehnung in der Brust, nicht über die Schulterlinie hinaus."
+   "Sitzhöhe so wählen, dass die Oberarme waagrecht auf Schulterhöhe liegen.",
+   "Unterarme senkrecht an die Polster legen, Ellbogen etwa 90° angewinkelt.",
+   "Polster mit den Unterarmen vor der Brust zusammendrücken.",
+   "Langsam öffnen bis zur Dehnung in der Brust."
   ],
   "images": [
    "Butterfly/0.webp",
@@ -2445,17 +2445,17 @@
   "mechanic": "ISOLATION",
   "force": "PUSH",
   "instructions": [
-   "Sitzhöhe so wählen, dass Ellbogen/Unterarme etwa auf Schulterhöhe liegen.",
-   "Brust raus, Schulterblätter an die Lehne.",
-   "Arme in einem Bogen vor der Brust zusammenführen.",
-   "Langsam öffnen, Dehnung in der Brust, nicht über die Schulterlinie hinaus."
+   "Sitzhöhe so wählen, dass die Griffe auf Schulterhöhe liegen.",
+   "Griffe mit fast gestreckten Armen fassen, Ellbogen leicht gebeugt und fixiert.",
+   "Arme in einem weiten Bogen vor der Brust zusammenführen.",
+   "Langsam öffnen bis zur Dehnung in der Brust, Ellbogenwinkel bleibt gleich."
   ],
   "images": [
    "Butterfly/0.webp",
    "Butterfly/1.webp"
   ],
   "demoRef": "Butterfly",
-  "pattern": "fly"
+  "pattern": "fly_straight"
  },
  {
   "id": "gym80-sygnum-3023n-incline-chest-press",

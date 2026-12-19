@@ -118,9 +118,19 @@ fun ExerciseDetailScreen(
                     machine.model?.let { SuggestionChip(onClick = {}, label = { Text("Modell $it") }) }
                 }
             }
+            if (ex.nameEn.isNotBlank() && ex.nameEn != ex.name) {
+                Text("Englisch: ${ex.nameEn}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SuggestionChip(onClick = {}, label = { Text(ex.equipment.label) })
                 if (ex.isCustom) SuggestionChip(onClick = {}, label = { Text(stringResource(R.string.exercise_custom_badge)) })
+            }
+            val history by viewModel.history.collectAsState()
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Verlauf · letzte Trainingstage", style = MaterialTheme.typography.titleSmall)
+                    de.gymtracker.ui.training.ExerciseHistoryList(history)
+                }
             }
             val g = gym
             if (g != null && ex.equipment in stackEquipment) {

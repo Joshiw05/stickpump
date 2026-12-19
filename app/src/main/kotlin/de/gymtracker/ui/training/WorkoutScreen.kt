@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -165,6 +166,9 @@ fun WorkoutScreen(
     val motionLookup: MotionLookupViewModel = hiltViewModel()
     val selectedId by viewModel.selectedId.collectAsState()
 
+    val appSettings by viewModel.appSettings.collectAsState()
+    val restOn = appSettings.restEnabledFor(session?.id)
+    androidx.compose.runtime.CompositionLocalProvider(LocalShowRir provides appSettings.showRir) {
     Scaffold(
         topBar = {
             val elapsed = session?.let { Duration.between(it.startedAt, java.time.Instant.ofEpochMilli(now)).seconds } ?: 0
@@ -174,6 +178,8 @@ fun WorkoutScreen(
                 nowMs = now,
                 onClose = onClose,
                 restDefault = restDefault,
+                restEnabled = restOn,
+                onRestEnabled = viewModel::setRestEnabled,
                 onStartRest = { seconds -> viewModel.setDefaultRest(seconds); viewModel.startRest(seconds) },
                 onAdjustRest = viewModel::adjustRest,
                 onSkipRest = viewModel::stopRest,
@@ -240,6 +246,7 @@ fun WorkoutScreen(
                             revision = revisions[current.sessionExercise.id] ?: 0,
                             supersetGroup = current.sessionExercise.supersetGroup,
                             motion = motionLookup.catalog.motionFor(current.exercise),
+                            catalog = motionLookup.catalog,
                             onPickFromLibrary = {
                                 viewModel.prepareSwapFromLibrary(current.sessionExercise.id)
                                 onAddExercise()
@@ -263,6 +270,7 @@ fun WorkoutScreen(
                 }
             }
         }
+    }
     }
 
     if (showCardio) {
@@ -299,6 +307,9 @@ fun WorkoutScreen(
     }
 }
 
+/** RIR im Training anzeigen (Einstellung, Standard aus). */
+private val LocalShowRir = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 @Composable
 private fun SuggestionLine(s: Suggestion, onApply: () -> Unit) {
     val unit = LocalWeightUnit.current
@@ -312,7 +323,7 @@ private fun SuggestionLine(s: Suggestion, onApply: () -> Unit) {
     }
     Column(Modifier.clickable(onClickLabel = "Begründung ein- oder ausblenden") { expanded = !expanded }) {
         Text(
-            "Smart Progression: ${actionLabel(s.action)} · $weight$reps" + (s.targetRir?.let { " @ RIR $it" } ?: "") + if (expanded) "" else " ⓘ",
+            "Smart Progression: ${actionLabel(s.action)} · $weight$reps" + (s.targetRir?.takeIf { LocalShowRir.current }?.let { " @ RIR $it" } ?: "") + if (expanded) "" else " ⓘ",
             style = MaterialTheme.typography.bodySmall,
             color = color,
         )
@@ -346,6 +357,8 @@ private fun WorkoutTopBar(
     nowMs: Long,
     onClose: () -> Unit,
     restDefault: Int,
+    restEnabled: Boolean,
+    onRestEnabled: (Boolean) -> Unit,
     onStartRest: (Int) -> Unit,
     onAdjustRest: (Int) -> Unit,
     onSkipRest: () -> Unit,
@@ -376,18 +389,24 @@ private fun WorkoutTopBar(
                 ) {
                     Icon(Icons.Filled.Timer, null, modifier = Modifier.size(18.dp))
                     Text(
-                        if (timer == null) TimeFormat.duration(restDefault.toLong()) else if (finished) stringResource(R.string.rest_over) else TimeFormat.duration(timer.remainingSeconds(nowMs).toLong()),
+                        if (!restEnabled) "Aus" else if (timer == null) TimeFormat.duration(restDefault.toLong()) else if (finished) stringResource(R.string.rest_over) else TimeFormat.duration(timer.remainingSeconds(nowMs).toLong()),
                         style = MaterialTheme.typography.titleMedium,
                         color = if (timer == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     )
-                    LinearProgressIndicator(
+                    if (restEnabled) LinearProgressIndicator(
                         progress = { timer?.progress(nowMs) ?: 0f },
                         modifier = Modifier.width(56.dp).height(8.dp).clip(CircleShape),
                         strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
                     )
                 }
                 DropdownMenu(expanded = restMenu, onDismissRequest = { restMenu = false }) {
-                    if (timer != null && !finished) {
+                    DropdownMenuItem(
+                        text = { Text(if (restEnabled) "Pausen ausschalten" else "Pausen einschalten") },
+                        onClick = { onRestEnabled(!restEnabled); if (restEnabled) restMenu = false },
+                    )
+                    if (!restEnabled) {
+                        // Pausen aus: nur der Schalter oben.
+                    } else if (timer != null && !finished) {
                         DropdownMenuItem(text = { Text("-15 s") }, onClick = { onAdjustRest(-15) })
                         DropdownMenuItem(text = { Text("+15 s") }, onClick = { onAdjustRest(15) })
                         DropdownMenuItem(text = { Text(stringResource(R.string.rest_skip)) }, onClick = { onSkipRest(); restMenu = false })
@@ -403,6 +422,11 @@ private fun WorkoutTopBar(
                                 onClick = { onStartRest(s); restMenu = false },
                             )
                         }
+                        DropdownMenuItem(
+                            text = { Text("Standardpause: " + TimeFormat.duration(restDefault.toLong())) },
+                            enabled = false,
+                            onClick = {},
+                        )
                     }
                 }
             }
@@ -435,11 +459,13 @@ private fun ExerciseCard(
     revision: Int,
     supersetGroup: Int?,
     motion: de.gymtracker.core.machines.MotionSpec,
+    catalog: de.gymtracker.data.machines.MachineCatalog,
     onPickFromLibrary: () -> Unit,
     viewModel: WorkoutViewModel,
 ) {
     var menu by remember { mutableStateOf(false) }
     var showSwap by remember { mutableStateOf(false) }
+    var showHistory by remember { mutableStateOf(false) }
     var showPlates by remember { mutableStateOf(false) }
     var showInfo by remember(ex.sessionExercise.id) { mutableStateOf(false) }
     var showNotes by remember(ex.sessionExercise.id) { mutableStateOf(ex.sessionExercise.notes.isNotEmpty()) }
@@ -478,10 +504,10 @@ private fun ExerciseCard(
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item { Pill(stringResource(R.string.workout_chip_info), { showInfo = true }, Icons.Filled.BarChart) }
-            item { Pill(stringResource(R.string.workout_chip_warmup), { viewModel.addWarmups(ex.sessionExercise.id) }, Icons.Filled.WbSunny) }
             item {
                 Pill(stringResource(R.string.workout_chip_swap), { viewModel.loadAlternatives(ex.sessionExercise.id); showSwap = true }, Icons.Filled.SwapHoriz)
             }
+            item { Pill("Verlauf", { viewModel.loadHistory(ex.exercise.id); showHistory = true }, Icons.Filled.History) }
             item { Pill(stringResource(R.string.workout_chip_note), { showNotes = !showNotes }, Icons.Filled.EditNote) }
             item {
                 Box {
@@ -540,6 +566,15 @@ private fun ExerciseCard(
                 confirmButton = { TextButton(onClick = { showInfo = false }) { Text(stringResource(R.string.back)) } },
             )
         }
+        if (showHistory) {
+            val days by viewModel.history.collectAsState()
+            AlertDialog(
+                onDismissRequest = { showHistory = false },
+                title = { Text("Verlauf: " + ex.exercise.name) },
+                text = { ExerciseHistoryList(days, Modifier.verticalScroll(rememberScrollState())) },
+                confirmButton = { TextButton(onClick = { showHistory = false }) { Text("Schließen") } },
+            )
+        }
         if (showSwap) {
             val alternatives by viewModel.alternatives.collectAsState()
             AlertDialog(
@@ -555,7 +590,12 @@ private fun ExerciseCard(
                                 onClick = { viewModel.swap(ex.sessionExercise.id, alt.id); showSwap = false },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Column(Modifier.fillMaxWidth()) {
+                                val altMotion = remember(alt) { catalog.motionFor(alt) }
+                                Box(
+                                    Modifier.padding(end = 10.dp).size(48.dp).clip(RoundedCornerShape(10.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                                ) { de.gymtracker.ui.common.ExerciseDemo(altMotion, Modifier.fillMaxSize(), animate = false) }
+                                Column(Modifier.weight(1f)) {
                                     Text(alt.name)
                                     Text(alt.equipment.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
@@ -618,7 +658,9 @@ private fun SetHeader() {
         Text(stringResource(R.string.set_col_auto), style = style, color = color, modifier = Modifier.width(AUTO_WIDTH))
         Text(unit.symbol, style = style, color = color, modifier = Modifier.weight(1.2f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Text(stringResource(R.string.set_col_reps), style = style, color = color, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        Text(stringResource(R.string.set_col_rir), style = style, color = color, modifier = Modifier.width(RIR_WIDTH), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (LocalShowRir.current) {
+            Text(stringResource(R.string.set_col_rir), style = style, color = color, modifier = Modifier.width(RIR_WIDTH), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
         Box(Modifier.width(CHECK_WIDTH))
     }
 }
@@ -754,7 +796,7 @@ private fun SetRow(set: LoggedSetEntity, label: String, auto: SetHistoryRow?, vm
                 description = "Wiederholungen, Satz $label",
                 modifier = Modifier.weight(1f),
             )
-            Box(Modifier.width(RIR_WIDTH), contentAlignment = Alignment.Center) {
+            if (LocalShowRir.current) Box(Modifier.width(RIR_WIDTH), contentAlignment = Alignment.Center) {
                 Box(
                     Modifier
                         .size(48.dp)

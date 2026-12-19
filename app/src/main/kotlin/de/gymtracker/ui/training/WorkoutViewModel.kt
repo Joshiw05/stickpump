@@ -69,6 +69,16 @@ class WorkoutViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), System.currentTimeMillis())
 
     val restSeconds = MutableStateFlow(settings.current.restSeconds)
+    val appSettings: StateFlow<AppSettings> = settings.settings
+
+    /** Pausen laufen nur, wenn sie in diesem Training eingeschaltet wurden. */
+    private fun restEnabled(): Boolean = settings.current.restEnabledFor(session.value?.session?.id)
+
+    fun setRestEnabled(enabled: Boolean) {
+        val id = session.value?.session?.id ?: return
+        settings.setRestEnabled(id, enabled)
+        if (!enabled) stopRest()
+    }
     val restTimer = MutableStateFlow<RestTimerState?>(null)
     private var restJob: Job? = null
 
@@ -173,6 +183,14 @@ class WorkoutViewModel @Inject constructor(
     }
 
     /** Ersatzvorschläge für den Tausch-Dialog. */
+    /** Verlauf der zuletzt angefragten Übung (letzte Trainingstage). */
+    val history = MutableStateFlow<List<de.gymtracker.data.repo.ExerciseDay>>(emptyList())
+
+    fun loadHistory(exerciseId: Long) {
+        history.value = emptyList()
+        viewModelScope.launch { history.value = repo.recentDays(exerciseId) }
+    }
+
     val alternatives = MutableStateFlow<List<ExerciseEntity>>(emptyList())
 
     fun loadAlternatives(sessionExerciseId: Long) {
@@ -255,7 +273,7 @@ class WorkoutViewModel @Inject constructor(
             val own = exercises.firstOrNull { it.sessionExercise.id == set.sessionExerciseId }
             val sets = own?.sets.orEmpty()
             when {
-                set.setType == SetType.WARMUP -> startRest(settings.current.warmupRestSeconds)
+                set.setType == SetType.WARMUP -> if (restEnabled()) startRest(settings.current.warmupRestSeconds)
                 else -> {
                     val chainRoot = if (set.setType == SetType.DROP) set.parentSetId else set.id
                     val dropStillOpen = sets.any { it.setType == SetType.DROP && it.parentSetId == chainRoot && !it.isCompleted }
@@ -277,7 +295,7 @@ class WorkoutViewModel @Inject constructor(
         val group = own?.sessionExercise?.supersetGroup
         if (group == null) {
             supersetHint.value = null
-            startRest(restSeconds.value)
+            if (restEnabled()) startRest(restSeconds.value)
             return
         }
         val members = exercises.filter { it.sessionExercise.supersetGroup == group }
@@ -289,7 +307,7 @@ class WorkoutViewModel @Inject constructor(
             justCompletedId,
         )
         supersetHint.value = step.nextId?.let { id -> members.firstOrNull { it.sessionExercise.id == id }?.exercise?.name?.let { "Weiter mit: $it" } }
-        if (step.startRest) startRest(restSeconds.value) else stopRest()
+        if (step.startRest && restEnabled()) startRest(restSeconds.value) else stopRest()
     }
 
     fun deleteSet(set: LoggedSetEntity) {

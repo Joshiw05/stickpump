@@ -296,3 +296,14 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Trainingsplan-Ansicht (Plan bearbeiten): jede Übung mit Strichfigur (Startpose) links.
 - Ausführungshinweise (instructions) der free-exercise-db bleiben englisch; siehe BACKLOG.
 - Version 1.1.3 (Code 6). core 140, app 148 Tests grün (zwei bekannte wacklige Tests liefen beim Wiederholen grün).
+
+## Phase 14b: Feedback aus Gerätetest 3 (gebaut, Tests grün, nie auf Gerät)
+- RIR standardmäßig ausgeblendet (Satztabelle, Smart-Progression-Zeile); Schalter "RIR anzeigen" in den Einstellungen. Pausenzeiten in Plänen ebenfalls per Schalter (Standard aus).
+- Pausen standardmäßig aus: Der Timer oben zeigt "Aus"; im Menü "Pausen einschalten" gilt nur für das laufende Training (`restEnabledSessionId`). Erst dann starten Pausen automatisch nach einem Satz.
+- Aufwärmen-Chip entfernt; Aufwärmsätze bleiben über den Satztyp (W) wählbar.
+- Verlauf je Übung: letzte 10 Trainingstage mit allen Arbeitssätzen und Top-Satz (`ExerciseDay` aus `workingSetHistory`), als Chip "Verlauf" im Training und als Karte in den Übungsdetails. Dort steht auch der englische Name.
+- Grauer leerer Screen nach "Beenden" behoben: `onClose` kam zweimal (Beenden und Session-Ende) und hat auch das Dashboard vom Back-Stack genommen. Jetzt nur, solange das Training oben liegt.
+- "Skull Crushers liegend mit SZ-Stange (Stirndrücken)" als Name der EZ-Bar-Skullcrusher-Übung; Suche ignoriert Leerzeichen und Bindestriche ("skull crusher" findet "Skullcrusher"). Bestehende Installationen werden über `previous` in der Übersetzungsdatei umbenannt (`SEED_VERSION = 4`).
+- Tausch-Schnellübersicht zeigt Strichfiguren.
+- Butterfly: neues Bewegungsmuster `fly_straight` (gestreckte Arme, Griffe) neben `fly` (Polster, angewinkelt). Gym80 3022, Hoist RS-2302, Hammer Strength Super Fly und die freie "Butterfly" gestreckt, Gym80 3021 angewinkelt; Namen zeigen "Arme gestreckt/angewinkelt", Hinweise passend.
+- Version 1.1.4 (Code 7).

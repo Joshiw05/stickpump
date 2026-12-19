@@ -77,9 +77,13 @@ class ExerciseDetailViewModel @Inject constructor(
     private val repo: ExerciseRepository,
     private val gymRepo: GymRepository,
     val catalog: de.gymtracker.data.machines.MachineCatalog,
+    private val workouts: de.gymtracker.data.repo.WorkoutRepository,
 ) : ViewModel() {
     private val id: Long = checkNotNull(savedState["id"])
     val exercise = MutableStateFlow<ExerciseWithMuscles?>(null)
+
+    /** Letzte Trainingstage mit dieser Übung. */
+    val history = MutableStateFlow<List<de.gymtracker.data.repo.ExerciseDay>>(emptyList())
 
     /** Standard-Gym mit seinen Stapeln, für den Abschnitt "Gewichtsstapel". */
     val gym: StateFlow<GymProfileWithStacks?> = gymRepo.observeDefault()
@@ -96,7 +100,10 @@ class ExerciseDetailViewModel @Inject constructor(
     init { reload() }
 
     fun reload() {
-        viewModelScope.launch { exercise.value = repo.get(id) }
+        viewModelScope.launch {
+            exercise.value = repo.get(id)
+            history.value = workouts.recentDays(id)
+        }
     }
 
     fun setArchived(archived: Boolean) {

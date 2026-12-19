@@ -110,7 +110,7 @@
 "Burpees": "Burpees",
 "Butt-Ups": "Butt-ups",
 "Butt_Lift_Bridge": "Beckenheben (Bridge)",
-"Butterfly": "Butterfly (Brustmaschine)",
+"Butterfly": "Butterfly (Brustmaschine, Arme gestreckt)",
 "Cable_Chest_Press": "Brustdrücken am Kabelzug",
 "Cable_Crossover": "Kabelzug-Crossover",
 "Cable_Crunch": "Crunch am Kabelzug",
@@ -255,7 +255,7 @@
 "Dynamic_Back_Stretch": "Dynamische Rückendehnung",
 "Dynamic_Chest_Stretch": "Dynamische Brustdehnung",
 "EZ-Bar_Curl": "Curl mit SZ-Stange",
-"EZ-Bar_Skullcrusher": "Stirndrücken mit SZ-Stange",
+"EZ-Bar_Skullcrusher": "Skull Crushers liegend mit SZ-Stange (Stirndrücken)",
 "Elbow_Circles": "Ellbogenkreisen",
 "Elbow_to_Knee": "Ellbogen zum Knie",
 "Elbows_Back": "Ellbogen zurück",
@@ -900,8 +900,8 @@
 "Bent Over Row": "Vorgebeugtes Rudern",
 "Biceps Curl": "Bizepscurl an der Maschine",
 "Biceps Machine": "Bizepsmaschine",
-"Butterfly": "Butterfly",
-"Butterfly with Pads": "Butterfly mit Polstern",
+"Butterfly": "Butterfly (Arme gestreckt)",
+"Butterfly with Pads": "Butterfly mit Polstern (Arme angewinkelt)",
 "Chest Crossover Machine": "Brust-Crossover-Maschine",
 "Chest Press": "Brustpresse",
 "Chin/Dip Assist": "Klimmzug-/Dip-Assistenz",
@@ -958,7 +958,7 @@
 "MTS Iso-Lateral Shoulder Press": "MTS Iso-Lateral Schulterdrücken",
 "MTS Iso-Lateral Triceps Extension": "MTS Iso-Lateral Trizepsstrecken",
 "Outer Thigh": "Abduktoren",
-"Pec Fly": "Pec Fly (Butterfly)",
+"Pec Fly": "Pec Fly (Butterfly, Arme gestreckt)",
 "Pendulum-X Squat": "Pendulum-X Squat",
 "Prone Leg Curl": "Beinbeuger liegend (Bauchlage)",
 "Pull Over Machine": "Pullover-Maschine",
@@ -981,10 +981,30 @@
 "Squat Machine": "Kniebeugenmaschine",
 "Standing Calf Raise Machine": "Wadenheben stehend an der Maschine",
 "Standing Leg Curl": "Beinbeuger stehend",
-"Super Fly": "Super Fly (Butterfly)",
+"Super Fly": "Super Fly (Butterfly, Arme gestreckt)",
 "Super Squat Press": "Super Squat Press",
 "T-Bar Row": "T-Bar-Rudern",
 "Total Hip Machine": "Total-Hip-Maschine",
 "Triceps Extension": "Trizepsstrecken an der Maschine"
+},
+"previous": {
+"Butterfly": [
+"Butterfly (Brustmaschine)"
+],
+"EZ-Bar_Skullcrusher": [
+"Stirndrücken mit SZ-Stange"
+],
+"machine:gym80-sygnum-3021-butterfly-with-pads": [
+"Gym80 · Butterfly mit Polstern (3021)"
+],
+"machine:gym80-sygnum-3022-butterfly": [
+"Gym80 · Butterfly (3022)"
+],
+"machine:hammer-strength-plate-loaded-super-fly": [
+"Hammer Strength · Super Fly (Butterfly)"
+],
+"machine:hoist-roc-it-selectorized-rs-2302-pec-fly": [
+"Hoist · Pec Fly (Butterfly) (RS-2302)"
+]
 }
 }

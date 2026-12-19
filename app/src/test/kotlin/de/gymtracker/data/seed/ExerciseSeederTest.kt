@@ -109,6 +109,10 @@ class ExerciseSeederTest {
         // Mindestens 90 % der Übungen sind tatsächlich übersetzt (Eigennamen wie "Burpees" dürfen gleich bleiben).
         val translated = all.count { it.exercise.name != it.exercise.nameEn }
         assertTrue(translated >= all.size * 0.9, "nur $translated von ${all.size} übersetzt")
+        // Leerzeichen und Bindestriche sind egal: "skull crusher" findet "EZ-Bar Skullcrusher".
+        val skull = dao.search("skull crushers liegend", emptyList()).first()
+        assertTrue(skull.any { it.exercise.externalId == "EZ-Bar_Skullcrusher" && it.exercise.name.startsWith("Skull Crushers liegend") })
+        assertTrue(dao.search("skull crusher", emptyList()).first().any { it.exercise.externalId == "EZ-Bar_Skullcrusher" })
         // Geräte bleiben über Marke und Modell auffindbar.
         assertTrue(dao.search("RS-1103", emptyList()).first().isNotEmpty())
         assertTrue(dao.search("Triceps Extension", emptyList()).first().any { it.exercise.nameEn.startsWith("Hoist") && it.exercise.name.startsWith("Hoist") })

@@ -86,7 +86,24 @@ fun SettingsScreen(
             )
         }
 
+        SectionTitle("Anzeige im Training")
+        ListItem(
+            headlineContent = { Text("RIR anzeigen") },
+            supportingContent = { Text("Wiederholungen in Reserve im Training und in Plänen") },
+            trailingContent = { androidx.compose.material3.Switch(checked = settings.showRir, onCheckedChange = viewModel::setShowRir) },
+        )
+        ListItem(
+            headlineContent = { Text("Pausenzeiten in Plänen anzeigen") },
+            trailingContent = { androidx.compose.material3.Switch(checked = settings.showRestTimes, onCheckedChange = viewModel::setShowRestTimes) },
+        )
+
         SectionTitle("Pausentimer")
+        Text(
+            "Pausen sind in jedem Training zuerst aus. Einschalten über den Timer oben im Training.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
         Stepper(
             label = "Standardpause",
             value = formatSeconds(settings.restSeconds),

@@ -200,7 +200,13 @@ fun AppNav() {
                     pickedExerciseId = picked,
                     onPickedConsumed = { entry.savedStateHandle["picked"] = null },
                     onAddExercise = { navController.navigate("today/pick") },
-                    onClose = { navController.popBackStack() },
+                    // Nur zurück, solange das Training oben liegt: "Beenden" und das Ende der Session melden beide
+                    // onClose; ein zweites popBackStack hat sonst auch das Dashboard entfernt (leerer grauer Screen).
+                    onClose = {
+                        if (navController.currentBackStackEntry?.id == entry.id) {
+                            if (!navController.popBackStack()) navController.navigate(TopLevelDestination.TODAY.route)
+                        }
+                    },
                 )
             }
             composable("today/pick") {

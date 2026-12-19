@@ -463,4 +463,22 @@ class WorkoutRepository @Inject constructor(
         val latest = rows.firstOrNull()?.sessionId ?: return emptyList()
         return rows.filter { it.sessionId == latest }
     }
+
+    /** Die letzten [days] Trainingstage einer Übung, neueste zuerst (Arbeitssätze). */
+    suspend fun recentDays(exerciseId: Long, days: Int = 10): List<ExerciseDay> =
+        ExerciseDay.group(dao.workingSetHistory(exerciseId, limit = 400)).take(days)
+}
+
+/** Ein Trainingstag einer Übung im Verlauf. */
+data class ExerciseDay(val sessionId: Long, val startedAt: java.time.Instant, val sets: List<SetHistoryRow>) {
+    /** Schwerster Satz (bei Gleichstand der mit mehr Wiederholungen). */
+    val topSet: SetHistoryRow? get() = sets.maxWithOrNull(compareBy<SetHistoryRow> { it.weightKg }.thenBy { it.reps })
+    val volumeKg: Double get() = sets.sumOf { it.weightKg * it.reps }
+
+    companion object {
+        /** Gruppiert Satzzeilen (neueste Session zuerst) nach Session, Reihenfolge bleibt erhalten. */
+        fun group(rows: List<SetHistoryRow>): List<ExerciseDay> =
+            rows.groupBy { it.sessionId }.map { (id, sets) -> ExerciseDay(id, sets.first().startedAt, sets) }
+                .sortedByDescending { it.startedAt }
+    }
 }

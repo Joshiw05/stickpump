@@ -59,13 +59,25 @@ class WorkoutViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private suspend fun startWithExercise(): Long {
+    private suspend fun startWithExercise(restOn: Boolean = true): Long {
         val ex = db.exerciseDao().insert(ExerciseEntity(name = "Bankdrücken", equipment = Equipment.BARBELL))
-        repo.startSession("T", Instant.now())
+        val sessionId = repo.startSession("T", Instant.now())
+        if (restOn) settings.setRestEnabled(sessionId, true) // Pausen sind standardmäßig aus
         vm.addExercise(ex)
         // Session wird asynchron aus Room geladen
         vm.session.first { it?.exercises?.isNotEmpty() == true }
         return ex
+    }
+
+    @Test
+    fun restIsOffByDefault() = runTest {
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
+        startWithExercise(restOn = false)
+        val set = vm.session.value!!.exercises.single().sets.single()
+        vm.setCompleted(set.copy(weightKg = 80.0, reps = 8), true)
+        vm.session.first { s -> s?.exercises?.single()?.sets?.single()?.isCompleted == true }
+        assertNull(vm.restTimer.value)
+        collector.cancel()
     }
 
     @Test
