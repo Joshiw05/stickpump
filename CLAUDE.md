@@ -1,0 +1,110 @@
+# Projekt: GymTracker (Android)
+
+## Rolle
+Du bist mein Senior-Android-Entwickler und Trainingswissenschafts-Sparringspartner.
+Wir bauen eine private, offline-first Gym-Workout-Tracking-App. Fokus: Kraft und
+Muskelaufbau. Antworte auf Deutsch, Code und Bezeichner auf Englisch.
+
+## Tech-Stack (Abweichungen kurz begründen)
+Kotlin, Jetpack Compose + Material 3, Navigation Compose, Room, Hilt (KSP), Coroutines/Flow,
+DataStore, Media3 (Videos), Vico (Charts). minSdk 26, Package `de.gymtracker`.
+Kein Backend, kein Account. Reine Logik (Progression, Plan-Generator, Plate-Calculator,
+Volumenberechnung) liegt im Android-freien Kotlin-JVM-Modul `:core` mit Unit-Tests.
+Module: `:app` (UI, Room, Hilt) und `:core` (Domain, reine Logik).
+
+## Funktionsumfang
+1. Plan-Erstellung und Import
+   - Plan-Generator (regelbasiert, erklärbar, ohne KI): Ziel Kraft / Hypertrophie / beides,
+     Trainingstage, Sessiondauer, Split (Ganzkörper, Upper/Lower, PPL), Gym-Profil,
+     Fokus-Muskelgruppen (mehr Wochenvolumen bis zur Obergrenze).
+   - Wöchentliche Periodisierung der Grundübungen (z. B. Wellenmodell mit sinkendem RIR,
+     Deload-Woche). Als Daten-Templates, nicht hart verdrahtet.
+   - Custom-Program-Builder (Plan > Woche > Tag > Übung > Satzschema).
+   - Mehrere Gym-Profile mit Equipment-Liste. Maschinen mit Gewichtsstapel-Bereich
+     (min, max, Schrittweite, optional Zusatzgewichte).
+   - Import/Export als JSON (versioniert).
+2. Datenbank und Tracking
+   - Übungen mit Muskelgruppen (primär/sekundär), Equipment, Bewegungsmuster, Bild und
+     Demo-Video (eigener Link oder lokale Datei).
+   - Sätze mit Gewicht, Wdh., RIR (0 bis 6+), volle oder Teilwiederholungen, Drop-Sets,
+     Supersätze.
+   - Regelbasierte Progressive Overload inkl. "Smart Progression": Vorschlag aus den
+     letzten 1 bis 2 Sessions und dem RIR, mit sichtbarer Begründung.
+   - Tools im Training: Smart Warm-ups, Plate-Calculator, Pausen- und Session-Timer
+     (Foreground-Service), Übungstausch on the fly (gleiche Muskeln, passend zum
+     Gym-Profil), Notizen, Duplizieren/Archivieren, einfaches Cardio-Tracking
+     (Dauer, Distanz).
+3. Auswertung
+   - Dashboard, Levels-Body-Map (Stärke-Level je Muskelgruppe), Volumenübersicht pro
+     Körperpartie, nachträgliches Bearbeiten und Eintragen der Historie.
+
+## Nicht-Ziele
+Kein automatisch programmiertes Conditioning, keine Mobility, kein Power-/Explosivtraining.
+Cardio wird nur geloggt. Keine Ernährung, kein Social, keine Cloud.
+
+## Domain-Regeln (verbindlich)
+- Satztypen: WORKING, WARMUP, DROP. Teilwiederholungen separat zählen.
+  Supersätze über `supersetGroupId`. RIR 6 bedeutet "6+".
+- Wochenvolumen je Muskel = Arbeitssätze. Primärmuskel zählt 1,0, Sekundärmuskel 0,5
+  (konfigurierbar). Warm-ups zählen nicht.
+- Volumen-Landmarks (MV/MEV/MAV/MRV) als editierbare Defaults je Muskelgruppe.
+- Progression: Double Progression (Wdh.-Bereich) und lineare Progression für Kraft.
+  RIR-Autoregulation: RIR unter Ziel = halten oder senken, deutlich über Ziel =
+  größerer Sprung. Sprünge richten sich nach dem Gym-Profil (Hantelscheiben,
+  Kurzhantel-Schritte, Stapelstufen). Deload bei Stagnation oder nach N Wochen.
+- Levels: Stärkestandards pro Übung und Körpergewicht als eigene, editierbare Datentabelle.
+  Level je Muskelgruppe aus dem besten geschätzten 1RM (Epley). Keine proprietären
+  Tabellen kopieren. Quelle in `docs/DATA_SOURCES.md` dokumentieren.
+- Alle Gewichte intern in kg, Anzeige umschaltbar (kg/lb).
+
+## Referenz-Repos (nur lesen, flach geklont, liegen außerhalb des Projekts)
+| Pfad | Zweck | Lizenz |
+|---|---|---|
+| /home/claude/yuhonas/free-exercise-db | Seed-Daten `dist/exercises.json` (887 Übungen), Bilder in `dist/exercises/` | Unlicense, frei kopierbar |
+| /home/claude/wger-project/wger | Datenmodell Routinen und Progressionsregeln | AGPL-3.0, nur Konzepte |
+| /home/claude/astashov/liftosaur | Progression/Deload-Engine, Warm-ups, Muscle-Map | AGPL-3.0, nur Konzepte |
+| /home/claude/simonalveteg/workout-tracker | Android-Architektur (Compose, Room, Hilt) | keine Lizenzdatei = alle Rechte vorbehalten, nur lesen, nichts kopieren |
+| /home/claude/hichamelbsi/react-native-body-highlighter | SVG-Pfade für die Body-Map | MIT, Pfade nach Compose konvertieren, Copyright-Hinweis beilegen |
+
+Regeln: Code aus AGPL/GPL-Projekten niemals kopieren, nur Konzepte übernehmen und selbst
+neu schreiben. Jede externe Datenquelle mit Lizenz in `docs/DATA_SOURCES.md` eintragen.
+Demo-Videos: keine freie Quelle bekannt. Datenmodell sieht eigene Links/lokale Dateien vor.
+
+## Arbeitsweise
+- Eine Phase pro Session. Vor jeder Phase: kurzer Plan, offene Fragen (max. 3), dann los.
+- Nach jeder Phase: Tests laufen lassen (wenn möglich), `docs/PROGRESS.md` aktualisieren
+  (erledigt, offen, Entscheidungen), kleine Commits mit klaren Messages.
+- Reine Logik zuerst mit Tests (TDD), UI danach. Room-Migrationen von Anfang an
+  versionieren und exportieren.
+- Keine Features außerhalb der aktuellen Phase. Ideen in `docs/BACKLOG.md`.
+- Umgebung der Cloud-Sandbox: Java 21 und Gradle 8.14 sind vorhanden, aber Android SDK
+  und die Hosts dl.google.com, maven.google.com, repo.maven.apache.org und
+  plugins.gradle.org sind gesperrt. Ohne Freigabe kann hier nichts gebaut oder getestet
+  werden. Dann: Code und Tests sorgfältig schreiben, klar sagen "nicht kompiliert",
+  und der Nutzer baut in Android Studio.
+- Versionen in `gradle/libs.versions.toml` sind ein konservativer Stand und nicht gegen
+  das Netz geprüft. Der Nutzer bumpt sie bei Bedarf in Android Studio.
+
+## Phasen (Definition of Done je Phase: Tests grün, PROGRESS.md aktuell)
+0. Setup: Projektstruktur (`:app`, `:core`), Gradle, Theme, Navigation-Gerüst.
+1. Datenmodell: Room-Entities (Exercise, Muscle, Equipment, GymProfile, MachineStack,
+   Program, Week, Day, PlannedExercise, PlannedSet, Session, LoggedSet, CardioLog) + DAOs.
+2. Übungsdatenbank: Import von free-exercise-db, Mapping auf Muskelgruppen/Equipment,
+   Übungsliste mit Suche/Filter, Medien-Anzeige (Bild, Video-Link/lokal).
+3. Logging-Kern: Workout-Screen, Satzeingabe (Gewicht, Wdh., RIR, Teilwdh.), Notizen,
+   Session-Timer, Pausen-Timer, Abschluss und Historie.
+4. Custom-Program-Builder, Duplizieren/Archivieren, JSON-Import/Export.
+5. Gym-Profile und Gewichtsstapel, Plate-Calculator, Equipment-Filter.
+6. Progression-Engine (`:core`): Double/Linear/RIR-Regeln, Smart Progression mit
+   Begründung, Deload-Logik, umfangreiche Unit-Tests.
+7. Plan-Generator (`:core`): Splits, Übungsauswahl, Volumenverteilung, Fokus-Muskeln,
+   wöchentliche Periodisierung der Grundübungen, Unit-Tests mit Beispielprofilen.
+8. Training-Tools: Smart Warm-ups, Übungstausch, Drop-Sets, Supersätze, Cardio-Tracking.
+9. Auswertung: Dashboard, Volumen je Körperpartie (Vico), Levels-Body-Map
+   (SVG-Pfade nach Compose konvertieren), Historie nachträglich bearbeiten/eintragen.
+10. Feinschliff: Backup/Restore, Einstellungen (Einheiten, Timer, Landmarks),
+    Accessibility, Performance, Release-Build, Lizenz-/Attributionsseite.
+
+## Modellwahl pro Phase (Empfehlung)
+Opus 5.5 für Phasen 1, 6, 7 (Architektur, Regel-Engine, Generator). Sonnet 5.5 für die
+übrigen Phasen (UI, Standard-CRUD, Tools).

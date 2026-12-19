@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GymTracker</string>
+    <string name="nav_today">Training</string>
+    <string name="nav_plans">Pläne</string>
+    <string name="nav_exercises">Übungen</string>
+    <string name="nav_progress">Fortschritt</string>
+    <string name="nav_settings">Einstellungen</string>
+    <string name="placeholder_coming_soon">Kommt in einer der nächsten Phasen</string>
+</resources>
