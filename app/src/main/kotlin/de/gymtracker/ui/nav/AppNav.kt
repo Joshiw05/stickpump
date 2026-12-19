@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Settings
@@ -71,7 +72,7 @@ enum class TopLevelDestination(
     PROGRESS("progress", R.string.nav_levels, Icons.Filled.BarChart),
     MORE("more", R.string.nav_more, Icons.Filled.MoreHoriz),
     CALENDAR("calendar", R.string.nav_calendar, Icons.Filled.CalendarMonth),
-    EXERCISES("exercises", R.string.nav_exercises, Icons.Filled.FitnessCenter),
+    EXERCISES("exercises/browse", R.string.nav_exercises, Icons.Filled.Search),
     SETTINGS("settings", R.string.nav_settings, Icons.Filled.Settings),
 }
 
@@ -130,10 +131,18 @@ fun AppNav() {
         bottomBar = {
             if (!inWorkout) {
                 NavigationBar {
-                    fun go(route: String) = navController.navigate(route) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
+                    // Ein Tipp auf einen Eintrag führt immer zur Hauptseite dieses Bereichs, auch aus einem
+                    // Untermenü heraus (kein Wiederherstellen des zuletzt offenen Unterscreens).
+                    fun go(route: String) {
+                        val start = navController.graph.findStartDestination()
+                        if (route == start.route) {
+                            navController.popBackStack(start.id, inclusive = false)
+                        } else {
+                            navController.navigate(route) {
+                                popUpTo(start.id)
+                                launchSingleTop = true
+                            }
+                        }
                     }
                     @Composable
                     fun item(i: BarItem) {
@@ -169,7 +178,7 @@ fun AppNav() {
         ) {
             composable(TopLevelDestination.MORE.route) {
                 MoreScreen(
-                    onOpenExercises = { navController.navigate("exercises/browse") },
+                    onOpenExercises = { navController.navigate(TopLevelDestination.EXERCISES.route) },
                     onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
                     onOpenSettings = { navController.navigate(TopLevelDestination.SETTINGS.route) },
                     onOpenBody = { navController.navigate("body") },
@@ -303,7 +312,7 @@ fun AppNav() {
             composable("exercises/browse") {
                 de.gymtracker.ui.exercises.ExerciseBrowserScreen(
                     onBack = { navController.popBackStack() },
-                    onSearchAll = { navController.navigate(TopLevelDestination.EXERCISES.route) },
+                    onSearchAll = { navController.navigate("exercises") },
                     onOpenMuscle = { m -> navController.navigate("exercises/muscle/${m.name}") },
                 )
             }
@@ -313,7 +322,7 @@ fun AppNav() {
                     onCreate = { navController.navigate("exercises/edit/0") },
                 )
             }
-            composable(TopLevelDestination.EXERCISES.route) {
+            composable("exercises") {
                 ExercisesScreen(
                     onOpen = { navController.navigate("exercises/detail/$it") },
                     onCreate = { navController.navigate("exercises/edit/0") },
@@ -337,7 +346,7 @@ fun AppNav() {
                     onSaved = { id ->
                         navController.popBackStack()
                         // Nach dem Anlegen direkt die Detailansicht zeigen.
-                        if (navController.currentDestination?.route == TopLevelDestination.EXERCISES.route) {
+                        if (navController.currentDestination?.route?.startsWith("exercises") == true && navController.currentDestination?.route != "exercises/browse") {
                             navController.navigate("exercises/detail/$id")
                         }
                     },

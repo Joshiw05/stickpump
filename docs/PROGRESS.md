@@ -313,3 +313,10 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Übungs-Browser (`ExerciseBrowserScreen`, Route `exercises/browse`, über Mehr > Übungen): Kacheln je Muskel, nach Körperpartie gruppiert, mit Strichfigur und Anzahl; Tippen öffnet die Liste mit vorausgewähltem Muskel (`exercises/muscle/{muscle}`). Oben "Alle Übungen durchsuchen".
 - Import-Datei für Joshuas Trainingswoche aus der anderen App erstellt (`plaene/trainingswoche-brust-ruecken-beine.json`, nur in den Projektdateien, nicht im Repo) und per Test gegen den Importer geprüft.
 - Version 1.1.5 (Code 8). core 141, app 149 Tests grün.
+
+## Phase 14d: Feedback Gerätetest 4 (gebaut, Tests grün, nie auf Gerät)
+- Gym80 3014 (Brust-Crossover-Maschine) korrigiert: eigenes Muster `chest_lever_seated` (seitlich auf dem Sitz, einarmig, Hebelarm schwenkt den Griff vor die Brust) statt Kabel-Crossover; Name "(einarmig, sitzend)", Hinweise angepasst. Vorlage war ein Foto des Geräts, übernommen wurde nur die Bewegung.
+- Levels: Reiter Übersicht/Volumen/Levels/Übungen per Wischen wechselbar (`HorizontalPager`).
+- Untere Leiste: Tipp führt immer zur Hauptseite des Bereichs, auch aus Untermenüs (kein Wiederherstellen des Unterscreens mehr).
+- Übungs-Browser bleibt unter Mehr > Übungen (nicht in der Leiste, auf Joshuas Wunsch).
+- Version 1.1.6 (Code 9). core 141, app 149 Tests grün.

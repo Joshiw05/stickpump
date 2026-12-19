@@ -1,5 +1,6 @@
 package de.gymtracker.ui.progress
 
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import de.gymtracker.core.model.WeightUnit
 import de.gymtracker.ui.common.LocalAppSettings
@@ -73,18 +74,32 @@ private val shortDate = DateTimeFormatter.ofPattern("dd.MM.")
 fun ProgressScreen(viewModel: ProgressViewModel = hiltViewModel()) {
     val secondaryWeight = LocalAppSettings.current.secondaryWeight
     androidx.compose.runtime.LaunchedEffect(secondaryWeight) { viewModel.refresh() }
-    var tab by remember { mutableIntStateOf(0) }
+    // Tabs per Wischen wechseln (Pager) oder per Tippen auf den Reiter.
+    val pager = androidx.compose.foundation.pager.rememberPagerState(pageCount = { TABS.size })
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(Unit) { viewModel.refresh() }
     Column(Modifier.fillMaxSize()) {
-        ScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
-            TABS.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) }) }
+        ScrollableTabRow(selectedTabIndex = pager.currentPage, edgePadding = 8.dp) {
+            TABS.forEachIndexed { i, t ->
+                Tab(
+                    selected = pager.currentPage == i,
+                    onClick = { scope.launch { pager.animateScrollToPage(i) } },
+                    text = { Text(t) },
+                )
+            }
         }
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            when (tab) {
-                0 -> OverviewTab(viewModel)
-                1 -> VolumeTab(viewModel)
-                2 -> LevelsTab(viewModel)
-                else -> ExercisesTab(viewModel)
+        androidx.compose.foundation.pager.HorizontalPager(
+            state = pager,
+            modifier = Modifier.fillMaxSize(),
+            beyondViewportPageCount = 1,
+        ) { page ->
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                when (page) {
+                    0 -> OverviewTab(viewModel)
+                    1 -> VolumeTab(viewModel)
+                    2 -> LevelsTab(viewModel)
+                    else -> ExercisesTab(viewModel)
+                }
             }
         }
     }

@@ -2275,17 +2275,17 @@
   "mechanic": "ISOLATION",
   "force": "PUSH",
   "instructions": [
-   "Leicht vorgebeugt, ein Fuß vor.",
-   "Griffe in einem Bogen vor der Brust zusammenführen.",
-   "Kurz halten.",
-   "Langsam öffnen."
+   "Seitlich neben die Maschine auf den Sitz setzen, Füße fest am Boden.",
+   "Griff auf Schulterhöhe fassen, Ellbogen leicht gebeugt.",
+   "Griff mit dem Arm in einem Bogen vor die Brust führen, Brust anspannen.",
+   "Langsam zurück bis zur Dehnung, dann Seite wechseln."
   ],
   "images": [
    "Cable_Crossover/0.webp",
    "Cable_Crossover/1.webp"
   ],
   "demoRef": "Cable_Crossover",
-  "pattern": "cable_cross"
+  "pattern": "chest_lever_seated"
  },
  {
   "id": "gym80-sygnum-3016-seated-chest-press",

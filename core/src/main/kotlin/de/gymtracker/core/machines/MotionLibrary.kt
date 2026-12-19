@@ -207,6 +207,18 @@ object MotionLibrary {
                 extra = listOf(pad(s.x + 4, s.y + 5, s.x + 13, s.y + 11), dot(s.x + 6, s.y - 4, 2.0, Follow.HAND)),
             )
         }
+        // Gym80-artige Brustmaschine (z. B. 3014): einarmig, seitlich zur Maschine auf einem Hocker sitzend.
+        // Der Hebelarm schwenkt den Griff von Schulterhöhe neben dem Körper vor die Brust (horizontale Adduktion).
+        list += MotionSpec(
+            id = "chest_lever_seated", focus = Focus.ARM, hip = p(56, 49), torso = -86f,
+            handA = p(45, 33), handB = p(77, 31), elbowDir = -1,
+            footA = p(70, 67.5f), footB = p(70, 67.5f), farFoot = p(54, 67.5f), stackX = 12f,
+            shapes = listOf(
+                line(26, 8, 26, 68, 2.4), pad(4, 8, 28, 8, w = 2.6f),
+                dot(30, 33, 2.6), link(30, 33, Follow.HAND, 1.8), dot(45, 33, 1.9, Follow.HAND),
+                pad(50, 52.5f, 62, 52.5f), line(56, 53, 56, 68, 2.2), line(26, 64, 56, 64, 1.6),
+            ),
+        )
         list += MotionSpec(
             id = "shrug", focus = Focus.TORSO, hip = p(46, 37.6f), torso = -90f,
             handA = p(47, 38), handB = p(47, 34.5f), footA = p(47, 67), footB = p(47, 67), stackX = null,

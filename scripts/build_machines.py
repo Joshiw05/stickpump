@@ -23,6 +23,8 @@ P = {
    ["Sitzhöhe so wählen, dass Ellbogen/Unterarme etwa auf Schulterhöhe liegen.", "Brust raus, Schulterblätter an die Lehne.", "Arme in einem Bogen vor der Brust zusammenführen.", "Langsam öffnen, Dehnung in der Brust, nicht über die Schulterlinie hinaus."]),
  "fly_straight": ("Butterfly", ["CHEST"], ["FRONT_DELTS"], "ISOLATION", "PUSH",
    ["Sitzhöhe so wählen, dass die Griffe auf Schulterhöhe liegen.", "Griffe mit fast gestreckten Armen fassen, Ellbogen leicht gebeugt und fixiert.", "Arme in einem weiten Bogen vor der Brust zusammenführen.", "Langsam öffnen bis zur Dehnung in der Brust, Ellbogenwinkel bleibt gleich."]),
+ "chest_lever_seated": ("Cable_Crossover", ["CHEST"], ["FRONT_DELTS"], "ISOLATION", "PUSH",
+   ["Seitlich neben die Maschine auf den Sitz setzen, Füße fest am Boden.", "Griff auf Schulterhöhe fassen, Ellbogen leicht gebeugt.", "Griff mit dem Arm in einem Bogen vor die Brust führen, Brust anspannen.", "Langsam zurück bis zur Dehnung, dann Seite wechseln."]),
  "shoulder_press": ("Leverage_Shoulder_Press", ["FRONT_DELTS"], ["SIDE_DELTS", "TRICEPS"], "COMPOUND", "PUSH",
    ["Sitz so einstellen, dass die Griffe auf Kinn-/Schulterhöhe starten.", "Rücken anlegen, Rumpf anspannen.", "Griffe nach oben drücken, Ellbogen nicht ganz sperren.", "Kontrolliert bis auf Schulterhöhe absenken."]),
  "lateral_raise": ("Cable_Seated_Lateral_Raise", ["SIDE_DELTS"], [], "ISOLATION", "PUSH",
@@ -134,7 +136,7 @@ for model, name, pat in [
  ("3004","Kneeling Glutes Kick","glute_kick"),("3005","Gluteus Kick Radial","glute_kick"),("3006","Total Hip Machine","abductor"),
  ("3007","Lower Back Machine","low_back"),("3008","Abdominal Crunch","crunch"),("3010","Biceps Machine","biceps"),
  ("3011","Triceps Extension","triceps"),("3012N","Pull Over Machine","pullover"),("3013","Standing Leg Curl","leg_curl_standing"),
- ("3014","Chest Crossover Machine","cable_cross"),("3016","Seated Chest Press","chest_press"),
+ ("3014","Chest Crossover Machine","chest_lever_seated"),("3016","Seated Chest Press","chest_press"),
  ("3017","Kneeling / Chinning-Dipping Machine","assist_dip_chin"),("3018","Standing Calf Raise Machine","calf_standing"),
  ("3020","Lat Pulldown Machine","pulldown"),("3021","Butterfly with Pads","fly"),("3022","Butterfly","fly_straight"),("3023N","Incline Chest Press","incline_press")]:
     M.append(m(G, "Sygnum", "STACK", name, pat, model))
