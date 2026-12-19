@@ -41,6 +41,7 @@ import de.gymtracker.ui.settings.GymEditScreen
 import de.gymtracker.ui.settings.GymsScreen
 import de.gymtracker.ui.settings.SettingsScreen
 import de.gymtracker.ui.training.SessionDetailScreen
+import de.gymtracker.ui.training.SessionEditScreen
 import de.gymtracker.ui.training.TrainingScreen
 import de.gymtracker.ui.training.WorkoutScreen
 
@@ -89,14 +90,16 @@ fun AppNav() {
             modifier = Modifier.padding(innerPadding),
         ) {
             TopLevelDestination.entries
-                .filter { it != TopLevelDestination.EXERCISES && it != TopLevelDestination.TODAY && it != TopLevelDestination.PLANS && it != TopLevelDestination.SETTINGS }
+                .filter { it != TopLevelDestination.EXERCISES && it != TopLevelDestination.PROGRESS && it != TopLevelDestination.TODAY && it != TopLevelDestination.PLANS && it != TopLevelDestination.SETTINGS }
                 .forEach { destination ->
                     composable(destination.route) { PlaceholderScreen(destination) }
                 }
+            composable(TopLevelDestination.PROGRESS.route) { de.gymtracker.ui.progress.ProgressScreen() }
             composable(TopLevelDestination.TODAY.route) {
                 TrainingScreen(
                     onOpenWorkout = { navController.navigate("today/workout") },
                     onOpenSession = { navController.navigate("today/session/$it") },
+                    onBackfilled = { navController.navigate("today/session/$it/edit") },
                 )
             }
             composable("today/workout") { entry ->
@@ -122,7 +125,25 @@ fun AppNav() {
                 "today/session/{id}",
                 arguments = listOf(navArgument("id") { type = NavType.LongType }),
             ) {
-                SessionDetailScreen(onBack = { navController.popBackStack() })
+                SessionDetailScreen(
+                    onBack = { navController.popBackStack() },
+                    onEdit = { navController.navigate("today/session/$it/edit") },
+                )
+            }
+            composable(
+                "today/session/{id}/edit",
+                arguments = listOf(navArgument("id") { type = NavType.LongType }),
+            ) { entry ->
+                val picked by entry.savedStateHandle.getStateFlow<Long?>("picked", null).collectAsState()
+                SessionEditScreen(
+                    pickedExerciseId = picked,
+                    onPickedConsumed = { entry.savedStateHandle["picked"] = null },
+                    onAddExercise = { navController.navigate("today/pick") },
+                    onClose = { kept ->
+                        // Wurde ein leeres Training gelöscht, gibt es die Detailseite nicht mehr.
+                        if (!kept) navController.popBackStack("today", false) else navController.popBackStack()
+                    },
+                )
             }
             composable(TopLevelDestination.PLANS.route) {
                 PlansScreen(

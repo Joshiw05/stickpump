@@ -93,6 +93,17 @@ class TrainingViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** Trägt ein Training in der Vergangenheit ein. Liefert die ID oder eine Fehlermeldung. */
+    fun backfill(name: String, startedAt: Instant, durationMinutes: Int, onResult: (Long?, String?) -> Unit) {
+        viewModelScope.launch {
+            try {
+                onResult(repo.createBackfilled(name, startedAt, durationMinutes, Instant.now()), null)
+            } catch (e: IllegalArgumentException) {
+                onResult(null, e.message)
+            }
+        }
+    }
+
     /** Startet eine leere Session (oder setzt die laufende fort) und liefert deren ID. */
     fun start(onStarted: (Long) -> Unit) {
         viewModelScope.launch {
@@ -108,11 +119,10 @@ class SessionDetailViewModel @Inject constructor(
     private val repo: WorkoutRepository,
 ) : ViewModel() {
     private val id: Long = checkNotNull(savedState["id"])
-    val session = MutableStateFlow<SessionFull?>(null)
 
-    init {
-        viewModelScope.launch { session.value = repo.getFull(id) }
-    }
+    /** Beobachtet die Session, damit Änderungen aus dem Bearbeiten-Screen sofort sichtbar sind. */
+    val session: kotlinx.coroutines.flow.StateFlow<SessionFull?> = repo.observeFull(id)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun delete(onDone: () -> Unit) {
         viewModelScope.launch {

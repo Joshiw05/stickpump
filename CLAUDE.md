@@ -7,7 +7,7 @@ Muskelaufbau. Antworte auf Deutsch, Code und Bezeichner auf Englisch.
 
 ## Tech-Stack (Abweichungen kurz begründen)
 Kotlin, Jetpack Compose + Material 3, Navigation Compose, Room, Hilt (KSP), Coroutines/Flow,
-DataStore, Media3 (Videos), Vico (Charts). minSdk 26, Package `de.gymtracker`.
+DataStore, Media3 (Videos). Diagramme zeichnet die App selbst (Compose Canvas). minSdk 26, Package `de.gymtracker`.
 Kein Backend, kein Account. Reine Logik (Progression, Plan-Generator, Plate-Calculator,
 Volumenberechnung) liegt im Android-freien Kotlin-JVM-Modul `:core` mit Unit-Tests.
 Module: `:app` (UI, Room, Hilt) und `:core` (Domain, reine Logik).
@@ -101,7 +101,7 @@ Demo-Videos: keine freie Quelle bekannt. Datenmodell sieht eigene Links/lokale D
 7. Plan-Generator (`:core`): Splits, Übungsauswahl, Volumenverteilung, Fokus-Muskeln,
    wöchentliche Periodisierung der Grundübungen, Unit-Tests mit Beispielprofilen.
 8. Training-Tools: Smart Warm-ups, Übungstausch, Drop-Sets, Supersätze, Cardio-Tracking.
-9. Auswertung: Dashboard, Volumen je Körperpartie (Vico), Levels-Body-Map
+9. Auswertung: Dashboard, Volumen je Körperpartie (eigene Compose-Canvas-Diagramme statt Vico, die Berechnungen liegen getestet in :core), Levels-Body-Map
    (SVG-Pfade nach Compose konvertieren), Historie nachträglich bearbeiten/eintragen.
 10. Feinschliff: Backup/Restore, Einstellungen (Einheiten, Timer, Landmarks),
     Accessibility, Performance, Release-Build, Lizenz-/Attributionsseite.

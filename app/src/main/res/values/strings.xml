@@ -88,4 +88,13 @@
     <string name="set_add_drop">Drop-Satz anfügen</string>
     <string name="cardio_minutes">Dauer (Minuten)</string>
     <string name="cardio_km">Distanz (km, optional)</string>
+    <string name="ok">OK</string>
+    <string name="session_edit">Bearbeiten</string>
+    <string name="session_edit_title">Training bearbeiten</string>
+    <string name="session_edit_done">Fertig</string>
+    <string name="session_backfill">Training nachtragen</string>
+    <string name="session_backfill_title">Training nachtragen</string>
+    <string name="session_name">Name</string>
+    <string name="session_duration_min">Dauer (Minuten)</string>
+    <string name="session_edit_hint">Sätze zählen, sobald Wiederholungen eingetragen sind. Leere Sätze und Übungen entfallen beim Fertigstellen.</string>
 </resources>

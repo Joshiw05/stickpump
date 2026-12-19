@@ -1,0 +1,451 @@
+package de.gymtracker.ui.progress
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import de.gymtracker.core.model.BodyRegion
+import de.gymtracker.core.model.Muscle
+import de.gymtracker.core.stats.BodyMap
+import de.gymtracker.core.stats.BodySide
+import de.gymtracker.core.stats.ExercisePoint
+import de.gymtracker.core.stats.Sex
+import de.gymtracker.core.stats.VolumeLandmarks
+import de.gymtracker.core.stats.VolumeZone
+import de.gymtracker.core.stats.WeekSummary
+import de.gymtracker.core.workout.NumberInput
+import de.gymtracker.core.workout.TimeFormat
+import de.gymtracker.data.stats.LevelsResult
+import de.gymtracker.data.stats.WeekVolume
+import de.gymtracker.ui.training.formatDate
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.IsoFields
+
+private val TABS = listOf("Übersicht", "Volumen", "Levels", "Übungen")
+private val shortDate = DateTimeFormatter.ofPattern("dd.MM.")
+
+@Composable
+fun ProgressScreen(viewModel: ProgressViewModel = hiltViewModel()) {
+    var tab by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { viewModel.refresh() }
+    Column(Modifier.fillMaxSize()) {
+        ScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
+            TABS.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) }) }
+        }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            when (tab) {
+                0 -> OverviewTab(viewModel)
+                1 -> VolumeTab(viewModel)
+                2 -> LevelsTab(viewModel)
+                else -> ExercisesTab(viewModel)
+            }
+        }
+    }
+}
+
+// Übersicht
+
+private enum class Metric(val label: String) { SETS("Sätze"), TONNAGE("Volumen"), SESSIONS("Trainings") }
+
+private fun WeekSummary.value(m: Metric): Float = when (m) {
+    Metric.SETS -> workingSets.toFloat()
+    Metric.TONNAGE -> (tonnageKg / 1000.0).toFloat()
+    Metric.SESSIONS -> sessions.toFloat()
+}
+
+private fun weekNumber(start: Instant): Int = start.atZone(ZoneId.systemDefault()).get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)
+
+@Composable
+private fun OverviewTab(vm: ProgressViewModel) {
+    val weekly by vm.weekly.collectAsState()
+    val loaded by vm.loaded.collectAsState()
+    var metric by remember { mutableStateOf(Metric.SETS) }
+    var selected by remember { mutableIntStateOf(-1) }
+    if (weekly.isEmpty() || weekly.all { it.sessions == 0 }) {
+        if (loaded) EmptyHint("Noch keine abgeschlossenen Trainings. Sobald du ein Training beendest, erscheint hier deine Übersicht.")
+        return
+    }
+    val current = weekly.last()
+    val previous = weekly.getOrNull(weekly.lastIndex - 1)
+    val streak = de.gymtracker.core.stats.Summaries.weekStreak(weekly)
+
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Diese Woche", style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Stat("Trainings", current.sessions.toString(), previous?.let { delta(current.sessions.toDouble() - it.sessions, "") })
+                Stat("Sätze", current.workingSets.toString(), previous?.let { delta(current.workingSets.toDouble() - it.workingSets, "") })
+                Stat("Volumen", NumberInput.formatWeight(current.tonnageKg / 1000.0) + " t", previous?.let { delta((current.tonnageKg - it.tonnageKg) / 1000.0, " t") })
+                Stat("Dauer", TimeFormat.duration(current.durationSeconds).let { it }, null)
+            }
+            Text(
+                if (streak > 0) "Serie: $streak Wochen in Folge mit Training" else "Noch keine Wochenserie",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Letzte ${weekly.size} Wochen", style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Metric.entries.forEach { m -> FilterChip(selected = metric == m, onClick = { metric = m }, label = { Text(m.label) }) }
+            }
+            val idx = if (selected in weekly.indices) selected else weekly.lastIndex
+            BarChart(
+                values = weekly.map { it.value(metric) },
+                labels = weekly.map { "KW" + weekNumber(it.weekStart) },
+                selected = idx,
+                onSelect = { selected = it },
+                valueText = { i ->
+                    val w = weekly[i]
+                    val v = when (metric) {
+                        Metric.SETS -> "${w.workingSets} Sätze"
+                        Metric.TONNAGE -> NumberInput.formatWeight(w.tonnageKg / 1000.0) + " t Volumen"
+                        Metric.SESSIONS -> "${w.sessions} Trainings"
+                    }
+                    "KW ${weekNumber(w.weekStart)} (ab ${shortDate.format(w.weekStart.atZone(ZoneId.systemDefault()))}): $v"
+                },
+                description = "Säulendiagramm ${metric.label} pro Woche der letzten ${weekly.size} Wochen",
+            )
+        }
+    }
+}
+
+private fun delta(d: Double, unit: String): String = when {
+    d > 0.0 -> "+" + NumberInput.formatWeight(d) + unit + " zur Vorwoche"
+    d < 0.0 -> NumberInput.formatWeight(d) + unit + " zur Vorwoche"
+    else -> "wie Vorwoche"
+}
+
+@Composable
+private fun Stat(label: String, value: String, note: String?) {
+    Column(horizontalAlignment = Alignment.Start) {
+        Text(value, style = MaterialTheme.typography.titleLarge)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (note != null) Text(note.replace(" zur Vorwoche", " ↔"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun EmptyHint(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+// Volumen
+
+internal fun zoneColor(zone: VolumeZone): Color = when (zone) {
+    VolumeZone.NONE -> Color.Unspecified
+    VolumeZone.BELOW_MAINTENANCE -> Color(0xFFF2A600)
+    VolumeZone.MAINTENANCE -> Color(0xFF9BD3B0)
+    VolumeZone.PRODUCTIVE -> Color(0xFF2E9E5B)
+    VolumeZone.HIGH -> Color(0xFF136B3A)
+    VolumeZone.OVER -> Color(0xFFD64545)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun VolumeTab(vm: ProgressViewModel) {
+    val volume by vm.volume.collectAsState()
+    val ago by vm.volumeWeeksAgo.collectAsState()
+    if (volume.isEmpty()) return
+    val week: WeekVolume = volume[volume.lastIndex - ago]
+    val zone = ZoneId.systemDefault()
+    val start = week.weekStart.atZone(zone)
+    val end = start.plusDays(6)
+
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { vm.shiftVolumeWeek(1) }, enabled = ago < ProgressViewModel.WEEKS - 1) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Vorherige Woche")
+        }
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(if (ago == 0) "Diese Woche" else "KW ${weekNumber(week.weekStart)}", style = MaterialTheme.typography.titleMedium)
+            Text("${shortDate.format(start)}–${shortDate.format(end)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        IconButton(onClick = { vm.shiftVolumeWeek(-1) }, enabled = ago > 0) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Nächste Woche")
+        }
+    }
+
+    if (week.muscles.isEmpty()) {
+        EmptyHint("In dieser Woche gibt es keine abgeschlossenen Arbeitssätze.")
+    }
+
+    val zones = week.muscles.mapValues { (m, sets) -> VolumeLandmarks.defaults(m).zone(sets) }
+    fun colorsFor(side: BodySide): Map<String, Color> =
+        BodyMap.slugValues(side, week.muscles).mapNotNull { (slug, _) ->
+            // Fläche zeigt die höchste Zone der zugeordneten Muskeln
+            val z = BodyMap.slugs(side).getValue(slug).mapNotNull { zones[it] }.maxByOrNull { it.ordinal } ?: return@mapNotNull null
+            zoneColor(z).takeIf { it != Color.Unspecified }?.let { slug to it }
+        }.toMap()
+    BodyMapView(
+        data = vm.bodyMap,
+        frontColors = colorsFor(BodySide.FRONT),
+        backColors = colorsFor(BodySide.BACK),
+        description = "Körperkarte: Wochenvolumen je Muskel. " + week.muscles.entries.sortedBy { it.key.ordinal }
+            .joinToString { "${it.key.label} ${NumberInput.formatWeight(it.value)} Sätze, ${zones.getValue(it.key).label}" },
+        modifier = Modifier.height(320.dp),
+    )
+    BodyMapCredit()
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        VolumeZone.entries.filter { it != VolumeZone.NONE }.forEach { z -> Legend(zoneColor(z), z.label) }
+    }
+
+    Text("Nach Körperregion", style = MaterialTheme.typography.titleMedium)
+    val regions = week.regions
+    BodyRegion.entries.forEach { r ->
+        val sets = regions[r] ?: 0.0
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(r.label)
+            Text(NumberInput.formatWeight(sets) + " Sätze", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+
+    Text("Nach Muskel", style = MaterialTheme.typography.titleMedium)
+    Text(
+        "Gewichtete Arbeitssätze: Hauptmuskel 1, Nebenmuskel 0,5. Aufwärmsätze zählen nicht. Die Bereiche sind grobe Richtwerte.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Muscle.entries.forEach { m ->
+        val sets = week.muscles[m] ?: 0.0
+        VolumeRow(m, sets)
+    }
+}
+
+@Composable
+private fun Legend(color: Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(12.dp).background(color, RoundedCornerShape(3.dp)))
+        Text(label, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 4.dp))
+    }
+}
+
+@Composable
+private fun VolumeRow(m: Muscle, sets: Double) {
+    val lm = VolumeLandmarks.defaults(m)
+    val zone = lm.zone(sets)
+    val track = MaterialTheme.colorScheme.surfaceVariant
+    val tick = MaterialTheme.colorScheme.onSurfaceVariant
+    val fill = zoneColor(zone).takeIf { it != Color.Unspecified } ?: track
+    Column {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(m.label, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                NumberInput.formatWeight(sets) + " · " + zone.label,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(10.dp).padding(top = 4.dp)) {
+            val max = (lm.mrv * 1.25).coerceAtLeast(sets).coerceAtLeast(1.0).toFloat()
+            drawRoundRect(track, size = size, cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()))
+            val w = (sets.toFloat() / max * size.width).coerceAtMost(size.width)
+            if (w > 0f) drawRoundRect(fill, size = androidx.compose.ui.geometry.Size(w, size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()))
+            // Marken für MEV und MAV; MRV ist die rechte Kante des produktiven Bereichs plus Puffer
+            listOf(lm.mev, lm.mav, lm.mrv).filter { it > 0 }.forEach { v ->
+                val x = (v / max * size.width).toFloat()
+                drawLine(tick, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Offset(x, size.height), strokeWidth = 1.dp.toPx())
+            }
+        }
+    }
+}
+
+// Levels
+
+internal fun levelColor(score: Double): Color {
+    val low = Color(0xFFD6E4F7)
+    val high = Color(0xFF0B3C86)
+    return lerpColor(low, high, (score / 5.0).toFloat())
+}
+
+internal fun humanize(id: String) = id.replace('_', ' ')
+
+private fun levelName(names: List<String>, level: Int) = if (level == 0) "Noch kein Level" else names[level - 1]
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LevelsTab(vm: ProgressViewModel) {
+    val levels by vm.levels.collectAsState()
+    val res: LevelsResult = levels ?: return
+
+    var weightText by remember(res.bodyWeightKg) { mutableStateOf(NumberInput.formatWeight(res.bodyWeightKg)) }
+    val parsed = NumberInput.parseWeight(weightText)
+    val invalid = weightText.isNotBlank() && (parsed == null || parsed < 30.0 || parsed > 300.0)
+
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(
+            value = weightText,
+            onValueChange = { weightText = it; NumberInput.parseWeight(it)?.takeIf { w -> w in 30.0..300.0 }?.let(vm::setBodyWeight) },
+            label = { Text("Körpergewicht (kg)") },
+            isError = invalid,
+            supportingText = if (invalid) ({ Text("30–300 kg") }) else null,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.width(170.dp),
+        )
+        Column {
+            Text("Referenz", style = MaterialTheme.typography.labelMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(selected = res.sex == Sex.MALE, onClick = { vm.setSex(Sex.MALE) }, label = { Text("Männer") })
+                FilterChip(selected = res.sex == Sex.FEMALE, onClick = { vm.setSex(Sex.FEMALE) }, label = { Text("Frauen") })
+            }
+        }
+    }
+
+    if (res.muscles.isEmpty()) {
+        EmptyHint("Noch keine Level: Sie entstehen aus abgeschlossenen Sätzen mit Gewicht bei Übungen aus der Übungsbibliothek (z. B. Bankdrücken, Kniebeuge, Kreuzheben).")
+    }
+
+    fun colorsFor(side: BodySide): Map<String, Color> =
+        BodyMap.slugValues(side, res.muscles.mapValues { it.value.result.score }).mapValues { levelColor(it.value) }
+    BodyMapView(
+        data = vm.bodyMap,
+        frontColors = colorsFor(BodySide.FRONT),
+        backColors = colorsFor(BodySide.BACK),
+        description = "Körperkarte: Stärke-Level je Muskel. " + res.muscles.entries.sortedBy { it.key.ordinal }
+            .joinToString { "${it.key.label}: ${levelName(res.levelNames, it.value.result.level)}" },
+        modifier = Modifier.height(320.dp),
+    )
+    BodyMapCredit()
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text("Level 0", style = MaterialTheme.typography.labelSmall)
+        Box(
+            Modifier.weight(1f).padding(horizontal = 8.dp).height(8.dp).align(Alignment.CenterVertically)
+                .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(levelColor(0.0), levelColor(5.0))), RoundedCornerShape(4.dp)),
+        )
+        Text("Level ${res.levelNames.size}", style = MaterialTheme.typography.labelSmall)
+    }
+
+    res.muscles.entries.sortedByDescending { it.value.result.score }.forEach { (m, ml) ->
+        val r = ml.result
+        Column {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(m.label, style = MaterialTheme.typography.bodyMedium)
+                Text("${levelName(res.levelNames, r.level)} (Level ${r.level})", style = MaterialTheme.typography.bodyMedium)
+            }
+            androidx.compose.material3.LinearProgressIndicator(progress = { r.progress }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
+            Text(
+                "${humanize(ml.viaKey)} · geschätztes 1RM ${NumberInput.formatWeight(ml.e1rmKg)} kg" +
+                    (r.nextKg?.let { " · nächstes Level ab ${NumberInput.formatWeight(it)} kg" } ?: " · höchstes Level erreicht"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+    Text(
+        "Level sind eine grobe Einordnung: geschätztes 1RM (Epley, mit RIR) im Verhältnis zum Körpergewicht, nach einer eigenen, editierbaren Tabelle. " +
+            "Hantelübungen zählen je Hantel, Maschinen unterscheiden sich stark. Muskeln ohne passende Übung bleiben grau.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+// Übungen
+
+private enum class ExMetric(val label: String, val unit: String) {
+    E1RM("Geschätztes 1RM", "kg"), TOP("Höchstes Gewicht", "kg"), VOLUME("Volumen", "kg")
+}
+
+private fun ExercisePoint.value(m: ExMetric): Float? = when (m) {
+    ExMetric.E1RM -> e1rmKg?.toFloat()
+    ExMetric.TOP -> topWeightKg.toFloat()
+    ExMetric.VOLUME -> volumeKg.toFloat()
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExercisesTab(vm: ProgressViewModel) {
+    val trained by vm.trained.collectAsState()
+    val selectedId by vm.selectedExercise.collectAsState()
+    val series by vm.series.collectAsState()
+    var metric by remember { mutableStateOf(ExMetric.E1RM) }
+    var selected by remember(selectedId, metric) { mutableIntStateOf(-1) }
+
+    if (trained.isEmpty()) {
+        EmptyHint("Noch keine Übungen mit abgeschlossenen Sätzen.")
+        return
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        trained.take(24).forEach { t ->
+            FilterChip(selected = t.exerciseId == selectedId, onClick = { vm.selectExercise(t.exerciseId) }, label = { Text(t.name) })
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        ExMetric.entries.forEach { m -> FilterChip(selected = metric == m, onClick = { metric = m }, label = { Text(m.label) }) }
+    }
+    val points = series.mapNotNull { p -> p.value(metric)?.let { p to it } }
+    if (points.size < 2) {
+        EmptyHint(
+            if (points.isEmpty()) "Für diese Auswertung gibt es noch keine Werte." else "Ein Datenpunkt reicht noch nicht für einen Verlauf: ${formatPoint(points.first().first, metric)}",
+        )
+        return
+    }
+    val idx = if (selected in points.indices) selected else points.lastIndex
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            LineChart(
+                values = points.map { it.second },
+                labels = points.map { shortDate.format(it.first.time.atZone(ZoneId.systemDefault())) },
+                selected = idx,
+                onSelect = { selected = it },
+                valueText = { i -> "${dateText(points[i].first.time)} · ${formatPoint(points[i].first, metric)}" },
+                description = "Liniendiagramm ${metric.label} über ${points.size} Trainings",
+            )
+        }
+    }
+    val first = points.first().second
+    val last = points.last().second
+    Text(
+        "Seit ${points.first().first.time.formatDate()}: ${if (last >= first) "+" else ""}${NumberInput.formatWeight((last - first).toDouble())} kg",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+private fun dateText(time: Instant) = time.formatDate()
+
+private fun formatPoint(p: ExercisePoint, m: ExMetric): String =
+    NumberInput.formatWeight((p.value(m) ?: 0f).toDouble()) + " " + m.unit

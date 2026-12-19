@@ -634,7 +634,7 @@ private fun CardioCard(log: CardioLogEntity, onDelete: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CardioDialog(onDismiss: () -> Unit, onSave: (String, Int, Double?) -> Unit) {
+internal fun CardioDialog(onDismiss: () -> Unit, onSave: (String, Int, Double?) -> Unit) {
     var activity by remember { mutableStateOf(CardioMath.ACTIVITIES.first()) }
     var minutes by remember { mutableStateOf("") }
     var km by remember { mutableStateOf("") }

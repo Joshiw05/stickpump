@@ -166,6 +166,92 @@ class WorkoutRepository @Inject constructor(
 
     suspend fun discard(sessionId: Long) = dao.deleteSessionById(sessionId)
 
+    // Historie bearbeiten und nachtragen
+
+    /** Längstes erlaubtes Training beim Nachtragen oder Ändern der Zeiten. */
+    private val maxDuration = java.time.Duration.ofHours(24)
+
+    private fun validateTimes(startedAt: Instant, endedAt: Instant, now: Instant) {
+        require(endedAt.isAfter(startedAt)) { "Das Ende muss nach dem Start liegen." }
+        require(java.time.Duration.between(startedAt, endedAt) <= maxDuration) { "Ein Training darf höchstens 24 Stunden dauern." }
+        require(!startedAt.isAfter(now.plusSeconds(60))) { "Der Start darf nicht in der Zukunft liegen." }
+    }
+
+    /**
+     * Legt ein bereits beendetes Training in der Vergangenheit an (`isBackfilled`). Es hat zunächst keine Übungen.
+     * Sets zählen erst, wenn Wiederholungen eingetragen sind (siehe [saveEditedSet]).
+     */
+    suspend fun createBackfilled(name: String, startedAt: Instant, durationMinutes: Int, now: Instant, gymProfileId: Long? = null): Long {
+        require(durationMinutes in 1..24 * 60) { "Dauer muss zwischen 1 Minute und 24 Stunden liegen." }
+        val end = startedAt.plusSeconds(durationMinutes * 60L)
+        validateTimes(startedAt, end, now)
+        return dao.insertSession(
+            WorkoutSessionEntity(
+                name = name.trim().ifBlank { "Nachgetragenes Training" },
+                startedAt = startedAt,
+                endedAt = end,
+                gymProfileId = gymProfileId ?: db.gymProfileDao().getDefault()?.id,
+                isBackfilled = true,
+            ),
+        )
+    }
+
+    /** Ändert Start und Ende eines beendeten Trainings. Wirft `IllegalArgumentException` bei ungültigen Zeiten. */
+    suspend fun updateSessionTimes(sessionId: Long, startedAt: Instant, endedAt: Instant, now: Instant) = db.withTransaction {
+        validateTimes(startedAt, endedAt, now)
+        val s = dao.getSession(sessionId) ?: return@withTransaction
+        require(s.endedAt != null) { "Das laufende Training wird im Training-Tab bearbeitet." }
+        dao.updateSession(s.copy(startedAt = startedAt, endedAt = endedAt))
+    }
+
+    /** Fügt einem beendeten Training einen Satz an: Kopie des letzten Satzes, oder leer (zählt erst mit Wiederholungen). */
+    suspend fun addEditableSet(sessionExerciseId: Long, sessionStart: Instant): Long = db.withTransaction {
+        val last = dao.lastSetOf(sessionExerciseId)
+        val counts = (last?.reps ?: 0) > 0
+        dao.insertSet(
+            LoggedSetEntity(
+                sessionExerciseId = sessionExerciseId,
+                position = (last?.position ?: -1) + 1,
+                setType = if (last?.setType == SetType.DROP) SetType.WORKING else last?.setType ?: SetType.WORKING,
+                weightKg = last?.weightKg ?: 0.0,
+                reps = last?.reps ?: 0,
+                rir = last?.rir,
+                isCompleted = counts,
+                completedAt = if (counts) sessionStart else null,
+            ),
+        )
+    }
+
+    /** Fügt einem beendeten Training eine Übung mit einem leeren Satz hinzu (ohne Vorbefüllung aus fremden Sessions). */
+    suspend fun addEditableExercise(sessionId: Long, exerciseId: Long): Long = db.withTransaction {
+        val seId = dao.insertSessionExercise(
+            SessionExerciseEntity(sessionId = sessionId, exerciseId = exerciseId, position = dao.maxExercisePosition(sessionId) + 1),
+        )
+        dao.insertSet(LoggedSetEntity(sessionExerciseId = seId, position = 0, weightKg = 0.0, reps = 0, isCompleted = false))
+        seId
+    }
+
+    /** Speichert einen Satz eines beendeten Trainings. Er zählt, sobald Wiederholungen eingetragen sind. */
+    suspend fun saveEditedSet(set: LoggedSetEntity, sessionStart: Instant) {
+        val counts = set.reps > 0 && set.weightKg >= 0.0
+        dao.updateSet(set.copy(isCompleted = counts, completedAt = if (counts) (set.completedAt ?: sessionStart) else null))
+    }
+
+    /**
+     * Räumt nach dem Bearbeiten auf: Sätze ohne Wiederholungen und leere Übungen entfallen.
+     * @return false, wenn das Training danach leer war und gelöscht wurde.
+     */
+    suspend fun tidyEdited(sessionId: Long): Boolean = db.withTransaction {
+        dao.deleteUncompletedSets(sessionId)
+        dao.deleteEmptyExercises(sessionId)
+        if (dao.exerciseCount(sessionId) == 0 && dao.cardioCount(sessionId) == 0) {
+            dao.deleteSessionById(sessionId)
+            false
+        } else {
+            true
+        }
+    }
+
     // Aufwärmen
 
     /**

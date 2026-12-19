@@ -143,7 +143,58 @@ interface SessionDao {
         """,
     )
     suspend fun volumeByMuscle(from: Instant, to: Instant, secondaryWeight: Double = 0.5): List<MuscleVolumeRow>
+    /** Alle abgeschlossenen Arbeitssätze von Übungen mit Seed-ID, für Stärke-Levels. */
+    @Query(
+        """
+        SELECT e.externalId AS externalId, s.startedAt AS startedAt, l.weightKg AS weightKg, l.reps AS reps, l.rir AS rir
+        FROM logged_set l
+        JOIN session_exercise se ON se.id = l.sessionExerciseId
+        JOIN workout_session s ON s.id = se.sessionId
+        JOIN exercise e ON e.id = se.exerciseId
+        WHERE l.setType = 'WORKING' AND l.isCompleted = 1 AND l.weightKg > 0
+          AND s.endedAt IS NOT NULL AND e.externalId IS NOT NULL
+        """,
+    )
+    suspend fun strengthSets(): List<StrengthSetRow>
+
+    /** Beendete Trainings ab [from] mit Satzzahl und Tonnage (Warm-ups zählen nicht). */
+    @Query(
+        """
+        SELECT s.startedAt AS startedAt, s.endedAt AS endedAt,
+               COALESCE(SUM(CASE WHEN l.setType = 'WORKING' AND l.isCompleted = 1 THEN 1 ELSE 0 END), 0) AS workingSets,
+               COALESCE(SUM(CASE WHEN l.setType != 'WARMUP' AND l.isCompleted = 1 THEN l.weightKg * l.reps ELSE 0 END), 0.0) AS tonnageKg
+        FROM workout_session s
+        LEFT JOIN session_exercise se ON se.sessionId = s.id
+        LEFT JOIN logged_set l ON l.sessionExerciseId = se.id
+        WHERE s.endedAt IS NOT NULL AND s.startedAt >= :from
+        GROUP BY s.id
+        ORDER BY s.startedAt
+        """,
+    )
+    suspend fun sessionStats(from: Instant): List<SessionStatRow>
+
+    /** Übungen mit abgeschlossenen Arbeitssätzen, zuletzt trainierte zuerst. */
+    @Query(
+        """
+        SELECT e.id AS exerciseId, e.name AS name, MAX(s.startedAt) AS lastAt, COUNT(DISTINCT s.id) AS sessions
+        FROM logged_set l
+        JOIN session_exercise se ON se.id = l.sessionExerciseId
+        JOIN workout_session s ON s.id = se.sessionId
+        JOIN exercise e ON e.id = se.exerciseId
+        WHERE l.setType = 'WORKING' AND l.isCompleted = 1 AND s.endedAt IS NOT NULL
+        GROUP BY e.id
+        ORDER BY lastAt DESC
+        """,
+    )
+    suspend fun trainedExercises(): List<TrainedExerciseRow>
 }
+
+data class StrengthSetRow(val externalId: String, val startedAt: Instant, val weightKg: Double, val reps: Int, val rir: Int?)
+
+data class SessionStatRow(val startedAt: Instant, val endedAt: Instant?, val workingSets: Int, val tonnageKg: Double)
+
+data class TrainedExerciseRow(val exerciseId: Long, val name: String, val lastAt: Instant, val sessions: Int)
+
 
 data class MuscleVolumeRow(
     val muscle: Muscle,

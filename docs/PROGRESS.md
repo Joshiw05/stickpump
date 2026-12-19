@@ -183,3 +183,31 @@ Bekannte Lücken:
 - UI nicht auf Gerät/Emulator geprüft.
 
 Nächster Schritt: Phase 9 (Dashboard, Volumen je Region, Levels-Körperkarte, Verlauf nachträglich bearbeiten). Empfohlenes Modell: Sonnet 5.5.
+
+## Phase 9: Auswertung, Levels-Körperkarte, Historie bearbeiten (gebaut, Tests grün, Debug-APK)
+Erledigt:
+- `:core/stats`
+  - `OneRepMax` (Epley mit RIR-Korrektur: Wdh. + RIR, RIR höchstens 4, nur bis 12 Wdh.), `WeekMath` (Wochen Mo–So in lokaler Zeit, auch über Zeitumstellungen), `VolumeMath` (Muskeln → Regionen), `VolumeLandmarks` (MV/MEV/MAV/MRV je Muskel als Richtwerte, Zonen Erhalt/Aufbau/Hoch/Über Maximum).
+  - `StrengthLevels`: Level 0–5 je Übung aus geschätztem 1RM ÷ Körpergewicht, Level je Muskel = beste Übung, Referenz Männer/Frauen. `Summaries`: Wochenübersicht, Wochenserie, Verlauf je Übung. `BodyMap`: Zuordnung Muskel → Fläche der Körperkarte (höchster Wert gewinnt).
+- Daten: `assets/strength_standards.json` (54 Übungen aus dem Seed, eigene Richtwerte, editierbar), `assets/bodymap.json` (aus `scripts/convert_bodymap.py`, MIT-Hinweis unter der Karte und Lizenztext in den Assets). Neue Abfragen: `strengthSets`, `sessionStats`, `trainedExercises`. `StatsRepository`, `ProfileStore` (Körpergewicht, Referenz in SharedPreferences).
+- UI Tab "Fortschritt" mit vier Bereichen:
+  - Übersicht: diese Woche vs. Vorwoche, Wochenserie, Säulendiagramm der letzten 12 Wochen (Sätze/Volumen/Trainings).
+  - Volumen: Körperkarte, Regionen und Muskeln mit Zone und Landmarks, Wochenwahl.
+  - Levels: Körpergewicht und Referenz, Körperkarte, Level je Muskel mit Fortschritt zur nächsten Schwelle.
+  - Übungen: Verlauf von geschätztem 1RM, höchstem Gewicht und Volumen.
+  - Diagramme zeichnet die App selbst (Compose Canvas), statt Vico; Werte stehen immer auch als Text.
+- Historie: Training nachtragen (Datum, Uhrzeit, Dauer; in der Zukunft und über 24 h abgelehnt), beendete Trainings bearbeiten (Name, Zeiten, Sätze inkl. Typ und RIR, Übungen und Cardio hinzufügen/löschen, Notizen). Sätze zählen, sobald Wiederholungen eingetragen sind; leere Sätze und Übungen entfallen beim Fertigstellen, ein leeres Training wird gelöscht. Änderungen wirken sofort auf Statistik, Levels und Progressionsvorschläge.
+- Tests: 97 core + 96 app, darunter Statistik, Repository, Asset-Konsistenz (alle Übungs-IDs der Standards existieren im Seed, jede Fläche der Körperkarte ist vorhanden), Bearbeiten, ViewModels.
+- Die Körperkarten-Daten wurden zusätzlich als Bild gerendert und geprüft (Vorder-/Rückseite korrekt).
+
+Entscheidungen:
+- Levels sind eine grobe Einordnung, kein wissenschaftlicher Standard; Tabelle und Frauen-Faktoren sind eigene Schätzwerte.
+- Drop-Sätze zählen nicht als zusätzlicher Satz im Wochenvolumen (sie gehören zum Ausgangssatz), Aufwärmsätze auch nicht.
+- Nackenmuskulatur hat keine Standardübung und bleibt grau.
+
+Bekannte Lücken:
+- UI und Diagramme nie auf Gerät/Emulator gesehen (nur kompiliert, ViewModel- und Datenlogik getestet).
+- Standards nur für Übungen mit Seed-ID; eigene Übungen werden nicht gewertet. Kein Editor für die Standards in der App (Datei im Projekt).
+- Volumen-Landmarks fest (Anpassung in Phase 10 geplant). Gewichte in kg (kg/lb in Phase 10).
+
+Nächster Schritt: Phase 10 (Backup/Restore, Einstellungen mit kg/lb, Pausen, Volumen-Landmarks, Barrierefreiheit, Release-Build, Lizenzseite). Empfohlenes Modell: Sonnet 5.5.

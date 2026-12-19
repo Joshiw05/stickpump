@@ -42,6 +42,7 @@ import de.gymtracker.core.workout.NumberInput
 @Composable
 fun SessionDetailScreen(
     onBack: () -> Unit,
+    onEdit: (Long) -> Unit,
     viewModel: SessionDetailViewModel = hiltViewModel(),
 ) {
     val full by viewModel.session.collectAsState()
@@ -55,6 +56,7 @@ fun SessionDetailScreen(
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
                 },
                 actions = {
+                    TextButton(onClick = { full?.session?.id?.let(onEdit) }) { Text(stringResource(R.string.session_edit)) }
                     TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.session_delete)) }
                 },
             )

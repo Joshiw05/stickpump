@@ -1,0 +1,95 @@
+package de.gymtracker.ui.training
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.gymtracker.data.db.entity.CardioLogEntity
+import de.gymtracker.data.db.entity.LoggedSetEntity
+import de.gymtracker.data.db.entity.SessionExerciseEntity
+import de.gymtracker.data.db.entity.SessionFull
+import de.gymtracker.data.repo.WorkoutRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.Instant
+import javax.inject.Inject
+
+/** Bearbeitet ein beendetes oder nachgetragenes Training. Änderungen gelten sofort und wirken auf alle Auswertungen. */
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class SessionEditViewModel @Inject constructor(
+    savedState: SavedStateHandle,
+    private val repo: WorkoutRepository,
+) : ViewModel() {
+    private val id: Long = checkNotNull(savedState["id"])
+
+    val session: StateFlow<SessionFull?> = repo.observeFull(id)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Fehlermeldung zur letzten Aktion (z. B. ungültige Zeit); die UI zeigt sie an und ruft [consumeError] auf. */
+    val error = MutableStateFlow<String?>(null)
+
+    fun consumeError() {
+        error.value = null
+    }
+
+    fun setName(name: String) = withSession { s -> repo.updateSession(s.copy(name = name)) }
+
+    fun setNotes(notes: String) = withSession { s -> repo.updateSession(s.copy(notes = notes)) }
+
+    /** Setzt Start und Dauer. Das Ende ergibt sich aus Start + Dauer. */
+    fun setTimes(startedAt: Instant, durationMinutes: Int) {
+        viewModelScope.launch {
+            try {
+                require(durationMinutes > 0) { "Die Dauer muss größer als 0 sein." }
+                repo.updateSessionTimes(id, startedAt, startedAt.plusSeconds(durationMinutes * 60L), Instant.now())
+            } catch (e: IllegalArgumentException) {
+                error.value = e.message
+            }
+        }
+    }
+
+    fun updateSet(set: LoggedSetEntity) = withSession { s -> repo.saveEditedSet(set, s.startedAt) }
+
+    fun addSet(se: SessionExerciseEntity) = withSession { s -> repo.addEditableSet(se.id, s.startedAt) }
+
+    fun deleteSet(set: LoggedSetEntity) {
+        viewModelScope.launch { repo.deleteSet(set) }
+    }
+
+    fun deleteExercise(se: SessionExerciseEntity) {
+        viewModelScope.launch { repo.deleteSessionExercise(se) }
+    }
+
+    fun addExercise(exerciseId: Long) {
+        viewModelScope.launch { repo.addEditableExercise(id, exerciseId) }
+    }
+
+    fun addCardio(activity: String, durationSeconds: Int, distanceMeters: Double?) = withSession { s ->
+        try {
+            repo.addCardio(id, activity, durationSeconds, distanceMeters, s.startedAt)
+        } catch (e: IllegalArgumentException) {
+            error.value = e.message
+        }
+    }
+
+    fun deleteCardio(log: CardioLogEntity) {
+        viewModelScope.launch { repo.deleteCardio(log) }
+    }
+
+    /** Räumt auf (leere Sätze/Übungen entfallen) und meldet, ob das Training erhalten blieb. */
+    fun finish(onDone: (kept: Boolean) -> Unit) {
+        viewModelScope.launch { onDone(repo.tidyEdited(id)) }
+    }
+
+    private fun withSession(block: suspend (de.gymtracker.data.db.entity.WorkoutSessionEntity) -> Unit) {
+        viewModelScope.launch {
+            val s = repo.getFull(id)?.session ?: return@launch
+            block(s)
+        }
+    }
+}

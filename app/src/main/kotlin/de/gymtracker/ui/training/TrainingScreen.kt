@@ -1,5 +1,8 @@
 package de.gymtracker.ui.training
 
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,6 +38,7 @@ import de.gymtracker.core.workout.TimeFormat
 fun TrainingScreen(
     onOpenWorkout: () -> Unit,
     onOpenSession: (Long) -> Unit,
+    onBackfilled: (Long) -> Unit,
     viewModel: TrainingViewModel = hiltViewModel(),
 ) {
     val running by viewModel.running.collectAsState()
@@ -42,6 +46,7 @@ fun TrainingScreen(
     val nextDay by viewModel.nextDay.collectAsState()
     var chooseDay by remember { mutableStateOf(false) }
     var chooseGym by remember { mutableStateOf(false) }
+    var showBackfill by remember { mutableStateOf(false) }
     val gyms by viewModel.gymList.collectAsState()
     val activeGym = gyms.firstOrNull { it.profile.isDefault }
 
@@ -101,7 +106,10 @@ fun TrainingScreen(
             }
         }
         item {
-            Text(stringResource(R.string.training_history), style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.training_history), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                TextButton(onClick = { showBackfill = true }) { Text(stringResource(R.string.session_backfill)) }
+            }
         }
         if (history.isEmpty()) {
             item { Text(stringResource(R.string.training_history_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -129,6 +137,13 @@ fun TrainingScreen(
                 }
             }
         }
+    }
+    if (showBackfill) {
+        BackfillDialog(
+            viewModel = viewModel,
+            onDismiss = { showBackfill = false },
+            onCreated = { showBackfill = false; onBackfilled(it) },
+        )
     }
     if (chooseGym) {
         AlertDialog(
@@ -163,4 +178,40 @@ fun TrainingScreen(
             dismissButton = { TextButton(onClick = { chooseDay = false }) { Text("Abbrechen") } },
         )
     }
+}
+
+
+@Composable
+private fun BackfillDialog(viewModel: TrainingViewModel, onDismiss: () -> Unit, onCreated: (Long) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    var start by remember { mutableStateOf(java.time.LocalDateTime.now().withSecond(0).withNano(0).minusHours(1)) }
+    var minutes by remember { mutableStateOf("60") }
+    var error by remember { mutableStateOf<String?>(null) }
+    val duration = minutes.toIntOrNull()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.session_backfill_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = name, onValueChange = { name = it }, singleLine = true,
+                    label = { Text(stringResource(R.string.session_name)) }, modifier = Modifier.fillMaxWidth(),
+                )
+                DateTimeFields(start, onChange = { start = it; error = null })
+                OutlinedTextField(
+                    value = minutes, onValueChange = { minutes = it.filter(Char::isDigit); error = null }, singleLine = true,
+                    label = { Text(stringResource(R.string.session_duration_min)) },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                )
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = duration != null && duration > 0,
+                onClick = { viewModel.backfill(name, start.toInstant(), duration!!) { id, msg -> if (id != null) onCreated(id) else error = msg } },
+            ) { Text(stringResource(R.string.session_edit_done)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }

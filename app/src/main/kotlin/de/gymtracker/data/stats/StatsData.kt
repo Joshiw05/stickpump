@@ -1,0 +1,97 @@
+package de.gymtracker.data.stats
+
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import de.gymtracker.core.model.Muscle
+import de.gymtracker.core.stats.LiftGroup
+import de.gymtracker.core.stats.Sex
+import de.gymtracker.core.stats.StrengthStandard
+import de.gymtracker.core.stats.StrengthStandards
+import org.json.JSONException
+import org.json.JSONObject
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** Liest `assets/strength_standards.json`. Fehlerhafte Dateien werden mit klarer Meldung abgelehnt. */
+object StrengthStandardsParser {
+    fun parse(json: String): StrengthStandards {
+        try {
+            val root = JSONObject(json)
+            val names = root.getJSONArray("levels").let { a -> List(a.length()) { a.getString(it) } }
+            val female = root.getJSONObject("female").let { f -> LiftGroup.entries.associateWith { f.getDouble(it.name) } }
+            val list = root.getJSONArray("standards")
+            val standards = List(list.length()) { i ->
+                val o = list.getJSONObject(i)
+                val id = o.getString("id")
+                StrengthStandard(
+                    key = id,
+                    group = LiftGroup.valueOf(o.getString("group")),
+                    muscles = o.getJSONArray("muscles").let { a -> List(a.length()) { Muscle.valueOf(a.getString(it)) } },
+                    thresholds = o.getJSONArray("thresholds").let { a -> List(a.length()) { a.getDouble(it) } },
+                )
+            }
+            require(standards.map { it.key }.toSet().size == standards.size) { "Doppelte Übungs-ID in den Stärkestandards" }
+            return StrengthStandards(names, female, standards)
+        } catch (e: JSONException) {
+            throw IllegalArgumentException("Stärkestandards ungültig: ${e.message}", e)
+        } catch (e: IllegalArgumentException) {
+            throw IllegalArgumentException("Stärkestandards ungültig: ${e.message}", e)
+        }
+    }
+}
+
+/** Fläche der Körperkarte mit ihren SVG-Pfaden (Koordinaten der ViewBox). */
+class BodyPart(val slug: String, val paths: List<String>)
+
+class BodyMapSide(val viewBox: List<Float>, val parts: List<BodyPart>) {
+    val minX get() = viewBox[0]
+    val minY get() = viewBox[1]
+    val width get() = viewBox[2]
+    val height get() = viewBox[3]
+}
+
+class BodyMapData(val front: BodyMapSide, val back: BodyMapSide) {
+    companion object {
+        fun parse(json: String): BodyMapData {
+            val root = JSONObject(json)
+            fun side(key: String): BodyMapSide {
+                val o = root.getJSONObject(key)
+                val vb = o.getString("viewBox").trim().split(Regex("\\s+")).map { it.toFloat() }
+                require(vb.size == 4 && vb[2] > 0 && vb[3] > 0) { "viewBox ungültig: ${o.getString("viewBox")}" }
+                val parts = o.getJSONArray("parts").let { a ->
+                    List(a.length()) { i ->
+                        val p = a.getJSONObject(i)
+                        BodyPart(p.getString("slug"), p.getJSONArray("paths").let { ps -> List(ps.length()) { ps.getString(it) } })
+                    }
+                }
+                return BodyMapSide(vb, parts)
+            }
+            return BodyMapData(side("front"), side("back"))
+        }
+    }
+}
+
+/** Körpergewicht und Referenz für die Levels (lokal gespeichert). */
+@Singleton
+class ProfileStore @Inject constructor(@ApplicationContext context: Context) {
+    private val prefs = context.getSharedPreferences("profile", Context.MODE_PRIVATE)
+
+    var bodyWeightKg: Double
+        get() = prefs.getFloat(KEY_WEIGHT, DEFAULT_WEIGHT.toFloat()).toDouble()
+        set(value) {
+            require(value in MIN_WEIGHT..MAX_WEIGHT) { "Körpergewicht außerhalb von $MIN_WEIGHT–$MAX_WEIGHT kg" }
+            prefs.edit().putFloat(KEY_WEIGHT, value.toFloat()).apply()
+        }
+
+    var sex: Sex
+        get() = runCatching { Sex.valueOf(prefs.getString(KEY_SEX, null) ?: Sex.MALE.name) }.getOrDefault(Sex.MALE)
+        set(value) = prefs.edit().putString(KEY_SEX, value.name).apply()
+
+    companion object {
+        const val DEFAULT_WEIGHT = 80.0
+        const val MIN_WEIGHT = 30.0
+        const val MAX_WEIGHT = 300.0
+        private const val KEY_WEIGHT = "bodyWeightKg"
+        private const val KEY_SEX = "sex"
+    }
+}
