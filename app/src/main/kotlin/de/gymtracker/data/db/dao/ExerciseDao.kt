@@ -51,6 +51,9 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercise WHERE externalId = :externalId")
     suspend fun getByExternalId(externalId: String): ExerciseEntity?
 
+    @Query("SELECT * FROM exercise WHERE name = :name COLLATE NOCASE LIMIT 1")
+    suspend fun findByName(name: String): ExerciseEntity?
+
     @Query("SELECT COUNT(*) FROM exercise")
     suspend fun count(): Int
 

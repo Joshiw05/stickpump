@@ -32,7 +32,7 @@ class WorkoutRepositoryTest {
     fun setUp() {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), GymDatabase::class.java)
             .allowMainThreadQueries().build()
-        repo = WorkoutRepository(db, db.sessionDao())
+        repo = WorkoutRepository(db, db.sessionDao(), db.programDao())
     }
 
     @After

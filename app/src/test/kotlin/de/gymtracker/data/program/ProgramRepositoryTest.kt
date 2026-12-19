@@ -1,0 +1,269 @@
+package de.gymtracker.data.program
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import de.gymtracker.core.model.Equipment
+import de.gymtracker.core.model.Mechanic
+import de.gymtracker.core.model.Muscle
+import de.gymtracker.core.model.MuscleRole
+import de.gymtracker.core.model.ProgramGoal
+import de.gymtracker.core.model.ProgramSource
+import de.gymtracker.core.model.ProgressionRule
+import de.gymtracker.core.program.SetScheme
+import de.gymtracker.data.db.GymDatabase
+import de.gymtracker.data.db.entity.ExerciseEntity
+import de.gymtracker.data.db.entity.ExerciseMuscleEntity
+import de.gymtracker.data.repo.FinishResult
+import de.gymtracker.data.repo.ImportException
+import de.gymtracker.data.repo.ProgramRepository
+import de.gymtracker.data.repo.WorkoutRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.Instant
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class ProgramRepositoryTest {
+    private lateinit var db: GymDatabase
+    private lateinit var repo: ProgramRepository
+    private lateinit var workouts: WorkoutRepository
+    private val t0 = Instant.parse("2026-12-19T10:00:00Z")
+
+    @Before
+    fun setUp() {
+        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), GymDatabase::class.java)
+            .allowMainThreadQueries().build()
+        repo = ProgramRepository(db)
+        workouts = WorkoutRepository(db, db.sessionDao(), db.programDao())
+    }
+
+    @After
+    fun tearDown() = db.close()
+
+    private suspend fun bench() = db.exerciseDao().insertWithMuscles(
+        ExerciseEntity(externalId = "bench", name = "Bankdrücken", equipment = Equipment.BARBELL, mechanic = Mechanic.COMPOUND),
+        listOf(ExerciseMuscleEntity(0, Muscle.CHEST, MuscleRole.PRIMARY), ExerciseMuscleEntity(0, Muscle.TRICEPS, MuscleRole.SECONDARY)),
+    )
+
+    private suspend fun curl() = db.exerciseDao().insertWithMuscles(
+        ExerciseEntity(externalId = "curl", name = "Curl", equipment = Equipment.DUMBBELL, mechanic = Mechanic.ISOLATION),
+        listOf(ExerciseMuscleEntity(0, Muscle.BICEPS, MuscleRole.PRIMARY)),
+    )
+
+    @Test
+    fun createdProgramHasWeekAndDay() = runTest {
+        val id = repo.createProgram("Mein Plan", ProgramGoal.HYPERTROPHY, t0)
+        val full = assertNotNull(repo.getFull(id))
+        assertEquals(1, full.weeks.size)
+        assertEquals(listOf("Tag 1"), full.weeks.single().days.map { it.day.name })
+    }
+
+    @Test
+    fun addExerciseUsesGoalDefaults() = runTest {
+        val id = repo.createProgram("P", ProgramGoal.STRENGTH, t0)
+        val day = repo.getFull(id)!!.weeks.single().days.single().day.id
+        repo.addExercise(day, bench(), ProgramGoal.STRENGTH)
+        repo.addExercise(day, curl(), ProgramGoal.STRENGTH)
+        val ex = repo.getFull(id)!!.weeks.single().days.single().exercises.sortedBy { it.plannedExercise.position }
+        assertEquals(listOf(0, 1), ex.map { it.plannedExercise.position })
+        assertEquals(4, ex[0].sets.size)
+        assertEquals(ProgressionRule.LINEAR, ex[0].plannedExercise.progressionRule)
+        assertEquals(3, ex[1].sets.size)
+        assertEquals(ProgressionRule.DOUBLE_PROGRESSION, ex[1].plannedExercise.progressionRule)
+    }
+
+    @Test
+    fun updateSchemeRewritesSets() = runTest {
+        val id = repo.createProgram("P", ProgramGoal.HYPERTROPHY, t0)
+        val day = repo.getFull(id)!!.weeks.single().days.single().day.id
+        val pe = repo.addExercise(day, bench(), ProgramGoal.HYPERTROPHY)
+        repo.updateScheme(pe, SetScheme(5, 4, 6, 1, 200, ProgressionRule.LINEAR), supersetGroup = 1, notes = "Pause im Top")
+        val e = repo.getFull(id)!!.weeks.single().days.single().exercises.single()
+        assertEquals(5, e.sets.size)
+        assertTrue(e.sets.all { it.repsMin == 4 && it.repsMax == 6 && it.targetRir == 1 })
+        assertEquals(200, e.plannedExercise.restSeconds)
+        assertEquals(1, e.plannedExercise.supersetGroup)
+        assertEquals("Pause im Top", e.plannedExercise.notes)
+    }
+
+    @Test
+    fun moveAndDeleteKeepPositionsContiguous() = runTest {
+        val id = repo.createProgram("P", ProgramGoal.HYPERTROPHY, t0)
+        val day = repo.getFull(id)!!.weeks.single().days.single().day.id
+        val a = repo.addExercise(day, bench(), ProgramGoal.HYPERTROPHY)
+        val b = repo.addExercise(day, curl(), ProgramGoal.HYPERTROPHY)
+        repo.moveExercise(day, b, -1)
+        assertEquals(listOf(b, a), orderOf(id))
+        repo.moveExercise(day, b, -1) // schon oben: keine Änderung
+        assertEquals(listOf(b, a), orderOf(id))
+        repo.deleteExercise(day, b)
+        val left = repo.getFull(id)!!.weeks.single().days.single().exercises.single()
+        assertEquals(a, left.plannedExercise.id)
+        assertEquals(0, left.plannedExercise.position)
+    }
+
+    private suspend fun orderOf(id: Long) = repo.getFull(id)!!.weeks.single().days.single().exercises
+        .sortedBy { it.plannedExercise.position }.map { it.plannedExercise.id }
+
+    @Test
+    fun weeksAndDaysCanBeAddedCopiedAndDeleted() = runTest {
+        val id = repo.createProgram("P", ProgramGoal.HYPERTROPHY, t0)
+        val day = repo.getFull(id)!!.weeks.single().days.single().day
+        repo.addExercise(day.id, bench(), ProgramGoal.HYPERTROPHY)
+        repo.addDay(day.weekId, "Tag 2")
+
+        val w2 = repo.addWeek(id, copyLast = true)
+        val full = repo.getFull(id)!!
+        assertEquals(listOf(0, 1), full.weeks.map { it.week.weekIndex }.sorted())
+        val copied = full.weeks.first { it.week.id == w2 }
+        assertEquals(listOf("Tag 1", "Tag 2"), copied.days.sortedBy { it.day.dayIndex }.map { it.day.name })
+        assertEquals(1, copied.days.sumOf { it.exercises.size })
+
+        val w3 = repo.addWeek(id, copyLast = false)
+        assertEquals(1, repo.getFull(id)!!.weeks.first { it.week.id == w3 }.days.size)
+
+        assertTrue(repo.deleteWeek(id, w2))
+        assertEquals(listOf(0, 1), repo.getFull(id)!!.weeks.map { it.week.weekIndex }.sorted())
+        val firstWeek = repo.getFull(id)!!.weeks.minBy { it.week.weekIndex }.week
+        repo.deleteWeek(id, repo.getFull(id)!!.weeks.maxBy { it.week.weekIndex }.week.id)
+        assertFalse(repo.deleteWeek(id, firstWeek.id), "letzte Woche darf nicht gelöscht werden")
+
+        repo.deleteDay(day.weekId, day.id)
+        assertEquals(listOf(0), repo.getFull(id)!!.weeks.single().days.map { it.day.dayIndex })
+    }
+
+    @Test
+    fun exportImportRoundtripPreservesStructure() = runTest {
+        val id = repo.createProgram("Upper/Lower", ProgramGoal.POWERBUILDING, t0)
+        repo.setFocus(id, setOf(Muscle.CHEST))
+        val day = repo.getFull(id)!!.weeks.single().days.single().day.id
+        val pe = repo.addExercise(day, bench(), ProgramGoal.POWERBUILDING)
+        repo.updateScheme(pe, SetScheme(4, 5, 8, 2, 150, ProgressionRule.RIR_AUTOREGULATED), 2, "n")
+        repo.addExercise(day, curl(), ProgramGoal.POWERBUILDING)
+
+        val file = repo.export(id)
+        val json = ProgramJson.toJson(file)
+        assertEquals(file, ProgramJson.fromJson(json))
+
+        val importedId = repo.import(ProgramJson.fromJson(json), t0.plusSeconds(10))
+        val a = repo.getFull(id)!!
+        val b = repo.getFull(importedId)!!
+        assertEquals(ProgramSource.IMPORTED, b.program.source)
+        assertFalse(b.program.isActive)
+        assertEquals(listOf(Muscle.CHEST), b.focus.map { it.muscle })
+        assertEquals(repo.export(id).copy(), repo.export(importedId))
+        assertEquals(a.weeks.single().days.single().exercises.size, b.weeks.single().days.single().exercises.size)
+        // Bestehende Übungen wiederverwendet statt dupliziert
+        assertEquals(2, db.exerciseDao().count())
+    }
+
+    @Test
+    fun importCreatesUnknownExercisesAsCustomAndMatchesByName() = runTest {
+        val existing = db.exerciseDao().insert(ExerciseEntity(name = "Kniebeuge", equipment = Equipment.BARBELL))
+        val json = """
+        {"formatVersion":1,"name":"Fremdplan","goal":"STRENGTH","weeks":[{"days":[{"name":"A","exercises":[
+          {"exercise":{"name":"kniebeuge","equipment":"BARBELL","primary":["QUADS"],"secondary":[]},"sets":[{"repsMin":5,"repsMax":5}]},
+          {"exercise":{"name":"Neue Maschine","equipment":"MACHINE","primary":["LATS","LATS"],"secondary":["LATS","BICEPS"]},"sets":[{"repsMin":8,"repsMax":12,"targetRir":2}]}
+        ]}]}]}
+        """.trimIndent()
+        val id = repo.import(ProgramJson.fromJson(json), t0)
+        val ex = repo.getFull(id)!!.weeks.single().days.single().exercises.sortedBy { it.plannedExercise.position }
+        assertEquals(existing, ex[0].exercise.id)
+        val created = db.exerciseDao().getWithMuscles(ex[1].exercise.id)!!
+        assertTrue(created.exercise.isCustom)
+        assertEquals(listOf(Muscle.LATS), created.primary)
+        assertEquals(listOf(Muscle.BICEPS), created.secondary)
+        assertEquals(Equipment.MACHINE, created.exercise.equipment)
+    }
+
+    @Test
+    fun importRejectsInvalidAndDoesNotWrite() = runTest {
+        val bad = ProgramJson.fromJson("""{"formatVersion":1,"name":"X","goal":"STRENGTH","weeks":[{"days":[{"name":"A","exercises":[
+            {"exercise":{"name":"E","equipment":"BARBELL","primary":[],"secondary":[]},"sets":[{"repsMin":10,"repsMax":3}]}]}]}]}""")
+        val ex = assertFailsWith<ImportException> { repo.import(bad, t0) }
+        assertTrue(ex.errors.single().contains("Wiederholungen"))
+        assertEquals(0, db.programDao().observePrograms(false).first().size)
+        assertFailsWith<ProgramJson.ParseException> { ProgramJson.fromJson("kein json") }
+        assertFailsWith<ProgramJson.ParseException> { ProgramJson.fromJson("""{"weeks":"x"}""") }
+    }
+
+    @Test
+    fun nextDayCyclesAndStartFromDayCreatesPlannedSession() = runTest {
+        val id = repo.createProgram("PPL", ProgramGoal.HYPERTROPHY, t0)
+        val week = repo.getFull(id)!!.weeks.single()
+        val d1 = week.days.single().day
+        val d2 = repo.addDay(week.week.id, "Tag 2")
+        val pe = repo.addExercise(d1.id, bench(), ProgramGoal.HYPERTROPHY)
+        repo.addExercise(d2, curl(), ProgramGoal.HYPERTROPHY)
+        repo.updateScheme(pe, SetScheme(3, 6, 10, 2, 150, ProgressionRule.DOUBLE_PROGRESSION), null, "")
+
+        assertNull(repo.nextDay(), "ohne aktiven Plan kein nächster Tag")
+        repo.setActive(id)
+        val next = assertNotNull(repo.nextDay())
+        assertEquals(d1.id, next.dayId)
+        assertEquals(listOf(d1.id to "Tag 1", d2 to "Tag 2"), next.weekDays)
+
+        val s = workouts.startFromDay(d1.id, t0)
+        val full = assertNotNull(workouts.getFull(s))
+        assertEquals("Tag 1", full.session.name)
+        assertEquals(d1.id, full.session.programDayId)
+        val ex = full.exercises.single()
+        assertEquals(3, ex.sets.size)
+        assertTrue(ex.sets.all { !it.isCompleted && it.reps == 6 && it.rir == 2 })
+        assertEquals(pe, ex.sessionExercise.plannedExerciseId)
+        // Zweiter Start liefert dieselbe laufende Session
+        assertEquals(s, workouts.startFromDay(d2, t0.plusSeconds(1)))
+
+        ex.sets.forEach { workouts.updateSet(it.copy(weightKg = 80.0, reps = 9, isCompleted = true)) }
+        assertEquals(FinishResult.SAVED, workouts.finish(s, t0.plusSeconds(3000)))
+        assertEquals(d2, repo.nextDay()!!.dayId)
+
+        // Nächstes Training am selben Tag: Vorbefüllung aus der letzten Leistung, Reps im Bereich begrenzt
+        val s2 = workouts.startFromDay(d1.id, t0.plusSeconds(86_400))
+        val sets2 = workouts.getFull(s2)!!.exercises.single().sets
+        assertTrue(sets2.all { it.weightKg == 80.0 && it.reps == 9 })
+    }
+
+    @Test
+    fun repsAreClampedToPlannedRangeWhenPrefilling() = runTest {
+        val id = repo.createProgram("P", ProgramGoal.STRENGTH, t0)
+        val day = repo.getFull(id)!!.weeks.single().days.single().day.id
+        val ex = bench()
+        val pe = repo.addExercise(day, ex, ProgramGoal.STRENGTH)
+        // Letzte Leistung mit 15 Wdh. (außerhalb des Plans 3-6)
+        val s0 = workouts.startSession("old", t0)
+        workouts.addExercise(s0, ex)
+        val set = workouts.getFull(s0)!!.exercises.single().sets.single()
+        workouts.updateSet(set.copy(weightKg = 50.0, reps = 15, isCompleted = true))
+        workouts.finish(s0, t0.plusSeconds(100))
+
+        val s = workouts.startFromDay(day, t0.plusSeconds(1000))
+        val sets = workouts.getFull(s)!!.exercises.single().sets
+        assertTrue(sets.all { it.reps == 6 && it.weightKg == 50.0 })
+        assertNotNull(pe)
+    }
+
+    @Test
+    fun duplicateAndArchiveViaRepository() = runTest {
+        val id = repo.createProgram("P", ProgramGoal.HYPERTROPHY, t0)
+        repo.setActive(id)
+        val copy = repo.duplicate(id, "P Kopie", t0.plusSeconds(5))
+        assertFalse(repo.getFull(copy)!!.program.isActive)
+        repo.setArchived(id, true)
+        assertFalse(repo.getFull(id)!!.program.isActive)
+        repo.delete(copy)
+        assertNull(repo.getFull(copy))
+    }
+}

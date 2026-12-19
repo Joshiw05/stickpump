@@ -9,7 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -33,6 +39,8 @@ fun TrainingScreen(
 ) {
     val running by viewModel.running.collectAsState()
     val history by viewModel.history.collectAsState()
+    val nextDay by viewModel.nextDay.collectAsState()
+    var chooseDay by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -55,8 +63,32 @@ fun TrainingScreen(
                     }
                 }
             } else {
-                Button(onClick = { viewModel.start { onOpenWorkout() } }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.training_start))
+                val next = nextDay
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (next != null) {
+                        Card(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Nächstes Training", style = MaterialTheme.typography.labelLarge)
+                                Text(next.dayName, style = MaterialTheme.typography.titleLarge)
+                                Text(
+                                    "${next.program.name} · Woche ${next.weekNumber}/${next.totalWeeks} · ${next.exerciseCount} Übungen",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Button(
+                                    onClick = { viewModel.startDay(next.dayId) { onOpenWorkout() } },
+                                    enabled = next.exerciseCount > 0,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) { Text("Training starten") }
+                                if (next.weekDays.size > 1) {
+                                    TextButton(onClick = { chooseDay = true }) { Text("Anderen Tag wählen") }
+                                }
+                            }
+                        }
+                    }
+                    OutlinedButton(onClick = { viewModel.start { onOpenWorkout() } }, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (next != null) "Freies Training" else stringResource(R.string.training_start))
+                    }
                 }
             }
         }
@@ -86,5 +118,21 @@ fun TrainingScreen(
                 }
             }
         }
+    }
+    val next = nextDay
+    if (chooseDay && next != null) {
+        AlertDialog(
+            onDismissRequest = { chooseDay = false },
+            title = { Text("Tag wählen") },
+            text = {
+                Column {
+                    next.weekDays.forEach { (id, name) ->
+                        TextButton(onClick = { chooseDay = false; viewModel.startDay(id) { onOpenWorkout() } }, modifier = Modifier.fillMaxWidth()) { Text(name) }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { chooseDay = false }) { Text("Abbrechen") } },
+        )
     }
 }

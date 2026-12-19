@@ -34,6 +34,8 @@ import de.gymtracker.R
 import de.gymtracker.ui.exercises.ExerciseDetailScreen
 import de.gymtracker.ui.exercises.ExerciseEditScreen
 import de.gymtracker.ui.exercises.ExercisesScreen
+import de.gymtracker.ui.plans.PlansScreen
+import de.gymtracker.ui.plans.ProgramBuilderScreen
 import de.gymtracker.ui.training.SessionDetailScreen
 import de.gymtracker.ui.training.TrainingScreen
 import de.gymtracker.ui.training.WorkoutScreen
@@ -83,7 +85,7 @@ fun AppNav() {
             modifier = Modifier.padding(innerPadding),
         ) {
             TopLevelDestination.entries
-                .filter { it != TopLevelDestination.EXERCISES && it != TopLevelDestination.TODAY }
+                .filter { it != TopLevelDestination.EXERCISES && it != TopLevelDestination.TODAY && it != TopLevelDestination.PLANS }
                 .forEach { destination ->
                     composable(destination.route) { PlaceholderScreen(destination) }
                 }
@@ -117,6 +119,31 @@ fun AppNav() {
                 arguments = listOf(navArgument("id") { type = NavType.LongType }),
             ) {
                 SessionDetailScreen(onBack = { navController.popBackStack() })
+            }
+            composable(TopLevelDestination.PLANS.route) {
+                PlansScreen(onOpen = { navController.navigate("plans/edit/$it") })
+            }
+            composable(
+                "plans/edit/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.LongType }),
+            ) { entry ->
+                val picked by entry.savedStateHandle.getStateFlow<Long?>("picked", null).collectAsState()
+                ProgramBuilderScreen(
+                    pickedExerciseId = picked,
+                    onPickedConsumed = { entry.savedStateHandle["picked"] = null },
+                    onAddExercise = { navController.navigate("plans/pick") },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable("plans/pick") {
+                ExercisesScreen(
+                    onOpen = { id ->
+                        navController.previousBackStackEntry?.savedStateHandle?.set("picked", id)
+                        navController.popBackStack()
+                    },
+                    onCreate = {},
+                    showCreate = false,
+                )
             }
             composable(TopLevelDestination.EXERCISES.route) {
                 ExercisesScreen(

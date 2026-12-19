@@ -64,3 +64,24 @@ Bekannte Lücken (bewusst verschoben):
 - UI nicht auf Gerät/Emulator geprüft, nur kompiliert und per ViewModel-/DB-Tests abgesichert.
 
 Nächster Schritt: Phase 4 (Plan-Builder, JSON-Import/Export). Empfohlenes Modell: Sonnet 5.5.
+
+## Phase 4: Pläne (gebaut, Tests grün: 32 core + 46 app, Debug-APK)
+Erledigt:
+- `:core`: `ProgramFile` (Austauschformat v1) mit `ProgramFileValidator` (deutsche Fehlermeldungen), `PlanDefaults` (Standardschema je Ziel und Übungstyp), `ProgramCursor` (nächster Tag, zyklisch).
+- `ProgramJson` (org.json): strikt, falsche Typen und kaputte Dateien ergeben `ParseException` mit verständlicher Meldung.
+- `ProgramRepository`: Plan anlegen, Wochen (leer oder Kopie der letzten) und Tage verwalten, Übungen mit Standardschema hinzufügen, Schema ändern, verschieben, löschen; Duplizieren, Archivieren, Aktivieren, Löschen; Export und Import (Übungen über externalId, dann Name, sonst als eigene Übung angelegt; Import ist atomar); `nextDay()`.
+- `WorkoutRepository.startFromDay`: Session aus Plantag. Gewicht aus Plan-Zielgewicht, sonst letzte Leistung; Wiederholungen aus letzter Leistung, begrenzt auf den geplanten Bereich; alle Sätze offen.
+- UI: Tab "Pläne" (Liste, Aktiv-Markierung, Archiv, Anlegen, Import/Export per Dateiauswahl), Plan-Builder (Wochen, Deload-Markierung, Tage, Übungsauswahl aus der Bibliothek, Schema-Dialog mit Sätzen, Wdh.-Bereich, RIR, Pause, Progression, Superset-Nr., Notiz), Training-Tab mit Karte "Nächstes Training" und Tageswahl.
+
+Entscheidungen:
+- Plan-Import legt immer einen neuen, inaktiven Plan an und überschreibt nichts.
+- Letzte Woche kann nicht gelöscht werden, Wochen- und Tagesindizes bleiben lückenlos.
+- Progression wird im Plan nur als Regel gespeichert, die Berechnung der nächsten Last folgt in Phase 6.
+
+Bekannte Lücken:
+- Schema pro Übung ist einheitlich für alle Sätze (keine einzelnen Sätze mit abweichenden Werten im Builder; das Datenmodell kann es).
+- Fokus-Muskeln sind im Datenmodell und Export vorhanden, aber noch ohne Bearbeitung im Builder (kommt mit dem Generator, Phase 7).
+- Gym-Profil wird beim Start aus Plan noch nicht übergeben (Phase 5).
+- UI nicht auf Gerät/Emulator geprüft.
+
+Nächster Schritt: Phase 5 (Gym-Profile, Gewichtsstapel, Scheibenrechner). Empfohlenes Modell: Sonnet 5.5.

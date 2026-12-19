@@ -3,6 +3,7 @@ package de.gymtracker.data.repo
 import androidx.room.withTransaction
 import de.gymtracker.core.model.SetType
 import de.gymtracker.data.db.GymDatabase
+import de.gymtracker.data.db.dao.ProgramDao
 import de.gymtracker.data.db.dao.SessionDao
 import de.gymtracker.data.db.entity.LoggedSetEntity
 import de.gymtracker.data.db.entity.SessionExerciseEntity
@@ -21,6 +22,7 @@ enum class FinishResult { SAVED, DISCARDED_EMPTY }
 class WorkoutRepository @Inject constructor(
     private val db: GymDatabase,
     private val dao: SessionDao,
+    private val programDao: ProgramDao,
 ) {
     /** ID der laufenden Session, direkt aus der Datenbank (unabhängig vom UI-Zustand). */
     suspend fun runningSessionId(): Long? = dao.getRunning()?.id
@@ -37,6 +39,48 @@ class WorkoutRepository @Inject constructor(
                 WorkoutSessionEntity(name = name, startedAt = now, gymProfileId = gymProfileId),
             )
         }
+
+    /**
+     * Startet eine Session aus einem Plantag. Übungen und Sätze kommen aus dem Plan.
+     * Gewicht: Zielgewicht aus dem Plan, sonst letzte Leistung. Wiederholungen: letzte Leistung,
+     * sonst Untergrenze des Wiederholungsbereichs. Alle Sätze sind offen (nicht abgehakt).
+     * Läuft bereits eine Session, wird deren ID zurückgegeben.
+     */
+    suspend fun startFromDay(dayId: Long, now: Instant, gymProfileId: Long? = null): Long = db.withTransaction {
+        dao.getRunning()?.let { return@withTransaction it.id }
+        val day = programDao.getDay(dayId) ?: error("Plan day $dayId not found")
+        val sessionId = dao.insertSession(
+            WorkoutSessionEntity(name = day.day.name, startedAt = now, programDayId = dayId, gymProfileId = gymProfileId),
+        )
+        for (pe in day.exercises.sortedBy { it.plannedExercise.position }) {
+            val seId = dao.insertSessionExercise(
+                SessionExerciseEntity(
+                    sessionId = sessionId,
+                    exerciseId = pe.exercise.id,
+                    plannedExerciseId = pe.plannedExercise.id,
+                    position = pe.plannedExercise.position,
+                    supersetGroup = pe.plannedExercise.supersetGroup,
+                    notes = pe.plannedExercise.notes,
+                ),
+            )
+            val last = lastPerformance(pe.exercise.id)
+            pe.sets.sortedBy { it.position }.forEachIndexed { i, planned ->
+                val ref = last.getOrNull(i) ?: last.lastOrNull()
+                dao.insertSet(
+                    LoggedSetEntity(
+                        sessionExerciseId = seId,
+                        position = i,
+                        setType = planned.setType,
+                        weightKg = planned.targetWeightKg ?: ref?.weightKg ?: 0.0,
+                        reps = ref?.reps?.coerceIn(planned.repsMin, planned.repsMax) ?: planned.repsMin,
+                        rir = planned.targetRir,
+                        isCompleted = false,
+                    ),
+                )
+            }
+        }
+        sessionId
+    }
 
     /** Fügt eine Übung hinzu, inklusive eines ersten, vorbefüllten und noch offenen Satzes. */
     suspend fun addExercise(sessionId: Long, exerciseId: Long): Long = db.withTransaction {

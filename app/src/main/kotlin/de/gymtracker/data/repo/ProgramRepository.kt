@@ -1,0 +1,332 @@
+package de.gymtracker.data.repo
+
+import androidx.room.withTransaction
+import de.gymtracker.core.model.Equipment
+import de.gymtracker.core.model.Muscle
+import de.gymtracker.core.model.MuscleRole
+import de.gymtracker.core.model.ProgramGoal
+import de.gymtracker.core.model.ProgramSource
+import de.gymtracker.core.model.ProgressionRule
+import de.gymtracker.core.model.SetType
+import de.gymtracker.core.program.DayFile
+import de.gymtracker.core.program.ExerciseRef
+import de.gymtracker.core.program.PlanDefaults
+import de.gymtracker.core.program.PlannedExerciseFile
+import de.gymtracker.core.program.PlannedSetFile
+import de.gymtracker.core.program.ProgramCursor
+import de.gymtracker.core.program.ProgramFile
+import de.gymtracker.core.program.ProgramFileValidator
+import de.gymtracker.core.program.SetScheme
+import de.gymtracker.core.program.WeekFile
+import de.gymtracker.data.db.GymDatabase
+import de.gymtracker.data.db.entity.ExerciseEntity
+import de.gymtracker.data.db.entity.ExerciseMuscleEntity
+import de.gymtracker.data.db.entity.PlannedExerciseEntity
+import de.gymtracker.data.db.entity.PlannedSetEntity
+import de.gymtracker.data.db.entity.ProgramDayEntity
+import de.gymtracker.data.db.entity.ProgramEntity
+import de.gymtracker.data.db.entity.ProgramFocusEntity
+import de.gymtracker.data.db.entity.ProgramFull
+import de.gymtracker.data.db.entity.ProgramWeekEntity
+import kotlinx.coroutines.flow.Flow
+import java.time.Instant
+import javax.inject.Inject
+import javax.inject.Singleton
+
+class ImportException(val errors: List<String>) : Exception(errors.joinToString("\n"))
+
+/** Der nächste anstehende Trainingstag des aktiven Plans. */
+data class NextDay(
+    val program: ProgramEntity,
+    val dayId: Long,
+    val dayName: String,
+    val weekNumber: Int,
+    val totalWeeks: Int,
+    val exerciseCount: Int,
+    /** Alle Tage der Woche von `dayId`, für "anderen Tag wählen". */
+    val weekDays: List<Pair<Long, String>>,
+)
+
+@Singleton
+class ProgramRepository @Inject constructor(
+    private val db: GymDatabase,
+) {
+    private val dao get() = db.programDao()
+    private val exerciseDao get() = db.exerciseDao()
+
+    fun observePrograms(archived: Boolean): Flow<List<ProgramEntity>> = dao.observePrograms(archived)
+    fun observeFull(id: Long): Flow<ProgramFull?> = dao.observeFull(id)
+    suspend fun getFull(id: Long): ProgramFull? = dao.getFull(id)
+
+    // Plan-Verwaltung
+
+    /** Legt einen neuen Plan mit Woche 1 und "Tag 1" an. */
+    suspend fun createProgram(name: String, goal: ProgramGoal, now: Instant): Long = db.withTransaction {
+        val id = dao.insertProgram(ProgramEntity(name = name.trim(), goal = goal, createdAt = now))
+        val week = dao.insertWeek(ProgramWeekEntity(programId = id, weekIndex = 0))
+        dao.insertDay(ProgramDayEntity(weekId = week, dayIndex = 0, name = "Tag 1"))
+        id
+    }
+
+    suspend fun updateProgram(program: ProgramEntity) = dao.updateProgram(program)
+    suspend fun setActive(id: Long) = dao.setActive(id)
+    suspend fun setArchived(id: Long, archived: Boolean) = dao.setArchived(id, archived)
+    suspend fun delete(id: Long) = dao.deleteProgram(id)
+    suspend fun duplicate(id: Long, newName: String, now: Instant) = dao.duplicate(id, newName, now)
+
+    suspend fun setFocus(programId: Long, focus: Set<Muscle>) = db.withTransaction {
+        // Fokus ersetzen: vorhandene löschen, neue setzen.
+        dao.deleteFocus(programId)
+        if (focus.isNotEmpty()) dao.insertFocus(focus.map { ProgramFocusEntity(programId, it) })
+    }
+
+    // Wochen
+
+    /** Fügt eine Woche an. Mit `copyLast` wird die letzte Woche vollständig kopiert. */
+    suspend fun addWeek(programId: Long, copyLast: Boolean): Long = db.withTransaction {
+        val full = dao.getFull(programId) ?: error("Program $programId not found")
+        val last = full.weeks.maxByOrNull { it.week.weekIndex }
+        val newWeek = dao.insertWeek(ProgramWeekEntity(programId = programId, weekIndex = dao.maxWeekIndex(programId) + 1))
+        if (copyLast && last != null) {
+            for (day in last.days.sortedBy { it.day.dayIndex }) {
+                val d = dao.insertDay(day.day.copy(id = 0, weekId = newWeek))
+                copyExercises(day.exercises, d)
+            }
+        } else {
+            dao.insertDay(ProgramDayEntity(weekId = newWeek, dayIndex = 0, name = "Tag 1"))
+        }
+        newWeek
+    }
+
+    suspend fun updateWeek(week: ProgramWeekEntity) = dao.updateWeek(week)
+
+    /** Löscht eine Woche (mindestens eine bleibt) und nummeriert die übrigen lückenlos neu. */
+    suspend fun deleteWeek(programId: Long, weekId: Long): Boolean = db.withTransaction {
+        val weeks = dao.weeks(programId)
+        if (weeks.size <= 1) return@withTransaction false
+        dao.deleteWeek(weekId)
+        dao.weeks(programId).forEachIndexed { i, w -> if (w.weekIndex != i) dao.updateWeek(w.copy(weekIndex = i)) }
+        true
+    }
+
+    // Tage
+
+    suspend fun addDay(weekId: Long, name: String): Long =
+        dao.insertDay(ProgramDayEntity(weekId = weekId, dayIndex = dao.maxDayIndex(weekId) + 1, name = name))
+
+    suspend fun renameDay(day: ProgramDayEntity, name: String) = dao.updateDay(day.copy(name = name))
+
+    suspend fun deleteDay(weekId: Long, dayId: Long) = db.withTransaction {
+        dao.deleteDay(dayId)
+        dao.days(weekId).forEachIndexed { i, d -> if (d.dayIndex != i) dao.updateDay(d.copy(dayIndex = i)) }
+    }
+
+    // Übungen und Satzschema
+
+    /** Fügt eine Übung mit zielabhängigem Standardschema an. */
+    suspend fun addExercise(dayId: Long, exerciseId: Long, goal: ProgramGoal): Long = db.withTransaction {
+        val exercise = exerciseDao.getWithMuscles(exerciseId)?.exercise ?: error("Exercise $exerciseId not found")
+        val scheme = PlanDefaults.scheme(goal, exercise.mechanic)
+        val peId = dao.insertPlannedExercise(
+            PlannedExerciseEntity(
+                dayId = dayId,
+                exerciseId = exerciseId,
+                position = dao.maxExercisePosition(dayId) + 1,
+                progressionRule = scheme.progression,
+                restSeconds = scheme.restSeconds,
+            ),
+        )
+        writeSets(peId, scheme)
+        peId
+    }
+
+    /** Ersetzt die Arbeitssätze einer geplanten Übung durch ein einheitliches Schema. */
+    suspend fun updateScheme(
+        plannedExerciseId: Long,
+        scheme: SetScheme,
+        supersetGroup: Int?,
+        notes: String,
+    ) = db.withTransaction {
+        val pe = dao.getPlannedExercise(plannedExerciseId) ?: return@withTransaction
+        dao.updatePlannedExercise(
+            pe.copy(
+                progressionRule = scheme.progression,
+                restSeconds = scheme.restSeconds,
+                supersetGroup = supersetGroup,
+                notes = notes,
+            ),
+        )
+        dao.deletePlannedSets(plannedExerciseId)
+        writeSets(plannedExerciseId, scheme)
+    }
+
+    suspend fun deleteExercise(dayId: Long, plannedExerciseId: Long) = db.withTransaction {
+        dao.deletePlannedExercise(plannedExerciseId)
+        dao.exercisesOf(dayId).forEachIndexed { i, e -> if (e.position != i) dao.updatePlannedExercise(e.copy(position = i)) }
+    }
+
+    /** Verschiebt eine Übung innerhalb des Tages um eine Position (-1 hoch, +1 runter). */
+    suspend fun moveExercise(dayId: Long, plannedExerciseId: Long, delta: Int) = db.withTransaction {
+        val list = dao.exercisesOf(dayId).toMutableList()
+        val from = list.indexOfFirst { it.id == plannedExerciseId }
+        val to = from + delta
+        if (from < 0 || to !in list.indices) return@withTransaction
+        list.add(to, list.removeAt(from))
+        list.forEachIndexed { i, e -> if (e.position != i) dao.updatePlannedExercise(e.copy(position = i)) }
+    }
+
+    private suspend fun writeSets(plannedExerciseId: Long, scheme: SetScheme) {
+        dao.insertPlannedSets(
+            (0 until scheme.sets).map {
+                PlannedSetEntity(
+                    plannedExerciseId = plannedExerciseId,
+                    position = it,
+                    repsMin = scheme.repsMin,
+                    repsMax = scheme.repsMax,
+                    targetRir = scheme.targetRir,
+                )
+            },
+        )
+    }
+
+    private suspend fun copyExercises(
+        exercises: List<de.gymtracker.data.db.entity.PlannedExerciseWithSets>,
+        newDayId: Long,
+    ) {
+        for (pe in exercises.sortedBy { it.plannedExercise.position }) {
+            val id = dao.insertPlannedExercise(pe.plannedExercise.copy(id = 0, dayId = newDayId))
+            dao.insertPlannedSets(pe.sets.map { it.copy(id = 0, plannedExerciseId = id) })
+        }
+    }
+
+    // Nächster Tag
+
+    /** Nächster Trainingstag im aktiven Plan, oder null ohne aktiven Plan bzw. ohne Tage. */
+    suspend fun nextDay(): NextDay? {
+        val program = dao.getActive() ?: return null
+        val full = dao.getFull(program.id) ?: return null
+        val weeks = full.weeks.sortedBy { it.week.weekIndex }
+        val flat = weeks.flatMap { w -> w.days.sortedBy { it.day.dayIndex }.map { w to it } }
+        val nextId = ProgramCursor.next(flat.map { it.second.day.id }, dao.lastDoneDayId(program.id)) ?: return null
+        val (week, day) = flat.first { it.second.day.id == nextId }
+        return NextDay(
+            program = program,
+            dayId = day.day.id,
+            dayName = day.day.name,
+            weekNumber = week.week.weekIndex + 1,
+            totalWeeks = weeks.size,
+            exerciseCount = day.exercises.size,
+            weekDays = week.days.sortedBy { it.day.dayIndex }.map { it.day.id to it.day.name },
+        )
+    }
+
+    // Import / Export
+
+    suspend fun export(programId: Long): ProgramFile {
+        val full = dao.getFull(programId) ?: error("Program $programId not found")
+        return ProgramFile(
+            name = full.program.name,
+            goal = full.program.goal.name,
+            notes = full.program.notes,
+            focus = full.focus.map { it.muscle.name },
+            weeks = full.weeks.sortedBy { it.week.weekIndex }.map { w ->
+                WeekFile(
+                    isDeload = w.week.isDeload,
+                    notes = w.week.notes,
+                    days = w.days.sortedBy { it.day.dayIndex }.map { d ->
+                        DayFile(
+                            name = d.day.name,
+                            exercises = d.exercises.sortedBy { it.plannedExercise.position }.map { pe ->
+                                val muscles = exerciseDao.getWithMuscles(pe.exercise.id)
+                                PlannedExerciseFile(
+                                    exercise = ExerciseRef(
+                                        externalId = pe.exercise.externalId,
+                                        name = pe.exercise.name,
+                                        equipment = pe.exercise.equipment.name,
+                                        primary = muscles?.primary.orEmpty().map { it.name },
+                                        secondary = muscles?.secondary.orEmpty().map { it.name },
+                                    ),
+                                    supersetGroup = pe.plannedExercise.supersetGroup,
+                                    progressionRule = pe.plannedExercise.progressionRule.name,
+                                    restSeconds = pe.plannedExercise.restSeconds,
+                                    notes = pe.plannedExercise.notes,
+                                    sets = pe.sets.sortedBy { it.position }.map { s ->
+                                        PlannedSetFile(s.setType.name, s.repsMin, s.repsMax, s.targetRir, s.targetWeightKg, s.percentOf1Rm)
+                                    },
+                                )
+                            },
+                        )
+                    },
+                )
+            },
+        )
+    }
+
+    /**
+     * Importiert einen Plan als neuen, inaktiven Plan (Quelle IMPORTED). Übungen werden über
+     * `externalId`, dann über den Namen (ohne Groß-/Kleinschreibung) zugeordnet. Unbekannte Übungen
+     * werden als eigene Übungen angelegt.
+     */
+    suspend fun import(file: ProgramFile, now: Instant): Long {
+        val errors = ProgramFileValidator.validate(file)
+        if (errors.isNotEmpty()) throw ImportException(errors)
+        return db.withTransaction {
+            val goal = ProgramGoal.entries.firstOrNull { it.name == file.goal } ?: ProgramGoal.HYPERTROPHY
+            val programId = dao.insertProgram(
+                ProgramEntity(name = file.name.trim(), goal = goal, source = ProgramSource.IMPORTED, notes = file.notes, createdAt = now),
+            )
+            val focus = file.focus.mapNotNull { n -> Muscle.entries.firstOrNull { it.name == n } }.distinct()
+            if (focus.isNotEmpty()) dao.insertFocus(focus.map { ProgramFocusEntity(programId, it) })
+            val cache = mutableMapOf<String, Long>()
+            file.weeks.forEachIndexed { wi, w ->
+                val weekId = dao.insertWeek(ProgramWeekEntity(programId = programId, weekIndex = wi, isDeload = w.isDeload, notes = w.notes))
+                w.days.forEachIndexed { di, d ->
+                    val dayId = dao.insertDay(ProgramDayEntity(weekId = weekId, dayIndex = di, name = d.name.trim()))
+                    d.exercises.forEachIndexed { ei, e ->
+                        val exerciseId = cache.getOrPut(e.exercise.externalId ?: ("name:" + e.exercise.name.lowercase())) {
+                            resolveExercise(e.exercise)
+                        }
+                        val peId = dao.insertPlannedExercise(
+                            PlannedExerciseEntity(
+                                dayId = dayId,
+                                exerciseId = exerciseId,
+                                position = ei,
+                                supersetGroup = e.supersetGroup,
+                                progressionRule = ProgressionRule.entries.firstOrNull { it.name == e.progressionRule } ?: ProgressionRule.DOUBLE_PROGRESSION,
+                                restSeconds = e.restSeconds,
+                                notes = e.notes,
+                            ),
+                        )
+                        dao.insertPlannedSets(
+                            e.sets.mapIndexed { si, s ->
+                                PlannedSetEntity(
+                                    plannedExerciseId = peId,
+                                    position = si,
+                                    setType = SetType.entries.firstOrNull { it.name == s.setType } ?: SetType.WORKING,
+                                    repsMin = s.repsMin,
+                                    repsMax = s.repsMax,
+                                    targetRir = s.targetRir,
+                                    targetWeightKg = s.targetWeightKg,
+                                    percentOf1Rm = s.percentOf1Rm,
+                                )
+                            },
+                        )
+                    }
+                }
+            }
+            programId
+        }
+    }
+
+    private suspend fun resolveExercise(ref: ExerciseRef): Long {
+        ref.externalId?.let { exerciseDao.getByExternalId(it)?.let { e -> return e.id } }
+        exerciseDao.findByName(ref.name.trim())?.let { return it.id }
+        val equipment = Equipment.entries.firstOrNull { it.name == ref.equipment } ?: Equipment.OTHER
+        val primary = ref.primary.mapNotNull { n -> Muscle.entries.firstOrNull { it.name == n } }.distinct()
+        val secondary = ref.secondary.mapNotNull { n -> Muscle.entries.firstOrNull { it.name == n } }.distinct() - primary.toSet()
+        return exerciseDao.insertWithMuscles(
+            ExerciseEntity(name = ref.name.trim(), equipment = equipment, isCustom = true),
+            primary.map { ExerciseMuscleEntity(0, it, MuscleRole.PRIMARY) } + secondary.map { ExerciseMuscleEntity(0, it, MuscleRole.SECONDARY) },
+        )
+    }
+}

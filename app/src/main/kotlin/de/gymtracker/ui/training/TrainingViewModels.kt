@@ -9,11 +9,14 @@ import de.gymtracker.core.workout.WorkoutMath
 import de.gymtracker.data.db.entity.LoggedSetEntity
 import de.gymtracker.data.db.entity.SessionFull
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
+import de.gymtracker.data.repo.NextDay
+import de.gymtracker.data.repo.ProgramRepository
 import de.gymtracker.data.repo.WorkoutRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -46,7 +49,22 @@ fun Instant.formatTime(): String = timeFormat.format(atZone(ZoneId.systemDefault
 @HiltViewModel
 class TrainingViewModel @Inject constructor(
     private val repo: WorkoutRepository,
+    private val programs: ProgramRepository,
 ) : ViewModel() {
+
+    /** Nächster Tag des aktiven Plans; aktualisiert sich bei Plan-, Session- und Verlaufsänderungen. */
+    val nextDay: StateFlow<NextDay?> = combine(
+        repo.observeRunning(),
+        repo.observeHistory(),
+        programs.observePrograms(false),
+    ) { _, _, _ -> }
+        .map { programs.nextDay() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Startet eine Session aus dem gewählten Plantag. */
+    fun startDay(dayId: Long, onStarted: (Long) -> Unit) {
+        viewModelScope.launch { onStarted(repo.startFromDay(dayId, Instant.now())) }
+    }
 
     val running: StateFlow<WorkoutSessionEntity?> = repo.observeRunning()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

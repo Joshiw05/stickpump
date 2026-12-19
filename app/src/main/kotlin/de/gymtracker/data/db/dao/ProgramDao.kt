@@ -26,6 +26,38 @@ interface ProgramDao {
     @Insert suspend fun insertPlannedExercise(exercise: PlannedExerciseEntity): Long
     @Insert suspend fun insertPlannedSets(sets: List<PlannedSetEntity>)
 
+    @Update suspend fun updateWeek(week: ProgramWeekEntity)
+    @Update suspend fun updateDay(day: ProgramDayEntity)
+    @Update suspend fun updatePlannedExercise(exercise: PlannedExerciseEntity)
+
+    @Query("DELETE FROM program_week WHERE id = :id") suspend fun deleteWeek(id: Long)
+    @Query("DELETE FROM program_day WHERE id = :id") suspend fun deleteDay(id: Long)
+    @Query("DELETE FROM planned_exercise WHERE id = :id") suspend fun deletePlannedExercise(id: Long)
+    @Query("DELETE FROM planned_set WHERE plannedExerciseId = :id") suspend fun deletePlannedSets(id: Long)
+
+    @Query("DELETE FROM program_focus WHERE programId = :programId") suspend fun deleteFocus(programId: Long)
+    @Query("SELECT * FROM program WHERE id = :id") suspend fun getProgram(id: Long): ProgramEntity?
+    @Query("SELECT * FROM program WHERE isActive = 1 LIMIT 1") suspend fun getActive(): ProgramEntity?
+    @Query("SELECT * FROM program_week WHERE programId = :programId ORDER BY weekIndex") suspend fun weeks(programId: Long): List<ProgramWeekEntity>
+    @Query("SELECT * FROM program_day WHERE weekId = :weekId ORDER BY dayIndex") suspend fun days(weekId: Long): List<ProgramDayEntity>
+    @Query("SELECT * FROM planned_exercise WHERE dayId = :dayId ORDER BY position") suspend fun exercisesOf(dayId: Long): List<PlannedExerciseEntity>
+    @Query("SELECT * FROM planned_exercise WHERE id = :id") suspend fun getPlannedExercise(id: Long): PlannedExerciseEntity?
+    @Query("SELECT COALESCE(MAX(weekIndex), -1) FROM program_week WHERE programId = :programId") suspend fun maxWeekIndex(programId: Long): Int
+    @Query("SELECT COALESCE(MAX(dayIndex), -1) FROM program_day WHERE weekId = :weekId") suspend fun maxDayIndex(weekId: Long): Int
+    @Query("SELECT COALESCE(MAX(position), -1) FROM planned_exercise WHERE dayId = :dayId") suspend fun maxExercisePosition(dayId: Long): Int
+
+    /** Zuletzt absolvierter Plantag eines Plans (nur beendete Sessions). */
+    @Query(
+        """
+        SELECT s.programDayId FROM workout_session s
+        JOIN program_day d ON d.id = s.programDayId
+        JOIN program_week w ON w.id = d.weekId
+        WHERE w.programId = :programId AND s.endedAt IS NOT NULL
+        ORDER BY s.startedAt DESC LIMIT 1
+        """,
+    )
+    suspend fun lastDoneDayId(programId: Long): Long?
+
     @Query("DELETE FROM program WHERE id = :id")
     suspend fun deleteProgram(id: Long)
 

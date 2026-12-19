@@ -42,7 +42,7 @@ class WorkoutViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         db = Room.inMemoryDatabaseBuilder(ctx, GymDatabase::class.java).allowMainThreadQueries().build()
-        repo = WorkoutRepository(db, db.sessionDao())
+        repo = WorkoutRepository(db, db.sessionDao(), db.programDao())
         vm = WorkoutViewModel(repo, Haptics(ctx))
     }
 
