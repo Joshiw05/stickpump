@@ -130,3 +130,29 @@ Bekannte Lücken:
 - UI nicht auf Gerät/Emulator geprüft.
 
 Nächster Schritt: Phase 7 (Plan-Generator). Empfohlenes Modell: Opus 5.5.
+
+## Phase 7: Plan-Generator (gebaut, Tests grün: 75 core + 60 app, Debug-APK)
+Erledigt:
+- `:core` `PatternCatalog`: 20 Bewegungsmuster, kuratierte Rangfolge gängiger Übungen je Muster (free-exercise-db-IDs, inkl. Kurzhantel-/Körpergewicht-Alternativen), Heuristik für eigene bzw. nicht gelistete Übungen (nachrangig, unsichere ausgeschlossen).
+- `:core` `PlanGenerator`:
+  - Split nach Tagen: 2–3 Ganzkörper, 4 Ober/Unter, 5 Ober/Unter + Push/Pull/Beine, 6 Push/Pull/Beine ×2.
+  - Übungen nur aus dem Equipment des Gyms; Hauptübungen wiederholen sich, Neben-/Zusatzübungen wechseln unter gleichwertigen Übungen. Kraft/Powerbuilding nutzen klassisches Kreuzheben, Muskelaufbau RDL.
+  - Satzschema nach Ziel und Rolle (Haupt/Neben/Zusatz), Progressionsregel passend (Kraft-Hauptübungen linear, sonst doppelte Progression).
+  - Zeitbudget je Training (Pause + 40 s pro Satz, 5 min Aufwärmen); zuerst Zubehör außerhalb des Fokus kürzen.
+  - Wochenvolumen je Muskel (primär 1, sekundär 0,5) gegen Zielwerte auffüllen; Fokusmuskeln +50 % und zuerst; neue Zusatzübungen bevorzugt an Tagen mit derselben Körperregion.
+  - Periodisierung: Kraft-Hauptübungen in Wellen 5–6 → 4–5 → 3–4 Wdh. bei RIR 3 → 1; Muskelaufbau über sinkenden RIR, Fokus-Zubehör im letzten Abschnitt +1 Satz; optionale Deload-Woche am Ende (Umsetzung durch die Progressionsengine).
+  - Begründung als Liste (Split, Kürzungen, fehlendes Equipment, Periodisierung, Fokusvolumen geplant/Ziel, Hauptübungen).
+  - Tests auch gegen die echte Seed-Datenbank (volles Gym, Heimgym, nur Bänder, leer).
+- App: "Plan generieren" im Tab Pläne (Ziel, Tage, Dauer, Wochen, Deload, bis zu 3 Fokusmuskeln, aktiv setzen), Speichern als Plan mit Quelle GENERATED, Gym-Verknüpfung und Begründung; Begründung im Plan-Builder ("Warum dieser Plan").
+
+Entscheidungen:
+- Rein regelbasiert und deterministisch (gleiche Eingabe → gleicher Plan), damit nachvollziehbar und testbar.
+- Generierte Pläne sind normale Pläne: frei bearbeitbar, exportierbar, duplizierbar.
+
+Bekannte Lücken:
+- Übungsnamen weiter Englisch (BACKLOG).
+- Kein Neu-Generieren einzelner Übungen ("andere Übung vorschlagen") – passt zum Übungstausch in Phase 8.
+- Volumenziele sind feste Richtwerte, keine persönlichen Landmarks (Einstellungen in Phase 10).
+- UI nicht auf Gerät/Emulator geprüft.
+
+Nächster Schritt: Phase 8 (Aufwärmsätze, Übungstausch, Drop-Sätze, Supersätze, Cardio, Pausentimer im Hintergrund). Empfohlenes Modell: Sonnet 5.5.

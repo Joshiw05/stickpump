@@ -1,0 +1,180 @@
+package de.gymtracker.core.generator
+
+import de.gymtracker.core.model.Equipment
+import de.gymtracker.core.model.ForceType
+import de.gymtracker.core.model.Mechanic
+import de.gymtracker.core.model.Muscle
+
+/** Bewegungsmuster bzw. Übungsslot, aus dem der Generator Trainingstage baut. */
+enum class MovementPattern(val label: String, val compound: Boolean) {
+    SQUAT("Kniebeuge-Muster", true),
+    HINGE("Hüftstreckung", true),
+    SINGLE_LEG("Einbeinig", true),
+    HORIZONTAL_PUSH("Drücken horizontal", true),
+    INCLINE_PUSH("Schrägbankdrücken", true),
+    VERTICAL_PUSH("Drücken vertikal", true),
+    HORIZONTAL_PULL("Rudern", true),
+    VERTICAL_PULL("Ziehen vertikal", true),
+    CHEST_ISO("Brust isoliert", false),
+    SIDE_DELT("Seitheben", false),
+    REAR_DELT("Hintere Schulter", false),
+    BICEPS("Bizeps", false),
+    TRICEPS("Trizeps", false),
+    QUAD_ISO("Beinstrecker", false),
+    HAM_CURL("Beinbeuger", false),
+    GLUTE("Gesäß", false),
+    ADDUCTOR("Adduktoren", false),
+    CALVES("Waden", false),
+    ABS("Bauch", false),
+    TRAPS("Trapez", false),
+}
+
+/** Übung, aus der der Generator wählen darf (bereits nach Gym-Equipment gefiltert). */
+data class CandidateExercise(
+    val id: Long,
+    val externalId: String?,
+    val name: String,
+    val equipment: Equipment,
+    val mechanic: Mechanic?,
+    val force: ForceType?,
+    val primary: List<Muscle>,
+    val secondary: List<Muscle>,
+    val isCustom: Boolean = false,
+)
+
+/**
+ * Zuordnung Übung → Bewegungsmuster und Rangfolge innerhalb eines Musters.
+ * Kuratierte Listen (IDs aus free-exercise-db) sorgen dafür, dass gängige Grundübungen gewählt werden;
+ * eigene oder nicht gelistete Übungen werden heuristisch eingeordnet und nur nachrangig genutzt.
+ */
+object PatternCatalog {
+
+    val curated: Map<MovementPattern, List<String>> = mapOf(
+        MovementPattern.SQUAT to listOf(
+            "Barbell_Squat", "Front_Barbell_Squat", "Hack_Squat", "Leg_Press", "Smith_Machine_Squat", "Goblet_Squat", "Dumbbell_Squat", "Barbell_Full_Squat",
+        ),
+        MovementPattern.HINGE to listOf(
+            "Romanian_Deadlift", "Barbell_Deadlift", "Stiff-Legged_Barbell_Deadlift", "Barbell_Hip_Thrust", "Good_Morning", "Sumo_Deadlift", "Stiff-Legged_Dumbbell_Deadlift",
+        ),
+        MovementPattern.SINGLE_LEG to listOf(
+            "Split_Squat_with_Dumbbells", "Dumbbell_Lunges", "Barbell_Walking_Lunge", "Dumbbell_Step_Ups",
+        ),
+        MovementPattern.HORIZONTAL_PUSH to listOf(
+            "Barbell_Bench_Press_-_Medium_Grip", "Dumbbell_Bench_Press", "Machine_Bench_Press", "Leverage_Chest_Press",
+            "Smith_Machine_Bench_Press", "Dips_-_Chest_Version", "Pushups",
+        ),
+        MovementPattern.INCLINE_PUSH to listOf(
+            "Incline_Dumbbell_Press", "Barbell_Incline_Bench_Press_-_Medium_Grip", "Hammer_Grip_Incline_DB_Bench_Press",
+        ),
+        MovementPattern.VERTICAL_PUSH to listOf(
+            "Standing_Military_Press", "Seated_Dumbbell_Press", "Dumbbell_Shoulder_Press", "Leverage_Shoulder_Press",
+        ),
+        MovementPattern.HORIZONTAL_PULL to listOf(
+            "Bent_Over_Barbell_Row", "Seated_Cable_Rows", "One-Arm_Dumbbell_Row", "T-Bar_Row_with_Handle",
+            "Leverage_High_Row", "Bent_Over_Two-Dumbbell_Row", "Dumbbell_Incline_Row", "Inverted_Row",
+        ),
+        MovementPattern.VERTICAL_PULL to listOf(
+            "Pullups", "Wide-Grip_Lat_Pulldown", "Close-Grip_Front_Lat_Pulldown", "Chin-Up", "Leverage_Iso_Row",
+        ),
+        MovementPattern.CHEST_ISO to listOf("Cable_Crossover", "Butterfly", "Dumbbell_Flyes"),
+        MovementPattern.SIDE_DELT to listOf("Side_Lateral_Raise", "Cable_Seated_Lateral_Raise", "Lateral_Raise_-_With_Bands"),
+        MovementPattern.REAR_DELT to listOf(
+            "Face_Pull", "Reverse_Machine_Flyes", "Reverse_Flyes", "Seated_Bent-Over_Rear_Delt_Raise", "Dumbbell_Lying_Rear_Lateral_Raise",
+        ),
+        MovementPattern.BICEPS to listOf(
+            "Barbell_Curl", "Dumbbell_Bicep_Curl", "Incline_Dumbbell_Curl", "Hammer_Curls", "Preacher_Curl", "Cable_Hammer_Curls_-_Rope_Attachment",
+        ),
+        MovementPattern.TRICEPS to listOf(
+            "Triceps_Pushdown", "EZ-Bar_Skullcrusher", "Cable_Rope_Overhead_Triceps_Extension", "Triceps_Pushdown_-_Rope_Attachment",
+            "Standing_Dumbbell_Triceps_Extension", "Dips_-_Triceps_Version", "Close-Grip_Barbell_Bench_Press", "Bench_Dips",
+        ),
+        MovementPattern.QUAD_ISO to listOf("Leg_Extensions"),
+        MovementPattern.HAM_CURL to listOf("Lying_Leg_Curls", "Seated_Leg_Curl", "Glute_Ham_Raise", "Natural_Glute_Ham_Raise"),
+        MovementPattern.GLUTE to listOf("Barbell_Hip_Thrust", "Thigh_Abductor", "Butt_Lift_Bridge"),
+        MovementPattern.ADDUCTOR to listOf("Thigh_Adductor"),
+        MovementPattern.CALVES to listOf("Standing_Calf_Raises", "Seated_Calf_Raise", "Calf_Press_On_The_Leg_Press_Machine", "Standing_Dumbbell_Calf_Raise"),
+        MovementPattern.ABS to listOf("Cable_Crunch", "Hanging_Leg_Raise", "Ab_Roller", "Crunches", "Plank"),
+        MovementPattern.TRAPS to listOf("Barbell_Shrug", "Dumbbell_Shrug"),
+    )
+
+    private val curatedIds: Set<String> by lazy { curated.values.flatten().toSet() }
+
+    /** Für Kraft wird im Haupt-Hüftslot das klassische Kreuzheben bevorzugt. */
+    val strengthHinge = listOf("Barbell_Deadlift", "Sumo_Deadlift", "Romanian_Deadlift")
+
+    private val penaltyWords = listOf(
+        "band", "ball", "bosu", "kettlebell", "chain", "suspended", "partner", "isometric", "one leg", "single leg",
+        "one arm", "one-arm", "alternating", "with bands", "stability", "jump", "sled", "towel", "kneeling",
+        "manual", "flutter", "kick", "plyo", "pistol", "handstand", "clock", "side plank", "single-arm", "gorilla", "single-leg",
+    )
+
+    /** Rangwert einer Übung für ein Muster (höher = besser), null wenn sie nicht passt. */
+    fun score(c: CandidateExercise, pattern: MovementPattern, prefer: List<String> = emptyList()): Int? {
+        val id = c.externalId
+        if (id != null) {
+            prefer.indexOf(id).takeIf { it >= 0 }?.let { return 2000 - it * 10 }
+            curated[pattern]?.indexOf(id)?.takeIf { it >= 0 }?.let { return 1000 - it * 10 }
+            // Kuratierte Übungen nur in ihren kuratierten Mustern einsetzen.
+            if (id in curatedIds) return null
+        }
+        if (pattern !in heuristicPatterns(c)) return null
+        val n = c.name.lowercase()
+        val base = if (c.isCustom) 400 else 200
+        return base - penaltyWords.count { it in n } * 50 - n.length
+    }
+
+    /** Muster, die eine Übung ohne kuratierten Eintrag bedienen kann. */
+    fun heuristicPatterns(c: CandidateExercise): Set<MovementPattern> {
+        val m = c.primary.firstOrNull() ?: return emptySet()
+        val n = c.name.lowercase()
+        // Ohne Mechanik-Angabe ist die Einordnung zu unsicher; nur eigene Übungen werden dann als Grundübung angenommen.
+        if (c.mechanic == null && !c.isCustom) return emptySet()
+        val compound = c.mechanic != Mechanic.ISOLATION
+        return when (m) {
+            Muscle.QUADS -> if (!compound) setOf(MovementPattern.QUAD_ISO)
+                else if (listOf("lunge", "split", "step").any { it in n }) setOf(MovementPattern.SINGLE_LEG) else setOf(MovementPattern.SQUAT)
+            Muscle.HAMSTRINGS -> if (compound) setOf(MovementPattern.HINGE) else setOf(MovementPattern.HAM_CURL)
+            Muscle.GLUTES -> if (compound) setOf(MovementPattern.HINGE, MovementPattern.GLUTE) else setOf(MovementPattern.GLUTE)
+            Muscle.LOWER_BACK -> if (compound) setOf(MovementPattern.HINGE) else emptySet()
+            Muscle.CHEST -> when {
+                !compound -> setOf(MovementPattern.CHEST_ISO)
+                "incline" in n -> setOf(MovementPattern.INCLINE_PUSH)
+                else -> setOf(MovementPattern.HORIZONTAL_PUSH)
+            }
+            Muscle.FRONT_DELTS -> if (compound && c.force != ForceType.PULL) setOf(MovementPattern.VERTICAL_PUSH) else emptySet()
+            Muscle.SIDE_DELTS -> if (compound && c.force != ForceType.PULL) setOf(MovementPattern.VERTICAL_PUSH) else setOf(MovementPattern.SIDE_DELT)
+            Muscle.REAR_DELTS -> setOf(MovementPattern.REAR_DELT)
+            Muscle.LATS -> if (listOf("pulldown", "pull-up", "pullup", "chin").any { it in n }) setOf(MovementPattern.VERTICAL_PULL)
+                else if (compound) setOf(MovementPattern.HORIZONTAL_PULL) else emptySet()
+            Muscle.UPPER_BACK -> if (compound) setOf(MovementPattern.HORIZONTAL_PULL) else emptySet()
+            Muscle.BICEPS -> if (compound) emptySet() else setOf(MovementPattern.BICEPS)
+            Muscle.TRICEPS -> if (compound) emptySet() else setOf(MovementPattern.TRICEPS)
+            Muscle.CALVES -> setOf(MovementPattern.CALVES)
+            Muscle.ABS -> setOf(MovementPattern.ABS)
+            Muscle.TRAPS -> setOf(MovementPattern.TRAPS)
+            Muscle.ADDUCTORS -> setOf(MovementPattern.ADDUCTOR)
+            Muscle.ABDUCTORS -> setOf(MovementPattern.GLUTE)
+            Muscle.NECK, Muscle.FOREARMS -> emptySet()
+        }
+    }
+
+    /** Isolations- bzw. Zusatzmuster, mit dem sich ein Fokusmuskel gezielt aufstocken lässt. */
+    fun focusPattern(m: Muscle): MovementPattern? = when (m) {
+        Muscle.CHEST -> MovementPattern.CHEST_ISO
+        Muscle.LATS -> MovementPattern.VERTICAL_PULL
+        Muscle.UPPER_BACK -> MovementPattern.HORIZONTAL_PULL
+        Muscle.TRAPS, Muscle.NECK -> MovementPattern.TRAPS
+        Muscle.LOWER_BACK -> MovementPattern.HINGE
+        Muscle.FRONT_DELTS -> MovementPattern.VERTICAL_PUSH
+        Muscle.SIDE_DELTS -> MovementPattern.SIDE_DELT
+        Muscle.REAR_DELTS -> MovementPattern.REAR_DELT
+        Muscle.BICEPS, Muscle.FOREARMS -> MovementPattern.BICEPS
+        Muscle.TRICEPS -> MovementPattern.TRICEPS
+        Muscle.ABS -> MovementPattern.ABS
+        Muscle.QUADS -> MovementPattern.QUAD_ISO
+        Muscle.HAMSTRINGS -> MovementPattern.HAM_CURL
+        Muscle.GLUTES, Muscle.ABDUCTORS -> MovementPattern.GLUTE
+        Muscle.ADDUCTORS -> MovementPattern.ADDUCTOR
+        Muscle.CALVES -> MovementPattern.CALVES
+    }
+}

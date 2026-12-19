@@ -54,6 +54,11 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercise WHERE name = :name COLLATE NOCASE LIMIT 1")
     suspend fun findByName(name: String): ExerciseEntity?
 
+    /** Alle nicht archivierten Kraftübungen samt Muskeln (Grundlage für den Plan-Generator). */
+    @Transaction
+    @Query("SELECT * FROM exercise WHERE isArchived = 0 AND category = 'STRENGTH'")
+    suspend fun activeStrength(): List<ExerciseWithMuscles>
+
     @Query("SELECT COUNT(*) FROM exercise")
     suspend fun count(): Int
 

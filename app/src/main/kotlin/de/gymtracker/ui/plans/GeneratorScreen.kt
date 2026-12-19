@@ -1,0 +1,168 @@
+package de.gymtracker.ui.plans
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.gymtracker.core.generator.GeneratorInput
+import de.gymtracker.core.model.Muscle
+import de.gymtracker.core.model.ProgramGoal
+import de.gymtracker.data.repo.GymRepository
+import de.gymtracker.data.repo.ProgramRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.Instant
+import javax.inject.Inject
+
+@HiltViewModel
+class GeneratorViewModel @Inject constructor(
+    private val programs: ProgramRepository,
+    gyms: GymRepository,
+) : ViewModel() {
+    val gymName = gyms.observeDefault().map { it?.profile?.name }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val busy = MutableStateFlow(false)
+
+    fun generate(input: GeneratorInput, activate: Boolean, onDone: (Long) -> Unit) {
+        if (busy.value) return
+        busy.value = true
+        viewModelScope.launch {
+            try {
+                onDone(programs.generate(input, null, activate, Instant.now()).first)
+            } finally {
+                busy.value = false
+            }
+        }
+    }
+}
+
+const val MAX_FOCUS = 3
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun GeneratorScreen(
+    onCreated: (Long) -> Unit,
+    onBack: () -> Unit,
+    viewModel: GeneratorViewModel = hiltViewModel(),
+) {
+    val gymName by viewModel.gymName.collectAsState()
+    val busy by viewModel.busy.collectAsState()
+    var goal by remember { mutableStateOf(ProgramGoal.HYPERTROPHY) }
+    var days by remember { mutableStateOf(4) }
+    var minutes by remember { mutableStateOf(60) }
+    var weeks by remember { mutableStateOf(5) }
+    var deload by remember { mutableStateOf(true) }
+    var activate by remember { mutableStateOf(true) }
+    var focus by remember { mutableStateOf(setOf<Muscle>()) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Plan generieren") },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück") } },
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Section("Ziel") {
+                ProgramGoal.entries.forEach { FilterChip(selected = goal == it, onClick = { goal = it }, label = { Text(it.label()) }) }
+            }
+            Section("Trainingstage pro Woche") {
+                (2..6).forEach { d -> FilterChip(selected = days == d, onClick = { days = d }, label = { Text("$d") }) }
+            }
+            Text(splitHint(days), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Section("Dauer pro Training") {
+                listOf(45, 60, 75, 90).forEach { m -> FilterChip(selected = minutes == m, onClick = { minutes = m }, label = { Text("$m min") }) }
+            }
+            Section("Wochen im Block") {
+                listOf(4, 5, 6, 8).forEach { w -> FilterChip(selected = weeks == w, onClick = { weeks = w }, label = { Text("$w") }) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Deload-Woche am Ende", style = MaterialTheme.typography.titleSmall)
+                    Text("Letzte Woche leichter, halbe Sätze", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = deload, onCheckedChange = { deload = it })
+            }
+            Text("Fokus-Muskeln (optional, bis zu $MAX_FOCUS)", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Muscle.entries.filter { it != Muscle.NECK }.forEach { m ->
+                    FilterChip(
+                        selected = m in focus,
+                        enabled = m in focus || focus.size < MAX_FOCUS,
+                        onClick = { focus = if (m in focus) focus - m else focus + m },
+                        label = { Text(m.label) },
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Als aktiven Plan setzen", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                Switch(checked = activate, onCheckedChange = { activate = it })
+            }
+            Text(
+                "Übungen werden aus dem Equipment von „${gymName ?: "Standard-Gym"}“ gewählt. Den fertigen Plan kannst du anschließend frei bearbeiten.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { viewModel.generate(GeneratorInput(goal, days, minutes, weeks, deload, focus), activate, onCreated) },
+            ) {
+                if (busy) CircularProgressIndicator(Modifier.padding(end = 8.dp)) else Text("Plan erstellen")
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Section(title: String, content: @Composable () -> Unit) {
+    Text(title, style = MaterialTheme.typography.titleSmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+}
+
+private fun splitHint(days: Int) = when (days) {
+    2 -> "Ganzkörper A/B"
+    3 -> "Ganzkörper A/B/C"
+    4 -> "Oberkörper/Unterkörper"
+    5 -> "Ober/Unter + Push/Pull/Beine"
+    else -> "Push/Pull/Beine ×2"
+}

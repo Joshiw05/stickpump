@@ -34,6 +34,7 @@ import de.gymtracker.R
 import de.gymtracker.ui.exercises.ExerciseDetailScreen
 import de.gymtracker.ui.exercises.ExerciseEditScreen
 import de.gymtracker.ui.exercises.ExercisesScreen
+import de.gymtracker.ui.plans.GeneratorScreen
 import de.gymtracker.ui.plans.PlansScreen
 import de.gymtracker.ui.plans.ProgramBuilderScreen
 import de.gymtracker.ui.settings.GymEditScreen
@@ -124,7 +125,18 @@ fun AppNav() {
                 SessionDetailScreen(onBack = { navController.popBackStack() })
             }
             composable(TopLevelDestination.PLANS.route) {
-                PlansScreen(onOpen = { navController.navigate("plans/edit/$it") })
+                PlansScreen(
+                    onOpen = { navController.navigate("plans/edit/$it") },
+                    onGenerate = { navController.navigate("plans/generate") },
+                )
+            }
+            composable("plans/generate") {
+                GeneratorScreen(
+                    onCreated = { id ->
+                        navController.navigate("plans/edit/$id") { popUpTo("plans/generate") { inclusive = true } }
+                    },
+                    onBack = { navController.popBackStack() },
+                )
             }
             composable(
                 "plans/edit/{id}",

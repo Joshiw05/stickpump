@@ -8,6 +8,10 @@ import de.gymtracker.core.model.ProgramGoal
 import de.gymtracker.core.model.ProgramSource
 import de.gymtracker.core.model.ProgressionRule
 import de.gymtracker.core.model.SetType
+import de.gymtracker.core.generator.CandidateExercise
+import de.gymtracker.core.generator.GeneratedPlan
+import de.gymtracker.core.generator.GeneratorInput
+import de.gymtracker.core.generator.PlanGenerator
 import de.gymtracker.core.program.DayFile
 import de.gymtracker.core.program.ExerciseRef
 import de.gymtracker.core.program.PlanDefaults
@@ -218,6 +222,63 @@ class ProgramRepository @Inject constructor(
             exerciseCount = day.exercises.size,
             weekDays = week.days.sortedBy { it.day.dayIndex }.map { it.day.id to it.day.name },
         )
+    }
+
+    // Generator
+
+    /**
+     * Erzeugt einen Plan mit dem Generator aus den Übungen, deren Equipment im Gym verfügbar ist,
+     * und speichert ihn (Quelle GENERATED). Rückgabe: Programm-ID und der erzeugte Plan (für Hinweise).
+     */
+    suspend fun generate(input: GeneratorInput, gymProfileId: Long?, activate: Boolean, now: Instant): Pair<Long, GeneratedPlan> {
+        val gymDao = db.gymProfileDao()
+        val gym = gymProfileId?.let { gymDao.get(it)?.profile } ?: gymDao.getDefault()
+        val available = gym?.equipment ?: Equipment.entries.toSet()
+        val candidates = exerciseDao.activeStrength()
+            .filter { it.exercise.equipment in available }
+            .map {
+                CandidateExercise(
+                    id = it.exercise.id, externalId = it.exercise.externalId, name = it.exercise.name,
+                    equipment = it.exercise.equipment, mechanic = it.exercise.mechanic, force = it.exercise.force,
+                    primary = it.primary, secondary = it.secondary, isCustom = it.exercise.isCustom,
+                )
+            }
+        val plan = PlanGenerator.generate(input, candidates)
+        val id = db.withTransaction {
+            val programId = dao.insertProgram(
+                ProgramEntity(
+                    name = plan.name,
+                    goal = plan.goal,
+                    source = ProgramSource.GENERATED,
+                    gymProfileId = gym?.id,
+                    notes = plan.notes.joinToString("\n") { "• $it" },
+                    createdAt = now,
+                ),
+            )
+            if (plan.focus.isNotEmpty()) dao.insertFocus(plan.focus.map { ProgramFocusEntity(programId, it) })
+            plan.weeks.forEachIndexed { wi, w ->
+                val weekId = dao.insertWeek(ProgramWeekEntity(programId = programId, weekIndex = wi, isDeload = w.isDeload))
+                w.days.forEachIndexed { di, d ->
+                    val dayId = dao.insertDay(ProgramDayEntity(weekId = weekId, dayIndex = di, name = d.name))
+                    d.exercises.forEachIndexed { ei, e ->
+                        val peId = dao.insertPlannedExercise(
+                            PlannedExerciseEntity(
+                                dayId = dayId, exerciseId = e.exerciseId, position = ei,
+                                progressionRule = e.rule, restSeconds = e.restSeconds,
+                            ),
+                        )
+                        dao.insertPlannedSets(
+                            (0 until e.sets).map {
+                                PlannedSetEntity(plannedExerciseId = peId, position = it, repsMin = e.repsMin, repsMax = e.repsMax, targetRir = e.targetRir)
+                            },
+                        )
+                    }
+                }
+            }
+            programId
+        }
+        if (activate) dao.setActive(id)
+        return id to plan
     }
 
     // Import / Export

@@ -110,6 +110,25 @@ fun ProgramBuilderScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (program.program.notes.isNotBlank()) {
+                item {
+                    var open by remember { mutableStateOf(false) }
+                    Card(Modifier.fillMaxWidth().clickable { open = !open }) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                if (program.program.source == de.gymtracker.core.model.ProgramSource.GENERATED) "Warum dieser Plan" else "Notizen",
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                            Text(
+                                program.program.notes,
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = if (open) Int.MAX_VALUE else 3,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

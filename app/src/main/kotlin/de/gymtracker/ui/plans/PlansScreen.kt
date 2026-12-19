@@ -52,6 +52,7 @@ import de.gymtracker.data.db.entity.ProgramEntity
 @Composable
 fun PlansScreen(
     onOpen: (Long) -> Unit,
+    onGenerate: () -> Unit,
     viewModel: PlansViewModel = hiltViewModel(),
 ) {
     val programs by viewModel.programs.collectAsState()
@@ -86,6 +87,9 @@ fun PlansScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item {
+                androidx.compose.material3.Button(onClick = onGenerate, modifier = Modifier.fillMaxWidth()) { Text("Plan generieren") }
+            }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = !archived, onClick = { viewModel.showArchived.value = false }, label = { Text("Aktuell") })
