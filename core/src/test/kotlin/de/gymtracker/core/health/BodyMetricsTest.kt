@@ -47,6 +47,12 @@ class BodyMetricsTest {
         assertEquals(now, BodyMetrics.syncStartMs(now + 10 * day, now).coerceAtMost(now))
     }
 
+    @Test fun fullHistoryGoesBackDecadesRegardlessOfLastSync() {
+        val now = 20_000 * day
+        assertEquals(now - BodyMetrics.FULL_HISTORY_DAYS * day, BodyMetrics.syncStartMs(now - 2 * day, now, needsFullHistory = true))
+        assertEquals(now - BodyMetrics.FULL_HISTORY_DAYS * day, BodyMetrics.syncStartMs(null, now, needsFullHistory = true))
+    }
+
     @Test fun lastWeightsAreChronologicalAndLimited() {
         val s = (1..10).map { BodyMetricSample("i$it", it.toLong(), weightKg = 70.0 + it) } +
             BodyMetricSample("bf", 11, bodyFatPercent = 15.0)

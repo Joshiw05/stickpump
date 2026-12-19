@@ -50,6 +50,7 @@ import javax.inject.Inject
 data class HealthUi(
     val availability: HcAvailability = HcAvailability.UNAVAILABLE,
     val permitted: Boolean = false,
+    val historyMissing: Boolean = false,
     val message: String? = null,
 )
 
@@ -73,7 +74,7 @@ class HealthConnectViewModel @Inject constructor(
 
     fun refresh() {
         viewModelScope.launch {
-            _ui.value = _ui.value.copy(availability = repo.availability(), permitted = repo.hasAnyPermission())
+            _ui.value = _ui.value.copy(availability = repo.availability(), permitted = repo.hasAnyPermission(), historyMissing = repo.historyMissing())
         }
     }
 
@@ -134,6 +135,13 @@ fun HealthConnectSection(vm: HealthConnectViewModel = hiltViewModel()) {
             HcAvailability.AVAILABLE -> if (ui.permitted) "Verbunden: Gewicht und Körperfett werden gelesen." else "Nicht verbunden."
         }
         Text(status, style = MaterialTheme.typography.bodyMedium)
+        if (ui.availability == HcAvailability.AVAILABLE && ui.permitted && ui.historyMissing) {
+            Text(
+                "Ohne Verlaufs-Freigabe gibt Health Connect nur die letzten 30 Tage heraus. Mit \"Gesamten Verlauf freigeben\" werden alle älteren Messungen einmalig nachgeladen.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(
             "Letzter Sync: " + (lastSync?.let(vm::format) ?: "noch nie"),
             style = MaterialTheme.typography.bodySmall,
@@ -149,6 +157,9 @@ fun HealthConnectSection(vm: HealthConnectViewModel = hiltViewModel()) {
                         OutlinedButton(onClick = { launcher.launch(vm.permissions) }) { Text("Verbinden") }
                     } else {
                         OutlinedButton(enabled = !syncing, onClick = vm::sync) { Text("Jetzt synchronisieren") }
+                        if (ui.historyMissing) {
+                            OutlinedButton(onClick = { launcher.launch(vm.permissions) }) { Text("Gesamten Verlauf freigeben") }
+                        }
                     }
                 }
                 HcAvailability.UPDATE_REQUIRED -> OutlinedButton(onClick = {

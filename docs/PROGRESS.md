@@ -320,3 +320,10 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Untere Leiste: Tipp führt immer zur Hauptseite des Bereichs, auch aus Untermenüs (kein Wiederherstellen des Unterscreens mehr).
 - Übungs-Browser bleibt unter Mehr > Übungen (nicht in der Leiste, auf Joshuas Wunsch).
 - Version 1.1.6 (Code 9). core 141, app 149 Tests grün.
+
+## Phase 14e: Health Connect gesamter Verlauf (gebaut, Tests grün, nie auf Gerät)
+- Ursache: Health Connect gibt ohne die Berechtigung `READ_HEALTH_DATA_HISTORY` nur Daten der letzten 30 Tage vor der Freigabe heraus.
+- Manifest fordert `android.permission.health.READ_HEALTH_DATA_HISTORY` an; sie wird nur angefragt, wenn Health Connect das Feature meldet (`FEATURE_READ_HEALTH_DATA_HISTORY`).
+- Sobald sie erteilt ist, liest der nächste Sync einmalig den gesamten Verlauf (30 Jahre zurück, `BodyMetrics.FULL_HISTORY_DAYS`), danach wieder inkrementell. Einstellungen zeigen "Gesamten Verlauf freigeben", solange sie fehlt.
+- Tests: `BodyMetricsTest` (Fenster), `HealthSyncRepositoryTest` (einmal voll, dann inkrementell). core 142, app 150 grün.
+- Version 1.1.7 (Code 10). Nie auf Gerät: ob Health Connect auf Joshuas Handy das Verlaufs-Feature anbietet, ist ungeprüft.

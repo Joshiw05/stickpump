@@ -36,6 +36,11 @@ class HealthSettings @Inject constructor(@ApplicationContext context: Context) {
         _adoptWeight.value = on
     }
 
+    /** Gesamter Verlauf wurde mit Verlaufs-Berechtigung einmal gelesen. */
+    var fullHistoryDone: Boolean
+        get() = prefs.getBoolean(KEY_FULL_HISTORY, false)
+        set(v) { prefs.edit().putBoolean(KEY_FULL_HISTORY, v).apply() }
+
     fun setLastSync(ms: Long?) {
         prefs.edit().putLong(KEY_LAST_SYNC, ms ?: 0L).apply()
         _lastSync.value = ms
@@ -44,6 +49,7 @@ class HealthSettings @Inject constructor(@ApplicationContext context: Context) {
     private companion object {
         const val KEY_ADOPT = "adoptWeight"
         const val KEY_LAST_SYNC = "lastSyncMs"
+        const val KEY_FULL_HISTORY = "fullHistoryDone"
     }
 }
 
@@ -62,7 +68,14 @@ class HealthSyncRepository @Inject constructor(
     val syncing: StateFlow<Boolean> = _syncing.asStateFlow()
 
     fun availability(): HcAvailability = gateway.availability()
-    val requiredPermissions: Set<String> get() = gateway.permissions
+    /** Angefragte Berechtigungen: Gewicht, Körperfett und (falls verfügbar) der gesamte Verlauf. */
+    val requiredPermissions: Set<String> get() = gateway.permissions + listOfNotNull(gateway.historyPermission)
+
+    /** Verlaufs-Berechtigung verfügbar, aber noch nicht erteilt (dann nur 30 Tage lesbar). */
+    suspend fun historyMissing(): Boolean {
+        val h = gateway.historyPermission ?: return false
+        return runCatching { h !in gateway.grantedPermissions() }.getOrDefault(false)
+    }
 
     suspend fun hasPermissions(): Boolean =
         availability() == HcAvailability.AVAILABLE && runCatching { gateway.grantedPermissions().containsAll(gateway.permissions) }.getOrDefault(false)
@@ -81,7 +94,10 @@ class HealthSyncRepository @Inject constructor(
         if (!hasAnyPermission()) return SyncResult.NoPermission
         if (!_syncing.compareAndSet(expect = false, update = true)) return SyncResult.Failed("Ein Sync läuft bereits.")
         try {
-            val start = Instant.ofEpochMilli(BodyMetrics.syncStartMs(settings.lastSyncMs.value, now.toEpochMilli()))
+            val h = gateway.historyPermission
+            val historyGranted = h != null && h in gateway.grantedPermissions()
+            val full = historyGranted && !settings.fullHistoryDone
+            val start = Instant.ofEpochMilli(BodyMetrics.syncStartMs(settings.lastSyncMs.value, now.toEpochMilli(), needsFullHistory = full))
             val samples = BodyMetrics.normalize(gateway.read(start, now.plusSeconds(60)))
             dao.upsertAll(
                 samples.map {
@@ -92,6 +108,7 @@ class HealthSyncRepository @Inject constructor(
                 },
             )
             settings.setLastSync(now.toEpochMilli())
+            if (full) settings.fullHistoryDone = true
             return SyncResult.Success(samples.size, adoptLatestWeight())
         } catch (e: SecurityException) {
             return SyncResult.NoPermission
@@ -115,5 +132,6 @@ class HealthSyncRepository @Inject constructor(
     suspend fun clearImported() {
         dao.deleteHealthConnect()
         settings.setLastSync(null)
+        settings.fullHistoryDone = false
     }
 }

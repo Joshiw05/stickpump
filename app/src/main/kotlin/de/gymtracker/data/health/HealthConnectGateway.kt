@@ -2,6 +2,7 @@ package de.gymtracker.data.health
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.WeightRecord
@@ -19,6 +20,8 @@ enum class HcAvailability { AVAILABLE, UPDATE_REQUIRED, UNAVAILABLE }
 interface HealthConnectGateway {
     fun availability(): HcAvailability
     val permissions: Set<String>
+    /** Berechtigung für Daten älter als 30 Tage; null, wenn Health Connect sie auf dem Gerät nicht kennt. */
+    val historyPermission: String? get() = null
     suspend fun grantedPermissions(): Set<String>
 
     /** Liest Gewicht und Körperfett im Zeitraum [from, to) vollständig (mit Paginierung). */
@@ -34,6 +37,14 @@ class HealthConnectClientGateway @Inject constructor(
         HealthPermission.getReadPermission(WeightRecord::class),
         HealthPermission.getReadPermission(BodyFatRecord::class),
     )
+
+    override val historyPermission: String?
+        get() = runCatching {
+            if (availability() == HcAvailability.AVAILABLE &&
+                client.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY) ==
+                HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+            ) HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY else null
+        }.getOrNull()
 
     override fun availability(): HcAvailability = when (HealthConnectClient.getSdkStatus(context)) {
         HealthConnectClient.SDK_AVAILABLE -> HcAvailability.AVAILABLE

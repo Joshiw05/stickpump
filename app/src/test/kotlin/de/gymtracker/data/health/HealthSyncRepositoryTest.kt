@@ -26,6 +26,7 @@ private class FakeGateway(
     var data: List<BodyMetricSample> = emptyList(),
 ) : HealthConnectGateway {
     var lastRange: Pair<Instant, Instant>? = null
+    override var historyPermission: String? = null
     var fail: Exception? = null
     override fun availability() = availability
     override val permissions = setOf("W", "F")
@@ -142,5 +143,23 @@ class HealthSyncRepositoryTest {
         repo.clearImported()
         assertEquals(1, db.bodyMetricDao().count())
         assertNull(settings.lastSyncMs.value)
+    }
+
+    @Test
+    fun historyPermissionReadsFullHistoryOnceThenIncremental() = kotlinx.coroutines.test.runTest {
+        gateway.historyPermission = "H"
+        gateway.granted = setOf("W", "F")
+        assertTrue(repo.historyMissing())
+        assertEquals(setOf("W", "F", "H"), repo.requiredPermissions)
+        // Erster Sync mit erteilter Verlaufs-Freigabe: weit mehr als 365 Tage zurück.
+        settings.setLastSync(now.toEpochMilli() - 3 * day)
+        gateway.granted = setOf("W", "F", "H")
+        assertFalse(repo.historyMissing())
+        repo.sync(now)
+        val first = gateway.lastRange!!.first
+        assertTrue(now.toEpochMilli() - first.toEpochMilli() > 3650 * day)
+        // Danach wieder inkrementell.
+        repo.sync(now.plusSeconds(3600))
+        assertTrue(now.toEpochMilli() - gateway.lastRange!!.first.toEpochMilli() < 5 * day)
     }
 }

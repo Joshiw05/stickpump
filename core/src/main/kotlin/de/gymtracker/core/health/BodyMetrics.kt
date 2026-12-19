@@ -12,7 +12,10 @@ data class BodyMetricSample(
 object BodyMetrics {
     val WEIGHT_RANGE_KG = 20.0..400.0
     val BODY_FAT_RANGE = 1.0..75.0
+    /** Ohne Verlaufs-Berechtigung liefert Health Connect ohnehin nur die letzten 30 Tage. */
     const val INITIAL_DAYS = 365L
+    /** Vollständiger Verlauf: so weit zurück, dass praktisch alle Messungen erfasst werden. */
+    const val FULL_HISTORY_DAYS = 365L * 30
     const val OVERLAP_DAYS = 2L
     private const val DAY_MS = 24L * 60 * 60 * 1000
 
@@ -36,7 +39,9 @@ object BodyMetrics {
      * Beginn des Lesefensters: beim ersten Sync [INITIAL_DAYS] Tage zurück, danach seit dem letzten
      * Sync minus [OVERLAP_DAYS] (Überlappung fängt spät eingetroffene Messungen ab, Duplikate entfallen per `externalId`).
      */
-    fun syncStartMs(lastSyncMs: Long?, nowMs: Long): Long {
+    fun syncStartMs(lastSyncMs: Long?, nowMs: Long, needsFullHistory: Boolean = false): Long {
+        // Einmal den gesamten Verlauf lesen, sobald die Verlaufs-Berechtigung neu erteilt wurde.
+        if (needsFullHistory) return nowMs - FULL_HISTORY_DAYS * DAY_MS
         val initial = nowMs - INITIAL_DAYS * DAY_MS
         if (lastSyncMs == null || lastSyncMs <= 0L) return initial
         return (lastSyncMs - OVERLAP_DAYS * DAY_MS).coerceIn(initial, nowMs)

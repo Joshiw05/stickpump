@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Health Connect: nur lesen (Körpergewicht, Körperfett) -->
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <!-- Daten älter als 30 Tage lesen (Health Connect verlangt dafür eine eigene Freigabe). -->
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
     <uses-permission android:name="android.permission.health.READ_BODY_FAT" />
 
     <queries>
