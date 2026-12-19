@@ -170,7 +170,7 @@ Erledigt:
 - UI (Training): Menü je Übung (Aufwärmsätze, Übung tauschen mit Alternativen oder Bibliothek, Superset verbinden/lösen), Menü je Satz (Drop-Satz anfügen), "Vorschlag übernehmen" bei Smart Progression, Cardio-Karten und -Dialog, Menü oben (Aufwärmen für alle, Cardio), Superset-Markierung, Hinweisleiste "Weiter mit: …", Meldungen als Snackbar, Verlauf und Session-Detail zeigen Cardio und getauschte Übungen (⇄).
 - Pausenregeln: Aufwärmsatz 60 s; Drop-Kette ohne Pause bis zum letzten Drop; Superset ohne Pause innerhalb der Runde.
 - Pausentimer im Hintergrund: Foreground-Service (`specialUse`) mit Countdown in der Benachrichtigung; am Ende Vibration und Benachrichtigung nur, wenn die App im Hintergrund ist (sonst übernimmt das ViewModel, damit nichts doppelt kommt). Benachrichtigungsberechtigung (Android 13+) wird beim Training-Start einmal erfragt.
-- Tests: 84 core + 87 app (Repository, ViewModel-Pausenregeln, Robolectric für den Service).
+- Tests: 84 core + 81 app (Repository, ViewModel-Pausenregeln, Robolectric für den Service).
 - Flaky Test `PlansViewModelTest.builderAddsPickedExercise…` repariert (Test wartete nicht, bis die kopierte Woche ihre Übungen hatte).
 
 Entscheidungen:
