@@ -2,6 +2,11 @@ package de.gymtracker.data.repo
 
 import androidx.room.withTransaction
 import de.gymtracker.core.model.SetType
+import de.gymtracker.data.db.entity.CardioLogEntity
+import de.gymtracker.core.workout.WarmupCalculator
+import de.gymtracker.core.workout.DropSets
+import de.gymtracker.core.progression.Suggestion
+import de.gymtracker.core.model.Mechanic
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.dao.ProgramDao
 import de.gymtracker.data.db.dao.SessionDao
@@ -149,7 +154,7 @@ class WorkoutRepository @Inject constructor(
     suspend fun finish(sessionId: Long, now: Instant): FinishResult = db.withTransaction {
         dao.deleteUncompletedSets(sessionId)
         dao.deleteEmptyExercises(sessionId)
-        if (dao.exerciseCount(sessionId) == 0) {
+        if (dao.exerciseCount(sessionId) == 0 && dao.cardioCount(sessionId) == 0) {
             dao.deleteSessionById(sessionId)
             FinishResult.DISCARDED_EMPTY
         } else {
@@ -159,6 +164,182 @@ class WorkoutRepository @Inject constructor(
     }
 
     suspend fun discard(sessionId: Long) = dao.deleteSessionById(sessionId)
+
+    // Aufwärmen
+
+    /**
+     * Fügt vor den Arbeitssätzen eine Aufwärmrampe ein (siehe `WarmupCalculator`). Basis ist der erste Arbeitssatz
+     * mit Gewicht. "Schon warm": eine frühere Übung der Session trainiert denselben Hauptmuskel.
+     * Hat die Übung bereits Aufwärmsätze oder noch kein Arbeitsgewicht, passiert nichts.
+     * @return Anzahl der eingefügten Sätze.
+     */
+    suspend fun addWarmups(sessionExerciseId: Long): Int = db.withTransaction {
+        val se = dao.getSessionExercise(sessionExerciseId) ?: return@withTransaction 0
+        val sets = dao.setsOf(sessionExerciseId)
+        if (sets.any { it.setType == SetType.WARMUP }) return@withTransaction 0
+        val work = sets.firstOrNull { it.setType == SetType.WORKING && it.weightKg > 0.0 }?.weightKg ?: return@withTransaction 0
+        val ex = db.exerciseDao().getWithMuscles(se.exerciseId) ?: return@withTransaction 0
+        val session = dao.getSession(se.sessionId)
+        val ctx = progression.loadContext(se.exerciseId, session?.gymProfileId) ?: return@withTransaction 0
+        val primary = ex.primary.toSet()
+        val warm = dao.exercisesOf(se.sessionId).filter { it.position < se.position }.any { earlier ->
+            db.exerciseDao().getWithMuscles(earlier.exerciseId)?.primary.orEmpty().any { it in primary }
+        }
+        val plan = WarmupCalculator.plan(work, ex.exercise.equipment, ex.exercise.mechanic != Mechanic.ISOLATION, ctx.grid, warm)
+        if (plan.isEmpty()) return@withTransaction 0
+        dao.shiftSets(sessionExerciseId, after = -1, by = plan.size)
+        plan.forEachIndexed { i, w ->
+            dao.insertSet(
+                LoggedSetEntity(sessionExerciseId = sessionExerciseId, position = i, setType = SetType.WARMUP, weightKg = w.weightKg, reps = w.reps, isCompleted = false),
+            )
+        }
+        plan.size
+    }
+
+    /** Aufwärmsätze für alle Übungen der laufenden Session in Planreihenfolge. Rückgabe: Anzahl Sätze. */
+    suspend fun addWarmupsForAll(sessionId: Long): Int =
+        dao.exercisesOf(sessionId).sumOf { addWarmups(it.id) }
+
+    // Drop-Sätze
+
+    /**
+     * Hängt hinter die Drop-Kette des Satzes einen weiteren Drop-Satz (~20 % weniger, auf einstellbares Gewicht).
+     * Wird auf einem Drop-Satz aufgerufen, setzt er die Kette seines Ausgangssatzes fort.
+     * @return ID des neuen Satzes oder null, wenn kein leichteres Gewicht einstellbar ist.
+     */
+    suspend fun addDropSet(setId: Long, sessionExerciseId: Long): Long? = db.withTransaction {
+        val se = dao.getSessionExercise(sessionExerciseId) ?: return@withTransaction null
+        val all = dao.setsOf(sessionExerciseId)
+        val tapped = all.firstOrNull { it.id == setId } ?: return@withTransaction null
+        val root = tapped.parentSetId?.let { pid -> all.firstOrNull { it.id == pid } } ?: tapped
+        val chain = all.filter { it.id == root.id || it.parentSetId == root.id }.sortedBy { it.position }
+        val last = chain.last()
+        val session = dao.getSession(se.sessionId)
+        val ctx = progression.loadContext(se.exerciseId, session?.gymProfileId) ?: return@withTransaction null
+        val weight = DropSets.plan(last.weightKg, ctx.grid).firstOrNull() ?: return@withTransaction null
+        dao.shiftSets(sessionExerciseId, after = last.position, by = 1)
+        dao.insertSet(
+            LoggedSetEntity(
+                sessionExerciseId = sessionExerciseId, position = last.position + 1, setType = SetType.DROP,
+                weightKg = weight, reps = last.reps, rir = 0, parentSetId = root.id, isCompleted = false,
+            ),
+        )
+    }
+
+    // Progressionsvorschlag übernehmen
+
+    /** Schreibt den Vorschlag in die noch offenen Arbeitssätze und ergänzt fehlende Sätze bis zur vorgeschlagenen Anzahl. */
+    suspend fun applySuggestion(sessionExerciseId: Long, suggestion: Suggestion) = db.withTransaction {
+        val sets = dao.setsOf(sessionExerciseId)
+        val done = sets.count { it.setType == SetType.WORKING && it.isCompleted }
+        val open = sets.filter { it.setType == SetType.WORKING && !it.isCompleted }
+        fun repsFor(i: Int) = suggestion.reps.getOrNull(done + i) ?: suggestion.reps.last()
+        open.forEachIndexed { i, set ->
+            dao.updateSet(
+                set.copy(
+                    weightKg = if (suggestion.weightKg > 0.0) suggestion.weightKg else set.weightKg,
+                    reps = repsFor(i),
+                    rir = suggestion.targetRir ?: set.rir,
+                ),
+            )
+        }
+        var position = (sets.maxOfOrNull { it.position } ?: -1) + 1
+        for (i in open.size until (suggestion.sets - done).coerceAtLeast(0)) {
+            dao.insertSet(
+                LoggedSetEntity(
+                    sessionExerciseId = sessionExerciseId, position = position++, setType = SetType.WORKING,
+                    weightKg = suggestion.weightKg, reps = repsFor(i), rir = suggestion.targetRir, isCompleted = false,
+                ),
+            )
+        }
+    }
+
+    // Übungstausch
+
+    /**
+     * Tauscht eine Übung im laufenden Training. Bereits abgehakte Sätze bleiben bei der ursprünglichen Übung
+     * (sonst wären sie falsch zugeordnet), die offenen Sätze wandern zur Ersatzübung. Hat die Übung noch keine
+     * abgehakten Sätze, wird sie an Ort und Stelle ersetzt. Offene Aufwärmsätze entfallen, weil sie zum alten
+     * Gewicht gehörten. Gewicht und Wiederholungen der offenen Arbeitssätze kommen aus dem Plan-Schema (falls
+     * die Übung geplant war) bzw. der letzten Leistung der Ersatzübung.
+     * @return ID der Session-Übung, die die offenen Sätze trägt.
+     */
+    suspend fun swapExercise(sessionExerciseId: Long, newExerciseId: Long): Long = db.withTransaction {
+        val se = dao.getSessionExercise(sessionExerciseId) ?: return@withTransaction sessionExerciseId
+        if (se.exerciseId == newExerciseId) return@withTransaction sessionExerciseId
+        val sets = dao.setsOf(sessionExerciseId)
+        sets.filter { it.setType == SetType.WARMUP && !it.isCompleted }.forEach { dao.deleteSet(it) }
+        val remaining = sets.filterNot { it.setType == SetType.WARMUP && !it.isCompleted }
+        val completed = remaining.filter { it.isCompleted }
+        val open = remaining.filter { !it.isCompleted }
+        val original = se.replacedExerciseId ?: se.exerciseId
+        val replaced = if (original == newExerciseId) null else original
+
+        val targetId = if (completed.isEmpty()) {
+            dao.updateSessionExercise(se.copy(exerciseId = newExerciseId, replacedExerciseId = replaced))
+            sessionExerciseId
+        } else {
+            dao.shiftExercises(se.sessionId, after = se.position)
+            val created = dao.insertSessionExercise(
+                se.copy(id = 0, exerciseId = newExerciseId, replacedExerciseId = se.exerciseId, position = se.position + 1),
+            )
+            if (open.isNotEmpty()) dao.moveSets(open.map { it.id }, created)
+            created
+        }
+
+        val session = dao.getSession(se.sessionId)
+        val suggestion = se.plannedExerciseId?.let { progression.suggest(it, session?.gymProfileId, newExerciseId) }
+        val last = lastPerformance(newExerciseId)
+        val working = dao.setsOf(targetId).filter { it.setType == SetType.WORKING && !it.isCompleted }
+        if (working.isEmpty() && dao.setsOf(targetId).isEmpty()) {
+            addSet(targetId)
+        }
+        working.forEachIndexed { i, set ->
+            val ref = last.getOrNull(i) ?: last.lastOrNull()
+            dao.updateSet(
+                set.copy(
+                    weightKg = if (suggestion != null && suggestion.weightKg > 0.0) suggestion.weightKg else ref?.weightKg ?: 0.0,
+                    reps = suggestion?.reps?.getOrNull(i) ?: suggestion?.reps?.lastOrNull() ?: ref?.reps ?: set.reps,
+                    rir = suggestion?.targetRir ?: ref?.rir ?: set.rir,
+                ),
+            )
+        }
+        targetId
+    }
+
+    // Supersätze
+
+    /** Verbindet die Übung mit der nächsten der Session zu einem Supersatz (verschmilzt bestehende Gruppen). */
+    suspend fun linkSuperset(sessionExerciseId: Long): Boolean = db.withTransaction {
+        val se = dao.getSessionExercise(sessionExerciseId) ?: return@withTransaction false
+        val list = dao.exercisesOf(se.sessionId)
+        val next = list.getOrNull(list.indexOfFirst { it.id == se.id } + 1) ?: return@withTransaction false
+        val group = se.supersetGroup ?: next.supersetGroup ?: ((list.mapNotNull { it.supersetGroup }.maxOrNull() ?: 0) + 1)
+        list.filter { (it.supersetGroup != null && it.supersetGroup in setOf(se.supersetGroup, next.supersetGroup)) || it.id == se.id || it.id == next.id }
+            .forEach { dao.updateSessionExercise(it.copy(supersetGroup = group)) }
+        true
+    }
+
+    /** Löst die Übung aus ihrem Supersatz. Bleibt nur eine Übung übrig, löst sich die Gruppe auf. */
+    suspend fun unlinkSuperset(sessionExerciseId: Long) = db.withTransaction {
+        val se = dao.getSessionExercise(sessionExerciseId) ?: return@withTransaction
+        val group = se.supersetGroup ?: return@withTransaction
+        dao.updateSessionExercise(se.copy(supersetGroup = null))
+        val rest = dao.exercisesOf(se.sessionId).filter { it.supersetGroup == group }
+        if (rest.size == 1) dao.updateSessionExercise(rest.single().copy(supersetGroup = null))
+    }
+
+    // Cardio
+
+    suspend fun addCardio(sessionId: Long, activity: String, durationSeconds: Int, distanceMeters: Double?, now: Instant): Long {
+        require(durationSeconds > 0) { "Dauer muss größer als 0 sein" }
+        require(distanceMeters == null || distanceMeters > 0) { "Distanz muss größer als 0 sein" }
+        return dao.insertCardio(
+            CardioLogEntity(sessionId = sessionId, activity = activity, durationSeconds = durationSeconds, distanceMeters = distanceMeters, performedAt = now),
+        )
+    }
+
+    suspend fun deleteCardio(log: CardioLogEntity) = dao.deleteCardio(log)
 
     /** Sätze der letzten abgeschlossenen Session für diese Übung (Arbeitssätze, in Reihenfolge). */
     suspend fun lastPerformance(exerciseId: Long): List<SetHistoryRow> {

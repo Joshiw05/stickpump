@@ -41,6 +41,28 @@ interface SessionDao {
     @Query("SELECT * FROM session_exercise WHERE id = :id")
     suspend fun getSessionExercise(id: Long): SessionExerciseEntity?
 
+    @Query("SELECT * FROM workout_session WHERE id = :id")
+    suspend fun getSession(id: Long): WorkoutSessionEntity?
+
+    @Query("SELECT * FROM session_exercise WHERE sessionId = :sessionId ORDER BY position")
+    suspend fun exercisesOf(sessionId: Long): List<SessionExerciseEntity>
+
+    @Query("SELECT * FROM logged_set WHERE sessionExerciseId = :sessionExerciseId ORDER BY position")
+    suspend fun setsOf(sessionExerciseId: Long): List<LoggedSetEntity>
+
+    /** Schiebt Sätze hinter `after` um `by` Plätze nach hinten, um Platz für neue Sätze zu schaffen. */
+    @Query("UPDATE logged_set SET position = position + :by WHERE sessionExerciseId = :sessionExerciseId AND position > :after")
+    suspend fun shiftSets(sessionExerciseId: Long, after: Int, by: Int)
+
+    @Query("UPDATE session_exercise SET position = position + 1 WHERE sessionId = :sessionId AND position > :after")
+    suspend fun shiftExercises(sessionId: Long, after: Int)
+
+    @Query("UPDATE logged_set SET sessionExerciseId = :to WHERE id IN (:setIds)")
+    suspend fun moveSets(setIds: List<Long>, to: Long)
+
+    @Query("SELECT COUNT(*) FROM cardio_log WHERE sessionId = :sessionId")
+    suspend fun cardioCount(sessionId: Long): Int
+
     @Query("SELECT COALESCE(MAX(position), -1) FROM session_exercise WHERE sessionId = :sessionId")
     suspend fun maxExercisePosition(sessionId: Long): Int
 

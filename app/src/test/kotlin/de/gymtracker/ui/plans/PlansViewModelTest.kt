@@ -66,7 +66,7 @@ class PlansViewModelTest {
         assertEquals(4, withEx.weeks.single().days.single().exercises.single().sets.size)
 
         vm.addWeek(copyLast = true)
-        val two = vm.program.first { it?.weeks?.size == 2 }!!
+        val two = vm.program.first { p -> p?.weeks?.size == 2 && p.weeks.all { w -> w.days.isNotEmpty() && w.days.all { it.exercises.isNotEmpty() } } }!!
         assertEquals(1, vm.selectedWeek.value)
         assertEquals(1, two.weeks.first { it.week.weekIndex == 1 }.days.single().exercises.size)
 

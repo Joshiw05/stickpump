@@ -1,0 +1,301 @@
+package de.gymtracker.data.repo
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import de.gymtracker.core.model.Equipment
+import de.gymtracker.core.model.Mechanic
+import de.gymtracker.core.model.Muscle
+import de.gymtracker.core.model.MuscleRole
+import de.gymtracker.core.model.ProgramGoal
+import de.gymtracker.core.model.ProgressionRule
+import de.gymtracker.core.model.SetType
+import de.gymtracker.core.program.SetScheme
+import de.gymtracker.data.db.GymDatabase
+import de.gymtracker.data.db.entity.ExerciseEntity
+import de.gymtracker.data.db.entity.ExerciseMuscleEntity
+import de.gymtracker.data.db.entity.LoggedSetEntity
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.Instant
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class SessionToolsRepositoryTest {
+    private lateinit var db: GymDatabase
+    private lateinit var repo: WorkoutRepository
+    private lateinit var programs: ProgramRepository
+    private val t0 = Instant.parse("2026-12-19T10:00:00Z")
+
+    @Before
+    fun setUp() {
+        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), GymDatabase::class.java)
+            .allowMainThreadQueries().build()
+        repo = WorkoutRepository(db, db.sessionDao(), db.programDao(), ProgressionService(db))
+        programs = ProgramRepository(db)
+    }
+
+    @After
+    fun tearDown() = db.close()
+
+    private suspend fun exercise(name: String, eq: Equipment, mech: Mechanic, muscle: Muscle) = db.exerciseDao().insertWithMuscles(
+        ExerciseEntity(name = name, equipment = eq, mechanic = mech),
+        listOf(ExerciseMuscleEntity(0, muscle, MuscleRole.PRIMARY)),
+    )
+
+    /** Session mit einer Übung; erster Satz mit Gewicht/Wdh. */
+    private suspend fun sessionWith(ex: Long, weight: Double, reps: Int = 5): Pair<Long, Long> {
+        val s = repo.startSession("T", t0)
+        val se = repo.addExercise(s, ex)
+        val set = db.sessionDao().setsOf(se).single()
+        repo.updateSet(set.copy(weightKg = weight, reps = reps))
+        return s to se
+    }
+
+    private suspend fun sets(se: Long) = db.sessionDao().setsOf(se)
+
+    @Test
+    fun warmupsAreInsertedBeforeWorkingSetsWithContiguousPositions() = runTest {
+        val bench = exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val (_, se) = sessionWith(bench, 100.0)
+        repo.addSet(se) // zweiter Arbeitssatz
+        assertEquals(4, repo.addWarmups(se))
+        val all = sets(se)
+        assertEquals(listOf(SetType.WARMUP, SetType.WARMUP, SetType.WARMUP, SetType.WARMUP, SetType.WORKING, SetType.WORKING), all.map { it.setType })
+        assertEquals((0..5).toList(), all.map { it.position })
+        assertEquals(listOf(40.0, 60.0, 75.0, 90.0), all.take(4).map { it.weightKg })
+        assertTrue(all.take(4).none { it.isCompleted })
+        assertEquals(100.0, all[4].weightKg)
+        assertEquals(0, repo.addWarmups(se), "zweiter Aufruf fügt nichts hinzu")
+    }
+
+    @Test
+    fun warmupsNeedWorkingWeightAndSkipBodyweight() = runTest {
+        val squat = exercise("Kniebeuge", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.QUADS)
+        val s = repo.startSession("T", t0)
+        val se = repo.addExercise(s, squat)
+        assertEquals(0, repo.addWarmups(se), "ohne Gewicht keine Rampe")
+        val pull = exercise("Klimmzug", Equipment.BODYWEIGHT, Mechanic.COMPOUND, Muscle.LATS)
+        val se2 = repo.addExercise(s, pull)
+        repo.updateSet(sets(se2).single().copy(weightKg = 10.0))
+        assertEquals(0, repo.addWarmups(se2))
+    }
+
+    @Test
+    fun smartWarmupIsShorterWhenMuscleAlreadyTrained() = runTest {
+        val bench = exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val incline = exercise("Schrägbank", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val squat = exercise("Kniebeuge", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.QUADS)
+        val s = repo.startSession("T", t0)
+        val ids = listOf(bench to 100.0, incline to 80.0, squat to 120.0).map { (ex, w) ->
+            repo.addExercise(s, ex).also { se -> repo.updateSet(sets(se).single().copy(weightKg = w, reps = 5)) }
+        }
+        val total = repo.addWarmupsForAll(s)
+        assertEquals(4, sets(ids[0]).count { it.setType == SetType.WARMUP })
+        val inclineWarm = sets(ids[1]).filter { it.setType == SetType.WARMUP }
+        assertEquals(listOf(52.5), inclineWarm.map { it.weightKg }, "65 % von 80 = 52 → 52,5")
+        assertEquals(4, sets(ids[2]).count { it.setType == SetType.WARMUP }, "anderer Muskel: volle Rampe")
+        assertEquals(9, total)
+    }
+
+    @Test
+    fun dropSetsChainAfterParentAndRespectGrid() = runTest {
+        val press = exercise("Schulterdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.FRONT_DELTS)
+        val (_, se) = sessionWith(press, 100.0, 8)
+        repo.addSet(se)
+        val parent = sets(se).first()
+        val d1 = assertNotNull(repo.addDropSet(parent.id, se))
+        val afterFirst = sets(se)
+        assertEquals(listOf(SetType.WORKING, SetType.DROP, SetType.WORKING), afterFirst.map { it.setType })
+        assertEquals((0..2).toList(), afterFirst.map { it.position })
+        val drop = afterFirst[1]
+        assertEquals(d1, drop.id)
+        assertEquals(80.0, drop.weightKg)
+        assertEquals(8, drop.reps)
+        assertEquals(0, drop.rir)
+        assertEquals(parent.id, drop.parentSetId)
+        assertFalse(drop.isCompleted)
+
+        // Auf dem Drop-Satz erneut: Kette wird fortgesetzt, Elternsatz bleibt der Ausgangssatz
+        val d2 = assertNotNull(repo.addDropSet(drop.id, se))
+        val chain = sets(se)
+        assertEquals(listOf(SetType.WORKING, SetType.DROP, SetType.DROP, SetType.WORKING), chain.map { it.setType })
+        assertEquals(listOf(100.0, 80.0, 62.5), chain.take(3).map { it.weightKg })
+        assertEquals(parent.id, chain[2].parentSetId)
+        assertEquals(d2, chain[2].id)
+
+        // Elternsatz löschen entfernt die Drops mit
+        repo.deleteSet(parent)
+        assertEquals(listOf(SetType.WORKING), sets(se).map { it.setType })
+    }
+
+    @Test
+    fun dropSetNotPossibleAtLowestLoad() = runTest {
+        val curl = exercise("Curl", Equipment.BARBELL, Mechanic.ISOLATION, Muscle.BICEPS)
+        val (_, se) = sessionWith(curl, 20.0, 10)
+        assertNull(repo.addDropSet(sets(se).single().id, se), "unter der leeren Stange gibt es kein Gewicht")
+        assertEquals(1, sets(se).size)
+    }
+
+    @Test
+    fun applySuggestionFillsOpenSetsAndAddsMissing() = runTest {
+        val row = exercise("Rudern", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.UPPER_BACK)
+        val (_, se) = sessionWith(row, 50.0, 8)
+        repo.addSet(se)
+        val first = sets(se).first()
+        repo.updateSet(first.copy(isCompleted = true, weightKg = 50.0, reps = 8))
+        val suggestion = de.gymtracker.core.progression.Suggestion(
+            de.gymtracker.core.progression.ProgressionAction.INCREASE_WEIGHT, 55.0, listOf(8, 9, 10, 10), 2, "x",
+        )
+        repo.applySuggestion(se, suggestion)
+        val all = sets(se)
+        assertEquals(4, all.size, "ein erledigter + drei offene bis zur vorgeschlagenen Anzahl")
+        assertEquals(50.0, all[0].weightKg, "abgehakter Satz bleibt unverändert")
+        assertTrue(all.drop(1).all { it.weightKg == 55.0 && it.rir == 2 && !it.isCompleted })
+        assertEquals(listOf(9, 10, 10), all.drop(1).map { it.reps })
+        assertEquals((0..3).toList(), all.map { it.position })
+    }
+
+    @Test
+    fun swapWithoutCompletedSetsReplacesInPlaceAndPrefillsFromHistory() = runTest {
+        val barbell = exercise("Langhantel-Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val dumbbell = exercise("Kurzhantel-Bankdrücken", Equipment.DUMBBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        // Historie der Ersatzübung
+        val (hs, hse) = sessionWith(dumbbell, 30.0, 10)
+        repo.updateSet(sets(hse).single().copy(isCompleted = true, weightKg = 30.0, reps = 10))
+        repo.finish(hs, t0.plusSeconds(100))
+
+        val s = repo.startSession("T2", t0.plusSeconds(1000))
+        val se = repo.addExercise(s, barbell)
+        repo.updateSet(sets(se).single().copy(weightKg = 100.0, reps = 5))
+        repo.addWarmups(se)
+        assertTrue(sets(se).any { it.setType == SetType.WARMUP })
+
+        val target = repo.swapExercise(se, dumbbell)
+        assertEquals(se, target)
+        val swapped = db.sessionDao().getSessionExercise(se)!!
+        assertEquals(dumbbell, swapped.exerciseId)
+        assertEquals(barbell, swapped.replacedExerciseId)
+        val after = sets(se)
+        assertTrue(after.none { it.setType == SetType.WARMUP }, "alte Aufwärmsätze entfallen")
+        assertEquals(30.0, after.single().weightKg)
+        assertEquals(10, after.single().reps)
+
+        // Zurücktauschen löscht die Markierung
+        repo.swapExercise(se, barbell)
+        assertNull(db.sessionDao().getSessionExercise(se)!!.replacedExerciseId)
+    }
+
+    @Test
+    fun swapAfterCompletedSetsKeepsThemOnOriginalExercise() = runTest {
+        val machine = exercise("Brustpresse", Equipment.MACHINE, Mechanic.COMPOUND, Muscle.CHEST)
+        val dumbbell = exercise("Kurzhantel-Bankdrücken", Equipment.DUMBBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val next = exercise("Seitheben", Equipment.DUMBBELL, Mechanic.ISOLATION, Muscle.SIDE_DELTS)
+        val s = repo.startSession("T", t0)
+        val se = repo.addExercise(s, machine)
+        val seNext = repo.addExercise(s, next)
+        repo.addSet(se); repo.addSet(se)
+        val three = sets(se)
+        repo.updateSet(three[0].copy(isCompleted = true, weightKg = 60.0, reps = 10))
+        repo.updateSet(three[1].copy(weightKg = 60.0, reps = 10))
+        repo.updateSet(three[2].copy(weightKg = 60.0, reps = 10))
+        repo.linkSuperset(se)
+
+        val target = repo.swapExercise(se, dumbbell)
+        assertNotEquals(se, target)
+        val list = db.sessionDao().exercisesOf(s)
+        assertEquals(listOf(se, target, seNext), list.map { it.id }, "Ersatzübung direkt hinter dem Original, Rest rückt nach")
+        assertEquals((0..2).toList(), list.map { it.position })
+        assertEquals(1, sets(se).size)
+        assertTrue(sets(se).single().isCompleted)
+        assertEquals(2, sets(target).size)
+        assertTrue(sets(target).none { it.isCompleted })
+        val moved = db.sessionDao().getSessionExercise(target)!!
+        assertEquals(dumbbell, moved.exerciseId)
+        assertEquals(machine, moved.replacedExerciseId)
+        assertEquals(db.sessionDao().getSessionExercise(se)!!.supersetGroup, moved.supersetGroup, "Supersatz-Gruppe bleibt erhalten")
+    }
+
+    @Test
+    fun swapUsesPlanRuleWithSubstituteHistory() = runTest {
+        val barbell = exercise("Langhantel-Rudern", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.UPPER_BACK)
+        val dumbbell = exercise("Kurzhantel-Rudern", Equipment.DUMBBELL, Mechanic.COMPOUND, Muscle.UPPER_BACK)
+        val id = programs.createProgram("P", ProgramGoal.HYPERTROPHY, t0)
+        val day = programs.getFull(id)!!.weeks.single().days.single().day.id
+        val pe = programs.addExercise(day, barbell, ProgramGoal.HYPERTROPHY)
+        programs.updateScheme(pe, SetScheme(3, 8, 12, 2, 120, ProgressionRule.DOUBLE_PROGRESSION), null, "")
+        // Historie der Ersatzübung: 3×12 mit 24 kg → Vorschlag 26 kg × 8
+        val (hs, hse) = sessionWith(dumbbell, 24.0, 12)
+        repo.addSet(hse); repo.addSet(hse)
+        sets(hse).forEach { repo.updateSet(it.copy(isCompleted = true, weightKg = 24.0, reps = 12, rir = 2)) }
+        repo.finish(hs, t0.plusSeconds(100))
+
+        val s = repo.startFromDay(day, t0.plusSeconds(86_400))
+        val se = db.sessionDao().exercisesOf(s).single().id
+        val target = repo.swapExercise(se, dumbbell)
+        val working = sets(target)
+        assertEquals(3, working.size)
+        assertTrue(working.all { it.weightKg == 26.0 && it.reps == 8 && it.rir == 2 }, working.toString())
+    }
+
+    @Test
+    fun supersetLinkMergesGroupsAndUnlinkDissolvesLonelyGroup() = runTest {
+        val a = exercise("A", Equipment.CABLE, Mechanic.ISOLATION, Muscle.BICEPS)
+        val b = exercise("B", Equipment.CABLE, Mechanic.ISOLATION, Muscle.TRICEPS)
+        val c = exercise("C", Equipment.CABLE, Mechanic.ISOLATION, Muscle.CALVES)
+        val d = exercise("D", Equipment.CABLE, Mechanic.ISOLATION, Muscle.ABS)
+        val s = repo.startSession("T", t0)
+        val ids = listOf(a, b, c, d).map { repo.addExercise(s, it) }
+        suspend fun groups() = db.sessionDao().exercisesOf(s).map { it.supersetGroup }
+
+        assertTrue(repo.linkSuperset(ids[0]))
+        assertEquals(listOf(1, 1, null, null), groups())
+        assertTrue(repo.linkSuperset(ids[2]))
+        assertEquals(listOf(1, 1, 2, 2), groups())
+        // B mit C verbinden verschmilzt beide Gruppen
+        assertTrue(repo.linkSuperset(ids[1]))
+        assertEquals(1, groups().distinct().size)
+        assertNotNull(groups().first())
+        assertFalse(repo.linkSuperset(ids[3]), "letzte Übung hat keinen Nachfolger")
+
+        repo.unlinkSuperset(ids[3])
+        repo.unlinkSuperset(ids[0])
+        repo.unlinkSuperset(ids[1])
+        assertEquals(listOf(null, null, null, null), groups(), "übrig gebliebene Einzelübung verlässt die Gruppe")
+    }
+
+    @Test
+    fun cardioOnlySessionIsSavedAndEmptyOneDiscarded() = runTest {
+        val s = repo.startSession("Lauf", t0)
+        repo.addCardio(s, "Laufen", 1800, 5200.0, t0)
+        assertEquals(FinishResult.SAVED, repo.finish(s, t0.plusSeconds(1900)))
+        val full = repo.getFull(s)!!
+        assertEquals(1, full.cardio.size)
+        assertEquals(5200.0, full.cardio.single().distanceMeters)
+        assertTrue(full.exercises.isEmpty())
+
+        val empty = repo.startSession("Leer", t0.plusSeconds(5000))
+        assertEquals(FinishResult.DISCARDED_EMPTY, repo.finish(empty, t0.plusSeconds(5100)))
+
+        val s2 = repo.startSession("Mix", t0.plusSeconds(9000))
+        val log = repo.addCardio(s2, "Rudern", 600, null, t0)
+        repo.deleteCardio(repo.getFull(s2)!!.cardio.single { it.id == log })
+        assertEquals(FinishResult.DISCARDED_EMPTY, repo.finish(s2, t0.plusSeconds(9100)))
+        assertFailsWithIllegal { repo.addCardio(s2, "Laufen", 0, null, t0) }
+        assertFailsWithIllegal { repo.addCardio(s2, "Laufen", 60, -1.0, t0) }
+    }
+
+    private suspend fun assertFailsWithIllegal(block: suspend () -> Unit) {
+        try { block(); error("expected IllegalArgumentException") } catch (_: IllegalArgumentException) {}
+    }
+}

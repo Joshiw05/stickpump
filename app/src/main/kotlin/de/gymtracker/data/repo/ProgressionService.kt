@@ -12,6 +12,9 @@ import de.gymtracker.data.db.GymDatabase
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Gewichtsraster und Ausstattung für eine Übung in einem Gym. */
+data class LoadContext(val grid: GymLoadGrid, val spec: GymLoadSpec)
+
 /**
  * Verbindet die Progressionsengine mit den Daten: Plan-Schema, Verlauf (nur abgeschlossene Trainings,
  * nur abgehakte Arbeitssätze), Gewichtsraster des Gyms und Deload-Markierung der Plan-Woche.
@@ -27,11 +30,23 @@ class ProgressionService @Inject constructor(
             .values.take(sessions)
             .map { rows -> SessionPerformance(rows.map { PerformedSet(it.weightKg, it.reps, it.rir) }) }
 
+    /** Raster der Übung im Gym (`null` = Standard-Gym). Ohne Gym gelten Standardwerte. */
+    suspend fun loadContext(exerciseId: Long, gymProfileId: Long?): LoadContext? {
+        val exercise = db.exerciseDao().getWithMuscles(exerciseId)?.exercise ?: return null
+        val gymDao = db.gymProfileDao()
+        val gym = gymProfileId?.let { gymDao.get(it)?.profile } ?: gymDao.getDefault()
+        val stack = gym?.let { gymDao.stackFor(it.id, exerciseId) }
+        val spec = gym?.loadSpec() ?: GymLoadSpec()
+        return LoadContext(GymLoadGrid(exercise.equipment, spec, stack?.spec()), spec)
+    }
+
     /**
      * Vorschlag für eine geplante Übung. `gymProfileId == null` nutzt das Standard-Gym.
+     * Mit `exerciseId` wird die Progression der Planregel auf eine Ersatzübung angewendet
+     * (Verlauf, Gewichtsraster und Stapel der Ersatzübung).
      * Liefert null, wenn die geplante Übung nicht (mehr) existiert oder keine Arbeitssätze hat.
      */
-    suspend fun suggest(plannedExerciseId: Long, gymProfileId: Long?): Suggestion? {
+    suspend fun suggest(plannedExerciseId: Long, gymProfileId: Long?, exerciseId: Long? = null): Suggestion? {
         val pe = db.programDao().getPlannedWithSets(plannedExerciseId) ?: return null
         val working = pe.sets.filter { it.setType == SetType.WORKING }.sortedBy { it.position }
         val first = working.firstOrNull() ?: return null
@@ -41,11 +56,9 @@ class ProgressionService @Inject constructor(
             repsMax = first.repsMax.coerceAtLeast(first.repsMin.coerceAtLeast(1)),
             targetRir = first.targetRir,
         )
-        val gymDao = db.gymProfileDao()
-        val gym = (gymProfileId?.let { gymDao.get(it)?.profile } ?: gymDao.getDefault())
-        val stack = gym?.let { gymDao.stackFor(it.id, pe.exercise.id) }
-        val grid = GymLoadGrid(pe.exercise.equipment, gym?.loadSpec() ?: GymLoadSpec(), stack?.spec())
+        val actualId = exerciseId ?: pe.exercise.id
+        val ctx = loadContext(actualId, gymProfileId) ?: return null
         val deload = db.programDao().isDeloadWeek(plannedExerciseId) ?: false
-        return ProgressionEngine.suggest(pe.plannedExercise.progressionRule, target, history(pe.exercise.id), grid, deload)
+        return ProgressionEngine.suggest(pe.plannedExercise.progressionRule, target, history(actualId), ctx.grid, deload)
     }
 }
