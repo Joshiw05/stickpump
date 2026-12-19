@@ -82,6 +82,7 @@ Demo-Videos: keine freie Quelle bekannt. Datenmodell sieht eigene Links/lokale D
   plugins.gradle.org sind gesperrt. Ohne Freigabe kann hier nichts gebaut oder getestet
   werden. Dann: Code und Tests sorgfältig schreiben, klar sagen "nicht kompiliert",
   und der Nutzer baut in Android Studio.
+- Ziel: Alles läuft in Claude, der Nutzer lädt nur die APK herunter. Sobald die Hosts freigegeben sind: `scripts/setup_android_sdk.sh`, dann `scripts/build_apk.sh` (Tests + Debug-APK), APK per SendUserFile liefern. Nach jeder Phase bauen und die APK mitschicken.
 - Versionen in `gradle/libs.versions.toml` sind ein konservativer Stand und nicht gegen
   das Netz geprüft. Der Nutzer bumpt sie bei Bedarf in Android Studio.
 
