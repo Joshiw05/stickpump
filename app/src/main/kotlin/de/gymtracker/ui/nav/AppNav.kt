@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.ListAlt
+import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.Icon
@@ -36,7 +36,7 @@ enum class TopLevelDestination(
     val icon: ImageVector,
 ) {
     TODAY("today", R.string.nav_today, Icons.Filled.Today),
-    PLANS("plans", R.string.nav_plans, Icons.Filled.ListAlt),
+    PLANS("plans", R.string.nav_plans, Icons.AutoMirrored.Filled.ListAlt),
     EXERCISES("exercises", R.string.nav_exercises, Icons.Filled.FitnessCenter),
     PROGRESS("progress", R.string.nav_progress, Icons.Filled.BarChart),
     SETTINGS("settings", R.string.nav_settings, Icons.Filled.Settings),
