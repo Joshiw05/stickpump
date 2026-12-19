@@ -14,7 +14,7 @@ Offen / Hinweise:
 - Launcher-Icon fehlt noch (Android-Standardicon).
 - Versionen im Catalog nicht gegen das Netz geprüft, bei Bedarf in Android Studio aktualisieren.
 
-## Phase 1: Datenmodell (gebaut, DAO-Tests geschrieben, aber noch nicht ausgeführt)
+## Phase 1: Datenmodell (gebaut, alle Tests grün: 9 core + 15 app)
 Erledigt:
 - `:core`: Equipment, MuscleRole, ExerciseCategory, Mechanic, ForceType, ProgramGoal, ProgramSource, ProgressionRule, VolumeWeights.
 - Room-DB v1 mit 14 Tabellen, Schema exportiert nach `app/schemas`.
@@ -29,7 +29,6 @@ Entscheidungen:
 - Drop-Sets über `parentSetId` (Cascade). Teilwiederholungen in `partialReps`.
 - Übungen mit Plan- oder Logbezug sind gegen Löschen geschützt (RESTRICT), stattdessen archivieren.
 
-Offen:
-- Robolectric-Tests brauchen den Host `gcp.mirrors.maven.org` (Maven Central leitet große Artefakte dorthin um).
+Hinweis: Robolectric braucht den Host `gcp.mirrors.maven.org` (freigegeben).
 
 Nächster Schritt: Phase 2 (Übungsdatenbank, Import). Empfohlenes Modell: Sonnet 5.5.
