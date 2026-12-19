@@ -21,6 +21,8 @@ import de.gymtracker.data.repo.FinishResult
 import de.gymtracker.core.progression.Suggestion
 import de.gymtracker.data.repo.ProgressionService
 import de.gymtracker.data.repo.WorkoutRepository
+import de.gymtracker.data.settings.AppSettings
+import de.gymtracker.data.settings.SettingsStore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,11 +39,11 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import javax.inject.Inject
 
-/** Standardpausen. Aufwärmsätze haben eine feste kurze Pause. */
+/** Pausen-Vorgaben. Standard- und Aufwärmpause sind in den Einstellungen änderbar. */
 object RestDefaults {
     val PRESETS = listOf(60, 90, 120, 180, 240)
-    const val DEFAULT_SECONDS = 120
-    const val WARMUP_SECONDS = 60
+    const val DEFAULT_SECONDS = AppSettings.DEFAULT_REST_SECONDS
+    const val WARMUP_SECONDS = AppSettings.DEFAULT_WARMUP_REST_SECONDS
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -51,6 +53,7 @@ class WorkoutViewModel @Inject constructor(
     private val haptics: Haptics,
     private val progression: ProgressionService,
     private val restNotifier: RestNotifier,
+    private val settings: SettingsStore,
 ) : ViewModel() {
 
     val session: StateFlow<SessionFull?> = repo.observeRunning()
@@ -65,7 +68,7 @@ class WorkoutViewModel @Inject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), System.currentTimeMillis())
 
-    val restSeconds = MutableStateFlow(RestDefaults.DEFAULT_SECONDS)
+    val restSeconds = MutableStateFlow(settings.current.restSeconds)
     val restTimer = MutableStateFlow<RestTimerState?>(null)
     private var restJob: Job? = null
 
@@ -243,7 +246,7 @@ class WorkoutViewModel @Inject constructor(
             val own = exercises.firstOrNull { it.sessionExercise.id == set.sessionExerciseId }
             val sets = own?.sets.orEmpty()
             when {
-                set.setType == SetType.WARMUP -> startRest(RestDefaults.WARMUP_SECONDS)
+                set.setType == SetType.WARMUP -> startRest(settings.current.warmupRestSeconds)
                 else -> {
                     val chainRoot = if (set.setType == SetType.DROP) set.parentSetId else set.id
                     val dropStillOpen = sets.any { it.setType == SetType.DROP && it.parentSetId == chainRoot && !it.isCompleted }
@@ -337,8 +340,10 @@ class WorkoutViewModel @Inject constructor(
         restNotifier.stop()
     }
 
+    /** Setzt die Standardpause für diese und künftige Trainings. */
     fun setDefaultRest(seconds: Int) {
-        restSeconds.value = seconds
+        settings.setRestSeconds(seconds)
+        restSeconds.value = settings.current.restSeconds
     }
 
     private fun scheduleRestEnd(state: RestTimerState) {

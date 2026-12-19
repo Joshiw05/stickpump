@@ -1,5 +1,6 @@
 package de.gymtracker.data.repo
 
+import de.gymtracker.data.settings.SettingsStore
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -155,7 +156,7 @@ class HistoryEditTest {
     @Test
     fun editingHistoryChangesStatisticsAndProgressionBasis() = runTest {
         val ex = bench()
-        val stats = StatsRepository(db, ProfileStore(ctx), ctx)
+        val stats = StatsRepository(db, ProfileStore(ctx), SettingsStore(ctx), ctx)
         val start = Instant.parse("2026-12-15T10:00:00Z") // Dienstag dieser Woche
         val id = repo.createBackfilled("t", start, 60, now)
         val se = repo.addEditableExercise(id, ex)

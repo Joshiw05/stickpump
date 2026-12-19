@@ -1,5 +1,6 @@
 package de.gymtracker.data.stats
 
+import de.gymtracker.data.settings.SettingsStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import de.gymtracker.core.model.Equipment
@@ -36,6 +37,7 @@ class StatsRepositoryTest {
     private lateinit var db: GymDatabase
     private lateinit var workouts: WorkoutRepository
     private lateinit var stats: StatsRepository
+    private lateinit var settings: SettingsStore
     private val berlin = ZoneId.of("Europe/Berlin")
     private val now = Instant.parse("2026-12-19T12:00:00Z") // Samstag
 
@@ -44,7 +46,8 @@ class StatsRepositoryTest {
         ctx.getSharedPreferences("profile", 0).edit().clear().commit()
         db = Room.inMemoryDatabaseBuilder(ctx, GymDatabase::class.java).allowMainThreadQueries().build()
         workouts = WorkoutRepository(db, db.sessionDao(), db.programDao(), ProgressionService(db))
-        stats = StatsRepository(db, ProfileStore(ctx), ctx)
+        settings = SettingsStore(ctx)
+        stats = StatsRepository(db, ProfileStore(ctx), settings, ctx)
     }
 
     @After
@@ -75,7 +78,7 @@ class StatsRepositoryTest {
 
     @Test
     fun strengthStandardsAssetIsConsistentWithSeedExercises() {
-        val standards = StatsRepository(db, ProfileStore(ctx), ctx).standards
+        val standards = StatsRepository(db, ProfileStore(ctx), SettingsStore(ctx), ctx).standards
         val seed = ctx.assets.open("exercises.json").bufferedReader().use { it.readText() }.let { JSONArray(it) }
         val ids = (0 until seed.length()).map { seed.getJSONObject(it).getString("id") }.toSet()
         val unknown = standards.standards.map { it.key }.filter { it !in ids }
@@ -136,6 +139,11 @@ class StatsRepositoryTest {
         assertEquals(1.5, vol[1].muscles.getValue(Muscle.TRICEPS), "Sekundärmuskel zählt halb")
         assertEquals(4.5, vol[1].regions.values.sum())
         assertNull(vol[1].muscles[Muscle.LATS])
+
+        settings.setSecondaryWeight(1.0)
+        assertEquals(3.0, stats.weeklyVolume(now, berlin, 2)[1].muscles.getValue(Muscle.TRICEPS), "Gewichtung aus den Einstellungen")
+        settings.setSecondaryWeight(0.0)
+        assertEquals(0.0, stats.weeklyVolume(now, berlin, 2)[1].muscles[Muscle.TRICEPS] ?: 0.0)
     }
 
     @Test

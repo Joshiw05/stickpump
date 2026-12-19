@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.LocalWeightUnit
 import de.gymtracker.core.workout.CardioMath
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,6 +47,7 @@ fun SessionDetailScreen(
     viewModel: SessionDetailViewModel = hiltViewModel(),
 ) {
     val full by viewModel.session.collectAsState()
+    val unit = LocalWeightUnit.current
     var confirmDelete by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -71,7 +73,7 @@ fun SessionDetailScreen(
             item {
                 val minutes = f.session.duration()?.toMinutes() ?: 0
                 Text(
-                    stringResource(R.string.session_summary, minutes, NumberInput.formatWeight(f.tonnageKg() / 1000.0)),
+                    stringResource(R.string.session_summary, minutes, unit.formatTonnage(f.tonnageKg())),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -99,7 +101,7 @@ fun SessionDetailScreen(
                             }
                             val partial = if (s.repType == RepType.PARTIAL && s.partialReps > 0) " +${s.partialReps}T" else ""
                             val rir = s.rir?.let { " · RIR ${Rir.of(it).label}" }.orEmpty()
-                            Text("$label  ${NumberInput.formatWeight(s.weightKg)} kg × ${s.reps}$partial$rir")
+                            Text("$label  ${unit.format(s.weightKg)} ${unit.symbol} × ${s.reps}$partial$rir")
                         }
                         if (ex.sessionExercise.notes.isNotBlank()) {
                             Text(ex.sessionExercise.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

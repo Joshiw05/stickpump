@@ -1,5 +1,6 @@
 package de.gymtracker.ui.progress
 
+import de.gymtracker.data.settings.SettingsStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import de.gymtracker.core.model.Equipment
@@ -73,7 +74,7 @@ class ProgressViewModelTest {
             workouts.saveEditedSet(db.sessionDao().setsOf(se).single().copy(weightKg = 100.0, reps = 5), now.minus(Duration.ofDays(daysAgo)))
         }
 
-        vm = ProgressViewModel(StatsRepository(db, ProfileStore(ctx), ctx), workouts)
+        vm = ProgressViewModel(StatsRepository(db, ProfileStore(ctx), SettingsStore(ctx), ctx), workouts)
         real { while (!vm.loaded.value) delay(10) }
 
         assertEquals(ProgressViewModel.WEEKS, vm.weekly.value.size)

@@ -1,0 +1,107 @@
+package de.gymtracker.ui.settings
+
+import android.content.Context
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import de.gymtracker.R
+
+/** Ein Eintrag der Lizenzseite. */
+data class LicenseEntry(val name: String, val license: String, val usage: String, val source: String? = null)
+
+/** Quellen und Lizenzen. Die Liste gehört zu `docs/DATA_SOURCES.md` und wird dort gleich gepflegt. */
+val LICENSE_ENTRIES = listOf(
+    LicenseEntry(
+        "free-exercise-db",
+        "Unlicense (gemeinfrei)",
+        "Rund 880 Übungen mit Muskeln, Equipment, Anleitung und Bildern. Die Namen sind englisch.",
+        "github.com/yuhonas/free-exercise-db",
+    ),
+    LicenseEntry(
+        "react-native-body-highlighter",
+        "MIT, © 2022 ELABBASSI Hicham",
+        "Umrisse der Körperkarte (vorne und hinten). Die Pfade wurden in ein eigenes Format umgewandelt, der volle Lizenztext steht unten.",
+        "github.com/HichamELBSI/react-native-body-highlighter",
+    ),
+    LicenseEntry(
+        "AndroidX, Jetpack Compose, Material 3, Room, Navigation, Lifecycle",
+        "Apache License 2.0",
+        "Oberfläche, lokale Datenbank, Navigation.",
+        "developer.android.com/jetpack",
+    ),
+    LicenseEntry("Dagger und Hilt", "Apache License 2.0", "Dependency Injection.", "dagger.dev"),
+    LicenseEntry("Kotlin und kotlinx.coroutines", "Apache License 2.0", "Programmiersprache und Nebenläufigkeit.", "kotlinlang.org"),
+    LicenseEntry(
+        "Kraftlevel-Tabelle",
+        "Eigene Werte",
+        "Die Schwellen für die Levels sind eigene, grobe Schätzungen in Anlehnung an gängige Kraftstandards und keine übernommene Tabelle.",
+    ),
+    LicenseEntry(
+        "Referenzprojekte",
+        "wger (AGPL), Liftosaur (AGPL), simonalveteg/workout-tracker (ohne Lizenz)",
+        "Nur als Anregung für Konzepte gelesen. Es wurde kein Code, keine Daten und keine Grafik daraus übernommen.",
+    ),
+)
+
+private const val APACHE_NOTE =
+    "Apache License, Version 2.0: Die genannten Bibliotheken werden unter dieser Lizenz verwendet. Den Lizenztext gibt es unter " +
+        "www.apache.org/licenses/LICENSE-2.0."
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LicensesScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val mit = remember { readAsset(context, "bodymap_LICENSE.txt") }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Lizenzen und Quellen") },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            LICENSE_ENTRIES.forEach { e ->
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(e.name, style = MaterialTheme.typography.titleSmall)
+                    Text(e.license, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(e.usage, style = MaterialTheme.typography.bodySmall)
+                    e.source?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+                HorizontalDivider()
+            }
+            Text(APACHE_NOTE, style = MaterialTheme.typography.bodySmall)
+            if (mit.isNotBlank()) {
+                Text("MIT-Lizenz (react-native-body-highlighter)", style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+                Text(mit, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+private fun readAsset(context: Context, name: String): String =
+    runCatching { context.assets.open(name).bufferedReader().use { it.readText() }.trim() }.getOrDefault("")

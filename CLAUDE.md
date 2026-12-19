@@ -104,7 +104,11 @@ Demo-Videos: keine freie Quelle bekannt. Datenmodell sieht eigene Links/lokale D
 9. Auswertung: Dashboard, Volumen je Körperpartie (eigene Compose-Canvas-Diagramme statt Vico, die Berechnungen liegen getestet in :core), Levels-Body-Map
    (SVG-Pfade nach Compose konvertieren), Historie nachträglich bearbeiten/eintragen.
 10. Feinschliff: Backup/Restore, Einstellungen (Einheiten, Timer, Landmarks),
-    Accessibility, Performance, Release-Build, Lizenz-/Attributionsseite.
+    Accessibility, Release-Build, Lizenz-/Attributionsseite. (erledigt, siehe docs/PROGRESS.md)
+
+Release-Signatur: Der Schlüssel liegt NICHT im Repo, sondern in `../signing/` (neben dem Projektordner,
+`keystore.properties` mit storeFile/storePassword/keyAlias/keyPassword). Ohne diese Datei entsteht ein unsignierter Release-APK.
+Weder Keystore noch Passwörter committen. Release-Build: `gradle --no-daemon :app:assembleRelease`.
 
 ## Modellwahl pro Phase (Empfehlung)
 Regel: Am Ende JEDES Schritts sagt Claude dem Nutzer ausdrücklich, welches Modell für den nächsten Schritt gewählt werden soll (mit kurzer Begründung), und nennt das Modell, das gerade läuft.

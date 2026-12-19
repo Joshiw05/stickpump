@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.data.settings.SettingsStore
 import de.gymtracker.data.repo.ProgressionService
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -38,14 +39,17 @@ class WorkoutViewModelTest {
     private lateinit var db: GymDatabase
     private lateinit var repo: WorkoutRepository
     private lateinit var vm: WorkoutViewModel
+    private lateinit var settings: SettingsStore
+    private lateinit var ctx: android.content.Context
 
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        settings = SettingsStore(ctx)
         db = Room.inMemoryDatabaseBuilder(ctx, GymDatabase::class.java).allowMainThreadQueries().build()
         repo = WorkoutRepository(db, db.sessionDao(), db.programDao(), ProgressionService(db))
-        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx))
+        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), settings)
     }
 
     @After
@@ -92,6 +96,26 @@ class WorkoutViewModelTest {
         vm.stopRest()
         assertNull(vm.restTimer.value)
         collector.cancel()
+    }
+
+    @Test
+    fun warmupRestComesFromSettings() = runTest {
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
+        settings.setWarmupRestSeconds(45)
+        startWithExercise()
+        val set = vm.session.value!!.exercises.single().sets.single()
+        vm.setCompleted(set.copy(setType = SetType.WARMUP, weightKg = 40.0, reps = 10), true)
+        assertEquals(45, vm.restTimer.first { it != null }!!.totalSeconds)
+        vm.stopRest()
+        collector.cancel()
+    }
+
+    @Test
+    fun defaultRestIsPersistedForNextWorkout() = runTest {
+        vm.setDefaultRest(150)
+        assertEquals(150, settings.current.restSeconds)
+        val next = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), SettingsStore(ctx))
+        assertEquals(150, next.restSeconds.value)
     }
 
     @Test

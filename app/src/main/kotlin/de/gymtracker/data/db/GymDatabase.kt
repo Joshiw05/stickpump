@@ -43,7 +43,7 @@ import de.gymtracker.data.db.entity.WorkoutSessionEntity
         LoggedSetEntity::class,
         CardioLogEntity::class,
     ],
-    version = 1,
+    version = GymDatabase.VERSION,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -55,5 +55,6 @@ abstract class GymDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "gymtracker.db"
+        const val VERSION = 1
     }
 }

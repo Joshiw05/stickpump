@@ -1,5 +1,9 @@
 package de.gymtracker.ui.progress
 
+import kotlin.math.roundToInt
+import de.gymtracker.core.model.WeightUnit
+import de.gymtracker.ui.common.LocalAppSettings
+import de.gymtracker.ui.common.LocalWeightUnit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,6 +71,8 @@ private val shortDate = DateTimeFormatter.ofPattern("dd.MM.")
 
 @Composable
 fun ProgressScreen(viewModel: ProgressViewModel = hiltViewModel()) {
+    val secondaryWeight = LocalAppSettings.current.secondaryWeight
+    androidx.compose.runtime.LaunchedEffect(secondaryWeight) { viewModel.refresh() }
     var tab by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { viewModel.refresh() }
     Column(Modifier.fillMaxSize()) {
@@ -98,6 +104,7 @@ private fun weekNumber(start: Instant): Int = start.atZone(ZoneId.systemDefault(
 
 @Composable
 private fun OverviewTab(vm: ProgressViewModel) {
+    val unit = LocalWeightUnit.current
     val weekly by vm.weekly.collectAsState()
     val loaded by vm.loaded.collectAsState()
     var metric by remember { mutableStateOf(Metric.SETS) }
@@ -116,7 +123,7 @@ private fun OverviewTab(vm: ProgressViewModel) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Stat("Trainings", current.sessions.toString(), previous?.let { delta(current.sessions.toDouble() - it.sessions, "") })
                 Stat("Sätze", current.workingSets.toString(), previous?.let { delta(current.workingSets.toDouble() - it.workingSets, "") })
-                Stat("Volumen", NumberInput.formatWeight(current.tonnageKg / 1000.0) + " t", previous?.let { delta((current.tonnageKg - it.tonnageKg) / 1000.0, " t") })
+                Stat("Volumen", unit.formatTonnage(current.tonnageKg), previous?.let { tonnageDelta(current.tonnageKg - it.tonnageKg, unit) })
                 Stat("Dauer", TimeFormat.duration(current.durationSeconds).let { it }, null)
             }
             Text(
@@ -143,7 +150,7 @@ private fun OverviewTab(vm: ProgressViewModel) {
                     val w = weekly[i]
                     val v = when (metric) {
                         Metric.SETS -> "${w.workingSets} Sätze"
-                        Metric.TONNAGE -> NumberInput.formatWeight(w.tonnageKg / 1000.0) + " t Volumen"
+                        Metric.TONNAGE -> unit.formatTonnage(w.tonnageKg) + " Volumen"
                         Metric.SESSIONS -> "${w.sessions} Trainings"
                     }
                     "KW ${weekNumber(w.weekStart)} (ab ${shortDate.format(w.weekStart.atZone(ZoneId.systemDefault()))}): $v"
@@ -152,6 +159,12 @@ private fun OverviewTab(vm: ProgressViewModel) {
             )
         }
     }
+}
+
+/** Wochenvergleich des Volumens: kg als Tonnen, lb ganzzahlig. */
+private fun tonnageDelta(diffKg: Double, unit: WeightUnit): String = when (unit) {
+    WeightUnit.KG -> delta(diffKg / 1000.0, " t")
+    WeightUnit.LB -> delta(unit.fromKg(diffKg).roundToInt().toDouble(), " lb")
 }
 
 private fun delta(d: Double, unit: String): String = when {
@@ -188,6 +201,7 @@ internal fun zoneColor(zone: VolumeZone): Color = when (zone) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun VolumeTab(vm: ProgressViewModel) {
+    val settings = LocalAppSettings.current
     val volume by vm.volume.collectAsState()
     val ago by vm.volumeWeeksAgo.collectAsState()
     if (volume.isEmpty()) return
@@ -213,7 +227,7 @@ private fun VolumeTab(vm: ProgressViewModel) {
         EmptyHint("In dieser Woche gibt es keine abgeschlossenen Arbeitssätze.")
     }
 
-    val zones = week.muscles.mapValues { (m, sets) -> VolumeLandmarks.defaults(m).zone(sets) }
+    val zones = week.muscles.mapValues { (m, sets) -> settings.landmarks(m).zone(sets) }
     fun colorsFor(side: BodySide): Map<String, Color> =
         BodyMap.slugValues(side, week.muscles).mapNotNull { (slug, _) ->
             // Fläche zeigt die höchste Zone der zugeordneten Muskeln
@@ -245,13 +259,13 @@ private fun VolumeTab(vm: ProgressViewModel) {
 
     Text("Nach Muskel", style = MaterialTheme.typography.titleMedium)
     Text(
-        "Gewichtete Arbeitssätze: Hauptmuskel 1, Nebenmuskel 0,5. Aufwärmsätze zählen nicht. Die Bereiche sind grobe Richtwerte.",
+        "Gewichtete Arbeitssätze: Hauptmuskel 1, Nebenmuskel ${NumberInput.formatWeight(settings.secondaryWeight).replace('.', ',')}. Aufwärmsätze zählen nicht. Die Bereiche sind grobe Richtwerte, in den Einstellungen änderbar.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Muscle.entries.forEach { m ->
         val sets = week.muscles[m] ?: 0.0
-        VolumeRow(m, sets)
+        VolumeRow(m, sets, settings.landmarks(m))
     }
 }
 
@@ -264,8 +278,7 @@ private fun Legend(color: Color, label: String) {
 }
 
 @Composable
-private fun VolumeRow(m: Muscle, sets: Double) {
-    val lm = VolumeLandmarks.defaults(m)
+private fun VolumeRow(m: Muscle, sets: Double, lm: VolumeLandmarks) {
     val zone = lm.zone(sets)
     val track = MaterialTheme.colorScheme.surfaceVariant
     val tick = MaterialTheme.colorScheme.onSurfaceVariant
@@ -308,20 +321,21 @@ private fun levelName(names: List<String>, level: Int) = if (level == 0) "Noch k
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LevelsTab(vm: ProgressViewModel) {
+    val unit = LocalWeightUnit.current
     val levels by vm.levels.collectAsState()
     val res: LevelsResult = levels ?: return
 
-    var weightText by remember(res.bodyWeightKg) { mutableStateOf(NumberInput.formatWeight(res.bodyWeightKg)) }
-    val parsed = NumberInput.parseWeight(weightText)
+    var weightText by remember(res.bodyWeightKg, unit) { mutableStateOf(unit.format(res.bodyWeightKg)) }
+    val parsed = unit.parse(weightText)
     val invalid = weightText.isNotBlank() && (parsed == null || parsed < 30.0 || parsed > 300.0)
 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
             value = weightText,
-            onValueChange = { weightText = it; NumberInput.parseWeight(it)?.takeIf { w -> w in 30.0..300.0 }?.let(vm::setBodyWeight) },
-            label = { Text("Körpergewicht (kg)") },
+            onValueChange = { weightText = it; unit.parse(it)?.takeIf { w -> w in 30.0..300.0 }?.let(vm::setBodyWeight) },
+            label = { Text("Körpergewicht (${unit.symbol})") },
             isError = invalid,
-            supportingText = if (invalid) ({ Text("30–300 kg") }) else null,
+            supportingText = if (invalid) ({ Text("${unit.format(30.0)}–${unit.format(300.0)} ${unit.symbol}") }) else null,
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.width(170.dp),
@@ -368,8 +382,8 @@ private fun LevelsTab(vm: ProgressViewModel) {
             }
             androidx.compose.material3.LinearProgressIndicator(progress = { r.progress }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
             Text(
-                "${humanize(ml.viaKey)} · geschätztes 1RM ${NumberInput.formatWeight(ml.e1rmKg)} kg" +
-                    (r.nextKg?.let { " · nächstes Level ab ${NumberInput.formatWeight(it)} kg" } ?: " · höchstes Level erreicht"),
+                "${humanize(ml.viaKey)} · geschätztes 1RM ${unit.format(ml.e1rmKg)} ${unit.symbol}" +
+                    (r.nextKg?.let { " · nächstes Level ab ${unit.format(it)} ${unit.symbol}" } ?: " · höchstes Level erreicht"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -385,8 +399,8 @@ private fun LevelsTab(vm: ProgressViewModel) {
 
 // Übungen
 
-private enum class ExMetric(val label: String, val unit: String) {
-    E1RM("Geschätztes 1RM", "kg"), TOP("Höchstes Gewicht", "kg"), VOLUME("Volumen", "kg")
+private enum class ExMetric(val label: String) {
+    E1RM("Geschätztes 1RM"), TOP("Höchstes Gewicht"), VOLUME("Volumen")
 }
 
 private fun ExercisePoint.value(m: ExMetric): Float? = when (m) {
@@ -398,6 +412,7 @@ private fun ExercisePoint.value(m: ExMetric): Float? = when (m) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExercisesTab(vm: ProgressViewModel) {
+    val unit = LocalWeightUnit.current
     val trained by vm.trained.collectAsState()
     val selectedId by vm.selectedExercise.collectAsState()
     val series by vm.series.collectAsState()
@@ -419,7 +434,7 @@ private fun ExercisesTab(vm: ProgressViewModel) {
     val points = series.mapNotNull { p -> p.value(metric)?.let { p to it } }
     if (points.size < 2) {
         EmptyHint(
-            if (points.isEmpty()) "Für diese Auswertung gibt es noch keine Werte." else "Ein Datenpunkt reicht noch nicht für einen Verlauf: ${formatPoint(points.first().first, metric)}",
+            if (points.isEmpty()) "Für diese Auswertung gibt es noch keine Werte." else "Ein Datenpunkt reicht noch nicht für einen Verlauf: ${formatPoint(points.first().first, metric, unit)}",
         )
         return
     }
@@ -431,7 +446,7 @@ private fun ExercisesTab(vm: ProgressViewModel) {
                 labels = points.map { shortDate.format(it.first.time.atZone(ZoneId.systemDefault())) },
                 selected = idx,
                 onSelect = { selected = it },
-                valueText = { i -> "${dateText(points[i].first.time)} · ${formatPoint(points[i].first, metric)}" },
+                valueText = { i -> "${dateText(points[i].first.time)} · ${formatPoint(points[i].first, metric, unit)}" },
                 description = "Liniendiagramm ${metric.label} über ${points.size} Trainings",
             )
         }
@@ -439,7 +454,7 @@ private fun ExercisesTab(vm: ProgressViewModel) {
     val first = points.first().second
     val last = points.last().second
     Text(
-        "Seit ${points.first().first.time.formatDate()}: ${if (last >= first) "+" else ""}${NumberInput.formatWeight((last - first).toDouble())} kg",
+        "Seit ${points.first().first.time.formatDate()}: ${if (last >= first) "+" else ""}${unit.format((last - first).toDouble())} ${unit.symbol}",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -447,5 +462,5 @@ private fun ExercisesTab(vm: ProgressViewModel) {
 
 private fun dateText(time: Instant) = time.formatDate()
 
-private fun formatPoint(p: ExercisePoint, m: ExMetric): String =
-    NumberInput.formatWeight((p.value(m) ?: 0f).toDouble()) + " " + m.unit
+private fun formatPoint(p: ExercisePoint, m: ExMetric, unit: WeightUnit): String =
+    unit.format((p.value(m) ?: 0f).toDouble()) + " " + unit.symbol

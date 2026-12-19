@@ -1,5 +1,8 @@
 package de.gymtracker.ui.training
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import de.gymtracker.ui.common.LocalWeightUnit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -152,7 +155,7 @@ fun WorkoutScreen(
                 },
                 actions = {
                     Box {
-                        IconButton(onClick = { topMenu = true }) { Icon(Icons.Filled.MoreVert, null) }
+                        IconButton(onClick = { topMenu = true }) { Icon(Icons.Filled.MoreVert, "Weitere Aktionen zum Training") }
                         DropdownMenu(expanded = topMenu, onDismissRequest = { topMenu = false }) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.workout_warmups_all)) },
@@ -303,15 +306,16 @@ private fun RestBar(
 
 @Composable
 private fun SuggestionLine(s: Suggestion, onApply: () -> Unit) {
+    val unit = LocalWeightUnit.current
     var expanded by remember { mutableStateOf(false) }
     val reps = s.reps.distinct().let { if (it.size == 1) "${s.sets}×${it.single()}" else s.reps.joinToString("/") }
-    val weight = if (s.weightKg > 0) NumberInput.formatWeight(s.weightKg) + " kg × " else ""
+    val weight = if (s.weightKg > 0) unit.format(s.weightKg) + " ${unit.symbol} × " else ""
     val color = when (s.action) {
         ProgressionAction.INCREASE_WEIGHT, ProgressionAction.INCREASE_REPS -> MaterialTheme.colorScheme.primary
         ProgressionAction.DECREASE_WEIGHT, ProgressionAction.DELOAD -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Column(Modifier.clickable { expanded = !expanded }) {
+    Column(Modifier.clickable(onClickLabel = "Begründung ein- oder ausblenden") { expanded = !expanded }) {
         Text(
             "Smart Progression: ${actionLabel(s.action)} · $weight$reps" + (s.targetRir?.let { " @ RIR $it" } ?: "") + if (expanded) "" else " ⓘ",
             style = MaterialTheme.typography.bodySmall,
@@ -355,6 +359,7 @@ private fun ExerciseCard(
     var showPlates by remember { mutableStateOf(false) }
     var showNotes by remember(ex.sessionExercise.id) { mutableStateOf(ex.sessionExercise.notes.isNotEmpty()) }
     val sets = ex.sets.sortedBy { it.position }
+    val unit = LocalWeightUnit.current
     Card(
         Modifier.fillMaxWidth(),
         colors = if (supersetLetter != null) {
@@ -380,7 +385,7 @@ private fun ExerciseCard(
                     if (previous.isNotEmpty()) {
                         Text(
                             stringResource(R.string.workout_last_time) + " " + previous.take(5).joinToString(" · ") {
-                                "${NumberInput.formatWeight(it.weightKg)}×${it.reps}"
+                                "${unit.format(it.weightKg)}×${it.reps}"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -389,7 +394,7 @@ private fun ExerciseCard(
                     if (suggestion != null) SuggestionLine(suggestion, onApply = { viewModel.applySuggestion(ex.sessionExercise.id) })
                 }
                 Box {
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, null) }
+                    IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Aktionen für ${ex.exercise.name}") }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.exercise_notes)) },
@@ -492,10 +497,11 @@ private fun ExerciseCard(
 
 @Composable
 private fun SetHeader() {
+    val unit = LocalWeightUnit.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         val style = MaterialTheme.typography.labelSmall
         Text(stringResource(R.string.set_col_set), style = style, modifier = Modifier.width(36.dp))
-        Text(stringResource(R.string.set_col_kg), style = style, modifier = Modifier.weight(1.2f))
+        Text(unit.symbol, style = style, modifier = Modifier.weight(1.2f))
         Text(stringResource(R.string.set_col_reps), style = style, modifier = Modifier.weight(1f))
         Text(stringResource(R.string.set_col_rir), style = style, modifier = Modifier.width(56.dp))
         Box(Modifier.width(48.dp))
@@ -505,7 +511,8 @@ private fun SetHeader() {
 @Composable
 private fun SetRow(set: LoggedSetEntity, label: String, vm: WorkoutViewModel) {
     // Eingaben leben lokal, damit Tippen nicht durch Datenbank-Updates gestört wird.
-    var weight by remember(set.id) { mutableStateOf(if (set.weightKg == 0.0) "" else NumberInput.formatWeight(set.weightKg)) }
+    val unit = LocalWeightUnit.current
+    var weight by remember(set.id, unit) { mutableStateOf(if (set.weightKg == 0.0) "" else unit.format(set.weightKg)) }
     var reps by remember(set.id) { mutableStateOf(if (set.reps == 0) "" else set.reps.toString()) }
     var partial by remember(set.id) { mutableStateOf(if (set.partialReps == 0) "" else set.partialReps.toString()) }
     var rir by remember(set.id) { mutableStateOf(set.rir) }
@@ -513,7 +520,7 @@ private fun SetRow(set: LoggedSetEntity, label: String, vm: WorkoutViewModel) {
     var rirMenu by remember { mutableStateOf(false) }
 
     fun current() = set.copy(
-        weightKg = NumberInput.parseWeight(weight) ?: 0.0,
+        weightKg = unit.parse(weight) ?: 0.0,
         reps = NumberInput.parseReps(reps) ?: 0,
         partialReps = NumberInput.parseReps(partial) ?: 0,
         rir = rir,
@@ -524,7 +531,11 @@ private fun SetRow(set: LoggedSetEntity, label: String, vm: WorkoutViewModel) {
     Column {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(Modifier.width(36.dp)) {
-                TextButton(onClick = { menu = true }, contentPadding = PaddingValues(0.dp)) {
+                TextButton(
+                    onClick = { menu = true },
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier.semantics { contentDescription = "Satz $label, Satztyp und weitere Aktionen" },
+                ) {
                     Text(label, color = when (set.setType) {
                         SetType.WORKING -> MaterialTheme.colorScheme.onSurface
                         SetType.WARMUP -> MaterialTheme.colorScheme.tertiary
@@ -562,19 +573,25 @@ private fun SetRow(set: LoggedSetEntity, label: String, vm: WorkoutViewModel) {
             OutlinedTextField(
                 value = weight,
                 onValueChange = { weight = it; vm.updateSet(current()) },
-                modifier = Modifier.weight(1.2f),
+                modifier = Modifier.weight(1.2f).semantics { contentDescription = "Gewicht in ${unit.symbol}, Satz $label" },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             )
             OutlinedTextField(
                 value = reps,
                 onValueChange = { reps = it.filter(Char::isDigit); vm.updateSet(current()) },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).semantics { contentDescription = "Wiederholungen, Satz $label" },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
             Box(Modifier.width(56.dp)) {
-                OutlinedButton(onClick = { rirMenu = true }, contentPadding = PaddingValues(0.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = { rirMenu = true },
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier.fillMaxWidth().semantics {
+                        contentDescription = "Wiederholungen in Reserve, Satz $label: " + (rir?.let { Rir.of(it).label } ?: "nicht gesetzt")
+                    },
+                ) {
                     Text(rir?.let { Rir.of(it).label } ?: "–")
                 }
                 DropdownMenu(expanded = rirMenu, onDismissRequest = { rirMenu = false }) {
@@ -591,7 +608,7 @@ private fun SetRow(set: LoggedSetEntity, label: String, vm: WorkoutViewModel) {
                 checked = set.isCompleted,
                 enabled = canComplete,
                 onCheckedChange = { vm.setCompleted(current(), it) },
-                modifier = Modifier.width(48.dp),
+                modifier = Modifier.width(48.dp).semantics { contentDescription = "Satz $label abgeschlossen" },
             )
         }
         if (set.repType == RepType.PARTIAL) {

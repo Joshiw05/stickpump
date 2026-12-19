@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.LocalWeightUnit
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Row
@@ -41,6 +42,7 @@ fun TrainingScreen(
     onBackfilled: (Long) -> Unit,
     viewModel: TrainingViewModel = hiltViewModel(),
 ) {
+    val unit = LocalWeightUnit.current
     val running by viewModel.running.collectAsState()
     val history by viewModel.history.collectAsState()
     val nextDay by viewModel.nextDay.collectAsState()
@@ -126,7 +128,7 @@ fun TrainingScreen(
                             minutes,
                             h.exerciseCount,
                             h.workingSets,
-                            NumberInput.formatWeight(h.tonnageKg / 1000.0),
+                            unit.formatTonnage(h.tonnageKg),
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

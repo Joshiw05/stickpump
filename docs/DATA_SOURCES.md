@@ -2,10 +2,14 @@
 
 | Quelle | Verwendung | Lizenz | Status |
 |---|---|---|---|
-| yuhonas/free-exercise-db | Seed-Übungen und Bilder (Phase 2) | Unlicense (Public Domain) | geplant |
+| yuhonas/free-exercise-db | Seed-Übungen und Bilder (Phase 2) | Unlicense (Public Domain) | verwendet |
 | HichamELBSI/react-native-body-highlighter | SVG-Pfade der Body-Map (männliche Figur, Vorder-/Rückseite), per `scripts/convert_bodymap.py` nach `assets/bodymap.json` konvertiert | MIT, Hinweis unter der Körperkarte, Lizenztext in `assets/bodymap_LICENSE.txt` | verwendet (Phase 9) |
-| Volumen-Landmarks (MV/MEV/MAV/MRV) | Default-Werte, vom Nutzer editierbar | eigene Defaults, an gängige Hypertrophie-Literatur angelehnt | geplant |
+| Volumen-Landmarks (MV/MEV/MAV/MRV) | Default-Werte, vom Nutzer editierbar (Einstellungen > Volumen-Richtwerte) | eigene Defaults, an gängige Hypertrophie-Literatur angelehnt | verwendet (Phase 10) |
+| AndroidX/Compose/Room/Hilt/Kotlin | Bibliotheken (siehe `gradle/libs.versions.toml`) | Apache License 2.0 | verwendet |
 | Stärkestandards (Levels) | `assets/strength_standards.json`: eigene, grobe Richtwerte (Vielfaches des Körpergewichts fürs geschätzte 1RM), keine Übernahme proprietärer Tabellen; Hantelübungen je Hantel; Frauen-Faktor 0,6 (Oberkörper) / 0,75 (Unterkörper) | selbst erstellt, frei editierbar | verwendet (Phase 9) |
 
 Nur als Konzept-Referenz gelesen, kein Code übernommen: wger (AGPL-3.0), Liftosaur (AGPL-3.0),
 simonalveteg/workout-tracker (keine Lizenzdatei).
+
+Die Lizenzseite in der App (Einstellungen > Lizenzen und Quellen, `ui/settings/LicensesScreen.kt`, Liste `LICENSE_ENTRIES`)
+spiegelt diese Tabelle. Wer eine Quelle ergänzt, pflegt beide Stellen.

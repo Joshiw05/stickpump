@@ -42,7 +42,7 @@
     <string name="training_resume">Fortsetzen</string>
     <string name="training_history">Verlauf</string>
     <string name="training_history_empty">Noch keine Trainings. Starte dein erstes Training.</string>
-    <string name="training_history_line">%1$s · %2$d Min. · %3$d Übungen · %4$d Arbeitssätze · %5$s t</string>
+    <string name="training_history_line">%1$s · %2$d Min. · %3$d Übungen · %4$d Arbeitssätze · %5$s</string>
     <string name="workout_finish">Beenden</string>
     <string name="workout_finish_title">Training beenden?</string>
     <string name="workout_finish_text">Nicht abgehakte Sätze werden verworfen. Ohne abgehakte Sätze wird das Training nicht gespeichert.</string>
@@ -69,7 +69,7 @@
     <string name="session_delete">Löschen</string>
     <string name="session_delete_title">Training löschen?</string>
     <string name="session_delete_text">Das Training mit allen Sätzen wird endgültig gelöscht.</string>
-    <string name="session_summary">%1$d Min. · %2$s t Volumen</string>
+    <string name="session_summary">%1$d Min. · %2$s Volumen</string>
     <string name="rest_notification_title">Pause läuft</string>
     <string name="rest_notification_over_text">Nächster Satz!</string>
     <string name="rest_channel_countdown">Pausentimer</string>

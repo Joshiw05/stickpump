@@ -39,6 +39,8 @@ import de.gymtracker.ui.plans.PlansScreen
 import de.gymtracker.ui.plans.ProgramBuilderScreen
 import de.gymtracker.ui.settings.GymEditScreen
 import de.gymtracker.ui.settings.GymsScreen
+import de.gymtracker.ui.settings.LandmarksScreen
+import de.gymtracker.ui.settings.LicensesScreen
 import de.gymtracker.ui.settings.SettingsScreen
 import de.gymtracker.ui.training.SessionDetailScreen
 import de.gymtracker.ui.training.SessionEditScreen
@@ -182,8 +184,14 @@ fun AppNav() {
                 )
             }
             composable(TopLevelDestination.SETTINGS.route) {
-                SettingsScreen(onOpenGyms = { navController.navigate("settings/gyms") })
+                SettingsScreen(
+                    onOpenGyms = { navController.navigate("settings/gyms") },
+                    onOpenLandmarks = { navController.navigate("settings/landmarks") },
+                    onOpenLicenses = { navController.navigate("settings/licenses") },
+                )
             }
+            composable("settings/landmarks") { LandmarksScreen(onBack = { navController.popBackStack() }) }
+            composable("settings/licenses") { LicensesScreen(onBack = { navController.popBackStack() }) }
             composable("settings/gyms") {
                 GymsScreen(
                     onOpen = { navController.navigate("settings/gyms/$it") },

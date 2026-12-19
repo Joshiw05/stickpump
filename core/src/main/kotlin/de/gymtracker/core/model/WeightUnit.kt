@@ -1,5 +1,6 @@
 package de.gymtracker.core.model
 
+import de.gymtracker.core.workout.NumberInput
 import kotlin.math.roundToInt
 
 /** Anzeigeeinheit. Intern wird immer in kg gespeichert. */
@@ -17,6 +18,24 @@ enum class WeightUnit(val symbol: String) {
     fun toKg(value: Double): Double = when (this) {
         KG -> value
         LB -> value / LB_PER_KG
+    }
+
+    /**
+     * Text für die Anzeige: kg bis 2 Nachkommastellen, lb auf halbe Pfund gerundet ("45", "220.5").
+     * Die Halbpfund-Rundung gleicht die kg-Rundung auf 0,01 aus, damit z. B. 20 × 10-lb-Stufen "200" bleiben.
+     */
+    fun format(kg: Double): String = when (this) {
+        KG -> NumberInput.formatWeight(kg)
+        LB -> NumberInput.formatWeight((fromKg(kg) * 2).roundToInt() / 2.0)
+    }
+
+    /** Eingabe in dieser Einheit nach kg. Null bei leerer oder ungültiger Eingabe. */
+    fun parse(text: String): Double? = NumberInput.parseWeight(text)?.let { toKg(it) }
+
+    /** Anzeige eines Gesamtvolumens: kg als Tonnen ("12.5 t"), lb ganzzahlig ("27557 lb"). */
+    fun formatTonnage(kg: Double): String = when (this) {
+        KG -> NumberInput.formatWeight(kg / 1000.0) + " t"
+        LB -> "${fromKg(kg).roundToInt()} lb"
     }
 
     companion object {

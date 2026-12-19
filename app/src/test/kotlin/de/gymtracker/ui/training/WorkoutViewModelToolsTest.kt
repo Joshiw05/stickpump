@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.data.settings.SettingsStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import de.gymtracker.core.model.Equipment
@@ -53,7 +54,7 @@ class WorkoutViewModelToolsTest {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         db = Room.inMemoryDatabaseBuilder(ctx, GymDatabase::class.java).allowMainThreadQueries().build()
         repo = WorkoutRepository(db, db.sessionDao(), db.programDao(), ProgressionService(db))
-        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx))
+        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), SettingsStore(ctx))
         seen.clear()
         timerCollector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher()).launch { vm.restTimer.collect { seen += it } }
     }

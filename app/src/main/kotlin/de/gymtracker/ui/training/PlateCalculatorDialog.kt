@@ -1,5 +1,7 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.LocalWeightUnit
+import kotlin.math.roundToInt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -76,9 +78,15 @@ fun PlateCalculatorDialog(
     viewModel: PlateCalcViewModel = hiltViewModel(),
 ) {
     val spec by viewModel.spec.collectAsState()
-    val bar = if (equipment == Equipment.EZ_BAR) spec.ezBarKg else spec.barKg
-    var text by remember { mutableStateOf(if (initialKg > 0) NumberInput.formatWeight(initialKg) else "") }
+    val unit = LocalWeightUnit.current
+    // Gerechnet wird in der Anzeigeeinheit mit Zweistellen-Rundung, damit lb-Scheiben (45, 10, 5 ...) exakt aufgehen.
+    fun inUnit(kg: Double) = (unit.fromKg(kg) * 100).roundToInt() / 100.0
+    val barKg = if (equipment == Equipment.EZ_BAR) spec.ezBarKg else spec.barKg
+    val bar = inUnit(barKg)
+    val plates = spec.platesKg.map(::inUnit)
+    var text by remember(unit) { mutableStateOf(if (initialKg > 0) unit.format(initialKg) else "") }
     val target = NumberInput.parseWeight(text)
+    fun step(from: Double, up: Boolean) = unit.format(GymLoad.next(unit.toKg(from), equipment, spec, up = up))
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -88,26 +96,26 @@ fun PlateCalculatorDialog(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
                         val cur = target ?: bar
-                        text = NumberInput.formatWeight(GymLoad.next(cur, equipment, spec, up = false))
+                        text = step(cur, up = false)
                     }) { Text("−") }
                     OutlinedTextField(
                         value = text,
                         onValueChange = { text = it },
-                        label = { Text("Gesamtgewicht (kg)") },
+                        label = { Text("Gesamtgewicht (${unit.symbol})") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f),
                     )
                     OutlinedButton(onClick = {
                         val cur = target ?: bar
-                        text = NumberInput.formatWeight(GymLoad.next(cur, equipment, spec, up = true))
+                        text = step(cur, up = true)
                     }) { Text("+") }
                 }
                 if (target == null || target <= 0) {
                     Text("Zielgewicht eingeben.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
-                    val load = PlateCalculator.load(target, bar, spec.platesKg)
-                    Text("Stange ${NumberInput.formatWeight(bar)} kg", style = MaterialTheme.typography.bodyMedium)
+                    val load = PlateCalculator.load(target, bar, plates)
+                    Text("Stange ${NumberInput.formatWeight(bar)} ${unit.symbol}", style = MaterialTheme.typography.bodyMedium)
                     if (load.perSide.isEmpty()) {
                         Text(
                             if (target < bar) "Ziel liegt unter der Stange." else "Keine Scheiben nötig.",
@@ -129,11 +137,11 @@ fun PlateCalculatorDialog(
                             }
                         }
                     }
-                    Text("Geladen: ${NumberInput.formatWeight(load.loadedKg)} kg", style = MaterialTheme.typography.bodyMedium)
+                    Text("Geladen: ${NumberInput.formatWeight(load.loadedKg)} ${unit.symbol}", style = MaterialTheme.typography.bodyMedium)
                     if (!load.isExact) {
                         Text(
-                            "Mit deinen Scheiben nicht exakt ladbar, es fehlen ${NumberInput.formatWeight(load.shortfallKg)} kg. " +
-                                "Nächster ladbarer Wert darüber: ${NumberInput.formatWeight(GymLoad.next(load.loadedKg, equipment, spec, up = true))} kg.",
+                            "Mit deinen Scheiben nicht exakt ladbar, es fehlen ${NumberInput.formatWeight(load.shortfallKg)} ${unit.symbol}. " +
+                                "Nächster ladbarer Wert darüber: ${step(load.loadedKg, up = true)} ${unit.symbol}.",
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
                         )

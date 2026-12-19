@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.LocalWeightUnit
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -189,13 +190,14 @@ fun SessionEditScreen(
 
 @Composable
 private fun EditSetRow(set: LoggedSetEntity, label: String, onChange: (LoggedSetEntity) -> Unit, onDelete: () -> Unit) {
-    var weight by remember(set.id) { mutableStateOf(if (set.weightKg == 0.0) "" else NumberInput.formatWeight(set.weightKg)) }
+    val unit = LocalWeightUnit.current
+    var weight by remember(set.id, unit) { mutableStateOf(if (set.weightKg == 0.0) "" else unit.format(set.weightKg)) }
     var reps by remember(set.id) { mutableStateOf(if (set.reps == 0) "" else set.reps.toString()) }
     var rir by remember(set.id) { mutableStateOf(set.rir) }
     var typeMenu by remember { mutableStateOf(false) }
     var rirMenu by remember { mutableStateOf(false) }
 
-    fun current() = set.copy(weightKg = NumberInput.parseWeight(weight) ?: 0.0, reps = NumberInput.parseReps(reps) ?: 0, rir = rir)
+    fun current() = set.copy(weightKg = unit.parse(weight) ?: 0.0, reps = NumberInput.parseReps(reps) ?: 0, rir = rir)
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.width(36.dp)) {
@@ -211,7 +213,7 @@ private fun EditSetRow(set: LoggedSetEntity, label: String, onChange: (LoggedSet
         OutlinedTextField(
             value = weight,
             onValueChange = { weight = it; onChange(current()) },
-            label = { Text("kg") },
+            label = { Text(unit.symbol) },
             modifier = Modifier.weight(1.2f),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

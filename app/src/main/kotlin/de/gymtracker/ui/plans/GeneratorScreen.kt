@@ -1,5 +1,7 @@
 package de.gymtracker.ui.plans
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -119,7 +121,7 @@ fun GeneratorScreen(
                     Text("Deload-Woche am Ende", style = MaterialTheme.typography.titleSmall)
                     Text("Letzte Woche leichter, halbe Sätze", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Switch(checked = deload, onCheckedChange = { deload = it })
+                Switch(checked = deload, onCheckedChange = { deload = it }, modifier = Modifier.semantics { contentDescription = "Deload-Woche am Ende" })
             }
             Text("Fokus-Muskeln (optional, bis zu $MAX_FOCUS)", style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -134,7 +136,7 @@ fun GeneratorScreen(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Als aktiven Plan setzen", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                Switch(checked = activate, onCheckedChange = { activate = it })
+                Switch(checked = activate, onCheckedChange = { activate = it }, modifier = Modifier.semantics { contentDescription = "Als aktiven Plan setzen" })
             }
             Text(
                 "Übungen werden aus dem Equipment von „${gymName ?: "Standard-Gym"}“ gewählt. Den fertigen Plan kannst du anschließend frei bearbeiten.",

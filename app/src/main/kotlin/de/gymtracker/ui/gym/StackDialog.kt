@@ -1,5 +1,7 @@
 package de.gymtracker.ui.gym
 
+import de.gymtracker.ui.common.LocalWeightUnit
+import de.gymtracker.core.model.WeightUnit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,13 +26,13 @@ import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.data.db.entity.MachineStackEntity
 
 /** Zahlenliste mit Leerzeichen oder Semikolon als Trenner (Komma ist das Dezimalzeichen). */
-fun parseNumberList(text: String): List<Double>? {
+fun parseNumberList(text: String, unit: WeightUnit = WeightUnit.KG): List<Double>? {
     val parts = text.split(Regex("[\\s;]+")).filter { it.isNotBlank() }
-    val values = parts.map { NumberInput.parseWeight(it) ?: return null }
+    val values = parts.map { unit.parse(it) ?: return null }
     return if (values.any { it <= 0 }) null else values
 }
 
-fun formatNumberList(values: List<Double>): String = values.joinToString(" ") { NumberInput.formatWeight(it) }
+fun formatNumberList(values: List<Double>, unit: WeightUnit = WeightUnit.KG): String = values.joinToString(" ") { unit.format(it) }
 
 /** Dialog zum Anlegen oder Bearbeiten eines Gewichtsstapels. `template` trägt Profil, Übung und Namen. */
 @Composable
@@ -40,16 +42,17 @@ fun StackDialog(
     onSave: (MachineStackEntity) -> Unit,
     onDelete: (() -> Unit)? = null,
 ) {
+    val unit = LocalWeightUnit.current
     var name by remember(template) { mutableStateOf(template.name) }
-    var min by remember(template) { mutableStateOf(if (template.id == 0L && template.maxKg == 0.0) "" else NumberInput.formatWeight(template.minKg)) }
-    var max by remember(template) { mutableStateOf(if (template.maxKg == 0.0) "" else NumberInput.formatWeight(template.maxKg)) }
-    var step by remember(template) { mutableStateOf(if (template.stepKg == 0.0) "" else NumberInput.formatWeight(template.stepKg)) }
-    var addOns by remember(template) { mutableStateOf(formatNumberList(template.addOnWeightsKg)) }
+    var min by remember(template) { mutableStateOf(if (template.id == 0L && template.maxKg == 0.0) "" else unit.format(template.minKg)) }
+    var max by remember(template) { mutableStateOf(if (template.maxKg == 0.0) "" else unit.format(template.maxKg)) }
+    var step by remember(template) { mutableStateOf(if (template.stepKg == 0.0) "" else unit.format(template.stepKg)) }
+    var addOns by remember(template) { mutableStateOf(formatNumberList(template.addOnWeightsKg, unit)) }
 
-    val minV = NumberInput.parseWeight(min)
-    val maxV = NumberInput.parseWeight(max)
-    val stepV = NumberInput.parseWeight(step)
-    val addV = parseNumberList(addOns)
+    val minV = unit.parse(min)
+    val maxV = unit.parse(max)
+    val stepV = unit.parse(step)
+    val addV = parseNumberList(addOns, unit)
     val valid = name.isNotBlank() && minV != null && maxV != null && stepV != null && stepV > 0 && maxV >= minV && addV != null
     val num = KeyboardOptions(keyboardType = KeyboardType.Decimal)
 
@@ -60,13 +63,13 @@ fun StackDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(min, { min = it }, label = { Text("Min (kg)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
-                    OutlinedTextField(max, { max = it }, label = { Text("Max (kg)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(min, { min = it }, label = { Text("Min (${unit.symbol})") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(max, { max = it }, label = { Text("Max (${unit.symbol})") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                 }
-                OutlinedTextField(step, { step = it }, label = { Text("Schritt (kg)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(step, { step = it }, label = { Text("Schritt (${unit.symbol})") }, singleLine = true, keyboardOptions = num, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(
                     addOns, { addOns = it },
-                    label = { Text("Zusatzgewichte (kg, optional)") },
+                    label = { Text("Zusatzgewichte (${unit.symbol}, optional)") },
                     placeholder = { Text("z. B. 1,25 2,5") },
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )

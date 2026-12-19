@@ -211,3 +211,32 @@ Bekannte Lücken:
 - Volumen-Landmarks fest (Anpassung in Phase 10 geplant). Gewichte in kg (kg/lb in Phase 10).
 
 Nächster Schritt: Phase 10 (Backup/Restore, Einstellungen mit kg/lb, Pausen, Volumen-Landmarks, Barrierefreiheit, Release-Build, Lizenzseite). Empfohlenes Modell: Sonnet 5.5.
+
+## Phase 10: Einstellungen, Backup, Barrierefreiheit, Release (gebaut, Tests grün, signierter Release-APK)
+Erledigt:
+- Einstellungen (`SettingsStore`, SharedPreferences "settings", als Flow; `AppSettings`):
+  - Einheit kg/lb. Gespeichert wird weiter in kg, Anzeige und Eingabe laufen über `WeightUnit.format/parse/formatTonnage` (lb auf halbe Pfund gerundet, damit die kg-Rundung auf 0,01 nicht sichtbar wird). Alle Gewichtsstellen der UI sind umgestellt (Satzeingabe, Historie, Verlauf, Gym-Profile, Stapel, Scheibenrechner, Levels, Körpergewicht). Der Scheibenrechner rechnet in der Anzeigeeinheit, damit lb-Scheiben exakt aufgehen.
+  - Standardpause und Pause nach Aufwärmsätzen (15–900 s, werden gespeichert und vom Workout-ViewModel verwendet).
+  - Gewicht der Nebenmuskeln im Volumen (0–1, Standard 0,5, wirkt auf die Auswertung rückwirkend).
+  - Volumen-Richtwerte MV/MEV/MAV/MRV je Muskel editierbar (Validierung aufsteigend, 0–100), pro Muskel oder komplett zurücksetzbar. Körperkarte und Volumen-Tab nutzen sie.
+- Sicherung/Wiederherstellung (`BackupManager`): ZIP mit `manifest.json`, `gymtracker.db` (nach WAL-Checkpoint), `preferences.json` (nur bekannte Schlüssel und Typen). Speichern/Laden über den Systemdialog (SAF).
+  - Wiederherstellung prüft vorher: ZIP-Struktur und erlaubte Einträge, Größenlimits, App-ID, Format, SQLite-Kopfzeile, `integrity_check`, `user_version`, vorhandene Tabellen und Room-Identity-Hash. Fehler ändern nichts.
+  - Vor dem Überschreiben entsteht `before-restore.zip` im App-Speicher. Danach startet die App neu (Datenbank wird frisch geöffnet).
+  - Nicht enthalten: verlinkte eigene Bilder/Videos (Content-URIs), nur die Verweise.
+  - Nur gleiche Datenbankversion wird akzeptiert. Beim nächsten Schema-Update muss die Prüfung um Migrationen erweitert werden.
+- Barrierefreiheit: Beschreibungen für Menü-Icons, Sucheingabe leeren, Satzfelder (Gewicht, Wiederholungen, RIR, Satz abgeschlossen, Satztyp), Schalter im Generator, Überschriften in den Einstellungen; −/+-Tasten mit Beschriftung; Touch-Flächen mindestens 48 dp; keine festen Schriftgrößen (skaliert mit der Systemschrift). Zonen und Level stehen immer auch als Text neben den Farben.
+- Lizenzseite (Einstellungen > Lizenzen und Quellen) mit free-exercise-db, Körperkarte (voller MIT-Text), Bibliotheken, eigenen Richtwerten und dem Hinweis auf die nur gelesenen Referenzprojekte.
+- Release-Build: Version 1.0.0 (Code 2), nicht debugbar, signiert mit eigenem 4096-Bit-Schlüssel. R8-Verkleinerung ist bewusst AUS (nicht ohne Gerät absicherbar, Gewinn für eine private App klein). Schlüssel liegt außerhalb des Repos (`../signing/`).
+- Tests: 104 core + 115 app, neu u. a. Einheiten, Landmark-Codec, SettingsStore, Backup (Hin- und Rückweg, 8 Ablehnungsfälle), Pausen aus den Einstellungen, Nebenmuskel-Gewichtung.
+
+Entscheidungen:
+- Die Einheit ist reine Anzeige. Fortschrittsvorschläge rechnen weiter in kg und werden auf das Gym-Profil gerundet; wer lb nutzt, gibt die Gym-Profile am besten einmal in lb ein.
+- Release hat eine andere Signatur als frühere Debug-APKs. Ein Update darüber ist nicht möglich (vorher deinstallieren, Daten gehen verloren). Deshalb gibt es zusätzlich ein Debug-APK mit der bisherigen Debug-Signatur.
+
+Bekannte Lücken:
+- UI, Diagramme, Körperkarte, Pausen-Service, Benachrichtigungen und der SAF-Ablauf der Sicherung wurden nie auf Gerät oder Emulator ausgeführt (nur kompiliert, Logik getestet). Einen Fehler dort würde erst ein Gerätetest zeigen.
+- Kein TalkBack-Test auf einem Gerät. Die Diagramme haben Textbeschreibungen, die Bedienung per Screenreader ist aber ungeprüft.
+- Übungsnamen sind englisch (free-exercise-db). Level-Tabellen sind eigene Schätzungen.
+- Der Schlüssel liegt nur in diesem Arbeitsbereich und wird dem Nutzer als Datei übergeben; ohne ihn sind spätere Updates mit gleicher Signatur nicht möglich.
+
+Projektplan (Phasen 0–10) ist damit abgeschlossen.

@@ -60,6 +60,26 @@ data class VolumeLandmarks(val mv: Double, val mev: Double, val mav: Double, val
     companion object {
         fun defaults(m: Muscle): VolumeLandmarks = DEFAULTS.getValue(m)
 
+        /** Eigene Werte je Muskel ("CHEST=6,10,16,22;LATS=…"); fehlende oder ungültige Einträge bleiben Standard. */
+        fun decodeOverrides(text: String?): Map<Muscle, VolumeLandmarks> {
+            if (text.isNullOrBlank()) return emptyMap()
+            return text.split(';').mapNotNull { entry ->
+                val (name, nums) = entry.split('=', limit = 2).takeIf { it.size == 2 } ?: return@mapNotNull null
+                val muscle = Muscle.entries.firstOrNull { it.name == name.trim() } ?: return@mapNotNull null
+                val v = nums.split(',').map { it.trim().toDoubleOrNull() ?: return@mapNotNull null }
+                if (v.size != 4 || v.any { !it.isFinite() || it < 0.0 || it > MAX_SETS }) return@mapNotNull null
+                runCatching { muscle to VolumeLandmarks(v[0], v[1], v[2], v[3]) }.getOrNull()
+            }.toMap()
+        }
+
+        /** Speichert nur Abweichungen vom Standard. */
+        fun encodeOverrides(map: Map<Muscle, VolumeLandmarks>): String =
+            map.filter { (m, lm) -> lm != defaults(m) }.entries.sortedBy { it.key.ordinal }
+                .joinToString(";") { (m, lm) -> "${m.name}=${lm.mv},${lm.mev},${lm.mav},${lm.mrv}" }
+
+        /** Obergrenze für eigene Eingaben (Sätze pro Woche und Muskel). */
+        const val MAX_SETS = 100.0
+
         private val DEFAULTS: Map<Muscle, VolumeLandmarks> = mapOf(
             Muscle.CHEST to VolumeLandmarks(6.0, 10.0, 16.0, 22.0),
             Muscle.LATS to VolumeLandmarks(6.0, 8.0, 14.0, 22.0),

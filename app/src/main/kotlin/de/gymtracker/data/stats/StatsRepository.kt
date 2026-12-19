@@ -16,6 +16,7 @@ import de.gymtracker.core.stats.VolumeMath
 import de.gymtracker.core.stats.WeekMath
 import de.gymtracker.core.stats.WeekSummary
 import de.gymtracker.data.db.GymDatabase
+import de.gymtracker.data.settings.SettingsStore
 import de.gymtracker.data.db.dao.TrainedExerciseRow
 import java.time.Instant
 import java.time.ZoneId
@@ -39,6 +40,7 @@ data class LevelsResult(
 class StatsRepository @Inject constructor(
     private val db: GymDatabase,
     private val profile: ProfileStore,
+    private val settings: SettingsStore,
     @ApplicationContext private val context: Context,
 ) {
     private val dao get() = db.sessionDao()
@@ -72,7 +74,7 @@ class StatsRepository @Inject constructor(
     suspend fun weeklyVolume(now: Instant, zone: ZoneId, weeks: Int): List<WeekVolume> =
         (weeks - 1 downTo 0).map { ago ->
             val start = WeekMath.weekStartAgo(now, zone, ago)
-            val rows = dao.volumeByMuscle(start, WeekMath.nextWeek(start, zone))
+            val rows = dao.volumeByMuscle(start, WeekMath.nextWeek(start, zone), settings.current.secondaryWeight)
             WeekVolume(start, rows.associate { it.muscle to it.sets })
         }
 

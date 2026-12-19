@@ -1,5 +1,7 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.ui.common.LocalWeightUnit
+import de.gymtracker.core.model.WeightUnit
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -115,23 +117,24 @@ fun GymEditScreen(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GymForm(profile: GymProfileEntity, onSave: (GymProfileEntity) -> Unit) {
-    var name by remember(profile.id) { mutableStateOf(profile.name) }
-    var equipment by remember(profile.id) { mutableStateOf(profile.equipment) }
-    var bar by remember(profile.id) { mutableStateOf(NumberInput.formatWeight(profile.barWeightKg)) }
-    var ez by remember(profile.id) { mutableStateOf(NumberInput.formatWeight(profile.ezBarWeightKg)) }
-    var plates by remember(profile.id) { mutableStateOf(formatNumberList(profile.platesKg)) }
-    var dbMin by remember(profile.id) { mutableStateOf(NumberInput.formatWeight(profile.dumbbellMinKg)) }
-    var dbMax by remember(profile.id) { mutableStateOf(NumberInput.formatWeight(profile.dumbbellMaxKg)) }
-    var dbStep by remember(profile.id) { mutableStateOf(NumberInput.formatWeight(profile.dumbbellStepKg)) }
-    var cable by remember(profile.id) { mutableStateOf(NumberInput.formatWeight(profile.cableStepKg)) }
+    val unit = LocalWeightUnit.current
+    var name by remember(profile.id, unit) { mutableStateOf(profile.name) }
+    var equipment by remember(profile.id, unit) { mutableStateOf(profile.equipment) }
+    var bar by remember(profile.id, unit) { mutableStateOf(unit.format(profile.barWeightKg)) }
+    var ez by remember(profile.id, unit) { mutableStateOf(unit.format(profile.ezBarWeightKg)) }
+    var plates by remember(profile.id, unit) { mutableStateOf(formatNumberList(profile.platesKg, unit)) }
+    var dbMin by remember(profile.id, unit) { mutableStateOf(unit.format(profile.dumbbellMinKg)) }
+    var dbMax by remember(profile.id, unit) { mutableStateOf(unit.format(profile.dumbbellMaxKg)) }
+    var dbStep by remember(profile.id, unit) { mutableStateOf(unit.format(profile.dumbbellStepKg)) }
+    var cable by remember(profile.id, unit) { mutableStateOf(unit.format(profile.cableStepKg)) }
 
-    val barV = NumberInput.parseWeight(bar)
-    val ezV = NumberInput.parseWeight(ez)
-    val platesV = parseNumberList(plates)
-    val dbMinV = NumberInput.parseWeight(dbMin)
-    val dbMaxV = NumberInput.parseWeight(dbMax)
-    val dbStepV = NumberInput.parseWeight(dbStep)
-    val cableV = NumberInput.parseWeight(cable)
+    val barV = unit.parse(bar)
+    val ezV = unit.parse(ez)
+    val platesV = parseNumberList(plates, unit)
+    val dbMinV = unit.parse(dbMin)
+    val dbMaxV = unit.parse(dbMax)
+    val dbStepV = unit.parse(dbStep)
+    val cableV = unit.parse(cable)
     val valid = name.isNotBlank() && barV != null && barV > 0 && ezV != null && ezV > 0 && platesV != null && platesV.isNotEmpty() &&
         dbMinV != null && dbMaxV != null && dbStepV != null && dbStepV > 0 && dbMaxV >= dbMinV && cableV != null && cableV > 0
     val dec = KeyboardOptions(keyboardType = KeyboardType.Decimal)
@@ -150,23 +153,23 @@ private fun GymForm(profile: GymProfileEntity, onSave: (GymProfileEntity) -> Uni
         }
         Text("Langhantel", style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(bar, { bar = it }, label = { Text("Stange (kg)") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
-            OutlinedTextField(ez, { ez = it }, label = { Text("SZ-Stange (kg)") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+            OutlinedTextField(bar, { bar = it }, label = { Text("Stange (${unit.symbol})") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+            OutlinedTextField(ez, { ez = it }, label = { Text("SZ-Stange (${unit.symbol})") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
         }
         OutlinedTextField(
             plates, { plates = it },
-            label = { Text("Scheiben pro Seite (kg)") },
+            label = { Text("Scheiben pro Seite (${unit.symbol})") },
             supportingText = { Text("Mit Leerzeichen trennen, Komma als Dezimalzeichen") },
             singleLine = true, modifier = Modifier.fillMaxWidth(),
         )
         Text("Kurzhanteln", style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(dbMin, { dbMin = it }, label = { Text("Min") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
-            OutlinedTextField(dbMax, { dbMax = it }, label = { Text("Max") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
-            OutlinedTextField(dbStep, { dbStep = it }, label = { Text("Schritt") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+            OutlinedTextField(dbMin, { dbMin = it }, label = { Text("Min (${unit.symbol})") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+            OutlinedTextField(dbMax, { dbMax = it }, label = { Text("Max (${unit.symbol})") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+            OutlinedTextField(dbStep, { dbStep = it }, label = { Text("Schritt (${unit.symbol})") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
         }
         Text("Kabelzug", style = MaterialTheme.typography.titleSmall)
-        OutlinedTextField(cable, { cable = it }, label = { Text("Schritt (kg)") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(cable, { cable = it }, label = { Text("Schritt (${unit.symbol})") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.fillMaxWidth())
         if (!valid) Text("Bitte Eingaben prüfen (alle Werte > 0, Max ≥ Min).", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         Button(
             enabled = valid,
@@ -192,6 +195,7 @@ private fun GymForm(profile: GymProfileEntity, onSave: (GymProfileEntity) -> Uni
 
 @Composable
 private fun StacksSection(g: GymProfileWithStacks, onEdit: (MachineStackEntity) -> Unit) {
+    val unit = LocalWeightUnit.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Gewichtsstapel", style = MaterialTheme.typography.titleSmall)
         if (g.stacks.isEmpty()) {
@@ -206,7 +210,7 @@ private fun StacksSection(g: GymProfileWithStacks, onEdit: (MachineStackEntity) 
                 Column(Modifier.padding(12.dp)) {
                     Text(s.name, style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        stackSummary(s),
+                        stackSummary(s, unit),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -216,7 +220,7 @@ private fun StacksSection(g: GymProfileWithStacks, onEdit: (MachineStackEntity) 
     }
 }
 
-fun stackSummary(s: MachineStackEntity): String {
-    val base = "${NumberInput.formatWeight(s.minKg)}–${NumberInput.formatWeight(s.maxKg)} kg, Schritt ${NumberInput.formatWeight(s.stepKg)}"
-    return if (s.addOnWeightsKg.isEmpty()) base else "$base, Zusatz ${formatNumberList(s.addOnWeightsKg)}"
+fun stackSummary(s: MachineStackEntity, unit: WeightUnit = WeightUnit.KG): String {
+    val base = "${unit.format(s.minKg)}–${unit.format(s.maxKg)} ${unit.symbol}, Schritt ${unit.format(s.stepKg)}"
+    return if (s.addOnWeightsKg.isEmpty()) base else "$base, Zusatz ${formatNumberList(s.addOnWeightsKg, unit)}"
 }

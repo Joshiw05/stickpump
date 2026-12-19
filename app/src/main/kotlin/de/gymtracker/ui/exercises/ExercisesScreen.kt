@@ -64,7 +64,7 @@ fun ExercisesScreen(
                 leadingIcon = { Icon(Icons.Filled.Search, null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.query.value = "" }) { Icon(Icons.Filled.Clear, null) }
+                        IconButton(onClick = { viewModel.query.value = "" }) { Icon(Icons.Filled.Clear, "Suche leeren") }
                     }
                 },
                 singleLine = true,

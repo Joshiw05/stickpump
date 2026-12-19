@@ -113,7 +113,7 @@ fun ExerciseDetailScreen(
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("Gewichtsstapel · ${g.profile.name}", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            stack?.let { de.gymtracker.ui.settings.stackSummary(it) } ?: "Noch nicht festgelegt",
+                            stack?.let { de.gymtracker.ui.settings.stackSummary(it, de.gymtracker.ui.common.LocalWeightUnit.current) } ?: "Noch nicht festgelegt",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

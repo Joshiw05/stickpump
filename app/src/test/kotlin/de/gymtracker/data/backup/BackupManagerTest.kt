@@ -1,0 +1,205 @@
+package de.gymtracker.data.backup
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import de.gymtracker.core.model.Equipment
+import de.gymtracker.core.model.Muscle
+import de.gymtracker.core.model.WeightUnit
+import de.gymtracker.core.stats.VolumeLandmarks
+import de.gymtracker.data.db.GymDatabase
+import de.gymtracker.data.db.entity.ExerciseEntity
+import de.gymtracker.data.settings.SettingsStore
+import de.gymtracker.data.stats.ProfileStore
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+@RunWith(RobolectricTestRunner::class)
+// Eigene Application ohne Hilt, damit kein Seeding parallel in dieselbe Datenbankdatei schreibt.
+@Config(sdk = [34], application = android.app.Application::class)
+class BackupManagerTest {
+    private val ctx = ApplicationProvider.getApplicationContext<Context>()
+    private lateinit var db: GymDatabase
+    private lateinit var settings: SettingsStore
+    private lateinit var manager: BackupManager
+    private var restarts = 0
+
+    @Before
+    fun setUp() {
+        db = openDb()
+        settings = SettingsStore(ctx)
+        manager = BackupManager(ctx, db, settings) { restarts++ }
+    }
+
+    @After
+    fun tearDown() {
+        runCatching { db.close() }
+        ctx.deleteDatabase(GymDatabase.NAME)
+    }
+
+    private fun openDb() = Room.databaseBuilder(ctx, GymDatabase::class.java, GymDatabase.NAME).allowMainThreadQueries().build()
+
+    private fun addExercise(name: String) = runBlocking {
+        db.exerciseDao().insert(ExerciseEntity(name = name, equipment = Equipment.BARBELL, isCustom = true))
+    }
+
+    private fun names(d: GymDatabase): List<String> =
+        d.openHelper.readableDatabase.query("SELECT name FROM exercise").use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(0)) }
+        }.sorted()
+
+    private fun exportBytes(): ByteArray = ByteArrayOutputStream().also { out -> runBlocking { manager.export(out) } }.toByteArray()
+
+    private fun entries(zip: ByteArray): Map<String, ByteArray> = buildMap {
+        ZipInputStream(ByteArrayInputStream(zip)).use { z ->
+            while (true) put((z.nextEntry ?: break).name, z.readBytes())
+        }
+    }
+
+    private fun zipOf(entries: Map<String, ByteArray>): ByteArray = ByteArrayOutputStream().also { out ->
+        ZipOutputStream(out).use { z -> entries.forEach { (n, b) -> z.putNextEntry(ZipEntry(n)); z.write(b); z.closeEntry() } }
+    }.toByteArray()
+
+    private fun restore(bytes: ByteArray) = runBlocking { manager.restore(ByteArrayInputStream(bytes)) }
+
+    @Test
+    fun backupThenRestoreBringsBackOldState() {
+        addExercise("Alt")
+        settings.setUnit(WeightUnit.LB)
+        settings.setRestSeconds(90)
+        settings.setLandmarks(Muscle.CHEST, VolumeLandmarks(4.0, 8.0, 12.0, 18.0))
+        ProfileStore(ctx).bodyWeightKg = 72.5
+        val backup = exportBytes()
+
+        addExercise("Neu")
+        settings.setUnit(WeightUnit.KG)
+        settings.setRestSeconds(200)
+        settings.resetLandmarks()
+        ProfileStore(ctx).bodyWeightKg = 99.0
+        assertEquals(listOf("Alt", "Neu"), names(db))
+
+        restore(backup)
+        manager.restartApp()
+
+        db = openDb() // wie nach dem Neustart
+        assertEquals(listOf("Alt"), names(db))
+        assertEquals(WeightUnit.LB, settings.current.unit)
+        assertEquals(90, settings.current.restSeconds)
+        assertEquals(VolumeLandmarks(4.0, 8.0, 12.0, 18.0), settings.current.landmarks(Muscle.CHEST))
+        assertEquals(72.5, ProfileStore(ctx).bodyWeightKg, 0.001)
+        assertEquals(1, restarts)
+
+        // Vorheriger Stand liegt als Sicherheitskopie bereit.
+        val safety = File(ctx.filesDir, BackupManager.SAFETY_COPY)
+        assertTrue(safety.exists())
+        assertTrue(entries(safety.readBytes()).keys.containsAll(setOf("manifest.json", "gymtracker.db", "preferences.json")))
+    }
+
+    @Test
+    fun exportContainsAllPartsAndCurrentData() {
+        addExercise("Kniebeuge")
+        val parts = entries(exportBytes())
+        assertEquals(setOf("manifest.json", "gymtracker.db", "preferences.json"), parts.keys)
+        val tmp = File(ctx.cacheDir, "check.db").apply { writeBytes(parts.getValue("gymtracker.db")) }
+        SQLiteDatabase.openDatabase(tmp.path, null, SQLiteDatabase.OPEN_READONLY).use { d ->
+            val n = d.rawQuery("SELECT COUNT(*) FROM exercise WHERE name = 'Kniebeuge'", null).use { it.moveToFirst(); it.getInt(0) }
+            assertEquals(1, n, "Der letzte Stand muss in der Datei sein, nicht nur im WAL")
+        }
+    }
+
+    private fun assertRejected(bytes: ByteArray, contains: String): BackupException {
+        addExercise("Bleibt")
+        val e = assertFailsWith<BackupException> { restore(bytes) }
+        assertTrue(e.message!!.contains(contains), "Meldung war: ${e.message}")
+        assertTrue("Bleibt" in names(db), "Fehlgeschlagene Wiederherstellung darf nichts ändern")
+        return e
+    }
+
+    @Test
+    fun garbageIsRejected() {
+        assertRejected(ByteArray(2_000) { (it * 31).toByte() }, "keine GymTracker-Sicherung")
+    }
+
+    @Test
+    fun emptyZipIsRejected() {
+        assertRejected(zipOf(emptyMap()), "manifest.json fehlt")
+    }
+
+    @Test
+    fun unexpectedEntriesAreRejected() {
+        val good = entries(exportBytes())
+        assertRejected(zipOf(good + ("../evil.txt" to byteArrayOf(1))), "Unerwarteter Eintrag")
+    }
+
+    @Test
+    fun missingDatabaseIsRejected() {
+        val good = entries(exportBytes())
+        assertRejected(zipOf(good - "gymtracker.db"), "Datenbank")
+    }
+
+    @Test
+    fun foreignAppOrNewerVersionIsRejected() {
+        val good = entries(exportBytes())
+        val manifest = org.json.JSONObject(String(good.getValue("manifest.json")))
+        assertRejected(zipOf(good + ("manifest.json" to manifest.put("app", "other.app").toString().toByteArray())), "nicht aus dieser App")
+        assertRejected(zipOf(good + ("manifest.json" to manifest.put("app", ctx.packageName).put("dbVersion", 99).toString().toByteArray())), "neueren App-Version")
+    }
+
+    @Test
+    fun wrongUserVersionIsRejected() {
+        val good = entries(exportBytes())
+        val tmp = File(ctx.cacheDir, "v.db").apply { writeBytes(good.getValue("gymtracker.db")) }
+        SQLiteDatabase.openDatabase(tmp.path, null, SQLiteDatabase.OPEN_READWRITE).use { it.execSQL("PRAGMA user_version = 7") }
+        // Nach dem Schließen im WAL-Modus kann die Hauptdatei veraltet sein; bei Bedarf mit -wal sichern, hier reicht die Datei selbst.
+        assertRejected(zipOf(good + ("gymtracker.db" to tmp.readBytes())), "Datenbankversion")
+    }
+
+    @Test
+    fun foreignSchemaIsRejected() {
+        val good = entries(exportBytes())
+        val tmp = File(ctx.cacheDir, "s.db")
+        tmp.delete()
+        SQLiteDatabase.openOrCreateDatabase(tmp, null).use { d ->
+            d.execSQL("CREATE TABLE fremd (id INTEGER)")
+            d.execSQL("PRAGMA user_version = ${GymDatabase.VERSION}")
+        }
+        assertRejected(zipOf(good + ("gymtracker.db" to tmp.readBytes())), "fehlen Tabellen")
+    }
+
+    @Test
+    fun truncatedDatabaseIsRejected() {
+        val good = entries(exportBytes())
+        val cut = good.getValue("gymtracker.db").copyOf(300)
+        val e = assertFailsWith<BackupException> { addExercise("Bleibt"); restore(zipOf(good + ("gymtracker.db" to cut))) }
+        assertTrue(e.message!!.contains("Datenbank"), e.message)
+        assertTrue("Bleibt" in names(db))
+    }
+
+    @Test
+    fun invalidPreferencesAreIgnoredNotApplied() {
+        val good = entries(exportBytes())
+        val prefs = """{"settings":{"unit":"LB","restSeconds":"abc","secondaryWeight":0.75,"evil":1,"landmarks":"CHEST=1,2,3,4"},"profile":{"bodyWeightKg":"x"},"other":{"a":1}}"""
+        restore(zipOf(good + ("preferences.json" to prefs.toByteArray())))
+        assertEquals(WeightUnit.LB, settings.current.unit)
+        assertEquals(120, settings.current.restSeconds, "falscher Typ bleibt beim Standard")
+        assertEquals(0.75, settings.current.secondaryWeight, 1e-6)
+        assertEquals(VolumeLandmarks(1.0, 2.0, 3.0, 4.0), settings.current.landmarks(Muscle.CHEST))
+        assertEquals(ProfileStore.DEFAULT_WEIGHT, ProfileStore(ctx).bodyWeightKg, 0.001)
+        assertTrue(ctx.getSharedPreferences("other", Context.MODE_PRIVATE).all.isEmpty())
+    }
+}

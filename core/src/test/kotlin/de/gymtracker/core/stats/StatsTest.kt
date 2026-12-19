@@ -198,3 +198,23 @@ class SummaryTest {
         assertEquals(100.0 * 5 + 60.0 * 20, series[1].volumeKg)
     }
 }
+
+class LandmarkOverridesTest {
+    @Test
+    fun roundTripKeepsOnlyChanges() {
+        val custom = VolumeLandmarks(4.0, 8.0, 14.0, 20.0)
+        val text = VolumeLandmarks.encodeOverrides(
+            mapOf(Muscle.CHEST to custom, Muscle.LATS to VolumeLandmarks.defaults(Muscle.LATS)),
+        )
+        assertEquals("CHEST=4.0,8.0,14.0,20.0", text)
+        assertEquals(mapOf(Muscle.CHEST to custom), VolumeLandmarks.decodeOverrides(text))
+    }
+
+    @Test
+    fun brokenEntriesAreIgnored() {
+        val text = "CHEST=1,2,3;LATS=9,8,7,6;NOPE=1,2,3,4;BICEPS=1,2,3,x;TRICEPS=-1,2,3,4;CALVES=1,2,3,500;ABS=2,4,8,12"
+        assertEquals(mapOf(Muscle.ABS to VolumeLandmarks(2.0, 4.0, 8.0, 12.0)), VolumeLandmarks.decodeOverrides(text))
+        assertEquals(emptyMap(), VolumeLandmarks.decodeOverrides(null))
+        assertEquals(emptyMap(), VolumeLandmarks.decodeOverrides(""))
+    }
+}
