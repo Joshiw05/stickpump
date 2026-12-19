@@ -107,5 +107,6 @@ Demo-Videos: keine freie Quelle bekannt. Datenmodell sieht eigene Links/lokale D
     Accessibility, Performance, Release-Build, Lizenz-/Attributionsseite.
 
 ## Modellwahl pro Phase (Empfehlung)
+Regel: Am Ende JEDES Schritts sagt Claude dem Nutzer ausdrücklich, welches Modell für den nächsten Schritt gewählt werden soll (mit kurzer Begründung), und nennt das Modell, das gerade läuft.
 Opus 5.5 für Phasen 1, 6, 7 (Architektur, Regel-Engine, Generator). Sonnet 5.5 für die
 übrigen Phasen (UI, Standard-CRUD, Tools).
