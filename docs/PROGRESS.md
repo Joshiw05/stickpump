@@ -365,3 +365,19 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   Interne Bezeichner (Klassen, Datenformate wie `"app": "GymTracker"` in Plan-Dateien) bleiben für Kompatibilität.
 - Version 2.0.0 (Code 13). Tests: core 148 / app 152 grün, assembleDebug und assembleFast OK.
   Nicht auf einem Gerät ausgeführt.
+
+## Phase 15b – Vereinfachte Übungsauswahl, Startseite (2.1.0)
+- `ExerciseGrouping` (core, getestet): fasst Übungen zu Grundübungen zusammen. Stange, Hantelart, Griff,
+  Attachment und bei Maschinen der Hersteller (Hoist, Hammer Strength, Gym80) sind Varianten; Bewegung,
+  Position und Station (Kabelzug, Maschine) bleiben in der Grundübung. Maschinen gruppieren über ihr Bewegungsmuster
+  (z. B. alle Brustpressen unter "Brustpresse"). 619 Kraftübungen → 479 Grundübungen (ohne Gerätekatalog).
+- Übungsauswahl: Liste der Grundübungen, Antippen öffnet das Untermenü "Welche Maschine/Variante/welches Attachment".
+  Fehlende Attachments (Kabelzug: gerade Stange, SZ, Seil, V-Griff, Einzelgriff) bzw. Hantelarten lassen sich dort
+  als eigene Übung anlegen. Bild antippen: vergrößerte Vorschau mit laufender Animation.
+- Filter neu gegliedert: eine Zeile mit vier farbigen Gruppen (Muskel koralle, Gerät violett, Hersteller grün,
+  Anzeige grau), jede öffnet ein Blatt; Muskeln nach Körperregion, Unterkategorien direkt unter dem Muskel.
+- Kabelcurl liegend: zwei Muster (tiefer Zug Richtung Füße, hoher Zug über Kopf), Namen als Varianten
+  "Bizepscurl liegend am Kabelzug". SEED_VERSION 7.
+- Startseite: doppelte "Workouts"-Karte entfernt. Reihenfolge jetzt Nächstes Training, Überblick
+  (Trainings der letzten 30 Tage + Gewichtstrend), Verlauf.
+- Tests: core 153 / app 153 grün (zwei bekannte Wackeltests im Einzellauf grün). Nicht auf einem Gerät ausgeführt.

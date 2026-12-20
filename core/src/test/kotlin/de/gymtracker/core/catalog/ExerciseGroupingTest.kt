@@ -1,0 +1,67 @@
+package de.gymtracker.core.catalog
+
+import de.gymtracker.core.model.Equipment
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+
+class ExerciseGroupingTest {
+    private fun g(n: String, e: Equipment) = ExerciseGrouping.of(n, e)
+
+    @Test
+    fun barTypesBecomeVariantsOfOneBaseExercise() {
+        val a = g("Bizepscurl mit Langhantel", Equipment.BARBELL)
+        val b = g("Curl mit SZ-Stange", Equipment.EZ_BAR)
+        val c = g("Bizepscurl mit Kurzhanteln", Equipment.DUMBBELL)
+        val d = g("Langhantelcurl stehend – enger Griff", Equipment.BARBELL)
+        assertEquals(a.baseKey, b.baseKey)
+        assertEquals(a.baseKey, c.baseKey)
+        assertEquals(a.baseKey, d.baseKey)
+        assertEquals("Bizepscurl", a.baseName)
+        assertEquals("Langhantel", a.variantLabel)
+        assertEquals("SZ-Stange", b.variantLabel)
+        assertEquals("Langhantel · Enger Griff", d.variantLabel)
+    }
+
+    @Test
+    fun cableStationAndLyingPositionStayInBase() {
+        val lying = g("Bizepscurl liegend am Kabelzug mit SZ-Stange", Equipment.CABLE)
+        val rope = g("Bizepscurl liegend am Kabelzug – Seil", Equipment.CABLE)
+        val standing = g("Bizepscurl stehend am Kabelzug", Equipment.CABLE)
+        assertEquals("Bizepscurl liegend am Kabelzug", lying.baseName)
+        assertEquals(lying.baseKey, rope.baseKey)
+        assertEquals("SZ-Stange", lying.variantLabel)
+        assertEquals("Seil", rope.variantLabel)
+        assertNotEquals(lying.baseKey, standing.baseKey)
+        assertNotEquals(standing.baseKey, g("Bizepscurl mit Langhantel", Equipment.BARBELL).baseKey)
+    }
+
+    @Test
+    fun machinesOfAllBrandsAreVariantsOfTheMovement() {
+        val hoist = g2("Hoist · Brustpresse (RS-1301)", "chest_press")
+        val gym80 = g2("Gym80 · Brustpresse sitzend (3016)", "chest_press")
+        val generic = g2("Brustpresse an der Maschine", "chest_press")
+        assertEquals("Brustpresse", hoist.baseName)
+        assertEquals(hoist.baseKey, gym80.baseKey)
+        assertEquals(hoist.baseKey, generic.baseKey)
+        assertEquals("Gym80 · Brustpresse sitzend (3016)", gym80.variantLabel)
+        assertEquals(g2("A · Butterfly (1)", "fly").baseKey, g2("B · Butterfly gestreckt (2)", "fly_straight").baseKey)
+    }
+
+    private fun g2(n: String, pattern: String) = ExerciseGrouping.of(n, Equipment.MACHINE, pattern)
+
+    @Test
+    fun brandMachinesKeepTheirMachineAsBase() {
+        val v = g("Gym80 · Brust-Crossover-Maschine (beidarmig, sitzend) (3014)", Equipment.MACHINE)
+        assertEquals("Brust-Crossover-Maschine (beidarmig, sitzend)", v.baseName)
+        assertEquals("Gym80 3014", v.variantLabel)
+    }
+
+    @Test
+    fun aliasInParenthesesIsIgnoredAndPlainNamesAreStandard() {
+        val v = g("Skull Crushers liegend mit SZ-Stange (Stirndrücken)", Equipment.EZ_BAR)
+        assertEquals("Skull Crushers liegend", v.baseName)
+        assertEquals("SZ-Stange", v.variantLabel)
+        assertEquals("Standard", g("Klimmzüge", Equipment.BODYWEIGHT).variantLabel)
+    }
+}

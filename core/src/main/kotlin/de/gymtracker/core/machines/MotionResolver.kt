@@ -112,7 +112,7 @@ object MotionResolver {
             has(n, "pushdown", "push-down", "pressdown") -> "pushdown"
             has(n, "skull", "french", "overhead tricep", "overhead extension", "triceps extension", "tricep extension", "lying tricep") ->
                 if (machine) "triceps" else "triceps_overhead"
-            has(n, "curl") && has(n, "lying") && cable && !has(n, "high pulley") -> "cable_curl_lying"
+            has(n, "curl") && has(n, "lying") && cable -> if (has(n, "high pulley")) "cable_curl_lying_high" else "cable_curl_lying"
             has(n, "curl") -> if (machine || has(n, "preacher")) "biceps" else "curl"
             has(n, "incline") && has(n, "press", "bench") -> if (machine) "incline_press" else "incline_bench"
             has(n, "decline") && has(n, "press", "bench") -> if (machine) "decline_press" else "bench"

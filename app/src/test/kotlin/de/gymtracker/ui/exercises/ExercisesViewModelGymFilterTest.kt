@@ -62,4 +62,28 @@ class ExercisesViewModelGymFilterTest {
         assertEquals(3, vm.exercises.first { it.size == 3 }.size)
         collector.cancel()
     }
+
+    @Test
+    fun barTypesAreGroupedAndMissingAttachmentsCanBeAdded() = runTest {
+        val gyms = GymRepository(db)
+        db.exerciseDao().insert(ExerciseEntity(name = "Bizepscurl mit Langhantel", equipment = Equipment.BARBELL, isCustom = true))
+        db.exerciseDao().insert(ExerciseEntity(name = "Curl mit SZ-Stange", equipment = Equipment.EZ_BAR, isCustom = true))
+        db.exerciseDao().insert(ExerciseEntity(name = "Bizepscurl liegend am Kabelzug mit SZ-Stange", equipment = Equipment.CABLE, isCustom = true))
+        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), gyms, de.gymtracker.data.machines.MachineCatalog(ApplicationProvider.getApplicationContext()))
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.groups.collect {} }
+
+        val groups = vm.groups.first { it.size == 2 }
+        val free = groups.single { it.name == "Bizepscurl" }
+        assertEquals(setOf("Langhantel", "SZ-Stange"), free.variants.map { it.label }.toSet())
+        val cable = groups.single { it.name == "Bizepscurl liegend am Kabelzug" }
+        assertEquals(listOf("Gerade Stange", "Seil", "V-Griff", "Einzelgriff"), vm.addableVariants(cable))
+
+        var created = -1L
+        vm.addVariant(cable, "Seil") { created = it }
+        val after = vm.groups.first { gs -> gs.any { it.key == cable.key && it.variants.size == 2 } }
+        val rope = after.single { it.key == cable.key }.variants.single { it.label == "Seil" }
+        assertEquals(created, rope.item.exercise.id)
+        assertEquals(Equipment.CABLE, rope.item.exercise.equipment)
+        collector.cancel()
+    }
 }

@@ -165,26 +165,21 @@ fun DashboardSections(
     weightTrend: List<Double> = emptyList(),
 ) {
     val colors = MaterialTheme.appColors
+    // Eine Übersicht statt zwei "Workouts"-Karten: Trainings (30 Tage, diese Woche) und Gewicht nebeneinander.
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionTitle(insightsTitle)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             InsightCard(
-                title = workoutsTitle, subtitle = workoutsSubtitle, value = setsValue, unit = setsUnit,
-                description = "$workoutsTitle: $setsValue $setsUnit",
+                title = workoutsTitle, subtitle = habitsSubtitle, value = thisWeekText.substringBefore(' '),
+                unit = thisWeekText.substringAfter(' ', ""),
+                description = "$workoutsTitle, $habitsSubtitle: $thisWeekText",
                 modifier = Modifier.weight(1f), onClick = onOpenCalendar,
-            ) { MiniBars(lastSets, colors.coral) }
+            ) { HabitTiles(habitDays, colors.coral, colors.tileOff, tile = 8.dp) }
             InsightCard(
                 title = weightTitle, subtitle = weightSubtitle, value = bodyWeightText, unit = weightUnit,
                 description = "$weightTitle: $bodyWeightText $weightUnit",
                 modifier = Modifier.weight(1f), onClick = onOpenBody,
             ) { MiniLine(weightTrend, colors.violet) }
         }
-        SectionTitle(habitsTitle)
-        InsightCard(
-            title = workoutsTitle, subtitle = habitsSubtitle, value = thisWeekText.substringBefore(' '),
-            unit = thisWeekText.substringAfter(' ', ""),
-            description = "$workoutsTitle, $habitsSubtitle: $thisWeekText",
-            modifier = Modifier.fillMaxWidth(), onClick = onOpenCalendar,
-        ) { HabitTiles(habitDays, colors.coral, colors.tileOff) }
     }
 }

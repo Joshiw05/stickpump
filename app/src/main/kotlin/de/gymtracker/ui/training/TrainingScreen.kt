@@ -77,29 +77,6 @@ fun TrainingScreen(
             )
         }
         item {
-            val lastSets = DashboardStats.lastWorkoutSets(history.map { it.workingSets })
-            DashboardSections(
-                lastSets = lastSets,
-                habitDays = DashboardStats.habitDays(trained, today),
-                daysThisWeek = DashboardStats.daysThisWeek(trained, today),
-                bodyWeightText = unit.format(bodyWeightKg),
-                weightUnit = unit.symbol,
-                insightsTitle = stringResource(R.string.dash_insights),
-                workoutsTitle = stringResource(R.string.dash_workouts),
-                workoutsSubtitle = stringResource(R.string.dash_last_workouts),
-                setsValue = lastSets.lastOrNull()?.toString() ?: "–",
-                setsUnit = stringResource(R.string.dash_sets_unit),
-                weightTitle = stringResource(R.string.dash_weight_trend),
-                weightSubtitle = stringResource(R.string.dash_body_weight),
-                habitsTitle = stringResource(R.string.dash_habits),
-                habitsSubtitle = stringResource(R.string.dash_last_30_days),
-                thisWeekText = stringResource(R.string.dash_this_week, DashboardStats.daysThisWeek(trained, today)),
-                onOpenCalendar = onOpenCalendar,
-                onOpenBody = onOpenBody,
-                weightTrend = weightTrend,
-            )
-        }
-        item {
             val r = running
             if (r != null) {
                 Card(
@@ -148,6 +125,29 @@ fun TrainingScreen(
                     }
                 }
             }
+        }
+        item {
+            val lastSets = DashboardStats.lastWorkoutSets(history.map { it.workingSets })
+            DashboardSections(
+                lastSets = lastSets,
+                habitDays = DashboardStats.habitDays(trained, today),
+                daysThisWeek = DashboardStats.daysThisWeek(trained, today),
+                bodyWeightText = unit.format(bodyWeightKg),
+                weightUnit = unit.symbol,
+                insightsTitle = stringResource(R.string.dash_insights),
+                workoutsTitle = stringResource(R.string.dash_workouts),
+                workoutsSubtitle = stringResource(R.string.dash_last_workouts),
+                setsValue = lastSets.lastOrNull()?.toString() ?: "–",
+                setsUnit = stringResource(R.string.dash_sets_unit),
+                weightTitle = stringResource(R.string.dash_weight_trend),
+                weightSubtitle = stringResource(R.string.dash_body_weight),
+                habitsTitle = stringResource(R.string.dash_habits),
+                habitsSubtitle = stringResource(R.string.dash_last_30_days),
+                thisWeekText = stringResource(R.string.dash_this_week, DashboardStats.daysThisWeek(trained, today)),
+                onOpenCalendar = onOpenCalendar,
+                onOpenBody = onOpenBody,
+                weightTrend = weightTrend,
+            )
         }
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

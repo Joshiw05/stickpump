@@ -92,6 +92,11 @@ internal object FreeMotions {
             "cable_curl_lying", p(60, 47), 180f, p(59.5f, 43.5f), p(40, 40.5f), handMid = p(49, 35), footA = p(71, 67), elbowDir = 1,
             cableAnchor = p(84, 52), shapes = bench + listOf(line(86, 8, 86, FLOOR, 2.2), line(78, 8, 90, 8, 2.2), line(84, 50, 88, 50, 1.6)),
         )
+        // Kabelcurl liegend am hohen Kabelzug: Kopf zum Turm, Oberarme senkrecht, Unterarme beugen Richtung Stirn.
+        l += spec(
+            "cable_curl_lying_high", p(60, 47), 180f, p(38.5f, 25), p(28, 40), handMid = p(30.5f, 28.5f), footA = p(71, 67), elbowDir = 1,
+            cableAnchor = p(12, 9), shapes = bench + listOf(line(10, 6, 10, FLOOR, 2.2), line(6, 6, 16, 6, 2.2), line(10, 9, 14, 9, 1.6)),
+        )
         // Bank-Dips: Hände hinter dem Körper auf der Bank, Beine gestreckt nach vorn, Fersen am Boden.
         l += spec(
             "bench_dip", p(40, 44), -88f, p(35, 45), p(35, 45), footA = p(72, 67), hipB = p(41, 55), torsoB = -84f, elbowDir = 1, kneeDir = -1,

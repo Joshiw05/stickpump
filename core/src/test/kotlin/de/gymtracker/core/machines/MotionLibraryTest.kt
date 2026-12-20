@@ -88,7 +88,7 @@ class MotionLibraryTest {
         val only = System.getenv("MOTION_ONLY")?.split(',')?.toSet()
         val specs = MotionLibrary.all.values.sortedBy { it.id }
             .filter { only == null || it.id in only }
-            .map { MotionResolver.withProp(it, if (it.id == "curl" || it.id == "lunge") de.gymtracker.core.model.Equipment.DUMBBELL else if (it.id == "cable_curl_lying") de.gymtracker.core.model.Equipment.CABLE else de.gymtracker.core.model.Equipment.BARBELL) }
+            .map { MotionResolver.withProp(it, if (it.id == "curl" || it.id == "lunge") de.gymtracker.core.model.Equipment.DUMBBELL else if (it.id.startsWith("cable_curl_lying")) de.gymtracker.core.model.Equipment.CABLE else de.gymtracker.core.model.Equipment.BARBELL) }
         val s = 3
         val cw = (MotionEngine.WIDTH * s).toInt()
         val ch = (MotionEngine.HEIGHT * s).toInt() + 14

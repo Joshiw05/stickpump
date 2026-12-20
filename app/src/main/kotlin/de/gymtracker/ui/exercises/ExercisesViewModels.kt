@@ -28,6 +28,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Eine konkrete Übung als Variante einer Grundübung. */
+data class ExerciseVariantItem(val item: ExerciseWithMuscles, val label: String)
+
+/** Grundübung mit ihren Varianten (mindestens eine). */
+data class ExerciseGroup(val key: String, val name: String, val variants: List<ExerciseVariantItem>) {
+    val first: ExerciseWithMuscles get() = variants.first().item
+}
+
 @HiltViewModel
 class ExercisesViewModel @Inject constructor(
     private val repo: ExerciseRepository,
@@ -75,7 +83,62 @@ class ExercisesViewModel @Inject constructor(
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** Übungen zu Grundübungen zusammengefasst; Stange, Griff, Attachment oder Maschine sind die Varianten. */
+    val groups: StateFlow<List<ExerciseGroup>> = exercises
+        .map { list -> group(list) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private val variantCache = java.util.concurrent.ConcurrentHashMap<Pair<Long, String>, de.gymtracker.core.catalog.ExerciseVariant>()
+
+    fun variantOf(ex: ExerciseWithMuscles): de.gymtracker.core.catalog.ExerciseVariant =
+        variantCache.getOrPut(ex.exercise.id to ex.exercise.name) {
+            val pattern = if (ex.exercise.equipment == Equipment.MACHINE) catalog.motionFor(ex.exercise, ex.primary).id else null
+            de.gymtracker.core.catalog.ExerciseGrouping.of(ex.exercise.name, ex.exercise.equipment, pattern)
+        }
+
+    private fun group(list: List<ExerciseWithMuscles>): List<ExerciseGroup> =
+        list.groupBy { variantOf(it).baseKey }
+            .map { (key, items) ->
+                val variants = items.map { ExerciseVariantItem(it, variantOf(it).variantLabel) }
+                    .sortedWith(compareBy({ it.item.exercise.isCustom }, { it.label }))
+                ExerciseGroup(key, variantOf(items.first()).baseName, variants)
+            }
+            .sortedBy { it.name.lowercase() }
+
+    /** Varianten, die für eine Grundübung zusätzlich angelegt werden können (fehlende Stangen/Attachments). */
+    fun addableVariants(group: ExerciseGroup): List<String> {
+        val existing = group.variants.map { it.label.lowercase() }
+        val options = when {
+            group.key.startsWith("cable:") -> de.gymtracker.core.catalog.ExerciseGrouping.CABLE_ATTACHMENTS
+            group.key.startsWith("free:") -> de.gymtracker.core.catalog.ExerciseGrouping.FREE_IMPLEMENTS.keys.toList()
+            else -> emptyList()
+        }
+        return options.filter { o -> existing.none { o.lowercase() in it } }
+    }
+
+    /** Legt die Grundübung mit einer neuen Stange oder einem Attachment als eigene Übung an und meldet die ID. */
+    fun addVariant(group: ExerciseGroup, label: String, onCreated: (Long) -> Unit) {
+        val base = group.first
+        val equipment = if (group.key.startsWith("free:")) {
+            de.gymtracker.core.catalog.ExerciseGrouping.FREE_IMPLEMENTS[label] ?: base.exercise.equipment
+        } else base.exercise.equipment
+        viewModelScope.launch {
+            val id = repo.save(
+                base.exercise.copy(
+                    id = 0, externalId = null, name = "${group.name} – $label", equipment = equipment,
+                    imagePaths = emptyList(), videoUri = null, notes = "", isArchived = false,
+                ),
+                base.primary.toSet(),
+                base.secondary.toSet(),
+            )
+            onCreated(id)
+        }
+    }
+
     fun toggleEquipment(e: Equipment) = equipment.update { if (e in it) it - e else it + e }
+    fun clearFilters() {
+        brand.value = null; line.value = null; equipment.value = emptySet(); muscle.value = null; subgroup.value = null
+    }
     fun selectMuscle(m: Muscle?) { muscle.value = m; subgroup.value = null }
     fun selectSubgroup(s: de.gymtracker.core.model.MuscleSubgroup?) { subgroup.value = s }
 }
