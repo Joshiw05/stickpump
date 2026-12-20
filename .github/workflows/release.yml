@@ -1,23 +1,63 @@
-# Baut bei jedem Tag vX.Y.Z die APK und hängt sie an das Release.
-# Signierung: Secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD. Ohne sie nur Debug-APK.
+# Veröffentlicht jede Build-Version ab 2.3.0 (Beta) als signierte APK an einem GitHub-Release.
+# Läuft automatisch bei jedem Push auf main und von Hand (Actions > Release APK > Run workflow).
+# Version = Commit-Betreff "Stickpump X.Y.Z: ...". Versionen, deren Release schon eine APK hat, werden übersprungen.
+# Alpha (bis 2.2.0) = ohne Signierung, nur Quellcode; Beta (ab 2.3.0) = signierte APK. Alle Releases sind "Vorabversion".
+# Secrets: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.
 name: Release APK
 on:
   push:
-    tags: ['v*']
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Tag, z. B. v2.3.0'
-        required: true
 permissions:
   contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
 jobs:
-  build:
+  plan:
     runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      any: ${{ steps.p.outputs.any }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag || github.ref_name }}
+          fetch-depth: 0
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          items=""
+          while read -r sha subject; do
+            v=$(echo "$subject" | sed -nE 's/^(GymTracker|Stickpump) ([0-9]+\.[0-9]+\.[0-9]+):.*/\2/p')
+            [ -z "$v" ] && continue
+            # Beta ab 2.3.0
+            [ "$(printf '%s\n2.3.0\n' "$v" | sort -V | head -1)" = "2.3.0" ] || continue
+            n=$(gh release view "v$v" --json assets --jq '[.assets[]|select(.name|endswith(".apk"))]|length' 2>/dev/null || echo 0)
+            [ "$n" != "0" ] && continue
+            items="$items{\"version\":\"$v\",\"sha\":\"$sha\"},"
+          done < <(git log --reverse --format='%H %s')
+          items="[${items%,}]"
+          echo "matrix=$items" >> "$GITHUB_OUTPUT"
+          [ "$items" = "[]" ] && echo "any=false" >> "$GITHUB_OUTPUT" || echo "any=true" >> "$GITHUB_OUTPUT"
+          echo "$items"
+  build:
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: meta
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,7 +65,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.14.3
-      - name: Build
+      - name: Build signed APK
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -33,35 +73,51 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          TAG="${{ inputs.tag || github.ref_name }}"
-          if [ -n "${KEYSTORE_BASE64:-}" ]; then
-            mkdir -p ../signing
-            echo "$KEYSTORE_BASE64" | base64 -d > ../signing/release.jks
-            printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
-              "$PWD/../signing/release.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > ../signing/keystore.properties
-            keytool -list -keystore ../signing/release.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1 \
-              || { echo "::error::Keystore-Passwort (KEYSTORE_PASSWORD) oder Alias (KEY_ALIAS) stimmt nicht zum Keystore"; exit 1; }
-            gradle --no-daemon :app:assembleRelease
-            cp app/build/outputs/apk/release/*.apk "Stickpump-${TAG#v}.apk"
-            echo "signed" > signing-state.txt
-          else
-            gradle --no-daemon :app:assembleDebug
-            cp app/build/outputs/apk/debug/app-debug.apk "Stickpump-${TAG#v}-debug.apk"
-            echo "unsigned" > signing-state.txt
-          fi
-      - name: Upload to release
+          [ -n "${KEYSTORE_BASE64:-}" ] || { echo "::error::Secrets fehlen, Betas werden nur signiert veröffentlicht"; exit 1; }
+          mkdir -p ../signing
+          echo "$KEYSTORE_BASE64" | base64 -d > ../signing/release.jks
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$PWD/../signing/release.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > ../signing/keystore.properties
+          keytool -list -keystore ../signing/release.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1 \
+            || { echo "::error::Keystore-Passwort oder Alias stimmt nicht zum Keystore"; exit 1; }
+          gradle --no-daemon :app:assembleRelease
+          cp app/build/outputs/apk/release/*.apk "Stickpump-${{ matrix.version }}.apk"
+      - name: Create release and upload APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${{ inputs.tag || github.ref_name }}"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Stickpump ${TAG#v}" --generate-notes
-          gh release upload "$TAG" Stickpump-*.apk --clobber
-          # Hinweis zur Signatur in die Release-Notizen schreiben (einmalig ersetzen)
-          body=$(gh release view "$TAG" --json body --jq .body | sed '/^\*\*APK:/d')
-          if [ "$(cat signing-state.txt)" = "signed" ]; then
-            note='**APK: signiert** mit dem Release-Schlüssel (Updates über frühere signierte Versionen möglich).'
+          set -euo pipefail
+          v="${{ matrix.version }}"; tag="v$v"
+          awk -v v="$v" '$0 ~ "^## "v" " {f=1; next} /^## / {f=0} f' meta/CHANGELOG.md > notes.md
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "Stickpump-$v.apk" --clobber
           else
-            note='**APK: NICHT mit dem Release-Schlüssel signiert** (Debug-Build). Update über eine signierte Version geht nur nach Deinstallation.'
+            gh release create "$tag" "Stickpump-$v.apk" --target "${{ matrix.sha }}" --title "Stickpump $v Beta" --notes-file notes.md --prerelease
           fi
-          printf '%s\n\n%s\n' "$body" "$note" > body.md
-          gh release edit "$TAG" --notes-file body.md
+  label:
+    needs: [plan, build]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Titel, Kanal und APK-Hinweis an allen Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for tag in $(gh release list --limit 100 --json tagName --jq '.[].tagName'); do
+            v=${tag#v}
+            case "$v" in 1.*) app="GymTracker";; *) app="Stickpump";; esac
+            if [ "$(printf '%s\n2.3.0\n' "$v" | sort -V | head -1)" = "2.3.0" ]; then ch="Beta"; else ch="Alpha"; fi
+            n=$(gh release view "$tag" --json assets --jq '[.assets[]|select(.name|endswith(".apk"))]|length')
+            if [ "$ch" = "Beta" ] && [ "$n" != "0" ]; then
+              info="**Kanal: Beta** · **APK: signiert** mit dem Release-Schlüssel (Updates über frühere signierte Versionen möglich). Vorabversion, kein voller Release."
+            elif [ "$ch" = "Beta" ]; then
+              info="**Kanal: Beta** · **APK: noch nicht angehängt** (Build läuft oder ist fehlgeschlagen). Vorabversion."
+            else
+              info="**Kanal: Alpha** · **APK: keine angehängt** (vor der Signierung, nur Quellcode). Vorabversion."
+            fi
+            gh release view "$tag" --json body --jq .body | grep -v -E '^\*\*(Kanal|APK):' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > body.md || true
+            printf '\n%s\n' "$info" >> body.md
+            gh release edit "$tag" --title "$app $v $ch" --prerelease --latest=false --notes-file body.md
+          done

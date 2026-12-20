@@ -1,56 +1,80 @@
 # Changelog
 
-Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z`) und ein GitHub-Release. Ab 2.0.0 heißt die App Stickpump, davor GymTracker.
+Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z`) und ein GitHub-Release (immer als Vorabversion markiert, es gibt noch keinen vollen Release). Ab 2.0.0 heißt die App Stickpump, davor GymTracker.
 
-## 2.3.0 (2026-12-20)
+**Kanäle**
+- **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
+- **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
+
+## 2.4.0 Beta (2026-12-20)
+
+Phasenvergleich bewegte Gewichte, Spindnummer, Abschluss-Überblick mit Floribär
+
+## 2.3.4 Beta (2026-12-20)
+
+Wochentag im Tagesnamen, Karte zeigt heute erledigt
+
+## 2.3.3 Beta (2026-12-20)
+
+Geräte beim Tausch als optionaler Zusatz, Ersatzübungen nach Bewegung zusammengefasst
+
+## 2.3.2 Beta (2026-12-20)
+
+Supersatz wechselt nach einem Satz automatisch zur Partnerübung
+
+## 2.3.1 Beta (2026-12-20)
+
+Absturz in der Übungsliste behoben, Wochenraster passt in die Kachel, Verlauf als Kachel mit Seite nach Kalenderwoche
+
+## 2.3.0 Beta (2026-12-20)
 
 Training nach Wochentag, Maschinen nach Bewegung mit optionalem Hersteller, Hantelbank als Equipment, Onboarding mit Vorlage/eigenem Plan/Generator und Mann/Frau, Import-Dialog für Google-Sicherung, Seitenvarianten, Wochenraster, Frauen-Körperkarte, strengere Levels, neue Fortschritts-Tabs
 
-## 2.2.0 (2026-12-20)
+## 2.2.0 Alpha (2026-12-20)
 
 Anfänger-Planlogik, optionaler Deload, Info-Buttons, Onboarding, Rekorde, CSV, Health Connect schreiben, Vorlagen, Erholung, Animationen
 
-## 2.1.0 (2026-12-20)
+## 2.1.0 Alpha (2026-12-20)
 
 Grundübungen mit Varianten, neue Filter, Animationsvorschau, Startseite
 
-## 2.0.0 (2026-12-20)
+## 2.0.0 Alpha (2026-12-20)
 
 neuer App-Name und Icon (erstes Major Release)
 
-## 1.1.9 (2026-12-19)
+## 1.1.9 Alpha (2026-12-19)
 
 Animationen korrigiert, Körperdiagramm mit Achsen und Punktauswahl, Performance, Plan-Standardwerte
 
-## 1.1.8 (2026-12-19)
+## 1.1.8 Alpha (2026-12-19)
 
 Plan-Editor neu, Muskel-Unterkategorien, Gym80 3014 beidarmig
 
-## 1.1.7 (2026-12-19)
+## 1.1.7 Alpha (2026-12-19)
 
 Health Connect liest den gesamten Verlauf (READ_HEALTH_DATA_HISTORY)
 
-## 1.1.6 (2026-12-19)
+## 1.1.6 Alpha (2026-12-19)
 
 Gym80 3014 sitzend, Wischen in Levels, Leiste führt zur Hauptseite
 
-## 1.1.5 (2026-12-19)
+## 1.1.5 Alpha (2026-12-19)
 
 Strichfiguren im Trainingsverlauf, Übungs-Browser nach Muskel
 
-## 1.1.4 (2026-12-19)
+## 1.1.4 Alpha (2026-12-19)
 
 RIR/Pausen standardmäßig aus, Übungsverlauf, Fix leerer Screen, Butterfly-Varianten
 
-## 1.1.3 (2026-12-19)
+## 1.1.3 Alpha (2026-12-19)
 
 deutsche Übungsnamen, Suche DE/EN, Strichfiguren im Trainingsplan
 
-## 1.1.2 (2026-12-19)
+## 1.1.2 Alpha (2026-12-19)
 
 Pausenleiste entfernt, Farbmarkierung Supersätze/Satztypen, Workout-Auswahl hinter +
 
-## 1.1.1 (2026-12-19)
+## 1.1.1 Alpha (2026-12-19)
 
 Strichfiguren für alle Übungen, Körperdaten-Screen
 
@@ -58,7 +82,7 @@ Strichfiguren für alle Übungen, Körperdaten-Screen
 - Gewichtstrend öffnet neuen Screen Körperdaten (Verlauf, Eintragen)
 - Leere aktive Kachel im Workout behoben
 
-## 1.1.0 (2026-12-19)
+## 1.1.0 Alpha (2026-12-19)
 
 Designsprache, Übungsleiste im Training, eigene 2D-Geräteanimationen, Ordner-Auto-Backup, Health Connect
 
@@ -68,10 +92,10 @@ Designsprache, Übungsleiste im Training, eigene 2D-Geräteanimationen, Ordner-A
 - Automatische Sicherung in gewählten Ordner (SAF, WorkManager)
 - Health Connect: Gewicht und Körperfett lesen, DB v2 mit Migration, Backup v1 kompatibel
 
-## Unreleased (vor 1.1.0) (2026-12-19)
+## Unreleased (vor 1.1.0, Alpha) (2026-12-19)
 
 Redesign, Gerätekatalog (Hoist, Hammer Strength, Gym80), Übungsanimation, Kalender
 
-## 1.0.0 (2026-12-19)
+## 1.0.0 Alpha (2026-12-19)
 
 Erste Fassung, Phasen 0 bis 10: Übungsdatenbank, Training mit Pausentimer, Pläne (Builder, Generator, JSON-Import/Export), Gym-Profile mit Scheibenrechner, regelbasierte Progression, Warm-ups, Drop-/Supersätze, Cardio, Dashboard und Levels-Körperkarte, Backup/Restore. Details zu den Phasen: `docs/PROGRESS.md`.

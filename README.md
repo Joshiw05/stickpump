@@ -15,7 +15,7 @@ Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
 Nicht-Ziele: automatisches Conditioning, Mobility, Power-Training, Ernährung, Social.
 
 ## Status
-Version 2.2.0 (intern noch Package `de.gymtracker`). Unit-Tests laufen in `:core` und `:app`. Die App wurde bisher nicht auf einem echten Gerät oder Emulator geprüft; Fehlerberichte sind willkommen.
+**Beta** (Version siehe Releases). Ab 2.3.0 gibt es signierte APKs an den GitHub-Releases, ältere Versionen (bis 2.2.0) sind **Alpha** ohne APK. Es ist noch kein voller Release. Unit-Tests laufen in `:core` und `:app`. Fehlerberichte sind willkommen.
 
 ## Bauen
 Voraussetzungen: JDK 21, Android SDK (`scripts/setup_android_sdk.sh`), Gradle 8.14.
