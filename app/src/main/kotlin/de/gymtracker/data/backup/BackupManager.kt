@@ -153,7 +153,7 @@ class BackupManager @Inject constructor(
         } catch (e: java.io.IOException) {
             throw BackupException("Die Datei ist keine gültige Sicherung (ZIP beschädigt).", e)
         }
-        val m = manifest ?: throw BackupException("Die Datei ist keine GymTracker-Sicherung (manifest.json fehlt).")
+        val m = manifest ?: throw BackupException("Die Datei ist keine Stickpump-Sicherung (manifest.json fehlt).")
         val db = dbFile ?: throw BackupException("In der Sicherung fehlt die Datenbank.")
         if (m.optInt("format", -1) != FORMAT || m.optString("app") != context.packageName) {
             throw BackupException("Die Datei stammt nicht aus dieser App oder hat ein unbekanntes Format.")

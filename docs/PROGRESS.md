@@ -357,3 +357,11 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Neue Planübungen: 2 Sätze, 8–12 Wdh., RIR 0, Pause 0, doppelte Progression (`PlanDefaults.MANUAL`).
   Plan-Editor: "Werte für alle Übungen" (ganzer Plan oder nur diese Woche), Supersätze und Notizen bleiben.
 - Tests: core 148 / app 152 grün, assembleDebug und assembleFast OK. Nicht auf einem Gerät ausgeführt.
+
+## Phase 15 – Erstes Major Release 2.0.0 "Stickpump"
+- App-Name "Stickpump" (Launcher und sichtbare Texte), eigenes Icon: adaptiv (Vordergrund + #14161A),
+  rund und monochrom (Android 13 Themed Icons), PNG-mipmaps in allen Dichten aus `branding/stickpump-final/`.
+- Paket-ID bleibt `de.gymtracker`, damit sich 2.0.0 als Update installiert und alle Daten erhalten bleiben.
+  Interne Bezeichner (Klassen, Datenformate wie `"app": "GymTracker"` in Plan-Dateien) bleiben für Kompatibilität.
+- Version 2.0.0 (Code 13). Tests: core 148 / app 152 grün, assembleDebug und assembleFast OK.
+  Nicht auf einem Gerät ausgeführt.

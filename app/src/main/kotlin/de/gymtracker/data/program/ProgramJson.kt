@@ -80,9 +80,9 @@ object ProgramJson {
             },
         )
     } catch (e: JSONException) {
-        throw ParseException("Datei ist kein gültiger GymTracker-Plan", e)
+        throw ParseException("Datei ist kein gültiger Stickpump-Plan", e)
     } catch (e: ClassCastException) {
-        throw ParseException("Datei ist kein gültiger GymTracker-Plan", e)
+        throw ParseException("Datei ist kein gültiger Stickpump-Plan", e)
     }
 
     private fun exerciseFrom(o: JSONObject): PlannedExerciseFile {

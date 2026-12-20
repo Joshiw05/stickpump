@@ -184,7 +184,7 @@ fun HealthConnectSection(vm: HealthConnectViewModel = hiltViewModel()) {
             Switch(checked = adopt, onCheckedChange = vm::setAdopt)
         }
         Text(
-            "Nur Lesen, die Daten bleiben auf dem Gerät. Zum Trennen: Health Connect > App-Berechtigungen > GymTracker " +
+            "Nur Lesen, die Daten bleiben auf dem Gerät. Zum Trennen: Health Connect > App-Berechtigungen > Stickpump " +
                 "(Zugriff entziehen).",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

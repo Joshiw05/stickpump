@@ -133,7 +133,7 @@ class BackupManagerTest {
 
     @Test
     fun garbageIsRejected() {
-        assertRejected(ByteArray(2_000) { (it * 31).toByte() }, "keine GymTracker-Sicherung")
+        assertRejected(ByteArray(2_000) { (it * 31).toByte() }, "keine Stickpump-Sicherung")
     }
 
     @Test

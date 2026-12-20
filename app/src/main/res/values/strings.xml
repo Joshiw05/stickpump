@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">GymTracker</string>
+    <string name="app_name">Stickpump</string>
     <string name="nav_today">Training</string>
     <string name="nav_plans">Pläne</string>
     <string name="nav_exercises">Übungen</string>

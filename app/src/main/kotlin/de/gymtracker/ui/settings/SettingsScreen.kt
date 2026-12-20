@@ -158,7 +158,7 @@ fun SettingsScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedButton(
                     enabled = backup !is BackupUi.Working,
-                    onClick = { createBackup.launch("GymTracker-Sicherung-${LocalDate.now()}.zip") },
+                    onClick = { createBackup.launch("Stickpump-Sicherung-${LocalDate.now()}.zip") },
                 ) { Text("Sicherung erstellen") }
                 OutlinedButton(
                     enabled = backup !is BackupUi.Working,
