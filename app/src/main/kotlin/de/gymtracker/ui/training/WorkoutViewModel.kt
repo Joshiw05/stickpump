@@ -370,6 +370,8 @@ class WorkoutViewModel @Inject constructor(
             justCompletedId,
         )
         supersetHint.value = step.nextId?.let { id -> members.firstOrNull { it.sessionExercise.id == id }?.exercise?.name?.let { "Weiter mit: $it" } }
+        // Im Supersatz automatisch zur nächsten Übung der Runde wechseln.
+        step.nextId?.let { selectedId.value = it }
         if (step.startRest && restEnabled()) startRest(restSeconds.value) else stopRest()
     }
 

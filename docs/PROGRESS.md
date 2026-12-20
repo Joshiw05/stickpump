@@ -537,3 +537,8 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Verlauf: auf dem Dashboard nur noch eine Kachel (Anzahl, letztes Training); Tippen öffnet die neue Seite `today/history` (`HistoryScreen`)
   mit allen Trainings, gegliedert nach ISO-Kalenderwoche und Jahr (`DashboardStats.byCalendarWeek`, Test in `DashboardStatsTest`).
 - `WorkoutViewModelTest.heavierCompletedSetIsMarkedAsRecord` bleibt gelegentlich wackelig (Zeitverhalten im Test, nicht in der App); NPE-Ursache entschärft.
+
+## 2.3.2 – Supersatz wechselt automatisch (Tests grün, nie auf Gerät)
+- Nach einem abgehakten Satz in einem Supersatz springt die Ansicht zur nächsten Übung der Runde (`WorkoutViewModel.restAfterRound`,
+  Ziel aus `Superset.afterSet`). Test `completingSetInSupersetSwitchesToPartnerExercise`.
+- `heavierCompletedSetIsMarkedAsRecord` stabilisiert: beobachtet die Session erst nach dem Abschluss des alten Trainings (3 von 3 Läufen grün).

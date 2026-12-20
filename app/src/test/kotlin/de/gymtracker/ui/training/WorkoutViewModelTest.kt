@@ -27,6 +27,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.Instant
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.cancelAndJoin
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -55,6 +57,9 @@ class WorkoutViewModelTest {
     @After
     fun tearDown() {
         vm.stopRest()
+        // Laufende ViewModel-Arbeit beenden, bevor die Datenbank schließt; sonst landen späte Room-Aufrufe
+        // als "uncaught exception" im nächsten Test (wackelige Läufe dieser Klasse).
+        kotlinx.coroutines.runBlocking { vm.viewModelScope.coroutineContext[kotlinx.coroutines.Job]?.cancelAndJoin() }
         db.close()
         Dispatchers.resetMain()
     }
@@ -184,7 +189,6 @@ class WorkoutViewModelTest {
 
     @Test
     fun heavierCompletedSetIsMarkedAsRecord() = runTest {
-        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
         val ex = db.exerciseDao().insert(ExerciseEntity(name = "Kniebeuge", equipment = Equipment.BARBELL))
         // Frühere Session: 100 kg × 5
         val old = repo.startSession("alt", Instant.now().minusSeconds(86_400))
@@ -193,6 +197,8 @@ class WorkoutViewModelTest {
         db.sessionDao().insertSet(de.gymtracker.data.db.entity.LoggedSetEntity(sessionExerciseId = oldSe, position = 0, weightKg = 100.0, reps = 5))
         repo.finish(old, Instant.now().minusSeconds(80_000))
 
+        // Erst jetzt beobachten: sonst sieht das ViewModel die alte Session noch laufen (Ursache der wackeligen Läufe).
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
         repo.startSession("T", Instant.now())
         vm.addExercise(ex)
         // Ergebnis von first() verwenden statt .value: die Session kann kurz danach neu laden (flaky NPE).
@@ -205,6 +211,25 @@ class WorkoutViewModelTest {
         vm.setCompleted(set.copy(weightKg = 105.0, reps = 5), false)
         vm.session.first { s -> s?.exercises?.single()?.sets?.single()?.isCompleted == false }
         vm.records.first { it.isEmpty() }
+        vm.stopRest()
+        collector.cancel()
+    }
+
+    @Test
+    fun completingSetInSupersetSwitchesToPartnerExercise() = runTest {
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
+        startWithExercise()
+        val first = vm.session.first { it?.exercises?.size == 1 }!!.exercises.single().sessionExercise.id
+        val second = db.exerciseDao().insert(ExerciseEntity(name = "Kniebeuge", equipment = Equipment.BARBELL))
+        vm.addExercise(second)
+        val secondId = vm.session.first { it?.exercises?.size == 2 }!!.exercises.first { it.exercise.id == second }.sessionExercise.id
+        vm.linkSuperset(first)
+        vm.session.first { s -> s?.exercises?.all { it.sessionExercise.supersetGroup != null } == true }
+        vm.select(first)
+        val set = vm.session.value!!.exercises.first { it.sessionExercise.id == first }.sets.first()
+        vm.setCompleted(set.copy(weightKg = 80.0, reps = 5), true)
+        vm.selectedId.first { it == secondId }
+        assertEquals(secondId, vm.selectedId.value)
         vm.stopRest()
         collector.cancel()
     }
