@@ -140,3 +140,31 @@ jobs:
             # feste Direktlink-Datei nur an der neuesten Beta behalten
             if [ "$tag" != "$newest" ]; then gh release delete-asset "$tag" Stickpump.apk -y 2>/dev/null || true; fi
           done
+      - name: README mit neuester Version abgleichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          newest=$(cut -d' ' -f2 newest.txt)
+          [ -n "$newest" ] || exit 0
+          v=${newest#v}
+          date=$(gh release view "$newest" --json publishedAt --jq '.publishedAt[0:10]')
+          python3 - "$v" "$date" <<'PY'
+          import re,sys
+          v,d=sys.argv[1:3]
+          r=open('README.md').read()
+          new=("<!-- latest-start -->\n"
+               f"**[Neueste Beta-APK {v} herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** "
+               f"(Version {v} Beta vom {d}, signiert, Android 8 oder neuer)\n"
+               "<!-- latest-end -->")
+          r2=re.sub(r"<!-- latest-start -->.*?<!-- latest-end -->",lambda m:new,r,flags=re.S)
+          open('README.md','w').write(r2)
+          PY
+          if ! git diff --quiet README.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "README: Download-Link auf Version $v aktualisiert"
+            for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break || sleep 5; done
+          fi
+
