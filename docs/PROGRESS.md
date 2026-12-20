@@ -528,3 +528,6 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   mit wiederhergestellten Trainings/Plänen → Dialog "Daten aus deinem Google-Konto gefunden": übernehmen oder (nach Rückfrage) löschen und
   neu starten. Updates älterer Versionen sehen den Dialog nicht (firstInstallTime ≠ lastUpdateTime). Tests `OnboardingGateTest`.
 - Nie auf einem Gerät geprüft: alles oben, insbesondere die echte Wiederherstellung über Google (nur mit `adb shell bmgr` oder Neuinstallation testbar).
+
+## Fix: Sicherungen mit Datenbankversion 3
+- Eine Sicherung mit DB v3 (App 2.2.0) wurde von v4 abgelehnt ("nicht unterstützte Datenbankversion (3)"). v3 → v4 war nur eine Daten-Migration (Hantelbank), das Schema ist identisch (gleicher Identity-Hash); `LEGACY_IDENTITY_HASHES[3]` und `TABLES_ADDED_AFTER[3]` ergänzt. Test `version3BackupIsRestoredAndMigrated`. Nicht kompiliert (SDK gesperrt), Test läuft in Android Studio / CI.

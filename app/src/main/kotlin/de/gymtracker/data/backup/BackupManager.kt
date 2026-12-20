@@ -321,10 +321,12 @@ class BackupManager @Inject constructor(
         private val LEGACY_IDENTITY_HASHES = mapOf(
             1 to "87c882c9e63777385124da06027a61a4",
             2 to "023486d5d2f35868ac6b0311fc0684bc",
+            // Version 4 änderte nur Daten (Hantelbank), nicht das Schema: gleicher Hash wie 3.
+            3 to "8126577b1580d77ffe066b277050cf46",
         )
 
         /** Tabellen, die in der Version danach hinzukamen und in älteren Sicherungen fehlen dürfen. */
-        private val TABLES_ADDED_AFTER = mapOf(1 to setOf("body_metric"), 2 to emptySet())
+        private val TABLES_ADDED_AFTER = mapOf(1 to setOf("body_metric"), 2 to emptySet(), 3 to emptySet())
         private const val MAX_DB_BYTES = 512L * 1024 * 1024
         private const val MAX_JSON_BYTES = 1L * 1024 * 1024
         private const val MAX_PREF_STRING = 8_192

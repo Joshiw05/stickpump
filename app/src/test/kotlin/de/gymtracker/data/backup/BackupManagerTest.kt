@@ -232,4 +232,19 @@ class BackupManagerTest {
     fun version1BackupWithForeignSchemaIsRejected() {
         assertRejected(v1Backup(hash = "00000000000000000000000000000000"), "Datenbankschema")
     }
+
+    // Version 3 hat dasselbe Schema wie 4 (nur die Daten-Migration Hantelbank kam dazu).
+    @Test
+    fun version3BackupIsRestoredAndMigrated() {
+        val good = entries(exportBytes())
+        val tmp = File(ctx.cacheDir, "v3.db").apply { writeBytes(good.getValue("gymtracker.db")) }
+        SQLiteDatabase.openDatabase(tmp.path, null, SQLiteDatabase.OPEN_READWRITE).use {
+            it.execSQL("PRAGMA user_version = 3")
+        }
+        val manifest = org.json.JSONObject(String(good.getValue("manifest.json"))).put("dbVersion", 3)
+        restore(zipOf(good + ("gymtracker.db" to tmp.readBytes()) + ("manifest.json" to manifest.toString().toByteArray())))
+        manager.restartApp()
+        db = openDb()
+        assertEquals(GymDatabase.VERSION, db.openHelper.readableDatabase.version)
+    }
 }
