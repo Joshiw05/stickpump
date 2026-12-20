@@ -81,19 +81,26 @@ class TrainingViewModel @Inject constructor(
     val running: StateFlow<WorkoutSessionEntity?> = repo.observeRunning()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    val history: StateFlow<List<HistoryItem>> = repo.observeHistory()
-        .map { sessions ->
-            sessions.take(100).mapNotNull { s ->
-                repo.getFull(s.id)?.let { full ->
-                    val sets = full.exercises.flatMap { it.sets }.map { it.toLite() }
-                    HistoryItem(
-                        s, full.exercises.size, WorkoutMath.workingSetCount(sets), WorkoutMath.tonnageKg(sets),
-                        cardio = full.cardio.sortedBy { it.performedAt }.map { "${it.activity}: ${CardioMath.summary(it.activity, it.durationSeconds, it.distanceMeters)}" },
-                    )
-                }
+    private suspend fun historyItems(sessions: List<WorkoutSessionEntity>): List<HistoryItem> =
+        sessions.mapNotNull { s ->
+            repo.getFull(s.id)?.let { full ->
+                val sets = full.exercises.flatMap { it.sets }.map { it.toLite() }
+                HistoryItem(
+                    s, full.exercises.size, WorkoutMath.workingSetCount(sets), WorkoutMath.tonnageKg(sets),
+                    cardio = full.cardio.sortedBy { it.performedAt }.map { "${it.activity}: ${CardioMath.summary(it.activity, it.durationSeconds, it.distanceMeters)}" },
+                )
             }
         }
+
+    /** Letzte 100 Trainings für das Dashboard (Kacheln, Kennzahlen). */
+    val history: StateFlow<List<HistoryItem>> = repo.observeHistory()
+        .map { historyItems(it.take(100)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Alle Trainings für die Verlaufsseite; wird nur berechnet, solange sie offen ist. */
+    val allHistory: StateFlow<List<HistoryItem>?> = repo.observeHistory()
+        .map { historyItems(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Trägt ein Training in der Vergangenheit ein. Liefert die ID oder eine Fehlermeldung. */
     fun backfill(name: String, startedAt: Instant, durationMinutes: Int, onResult: (Long?, String?) -> Unit) {

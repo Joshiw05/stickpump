@@ -528,3 +528,12 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   mit wiederhergestellten Trainings/Plänen → Dialog "Daten aus deinem Google-Konto gefunden": übernehmen oder (nach Rückfrage) löschen und
   neu starten. Updates älterer Versionen sehen den Dialog nicht (firstInstallTime ≠ lastUpdateTime). Tests `OnboardingGateTest`.
 - Nie auf einem Gerät geprüft: alles oben, insbesondere die echte Wiederherstellung über Google (nur mit `adb shell bmgr` oder Neuinstallation testbar).
+
+## 2.3.1 – Absturzfix Übungsliste (Tests grün, Fix nicht auf Gerät geprüft)
+- Absturz beim Antippen einer Maschinen-Grundübung mit mehreren Ausführungen (`single()` in `ExercisesScreen.choose`, gemeldet auf Xiaomi).
+  Entscheidung jetzt in `ExercisesViewModel.directPick`; `ExerciseSeederTest` tippt alle Gruppen des echten Katalogs an.
+- Dashboard: Wochenraster der Trainings-Kachel ragte über die Zeile "3 diese Woche" (Diagrammfläche 64 dp zu klein für Kopfzeile + 5 Wochen).
+  Diagrammfläche beider Überblick-Karten jetzt 108 dp, Wochentagskürzel in denselben Spalten wie die Kacheln.
+- Verlauf: auf dem Dashboard nur noch eine Kachel (Anzahl, letztes Training); Tippen öffnet die neue Seite `today/history` (`HistoryScreen`)
+  mit allen Trainings, gegliedert nach ISO-Kalenderwoche und Jahr (`DashboardStats.byCalendarWeek`, Test in `DashboardStatsTest`).
+- `WorkoutViewModelTest.heavierCompletedSetIsMarkedAsRecord` bleibt gelegentlich wackelig (Zeitverhalten im Test, nicht in der App); NPE-Ursache entschärft.

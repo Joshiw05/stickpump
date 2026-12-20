@@ -207,6 +207,12 @@ fun AppNav() {
                     onOpenBody = { navController.navigate("body") },
                 )
             }
+            composable("today/history") {
+                de.gymtracker.ui.training.HistoryScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenSession = { navController.navigate("today/session/$it") },
+                )
+            }
             composable("body") {
                 de.gymtracker.ui.body.BodyDataScreen(
                     onBack = { navController.popBackStack() },
@@ -228,6 +234,7 @@ fun AppNav() {
                     onBackfilled = { navController.navigate("today/session/$it/edit") },
                     onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
                     onOpenBody = { navController.navigate("body") },
+                    onOpenHistory = { navController.navigate("today/history") },
                 )
             }
             composable("today/workout") { entry ->

@@ -39,4 +39,17 @@ object DashboardStats {
         val sunday = monday.plusDays(6)
         return trained.count { it in monday..sunday }
     }
+
+    /** Kalenderwoche nach ISO 8601 (Woche beginnt Montag) mit dem Jahr, zu dem die Woche gehört. */
+    data class CalendarWeek(val year: Int, val week: Int) : Comparable<CalendarWeek> {
+        override fun compareTo(other: CalendarWeek): Int = compareValuesBy(this, other, { it.year }, { it.week })
+        val label: String get() = "KW $week · $year"
+    }
+
+    fun calendarWeek(date: LocalDate): CalendarWeek =
+        CalendarWeek(date.get(java.time.temporal.IsoFields.WEEK_BASED_YEAR), date.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR))
+
+    /** Gliedert Einträge nach Kalenderwoche, neueste Woche zuerst; die Reihenfolge innerhalb einer Woche bleibt. */
+    fun <T> byCalendarWeek(items: List<T>, date: (T) -> LocalDate): List<Pair<CalendarWeek, List<T>>> =
+        items.groupBy { calendarWeek(date(it)) }.toList().sortedByDescending { it.first }
 }

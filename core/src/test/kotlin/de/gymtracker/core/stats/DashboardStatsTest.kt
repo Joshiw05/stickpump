@@ -52,4 +52,12 @@ class DashboardStatsTest {
         assertEquals(2, DashboardStats.daysThisWeek(trained, LocalDate.of(2026, 12, 14))) // Montag selbst
         assertEquals(1, DashboardStats.daysThisWeek(trained, LocalDate.of(2026, 12, 13))) // Sonntag: Woche davor
     }
+
+    @kotlin.test.Test
+    fun groupsByIsoCalendarWeekNewestFirst() {
+        val d = listOf("2026-12-18", "2026-12-14", "2026-12-12", "2021-01-03").map(java.time.LocalDate::parse)
+        val g = DashboardStats.byCalendarWeek(d) { it }
+        kotlin.test.assertEquals(listOf("KW 51 · 2026", "KW 50 · 2026", "KW 53 · 2020"), g.map { it.first.label })
+        kotlin.test.assertEquals(2, g.first().second.size)
+    }
 }

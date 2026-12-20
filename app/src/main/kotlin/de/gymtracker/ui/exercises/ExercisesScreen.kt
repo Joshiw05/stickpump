@@ -106,8 +106,8 @@ fun ExercisesScreen(
 
     fun choose(g: ExerciseGroup) {
         // Nur eine Variante und nichts zum Ergänzen: direkt auswählen, sonst Untermenü.
-        val onlyNeutral = g.machineChoices.isEmpty() || g.machineChoices.single().generic != null
-        if (g.variants.size == 1 && onlyNeutral && viewModel.addableVariants(g).isEmpty()) onOpen(g.first.exercise.id) else openGroup = g
+        val direct = viewModel.directPick(g)
+        if (direct != null) onOpen(direct) else openGroup = g
     }
 
     Box(Modifier.fillMaxSize()) {

@@ -197,6 +197,10 @@ class ExerciseSeederTest {
             "## ${g.name}\n" + g.machineChoices.joinToString("\n") { c -> "  ${c.title} [${c.generic?.item?.exercise?.name ?: "neu"}] <- " + c.brands.joinToString(" | ") { it.label } }
         }
         System.getenv("DUMP_DIR")?.let { java.io.File(it, "machine_choices.txt").writeText(dump) }
+        // Antippen darf bei keiner Gruppe abstürzen (2.3.0: single() bei mehreren Ausführungen).
+        groups.forEach { vm.directPick(it) }
+        assertEquals(null, vm.directPick(groups.single { it.key == "machine:fly" }), "mehrere Ausführungen: Auswahlblatt")
+        assertEquals(null, vm.directPick(groups.single { it.key == "machine:ab_swing" }), "nur Herstellergerät: Auswahlblatt mit neutraler Ausführung")
         val fly = groups.single { it.key == "machine:fly" }
         assertEquals(2, fly.machineChoices.size, dump)
         val straight = fly.machineChoices.single { it.generic != null }

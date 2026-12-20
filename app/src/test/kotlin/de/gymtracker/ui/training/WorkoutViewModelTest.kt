@@ -195,8 +195,8 @@ class WorkoutViewModelTest {
 
         repo.startSession("T", Instant.now())
         vm.addExercise(ex)
-        vm.session.first { it?.exercises?.isNotEmpty() == true }
-        val set = vm.session.value!!.exercises.single().sets.single()
+        // Ergebnis von first() verwenden statt .value: die Session kann kurz danach neu laden (flaky NPE).
+        val set = vm.session.first { it?.exercises?.isNotEmpty() == true }!!.exercises.single().sets.single()
         vm.setCompleted(set.copy(weightKg = 105.0, reps = 5), true)
         vm.session.first { s -> s?.exercises?.single()?.sets?.single()?.isCompleted == true }
         val marks = vm.records.first { it.isNotEmpty() }

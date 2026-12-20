@@ -195,6 +195,17 @@ class ExercisesViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Übung, die beim Antippen der Grundübung direkt geöffnet wird, oder null für das Auswahlblatt:
+     * nur bei genau einer Variante, die herstellerneutral ist (oder keine Maschine), und ohne anlegbare Varianten.
+     */
+    fun directPick(group: ExerciseGroup): Long? {
+        if (group.variants.size != 1) return null
+        if (group.machineChoices.any { it.generic == null }) return null
+        if (addableVariants(group).isNotEmpty()) return null
+        return group.first.exercise.id
+    }
+
     /** Varianten, die für eine Grundübung zusätzlich angelegt werden können (fehlende Stangen/Attachments). */
     fun addableVariants(group: ExerciseGroup): List<String> {
         val existing = group.variants.map { it.label.lowercase() }

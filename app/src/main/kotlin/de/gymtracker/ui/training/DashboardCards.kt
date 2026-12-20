@@ -49,7 +49,8 @@ fun InsightCard(
     AppCard(modifier = modifier.semantics(mergeDescendants = true) { contentDescription = description }, onClick = onClick) {
         Text(title, style = MaterialTheme.typography.titleMedium)
         Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Box(Modifier.fillMaxWidth().height(64.dp).padding(vertical = 8.dp), contentAlignment = Alignment.BottomCenter) { chart() }
+        // Höhe passt für das Wochenraster (Kopfzeile + 5 Wochen); beide Karten nebeneinander bleiben gleich hoch.
+        Box(Modifier.fillMaxWidth().height(CHART_HEIGHT).padding(vertical = 8.dp), contentAlignment = Alignment.BottomCenter) { chart() }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(value, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold))
@@ -60,6 +61,8 @@ fun InsightCard(
         }
     }
 }
+
+private val CHART_HEIGHT = 108.dp
 
 /** Balken der Arbeitssätze pro Training (ältestes links). */
 @Composable
@@ -89,7 +92,7 @@ fun MiniBars(values: List<Int>, color: Color, modifier: Modifier = Modifier) {
 @Composable
 fun MiniLine(values: List<Double>, color: Color, modifier: Modifier = Modifier) {
     val bg = MaterialTheme.colorScheme.surface
-    Canvas(modifier.fillMaxWidth().height(48.dp).clearAndSetSemantics { }) {
+    Canvas(modifier.fillMaxWidth().height(72.dp).clearAndSetSemantics { }) {
         val r = 3.dp.toPx()
         val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
         if (values.size < 2) {
@@ -126,10 +129,11 @@ fun HabitTiles(days: List<Boolean>, on: Color, off: Color, modifier: Modifier = 
 @Composable
 fun WeekTiles(days: List<Boolean?>, on: Color, off: Color, modifier: Modifier = Modifier, tile: Dp = 10.dp) {
     Column(modifier.clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        // Gleiche Spaltenbreite wie das Raster darunter (Breite / 7), damit Kürzel und Kacheln übereinander stehen.
+        Row(Modifier.fillMaxWidth()) {
             WEEKDAYS.forEach {
                 Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.width(tile + 6.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
             }
         }
         val rows = (days.size + 6) / 7

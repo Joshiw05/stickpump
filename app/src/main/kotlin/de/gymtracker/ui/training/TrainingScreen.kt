@@ -46,6 +46,7 @@ fun TrainingScreen(
     onBackfilled: (Long) -> Unit,
     onOpenCalendar: () -> Unit = {},
     onOpenBody: () -> Unit = {},
+    onOpenHistory: () -> Unit = {},
     viewModel: TrainingViewModel = hiltViewModel(),
     dashboard: DashboardViewModel = hiltViewModel(),
 ) {
@@ -164,34 +165,10 @@ fun TrainingScreen(
                 TextButton(onClick = { showBackfill = true }) { Text(stringResource(R.string.session_backfill)) }
             }
         }
-        if (history.isEmpty()) {
-            item { Text(stringResource(R.string.training_history_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        item {
+            // Verlauf als kleine Kachel; die Trainings selbst stehen auf der Verlaufsseite, nach Kalenderwoche gegliedert.
+            HistoryTile(history, onClick = onOpenHistory)
         }
-        items(history, key = { it.session.id }) { h ->
-Box(Modifier.animateItem()) {
-            Card(Modifier.fillMaxWidth().clickable { onOpenSession(h.session.id) }) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(h.session.name.ifBlank { h.session.startedAt.formatDate() }, style = MaterialTheme.typography.titleMedium)
-                    val minutes = h.session.duration()?.toMinutes() ?: 0
-                    Text(
-                        stringResource(
-                            R.string.training_history_line,
-                            h.session.startedAt.formatDate(),
-                            minutes,
-                            h.exerciseCount,
-                            h.workingSets,
-                            unit.formatTonnage(h.tonnageKg),
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    h.cardio.forEach {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-        }
-}
     }
     if (showBackfill) {
         BackfillDialog(
