@@ -1,6 +1,6 @@
 # Changelog
 
-Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z`) und ein GitHub-Release (immer als Vorabversion markiert, es gibt noch keinen vollen Release). Ab 2.0.0 heißt die App Stickpump, davor GymTracker.
+Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z`) und ein GitHub-Release (es gibt noch keinen vollen Release; die neueste Beta ist auf GitHub als "Latest" markiert, ältere sind Vorabversionen). Ab 2.0.0 heißt die App Stickpump, davor GymTracker.
 
 **Kanäle**
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.

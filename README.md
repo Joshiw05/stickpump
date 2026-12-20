@@ -5,8 +5,11 @@ Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
 
 > **Mit Claude entwickelt:** Die komplette App (Code, Tests, Dokumentation, Build- und Release-Pipeline) wird vollständig mit [Claude](https://claude.ai) von Anthropic entwickelt.
 
+## Download
+**[Neueste Beta-APK herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (signiert, Android 8 oder neuer). Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases).
+
 ## Status
-**Beta.** Aktuelle Version und Downloads: [Releases](https://github.com/Joshiw05/stickpump/releases). Ab 2.3.0 hängt an jedem Release eine mit dem Release-Schlüssel signierte APK (Beta). Versionen bis 2.2.0 sind **Alpha** (vor der Signierung, nur Quellcode). Es gibt noch keinen vollen Release, alle Releases sind als Vorabversion markiert. Änderungen je Version: [CHANGELOG.md](CHANGELOG.md).
+**Beta.** Aktuelle Version und Downloads: [Releases](https://github.com/Joshiw05/stickpump/releases). Ab 2.3.0 hängt an jedem Release eine mit dem Release-Schlüssel signierte APK (Beta). Versionen bis 2.2.0 sind **Alpha** (vor der Signierung, nur Quellcode). Es gibt noch keinen vollen Release: Die neueste Beta ist auf GitHub als "Latest" markiert, ältere sind Vorabversionen. Änderungen je Version: [CHANGELOG.md](CHANGELOG.md).
 
 Hinweis zur Installation: Die APK kommt nicht aus dem Play Store. Android kann beim Installieren nachfragen oder Play Protect meldet "App-Scan empfohlen". Updates funktionieren nur zwischen signierten Versionen (gleiche Signatur); wer eine unsignierte Alpha-/Debug-Version installiert hat, muss vorher in der App ein Backup machen und deinstallieren.
 

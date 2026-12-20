@@ -1,7 +1,7 @@
 # Veröffentlicht jede Build-Version ab 2.3.0 (Beta) als signierte APK an einem GitHub-Release.
 # Läuft automatisch bei jedem Push auf main und von Hand (Actions > Release APK > Run workflow).
 # Version = Commit-Betreff "Stickpump X.Y.Z: ...". Versionen, deren Release schon eine APK hat, werden übersprungen.
-# Alpha (bis 2.2.0) = ohne Signierung, nur Quellcode; Beta (ab 2.3.0) = signierte APK. Alle Releases sind "Vorabversion".
+# Alpha (bis 2.2.0) = ohne Signierung, nur Quellcode; Beta (ab 2.3.0) = signierte APK. Die neueste Beta ist als "Latest" markiert (Titel bleibt Beta), alle älteren sind "Vorabversion".
 # Secrets: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.
 name: Release APK
 on:
@@ -105,6 +105,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # Neueste Beta mit APK = "Latest" (erscheint oben rechts auf der Repo-Seite). Alle anderen bleiben Vorabversion.
+          newest=""
+          for tag in $(gh release list --limit 100 --json tagName --jq '.[].tagName'); do
+            n=$(gh release view "$tag" --json assets --jq '[.assets[]|select(.name|endswith(".apk"))]|length')
+            [ "$n" != "0" ] && echo "${tag#v} $tag"
+          done | sort -V | tail -1 > newest.txt
+          newest=$(cut -d' ' -f2 newest.txt)
+          echo "Neueste Beta: $newest"
+          if [ -n "$newest" ] && ! gh release view "$newest" --json assets --jq '.assets[].name' | grep -qx 'Stickpump.apk'; then
+            gh release download "$newest" -p 'Stickpump-*.apk' -O Stickpump.apk
+            gh release upload "$newest" Stickpump.apk --clobber
+          fi
           for tag in $(gh release list --limit 100 --json tagName --jq '.[].tagName'); do
             v=${tag#v}
             case "$v" in 1.*) app="GymTracker";; *) app="Stickpump";; esac
@@ -119,5 +131,12 @@ jobs:
             fi
             gh release view "$tag" --json body --jq .body | grep -v -E '^\*\*(Kanal|APK):' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > body.md || true
             printf '\n%s\n' "$info" >> body.md
-            gh release edit "$tag" --title "$app $v $ch" --prerelease --latest=false --notes-file body.md
+            if [ "$tag" = "$newest" ]; then
+              printf '\n**Neueste Beta**, Direktlink: https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk\n' >> body.md
+              gh release edit "$tag" --title "$app $v $ch" --prerelease=false --latest --notes-file body.md
+            else
+              gh release edit "$tag" --title "$app $v $ch" --prerelease --latest=false --notes-file body.md
+            fi
+            # feste Direktlink-Datei nur an der neuesten Beta behalten
+            if [ "$tag" != "$newest" ]; then gh release delete-asset "$tag" Stickpump.apk -y 2>/dev/null || true; fi
           done
