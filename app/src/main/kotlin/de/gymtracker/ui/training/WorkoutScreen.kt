@@ -97,6 +97,8 @@ import androidx.compose.foundation.clickable
 import de.gymtracker.core.progression.ProgressionAction
 import de.gymtracker.core.progression.Suggestion
 import de.gymtracker.core.model.RepType
+import de.gymtracker.core.gym.LoadEntryMode
+import de.gymtracker.core.gym.describe
 import de.gymtracker.core.model.Rir
 import de.gymtracker.core.model.SetType
 import de.gymtracker.core.workout.NumberInput
@@ -475,6 +477,12 @@ private fun ExerciseCard(
     var showPlates by remember { mutableStateOf(false) }
     var showInfo by remember(ex.sessionExercise.id) { mutableStateOf(false) }
     var showNotes by remember(ex.sessionExercise.id) { mutableStateOf(ex.sessionExercise.notes.isNotEmpty()) }
+    var showLoadMode by remember { mutableStateOf(false) }
+    val loadVm: LoadModeViewModel = hiltViewModel()
+    val loadModes by loadVm.modes.collectAsState()
+    val loadSpec by loadVm.spec.collectAsState()
+    val loadMode = loadModes[ex.exercise.id] ?: LoadEntryMode()
+    val barKg = if (ex.exercise.equipment == de.gymtracker.core.model.Equipment.EZ_BAR) loadSpec.ezBarKg else loadSpec.barKg
     val sets = ex.sets.sortedBy { it.position }
     val unit = LocalWeightUnit.current
     val (setNo, setTotal) = currentSetNumber(ex)
@@ -515,6 +523,7 @@ private fun ExerciseCard(
             }
             item { Pill("Verlauf", { viewModel.loadHistory(ex.exercise.id); showHistory = true }, Icons.Filled.History) }
             item { Pill(stringResource(R.string.workout_chip_note), { showNotes = !showNotes }, Icons.Filled.EditNote) }
+            item { Pill(loadMode.describe().ifEmpty { "Gewichtsangabe" }, { showLoadMode = true }, Icons.Filled.BarChart) }
             item {
                 Box {
                     Pill(stringResource(R.string.workout_chip_more), { menu = true }, Icons.Filled.MoreHoriz)
@@ -622,6 +631,16 @@ private fun ExerciseCard(
                 onDismiss = { showPlates = false },
             )
         }
+        if (showLoadMode) {
+            LoadModeDialog(
+                mode = loadMode,
+                showBar = ex.exercise.equipment in plateEquipment,
+                barKg = barKg,
+                unit = unit,
+                onChange = { loadVm.setMode(ex.exercise.id, it) },
+                onDismiss = { showLoadMode = false },
+            )
+        }
         if (showNotes) {
             var notes by remember(ex.sessionExercise.id) { mutableStateOf(ex.sessionExercise.notes) }
             OutlinedTextField(
@@ -631,7 +650,7 @@ private fun ExerciseCard(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        SetHeader()
+        SetHeader(loadMode)
         var workingIndex = 0
         sets.forEach { set ->
             val label = when (set.setType) {
@@ -640,7 +659,7 @@ private fun ExerciseCard(
                 SetType.WORKING -> (++workingIndex).toString()
             }
             val auto = if (set.setType == SetType.WORKING) previous.filter { it.setType == SetType.WORKING }.getOrNull(workingIndex - 1) else null
-            key(set.id, revision) { SetRow(set, label, auto, records[set.id].orEmpty(), viewModel) }
+            key(set.id, revision, loadMode) { SetRow(set, label, auto, records[set.id].orEmpty(), viewModel, loadMode, barKg) }
         }
         TextButton(onClick = { viewModel.addSet(ex.sessionExercise.id) }) {
             Icon(Icons.Filled.Add, null)
@@ -655,14 +674,16 @@ private val RIR_WIDTH = 48.dp
 private val CHECK_WIDTH = 48.dp
 
 @Composable
-private fun SetHeader() {
+private fun SetHeader(mode: LoadEntryMode = LoadEntryMode()) {
     val unit = LocalWeightUnit.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         val style = MaterialTheme.typography.labelMedium
         val color = MaterialTheme.colorScheme.onSurfaceVariant
         Text(stringResource(R.string.set_col_set), style = style, color = color, modifier = Modifier.width(SET_WIDTH))
         Text(stringResource(R.string.set_col_auto), style = style, color = color, modifier = Modifier.width(AUTO_WIDTH))
-        Text(unit.symbol, style = style, color = color, modifier = Modifier.weight(1.2f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(
+            unit.symbol + if (mode.isDefault) "" else "\n" + mode.describe("je Seite"),
+            style = style, color = color, modifier = Modifier.weight(1.2f), maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Text(stringResource(R.string.set_col_reps), style = style, color = color, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         if (LocalShowRir.current) {
             Row(Modifier.width(RIR_WIDTH), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -727,10 +748,15 @@ private fun SetRow(
     auto: SetHistoryRow?,
     records: Set<de.gymtracker.core.stats.RecordType>,
     vm: WorkoutViewModel,
+    mode: LoadEntryMode,
+    barKg: Double,
 ) {
     // Eingaben leben lokal, damit Tippen nicht durch Datenbank-Updates gestört wird.
     val unit = LocalWeightUnit.current
-    var weight by remember(set.id, unit) { mutableStateOf(if (set.weightKg == 0.0) "" else unit.format(set.weightKg)) }
+    // Gespeichert wird die Gesamtlast; angezeigt und eingegeben wird im Modus der Übung (pro Seite, ohne Stange).
+    fun shown(totalKg: Double) = unit.format(mode.enteredKg(totalKg, barKg))
+    fun totalOf(text: String): Double = unit.parse(text)?.takeIf { it > 0 }?.let { mode.totalKg(it, barKg) } ?: 0.0
+    var weight by remember(set.id, unit) { mutableStateOf(if (set.weightKg == 0.0) "" else shown(set.weightKg)) }
     var reps by remember(set.id) { mutableStateOf(if (set.reps == 0) "" else set.reps.toString()) }
     var partial by remember(set.id) { mutableStateOf(if (set.partialReps == 0) "" else set.partialReps.toString()) }
     var rir by remember(set.id) { mutableStateOf(set.rir) }
@@ -738,7 +764,7 @@ private fun SetRow(
     var rirMenu by remember { mutableStateOf(false) }
 
     fun current() = set.copy(
-        weightKg = unit.parse(weight) ?: 0.0,
+        weightKg = totalOf(weight),
         reps = NumberInput.parseReps(reps) ?: 0,
         partialReps = NumberInput.parseReps(partial) ?: 0,
         rir = rir,
@@ -829,7 +855,7 @@ private fun SetRow(
                     .clip(RoundedCornerShape(12.dp))
                     .clickable(enabled = auto != null, onClickLabel = "Werte vom letzten Mal übernehmen") {
                         if (auto != null) {
-                            weight = unit.format(auto.weightKg)
+                            weight = shown(auto.weightKg)
                             reps = auto.reps.toString()
                             vm.updateSet(current())
                         }
@@ -838,13 +864,13 @@ private fun SetRow(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        if (auto != null) "${unit.format(auto.weightKg)} ${unit.symbol} × ${auto.reps}" else "–",
+                        if (auto != null) "${shown(auto.weightKg)} ${unit.symbol} × ${auto.reps}" else "–",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                     )
                     // Kleiner Hinweis, dass ein Tipp beide Werte übernimmt; nur solange der Satz offen ist und abweicht.
-                    val differs = auto != null && (unit.parse(weight) != unit.parse(unit.format(auto.weightKg)) || NumberInput.parseReps(reps) != auto.reps)
+                    val differs = auto != null && (unit.parse(weight) != unit.parse(shown(auto.weightKg)) || NumberInput.parseReps(reps) != auto.reps)
                     if (!set.isCompleted && differs) {
                         Text(
                             stringResource(R.string.workout_take_last),
@@ -861,7 +887,7 @@ private fun SetRow(
                 keyboard = KeyboardType.Decimal,
                 description = "Gewicht in ${unit.symbol}, Satz $label",
                 modifier = Modifier.weight(1.2f),
-                placeholder = auto?.let { unit.format(it.weightKg) },
+                placeholder = auto?.let { shown(it.weightKg) },
             )
             SetCell(
                 value = reps,
@@ -1004,4 +1030,62 @@ internal fun CardioDialog(onDismiss: () -> Unit, onSave: (String, Int, Double?) 
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** Wahl der Gewichtsangabe je Übung: Gesamt oder pro Arm/Bein/Seite, Stange enthalten oder nicht. */
+@Composable
+private fun LoadModeDialog(
+    mode: LoadEntryMode,
+    showBar: Boolean,
+    barKg: Double,
+    unit: de.gymtracker.core.model.WeightUnit,
+    onChange: (LoadEntryMode) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Gewichtsangabe") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    "Gespeichert wird immer die Gesamtlast, Volumen und Fortschritt rechnen damit. Hier legst du nur fest, wie du das Gewicht eingibst.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                LoadModeRow(
+                    title = "Pro Arm, Bein oder Seite",
+                    subtitle = "Eingabe wird verdoppelt, z. B. Kurzhantel pro Hand oder Scheiben pro Seite",
+                    checked = mode.perSide,
+                    onChecked = { onChange(mode.copy(perSide = it)) },
+                )
+                if (showBar) {
+                    LoadModeRow(
+                        title = "Ohne Stange",
+                        subtitle = "Stange (${unit.format(barKg)} ${unit.symbol}) wird zur Eingabe addiert",
+                        checked = mode.barExcluded,
+                        onChecked = { onChange(mode.copy(barExcluded = it)) },
+                    )
+                }
+                if (!mode.isDefault) {
+                    val example = mode.totalKg(20.0, barKg)
+                    Text(
+                        "Beispiel: Eingabe 20 ${unit.symbol} = ${unit.format(example)} ${unit.symbol} Gesamtlast",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Fertig") } },
+    )
+}
+
+@Composable
+private fun LoadModeRow(title: String, subtitle: String, checked: Boolean, onChecked: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        androidx.compose.material3.Switch(checked = checked, onCheckedChange = onChecked)
+    }
 }

@@ -528,3 +528,13 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   mit wiederhergestellten Trainings/Plänen → Dialog "Daten aus deinem Google-Konto gefunden": übernehmen oder (nach Rückfrage) löschen und
   neu starten. Updates älterer Versionen sehen den Dialog nicht (firstInstallTime ≠ lastUpdateTime). Tests `OnboardingGateTest`.
 - Nie auf einem Gerät geprüft: alles oben, insbesondere die echte Wiederherstellung über Google (nur mit `adb shell bmgr` oder Neuinstallation testbar).
+
+## Gewichtsangabe pro Seite / ohne Stange (nicht kompiliert, nie auf Gerät)
+- Anforderung: Gewicht je Arm/Bein/Seite eingeben und bei Langhantel wahlweise ohne Stange.
+- Entscheidung: Gespeichert wird weiter die Gesamtlast in kg (`weightKg`), damit Volumen, 1RM, Rekorde, Progression und CSV unverändert stimmen.
+  Der Modus ist reine Eingabe/Anzeige je Übung, daher keine Room-Migration.
+- `:core` `gym/LoadEntryMode` (`perSide` verdoppelt, `barExcluded` addiert die Stange, Umkehrfunktion, Kurzcode), Tests `LoadEntryTest`.
+- `:app` `LoadModeStore` (Prefs `load_mode`, Teil der Sicherung), `LoadModeViewModel` (Modus + Stangengewicht des Standard-Gyms, EZ-Stange bei SZ-Übungen),
+  Workout-Screen: Chip "Gewichtsangabe" je Übung mit zwei Schaltern ("Pro Arm, Bein oder Seite", "Ohne Stange" nur bei Stangen-Übungen),
+  Spaltenkopf zeigt den Modus, "Auto"-Spalte und Platzhalter rechnen in den Modus um.
+- Offen: Bearbeiten-Ansicht der Historie (`SessionEditScreen`) zeigt weiter die Gesamtlast.

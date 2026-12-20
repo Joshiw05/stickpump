@@ -338,6 +338,7 @@ class BackupManager @Inject constructor(
                 "landmarks" to PrefType.STRING,
             ),
             "profile" to mapOf("bodyWeightKg" to PrefType.FLOAT, "sex" to PrefType.STRING),
+            de.gymtracker.data.settings.LoadModeStore.PREFS to mapOf(de.gymtracker.data.settings.LoadModeStore.KEY_MODES to PrefType.STRING),
             de.gymtracker.data.body.BodyAnalysisStore.PREFS to mapOf(
                 de.gymtracker.data.body.BodyAnalysisStore.KEY_PHASES to PrefType.STRING,
                 de.gymtracker.data.body.BodyAnalysisStore.KEY_CENTER to PrefType.FLOAT,
