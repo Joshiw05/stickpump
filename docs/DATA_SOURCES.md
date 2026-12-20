@@ -51,3 +51,9 @@ Strichfiguren; es wurden keine Herstellerbilder, -videos oder -texte kopiert. Re
 
 Angaben, die die Quellen nicht belegen (in den Notizen mit [A] markiert), sind als übliche Bauform des Gerätetyps gezeichnet,
 siehe `docs/PROGRESS.md`, Phase 18a.
+
+## Deutsche Ausführungshinweise der Seed-Übungen
+`app/src/main/assets/exercise_instructions_de.json`: eigene Übersetzung der englischen Anleitungstexte aus free-exercise-db
+(Unlicense, `exercises.json`). Quelle des Inhalts ist ausschließlich dieser Datensatz. Es wurden keine Texte aus AGPL-/GPL-Projekten
+(wger, Liftosaur) oder von Herstellerseiten übernommen. Maßeinheiten sind in metrische Werte umgerechnet (Zoll in cm, Pfund in kg,
+Fuß und Meilen in m und km). Die Texte sind frei editierbar; Übungen ohne Anleitung (`Iron_Cross`, `Side_Jackknife`) haben keinen Eintrag.
