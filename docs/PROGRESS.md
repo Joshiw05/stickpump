@@ -542,3 +542,9 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Nach einem abgehakten Satz in einem Supersatz springt die Ansicht zur nächsten Übung der Runde (`WorkoutViewModel.restAfterRound`,
   Ziel aus `Superset.afterSet`). Test `completingSetInSupersetSwitchesToPartnerExercise`.
 - `heavierCompletedSetIsMarkedAsRecord` stabilisiert: beobachtet die Session erst nach dem Abschluss des alten Trainings (3 von 3 Läufen grün).
+
+## 2.3.3 – Geräte beim Tausch als Zusatz (Tests grün, nie auf Gerät)
+- Tausch im Training: oben "Gerät (optional)" mit "Beliebige Maschine" und allen Herstellergeräten derselben Bewegung (aktuelles markiert);
+  darunter Ersatzübungen je Bewegung zusammengefasst, Geräte als Chips. Gemeinsame Logik `data/machines/MachineVariants`
+  (auch für die Bibliothek, inkl. Anlegen der neutralen Übung). Test `SwapOptionsTest` (Gym80-Beinstrecker 3001).
+- App-Start: Planung der Ordner-Sicherung in `runCatching` (WorkManager-Fehler störten unter Robolectric andere Tests, auf Geräten wäre es ein stiller Absturz im Hintergrund gewesen).

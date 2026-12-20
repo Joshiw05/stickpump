@@ -175,24 +175,8 @@ class ExercisesViewModel @Inject constructor(
      */
     fun pickNeutral(choice: MachineChoice, onPicked: (Long) -> Unit) {
         choice.generic?.let { onPicked(it.item.exercise.id); return }
-        // Ohne Schaukelsitz (Hoist ROC-IT), wenn es ein anderes Gerät derselben Bewegung gibt.
-        fun patternOf(e: ExerciseWithMuscles) = catalog.motionFor(e.exercise.externalId)?.id ?: catalog.motionFor(e.exercise, e.primary).id
-        val src = choice.brands.firstOrNull { !patternOf(it.item).startsWith("hoist_") }?.item ?: choice.brands.first().item
-        val pattern = patternOf(src)
-        val externalId = de.gymtracker.data.machines.MachineCatalog.PATTERN_PREFIX + pattern
-        viewModelScope.launch {
-            val existing = repo.getByExternalId(externalId)
-            if (existing?.isArchived == true) repo.setArchived(existing.id, false)
-            val id = existing?.id ?: repo.save(
-                src.exercise.copy(
-                    id = 0, externalId = externalId, name = choice.title, nameEn = "",
-                    imagePaths = emptyList(), videoUri = null, notes = "", isArchived = false, isCustom = true,
-                ),
-                src.primary.toSet(),
-                src.secondary.toSet(),
-            )
-            onPicked(id)
-        }
+        val option = de.gymtracker.data.machines.MovementOption(choice.title, null, choice.brands.map { it.label to it.item })
+        viewModelScope.launch { onPicked(de.gymtracker.data.machines.MachineVariants.ensureNeutral(repo, catalog, option)) }
     }
 
     /**

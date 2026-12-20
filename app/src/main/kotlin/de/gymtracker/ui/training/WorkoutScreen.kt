@@ -456,6 +456,7 @@ private fun Pill(text: String, onClick: () -> Unit, icon: androidx.compose.ui.gr
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExerciseCard(
     ex: SessionExerciseWithSets,
@@ -582,28 +583,70 @@ private fun ExerciseCard(
             )
         }
         if (showSwap) {
-            val alternatives by viewModel.alternatives.collectAsState()
+            val options by viewModel.alternatives.collectAsState()
             AlertDialog(
                 onDismissRequest = { showSwap = false },
                 title = { Text(stringResource(R.string.workout_swap_title, ex.exercise.name)) },
                 text = {
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
-                        if (alternatives.isEmpty()) {
+                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (!options.loaded) {
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { androidx.compose.material3.CircularProgressIndicator() }
+                        }
+                        options.devices?.let { d ->
+                            // Gleiche Übung, anderes Gerät: wie ein Attachment als Zusatz wählbar.
+                            Text("Gerät (optional)", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                androidx.compose.material3.FilterChip(
+                                    selected = d.neutral?.exercise?.id == ex.exercise.id,
+                                    onClick = { showSwap = false; if (d.neutral?.exercise?.id != ex.exercise.id) viewModel.swapToNeutral(ex.sessionExercise.id, d) },
+                                    label = { Text("Beliebige Maschine") },
+                                )
+                                d.brands.forEach { (label, b) ->
+                                    androidx.compose.material3.FilterChip(
+                                        selected = b.exercise.id == ex.exercise.id,
+                                        onClick = { showSwap = false; if (b.exercise.id != ex.exercise.id) viewModel.swap(ex.sessionExercise.id, b.exercise.id) },
+                                        label = { Text(label, maxLines = 2) },
+                                    )
+                                }
+                            }
+                            androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                            Text("Andere Übung", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        }
+                        if (options.loaded && options.others.isEmpty()) {
                             Text(stringResource(R.string.workout_swap_none), style = MaterialTheme.typography.bodyMedium)
                         }
-                        alternatives.forEach { alt ->
-                            TextButton(
-                                onClick = { viewModel.swap(ex.sessionExercise.id, alt.id); showSwap = false },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                val altMotion = remember(alt) { catalog.motionFor(alt) }
-                                Box(
-                                    Modifier.padding(end = 10.dp).size(48.dp).clip(RoundedCornerShape(10.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                                ) { de.gymtracker.ui.common.ExerciseDemo(altMotion, Modifier.fillMaxSize(), animate = false) }
-                                Column(Modifier.weight(1f)) {
-                                    Text(alt.name)
-                                    Text(alt.equipment.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        options.others.forEach { o ->
+                            Column {
+                                TextButton(
+                                    onClick = { showSwap = false; viewModel.swapToNeutral(ex.sessionExercise.id, o) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    val altMotion = remember(o.preview.exercise.id) { catalog.motionFor(o.preview.exercise, o.preview.primary) }
+                                    Box(
+                                        Modifier.padding(end = 10.dp).size(48.dp).clip(RoundedCornerShape(10.dp))
+                                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                                    ) { de.gymtracker.ui.common.ExerciseDemo(altMotion, Modifier.fillMaxSize(), animate = false) }
+                                    Column(Modifier.weight(1f)) {
+                                        Text(o.title)
+                                        Text(
+                                            o.preview.exercise.equipment.label + if (o.brands.isNotEmpty()) " · beliebiges Gerät" else "",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                                if (o.brands.isNotEmpty()) {
+                                    androidx.compose.foundation.layout.FlowRow(
+                                        Modifier.padding(start = 70.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        o.brands.forEach { (label, b) ->
+                                            androidx.compose.material3.AssistChip(
+                                                onClick = { showSwap = false; viewModel.swap(ex.sessionExercise.id, b.exercise.id) },
+                                                label = { Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 2) },
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }

@@ -59,6 +59,8 @@ class WorkoutViewModel @Inject constructor(
     private val progression: ProgressionService,
     private val restNotifier: RestNotifier,
     private val settings: SettingsStore,
+    private val exercises: de.gymtracker.data.repo.ExerciseRepository,
+    private val catalog: de.gymtracker.data.machines.MachineCatalog,
 ) : ViewModel() {
 
     val session: StateFlow<SessionFull?> = repo.observeRunning()
@@ -254,11 +256,55 @@ class WorkoutViewModel @Inject constructor(
         viewModelScope.launch { history.value = repo.recentDays(exerciseId) }
     }
 
-    val alternatives = MutableStateFlow<List<ExerciseEntity>>(emptyList())
+    /**
+     * Tausch-Auswahl: [devices] = andere Geräte derselben Bewegung (Hersteller optional, wie ein Attachment),
+     * [others] = Ersatzübungen, je Bewegung zusammengefasst mit ihren Geräten.
+     */
+    data class SwapOptions(
+        val devices: de.gymtracker.data.machines.MovementOption?,
+        val others: List<de.gymtracker.data.machines.MovementOption>,
+        val loaded: Boolean = true,
+    )
+
+    val alternatives = MutableStateFlow(SwapOptions(null, emptyList(), loaded = false))
 
     fun loadAlternatives(sessionExerciseId: Long) {
-        alternatives.value = emptyList()
-        viewModelScope.launch { alternatives.value = repo.alternatives(sessionExerciseId) }
+        alternatives.value = SwapOptions(null, emptyList(), loaded = false)
+        viewModelScope.launch { alternatives.value = buildSwapOptions(sessionExerciseId) }
+    }
+
+    private suspend fun buildSwapOptions(sessionExerciseId: Long): SwapOptions {
+        val mv = de.gymtracker.data.machines.MachineVariants
+        val full = repo.runningSessionId()?.let { repo.getFull(it) }
+        val currentId = full?.exercises?.firstOrNull { it.sessionExercise.id == sessionExerciseId }?.exercise?.id
+        val alts = repo.alternatives(sessionExerciseId, limit = 12)
+        val pool = exercises.activeStrength()
+        val variants = pool.associate { it.exercise.id to mv.variantOf(catalog, it) }
+        fun key(e: de.gymtracker.data.db.entity.ExerciseWithMuscles) = mv.movementKey(variants.getValue(e.exercise.id), e.exercise.id)
+        val byKey = pool.groupBy { key(it) }
+        fun motionsInBase(baseKey: String) = variants.values.filter { it.baseKey == baseKey }.mapNotNull { it.motion }.toSet().size
+        val current = pool.firstOrNull { it.exercise.id == currentId } ?: currentId?.let { exercises.get(it) }
+        val currentKey = current?.let { c -> variants[c.exercise.id]?.let { mv.movementKey(it, c.exercise.id) } }
+        val devices = currentKey?.takeIf { !it.startsWith("id:") }?.let { k ->
+            val members = byKey[k].orEmpty()
+            if (members.size > 1 || members.any { variants.getValue(it.exercise.id).brand != null }) {
+                mv.option(catalog, members, motionsInBase(variants.getValue(members.first().exercise.id).baseKey))
+            } else null
+        }
+        val others = alts.mapNotNull { a -> pool.firstOrNull { it.exercise.id == a.id } }
+            .map { key(it) }
+            .filter { it != currentKey }
+            .distinct()
+            .map { k -> byKey.getValue(k).let { mv.option(catalog, it, motionsInBase(variants.getValue(it.first().exercise.id).baseKey)) } }
+        return SwapOptions(devices, others)
+    }
+
+    /** Tauscht auf die herstellerneutrale Übung einer Bewegung (legt sie bei Bedarf an). */
+    fun swapToNeutral(sessionExerciseId: Long, option: de.gymtracker.data.machines.MovementOption) {
+        viewModelScope.launch {
+            val id = de.gymtracker.data.machines.MachineVariants.ensureNeutral(exercises, catalog, option)
+            swap(sessionExerciseId, id)
+        }
     }
 
     fun swap(sessionExerciseId: Long, newExerciseId: Long) {

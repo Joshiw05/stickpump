@@ -51,7 +51,7 @@ class WorkoutViewModelTest {
         settings = SettingsStore(ctx)
         db = Room.inMemoryDatabaseBuilder(ctx, GymDatabase::class.java).allowMainThreadQueries().build()
         repo = WorkoutRepository(db, db.sessionDao(), db.programDao(), ProgressionService(db))
-        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), settings)
+        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), settings, de.gymtracker.data.repo.ExerciseRepository(db.exerciseDao()), de.gymtracker.data.machines.MachineCatalog(ctx))
     }
 
     @After
@@ -131,7 +131,7 @@ class WorkoutViewModelTest {
     fun defaultRestIsPersistedForNextWorkout() = runTest {
         vm.setDefaultRest(150)
         assertEquals(150, settings.current.restSeconds)
-        val next = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), SettingsStore(ctx))
+        val next = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), SettingsStore(ctx), de.gymtracker.data.repo.ExerciseRepository(db.exerciseDao()), de.gymtracker.data.machines.MachineCatalog(ctx))
         assertEquals(150, next.restSeconds.value)
     }
 
@@ -202,7 +202,8 @@ class WorkoutViewModelTest {
         repo.startSession("T", Instant.now())
         vm.addExercise(ex)
         // Ergebnis von first() verwenden statt .value: die Session kann kurz danach neu laden (flaky NPE).
-        val set = vm.session.first { it?.exercises?.isNotEmpty() == true }!!.exercises.single().sets.single()
+        // Auf Übung UND Satz warten: Room kann die Session zwischen beiden Einfügungen melden.
+        val set = vm.session.first { it?.exercises?.singleOrNull()?.sets?.isNotEmpty() == true }!!.exercises.single().sets.single()
         vm.setCompleted(set.copy(weightKg = 105.0, reps = 5), true)
         vm.session.first { s -> s?.exercises?.single()?.sets?.single()?.isCompleted == true }
         val marks = vm.records.first { it.isNotEmpty() }

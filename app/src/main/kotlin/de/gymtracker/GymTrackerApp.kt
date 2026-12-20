@@ -39,12 +39,13 @@ class GymTrackerApp : Application(), Configuration.Provider {
         // Trainings nach Health Connect schreiben (nur mit Schalter und Berechtigung); holt Ausstehendes nach.
         appScope.launch { runCatching { healthWorkouts.exportPending() } }
         // Automatische Ordner-Sicherung planen und nach jedem beendeten Training anstoßen.
-        appScope.launch { autoBackupScheduler.sync() }
+        // Fehler der Planung (z. B. WorkManager nicht verfügbar) dürfen den Start nicht stören.
+        appScope.launch { runCatching { autoBackupScheduler.sync() } }
         appScope.launch {
             var wasRunning = false
             workoutRepository.observeRunning().collect { running ->
                 if (wasRunning && running == null) {
-                    autoBackupScheduler.backupAfterWorkout()
+                    runCatching { autoBackupScheduler.backupAfterWorkout() }
                     runCatching { healthWorkouts.exportPending() }
                 }
                 wasRunning = running != null

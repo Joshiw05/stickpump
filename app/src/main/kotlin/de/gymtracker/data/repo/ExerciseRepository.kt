@@ -26,6 +26,8 @@ class ExerciseRepository @Inject constructor(
 
     suspend fun getByExternalId(externalId: String): ExerciseEntity? = dao.getByExternalId(externalId)
 
+    suspend fun activeStrength(): List<ExerciseWithMuscles> = dao.activeStrength()
+
     companion object {
         /** Englische Mehrzahl tolerieren: "curls" findet auch "Curl", "dips" auch "Dip". */
         fun searchStem(query: String): String {

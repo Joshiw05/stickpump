@@ -57,7 +57,7 @@ class WorkoutViewModelToolsTest {
         db = Room.inMemoryDatabaseBuilder(ctx, GymDatabase::class.java).allowMainThreadQueries().build()
         repo = WorkoutRepository(db, db.sessionDao(), db.programDao(), ProgressionService(db))
         settings = SettingsStore(ctx)
-        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), settings)
+        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), settings, de.gymtracker.data.repo.ExerciseRepository(db.exerciseDao()), de.gymtracker.data.machines.MachineCatalog(ctx))
         seen.clear()
         timerCollector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher()).launch { vm.restTimer.collect { seen += it } }
     }
