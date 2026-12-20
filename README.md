@@ -3,19 +3,23 @@
 Private, offline-first Android-App zum Tracken von Krafttraining (Kraft und Muskelaufbau).
 Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
 
-## Funktionen
-- Pläne: Smart-Generator (Kraft, Hypertrophie oder beides, wöchentliche Periodisierung, Fokus-Muskelgruppen), eigener Plan-Builder, JSON-Import/Export
-- Mehrere Gym-Profile mit unterschiedlichem Equipment, Gewichtsstapel-Bereiche bei Maschinen
-- Übungsdatenbank mit Demo-Videos (eigener Link oder lokale Datei)
-- Regelbasierte Progression inkl. Smart Progression, RIR 0 bis 6+, volle/Teilwiederholungen, Drop-Sets, Supersätze, Smart Warm-ups
-- Scheibenrechner, Pausen- und Session-Timer, Übungstausch im Training, einfaches Cardio-Tracking
-- Auswertung: Dashboard, Levels-Körperkarte, Volumen je Körperregion, Historie nachträglich bearbeiten
-- Einstellungen (kg/lb), Backup/Restore
-
-Nicht-Ziele: automatisches Conditioning, Mobility, Power-Training, Ernährung, Social.
+> **Mit Claude entwickelt:** Die komplette App (Code, Tests, Dokumentation, Build- und Release-Pipeline) wird vollständig mit [Claude](https://claude.ai) von Anthropic entwickelt.
 
 ## Status
-**Beta** (Version siehe Releases). Ab 2.3.0 gibt es signierte APKs an den GitHub-Releases, ältere Versionen (bis 2.2.0) sind **Alpha** ohne APK. Es ist noch kein voller Release. Unit-Tests laufen in `:core` und `:app`. Fehlerberichte sind willkommen.
+**Beta.** Aktuelle Version und Downloads: [Releases](https://github.com/Joshiw05/stickpump/releases). Ab 2.3.0 hängt an jedem Release eine mit dem Release-Schlüssel signierte APK (Beta). Versionen bis 2.2.0 sind **Alpha** (vor der Signierung, nur Quellcode). Es gibt noch keinen vollen Release, alle Releases sind als Vorabversion markiert. Änderungen je Version: [CHANGELOG.md](CHANGELOG.md).
+
+Hinweis zur Installation: Die APK kommt nicht aus dem Play Store. Android kann beim Installieren nachfragen oder Play Protect meldet "App-Scan empfohlen". Updates funktionieren nur zwischen signierten Versionen (gleiche Signatur); wer eine unsignierte Alpha-/Debug-Version installiert hat, muss vorher in der App ein Backup machen und deinstallieren.
+
+## Funktionen
+- **Pläne:** Smart-Generator (Kraft, Hypertrophie oder beides, wöchentliche Periodisierung, optionaler Deload, Fokus-Muskelgruppen), eigener Plan-Builder, Vorlagen, JSON-Import/Export, Onboarding mit Vorlage, eigenem Plan oder Generator
+- **Training:** nächstes Training nach Wochentag, Übungstausch (Ersatz nach Bewegung), Drop-Sets, Supersätze mit automatischem Wechsel, Smart Warm-ups, Scheibenrechner, Pausen- und Session-Timer, RIR 0 bis 6+, volle und Teilwiederholungen, einfaches Cardio-Tracking
+- **Geräte und Gyms:** mehrere Gym-Profile, Maschinen (Hoist, Hammer Strength, Gym80) nach Bewegung mit optionalem Hersteller, Gewichtsstapel, Hantelbank als Equipment, Spindnummer
+- **Übungen:** Übungsdatenbank mit Varianten (einarmig, beidarmig, abwechselnd) und eigenen 2D-Animationen, Suche auf Deutsch und Englisch
+- **Progression:** regelbasiert und erklärbar (Double Progression, linear, RIR-Autoregulation), Anfänger-Planlogik
+- **Auswertung:** Dashboard, Levels-Körperkarte (Mann und Frau), Volumen je Körperregion, Rekorde, Phasenvergleich, Körperdaten mit Health Connect, Historie nachträglich bearbeiten, CSV-Export
+- **Daten:** Backup/Restore, automatische Sicherung in einen Ordner, Import-Dialog für die Google-Sicherung, kg/lb
+
+Nicht-Ziele: automatisches Conditioning, Mobility, Power-Training, Ernährung, Social.
 
 ## Bauen
 Voraussetzungen: JDK 21, Android SDK (`scripts/setup_android_sdk.sh`), Gradle 8.14.
@@ -23,16 +27,12 @@ Voraussetzungen: JDK 21, Android SDK (`scripts/setup_android_sdk.sh`), Gradle 8.
 gradle :core:test :app:testDebugUnitTest
 gradle :app:assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
 ```
-Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhalb des Repos
-(`-PsigningProps=/pfad/keystore.properties`). Schlüssel gehören nie ins Repository.
+Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhalb des Repos (`-PsigningProps=/pfad/keystore.properties`). Schlüssel gehören nie ins Repository. Die Beta-APKs baut der Workflow [Release APK](.github/workflows/release.yml) automatisch mit Secrets.
 
 ## Aufbau
 - `core/`: reines Kotlin/JVM (Domain, Regeln, Progression, Plangenerator, Tests)
-- `app/`: Jetpack Compose, Room, Hilt
+- `app/`: Jetpack Compose, Room, Hilt (Package `de.gymtracker`)
 - `docs/`: Fortschritt, Backlog, Datenquellen und Lizenzen
 
-## Drittquellen
-Siehe `docs/DATA_SOURCES.md` und die Lizenzseite in der App.
-
-## Versionen
-Alle Versionen stehen als Git-Tags und unter Releases. Änderungen je Version: [CHANGELOG.md](CHANGELOG.md).
+## Lizenz und Drittquellen
+MIT, siehe [LICENSE](LICENSE). Drittquellen und deren Lizenzen: `docs/DATA_SOURCES.md` und die Lizenzseite in der App.
