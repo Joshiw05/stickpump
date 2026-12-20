@@ -109,7 +109,7 @@ jobs:
           newest=""
           for tag in $(gh release list --limit 100 --json tagName --jq '.[].tagName'); do
             n=$(gh release view "$tag" --json assets --jq '[.assets[]|select(.name|endswith(".apk"))]|length')
-            [ "$n" != "0" ] && echo "${tag#v} $tag"
+            if [ "$n" != "0" ]; then echo "${tag#v} $tag"; fi
           done | sort -V | tail -1 > newest.txt
           newest=$(cut -d' ' -f2 newest.txt)
           echo "Neueste Beta: $newest"
