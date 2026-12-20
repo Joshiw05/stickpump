@@ -1,6 +1,16 @@
 package de.gymtracker.ui.nav
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.foundation.background
+import androidx.compose.runtime.CompositionLocalProvider
+import de.gymtracker.ui.common.LocalSharedTransitionScope
+import de.gymtracker.ui.common.LocalZoomVisibilityScope
+import de.gymtracker.ui.common.zoomContainer
+import de.gymtracker.ui.training.ZOOM_TRAININGS
+import de.gymtracker.ui.training.ZOOM_WEIGHT
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -90,6 +100,7 @@ private val rightItems = listOf(
     BarItem(TopLevelDestination.MORE, listOf("more", "exercises", "settings", "body", "body/analysis")),
 )
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun AppNav() {
     val navController = rememberNavController()
@@ -191,10 +202,12 @@ fun AppNav() {
             }
         },
     ) { innerPadding ->
+        // SharedTransitionLayout: Basis für den Kachel-Zoom (Dashboard-Kachel -> Kalender / Körperdaten).
+        SharedTransitionLayout(Modifier.padding(innerPadding)) {
+        CompositionLocalProvider(LocalSharedTransitionScope provides this) {
         NavHost(
             navController = navController,
             startDestination = TopLevelDestination.TODAY.route,
-            modifier = Modifier.padding(innerPadding),
             enterTransition = { NavMotion.enter(initialState.destination.route, targetState.destination.route) },
             exitTransition = { NavMotion.exit(initialState.destination.route, targetState.destination.route) },
             popEnterTransition = { NavMotion.popEnter(initialState.destination.route, targetState.destination.route) },
@@ -215,28 +228,34 @@ fun AppNav() {
                 )
             }
             composable("body") {
-                de.gymtracker.ui.body.BodyDataScreen(
-                    onBack = { navController.popBackStack() },
-                    onOpenSettings = { navController.navigate(TopLevelDestination.SETTINGS.route) },
-                    onOpenAnalysis = { navController.navigate("body/analysis") },
-                )
+                ZoomTarget(this, ZOOM_WEIGHT) {
+                    de.gymtracker.ui.body.BodyDataScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenSettings = { navController.navigate(TopLevelDestination.SETTINGS.route) },
+                        onOpenAnalysis = { navController.navigate("body/analysis") },
+                    )
+                }
             }
             composable("body/analysis") {
                 de.gymtracker.ui.body.BodyAnalysisScreen(onBack = { navController.popBackStack() })
             }
             composable(TopLevelDestination.CALENDAR.route) {
-                de.gymtracker.ui.calendar.CalendarScreen(onOpenSession = { navController.navigate("today/session/$it") })
+                ZoomTarget(this, ZOOM_TRAININGS) {
+                    de.gymtracker.ui.calendar.CalendarScreen(onOpenSession = { navController.navigate("today/session/$it") })
+                }
             }
             composable(TopLevelDestination.PROGRESS.route) { de.gymtracker.ui.progress.ProgressScreen() }
             composable(TopLevelDestination.TODAY.route) {
-                TrainingScreen(
-                    onOpenWorkout = { navController.navigate("today/workout") },
-                    onOpenSession = { navController.navigate("today/session/$it") },
-                    onBackfilled = { navController.navigate("today/session/$it/edit") },
-                    onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
-                    onOpenBody = { navController.navigate("body") },
-                    onOpenHistory = { navController.navigate("today/history") },
-                )
+                CompositionLocalProvider(LocalZoomVisibilityScope provides this) {
+                    TrainingScreen(
+                        onOpenWorkout = { navController.navigate("today/workout") },
+                        onOpenSession = { navController.navigate("today/session/$it") },
+                        onBackfilled = { navController.navigate("today/session/$it/edit") },
+                        onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
+                        onOpenBody = { navController.navigate("body") },
+                        onOpenHistory = { navController.navigate("today/history") },
+                    )
+                }
             }
             composable("today/workout") { entry ->
                 val picked by entry.savedStateHandle.getStateFlow<Long?>("picked", null).collectAsState()
@@ -390,5 +409,18 @@ fun AppNav() {
                 )
             }
         }
+        }
+        }
+    }
+}
+
+/**
+ * Ziel-Screen eines Kachel-Zooms: gleicher Schlüssel wie die Kachel im Dashboard, eigener Hintergrund, damit der
+ * wachsende Container beim Zoomen als Fläche sichtbar ist.
+ */
+@Composable
+private fun ZoomTarget(scope: AnimatedVisibilityScope, key: String, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalZoomVisibilityScope provides scope) {
+        Box(Modifier.zoomContainer(key).fillMaxSize().background(MaterialTheme.colorScheme.background)) { content() }
     }
 }

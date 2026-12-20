@@ -23,7 +23,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -99,8 +98,8 @@ fun PlansScreen(
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = !archived, onClick = { viewModel.showArchived.value = false }, label = { Text("Aktuell") })
-                    FilterChip(selected = archived, onClick = { viewModel.showArchived.value = true }, label = { Text("Archiv") })
+                    de.gymtracker.ui.common.StickFilterChip(selected = !archived, onClick = { viewModel.showArchived.value = false }, label = { Text("Aktuell") })
+                    de.gymtracker.ui.common.StickFilterChip(selected = archived, onClick = { viewModel.showArchived.value = true }, label = { Text("Archiv") })
                     Box(Modifier.weight(1f))
                     OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) {
                         Text("Importieren")
@@ -221,7 +220,7 @@ private fun CreateProgramDialog(onDismiss: () -> Unit, onCreate: (String, Progra
                 Text("Ziel", style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ProgramGoal.entries.forEach {
-                        FilterChip(selected = goal == it, onClick = { goal = it }, label = { Text(it.label()) })
+                        de.gymtracker.ui.common.StickFilterChip(selected = goal == it, onClick = { goal = it }, label = { Text(it.label()) })
                     }
                 }
             }

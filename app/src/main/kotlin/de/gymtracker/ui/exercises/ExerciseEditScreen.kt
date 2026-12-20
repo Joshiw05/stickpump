@@ -18,7 +18,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -159,7 +158,7 @@ private fun EquipmentPicker(selected: Equipment, onSelect: (Equipment) -> Unit) 
 private fun MuscleChips(selected: Set<Muscle>, onToggle: (Muscle) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Muscle.entries.forEach { m ->
-            FilterChip(selected = m in selected, onClick = { onToggle(m) }, label = { Text(m.label) })
+            de.gymtracker.ui.common.StickFilterChip(selected = m in selected, onClick = { onToggle(m) }, label = { Text(m.label) })
         }
     }
 }

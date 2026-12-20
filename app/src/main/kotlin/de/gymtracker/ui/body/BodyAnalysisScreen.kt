@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -293,7 +292,7 @@ private fun BandCard(state: BodyAnalysisState, unit: WeightUnit, vm: BodyAnalysi
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(0.5, 0.75, 1.0, 1.5).forEach { t ->
-                FilterChip(
+                de.gymtracker.ui.common.StickFilterChip(
                     selected = abs(state.bandToleranceKg - t) < 1e-6,
                     onClick = { vm.setBand(center, t) },
                     label = { Text("±${unit.format(t)} ${unit.symbol}") },
@@ -624,7 +623,7 @@ private fun PhaseEditDialog(
                 Text("${day(span.startDay)} – ${day(span.endDay - 1)}", style = MaterialTheme.typography.bodyMedium)
                 Text("Typ", style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PhaseType.entries.forEach { t -> FilterChip(selected = span.type == t, onClick = { onType(t) }, label = { Text(t.label) }) }
+                    PhaseType.entries.forEach { t -> de.gymtracker.ui.common.StickFilterChip(selected = span.type == t, onClick = { onType(t) }, label = { Text(t.label) }) }
                 }
                 if (!isLast) {
                     Text("Ende verschieben", style = MaterialTheme.typography.titleSmall)
@@ -635,7 +634,7 @@ private fun PhaseEditDialog(
                     Text("Teilen", style = MaterialTheme.typography.titleSmall)
                     DayStepper(splitAt, onChange = { splitAt = it }, min = span.startDay + 1, max = span.endDay - 1)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PhaseType.entries.forEach { t -> FilterChip(selected = splitType == t, onClick = { splitType = t }, label = { Text("danach ${t.label}") }) }
+                        PhaseType.entries.forEach { t -> de.gymtracker.ui.common.StickFilterChip(selected = splitType == t, onClick = { splitType = t }, label = { Text("danach ${t.label}") }) }
                     }
                     TextButton(onClick = { onSplit(splitAt, splitType) }) { Text("Ab ${day(splitAt)} teilen") }
                 }

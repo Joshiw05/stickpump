@@ -29,7 +29,6 @@ import androidx.compose.material3.Card
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.navigationBarsPadding
 import de.gymtracker.ui.theme.appColors
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -159,7 +158,7 @@ private fun OverviewTab(vm: ProgressViewModel) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Letzte ${weekly.size} Wochen", style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Metric.entries.forEach { m -> FilterChip(selected = metric == m, onClick = { metric = m }, label = { Text(m.label) }) }
+                Metric.entries.forEach { m -> de.gymtracker.ui.common.StickFilterChip(selected = metric == m, onClick = { metric = m }, label = { Text(m.label) }) }
                 de.gymtracker.ui.common.InfoButton(if (metric == Metric.SETS) de.gymtracker.core.glossary.GlossaryTerm.WORKING_SET else de.gymtracker.core.glossary.GlossaryTerm.VOLUME)
             }
             val idx = if (selected in weekly.indices) selected else weekly.lastIndex
@@ -366,16 +365,16 @@ private fun LevelsTab(vm: ProgressViewModel) {
         Column {
             Text("Referenz", style = MaterialTheme.typography.labelMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = res.sex == Sex.MALE, onClick = { vm.setSex(Sex.MALE) }, label = { Text("Männer") })
-                FilterChip(selected = res.sex == Sex.FEMALE, onClick = { vm.setSex(Sex.FEMALE) }, label = { Text("Frauen") })
+                de.gymtracker.ui.common.StickFilterChip(selected = res.sex == Sex.MALE, onClick = { vm.setSex(Sex.MALE) }, label = { Text("Männer") })
+                de.gymtracker.ui.common.StickFilterChip(selected = res.sex == Sex.FEMALE, onClick = { vm.setSex(Sex.FEMALE) }, label = { Text("Frauen") })
             }
         }
     }
 
     var recoveryMode by rememberSaveable { mutableStateOf(false) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(selected = !recoveryMode, onClick = { recoveryMode = false }, label = { Text("Level") })
-        FilterChip(selected = recoveryMode, onClick = { recoveryMode = true }, label = { Text("Erholung") })
+        de.gymtracker.ui.common.StickFilterChip(selected = !recoveryMode, onClick = { recoveryMode = false }, label = { Text("Level") })
+        de.gymtracker.ui.common.StickFilterChip(selected = recoveryMode, onClick = { recoveryMode = true }, label = { Text("Erholung") })
     }
     if (recoveryMode) {
         RecoveryMap(vm)

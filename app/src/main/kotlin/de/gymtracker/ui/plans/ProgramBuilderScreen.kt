@@ -39,7 +39,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -155,7 +154,7 @@ fun ProgramBuilderScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(weeks.size) { i ->
-                            FilterChip(
+                            de.gymtracker.ui.common.StickFilterChip(
                                 selected = i == weekIdx,
                                 onClick = { viewModel.selectedWeek.value = i },
                                 label = { Text("W${i + 1}" + if (weeks[i].week.isDeload) " (Deload)" else "") },
@@ -480,7 +479,7 @@ private fun HeaderDialog(name: String, goal: ProgramGoal, notes: String, onDismi
             Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(n, { n = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ProgramGoal.entries.forEach { FilterChip(selected = g == it, onClick = { g = it }, label = { Text(it.label()) }) }
+                    ProgramGoal.entries.forEach { de.gymtracker.ui.common.StickFilterChip(selected = g == it, onClick = { g = it }, label = { Text(it.label()) }) }
                 }
                 OutlinedTextField(no, { no = it }, label = { Text("Notizen") }, modifier = Modifier.fillMaxWidth())
             }
@@ -540,7 +539,7 @@ private fun SchemeDialog(
                 }
                 LabelWithInfo("Progression", rule.glossary(), MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ProgressionRule.entries.forEach { FilterChip(selected = rule == it, onClick = { rule = it }, label = { Text(it.label()) }) }
+                    ProgressionRule.entries.forEach { de.gymtracker.ui.common.StickFilterChip(selected = rule == it, onClick = { rule = it }, label = { Text(it.label()) }) }
                 }
                 OutlinedTextField(notes, { notes = it }, label = { Text("Notiz") }, modifier = Modifier.fillMaxWidth())
                 if (scheme == null) Text("Bitte gültige Werte eingeben (Wdh. von ≤ bis, RIR 0–6).", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -580,8 +579,8 @@ private fun BulkSchemeDialog(onDismiss: () -> Unit, onSave: (SetScheme, Boolean)
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = !onlyWeek, onClick = { onlyWeek = false }, label = { Text("Ganzer Plan") })
-                    FilterChip(selected = onlyWeek, onClick = { onlyWeek = true }, label = { Text("Nur diese Woche") })
+                    de.gymtracker.ui.common.StickFilterChip(selected = !onlyWeek, onClick = { onlyWeek = false }, label = { Text("Ganzer Plan") })
+                    de.gymtracker.ui.common.StickFilterChip(selected = onlyWeek, onClick = { onlyWeek = true }, label = { Text("Nur diese Woche") })
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(setCount, { setCount = it.filter(Char::isDigit) }, label = { Text("Sätze") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
@@ -594,7 +593,7 @@ private fun BulkSchemeDialog(onDismiss: () -> Unit, onSave: (SetScheme, Boolean)
                 OutlinedTextField(rest, { rest = it.filter(Char::isDigit) }, label = { Text("Pause (s)") }, trailingIcon = { InfoButton(GlossaryTerm.REST) }, singleLine = true, keyboardOptions = num, modifier = Modifier.fillMaxWidth())
                 LabelWithInfo("Progression", rule.glossary(), MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ProgressionRule.entries.forEach { FilterChip(selected = rule == it, onClick = { rule = it }, label = { Text(it.label()) }) }
+                    ProgressionRule.entries.forEach { de.gymtracker.ui.common.StickFilterChip(selected = rule == it, onClick = { rule = it }, label = { Text(it.label()) }) }
                 }
                 if (scheme == null) Text("Bitte gültige Werte eingeben (Wdh. von ≤ bis, RIR 0–6).", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }

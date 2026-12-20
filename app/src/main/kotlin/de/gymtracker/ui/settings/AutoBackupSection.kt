@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -83,7 +82,7 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = hiltViewModel()) {
             Text("Intervall", style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BackupInterval.entries.forEach { i ->
-                    FilterChip(selected = config.interval == i, onClick = { viewModel.setInterval(i) }, label = { Text(i.label) })
+                    de.gymtracker.ui.common.StickFilterChip(selected = config.interval == i, onClick = { viewModel.setInterval(i) }, label = { Text(i.label) })
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

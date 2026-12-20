@@ -45,7 +45,6 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -240,7 +239,7 @@ private fun PlanPage(viewModel: OnboardingViewModel) {
             LabelWithInfo("Ziel", goalTerm(form.goal))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProgramGoal.entries.forEach { g ->
-                    FilterChip(selected = form.goal == g, onClick = { viewModel.update { it.copy(goal = g) } }, label = { Text(g.label()) })
+                    de.gymtracker.ui.common.StickFilterChip(selected = form.goal == g, onClick = { viewModel.update { it.copy(goal = g) } }, label = { Text(g.label()) })
                 }
             }
         }
@@ -248,30 +247,30 @@ private fun PlanPage(viewModel: OnboardingViewModel) {
             LabelWithInfo("Erfahrung", GlossaryTerm.EXPERIENCE)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Experience.entries.forEach { e ->
-                    FilterChip(selected = form.experience == e, onClick = { viewModel.update { it.copy(experience = e) } }, label = { Text(e.label) })
+                    de.gymtracker.ui.common.StickFilterChip(selected = form.experience == e, onClick = { viewModel.update { it.copy(experience = e) } }, label = { Text(e.label) })
                 }
             }
             Text(form.experience.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             LabelWithInfo("Ziel", goalTerm(form.goal))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProgramGoal.entries.forEach { g ->
-                    FilterChip(selected = form.goal == g, onClick = { viewModel.update { it.copy(goal = g) } }, label = { Text(g.label()) })
+                    de.gymtracker.ui.common.StickFilterChip(selected = form.goal == g, onClick = { viewModel.update { it.copy(goal = g) } }, label = { Text(g.label()) })
                 }
             }
             LabelWithInfo("Trainingstage pro Woche", GlossaryTerm.SPLIT)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                (2..6).forEach { d -> FilterChip(selected = form.days == d, onClick = { viewModel.update { it.copy(days = d) } }, label = { Text("$d") }) }
+                (2..6).forEach { d -> de.gymtracker.ui.common.StickFilterChip(selected = form.days == d, onClick = { viewModel.update { it.copy(days = d) } }, label = { Text("$d") }) }
             }
             Text("Dauer pro Training", style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(45, 60, 75, 90).forEach { m ->
-                    FilterChip(selected = form.minutes == m, onClick = { viewModel.update { it.copy(minutes = m) } }, label = { Text("$m min") })
+                    de.gymtracker.ui.common.StickFilterChip(selected = form.minutes == m, onClick = { viewModel.update { it.copy(minutes = m) } }, label = { Text("$m min") })
                 }
             }
             LabelWithInfo("Fokus-Muskeln (optional, bis zu ${OnboardingPlanForm.MAX_FOCUS})", GlossaryTerm.FOCUS)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 de.gymtracker.core.model.Muscle.entries.filter { it != de.gymtracker.core.model.Muscle.NECK }.forEach { m ->
-                    FilterChip(
+                    de.gymtracker.ui.common.StickFilterChip(
                         selected = m in form.focus,
                         enabled = m in form.focus || form.focus.size < OnboardingPlanForm.MAX_FOCUS,
                         onClick = { viewModel.update { it.copy(focus = if (m in it.focus) it.focus - m else it.focus + m) } },

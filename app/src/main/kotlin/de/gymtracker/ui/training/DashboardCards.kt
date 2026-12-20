@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.zoomContainer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -44,9 +45,16 @@ fun InsightCard(
     description: String,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    zoomKey: String? = null,
     chart: @Composable () -> Unit,
 ) {
-    AppCard(modifier = modifier.semantics(mergeDescendants = true) { contentDescription = description }, onClick = onClick) {
+    // Mit zoomKey wächst die Kachel beim Antippen als Container zum Ziel-Screen (siehe zoomContainer).
+    val zoom = if (zoomKey != null) Modifier.zoomContainer(zoomKey) else Modifier
+    AppCard(
+        modifier = modifier.then(zoom).semantics(mergeDescendants = true) { contentDescription = description },
+        onClick = onClick,
+        animateSize = false,
+    ) {
         Text(title, style = MaterialTheme.typography.titleMedium)
         Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // Höhe passt für das Wochenraster (Kopfzeile + 5 Wochen); beide Karten nebeneinander bleiben gleich hoch.
@@ -63,6 +71,10 @@ fun InsightCard(
 }
 
 private val CHART_HEIGHT = 108.dp
+
+/** Schlüssel für den Kachel-Zoom: gleicher Wert auf Kachel und Ziel-Screen (siehe AppNav). */
+const val ZOOM_TRAININGS = "zoom-trainings"
+const val ZOOM_WEIGHT = "zoom-weight"
 
 /** Balken der Arbeitssätze pro Training (ältestes links). */
 @Composable
@@ -215,12 +227,12 @@ fun DashboardSections(
                 title = workoutsTitle, subtitle = habitsSubtitle, value = thisWeekText.substringBefore(' '),
                 unit = thisWeekText.substringAfter(' ', ""),
                 description = "$workoutsTitle, $habitsSubtitle: $thisWeekText",
-                modifier = Modifier.weight(1f), onClick = onOpenCalendar,
+                modifier = Modifier.weight(1f), onClick = onOpenCalendar, zoomKey = ZOOM_TRAININGS,
             ) { WeekTiles(habitDays, colors.coral, colors.tileOff, tile = 9.dp) }
             InsightCard(
                 title = weightTitle, subtitle = weightSubtitle, value = bodyWeightText, unit = weightUnit,
                 description = "$weightTitle: $bodyWeightText $weightUnit",
-                modifier = Modifier.weight(1f), onClick = onOpenBody,
+                modifier = Modifier.weight(1f), onClick = onOpenBody, zoomKey = ZOOM_WEIGHT,
             ) { MiniLine(weightTrend, colors.violet) }
         }
     }

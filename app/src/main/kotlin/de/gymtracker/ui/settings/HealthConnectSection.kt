@@ -11,7 +11,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -280,7 +279,7 @@ fun HealthConnectSection(vm: HealthConnectViewModel = hiltViewModel()) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Switch(checked = adopt, onCheckedChange = vm::setAdopt)
+            de.gymtracker.ui.common.StickSwitch(checked = adopt, onCheckedChange = vm::setAdopt)
         }
         if (ui.availability == HcAvailability.AVAILABLE) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -293,7 +292,7 @@ fun HealthConnectSection(vm: HealthConnectViewModel = hiltViewModel()) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Switch(
+                de.gymtracker.ui.common.StickSwitch(
                     checked = writeWorkouts && ui.writePermitted,
                     onCheckedChange = { on ->
                         if (on && !ui.writePermitted) writeLauncher.launch(vm.allPermissions) else vm.setWriteWorkouts(on)

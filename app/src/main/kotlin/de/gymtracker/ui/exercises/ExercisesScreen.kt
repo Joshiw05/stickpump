@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -41,7 +40,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -283,14 +281,14 @@ private fun MuscleSheet(
     onSubgroup: (MuscleSubgroup?) -> Unit,
 ) {
     SheetTitle("Muskel", color)
-    FilterChip(selected = muscle == null, onClick = { onMuscle(null) }, label = { Text("Alle Muskeln") }, colors = tintedChipColors(color))
+    de.gymtracker.ui.common.StickFilterChip(selected = muscle == null, onClick = { onMuscle(null) }, label = { Text("Alle Muskeln") }, colors = tintedChipColors(color))
     // Gegliedert nach Körperregion; Unterkategorien erscheinen direkt unter dem gewählten Muskel.
     for (region in BodyRegion.entries) {
         val muscles = Muscle.entries.filter { it.region == region }
         Text(region.label, style = MaterialTheme.typography.labelLarge, color = color, fontWeight = FontWeight.SemiBold)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             muscles.forEach { m ->
-                FilterChip(
+                de.gymtracker.ui.common.StickFilterChip(
                     selected = muscle == m,
                     onClick = { onMuscle(if (muscle == m) null else m) },
                     label = { Text(m.label) },
@@ -306,9 +304,9 @@ private fun MuscleSheet(
             ) {
                 Text("${muscle?.label}: Bereich", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = subgroup == null, onClick = { onSubgroup(null) }, label = { Text("Alle") }, colors = tintedChipColors(color))
+                    de.gymtracker.ui.common.StickFilterChip(selected = subgroup == null, onClick = { onSubgroup(null) }, label = { Text("Alle") }, colors = tintedChipColors(color))
                     subs.forEach { sg ->
-                        FilterChip(
+                        de.gymtracker.ui.common.StickFilterChip(
                             selected = subgroup == sg,
                             onClick = { onSubgroup(if (subgroup == sg) null else sg) },
                             label = { Text(sg.label) },
@@ -334,7 +332,7 @@ private fun EquipmentSheet(selected: Set<Equipment>, color: Color, onToggle: (Eq
         Text(title, style = MaterialTheme.typography.labelLarge, color = color, fontWeight = FontWeight.SemiBold)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             list.forEach { e ->
-                FilterChip(selected = e in selected, onClick = { onToggle(e) }, label = { Text(e.label) }, colors = tintedChipColors(color))
+                de.gymtracker.ui.common.StickFilterChip(selected = e in selected, onClick = { onToggle(e) }, label = { Text(e.label) }, colors = tintedChipColors(color))
             }
         }
     }
@@ -345,9 +343,9 @@ private fun EquipmentSheet(selected: Set<Equipment>, color: Color, onToggle: (Eq
 private fun BrandSheet(viewModel: ExercisesViewModel, brand: String?, line: String?, color: Color) {
     SheetTitle("Hersteller", color)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(selected = brand == null, onClick = { viewModel.selectBrand(null) }, label = { Text("Alle") }, colors = tintedChipColors(color))
+        de.gymtracker.ui.common.StickFilterChip(selected = brand == null, onClick = { viewModel.selectBrand(null) }, label = { Text("Alle") }, colors = tintedChipColors(color))
         viewModel.catalog.index.brands.forEach { b ->
-            FilterChip(
+            de.gymtracker.ui.common.StickFilterChip(
                 selected = brand == b,
                 onClick = { viewModel.selectBrand(if (brand == b) null else b) },
                 label = { Text(b) },
@@ -359,7 +357,7 @@ private fun BrandSheet(viewModel: ExercisesViewModel, brand: String?, line: Stri
         Text("Linie", style = MaterialTheme.typography.labelLarge, color = color, fontWeight = FontWeight.SemiBold)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             viewModel.catalog.index.lines(brand).forEach { l ->
-                FilterChip(selected = line == l, onClick = { viewModel.selectLine(l) }, label = { Text(l) }, colors = tintedChipColors(color))
+                de.gymtracker.ui.common.StickFilterChip(selected = line == l, onClick = { viewModel.selectLine(l) }, label = { Text(l) }, colors = tintedChipColors(color))
             }
         }
     }
@@ -373,14 +371,14 @@ private fun OptionsSheet(strengthOnly: Boolean, gymOnly: Boolean, onStrength: (B
             Text(stringResource(R.string.exercises_strength_only))
             Text("Dehnen, Cardio und Plyometrie ausblenden", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = strengthOnly, onCheckedChange = onStrength)
+        de.gymtracker.ui.common.StickSwitch(checked = strengthOnly, onCheckedChange = onStrength)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("Nur mein Gym")
             Text("Nur Übungen mit Geräten aus deinem Standard-Gym", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = gymOnly, onCheckedChange = onGym)
+        de.gymtracker.ui.common.StickSwitch(checked = gymOnly, onCheckedChange = onGym)
     }
 }
 

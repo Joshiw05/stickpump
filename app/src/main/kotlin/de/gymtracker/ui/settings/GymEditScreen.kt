@@ -19,7 +19,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -144,7 +143,7 @@ private fun GymForm(profile: GymProfileEntity, onSave: (GymProfileEntity) -> Uni
         Text("Verfügbares Equipment", style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Equipment.entries.forEach { e ->
-                FilterChip(
+                de.gymtracker.ui.common.StickFilterChip(
                     selected = e in equipment,
                     onClick = { equipment = if (e in equipment) equipment - e else equipment + e },
                     label = { Text(e.label) },

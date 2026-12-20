@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
@@ -92,7 +91,7 @@ fun SettingsScreen(
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 WeightUnit.entries.forEach { u ->
-                    FilterChip(selected = settings.unit == u, onClick = { viewModel.setUnit(u) }, label = { Text(u.symbol) })
+                    de.gymtracker.ui.common.StickFilterChip(selected = settings.unit == u, onClick = { viewModel.setUnit(u) }, label = { Text(u.symbol) })
                 }
             }
             Text(
@@ -108,11 +107,11 @@ fun SettingsScreen(
         ListItem(
             headlineContent = { Text("RIR anzeigen") },
             supportingContent = { Text("Wiederholungen in Reserve im Training und in Plänen") },
-            trailingContent = { androidx.compose.material3.Switch(checked = settings.showRir, onCheckedChange = viewModel::setShowRir) },
+            trailingContent = { de.gymtracker.ui.common.StickSwitch(checked = settings.showRir, onCheckedChange = viewModel::setShowRir) },
         )
         ListItem(
             headlineContent = { Text("Pausenzeiten in Plänen anzeigen") },
-            trailingContent = { androidx.compose.material3.Switch(checked = settings.showRestTimes, onCheckedChange = viewModel::setShowRestTimes) },
+            trailingContent = { de.gymtracker.ui.common.StickSwitch(checked = settings.showRestTimes, onCheckedChange = viewModel::setShowRestTimes) },
         )
 
         SectionTitle("Pausentimer")
