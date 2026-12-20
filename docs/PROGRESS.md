@@ -548,3 +548,10 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   darunter Ersatzübungen je Bewegung zusammengefasst, Geräte als Chips. Gemeinsame Logik `data/machines/MachineVariants`
   (auch für die Bibliothek, inkl. Anlegen der neutralen Übung). Test `SwapOptionsTest` (Gym80-Beinstrecker 3001).
 - App-Start: Planung der Ordner-Sicherung in `runCatching` (WorkManager-Fehler störten unter Robolectric andere Tests, auf Geräten wäre es ein stiller Absturz im Hintergrund gewesen).
+
+## 2.3.4 – Wochentag im Tagesnamen, "heute erledigt" (Tests grün, nie auf Gerät)
+- Fehler vom Gerät: Pläne mit Namen wie "Di · Brust Workout" zeigten doppelte Wochentage ("Mo · Di · Brust Workout"), weil die App den
+  zugewiesenen Wochentag davorsetzte. Jetzt gilt ein Kürzel im Namen als Wochentag des Tages (`WeekdaySchedule.assignNamed`, eigene Zuordnung
+  hat Vorrang) und wird in Anzeigen und Trainingsnamen ausgeblendet (`cleanName`). Die gespeicherten Namen bleiben unverändert.
+- Dashboard-Karte: oben steht das Training des heutigen Wochentags; ist es heute schon beendet, steht dort "Heute erledigt" mit Dauer,
+  Übungen, Arbeitssätzen und Volumen, darunter "Als Nächstes · <Wochentag>". An Ruhetagen "Heute Ruhetag · nächstes am …".

@@ -239,23 +239,28 @@ class ProgramRepository @Inject constructor(
         val nextId = ProgramCursor.next(flat.map { it.second.day.id }, lastDone) ?: return null
         var (week, day) = flat.first { it.second.day.id == nextId }
         val weekDayList = week.days.sortedBy { it.day.dayIndex }
-        val weekdays = de.gymtracker.core.program.WeekdaySchedule.assign(weekDayList.size, overrides(program.id))
+        val weekdays = de.gymtracker.core.program.WeekdaySchedule.assignNamed(weekDayList.map { it.day.name }, overrides(program.id))
         var scheduledToday = true
         if (today != null) {
             val pick = de.gymtracker.core.program.WeekdaySchedule.pick(weekdays, today)
-            if (pick != null && weekDayList[pick.index].day.id != lastDone) {
-                day = weekDayList[pick.index]
-                scheduledToday = pick.today
+            if (pick != null) {
+                if (weekDayList[pick.index].day.id != lastDone) {
+                    day = weekDayList[pick.index]
+                    scheduledToday = pick.today
+                } else {
+                    // Der für heute (oder als Nächstes) geplante Tag ist schon erledigt: Reihenfolge entscheidet, nicht "heute".
+                    scheduledToday = false
+                }
             }
         }
         return NextDay(
             program = program,
             dayId = day.day.id,
-            dayName = day.day.name,
+            dayName = de.gymtracker.core.program.WeekdaySchedule.cleanName(day.day.name),
             weekNumber = week.week.weekIndex + 1,
             totalWeeks = weeks.size,
             exerciseCount = day.exercises.size,
-            weekDays = weekDayList.map { it.day.id to it.day.name },
+            weekDays = weekDayList.map { it.day.id to de.gymtracker.core.program.WeekdaySchedule.cleanName(it.day.name) },
             weekdays = weekDayList.mapIndexed { i, d -> d.day.id to weekdays[i] }.toMap(),
             scheduledToday = scheduledToday,
         )

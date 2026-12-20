@@ -60,7 +60,7 @@ class WorkoutRepository @Inject constructor(
         val gymId = gymProfileId ?: db.gymProfileDao().getDefault()?.id
         val sessionId = dao.insertSession(
             WorkoutSessionEntity(
-                name = day.day.name,
+                name = de.gymtracker.core.program.WeekdaySchedule.cleanName(day.day.name),
                 startedAt = now,
                 programDayId = dayId,
                 gymProfileId = gymId,

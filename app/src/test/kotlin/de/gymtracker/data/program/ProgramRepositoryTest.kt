@@ -283,6 +283,46 @@ class ProgramRepositoryTest {
     }
 
     @Test
+    fun weekdayPrefixInDayNameDefinesScheduleAndIsHiddenInNames() = runTest {
+        val id = repo.createProgram("Woche", ProgramGoal.HYPERTROPHY, t0)
+        val week = repo.getFull(id)!!.weeks.single()
+        val d1 = week.days.single().day
+        repo.renameDay(d1, "Di · Brust Workout")
+        val d2 = repo.addDay(week.week.id, "Sa · Beine Workout")
+        repo.setActive(id)
+        val tue = assertNotNull(repo.nextDay(java.time.DayOfWeek.TUESDAY))
+        assertEquals(d1.id, tue.dayId)
+        assertEquals("Brust Workout", tue.dayName)
+        assertTrue(tue.scheduledToday)
+        assertEquals(listOf(d1.id to "Brust Workout", d2 to "Beine Workout"), tue.weekDays)
+        // Sonntag: kein Trainingstag, nächster geplanter ist der Dienstag der neuen Woche (Reihenfolge ab Sonntag: Di)
+        val sun = assertNotNull(repo.nextDay(java.time.DayOfWeek.SUNDAY))
+        assertEquals(d1.id, sun.dayId)
+        assertTrue(!sun.scheduledToday)
+    }
+
+    @Test
+    fun scheduledDayAlreadyDoneTodayIsNotShownAsToday() = runTest {
+        val id = repo.createProgram("Woche", ProgramGoal.HYPERTROPHY, t0)
+        val week = repo.getFull(id)!!.weeks.single()
+        val d1 = week.days.single().day
+        repo.renameDay(d1, "Di · Brust")
+        val d2 = repo.addDay(week.week.id, "So · Beine")
+        repo.addExercise(d2, bench(), ProgramGoal.HYPERTROPHY)
+        repo.setActive(id)
+        val sun = assertNotNull(repo.nextDay(java.time.DayOfWeek.SUNDAY))
+        assertEquals(d2, sun.dayId)
+        assertTrue(sun.scheduledToday)
+        val s = workouts.startFromDay(d2, t0)
+        workouts.getFull(s)!!.exercises.single().sets.forEach { workouts.updateSet(it.copy(weightKg = 60.0, reps = 8, isCompleted = true)) }
+        assertEquals(FinishResult.SAVED, workouts.finish(s, t0.plusSeconds(1800)))
+        // Sonntag-Training ist erledigt: Vorschlag ist das nächste der Reihenfolge, aber nicht "heute".
+        val after = assertNotNull(repo.nextDay(java.time.DayOfWeek.SUNDAY))
+        assertEquals(d1.id, after.dayId)
+        assertTrue(!after.scheduledToday)
+    }
+
+    @Test
     fun nextDayCyclesAndStartFromDayCreatesPlannedSession() = runTest {
         val id = repo.createProgram("PPL", ProgramGoal.HYPERTROPHY, t0)
         val week = repo.getFull(id)!!.weeks.single()

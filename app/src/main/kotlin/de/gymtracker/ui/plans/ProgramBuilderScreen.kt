@@ -85,6 +85,7 @@ fun ProgramBuilderScreen(
     var weekMenu by remember { mutableStateOf(false) }
     var editScheme by remember { mutableStateOf<PlannedExerciseWithSets?>(null) }
     var renameDay by remember { mutableStateOf<ProgramDayEntity?>(null) }
+    var weekdayDayNames by remember { mutableStateOf(emptyList<String>()) }
     var weekdayFor by remember { mutableStateOf<Pair<Int, Int>?>(null) } // Position, Anzahl Tage
     val weekdayOverrides by viewModel.weekdayOverrides.collectAsState()
     var deleteDay by remember { mutableStateOf<ProgramDayEntity?>(null) }
@@ -180,7 +181,7 @@ fun ProgramBuilderScreen(
             val days = week.days.sortedBy { it.day.dayIndex }
             // Jede Übung ist ein eigenes Lazy-Item (statt alle Übungen eines Tages in einer Karte),
             // damit beim Scrollen nur sichtbare Zeilen komponiert und gezeichnet werden.
-            val weekdays = de.gymtracker.core.program.WeekdaySchedule.assign(days.size, weekdayOverrides)
+            val weekdays = de.gymtracker.core.program.WeekdaySchedule.assignNamed(days.map { it.day.name }, weekdayOverrides)
             days.forEachIndexed { pos, day ->
                 val dayId = day.day.id
                 val exercises = day.exercises.sortedBy { it.plannedExercise.position }
@@ -193,7 +194,7 @@ fun ProgramBuilderScreen(
                         onRename = { renameDay = day.day },
                         onDelete = { deleteDay = day.day },
                         weekday = de.gymtracker.core.program.WeekdaySchedule.longLabel(weekdays[pos]),
-                        onWeekday = { weekdayFor = pos to days.size },
+                        onWeekday = { weekdayDayNames = days.map { it.day.name }; weekdayFor = pos to days.size },
                     )
                 }
                 if (open) {
@@ -255,7 +256,7 @@ Box(Modifier.animateItem()) {
         )
     }
     weekdayFor?.let { (pos, count) ->
-        val current = de.gymtracker.core.program.WeekdaySchedule.assign(count, weekdayOverrides)[pos]
+        val current = de.gymtracker.core.program.WeekdaySchedule.assignNamed(List(count) { i -> weekdayDayNames.getOrElse(i) { "" } }, weekdayOverrides)[pos]
         AlertDialog(
             onDismissRequest = { weekdayFor = null },
             title = { Text("Wochentag festlegen") },
@@ -341,7 +342,7 @@ private fun DayHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(day.day.name, style = MaterialTheme.typography.titleMedium)
+                Text(de.gymtracker.core.program.WeekdaySchedule.cleanName(day.day.name), style = MaterialTheme.typography.titleMedium)
                 Text(
                     "$weekday · " + if (count == 1) "1 Übung" else "$count Übungen",
                     style = MaterialTheme.typography.bodySmall,

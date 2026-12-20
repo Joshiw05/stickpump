@@ -19,6 +19,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -100,9 +102,29 @@ fun TrainingScreen(
                         Card(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 val wd = next.weekdays[next.dayId]
+                                // Heute schon ein Plantraining beendet? Dann steht oben "erledigt" mit den Eckdaten.
+                                val doneToday = history.firstOrNull { h ->
+                                    h.session.endedAt != null && h.session.programDayId in next.weekDays.map { it.first } &&
+                                        h.session.startedAt.atZone(zone).toLocalDate() == today
+                                }
+                                if (doneToday != null) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Icon(androidx.compose.material.icons.Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                        Column {
+                                            Text("Heute erledigt: ${doneToday.session.name.ifBlank { "Training" }}", style = MaterialTheme.typography.titleMedium)
+                                            Text(
+                                                "${doneToday.session.duration()?.toMinutes() ?: 0} Min. · ${doneToday.exerciseCount} Übungen · ${doneToday.workingSets} Arbeitssätze · ${unit.formatTonnage(doneToday.tonnageKg)}",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
+                                    androidx.compose.material3.HorizontalDivider()
+                                }
                                 Text(
                                     when {
                                         wd == null -> "Nächstes Training"
+                                        doneToday != null -> "Als Nächstes · ${de.gymtracker.core.program.WeekdaySchedule.longLabel(wd)}"
                                         next.scheduledToday -> "Heute · ${de.gymtracker.core.program.WeekdaySchedule.longLabel(wd)}"
                                         else -> "Heute Ruhetag · nächstes am ${de.gymtracker.core.program.WeekdaySchedule.longLabel(wd)}"
                                     },

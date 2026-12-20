@@ -42,6 +42,25 @@ object WeekdaySchedule {
         return Pick(0, false)
     }
 
+    private val NAME_PREFIX = Regex("""^\s*(Mo|Di|Mi|Do|Fr|Sa|So)\.?\s*[·:\-–]\s*""")
+
+    private fun fromShort(s: String): DayOfWeek? = DayOfWeek.entries.firstOrNull { shortLabel(it) == s }
+
+    /** Wochentag, der im Tagesnamen steht ("Di · Brust Workout" → Dienstag), sonst null. */
+    fun weekdayInName(name: String): DayOfWeek? = NAME_PREFIX.find(name)?.groupValues?.get(1)?.let(::fromShort)
+
+    /** Tagesname ohne eingebautes Wochentagskürzel ("Di · Brust Workout" → "Brust Workout"). */
+    fun cleanName(name: String): String = NAME_PREFIX.replaceFirst(name, "").ifBlank { name }
+
+    /**
+     * Wochentage der Tage einer Woche: eigene Zuordnung, sonst ein Kürzel im Namen (importierte oder
+     * erzeugte Pläne), sonst die Standardverteilung.
+     */
+    fun assignNamed(names: List<String>, overrides: Map<Int, DayOfWeek>): List<DayOfWeek> {
+        val base = defaults(names.size)
+        return List(names.size) { overrides[it] ?: weekdayInName(names[it]) ?: base[it] }
+    }
+
     fun shortLabel(d: DayOfWeek): String = when (d) {
         DayOfWeek.MONDAY -> "Mo"
         DayOfWeek.TUESDAY -> "Di"
