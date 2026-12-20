@@ -41,5 +41,9 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 - `app/`: Jetpack Compose, Room, Hilt (Package `de.gymtracker`)
 - `docs/`: Fortschritt, Backlog, Datenquellen und Lizenzen
 
+## Datenschutz
+
+Siehe [PRIVACY.md](PRIVACY.md): Daten bleiben auf dem Gerät, kein Server, optionale Google-Drive-Sicherung nur im privaten App-Ordner.
+
 ## Lizenz und Drittquellen
 MIT, siehe [LICENSE](LICENSE). Drittquellen und deren Lizenzen: `docs/DATA_SOURCES.md` und die Lizenzseite in der App.
