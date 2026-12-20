@@ -24,7 +24,7 @@ Hinweis zur Installation: Die APK kommt nicht aus dem Play Store. Android kann b
 - **Übungen:** Übungsdatenbank mit Varianten (einarmig, beidarmig, abwechselnd) und eigenen 2D-Animationen, Suche auf Deutsch und Englisch
 - **Progression:** regelbasiert und erklärbar (Double Progression, linear, RIR-Autoregulation), Anfänger-Planlogik
 - **Auswertung:** Dashboard, Levels-Körperkarte (Mann und Frau), Volumen je Körperregion, Rekorde, Phasenvergleich, Körperdaten mit Health Connect, Historie nachträglich bearbeiten, CSV-Export
-- **Daten:** Backup/Restore, automatische Sicherung in einen Ordner, Import-Dialog für die Google-Sicherung, kg/lb
+- **Daten:** Backup/Restore, automatische Sicherung in einen Ordner oder optional direkt in Google Drive (versteckter App-Bereich), Import-Dialog für die Google-Sicherung, kg/lb
 
 Nicht-Ziele: automatisches Conditioning, Mobility, Power-Training, Ernährung, Social.
 

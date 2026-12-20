@@ -28,6 +28,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("2.5.0", listOf(
+            "Optional: automatische Sicherung direkt in dein Google Drive (versteckter App-Bereich, nur diese App kann ihn lesen)",
+            "Die Ordner-Sicherung bleibt unverändert; ohne Verbindung sendet die App nichts",
+        )),
         ReleaseNote("2.4.1", listOf(
             "Neuer Abschnitt Version in den Einstellungen mit Versionsübersicht und Patchnotes",
             "Alpha/Beta-Kennzeichnung: Alpha vor 2.3.0, Beta ab 2.3.0",

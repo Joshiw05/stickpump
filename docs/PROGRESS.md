@@ -567,3 +567,12 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Einstellungen > Über: "Version x (Beta)" öffnet "Version und Patchnotes" (`VersionScreen`, Daten in `core/release/Changelog.kt`, Test `ChangelogTest`). Alpha: alles vor 2.3.0, Beta: ab 2.3.0 (Signierung), kein volles Release.
 - `versionName` ist jetzt "2.4.0-beta"; die Anzeige schneidet den Zusatz ab und zeigt den Stand separat.
 - Nicht auf einem Gerät geprüft.
+
+## 2.5.0-beta – Optionale Sicherung direkt in Google Drive (Tests grün, Debug-Build ok, nie auf Gerät)
+- Anlass: Die Android-Sicherung über das Google-Konto stellt nicht zuverlässig wieder her. Entscheidung (Joshua): direkte Drive-Anbindung, aber **optional**; Ordner-Sicherung (SAF) bleibt gleichwertig.
+- `DriveBackupFolder` (`BackupFolder` für Drive REST v3, Bereich `appDataFolder`, Scope `drive.appdata`, ohne Google-Bibliothek, Upload erst beim Schließen) und `DriveAuth` (Google Authorization API über Play-Dienste, Zustimmung einmalig, danach lautlos im Worker). Im Store steht `drive:appdata` statt einer Ordner-URI; Runner, Rotation, Planung und Wiederherstellen (inkl. strenger Prüfung) bleiben unverändert.
+- Einstellungen > Automatische Sicherung: zusätzlicher Knopf "Mit Google Drive verbinden". Neues Gerät: gleiche Verbindung herstellen, dann "Aus Ordner wiederherstellen".
+- Neu: Berechtigung `INTERNET` (nur von der Drive-Sicherung genutzt) und Abhängigkeit `play-services-auth` 21.3.0.
+- Tests: `DriveBackupFolderTest` (lokaler Fake-Server: Schreiben, Listen, Lesen, Löschen, 401/403). core und app komplett grün.
+- **Einmalige Einrichtung nötig, sonst schlägt die Anmeldung fehl** (siehe `docs/DRIVE_SETUP.md`): Google-Cloud-Projekt, Drive API aktivieren, OAuth-Client Typ Android für `de.gymtracker` mit SHA-1 des Release-Schlüssels, Zustimmungsbildschirm auf "In Produktion" (sonst läuft die Zustimmung nach 7 Tagen ab). Der Scope ist unkritisch, keine Google-Prüfung nötig.
+- Nie auf einem Gerät geprüft: Anmeldung, Zustimmungsdialog, echter Upload/Download. Debug-Builds haben einen anderen SHA-1 und brauchen einen eigenen OAuth-Client.

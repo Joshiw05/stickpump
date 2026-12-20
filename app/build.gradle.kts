@@ -21,8 +21,8 @@ android {
         applicationId = "de.gymtracker"
         minSdk = 26
         targetSdk = 35
-        versionCode = 22
-        versionName = "2.4.1-beta"
+        versionCode = 23
+        versionName = "2.5.0-beta"
     }
 
     // Signaturschlüssel liegen bewusst NICHT im Repository. Pfad zur Datei mit storeFile, storePassword,
@@ -109,6 +109,7 @@ dependencies {
     ksp(libs.room.compiler)
 
     implementation(libs.health.connect)
+    implementation(libs.play.services.auth)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)

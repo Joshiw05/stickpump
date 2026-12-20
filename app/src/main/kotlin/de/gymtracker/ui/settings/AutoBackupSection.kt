@@ -2,7 +2,9 @@ package de.gymtracker.ui.settings
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -31,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import de.gymtracker.core.backup.AutoBackupPlanner
 import de.gymtracker.core.backup.BackupInterval
+import de.gymtracker.data.backup.DriveBackupFolder
 import de.gymtracker.data.backup.FolderEntry
 import java.text.DateFormat
 import java.util.Date
@@ -51,11 +54,23 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = hiltViewModel()) {
         uri?.let(viewModel::setFolder)
     }
 
+    val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
+        viewModel.onDriveConsentResult(r.data)
+    }
+    val pendingConsent by viewModel.driveConsent.collectAsState()
+    LaunchedEffect(pendingConsent) {
+        pendingConsent?.let {
+            consent.launch(IntentSenderRequest.Builder(it).build())
+            viewModel.onDriveConsentLaunched()
+        }
+    }
+
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             "Sichert automatisch in einen Ordner deiner Wahl, z. B. in Google Drive, Nextcloud oder einen Syncthing-Ordner. " +
-                "Es gibt keinen Account und keinen Server der App. Nach einer Neuinstallation denselben Ordner wählen und " +
-                "„Aus Ordner wiederherstellen“ antippen.",
+                "Es gibt keinen Server der App. Nach einer Neuinstallation denselben Ordner wählen und " +
+                "„Aus Ordner wiederherstellen“ antippen. Optional geht es auch direkt über dein Google-Konto: Die Sicherungen liegen dann " +
+                "in einem versteckten App-Bereich deines Google Drive, den nur diese App lesen kann. Ohne Verbindung bleibt die App offline.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -66,12 +81,13 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = hiltViewModel()) {
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(enabled = !busy, onClick = { pickFolder.launch(null) }) { Text("Ordner wählen") }
+                OutlinedButton(enabled = !busy, onClick = viewModel::connectDrive) { Text("Mit Google Drive verbinden") }
             }
         } else {
             ListItem(
-                headlineContent = { Text("Sicherungsordner") },
+                headlineContent = { Text(if (config.folderUri == DriveBackupFolder.STORE_ID) "Sicherungsziel" else "Sicherungsordner") },
                 supportingContent = { Text(config.folderLabel ?: config.folderUri.orEmpty()) },
-                modifier = Modifier.clickable(enabled = !busy) { pickFolder.launch(null) },
+                modifier = Modifier.clickable(enabled = !busy) { if (config.folderUri == DriveBackupFolder.STORE_ID) viewModel.connectDrive() else pickFolder.launch(null) },
             )
             Text("Intervall", style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

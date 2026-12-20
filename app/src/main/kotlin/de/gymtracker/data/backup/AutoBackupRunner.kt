@@ -35,9 +35,11 @@ class AutoBackupRunner internal constructor(
     private val zone: () -> ZoneId,
 ) {
     @Inject
-    constructor(store: AutoBackupStore, backup: BackupManager, @ApplicationContext context: Context) : this(
+    constructor(store: AutoBackupStore, backup: BackupManager, drive: DriveAuth, @ApplicationContext context: Context) : this(
         store = store,
-        folderOf = { SafBackupFolder(context, Uri.parse(it)) },
+        folderOf = {
+            if (it == DriveBackupFolder.STORE_ID) DriveBackupFolder(drive, cacheDir = context.cacheDir) else SafBackupFolder(context, Uri.parse(it))
+        },
         exporter = { backup.export(it) },
         restorer = { backup.restore(it) },
         nowMs = { System.currentTimeMillis() },
