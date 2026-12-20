@@ -28,6 +28,12 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("2.6.0", listOf(
+            "Onboarding: direkt nach der Begrüßung die letzte Sicherung aus Google Drive oder einem Ordner zurückholen, die übrigen Schritte entfallen",
+            "Nach einer Wiederherstellung wird die Erlaubnis für Health Connect neu eingeholt",
+            "Überspringen gilt nur für den aktuellen Schritt; Mann/Frau muss gewählt werden",
+            "Sicherungsschritt im Onboarding bietet Google Drive statt der Android-Sicherung an",
+        )),
         ReleaseNote("2.5.0", listOf(
             "Optional: automatische Sicherung direkt in dein Google Drive (versteckter App-Bereich, nur diese App kann ihn lesen)",
             "Die Ordner-Sicherung bleibt unverändert; ohne Verbindung sendet die App nichts",

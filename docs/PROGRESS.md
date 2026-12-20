@@ -576,3 +576,15 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Tests: `DriveBackupFolderTest` (lokaler Fake-Server: Schreiben, Listen, Lesen, Löschen, 401/403). core und app komplett grün.
 - **Einmalige Einrichtung nötig, sonst schlägt die Anmeldung fehl** (siehe `docs/DRIVE_SETUP.md`): Google-Cloud-Projekt, Drive API aktivieren, OAuth-Client Typ Android für `de.gymtracker` mit SHA-1 des Release-Schlüssels, Zustimmungsbildschirm auf "In Produktion" (sonst läuft die Zustimmung nach 7 Tagen ab). Der Scope ist unkritisch, keine Google-Prüfung nötig.
 - Nie auf einem Gerät geprüft: Anmeldung, Zustimmungsdialog, echter Upload/Download. Debug-Builds haben einen anderen SHA-1 und brauchen einen eigenen OAuth-Client.
+
+## 2.6.0-beta – Onboarding mit Wiederherstellung (Tests grün, Debug-Build ok, nie auf Gerät)
+- Neue Reihenfolge (`OnboardingFlow`/`OnboardingPage`): Willkommen, **Schon mal benutzt?** (neu), Über dich, Plan, Health Connect, Sicherung, fertig.
+- "Schon mal benutzt?": "Aus Google Drive" verbindet und sucht die neueste automatische Sicherung, "Aus einem Ordner" ebenso im gewählten Ordner.
+  Dort wird vorher bewusst NICHT gesichert (sonst wäre die leere Neuinstallation die neueste Sicherung). Nach Bestätigung wiederherstellen,
+  Ziel als Sicherungsziel übernehmen, App neu starten; das restliche Onboarding entfällt (Daten vorhanden). `AutoBackupRunner.listBackups(uri)`/`restoreFrom(uri, entry)`.
+- Überspringen springt nur über den aktuellen Schritt (vorher: ganzes Onboarding beendet). "Über dich" (Mann/Frau) hat kein Überspringen, "Weiter" erst nach der Wahl.
+- Sicherungsschritt: Karte "Google-Konto (Android-Sicherung)" durch "Google Drive" ersetzt; eigener Ordner bleibt.
+- Nach jeder Wiederherstellung (Onboarding, oder Dialog "Daten aus deinem Google-Konto gefunden" > Übernehmen) erscheint vor der App der Pflichtschritt
+  `HealthConsentScreen`: Health-Connect-Berechtigungen gehören zum Gerät. "Weiter" erst, nachdem der Health-Connect-Dialog gezeigt wurde (oder HC fehlt);
+  was erlaubt wird, entscheidet der Nutzer. Merker `InstallStore.healthConsentPending` (nie Teil einer Sicherung).
+- Tests: `OnboardingFlowTest`, Gate-Tests für den Health-Schritt.

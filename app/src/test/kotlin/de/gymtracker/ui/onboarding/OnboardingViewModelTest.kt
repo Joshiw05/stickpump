@@ -134,10 +134,27 @@ class OnboardingGateTest {
         assertEquals(null, g.needed.value)
         g.keepRestored()
         assertEquals(false, g.needed.value)
-        // Zweiter Start: Installation bekannt, kein Dialog mehr
+        // Health-Connect-Zustimmung reist nicht mit der Sicherung: Schritt kommt, bis er erledigt ist
+        assertEquals(true, g.healthNeeded.value)
+        // Zweiter Start: Installation bekannt, kein Dialog mehr, Health-Schritt weiterhin offen
         val again = gate()
         assertEquals(false, again.needed.value)
         assertEquals(null, again.restored.value)
+        assertEquals(true, again.healthNeeded.value)
+        again.healthDone()
+        assertEquals(false, gate().healthNeeded.value)
+    }
+
+    @Test
+    fun restoreInOnboardingRequiresHealthConsentAfterRestart() = runTest {
+        // Wie nach "Letzte Sicherung laden": Daten da, Merker gesetzt, App neu gestartet
+        de.gymtracker.data.settings.InstallStore(ctx).markKnown()
+        ProgramRepository(db).createProgram("Alt", de.gymtracker.core.model.ProgramGoal.HYPERTROPHY, java.time.Instant.EPOCH)
+        de.gymtracker.data.settings.InstallStore(ctx).setHealthConsentPending(true)
+        val g = gate()
+        g.needed.first { it != null }
+        assertEquals(false, g.needed.value)
+        assertEquals(true, g.healthNeeded.value)
     }
 
     @Test

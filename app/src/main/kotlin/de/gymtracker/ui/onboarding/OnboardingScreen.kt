@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Folder
@@ -78,13 +79,18 @@ import de.gymtracker.ui.settings.AutoBackupViewModel
 import de.gymtracker.ui.settings.HealthSetupResult
 import de.gymtracker.ui.settings.rememberHealthConnectSetup
 
-private const val PAGES = 6
+private val PAGES get() = OnboardingFlow.count
 
-/** Erststart: Begrüßung, Mann/Frau, Trainingsplan, Health Connect, Sicherung, fertig. Jeder Schritt lässt sich überspringen. */
+/**
+ * Erststart: Begrüßung, Sicherung wiederherstellen, Mann/Frau, Trainingsplan, Health Connect, Sicherung, fertig.
+ * "Überspringen" springt über den aktuellen Schritt; nur Mann/Frau ist Pflicht (siehe [OnboardingFlow]).
+ */
 @Composable
 fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hiltViewModel()) {
     var page by rememberSaveable { mutableIntStateOf(0) }
     var forward by remember { mutableStateOf(true) }
+    val sex by viewModel.sex.collectAsState()
+    val current = OnboardingFlow.page(page)
     fun go(to: Int) {
         forward = to > page
         page = to.coerceIn(0, PAGES - 1)
@@ -99,7 +105,7 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 PageDots(page, Modifier.weight(1f))
-                if (page < PAGES - 1) TextButton(onClick = { finish() }) { Text("Überspringen") }
+                if (OnboardingFlow.showSkip(current)) TextButton(onClick = { go(OnboardingFlow.next(page)) }) { Text("Überspringen") }
             }
             AnimatedContent(
                 targetState = page,
@@ -114,22 +120,24 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    when (p) {
-                        0 -> WelcomePage()
-                        1 -> AboutPage(viewModel)
-                        2 -> PlanPage(viewModel)
-                        3 -> HealthPage(viewModel)
-                        4 -> BackupPage()
-                        else -> DonePage(viewModel)
+                    when (OnboardingFlow.page(p)) {
+                        OnboardingPage.WELCOME -> WelcomePage()
+                        OnboardingPage.RESTORE -> RestorePage()
+                        OnboardingPage.ABOUT -> AboutPage(viewModel)
+                        OnboardingPage.PLAN -> PlanPage(viewModel)
+                        OnboardingPage.HEALTH -> HealthPage(viewModel)
+                        OnboardingPage.BACKUP -> BackupPage()
+                        OnboardingPage.DONE -> DonePage(viewModel)
                     }
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (page > 0) OutlinedButton(onClick = { go(page - 1) }, modifier = Modifier.weight(1f)) { Text("Zurück") }
                 Button(
-                    onClick = { if (page == PAGES - 1) finish() else go(page + 1) },
+                    onClick = { if (current.isLast) finish() else go(OnboardingFlow.next(page)) },
+                    enabled = OnboardingFlow.canAdvance(current, sexChosen = sex != null),
                     modifier = Modifier.weight(1f),
-                ) { Text(if (page == PAGES - 1) "Los geht's" else "Weiter") }
+                ) { Text(if (current.isLast) "Los geht's" else "Weiter") }
             }
         }
     }
@@ -163,7 +171,7 @@ private fun WelcomePage() {
     )
     Text(
         "In wenigen kurzen Schritten richten wir ein: ein paar Angaben zu dir, einen Trainingsplan, die Verbindung zu Health Connect und eine Sicherung deiner Daten. " +
-            "Alles lässt sich überspringen und später in den Einstellungen ändern.",
+            "Hast du Stickpump schon benutzt, holst du im nächsten Schritt deine letzte Sicherung zurück. Bis auf Mann/Frau lässt sich jeder Schritt überspringen.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -190,7 +198,8 @@ private fun AboutPage(viewModel: OnboardingViewModel) {
         }
     }
     Text(
-        "Lässt sich später im Tab Levels unter „Referenz“ ändern.",
+        if (sex == null) "Bitte wähle eins aus, damit es weitergeht. Lässt sich später im Tab Levels unter „Referenz“ ändern."
+        else "Lässt sich später im Tab Levels unter „Referenz“ ändern.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -360,32 +369,109 @@ private fun HealthPage(viewModel: OnboardingViewModel) {
 private fun BackupPage(backup: AutoBackupViewModel = hiltViewModel()) {
     val context = LocalContext.current
     val config by backup.config.collectAsState()
+    val ui by backup.ui.collectAsState()
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
         if (uri != null) backup.setFolder(uri)
     }
+    de.gymtracker.ui.settings.DriveConsentLauncher(backup)
+    val onDrive = config.folderUri == de.gymtracker.data.backup.DriveBackupFolder.STORE_ID
     IconHeader(Icons.Outlined.CloudUpload, "Sicherung")
     Text(
-        "Damit beim Handywechsel oder Verlust nichts verloren geht, kannst du deine Daten sichern. Beide Wege lassen sich kombinieren.",
+        "Damit beim Handywechsel oder Verlust nichts verloren geht, sichert Stickpump deine Daten automatisch (täglich und nach jedem Training). " +
+            "Wähle einen der beiden Wege.",
         style = MaterialTheme.typography.bodyMedium,
     )
     OptionCard(
         icon = Icons.Outlined.CloudUpload,
-        title = "Google-Konto (Android-Sicherung)",
-        text = "Android sichert Pläne, Trainings und Einstellungen automatisch in deinem Google-Konto, wenn die Gerätesicherung eingeschaltet ist " +
-            "(etwa einmal täglich, wenn das Handy lädt und im WLAN ist). Nach einer Neuinstallation oder auf einem neuen Handy fragt Stickpump beim Start, " +
-            "ob die gefundenen Daten übernommen werden sollen. Prüfe in den Einstellungen unter Google › Sicherung, ob sie aktiv ist.",
-        action = "Sicherungs-Einstellungen öffnen",
-        onAction = { openBackupSettings(context) },
+        title = "Google Drive",
+        text = "Direkt in einen versteckten App-Bereich deines Google Drive, den nur Stickpump lesen kann. Auf einem neuen Handy holst du die letzte " +
+            "Sicherung im Onboarding mit einem Tipp zurück. Optional, die App funktioniert auch ohne.",
+        action = if (onDrive) "Erneut verbinden" else "Mit Google Drive verbinden",
+        onAction = { backup.connectDrive() },
+        done = if (onDrive) "Sicherung täglich nach Google Drive." else null,
     )
     OptionCard(
         icon = Icons.Outlined.Folder,
         title = "Eigener Speicherort",
-        text = "Regelmäßige Sicherungsdatei in einem Ordner deiner Wahl, z. B. Google Drive, Nextcloud, OneDrive oder ein USB-Speicher. " +
+        text = "Regelmäßige Sicherungsdatei in einem Ordner deiner Wahl, z. B. Nextcloud, OneDrive oder ein USB-Speicher. " +
             "Welche Anbieter erscheinen, hängt von den installierten Apps ab.",
-        action = if (config.folderUri == null) "Ordner wählen" else "Anderen Ordner wählen",
+        action = if (config.folderUri == null || onDrive) "Ordner wählen" else "Anderen Ordner wählen",
         onAction = { pickFolder.launch(null) },
-        done = config.folderLabel?.let { "Sicherung täglich nach „$it“." },
+        done = config.folderLabel?.takeIf { !onDrive }?.let { "Sicherung täglich nach „$it“." },
     )
+    if (ui is de.gymtracker.ui.settings.AutoBackupUi.Working) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+    (ui as? de.gymtracker.ui.settings.AutoBackupUi.Message)?.let { m ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = backup::dismiss,
+            title = { Text(m.title) },
+            text = { Text(m.text) },
+            confirmButton = { TextButton(onClick = backup::dismiss) { Text("OK") } },
+        )
+    }
+}
+
+/** Direkt nach der Begrüßung: letzte Sicherung aus Google Drive oder einem Ordner zurückholen. Danach startet die App neu, das Onboarding entfällt. */
+@Composable
+private fun RestorePage(backup: AutoBackupViewModel = hiltViewModel()) {
+    val ui by backup.ui.collectAsState()
+    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
+        if (uri != null) backup.restoreFromFolder(uri)
+    }
+    de.gymtracker.ui.settings.DriveConsentLauncher(backup)
+    val busy = ui is de.gymtracker.ui.settings.AutoBackupUi.Working
+    IconHeader(Icons.Outlined.CloudDownload, "Schon mal benutzt?")
+    Text(
+        "Hast du Stickpump vorher gesichert, holst du hier deine letzte Sicherung zurück: Pläne, Trainings und Einstellungen. " +
+            "Die übrigen Schritte entfallen dann.",
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    OptionCard(
+        icon = Icons.Outlined.CloudDownload,
+        title = "Aus Google Drive",
+        text = "Mit deinem Google-Konto verbinden und die neueste Sicherung laden.",
+        action = "Letzte Sicherung laden",
+        onAction = { if (!busy) backup.connectDrive(forRestore = true) },
+    )
+    OptionCard(
+        icon = Icons.Outlined.Folder,
+        title = "Aus einem Ordner",
+        text = "Den Ordner wählen, in den Stickpump bisher automatisch gesichert hat.",
+        action = "Ordner wählen",
+        onAction = { if (!busy) pickFolder.launch(null) },
+    )
+    Text(
+        "Neu hier? Einfach auf „Weiter“ tippen.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (busy) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+    when (val s = ui) {
+        is de.gymtracker.ui.settings.AutoBackupUi.LatestFound -> androidx.compose.material3.AlertDialog(
+            onDismissRequest = backup::dismiss,
+            title = { Text("Sicherung gefunden") },
+            text = {
+                val time = de.gymtracker.core.backup.AutoBackupPlanner.parseTimestamp(s.entry.name)?.let {
+                    java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm").format(it)
+                } ?: s.entry.name
+                Text("Neueste Sicherung in „${s.label}“ vom $time (${s.entry.size / 1024} KB). Jetzt wiederherstellen? Die App startet danach neu.")
+            },
+            confirmButton = { TextButton(onClick = { backup.restoreLatest(s) }) { Text("Wiederherstellen") } },
+            dismissButton = { TextButton(onClick = backup::dismiss) { Text("Abbrechen") } },
+        )
+        is de.gymtracker.ui.settings.AutoBackupUi.Message -> androidx.compose.material3.AlertDialog(
+            onDismissRequest = backup::dismiss,
+            title = { Text(s.title) },
+            text = { Text(s.text) },
+            confirmButton = { TextButton(onClick = backup::dismiss) { Text("OK") } },
+        )
+        is de.gymtracker.ui.settings.AutoBackupUi.Restored -> androidx.compose.material3.AlertDialog(
+            onDismissRequest = backup::restartApp,
+            title = { Text("Wiederhergestellt") },
+            text = { Text(s.text) },
+            confirmButton = { TextButton(onClick = backup::restartApp) { Text("Neu starten") } },
+        )
+        else -> Unit
+    }
 }
 
 /** Öffnet die Android-Sicherungseinstellungen; je nach Hersteller heißen sie anders, daher mit Rückfallebenen. */

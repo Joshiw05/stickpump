@@ -21,8 +21,8 @@ android {
         applicationId = "de.gymtracker"
         minSdk = 26
         targetSdk = 35
-        versionCode = 23
-        versionName = "2.5.0-beta"
+        versionCode = 24
+        versionName = "2.6.0-beta"
     }
 
     // Signaturschlüssel liegen bewusst NICHT im Repository. Pfad zur Datei mit storeFile, storePassword,

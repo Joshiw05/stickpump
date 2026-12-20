@@ -82,15 +82,20 @@ class AutoBackupRunner internal constructor(
     }
 
     /** Vorhandene automatische Sicherungen im Ordner, neueste zuerst. */
-    suspend fun listBackups(): List<FolderEntry> {
-        val uri = store.current.folderUri ?: throw BackupException("Kein Sicherungsordner gewählt.")
+    suspend fun listBackups(): List<FolderEntry> =
+        listBackups(store.current.folderUri ?: throw BackupException("Kein Sicherungsordner gewählt."))
+
+    /** Wie [listBackups], aber für ein Ziel, das (noch) nicht eingerichtet ist, z. B. beim Wiederherstellen im Onboarding. */
+    suspend fun listBackups(uri: String): List<FolderEntry> {
         val byName = folderOf(uri).list().filter { AutoBackupPlanner.isAutoBackup(it.name) }.associateBy { it.name }
         return AutoBackupPlanner.newestFirst(byName.keys.toList()).mapNotNull { byName[it] }
     }
 
     /** Stellt aus einer Sicherung im Ordner wieder her (strenge Prüfung und before-restore.zip im [BackupManager]). */
-    suspend fun restoreFrom(entry: FolderEntry): BackupInfo = lock.withLock {
-        val uri = store.current.folderUri ?: throw BackupException("Kein Sicherungsordner gewählt.")
+    suspend fun restoreFrom(entry: FolderEntry): BackupInfo =
+        restoreFrom(store.current.folderUri ?: throw BackupException("Kein Sicherungsordner gewählt."), entry)
+
+    suspend fun restoreFrom(uri: String, entry: FolderEntry): BackupInfo = lock.withLock {
         folderOf(uri).openForRead(entry).use { restorer(it) }
     }
 }

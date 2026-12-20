@@ -54,16 +54,7 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = hiltViewModel()) {
         uri?.let(viewModel::setFolder)
     }
 
-    val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
-        viewModel.onDriveConsentResult(r.data)
-    }
-    val pendingConsent by viewModel.driveConsent.collectAsState()
-    LaunchedEffect(pendingConsent) {
-        pendingConsent?.let {
-            consent.launch(IntentSenderRequest.Builder(it).build())
-            viewModel.onDriveConsentLaunched()
-        }
-    }
+    DriveConsentLauncher(viewModel)
 
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -177,5 +168,20 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = hiltViewModel()) {
             confirmButton = { TextButton(onClick = { confirmRestore = null; viewModel.restore(e) }) { Text("Wiederherstellen") } },
             dismissButton = { TextButton(onClick = { confirmRestore = null }) { Text("Abbrechen") } },
         )
+    }
+}
+
+/** Startet den Google-Zustimmungsdialog, sobald das ViewModel ihn anfordert (Einstellungen und Onboarding). */
+@Composable
+fun DriveConsentLauncher(viewModel: AutoBackupViewModel) {
+    val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
+        viewModel.onDriveConsentResult(r.data)
+    }
+    val pendingConsent by viewModel.driveConsent.collectAsState()
+    LaunchedEffect(pendingConsent) {
+        pendingConsent?.let {
+            consent.launch(IntentSenderRequest.Builder(it).build())
+            viewModel.onDriveConsentLaunched()
+        }
     }
 }

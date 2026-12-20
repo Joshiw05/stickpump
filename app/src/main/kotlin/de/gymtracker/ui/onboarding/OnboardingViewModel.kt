@@ -146,6 +146,15 @@ class OnboardingGateViewModel @Inject constructor(
 ) : ViewModel() {
     private val _needed = MutableStateFlow<Boolean?>(null)
     val needed: StateFlow<Boolean?> = _needed.asStateFlow()
+    private val _healthNeeded = MutableStateFlow(install.healthConsentPending)
+    /** Nach einer Wiederherstellung: Health-Connect-Zustimmung einholen, bevor die App startet (nicht überspringbar). */
+    val healthNeeded: StateFlow<Boolean> = _healthNeeded.asStateFlow()
+
+    fun healthDone() {
+        install.setHealthConsentPending(false)
+        _healthNeeded.value = false
+    }
+
     private val _restored = MutableStateFlow<RestoredData?>(null)
     /** Gesetzt, solange der Import-Dialog offen ist. */
     val restored: StateFlow<RestoredData?> = _restored.asStateFlow()
@@ -173,6 +182,8 @@ class OnboardingGateViewModel @Inject constructor(
     /** "Übernehmen": wiederhergestellte Daten behalten, Onboarding überspringen. */
     fun keepRestored() {
         store.markDone()
+        install.setHealthConsentPending(true)
+        _healthNeeded.value = true
         _restored.value = null
         _needed.value = false
     }

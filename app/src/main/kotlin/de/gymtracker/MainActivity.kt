@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity() {
                     val gate: OnboardingGateViewModel = hiltViewModel()
                     val needed by gate.needed.collectAsState()
                     val restored by gate.restored.collectAsState()
+                    val healthNeeded by gate.healthNeeded.collectAsState()
                     restored?.let { r ->
                         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
                         de.gymtracker.ui.onboarding.RestoreDialog(r, onKeep = gate::keepRestored, onFresh = { gate.startFresh { restartApp() } })
@@ -76,7 +77,7 @@ class MainActivity : ComponentActivity() {
                     if (restored == null) when (needed) {
                         null -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
                         true -> OnboardingScreen(onFinished = gate::finished)
-                        false -> AppNav()
+                        false -> if (healthNeeded) de.gymtracker.ui.onboarding.HealthConsentScreen(onDone = gate::healthDone) else AppNav()
                     }
                 }
             }

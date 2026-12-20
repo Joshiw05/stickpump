@@ -32,6 +32,8 @@ sealed interface AutoBackupUi {
     data class Message(val title: String, val text: String) : AutoBackupUi
     data class Choose(val entries: List<FolderEntry>) : AutoBackupUi
     data class Restored(val text: String) : AutoBackupUi
+    /** Neueste Sicherung an einem noch nicht eingerichteten Ziel gefunden (Onboarding), wartet auf Bestätigung. */
+    data class LatestFound(val target: String, val label: String, val entry: FolderEntry) : AutoBackupUi
 }
 
 @HiltViewModel
@@ -41,6 +43,7 @@ class AutoBackupViewModel @Inject constructor(
     private val scheduler: AutoBackupScheduler,
     private val backup: BackupManager,
     private val drive: DriveAuth,
+    private val install: de.gymtracker.data.settings.InstallStore,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -51,7 +54,8 @@ class AutoBackupViewModel @Inject constructor(
     val driveConsent = MutableStateFlow<IntentSender?>(null)
 
     /** Optional: verbindet die App direkt mit Google Drive (versteckter App-Ordner). Ohne Aufruf bleibt die App komplett offline. */
-    fun connectDrive() {
+    fun connectDrive(forRestore: Boolean = false) {
+        driveForRestore = forRestore
         ui.value = AutoBackupUi.Working
         viewModelScope.launch {
             try {
@@ -81,11 +85,69 @@ class AutoBackupViewModel @Inject constructor(
         }
     }
 
+    private var driveForRestore = false
+
     private fun finishDriveSetup() {
+        if (driveForRestore) {
+            findLatest(DriveBackupFolder.STORE_ID, DriveBackupFolder.LABEL)
+            return
+        }
         releaseCurrent(except = DriveBackupFolder.STORE_ID)
         store.setFolder(DriveBackupFolder.STORE_ID, DriveBackupFolder.LABEL)
         scheduler.sync()
         backupNow()
+    }
+
+    /** Onboarding: Ordner mit vorhandenen Sicherungen gewählt. Er wird erst nach erfolgreicher Wiederherstellung als Ziel gespeichert. */
+    fun restoreFromFolder(uri: Uri) {
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        try {
+            context.contentResolver.takePersistableUriPermission(uri, flags)
+        } catch (e: SecurityException) {
+            ui.value = AutoBackupUi.Message("Hat nicht geklappt", "Auf diesen Ordner kann nicht dauerhaft zugegriffen werden. Bitte einen anderen Ordner wählen.")
+            return
+        }
+        findLatest(uri.toString(), label(uri))
+    }
+
+    /** Sucht die neueste automatische Sicherung am Ziel, ohne dort zu sichern (sonst wäre die leere Neuinstallation die neueste). */
+    private fun findLatest(target: String, label: String) {
+        ui.value = AutoBackupUi.Working
+        viewModelScope.launch {
+            ui.value = try {
+                val newest = runner.listBackups(target).firstOrNull()
+                if (newest == null) {
+                    AutoBackupUi.Message("Keine Sicherung gefunden", "In „$label“ liegt keine automatische Sicherung von Stickpump. Du kannst die Einrichtung normal fortsetzen.")
+                } else {
+                    AutoBackupUi.LatestFound(target, label, newest)
+                }
+            } catch (e: BackupException) {
+                AutoBackupUi.Message("Hat nicht geklappt", e.message.orEmpty())
+            } catch (e: Exception) {
+                AutoBackupUi.Message("Hat nicht geklappt", "Die Sicherungen sind nicht erreichbar: ${e.message ?: e.javaClass.simpleName}")
+            }
+        }
+    }
+
+    /** Stellt die gefundene Sicherung wieder her und behält das Ziel für künftige automatische Sicherungen. */
+    fun restoreLatest(found: AutoBackupUi.LatestFound) {
+        ui.value = AutoBackupUi.Working
+        viewModelScope.launch {
+            ui.value = try {
+                val info = runner.restoreFrom(found.target, found.entry)
+                releaseCurrent(except = found.target)
+                store.setFolder(found.target, found.label)
+                install.setHealthConsentPending(true)
+                AutoBackupUi.Restored(
+                    "Daten aus „${found.label}“ wiederhergestellt" + info.createdAt.takeIf { it.isNotBlank() }?.let { " (Sicherung vom ${it.take(10)})" }.orEmpty() +
+                        ". Die automatische Sicherung läuft dorthin weiter. Die App startet jetzt neu.",
+                )
+            } catch (e: BackupException) {
+                AutoBackupUi.Message("Hat nicht geklappt", e.message.orEmpty())
+            } catch (e: Exception) {
+                AutoBackupUi.Message("Hat nicht geklappt", "Wiederherstellung fehlgeschlagen: ${e.message ?: e.javaClass.simpleName}")
+            }
+        }
     }
 
     /** Ordner gewählt: dauerhafte Berechtigung sichern und Planung aktualisieren. */

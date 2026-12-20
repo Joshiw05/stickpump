@@ -21,6 +21,16 @@ class InstallStore @Inject constructor(@ApplicationContext private val context: 
         prefs.edit().putBoolean(KEY_KNOWN, true).commit()
     }
 
+    /**
+     * Nach einer Wiederherstellung muss die Health-Connect-Zustimmung neu eingeholt werden: Berechtigungen reisen nicht mit der Sicherung,
+     * und das Onboarding mit dem Health-Schritt entfällt. Liegt hier, weil diese Prefs nie Teil einer Sicherung sind.
+     */
+    val healthConsentPending: Boolean get() = prefs.getBoolean(KEY_HEALTH, false)
+
+    fun setHealthConsentPending(pending: Boolean) {
+        prefs.edit().putBoolean(KEY_HEALTH, pending).commit()
+    }
+
     /** Frisch installiert (kein Update einer älteren Version): erste Installation = letzte Aktualisierung. */
     val freshInstall: Boolean
         get() = runCatching {
@@ -36,5 +46,6 @@ class InstallStore @Inject constructor(@ApplicationContext private val context: 
     companion object {
         const val PREFS = "install"
         private const val KEY_KNOWN = "known"
+        private const val KEY_HEALTH = "healthConsentPending"
     }
 }
