@@ -413,7 +413,8 @@ private fun LevelsTab(vm: ProgressViewModel) {
             androidx.compose.material3.LinearProgressIndicator(progress = { r.progress }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
             Text(
                 "${humanize(ml.viaKey)} · geschätztes 1RM ${unit.format(ml.e1rmKg)} ${unit.symbol}" +
-                    (r.nextKg?.let { " · nächstes Level ab ${unit.format(it)} ${unit.symbol}" } ?: " · höchstes Level erreicht"),
+                    (r.nextKg?.let { " · nächstes Level ab ${unit.format(it)} ${unit.symbol}" } ?: " · höchstes Level erreicht") +
+                    (if (r.unconfirmed) " · höheres Level noch unbestätigt: Schwelle in einem zweiten Training erreichen" else ""),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -421,7 +422,7 @@ private fun LevelsTab(vm: ProgressViewModel) {
     }
     Text(
         "Level sind eine grobe Einordnung: geschätztes 1RM (Epley, mit RIR) im Verhältnis zum Körpergewicht, nach einer eigenen, editierbaren Tabelle. " +
-            "Hantelübungen zählen je Hantel, Maschinen unterscheiden sich stark. Muskeln ohne passende Übung bleiben grau.",
+            "Hantelübungen zählen je Hantel, Maschinen unterscheiden sich stark. Nebenmuskeln zählen mit 70 %, Sätze über 10 Wiederholungen zählen nicht, und ab Level 4 muss die Schwelle in zwei Trainings erreicht sein. Muskeln ohne passende Übung bleiben grau.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

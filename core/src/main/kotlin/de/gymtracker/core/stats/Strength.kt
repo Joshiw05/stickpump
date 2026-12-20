@@ -39,6 +39,8 @@ data class StrengthStandard(
     val group: LiftGroup,
     val muscles: List<Muscle>,
     val thresholds: List<Double>,
+    /** Nebenmuskeln: bekommen nur [StrengthLevels.SECONDARY_FACTOR] der Leistung angerechnet. */
+    val secondary: List<Muscle> = emptyList(),
 ) {
     init {
         require(thresholds.isNotEmpty() && thresholds.zipWithNext().all { (a, b) -> a > 0 && a < b }) {
@@ -66,7 +68,14 @@ data class StrengthStandards(
  * Level 0 = unter der ersten Schwelle, Level n = alle n Schwellen erreicht.
  * `progress` (0..1) ist der Weg zur nächsten Schwelle. `nextKg` null im höchsten Level.
  */
-data class LevelResult(val level: Int, val progress: Float, val currentKg: Double, val nextKg: Double?) {
+data class LevelResult(
+    val level: Int,
+    val progress: Float,
+    val currentKg: Double,
+    val nextKg: Double?,
+    /** Wahr, wenn ein höheres Level erreicht wurde, aber noch nicht in einem zweiten Training bestätigt ist. */
+    val unconfirmed: Boolean = false,
+) {
     /** Level inklusive Nachkommaanteil, z. B. 2.4. Dient zum Vergleichen und Einfärben. */
     val score: Double get() = level + progress.toDouble()
 }
@@ -74,6 +83,14 @@ data class LevelResult(val level: Int, val progress: Float, val currentKg: Doubl
 data class MuscleLevel(val result: LevelResult, val viaKey: String, val e1rmKg: Double)
 
 object StrengthLevels {
+    /** Für Level zählen nur Sätze bis zu dieser Wiederholungszahl, weil Epley darüber deutlich überschätzt. */
+    const val LEVEL_MAX_REPS = 10
+
+    /** Anteil der Leistung, der für Nebenmuskeln einer Übung zählt. */
+    const val SECONDARY_FACTOR = 0.7
+
+    /** Ab diesem Level (einschließlich) muss die Schwelle in zwei verschiedenen Trainings erreicht sein. */
+    const val CONFIRM_FROM_LEVEL = 4
 
     fun level(standard: StrengthStandard, e1rmKg: Double, bodyWeightKg: Double, sex: Sex, standards: StrengthStandards): LevelResult {
         val f = standards.factor(standard.group, sex)
@@ -90,10 +107,52 @@ object StrengthLevels {
     fun bestE1rm(sets: List<SetRecord>): Map<String, Double> {
         val best = mutableMapOf<String, Double>()
         for (s in sets) {
+            if (s.reps > LEVEL_MAX_REPS) continue
             val e = OneRepMax.estimate(s.weightKg, s.reps, s.rir) ?: continue
             if (e > (best[s.key] ?: 0.0)) best[s.key] = e
         }
         return best
+    }
+
+    /**
+     * Zweitbestes geschätztes 1RM je Übung, gezählt je Training (gleicher Startzeitpunkt).
+     * Übungen, die nur in einem Training vorkommen, fehlen.
+     */
+    fun confirmedE1rm(sets: List<SetRecord>): Map<String, Double> {
+        val perSession = mutableMapOf<String, MutableMap<Instant, Double>>()
+        for (s in sets) {
+            if (s.reps > LEVEL_MAX_REPS) continue
+            val e = OneRepMax.estimate(s.weightKg, s.reps, s.rir) ?: continue
+            val m = perSession.getOrPut(s.key) { mutableMapOf() }
+            if (e > (m[s.time] ?: 0.0)) m[s.time] = e
+        }
+        return perSession.mapNotNull { (k, m) ->
+            m.values.sortedDescending().getOrNull(1)?.let { k to it }
+        }.toMap()
+    }
+
+    /**
+     * Level mit Bestätigungsregel: Ab [CONFIRM_FROM_LEVEL] zählt ein Level nur, wenn das zweitbeste Training
+     * es ebenfalls erreicht. Sonst bleibt es am oberen Ende des letzten bestätigten Levels (`unconfirmed`).
+     * `confirmedKg` null schaltet die Regel ab.
+     */
+    fun confirmedLevel(
+        standard: StrengthStandard,
+        e1rmKg: Double,
+        confirmedKg: Double?,
+        bodyWeightKg: Double,
+        sex: Sex,
+        standards: StrengthStandards,
+    ): LevelResult {
+        val raw = level(standard, e1rmKg, bodyWeightKg, sex, standards)
+        val cap = CONFIRM_FROM_LEVEL - 1
+        if (confirmedKg == null && raw.level <= cap) return raw
+        val confirmed = confirmedKg?.let { level(standard, it, bodyWeightKg, sex, standards).level } ?: 0
+        val allowed = maxOf(cap, confirmed)
+        if (raw.level <= allowed) return raw
+        val f = standards.factor(standard.group, sex)
+        val kg = standard.thresholds.map { it * bodyWeightKg * f }
+        return LevelResult(allowed, 1f, kg[allowed - 1], kg[allowed], unconfirmed = true)
     }
 
     /**
@@ -105,16 +164,22 @@ object StrengthLevels {
         standards: StrengthStandards,
         bodyWeightKg: Double,
         sex: Sex,
+        confirmedE1rm: Map<String, Double>? = null,
     ): Map<Muscle, MuscleLevel> {
         require(bodyWeightKg > 0) { "Körpergewicht muss positiv sein" }
         val out = mutableMapOf<Muscle, MuscleLevel>()
         for ((key, e1rm) in bestE1rm) {
             val st = standards.byKey[key] ?: continue
-            val result = level(st, e1rm, bodyWeightKg, sex, standards)
-            for (m in st.muscles) {
+            val confirmed = confirmedE1rm?.let { it[key] ?: 0.0 }
+            val primary = confirmedLevel(st, e1rm, confirmed, bodyWeightKg, sex, standards)
+            val side = if (st.secondary.isEmpty()) null else
+                confirmedLevel(st, e1rm * SECONDARY_FACTOR, confirmed?.times(SECONDARY_FACTOR), bodyWeightKg, sex, standards)
+            fun credit(m: Muscle, result: LevelResult) {
                 val cur = out[m]
                 if (cur == null || result.score > cur.result.score) out[m] = MuscleLevel(result, key, e1rm)
             }
+            st.muscles.forEach { credit(it, primary) }
+            if (side != null) st.secondary.filter { it !in st.muscles }.forEach { credit(it, side) }
         }
         return out
     }

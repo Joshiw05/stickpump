@@ -451,3 +451,11 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   Phase wird erst beim Zeichnen gelesen (keine Recomposition pro Bild). Korrigiert: Curl und Trizepsdrücken (Ellbogen fix),
   Frontheben (Arm gestreckt), Kickback (Oberarm am Rumpf), Bankdrücken (Startposition).
 - Referenz-Repos (nur Konzepte): hammaadworks/stickfit, android/compose-samples, android/snippets.
+
+## Levellogik realistischer (nicht kompiliert, nicht auf Gerät getestet)
+- `strength_standards.json` Version 2: Schwellen für Maschinen und Kabel um 15 bis 40 % angehoben (Stapel/Umlenkung lassen Gewichte leichter wirken),
+  Level 3 = solide trainierter Durchschnitt, Level 5 selten. Neues optionales Feld `secondary` (Nebenmuskeln).
+- `:core` `StrengthLevels`: Nebenmuskeln zählen mit 70 % (`SECONDARY_FACTOR`), nur Sätze bis 10 Wdh. (`LEVEL_MAX_REPS`),
+  ab Level 4 muss die Schwelle in zwei Trainings erreicht sein (`confirmedE1rm`, `confirmedLevel`, `LevelResult.unconfirmed`).
+- UI: Hinweis "noch unbestätigt" in der Levels-Liste, Erklärtext angepasst. Tests in `StatsTest` ergänzt.
+- Offen: Gradle-Plugins (Android) sind in der Sandbox gesperrt, daher Tests nicht gelaufen. Körpergewicht aus Health Connect wird nur beim Sync übernommen.
