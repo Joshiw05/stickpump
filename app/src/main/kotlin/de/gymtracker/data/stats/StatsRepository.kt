@@ -93,8 +93,9 @@ class StatsRepository @Inject constructor(
     suspend fun levels(): LevelsResult {
         val sets = dao.strengthSets().map { SetRecord(it.externalId, it.startedAt, it.weightKg, it.reps, it.rir) }
         val best = StrengthLevels.bestE1rm(sets)
+        val confirmed = StrengthLevels.confirmedE1rm(sets)
         val bw = profile.bodyWeightKg
-        return LevelsResult(bw, profile.sex, standards.levelNames, StrengthLevels.muscleLevels(best, standards, bw, profile.sex))
+        return LevelsResult(bw, profile.sex, standards.levelNames, StrengthLevels.muscleLevels(best, standards, bw, profile.sex, confirmed))
     }
 
     /** Erholungszustand je Muskel aus den Arbeitssätzen der letzten 7 Tage. */

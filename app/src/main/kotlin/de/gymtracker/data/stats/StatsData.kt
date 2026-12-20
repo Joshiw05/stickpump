@@ -28,6 +28,7 @@ object StrengthStandardsParser {
                     group = LiftGroup.valueOf(o.getString("group")),
                     muscles = o.getJSONArray("muscles").let { a -> List(a.length()) { Muscle.valueOf(a.getString(it)) } },
                     thresholds = o.getJSONArray("thresholds").let { a -> List(a.length()) { a.getDouble(it) } },
+                    secondary = o.optJSONArray("secondary")?.let { a -> List(a.length()) { Muscle.valueOf(a.getString(it)) } } ?: emptyList(),
                 )
             }
             require(standards.map { it.key }.toSet().size == standards.size) { "Doppelte Übungs-ID in den Stärkestandards" }

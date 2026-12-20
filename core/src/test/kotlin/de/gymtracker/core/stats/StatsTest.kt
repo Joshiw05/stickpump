@@ -119,6 +119,37 @@ class StatsTest {
         assertFailsWith<IllegalArgumentException> { StrengthLevels.muscleLevels(emptyMap(), standards, 0.0, Sex.MALE) }
     }
 
+    private val tiered = StrengthStandards(
+        levelNames = listOf("A", "B", "C", "D", "E"),
+        femaleFactor = mapOf(LiftGroup.UPPER to 0.6, LiftGroup.LOWER to 0.75),
+        standards = listOf(
+            StrengthStandard("pull", LiftGroup.UPPER, listOf(Muscle.LATS), listOf(0.5, 0.8, 1.1, 1.45, 1.8), secondary = listOf(Muscle.UPPER_BACK)),
+        ),
+    )
+
+    @Test
+    fun highLevelsNeedTwoSessionsAndSecondaryMusclesCountReduced() {
+        val t1 = Instant.parse("2026-01-01T00:00:00Z")
+        val t2 = Instant.parse("2026-01-08T00:00:00Z")
+        // 80 kg Körpergewicht: Level-4-Schwelle 116 kg, Level 3 ab 88 kg.
+        val oneSession = listOf(SetRecord("pull", t1, 100.0, 5, 0)) // e1rm 116.7
+        val best = StrengthLevels.bestE1rm(oneSession)
+        val unconfirmed = StrengthLevels.muscleLevels(best, tiered, 80.0, Sex.MALE, StrengthLevels.confirmedE1rm(oneSession))
+        val lats = unconfirmed.getValue(Muscle.LATS).result
+        assertEquals(3, lats.level); assertEquals(true, lats.unconfirmed); assertEquals(1f, lats.progress)
+        val twoSessions = oneSession + SetRecord("pull", t2, 100.0, 5, 0)
+        val confirmed = StrengthLevels.muscleLevels(StrengthLevels.bestE1rm(twoSessions), tiered, 80.0, Sex.MALE, StrengthLevels.confirmedE1rm(twoSessions))
+        assertEquals(4, confirmed.getValue(Muscle.LATS).result.level)
+        // Nebenmuskel: 116.7 * 0.7 = 81.7 kg → Level 2 (Schwelle 64), nicht 4.
+        assertEquals(2, confirmed.getValue(Muscle.UPPER_BACK).result.level)
+    }
+
+    @Test
+    fun setsAboveTenRepsDoNotCountForLevels() {
+        val t = Instant.parse("2026-01-01T00:00:00Z")
+        assertEquals(emptyMap(), StrengthLevels.bestE1rm(listOf(SetRecord("pull", t, 50.0, 12, 0))))
+    }
+
     @Test
     fun invalidStandardsAreRejected() {
         assertFailsWith<IllegalArgumentException> { StrengthStandard("x", LiftGroup.UPPER, listOf(Muscle.CHEST), listOf(1.0, 0.5)) }
