@@ -92,7 +92,12 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "Stickpump-$v.apk" --clobber
           else
-            gh release create "$tag" "Stickpump-$v.apk" --target "${{ matrix.sha }}" --title "Stickpump $v Beta" --notes-file notes.md --prerelease
+            if ! gh release create "$tag" "Stickpump-$v.apk" --target "${{ matrix.sha }}" --title "Stickpump $v Beta" --notes-file notes.md --prerelease; then
+              # GitHub lehnt das Taggen mancher Commits per Token ab (403). Fallback: Tag auf main, aber nur wenn sich App-Code seitdem nicht geändert hat.
+              changed=$(gh api "repos/${{ github.repository }}/compare/${{ matrix.sha }}...main" --jq '[.files[].filename|select(startswith("app/") or startswith("core/"))]|length')
+              [ "$changed" = "0" ] || { echo "::error::Release für $tag nicht möglich (403) und App-Code hat sich seitdem geändert"; exit 1; }
+              gh release create "$tag" "Stickpump-$v.apk" --target main --title "Stickpump $v Beta" --notes-file notes.md --prerelease
+            fi
           fi
   label:
     needs: [plan, build]
