@@ -128,16 +128,28 @@ jobs:
             if [ "$(printf '%s\n2.3.0\n' "$v" | sort -V | head -1)" = "2.3.0" ]; then ch="Beta"; else ch="Alpha"; fi
             n=$(gh release view "$tag" --json assets --jq '[.assets[]|select(.name|endswith(".apk"))]|length')
             if [ "$ch" = "Beta" ] && [ "$n" != "0" ]; then
-              info="**Kanal: Beta** · **APK: signiert** mit dem Release-Schlüssel (Updates über frühere signierte Versionen möglich). Vorabversion, kein voller Release."
+              apk="signiert mit dem Release-Schlüssel (Updates über frühere signierte Versionen möglich)"
             elif [ "$ch" = "Beta" ]; then
-              info="**Kanal: Beta** · **APK: noch nicht angehängt** (Build läuft oder ist fehlgeschlagen). Vorabversion."
+              apk="noch nicht angehängt (Build läuft oder ist fehlgeschlagen)"
             else
-              info="**Kanal: Alpha** · **APK: keine angehängt** (vor der Signierung, nur Quellcode). Vorabversion."
+              apk="keine angehängt (vor der Signierung, nur Quellcode)"
             fi
-            gh release view "$tag" --json body --jq .body | grep -v -E '^\*\*(Kanal|APK):' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > body.md || true
-            printf '\n%s\n' "$info" >> body.md
+            # Notizen jedes Mal komplett neu aus dem CHANGELOG aufbauen (idempotent, nichts wird doppelt angehängt)
+            {
+              echo "### Änderungen"
+              echo
+              awk -v v="$v" '$0 ~ "^## "v" " {f=1; next} /^## / {f=0} f' CHANGELOG.md | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' | sed '/./,$!d'
+              echo
+              echo "---"
+              echo
+              echo "- **Kanal:** $ch (Vorabversion, kein voller Release)"
+              echo "- **APK:** $apk"
+              if [ "$tag" = "$newest" ]; then
+                echo "- **Direktlink zur neuesten Beta:** https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk"
+              fi
+              echo "- **Alle Änderungen:** [CHANGELOG.md](https://github.com/Joshiw05/stickpump/blob/main/CHANGELOG.md)"
+            } > body.md
             if [ "$tag" = "$newest" ]; then
-              printf '\n**Neueste Beta**, Direktlink: https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk\n' >> body.md
               gh release edit "$tag" --title "$app $v $ch" --prerelease=false --latest --notes-file body.md
             else
               gh release edit "$tag" --title "$app $v $ch" --prerelease --latest=false --notes-file body.md
