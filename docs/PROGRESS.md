@@ -381,3 +381,73 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Startseite: doppelte "Workouts"-Karte entfernt. Reihenfolge jetzt Nächstes Training, Überblick
   (Trainings der letzten 30 Tage + Gewichtstrend), Verlauf.
 - Tests: core 153 / app 153 grün (zwei bekannte Wackeltests im Einzellauf grün). Nicht auf einem Gerät ausgeführt.
+
+## Phase 16a – Rekorde, letzte Werte als Eingabehilfe, Trainings-Benachrichtigung (gebaut, Tests grün, nie auf Gerät)
+- Rekorde: `Records` (core, getestet) erkennt neue Bestwerte je Übung: geschätztes 1RM (bestehende Epley-Schätzung
+  aus `OneRepMax`), schwerstes Gewicht, meiste Wdh. mit genau diesem Gewicht (auch Körpergewicht), größtes Satzvolumen.
+  Nur abgehakte Arbeitssätze zählen (keine Aufwärm-/Drop-Sätze); ein Rekord braucht einen Vorwert, Gleichstand zählt nicht.
+- Keine Schemaänderung: Rekorde werden aus der Satzhistorie berechnet (`SessionDao.recordSets`/`recordSetsOf`).
+- Training: abgehakter Satz mit neuem Rekord bekommt ein kleines Pokal-Symbol am Satzkreis; Antippen nennt die Rekordarten.
+  Wieder öffnen nimmt es weg.
+- Fortschritt: neuer Reiter "Rekorde" (neueste zuerst, Filter je Rekordart, Übung, neuer und alter Wert, Datum).
+- Satztabelle: leere Gewicht-/Wdh.-Felder zeigen den Wert vom letzten Mal (gleicher Arbeitssatz) grau als Platzhalter;
+  die "Auto"-Zelle zeigt "Übernehmen", solange der Satz offen ist und abweicht; ein Tipp füllt beide Werte.
+  Smart-Progression-Vorschlag bleibt unverändert.
+- Benachrichtigung: `RestTimerService` zeigt während des ganzen Trainings eine dauerhafte Benachrichtigung
+  (aktuelle Übung, "Satz 3/4 · 80 kg × 8", während der Pause Countdown per Chronometer, sonst Trainingszeit).
+  Pausenende im Hintergrund weiterhin mit Vibration und Hinweis; der Service läuft danach weiter und endet mit
+  Beenden/Verwerfen. Tippen öffnet die App direkt im laufenden Training (Extra → `AppState.openWorkoutRequest` → AppNav).
+  POST_NOTIFICATIONS wurde schon beim Trainingsstart abgefragt (API 33+), unverändert.
+- Offen/Einschränkung: Die Benachrichtigung wird vom `WorkoutViewModel` aktualisiert. Verlässt man den Trainings-Screen,
+  bleibt sie mit dem letzten Stand stehen, bis man zurückkehrt. Nur auf einem Gerät prüfbar: Aussehen, Countdown,
+  Tippen ins Training, Verhalten im Hintergrund/bei gesperrtem Bildschirm (Android 12+ Startbeschränkungen).
+- Tests: `RecordsTest` (10), `WorkoutBannerTest` (3), `RestTimerServiceTest` angepasst (5), je ein neuer Test in
+  `StatsRepositoryTest` und `WorkoutViewModelTest`.
+
+## Phase 16b – CSV, Health Connect schreiben, Programmvorlagen, Erholung (Branch feat-data, gebaut, Tests grün, nie auf Gerät)
+- **CSV-Export/-Import (A3):** Einstellungen > Daten: "Als CSV exportieren" (ganzer Verlauf, ein Satz pro Zeile:
+  date, workout_name, exercise, set_index, set_type, weight_kg, reps, rir, notes; über den Speicherzugriffsdialog) und
+  "CSV importieren" für Exporte aus Strong (Komma- und Semikolon-Variante, mit/ohne `Weight Unit`, Set Order W/D/F)
+  und Hevy (`weight_kg` oder `weight_lbs`, set_type warmup/dropset/failure). Parser in `core/io` (RFC 4180, BOM,
+  Datumsformate, Dezimalkomma, lb→kg), RPE → RIR = 10 − RPE (gerundet, 0..6). Übungen über deutschen/englischen Namen
+  (ohne Groß-/Kleinschreibung, Strong-Form "Bench Press (Barbell)" → "Barbell Bench Press"), unbekannte werden eigene
+  Übungen (Equipment aus dem Namen geraten, ohne Muskeln). Trainings mit gleichem Start und Namen werden übersprungen.
+  Zusammenfassung: Trainings, Sätze, neue Übungen, Duplikate, ausgelassene Zeilen (Cardio/Zeit), angenommene Einheit.
+  Ohne Einheit in der Datei gilt die App-Einheit. Importierte Trainings sind `isBackfilled`.
+- **Health Connect schreiben (B3):** Schalter "Trainings nach Health Connect schreiben" (Standard aus). Beendete Trainings
+  → `ExerciseSessionRecord` (Krafttraining, Titel = Trainingsname, Start/Ende), clientRecordId `stickpump-workout-<id>`,
+  Version = Ende in ms (Änderungen überschreiben). Beim ersten Einschalten die letzten 30 Tage, danach alles seit dem
+  letzten Schreiben; ausgelöst beim App-Start und nach jedem beendeten Training (`GymTrackerApp`). Manifest:
+  `WRITE_EXERCISE`. Datenschutztext angepasst.
+  Für das Onboarding: `rememberHealthConnectSetup(onResult)` in `ui/settings/HealthConnectSection.kt` fragt alle
+  Berechtigungen auf einmal an (lesen, Verlauf, Trainings schreiben), startet bei Lesefreigabe den Sync und schaltet bei
+  Schreibfreigabe den Schalter ein; Ergebnis `HealthSetupResult(available, readGranted, writeGranted)`.
+- **Programmvorlagen (B4):** Pläne > "Vorlage wählen": Ganzkörper für Anfänger (3×), Oberkörper/Unterkörper (4×),
+  Push/Pull/Beine (6×), Kraftblock 5/3/1-Stil (4×, 3 Wochen, Deload-Woche nur per Häkchen). Liste mit Level und
+  Kurzbeschreibung; Anlegen über `ProgramRepository.createFromTemplate`, fehlende Übungen werden ausgelassen und im
+  Plan vermerkt. Pause = App-Standard, Progression Doppelt (Hauptübungen im Kraftblock: keine automatische, Gewicht
+  über das Trainingsmaximum). Glossar: "Trainingsmaximum". Core-Test prüft alle IDs gegen `exercises.json`.
+- **Erholung (B5):** Levels-Körperkarte mit Umschalter Level/Erholung. Ermüdung je Muskel aus Arbeitssätzen der letzten
+  7 Tage (primär 1, sekundär mit dem Faktor aus den Einstellungen), linearer Abbau über 72 h (große Muskeln), 60 h
+  (mittlere), 48 h (kleine); normiert auf 6 Sätze. Rot ≥ 0,5 ermüdet, gelb ≥ 0,15, grün erholt, grau ohne Satz in 7 Tagen.
+  Legende und Liste der ermüdeten Muskeln mit "erholt in ca. X h".
+- Keine Room-Schemaänderung (nur neue Abfragen). Versionsnummer unverändert.
+- Nicht auf einem Gerät geprüft: Dateiauswahl/Speichern per SAF, echte Strong-/Hevy-Dateien, Health-Connect-Dialog und
+  Schreiben, Darstellung der Vorlagen-Auswahl und der Erholungskarte.
+
+## Phase 17 – Anfänger-Logik, Glossar, Onboarding, Animationen (2.2.0, gebaut, Tests grün, nie auf Gerät)
+- Plan-Generator: `Experience` (Anfänger/Fortgeschritten). Anfänger: Ganzkörper bis 3 Tage, sonst Ober/Unter im Wechsel, höchstens 5 Slots
+  (Auffüllen bis 6 Übungen), geführte Übungen zuerst (`PatternCatalog.beginnerPreferred`, `advancedOnly` nur ohne Alternative),
+  3/3/2 Sätze, RIR 2, Doppelte Progression, kein Wellenmodell, ca. 70 % Volumen.
+- Deload ist standardmäßig aus (`GeneratorInput.deload = false`); im Generator "zusätzliche" Woche am Ende.
+- Glossar in `:core` (`GlossaryTerm`, höchstens zwei Sätze je Begriff) und `InfoButton`/`LabelWithInfo`: Generator, Satzschema-Dialoge
+  (RIR, Wdh.-Bereich, Pause, Supersatz, Progression), Satztabelle (RIR), Fortschritt (Arbeitssatz, Volumen, geschätztes 1RM).
+- Onboarding beim Erststart (`ui/onboarding`): Begrüßung mit Animation, Plan (Erfahrung, Ziel, Tage, Dauer), Health Connect
+  (`rememberHealthConnectSetup`), Sicherung (Android-Sicherung im Google-Konto mit Link zu den Einstellungen, eigener Ordner per SAF).
+  Bestehende Installationen mit Plänen oder Trainings sehen es nie. Backup-Regeln: `autobackup.xml` (Ordnerfreigabe) wird nicht
+  in die Android-Sicherung übernommen.
+- App-Animationen: Material-Motion-Übergänge (`NavMotion`), `animateItem` in Listen, Satz-Abschluss mit Farbblende und federndem Haken.
+- Strichfiguren: Tempo mit Haltephasen und kubischem Easing, Bodenschatten, Schein auf den arbeitenden Gliedmaßen, Bewegungsspur;
+  Phase wird erst beim Zeichnen gelesen (keine Recomposition pro Bild). Korrigiert: Curl und Trizepsdrücken (Ellbogen fix),
+  Frontheben (Arm gestreckt), Kickback (Oberarm am Rumpf), Bankdrücken (Startposition).
+- Referenz-Repos (nur Konzepte): hammaadworks/stickfit, android/compose-samples, android/snippets.

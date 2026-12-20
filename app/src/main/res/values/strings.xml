@@ -51,6 +51,7 @@
     <string name="workout_add_set">Satz hinzufügen</string>
     <string name="workout_remove_exercise">Übung entfernen</string>
     <string name="workout_last_time">Letztes Mal:</string>
+    <string name="workout_take_last">Übernehmen</string>
     <string name="rest_label">Pause</string>
     <string name="rest_start">Start</string>
     <string name="rest_skip">Überspringen</string>
@@ -72,7 +73,9 @@
     <string name="session_summary">%1$d Min. · %2$s Volumen</string>
     <string name="rest_notification_title">Pause läuft</string>
     <string name="rest_notification_over_text">Nächster Satz!</string>
-    <string name="rest_channel_countdown">Pausentimer</string>
+    <string name="rest_channel_countdown">Laufendes Training und Pause</string>
+    <string name="workout_notification_rest">Pause</string>
+    <string name="workout_notification_running">Training läuft</string>
     <string name="rest_channel_alert">Pause vorbei</string>
     <string name="workout_warmups_all">Aufwärmsätze für alle Übungen</string>
     <string name="workout_add_warmups">Aufwärmsätze hinzufügen</string>

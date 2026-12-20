@@ -169,8 +169,10 @@ fun BodyDataScreen(
                     }
                 }
                 items(state.entries, key = { it.id }) { e ->
+Box(Modifier.animateItem()) {
                     EntryRow(e, unit, onDelete = { toDelete = e })
                 }
+}
             }
         }
     }

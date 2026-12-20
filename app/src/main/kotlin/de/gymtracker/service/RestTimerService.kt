@@ -20,19 +20,24 @@ import de.gymtracker.MainActivity
 import de.gymtracker.R
 
 /**
- * Foreground-Service für den Pausentimer: hält den Prozess am Leben, zeigt den Countdown in der Benachrichtigung
- * und meldet das Pausenende (Vibration + Benachrichtigung), wenn die App im Hintergrund ist. Ist die App sichtbar,
- * übernimmt das ViewModel die Rückmeldung, damit nichts doppelt vibriert.
+ * Foreground-Service für das laufende Training: dauerhafte Benachrichtigung mit aktueller Übung und nächstem Satz.
+ * Läuft eine Pause, zählt sie als Countdown herunter, sonst zählt die Trainingszeit hoch. Das Pausenende wird
+ * (Vibration + Benachrichtigung) gemeldet, wenn die App im Hintergrund ist; ist sie sichtbar, übernimmt das
+ * ViewModel die Rückmeldung, damit nichts doppelt vibriert. Antippen öffnet das laufende Training.
  */
 class RestTimerService : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
     private var endAtMs = 0L
+    private var title = ""
+    private var text = ""
+    private var startedAtMs = 0L
 
+    /** Pausenende: melden und die Benachrichtigung ohne Countdown weiterzeigen (das Training läuft weiter). */
     private val finish = Runnable {
         if (!AppState.inForeground) alert()
-        stopForegroundCompat()
-        stopSelf()
+        endAtMs = 0L
+        getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_COUNTDOWN, workoutNotification())
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -44,43 +49,55 @@ class RestTimerService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        running = true
         endAtMs = intent?.getLongExtra(EXTRA_END_AT, 0L) ?: 0L
+        title = intent?.getStringExtra(EXTRA_TITLE) ?: getString(R.string.workout_notification_running)
+        text = intent?.getStringExtra(EXTRA_TEXT).orEmpty()
+        startedAtMs = intent?.getLongExtra(EXTRA_STARTED_AT, 0L)?.takeIf { it > 0 } ?: System.currentTimeMillis()
         createChannels()
-        val notification = countdownNotification(endAtMs)
+        val notification = workoutNotification()
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(NOTIFICATION_COUNTDOWN, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else {
             startForeground(NOTIFICATION_COUNTDOWN, notification)
         }
         handler.removeCallbacks(finish)
-        handler.postDelayed(finish, (endAtMs - System.currentTimeMillis()).coerceAtLeast(0))
+        if (endAtMs > 0) handler.postDelayed(finish, (endAtMs - System.currentTimeMillis()).coerceAtLeast(0))
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
+        running = false
         handler.removeCallbacks(finish)
         super.onDestroy()
     }
 
     private fun openApp(): PendingIntent = PendingIntent.getActivity(
         this, 0,
-        Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            .putExtra(EXTRA_OPEN_WORKOUT, true),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    private fun countdownNotification(endAt: Long): Notification =
-        NotificationCompat.Builder(this, CHANNEL_COUNTDOWN)
+    /** Pause läuft: Countdown bis zum Pausenende. Sonst: Trainingszeit seit Start, hochzählend. */
+    private fun workoutNotification(): Notification {
+        val resting = endAtMs > System.currentTimeMillis()
+        return NotificationCompat.Builder(this, CHANNEL_COUNTDOWN)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle(getString(R.string.rest_notification_title))
+            .setContentTitle(title)
+            .setContentText(if (resting && text.isNotEmpty()) "Danach: $text" else text)
+            .setSubText(getString(if (resting) R.string.workout_notification_rest else R.string.workout_notification_running))
             .setUsesChronometer(true)
-            .setChronometerCountDown(true)
-            .setWhen(endAt)
+            .setChronometerCountDown(resting)
+            .setWhen(if (resting) endAtMs else startedAtMs)
             .setShowWhen(true)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setContentIntent(openApp())
             .build()
+    }
 
     private fun alert() {
         val n = NotificationCompat.Builder(this, CHANNEL_ALERT)
@@ -122,14 +139,32 @@ class RestTimerService : Service() {
         const val CHANNEL_ALERT = "rest_alert"
         const val NOTIFICATION_COUNTDOWN = 1001
         const val NOTIFICATION_ALERT = 1002
-        private const val EXTRA_END_AT = "end_at"
+        internal const val EXTRA_END_AT = "end_at"
+        internal const val EXTRA_TITLE = "title"
+        internal const val EXTRA_TEXT = "text"
+        internal const val EXTRA_STARTED_AT = "started_at"
+
+        /** Extra am Öffnen-Intent: MainActivity springt ins laufende Training. */
+        const val EXTRA_OPEN_WORKOUT = "de.gymtracker.extra.OPEN_WORKOUT"
         private const val ACTION_STOP = "de.gymtracker.action.STOP_REST"
 
-        /** Startet (oder aktualisiert) den Countdown bis [endAtMs]. Aus dem Vordergrund aufrufen. */
-        fun start(context: Context, endAtMs: Long) {
-            val intent = Intent(context, RestTimerService::class.java).putExtra(EXTRA_END_AT, endAtMs)
+        /** true, solange der Service läuft; dann reicht ein einfaches startService für Aktualisierungen. */
+        @Volatile
+        var running = false
+            private set
+
+        /**
+         * Zeigt oder aktualisiert die Trainings-Benachrichtigung. [restEndAtMs] null = keine Pause.
+         * Der erste Start muss aus dem Vordergrund kommen (Android 12+ verbietet Foreground-Services aus dem Hintergrund).
+         */
+        fun show(context: Context, title: String, text: String, startedAtMs: Long, restEndAtMs: Long?) {
+            val intent = Intent(context, RestTimerService::class.java)
+                .putExtra(EXTRA_TITLE, title)
+                .putExtra(EXTRA_TEXT, text)
+                .putExtra(EXTRA_STARTED_AT, startedAtMs)
+                .putExtra(EXTRA_END_AT, restEndAtMs ?: 0L)
             try {
-                context.startForegroundService(intent)
+                if (running) context.startService(intent) else context.startForegroundService(intent)
             } catch (_: RuntimeException) {
                 // Start aus dem Hintergrund verboten: dann gibt es eben nur die Anzeige in der App.
             }

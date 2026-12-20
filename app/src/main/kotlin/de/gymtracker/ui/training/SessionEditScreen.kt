@@ -131,6 +131,7 @@ fun SessionEditScreen(
                 }
             }
             items(f.exercises.sortedBy { it.sessionExercise.position }, key = { "ex-${it.sessionExercise.id}" }) { ex ->
+Box(Modifier.animateItem()) {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -155,6 +156,7 @@ fun SessionEditScreen(
                     }
                 }
             }
+}
             items(f.cardio.sortedBy { it.performedAt }, key = { "cardio-${it.id}" }) { log ->
                 Card(Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {

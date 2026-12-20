@@ -61,6 +61,13 @@ fun SettingsScreen(
     val pickBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         uri?.let(viewModel::restore)
     }
+    val createCsv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri: Uri? ->
+        uri?.let(viewModel::exportCsv)
+    }
+    val pickCsv = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        uri?.let(viewModel::importCsv)
+    }
+    var showCsvInfo by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         SectionTitle("Training")
@@ -168,6 +175,21 @@ fun SettingsScreen(
                     CircularProgressIndicator(Modifier.padding(start = 4.dp).semantics { contentDescription = "Läuft" })
                 }
             }
+            Text(
+                "CSV: der ganze Verlauf als Tabelle (ein Satz pro Zeile, Gewicht in kg). Importieren kannst du Exporte aus Strong und Hevy.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedButton(
+                    enabled = backup !is BackupUi.Working,
+                    onClick = { createCsv.launch("Stickpump-Verlauf-${LocalDate.now()}.csv") },
+                ) { Text("Als CSV exportieren") }
+                OutlinedButton(
+                    enabled = backup !is BackupUi.Working,
+                    onClick = { showCsvInfo = true },
+                ) { Text("CSV importieren") }
+            }
         }
 
         SectionTitle("Automatische Sicherung")
@@ -208,8 +230,29 @@ fun SettingsScreen(
         )
     }
 
+    if (showCsvInfo) {
+        AlertDialog(
+            onDismissRequest = { showCsvInfo = false },
+            title = { Text("Verlauf aus Strong oder Hevy") },
+            text = {
+                Text(
+                    "Exportiere in Strong (Einstellungen > Daten exportieren) oder Hevy (Profil > Einstellungen > Daten exportieren) " +
+                        "deine Trainings als CSV und wähle die Datei hier aus. Übungen werden über den deutschen oder englischen Namen " +
+                        "zugeordnet, unbekannte als eigene Übungen angelegt. RPE wird in RIR umgerechnet (RIR = 10 − RPE). " +
+                        "Schon importierte Trainings werden übersprungen.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showCsvInfo = false; pickCsv.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "*/*")) }) {
+                    Text("Datei auswählen")
+                }
+            },
+            dismissButton = { TextButton(onClick = { showCsvInfo = false }) { Text("Abbrechen") } },
+        )
+    }
+
     when (val b = backup) {
-        is BackupUi.Done -> MessageDialog("Sicherung", b.message, viewModel::dismissBackupMessage)
+        is BackupUi.Done -> MessageDialog(b.title, b.message, viewModel::dismissBackupMessage)
         is BackupUi.Failed -> MessageDialog("Hat nicht geklappt", b.message, viewModel::dismissBackupMessage)
         is BackupUi.Restored -> AlertDialog(
             onDismissRequest = viewModel::restartApp,

@@ -1,5 +1,8 @@
 package de.gymtracker.ui.plans
 
+import de.gymtracker.core.glossary.GlossaryTerm
+import de.gymtracker.ui.common.InfoButton
+import de.gymtracker.ui.common.LabelWithInfo
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -190,6 +193,7 @@ fun ProgramBuilderScreen(
                 }
                 if (open) {
                     items(exercises, key = { it.plannedExercise.id }, contentType = { "exercise" }) { pe ->
+Box(Modifier.animateItem()) {
                         val i = exercises.indexOf(pe)
                         PlannedExerciseRow(
                             pe = pe,
@@ -203,6 +207,7 @@ fun ProgramBuilderScreen(
                             onRemove = { viewModel.deleteExercise(dayId, pe.plannedExercise.id) },
                         )
                     }
+}
                     item(key = "add-$dayId", contentType = "add") {
                         TextButton(
                             onClick = { viewModel.prepareAddExercise(dayId); onAddExercise() },
@@ -495,17 +500,17 @@ private fun SchemeDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(setCount, { setCount = it.filter(Char::isDigit) }, label = { Text("Sätze") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
-                    OutlinedTextField(rir, { rir = it.filter(Char::isDigit).take(1) }, label = { Text("RIR (0–6)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(rir, { rir = it.filter(Char::isDigit).take(1) }, label = { Text("RIR (0–6)") }, trailingIcon = { InfoButton(GlossaryTerm.RIR) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(repsMin, { repsMin = it.filter(Char::isDigit) }, label = { Text("Wdh. von") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(repsMin, { repsMin = it.filter(Char::isDigit) }, label = { Text("Wdh. von") }, trailingIcon = { InfoButton(GlossaryTerm.REP_RANGE) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                     OutlinedTextField(repsMax, { repsMax = it.filter(Char::isDigit) }, label = { Text("bis") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(rest, { rest = it.filter(Char::isDigit) }, label = { Text("Pause (s)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
-                    OutlinedTextField(superset, { superset = it.filter(Char::isDigit).take(2) }, label = { Text("Superset-Nr.") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(rest, { rest = it.filter(Char::isDigit) }, label = { Text("Pause (s)") }, trailingIcon = { InfoButton(GlossaryTerm.REST) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(superset, { superset = it.filter(Char::isDigit).take(2) }, label = { Text("Supersatz-Nr.") }, trailingIcon = { InfoButton(GlossaryTerm.SUPERSET) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                 }
-                Text("Progression", style = MaterialTheme.typography.labelLarge)
+                LabelWithInfo("Progression", rule.glossary(), MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ProgressionRule.entries.forEach { FilterChip(selected = rule == it, onClick = { rule = it }, label = { Text(it.label()) }) }
                 }
@@ -552,14 +557,14 @@ private fun BulkSchemeDialog(onDismiss: () -> Unit, onSave: (SetScheme, Boolean)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(setCount, { setCount = it.filter(Char::isDigit) }, label = { Text("Sätze") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
-                    OutlinedTextField(rir, { rir = it.filter(Char::isDigit).take(1) }, label = { Text("RIR (0–6)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(rir, { rir = it.filter(Char::isDigit).take(1) }, label = { Text("RIR (0–6)") }, trailingIcon = { InfoButton(GlossaryTerm.RIR) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(repsMin, { repsMin = it.filter(Char::isDigit) }, label = { Text("Wdh. von") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(repsMin, { repsMin = it.filter(Char::isDigit) }, label = { Text("Wdh. von") }, trailingIcon = { InfoButton(GlossaryTerm.REP_RANGE) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                     OutlinedTextField(repsMax, { repsMax = it.filter(Char::isDigit) }, label = { Text("bis") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                 }
-                OutlinedTextField(rest, { rest = it.filter(Char::isDigit) }, label = { Text("Pause (s)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.fillMaxWidth())
-                Text("Progression", style = MaterialTheme.typography.labelLarge)
+                OutlinedTextField(rest, { rest = it.filter(Char::isDigit) }, label = { Text("Pause (s)") }, trailingIcon = { InfoButton(GlossaryTerm.REST) }, singleLine = true, keyboardOptions = num, modifier = Modifier.fillMaxWidth())
+                LabelWithInfo("Progression", rule.glossary(), MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ProgressionRule.entries.forEach { FilterChip(selected = rule == it, onClick = { rule = it }, label = { Text(it.label()) }) }
                 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android-Sicherung (Google-Konto) bis Android 11. Die Ordnerfreigabe der eigenen Sicherung gilt nur auf diesem Gerät. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="autobackup.xml" />
+</full-backup-content>

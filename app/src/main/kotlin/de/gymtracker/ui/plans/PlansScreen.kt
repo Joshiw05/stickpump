@@ -46,6 +46,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import de.gymtracker.core.model.ProgramGoal
+import de.gymtracker.core.program.ProgramTemplate
+import de.gymtracker.core.program.ProgramTemplates
+import de.gymtracker.core.program.TemplateLevel
 import de.gymtracker.data.db.entity.ProgramEntity
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,6 +62,7 @@ fun PlansScreen(
     val archived by viewModel.showArchived.collectAsState()
     val message by viewModel.message.collectAsState()
     var showCreate by remember { mutableStateOf(false) }
+    var showTemplates by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<ProgramEntity?>(null) }
     val snackbar = remember { SnackbarHostState() }
 
@@ -88,7 +92,10 @@ fun PlansScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                androidx.compose.material3.Button(onClick = onGenerate, modifier = Modifier.fillMaxWidth()) { Text("Plan generieren") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.material3.Button(onClick = onGenerate, modifier = Modifier.weight(1f)) { Text("Plan generieren") }
+                    OutlinedButton(onClick = { showTemplates = true }, modifier = Modifier.weight(1f)) { Text("Vorlage wählen") }
+                }
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -109,6 +116,7 @@ fun PlansScreen(
                 }
             }
             items(programs, key = { it.id }) { p ->
+Box(Modifier.animateItem()) {
                 ProgramCard(
                     program = p,
                     onOpen = { onOpen(p.id) },
@@ -122,7 +130,18 @@ fun PlansScreen(
                     onDelete = { confirmDelete = p },
                 )
             }
+}
         }
+    }
+
+    if (showTemplates) {
+        TemplatePickerDialog(
+            onDismiss = { showTemplates = false },
+            onPick = { template, deload ->
+                showTemplates = false
+                viewModel.createFromTemplate(template, deload, onOpen)
+            },
+        )
     }
 
     if (showCreate) {
@@ -209,5 +228,68 @@ private fun CreateProgramDialog(onDismiss: () -> Unit, onCreate: (String, Progra
         },
         confirmButton = { TextButton(onClick = { onCreate(name, goal) }, enabled = name.isNotBlank()) { Text("Anlegen") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+/** Auswahl einer Programmvorlage: Liste mit Kurzbeschreibung und Level, danach optional Deload-Woche. */
+@Composable
+private fun TemplatePickerDialog(onDismiss: () -> Unit, onPick: (ProgramTemplate, Boolean) -> Unit) {
+    var selected by remember { mutableStateOf<ProgramTemplate?>(null) }
+    var deload by remember { mutableStateOf(false) }
+    val current = selected
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(current?.name ?: "Vorlage wählen") },
+        text = {
+            if (current == null) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(ProgramTemplates.ALL, key = { it.id }) { t ->
+                        Card(onClick = { selected = t; deload = false }, modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(t.name, style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    "${t.level.label} · ${t.goal.label} · ${t.weeks.size} ${if (t.weeks.size == 1) "Woche" else "Wochen"}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (t.level == TemplateLevel.BEGINNER) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
+                                )
+                                Text(t.description, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(current.description, style = MaterialTheme.typography.bodyMedium)
+                    current.notes.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                    if (current.goal == ProgramGoal.STRENGTH) {
+                        de.gymtracker.ui.common.LabelWithInfo(
+                            "Trainingsmaximum",
+                            de.gymtracker.core.glossary.GlossaryTerm.TRAINING_MAX,
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                    if (current.optionalDeload != null) {
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            androidx.compose.material3.Checkbox(checked = deload, onCheckedChange = { deload = it })
+                            Text("Deload-Woche anhängen (optional)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                            de.gymtracker.ui.common.InfoButton(de.gymtracker.core.glossary.GlossaryTerm.DELOAD)
+                        }
+                    }
+                    Text(
+                        "Übungen, die in deiner Datenbank fehlen, werden ausgelassen. Pausen folgen deiner Einstellung, alles lässt sich danach im Plan ändern.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            if (current != null) TextButton(onClick = { onPick(current, deload) }) { Text("Plan anlegen") }
+        },
+        dismissButton = {
+            if (current != null) TextButton(onClick = { selected = null }) { Text("Zurück") }
+            else TextButton(onClick = onDismiss) { Text("Abbrechen") }
+        },
     )
 }

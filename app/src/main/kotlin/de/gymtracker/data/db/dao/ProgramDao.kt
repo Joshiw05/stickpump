@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ProgramDao {
+    @Query("SELECT COUNT(*) FROM program") suspend fun programCount(): Int
+
 
     @Insert suspend fun insertProgram(program: ProgramEntity): Long
     @Update suspend fun updateProgram(program: ProgramEntity)

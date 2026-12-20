@@ -77,6 +77,21 @@ class StatsRepositoryTest {
     }
 
     @Test
+    fun recoveryUsesRecentWorkingSetsWithSecondaryWeight() = runTest {
+        val bench = exercise("Bankdrücken", "bench", Muscle.CHEST, Muscle.TRICEPS)
+        val squat = exercise("Kniebeuge", "squat", Muscle.QUADS)
+        // Vor 3 h: 4 Arbeitssätze Bankdrücken (+ Aufwärmsatz, zählt nicht); vor 10 Tagen Kniebeuge.
+        train("2026-12-19T08:00:00Z", bench, Triple(80.0, 8, 2), Triple(80.0, 8, 2), Triple(80.0, 8, 2), Triple(80.0, 8, 2), warmup = 40.0 to 10)
+        train("2026-12-09T08:00:00Z", squat, Triple(100.0, 5, 2))
+        val r = stats.recovery(now)
+        val chest = r.getValue(Muscle.CHEST)
+        val triceps = r.getValue(Muscle.TRICEPS)
+        assertEquals(de.gymtracker.core.stats.RecoveryStatus.FATIGUED, chest.status)
+        assertTrue(triceps.fatigue < chest.fatigue, "Sekundär zählt nur anteilig")
+        assertEquals(de.gymtracker.core.stats.RecoveryStatus.UNTRAINED, r.getValue(Muscle.QUADS).status)
+    }
+
+    @Test
     fun strengthStandardsAssetIsConsistentWithSeedExercises() {
         val standards = StatsRepository(db, ProfileStore(ctx), SettingsStore(ctx), ctx).standards
         val seed = ctx.assets.open("exercises.json").bufferedReader().use { it.readText() }.let { JSONArray(it) }
@@ -195,5 +210,26 @@ class StatsRepositoryTest {
         assertEquals(100.0 * (1 + 7 / 30.0), series[0].e1rmKg!!, 1e-9)
         assertEquals(105.0, series[1].topWeightKg)
         assertEquals(1050.0, series[1].volumeKg)
+    }
+
+    @Test
+    fun recordsFeedFromHistoryNewestFirstIgnoringWarmups() = runTest {
+        val bench = exercise("Bankdrücken", "Barbell_Bench_Press_-_Medium_Grip", Muscle.CHEST)
+        train("2026-12-01T10:00:00Z", bench, Triple(80.0, 5, null))
+        train("2026-12-03T10:00:00Z", bench, Triple(82.5, 5, null), warmup = 200.0 to 1)
+        train("2026-12-05T10:00:00Z", bench, Triple(80.0, 8, null))
+        val feed = stats.records()
+        assertTrue(feed.isNotEmpty())
+        assertEquals(Instant.parse("2026-12-05T10:00:00Z"), feed.first().record.time, "neueste zuerst")
+        assertTrue(feed.all { it.exerciseName == "Bankdrücken" })
+        val weight = feed.single { it.record.type == de.gymtracker.core.stats.RecordType.WEIGHT }
+        assertEquals(82.5, weight.record.value, "Aufwärmsatz mit 200 kg zählt nicht")
+        assertTrue(feed.any { it.record.type == de.gymtracker.core.stats.RecordType.REPS_AT_WEIGHT && it.record.value == 8.0 })
+        // Das laufende Training gehört noch nicht zur Historie.
+        val running = workouts.startSession("läuft", now)
+        val se = workouts.addExercise(running, bench)
+        db.sessionDao().insertSet(de.gymtracker.data.db.entity.LoggedSetEntity(sessionExerciseId = se, position = 9, weightKg = 120.0, reps = 5))
+        assertEquals(feed.size, stats.records().size)
+        assertEquals(3, workouts.recordHistory(bench).size)
     }
 }

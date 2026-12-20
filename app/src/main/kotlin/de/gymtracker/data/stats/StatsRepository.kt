@@ -4,6 +4,9 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.gymtracker.core.model.BodyRegion
 import de.gymtracker.core.model.Muscle
+import de.gymtracker.core.stats.MuscleRecovery
+import de.gymtracker.core.stats.Recovery
+import de.gymtracker.core.stats.RecoverySet
 import de.gymtracker.core.stats.ExercisePoint
 import de.gymtracker.core.stats.MuscleLevel
 import de.gymtracker.core.stats.SessionStat
@@ -18,12 +21,21 @@ import de.gymtracker.core.stats.WeekSummary
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.settings.SettingsStore
 import de.gymtracker.data.db.dao.TrainedExerciseRow
+import de.gymtracker.data.db.dao.RecordSetRow
+import de.gymtracker.core.stats.PersonalRecord
+import de.gymtracker.core.stats.RecordSet
+import de.gymtracker.core.stats.Records
 import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /** Wochenvolumen je Muskel, plus Summen je Körperregion. */
+/** Rekord mit Übungsnamen für die Rekordliste. */
+data class RecordEntry(val record: PersonalRecord, val exerciseName: String)
+
+fun RecordSetRow.toRecordSet() = RecordSet(setId, exerciseId, startedAt, weightKg, reps, rir, setType)
+
 data class WeekVolume(val weekStart: Instant, val muscles: Map<Muscle, Double>) {
     val regions: Map<BodyRegion, Double> get() = VolumeMath.byRegion(muscles)
 }
@@ -85,7 +97,22 @@ class StatsRepository @Inject constructor(
         return LevelsResult(bw, profile.sex, standards.levelNames, StrengthLevels.muscleLevels(best, standards, bw, profile.sex))
     }
 
+    /** Erholungszustand je Muskel aus den Arbeitssätzen der letzten 7 Tage. */
+    suspend fun recovery(now: Instant): Map<Muscle, MuscleRecovery> {
+        val from = now.minus(java.time.Duration.ofDays(Recovery.WINDOW_DAYS.toLong()))
+        val sets = dao.recentMuscleSets(from, settings.current.secondaryWeight)
+            .map { RecoverySet(it.muscle, it.weight, it.doneAt.toEpochMilli()) }
+        return Recovery.compute(sets, now.toEpochMilli())
+    }
+
     suspend fun trainedExercises(): List<TrainedExerciseRow> = dao.trainedExercises()
+
+    /** Persönliche Rekorde aus der gesamten Historie, neueste zuerst. */
+    suspend fun records(): List<RecordEntry> {
+        val rows = dao.recordSets()
+        val names = rows.associate { it.exerciseId to it.name }
+        return Records.feed(rows.map { it.toRecordSet() }).map { RecordEntry(it, names[it.key].orEmpty()) }
+    }
 
     suspend fun exerciseSeries(exerciseId: Long): List<ExercisePoint> =
         Summaries.exerciseSeries(

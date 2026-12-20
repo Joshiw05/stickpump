@@ -11,6 +11,7 @@ import de.gymtracker.core.model.Mechanic
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.dao.ProgramDao
 import de.gymtracker.data.db.dao.SessionDao
+import de.gymtracker.data.stats.toRecordSet
 import de.gymtracker.data.db.entity.LoggedSetEntity
 import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.SessionFull
@@ -463,6 +464,10 @@ class WorkoutRepository @Inject constructor(
         val latest = rows.firstOrNull()?.sessionId ?: return emptyList()
         return rows.filter { it.sessionId == latest }
     }
+
+    /** Frühere Arbeitssätze einer Übung aus beendeten Trainings, chronologisch; Grundlage der Rekordsuche im Training. */
+    suspend fun recordHistory(exerciseId: Long): List<de.gymtracker.core.stats.RecordSet> =
+        dao.recordSetsOf(exerciseId).map { it.toRecordSet() }
 
     /** Die letzten [days] Trainingstage einer Übung, neueste zuerst (Arbeitssätze). */
     suspend fun recentDays(exerciseId: Long, days: Int = 10): List<ExerciseDay> =

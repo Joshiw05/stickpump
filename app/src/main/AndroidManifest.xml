@@ -6,11 +6,12 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Health Connect: nur lesen (Körpergewicht, Körperfett) -->
+    <!-- Health Connect: Körpergewicht und Körperfett lesen, beendete Trainings schreiben (nur mit Schalter) -->
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
     <!-- Daten älter als 30 Tage lesen (Health Connect verlangt dafür eine eigene Freigabe). -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
     <uses-permission android:name="android.permission.health.READ_BODY_FAT" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
@@ -19,6 +20,8 @@
     <application
         android:name=".GymTrackerApp"
         android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"

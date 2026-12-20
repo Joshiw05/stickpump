@@ -37,7 +37,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.gymtracker.core.generator.Experience
 import de.gymtracker.core.generator.GeneratorInput
+import de.gymtracker.core.glossary.GlossaryTerm
+import de.gymtracker.ui.common.LabelWithInfo
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.model.ProgramGoal
 import de.gymtracker.data.repo.GymRepository
@@ -87,7 +90,8 @@ fun GeneratorScreen(
     var days by remember { androidx.compose.runtime.mutableIntStateOf(4) }
     var minutes by remember { androidx.compose.runtime.mutableIntStateOf(60) }
     var weeks by remember { androidx.compose.runtime.mutableIntStateOf(5) }
-    var deload by remember { mutableStateOf(true) }
+    var deload by remember { mutableStateOf(false) }
+    var experience by remember { mutableStateOf(Experience.ADVANCED) }
     var activate by remember { mutableStateOf(true) }
     var focus by remember { mutableStateOf(setOf<Muscle>()) }
 
@@ -103,27 +107,31 @@ fun GeneratorScreen(
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Section("Ziel") {
+            Section("Erfahrung", GlossaryTerm.EXPERIENCE) {
+                Experience.entries.forEach { FilterChip(selected = experience == it, onClick = { experience = it }, label = { Text(it.label) }) }
+            }
+            Text(experience.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Section("Ziel", goalTerm(goal)) {
                 ProgramGoal.entries.forEach { FilterChip(selected = goal == it, onClick = { goal = it }, label = { Text(it.label()) }) }
             }
-            Section("Trainingstage pro Woche") {
+            Section("Trainingstage pro Woche", GlossaryTerm.SPLIT) {
                 (2..6).forEach { d -> FilterChip(selected = days == d, onClick = { days = d }, label = { Text("$d") }) }
             }
-            Text(splitHint(days), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(splitHint(days, experience), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Section("Dauer pro Training") {
                 listOf(45, 60, 75, 90).forEach { m -> FilterChip(selected = minutes == m, onClick = { minutes = m }, label = { Text("$m min") }) }
             }
-            Section("Wochen im Block") {
+            Section("Wochen im Block", GlossaryTerm.PERIODIZATION) {
                 listOf(4, 5, 6, 8).forEach { w -> FilterChip(selected = weeks == w, onClick = { weeks = w }, label = { Text("$w") }) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Deload-Woche am Ende", style = MaterialTheme.typography.titleSmall)
-                    Text("Letzte Woche leichter, halbe Sätze", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    LabelWithInfo("Deload-Woche am Ende (optional)", GlossaryTerm.DELOAD)
+                    Text("Zusätzliche leichte Woche mit halben Sätzen", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = deload, onCheckedChange = { deload = it }, modifier = Modifier.semantics { contentDescription = "Deload-Woche am Ende" })
             }
-            Text("Fokus-Muskeln (optional, bis zu $MAX_FOCUS)", style = MaterialTheme.typography.titleSmall)
+            LabelWithInfo("Fokus-Muskeln (optional, bis zu $MAX_FOCUS)", GlossaryTerm.FOCUS)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Muscle.entries.filter { it != Muscle.NECK }.forEach { m ->
                     FilterChip(
@@ -146,7 +154,7 @@ fun GeneratorScreen(
             Button(
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
-                onClick = { viewModel.generate(GeneratorInput(goal, days, minutes, weeks, deload, focus), activate, onCreated) },
+                onClick = { viewModel.generate(GeneratorInput(goal, days, minutes, if (deload) weeks + 1 else weeks, deload, focus, experience), activate, onCreated) },
             ) {
                 if (busy) CircularProgressIndicator(Modifier.padding(end = 8.dp)) else Text("Plan erstellen")
             }
@@ -156,12 +164,20 @@ fun GeneratorScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
-    Text(title, style = MaterialTheme.typography.titleSmall)
+private fun Section(title: String, term: GlossaryTerm? = null, content: @Composable () -> Unit) {
+    if (term == null) Text(title, style = MaterialTheme.typography.titleSmall) else LabelWithInfo(title, term)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 }
 
-private fun splitHint(days: Int) = when (days) {
+private fun goalTerm(goal: ProgramGoal) = when (goal) {
+    ProgramGoal.STRENGTH -> GlossaryTerm.STRENGTH
+    ProgramGoal.HYPERTROPHY -> GlossaryTerm.HYPERTROPHY
+    ProgramGoal.POWERBUILDING -> GlossaryTerm.POWERBUILDING
+}
+
+private fun splitHint(days: Int, experience: Experience) = if (experience == Experience.BEGINNER) {
+    if (days <= 3) "Ganzkörper mit wenigen, einfachen Übungen" else "Oberkörper/Unterkörper im Wechsel mit wenigen, einfachen Übungen"
+} else when (days) {
     2 -> "Ganzkörper A/B"
     3 -> "Ganzkörper A/B/C"
     4 -> "Oberkörper/Unterkörper"

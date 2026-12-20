@@ -31,6 +31,20 @@ class HealthSettings @Inject constructor(@ApplicationContext context: Context) {
     private val _lastSync = MutableStateFlow(prefs.getLong(KEY_LAST_SYNC, 0L).takeIf { it > 0 })
     val lastSyncMs: StateFlow<Long?> = _lastSync.asStateFlow()
 
+    /** Beendete Trainings nach Health Connect schreiben. Standard aus. */
+    private val _writeWorkouts = MutableStateFlow(prefs.getBoolean(KEY_WRITE_WORKOUTS, false))
+    val writeWorkouts: StateFlow<Boolean> = _writeWorkouts.asStateFlow()
+
+    fun setWriteWorkouts(on: Boolean) {
+        prefs.edit().putBoolean(KEY_WRITE_WORKOUTS, on).apply()
+        _writeWorkouts.value = on
+    }
+
+    /** Zeitpunkt des letzten erfolgreichen Schreibens von Trainings; null = noch nie. */
+    var lastWorkoutExportMs: Long?
+        get() = prefs.getLong(KEY_LAST_WORKOUT_EXPORT, 0L).takeIf { it > 0 }
+        set(v) { prefs.edit().putLong(KEY_LAST_WORKOUT_EXPORT, v ?: 0L).apply() }
+
     fun setAdoptWeight(on: Boolean) {
         prefs.edit().putBoolean(KEY_ADOPT, on).apply()
         _adoptWeight.value = on
@@ -50,6 +64,8 @@ class HealthSettings @Inject constructor(@ApplicationContext context: Context) {
         const val KEY_ADOPT = "adoptWeight"
         const val KEY_LAST_SYNC = "lastSyncMs"
         const val KEY_FULL_HISTORY = "fullHistoryDone"
+        const val KEY_WRITE_WORKOUTS = "writeWorkouts"
+        const val KEY_LAST_WORKOUT_EXPORT = "lastWorkoutExportMs"
     }
 }
 
@@ -70,6 +86,9 @@ class HealthSyncRepository @Inject constructor(
     fun availability(): HcAvailability = gateway.availability()
     /** Angefragte Berechtigungen: Gewicht, Körperfett und (falls verfügbar) der gesamte Verlauf. */
     val requiredPermissions: Set<String> get() = gateway.permissions + listOfNotNull(gateway.historyPermission)
+
+    /** Alles, was die App nutzen kann: Lesen, Verlauf und Trainings schreiben (für Onboarding und den Schreib-Schalter). */
+    val allPermissions: Set<String> get() = requiredPermissions + listOfNotNull(gateway.workoutWritePermission)
 
     /** Verlaufs-Berechtigung verfügbar, aber noch nicht erteilt (dann nur 30 Tage lesbar). */
     suspend fun historyMissing(): Boolean {

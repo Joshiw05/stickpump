@@ -18,6 +18,8 @@ import java.time.Instant
 
 @Dao
 interface SessionDao {
+    @Query("SELECT COUNT(*) FROM workout_session") suspend fun sessionCount(): Int
+
 
     @Insert suspend fun insertSession(session: WorkoutSessionEntity): Long
     @Update suspend fun updateSession(session: WorkoutSessionEntity)
@@ -106,6 +108,18 @@ interface SessionDao {
     @Query("SELECT * FROM workout_session WHERE endedAt IS NOT NULL ORDER BY startedAt DESC")
     fun observeHistory(): Flow<List<WorkoutSessionEntity>>
 
+    /** Beendete Trainings in zeitlicher Reihenfolge (CSV-Export, Health Connect). */
+    @Query("SELECT * FROM workout_session WHERE endedAt IS NOT NULL ORDER BY startedAt")
+    suspend fun finishedSessions(): List<WorkoutSessionEntity>
+
+    /** Beendete Trainings, die nach [since] geendet haben (Health-Connect-Export). */
+    @Query("SELECT * FROM workout_session WHERE endedAt IS NOT NULL AND endedAt > :since ORDER BY startedAt")
+    suspend fun finishedSince(since: Instant): List<WorkoutSessionEntity>
+
+    /** Gibt es schon ein Training mit genau diesem Start und Namen? (doppelter CSV-Import) */
+    @Query("SELECT COUNT(*) > 0 FROM workout_session WHERE startedAt = :startedAt AND name = :name")
+    suspend fun sessionExists(startedAt: Instant, name: String): Boolean
+
     @Query("UPDATE workout_session SET endedAt = :endedAt WHERE id = :id")
     suspend fun finish(id: Long, endedAt: Instant)
 
@@ -143,6 +157,25 @@ interface SessionDao {
         """,
     )
     suspend fun volumeByMuscle(from: Instant, to: Instant, secondaryWeight: Double = 0.5): List<MuscleVolumeRow>
+
+    /**
+     * Abgeschlossene Arbeitssätze ab [from] je Muskel mit Gewichtung (primär 1, sekundär [secondaryWeight])
+     * und Zeitpunkt (Satzende, sonst Trainingsstart). Grundlage der Erholungsansicht.
+     */
+    @Query(
+        """
+        SELECT m.muscle AS muscle,
+               CASE WHEN m.role = 'PRIMARY' THEN 1.0 ELSE :secondaryWeight END AS weight,
+               COALESCE(l.completedAt, s.startedAt) AS doneAt
+        FROM logged_set l
+        JOIN session_exercise se ON se.id = l.sessionExerciseId
+        JOIN workout_session s ON s.id = se.sessionId
+        JOIN exercise_muscle m ON m.exerciseId = se.exerciseId
+        WHERE l.setType = 'WORKING' AND l.isCompleted = 1
+          AND COALESCE(l.completedAt, s.startedAt) >= :from
+        """,
+    )
+    suspend fun recentMuscleSets(from: Instant, secondaryWeight: Double = 0.5): List<MuscleSetRow>
     /** Alle abgeschlossenen Arbeitssätze von Übungen mit Seed-ID, für Stärke-Levels. */
     @Query(
         """
@@ -173,6 +206,39 @@ interface SessionDao {
     )
     suspend fun sessionStats(from: Instant): List<SessionStatRow>
 
+    /**
+     * Abgeschlossene Arbeitssätze beendeter Trainings für die Rekordsuche, chronologisch
+     * (Session-Start, Übungs- und Satzreihenfolge). Keine Schemaänderung: Rekorde werden daraus berechnet.
+     */
+    @Query(
+        """
+        SELECT l.id AS setId, se.exerciseId AS exerciseId, e.name AS name, s.startedAt AS startedAt,
+               l.weightKg AS weightKg, l.reps AS reps, l.rir AS rir, l.setType AS setType
+        FROM logged_set l
+        JOIN session_exercise se ON se.id = l.sessionExerciseId
+        JOIN workout_session s ON s.id = se.sessionId
+        JOIN exercise e ON e.id = se.exerciseId
+        WHERE l.setType = 'WORKING' AND l.isCompleted = 1 AND s.endedAt IS NOT NULL
+        ORDER BY s.startedAt ASC, se.position ASC, l.position ASC
+        """,
+    )
+    suspend fun recordSets(): List<RecordSetRow>
+
+    /** Wie [recordSets], nur für eine Übung. */
+    @Query(
+        """
+        SELECT l.id AS setId, se.exerciseId AS exerciseId, e.name AS name, s.startedAt AS startedAt,
+               l.weightKg AS weightKg, l.reps AS reps, l.rir AS rir, l.setType AS setType
+        FROM logged_set l
+        JOIN session_exercise se ON se.id = l.sessionExerciseId
+        JOIN workout_session s ON s.id = se.sessionId
+        JOIN exercise e ON e.id = se.exerciseId
+        WHERE se.exerciseId = :exerciseId AND l.setType = 'WORKING' AND l.isCompleted = 1 AND s.endedAt IS NOT NULL
+        ORDER BY s.startedAt ASC, se.position ASC, l.position ASC
+        """,
+    )
+    suspend fun recordSetsOf(exerciseId: Long): List<RecordSetRow>
+
     /** Übungen mit abgeschlossenen Arbeitssätzen, zuletzt trainierte zuerst. */
     @Query(
         """
@@ -193,8 +259,26 @@ data class StrengthSetRow(val externalId: String, val startedAt: Instant, val we
 
 data class SessionStatRow(val startedAt: Instant, val endedAt: Instant?, val workingSets: Int, val tonnageKg: Double)
 
+/** Satz für die Rekordsuche (siehe [SessionDao.recordSets]). */
+data class RecordSetRow(
+    val setId: Long,
+    val exerciseId: Long,
+    val name: String,
+    val startedAt: Instant,
+    val weightKg: Double,
+    val reps: Int,
+    val rir: Int?,
+    val setType: de.gymtracker.core.model.SetType,
+)
+
 data class TrainedExerciseRow(val exerciseId: Long, val name: String, val lastAt: Instant, val sessions: Int)
 
+
+data class MuscleSetRow(
+    val muscle: Muscle,
+    val weight: Double,
+    val doneAt: Instant,
+)
 
 data class MuscleVolumeRow(
     val muscle: Muscle,

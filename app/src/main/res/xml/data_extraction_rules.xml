@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android-Sicherung ab Android 12. Die Ordnerfreigabe der eigenen Sicherung gilt nur auf diesem Gerät. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="autobackup.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="autobackup.xml" />
+    </device-transfer>
+</data-extraction-rules>

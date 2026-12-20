@@ -21,6 +21,7 @@ class GymTrackerApp : Application(), Configuration.Provider {
     @Inject lateinit var healthSync: de.gymtracker.data.health.HealthSyncRepository
     @Inject lateinit var autoBackupScheduler: AutoBackupScheduler
     @Inject lateinit var workoutRepository: WorkoutRepository
+    @Inject lateinit var healthWorkouts: de.gymtracker.data.health.HealthWorkoutExporter
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -35,12 +36,17 @@ class GymTrackerApp : Application(), Configuration.Provider {
         appScope.launch { gymRepository.ensureDefault() }
         // Health Connect: nur wenn schon freigegeben, im Hintergrund, Fehler bleiben still (Status steht in den Einstellungen).
         appScope.launch { runCatching { healthSync.syncIfPermitted() } }
+        // Trainings nach Health Connect schreiben (nur mit Schalter und Berechtigung); holt Ausstehendes nach.
+        appScope.launch { runCatching { healthWorkouts.exportPending() } }
         // Automatische Ordner-Sicherung planen und nach jedem beendeten Training anstoßen.
         appScope.launch { autoBackupScheduler.sync() }
         appScope.launch {
             var wasRunning = false
             workoutRepository.observeRunning().collect { running ->
-                if (wasRunning && running == null) autoBackupScheduler.backupAfterWorkout()
+                if (wasRunning && running == null) {
+                    autoBackupScheduler.backupAfterWorkout()
+                    runCatching { healthWorkouts.exportPending() }
+                }
                 wasRunning = running != null
             }
         }

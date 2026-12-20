@@ -12,10 +12,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.contentDescription
@@ -37,35 +38,37 @@ fun MotionAnimation(
     modifier: Modifier = Modifier,
     animate: Boolean = true,
     contentDescription: String? = null,
-    cycleMillis: Int = 2600,
+    cycleMillis: Int = 3000,
 ) {
-    val t = if (animate) {
+    // Die Phase wird erst beim Zeichnen gelesen: pro Bild wird nur neu gezeichnet, nicht neu komponiert.
+    val phaseState = if (animate) {
         val transition = rememberInfiniteTransition(label = "motion-${spec.id}")
-        val phase by transition.animateFloat(
+        transition.animateFloat(
             initialValue = 0f,
             targetValue = 1f,
             animationSpec = infiniteRepeatable(tween(cycleMillis, easing = LinearEasing), RepeatMode.Restart),
             label = "phase",
         )
-        MotionEngine.progress(phase)
     } else {
-        0f
+        null
     }
     val scheme = MaterialTheme.colorScheme
     val focus = MaterialTheme.appColors.coral
     val body = scheme.onSurface
     val colors = remember(scheme, focus) {
         mapOf(
-        DrawRole.FLOOR to scheme.outlineVariant,
-        DrawRole.MACHINE to scheme.onSurfaceVariant.copy(alpha = 0.55f),
-        DrawRole.MACHINE_MOVING to scheme.onSurfaceVariant.copy(alpha = 0.9f),
-        DrawRole.BODY_FAR to body.copy(alpha = 0.45f),
-        DrawRole.BODY to body,
-        DrawRole.BODY_FOCUS to focus,
+            DrawRole.SHADOW to Color.Black.copy(alpha = 0.22f),
+            DrawRole.FLOOR to scheme.outlineVariant,
+            DrawRole.MACHINE to scheme.onSurfaceVariant.copy(alpha = 0.55f),
+            DrawRole.MACHINE_MOVING to scheme.onSurfaceVariant.copy(alpha = 0.9f),
+            DrawRole.BODY_FAR to body.copy(alpha = 0.45f),
+            DrawRole.BODY to body,
+            DrawRole.BODY_FOCUS to focus,
         )
     }
-    // Für Standbilder (animate = false) wird der Frame nur einmal berechnet statt bei jedem Zeichnen.
-    val frame = remember(spec, t) { MotionEngine.frame(spec, t) }
+    val glow = remember(focus) { focus.copy(alpha = 0.22f) }
+    // Standbild: Frame nur einmal berechnen.
+    val still = remember(spec, animate) { if (animate) null else MotionEngine.frame(spec, 0f) }
     Box(
         modifier
             .background(scheme.surfaceVariant)
@@ -75,19 +78,35 @@ fun MotionAnimation(
             val scale = min(size.width / MotionEngine.WIDTH, size.height / MotionEngine.HEIGHT)
             val ox = (size.width - MotionEngine.WIDTH * scale) / 2f
             val oy = (size.height - MotionEngine.HEIGHT * scale) / 2f
-            for (item in frame) {
-                val c = colors[item.role] ?: Color.Gray
+            fun o(x: Float, y: Float) = Offset(ox + x * scale, oy + y * scale)
+            fun DrawScope.item(item: DrawItem, color: Color, widen: Float = 0f) {
                 when (item) {
-                    is DrawItem.Seg -> drawLine(
-                        color = c,
-                        start = Offset(ox + item.x1 * scale, oy + item.y1 * scale),
-                        end = Offset(ox + item.x2 * scale, oy + item.y2 * scale),
-                        strokeWidth = item.width * scale,
-                        cap = StrokeCap.Round,
+                    is DrawItem.Seg -> drawLine(color, o(item.x1, item.y1), o(item.x2, item.y2), (item.width + widen) * scale, StrokeCap.Round)
+                    is DrawItem.Dot -> drawCircle(color, (item.r + widen / 2f) * scale, o(item.x, item.y))
+                    is DrawItem.Oval -> drawOval(
+                        color,
+                        topLeft = o(item.cx - item.rx, item.cy - item.ry),
+                        size = Size(item.rx * 2f * scale, item.ry * 2f * scale),
                     )
-                    is DrawItem.Dot -> drawCircle(c, item.r * scale, Offset(ox + item.x * scale, oy + item.y * scale))
                 }
+            }
+            val phase = phaseState?.value
+            val frame = still ?: MotionEngine.frame(spec, MotionEngine.progress(phase ?: 0f))
+            if (phase != null) {
+                // Bewegungsspur: zwei blasse Vorgänger-Posen der arbeitenden Gliedmaßen.
+                for ((lag, alpha) in TRAILS) {
+                    val ghost = MotionEngine.frame(spec, MotionEngine.progress(phase - lag))
+                    val c = focus.copy(alpha = alpha)
+                    for (g in ghost) if (g.role == DrawRole.BODY_FOCUS && g is DrawItem.Seg) item(g, c)
+                }
+            }
+            for (it in frame) {
+                // Weicher Schein unter den arbeitenden Gliedmaßen.
+                if (it.role == DrawRole.BODY_FOCUS) item(it, glow, widen = 2.4f)
+                item(it, colors[it.role] ?: Color.Gray)
             }
         }
     }
 }
+
+private val TRAILS = listOf(0.05f to 0.10f, 0.025f to 0.18f)

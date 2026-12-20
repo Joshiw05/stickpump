@@ -47,7 +47,7 @@ val LICENSE_ENTRIES = listOf(
     LicenseEntry(
         "AndroidX Health Connect (connect-client 1.1.0)",
         "Apache License 2.0",
-        "Liest Körpergewicht und Körperfett aus Health Connect (nur lesen, Daten bleiben lokal).",
+        "Liest Körpergewicht und Körperfett aus Health Connect (Daten bleiben lokal); schreibt auf Wunsch beendete Trainings als Krafttraining-Einheit.",
         "developer.android.com/health-and-fitness/guides/health-connect",
     ),
     LicenseEntry(

@@ -24,6 +24,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -102,6 +103,15 @@ fun AppNav() {
     val inWorkout = currentDestination?.route == "today/workout"
     var showStart by remember { mutableStateOf(false) }
 
+    // Tipp auf die Trainings-Benachrichtigung: ins laufende Training springen.
+    val openWorkout by de.gymtracker.AppState.openWorkoutRequest.collectAsState()
+    LaunchedEffect(openWorkout, running) {
+        if (openWorkout && running != null) {
+            de.gymtracker.AppState.openWorkoutRequest.value = false
+            if (!inWorkout) navController.navigate("today/workout")
+        }
+    }
+
     if (showStart) {
         val r = running
         StartWorkoutSheet(
@@ -175,6 +185,10 @@ fun AppNav() {
             navController = navController,
             startDestination = TopLevelDestination.TODAY.route,
             modifier = Modifier.padding(innerPadding),
+            enterTransition = { NavMotion.enter(initialState.destination.route, targetState.destination.route) },
+            exitTransition = { NavMotion.exit(initialState.destination.route, targetState.destination.route) },
+            popEnterTransition = { NavMotion.popEnter(initialState.destination.route, targetState.destination.route) },
+            popExitTransition = { NavMotion.popExit(initialState.destination.route, targetState.destination.route) },
         ) {
             composable(TopLevelDestination.MORE.route) {
                 MoreScreen(

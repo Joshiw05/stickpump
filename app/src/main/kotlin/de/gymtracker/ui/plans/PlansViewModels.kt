@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.gymtracker.core.model.ProgramGoal
 import de.gymtracker.core.model.ProgressionRule
+import de.gymtracker.core.program.ProgramTemplate
 import de.gymtracker.core.program.SetScheme
 import de.gymtracker.data.db.entity.ProgramDayEntity
 import de.gymtracker.data.db.entity.ProgramEntity
@@ -50,6 +51,16 @@ class PlansViewModel @Inject constructor(
     fun create(name: String, goal: ProgramGoal, onCreated: (Long) -> Unit) {
         if (name.isBlank()) return
         viewModelScope.launch { onCreated(repo.createProgram(name, goal, Instant.now())) }
+    }
+
+    /** Legt einen Plan aus einer Vorlage an und öffnet ihn. Fehlende Übungen werden ausgelassen und gemeldet. */
+    fun createFromTemplate(template: ProgramTemplate, includeDeload: Boolean, onCreated: (Long) -> Unit) {
+        viewModelScope.launch {
+            val (id, skipped) = repo.createFromTemplate(template, includeDeload, Instant.now())
+            message.value = if (skipped.isEmpty()) "Plan \"${template.name}\" angelegt"
+            else "Plan angelegt, ${skipped.size} Übungen nicht gefunden und ausgelassen: ${skipped.joinToString(", ")}"
+            onCreated(id)
+        }
     }
 
     fun activate(id: Long) = viewModelScope.launch { repo.setActive(id) }

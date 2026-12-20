@@ -135,7 +135,9 @@ fun CalendarScreen(
                     )
                 }
             } else {
-                items(items, key = { it.session.id }) { h -> SessionCard(h, onClick = { onOpenSession(h.session.id) }) }
+                items(items, key = { it.session.id }) { h ->
+Box(Modifier.animateItem()) { SessionCard(h, onClick = { onOpenSession(h.session.id) }) }
+}
             }
         }
     }

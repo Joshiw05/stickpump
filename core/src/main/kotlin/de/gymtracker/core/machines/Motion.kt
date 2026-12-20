@@ -86,7 +86,7 @@ data class MotionSpec(
     val propAtHip: Boolean = false,
 )
 
-enum class DrawRole { FLOOR, MACHINE, MACHINE_MOVING, BODY_FAR, BODY, BODY_FOCUS }
+enum class DrawRole { SHADOW, FLOOR, MACHINE, MACHINE_MOVING, BODY_FAR, BODY, BODY_FOCUS }
 
 sealed interface DrawItem {
     val role: DrawRole
@@ -97,6 +97,9 @@ sealed interface DrawItem {
     ) : DrawItem
 
     data class Dot(val x: Float, val y: Float, val r: Float, override val role: DrawRole) : DrawItem
+
+    /** Flache Ellipse, z. B. der weiche Schatten unter der Figur. */
+    data class Oval(val cx: Float, val cy: Float, val rx: Float, val ry: Float, override val role: DrawRole) : DrawItem
 }
 
 /** Berechnete Gelenke einer Pose (für Tests und zum Zeichnen). */
@@ -215,7 +218,30 @@ object MotionEngine {
             MotionView.FRONT -> drawFront(out, spec, pose)
         }
         drawProp(out, spec, pose)
+        shadow(out)?.let { out.add(1, it) }
         return out
+    }
+
+    /** Bodenschatten unter der Figur: Breite folgt der Körperspanne, nur wenn die Figur nah am Boden ist. */
+    private fun shadow(items: List<DrawItem>): DrawItem.Oval? {
+        var minX = Float.MAX_VALUE
+        var maxX = -Float.MAX_VALUE
+        var maxY = -Float.MAX_VALUE
+        for (i in items) {
+            if (i.role != DrawRole.BODY && i.role != DrawRole.BODY_FOCUS && i.role != DrawRole.BODY_FAR) continue
+            when (i) {
+                is DrawItem.Seg -> {
+                    minX = minOf(minX, i.x1, i.x2); maxX = maxOf(maxX, i.x1, i.x2); maxY = maxOf(maxY, i.y1, i.y2)
+                }
+                is DrawItem.Dot -> {
+                    minX = minOf(minX, i.x - i.r); maxX = maxOf(maxX, i.x + i.r); maxY = maxOf(maxY, i.y + i.r)
+                }
+                is DrawItem.Oval -> Unit
+            }
+        }
+        if (minX > maxX || maxY < FLOOR_Y - 14f) return null
+        val rx = ((maxX - minX) / 2f + 3f).coerceIn(6f, 30f)
+        return DrawItem.Oval((minX + maxX) / 2f, FLOOR_Y + 1.2f, rx, 1.9f, DrawRole.SHADOW)
     }
 
     private fun stack(out: MutableList<DrawItem>, x: Float, p: Float) {
@@ -357,9 +383,27 @@ object MotionEngine {
     }
 
     /** Ping-Pong-Fortschritt mit weicher Beschleunigung: [phase] 0..1 ist ein voller Hin- und Rückweg. */
+    /**
+     * Verlauf über eine Wiederholung (Phase 0..1 → Pose 0..1) mit realistischem Tempo:
+     * kurze Pause in der Ausgangsposition, kontrollierte Bewegung nach B, kurzes Halten (Spitzenkontraktion
+     * bzw. Umkehrpunkt), etwas langsamere Rückbewegung. Die Übergänge sind kubisch weich (ease-in-out).
+     */
     fun progress(phase: Float): Float {
         val x = phase - floor(phase)
-        val tri = if (x < 0.5f) x * 2f else (1f - x) * 2f
-        return tri * tri * (3f - 2f * tri)
+        return when {
+            x < HOLD_A -> 0f
+            x < TO_B -> easeInOut((x - HOLD_A) / (TO_B - HOLD_A))
+            x < HOLD_B -> 1f
+            else -> 1f - easeInOut((x - HOLD_B) / (1f - HOLD_B))
+        }
+    }
+
+    private const val HOLD_A = 0.08f
+    private const val TO_B = 0.44f
+    private const val HOLD_B = 0.54f
+
+    fun easeInOut(t: Float): Float {
+        val c = t.coerceIn(0f, 1f)
+        return if (c < 0.5f) 4f * c * c * c else 1f - (-2f * c + 2f).let { it * it * it } / 2f
     }
 }

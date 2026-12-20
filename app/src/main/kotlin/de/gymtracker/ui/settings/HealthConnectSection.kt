@@ -35,6 +35,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.gymtracker.data.health.HcAvailability
 import de.gymtracker.data.health.HealthSettings
 import de.gymtracker.data.health.HealthSyncRepository
+import de.gymtracker.data.health.HealthWorkoutExporter
+import de.gymtracker.data.health.WorkoutExportResult
 import de.gymtracker.data.health.SyncResult
 import de.gymtracker.data.stats.ProfileStore
 import de.gymtracker.ui.health.HEALTH_PRIVACY_TEXT
@@ -51,7 +53,19 @@ data class HealthUi(
     val availability: HcAvailability = HcAvailability.UNAVAILABLE,
     val permitted: Boolean = false,
     val historyMissing: Boolean = false,
+    /** Schreibrecht für Trainings erteilt. */
+    val writePermitted: Boolean = false,
     val message: String? = null,
+)
+
+/** Ergebnis von [rememberHealthConnectSetup] für das Onboarding. */
+data class HealthSetupResult(
+    /** Health Connect ist installiert und nutzbar. */
+    val available: Boolean,
+    /** Körperdaten dürfen gelesen werden (Sync wurde gestartet). */
+    val readGranted: Boolean,
+    /** Trainings dürfen geschrieben werden (Schalter wurde eingeschaltet). */
+    val writeGranted: Boolean,
 )
 
 @HiltViewModel
@@ -59,6 +73,7 @@ class HealthConnectViewModel @Inject constructor(
     private val repo: HealthSyncRepository,
     private val settings: HealthSettings,
     private val profile: ProfileStore,
+    private val exporter: HealthWorkoutExporter,
 ) : ViewModel() {
     private val _ui = MutableStateFlow(HealthUi())
     val ui: StateFlow<HealthUi> = _ui
@@ -66,6 +81,11 @@ class HealthConnectViewModel @Inject constructor(
     val adoptWeight: StateFlow<Boolean> = settings.adoptWeight
     val lastSync: StateFlow<Long?> = settings.lastSyncMs
     val permissions: Set<String> get() = repo.requiredPermissions
+    /** Lesen, Verlauf und Trainings schreiben. */
+    val allPermissions: Set<String> get() = repo.allPermissions
+    val writeWorkouts: StateFlow<Boolean> = settings.writeWorkouts
+
+    fun isAvailable(): Boolean = repo.availability() == HcAvailability.AVAILABLE
 
     fun weightSourceText(): String? =
         if (profile.weightAtMs > 0L) {
@@ -74,7 +94,12 @@ class HealthConnectViewModel @Inject constructor(
 
     fun refresh() {
         viewModelScope.launch {
-            _ui.value = _ui.value.copy(availability = repo.availability(), permitted = repo.hasAnyPermission(), historyMissing = repo.historyMissing())
+            _ui.value = _ui.value.copy(
+                availability = repo.availability(),
+                permitted = repo.hasAnyPermission(),
+                historyMissing = repo.historyMissing(),
+                writePermitted = exporter.hasWritePermission(),
+            )
         }
     }
 
@@ -98,6 +123,51 @@ class HealthConnectViewModel @Inject constructor(
 
     fun setAdopt(on: Boolean) = settings.setAdoptWeight(on)
 
+    /** Schalter "Trainings schreiben". Einschalten ohne Berechtigung übernimmt die UI (Berechtigungsdialog). */
+    fun setWriteWorkouts(on: Boolean) {
+        settings.setWriteWorkouts(on)
+        if (on) exportNow()
+    }
+
+    /** Antwort auf den Berechtigungsdialog nach Einschalten des Schreib-Schalters. */
+    fun onWritePermissionResult(granted: Set<String>) {
+        refresh()
+        val write = repo.allPermissions - repo.requiredPermissions
+        if (granted.any { it in write }) {
+            setWriteWorkouts(true)
+        } else {
+            _ui.value = _ui.value.copy(message = "Ohne Schreibrecht können keine Trainings in Health Connect eingetragen werden.")
+        }
+    }
+
+    /**
+     * Abschluss des Onboardings: Lesen erteilt → Sync starten, Schreiben erteilt → Schalter an und
+     * Trainings übertragen. Ruft [onResult] mit dem Ergebnis auf.
+     */
+    fun completeSetup(granted: Set<String>, onResult: (HealthSetupResult) -> Unit) {
+        val read = granted.any { it in repo.requiredPermissions }
+        val write = granted.any { it in (repo.allPermissions - repo.requiredPermissions) }
+        if (write) settings.setWriteWorkouts(true)
+        viewModelScope.launch {
+            if (read) repo.sync()
+            if (write) exporter.exportPending()
+            refresh()
+            onResult(HealthSetupResult(available = true, readGranted = read, writeGranted = write))
+        }
+    }
+
+    private fun exportNow() {
+        viewModelScope.launch {
+            when (val r = exporter.exportPending()) {
+                is WorkoutExportResult.Written ->
+                    if (r.count > 0) _ui.value = _ui.value.copy(message = "${r.count} Trainings nach Health Connect geschrieben.")
+                WorkoutExportResult.NoPermission -> _ui.value = _ui.value.copy(message = "Keine Schreibberechtigung für Trainings.")
+                is WorkoutExportResult.Failed -> _ui.value = _ui.value.copy(message = "Schreiben fehlgeschlagen: ${r.message}")
+                else -> Unit
+            }
+        }
+    }
+
     fun clearImported() {
         viewModelScope.launch {
             repo.clearImported()
@@ -112,6 +182,31 @@ class HealthConnectViewModel @Inject constructor(
             .withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(ms))
 }
 
+/**
+ * Für das Onboarding: Gibt eine Funktion zurück, die alle Health-Connect-Berechtigungen auf einmal anfragt
+ * (Gewicht/Körperfett lesen, gesamter Verlauf, Trainings schreiben) und danach den Sync einrichtet:
+ * Lesen erteilt → erster Sync, Schreiben erteilt → Schalter "Trainings schreiben" an.
+ * Ist Health Connect nicht verfügbar, kommt sofort `HealthSetupResult(available = false, …)` zurück.
+ *
+ * Verwendung: `val setup = rememberHealthConnectSetup { result -> … }` und `Button(onClick = setup)`.
+ */
+@Composable
+fun rememberHealthConnectSetup(
+    vm: HealthConnectViewModel = hiltViewModel(),
+    onResult: (HealthSetupResult) -> Unit = {},
+): () -> Unit {
+    val callback by androidx.compose.runtime.rememberUpdatedState(onResult)
+    val launcher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
+        vm.completeSetup(granted) { callback(it) }
+    }
+    return remember(vm, launcher) {
+        {
+            if (vm.isAvailable()) launcher.launch(vm.allPermissions)
+            else callback(HealthSetupResult(available = false, readGranted = false, writeGranted = false))
+        }
+    }
+}
+
 /** Abschnitt "Health Connect" in den Einstellungen: Status, Verbinden, Sync, Gewicht übernehmen. */
 @Composable
 fun HealthConnectSection(vm: HealthConnectViewModel = hiltViewModel()) {
@@ -123,8 +218,12 @@ fun HealthConnectSection(vm: HealthConnectViewModel = hiltViewModel()) {
     var showPrivacy by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
 
+    val writeWorkouts by vm.writeWorkouts.collectAsState()
     val launcher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
         vm.onPermissionsResult(granted)
+    }
+    val writeLauncher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
+        vm.onWritePermissionResult(granted)
     }
     LaunchedEffect(Unit) { vm.refresh() }
 
@@ -183,8 +282,27 @@ fun HealthConnectSection(vm: HealthConnectViewModel = hiltViewModel()) {
             }
             Switch(checked = adopt, onCheckedChange = vm::setAdopt)
         }
+        if (ui.availability == HcAvailability.AVAILABLE) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("Trainings nach Health Connect schreiben", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "Jedes beendete Training erscheint dort als Krafttraining mit Name, Start und Ende (ohne Sätze). " +
+                            "Beim Einschalten werden die letzten ${HealthWorkoutExporter.BACKFILL_DAYS} Tage übertragen.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = writeWorkouts && ui.writePermitted,
+                    onCheckedChange = { on ->
+                        if (on && !ui.writePermitted) writeLauncher.launch(vm.allPermissions) else vm.setWriteWorkouts(on)
+                    },
+                )
+            }
+        }
         Text(
-            "Nur Lesen, die Daten bleiben auf dem Gerät. Zum Trennen: Health Connect > App-Berechtigungen > Stickpump " +
+            "Gelesene Daten bleiben auf dem Gerät. Zum Trennen: Health Connect > App-Berechtigungen > Stickpump " +
                 "(Zugriff entziehen).",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

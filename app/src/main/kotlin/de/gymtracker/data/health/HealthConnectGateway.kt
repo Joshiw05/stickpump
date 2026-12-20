@@ -5,18 +5,36 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.BodyFatRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.metadata.Device
+import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.gymtracker.core.health.BodyMetricSample
 import java.time.Instant
+import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 
 enum class HcAvailability { AVAILABLE, UPDATE_REQUIRED, UNAVAILABLE }
 
-/** Dünne Schicht über Health Connect (nur Lesen), damit Repository und Tests ohne Health Connect laufen. */
+/**
+ * Ein beendetes Training für Health Connect. [clientRecordId] macht das Schreiben idempotent:
+ * Health Connect ersetzt einen Eintrag mit gleicher ID, wenn [version] größer ist, sonst bleibt er unverändert.
+ */
+data class WorkoutRecord(
+    val clientRecordId: String,
+    val version: Long,
+    val title: String,
+    val start: Instant,
+    val end: Instant,
+    /** Nachgetragen statt live aufgezeichnet. */
+    val manualEntry: Boolean,
+)
+
+/** Dünne Schicht über Health Connect, damit Repository und Tests ohne Health Connect laufen. */
 interface HealthConnectGateway {
     fun availability(): HcAvailability
     val permissions: Set<String>
@@ -26,6 +44,12 @@ interface HealthConnectGateway {
 
     /** Liest Gewicht und Körperfett im Zeitraum [from, to) vollständig (mit Paginierung). */
     suspend fun read(from: Instant, to: Instant): List<BodyMetricSample>
+
+    /** Schreibrecht für Trainings (ExerciseSessionRecord); null, wenn der Gateway nicht schreiben kann. */
+    val workoutWritePermission: String? get() = null
+
+    /** Schreibt Trainings als Krafttraining-Einheiten. */
+    suspend fun writeWorkouts(records: List<WorkoutRecord>) {}
 }
 
 @Singleton
@@ -53,6 +77,33 @@ class HealthConnectClientGateway @Inject constructor(
     }
 
     private val client by lazy { HealthConnectClient.getOrCreate(context) }
+
+    override val workoutWritePermission: String = HealthPermission.getWritePermission(ExerciseSessionRecord::class)
+
+    override suspend fun writeWorkouts(records: List<WorkoutRecord>) {
+        if (records.isEmpty()) return
+        val zone = ZoneId.systemDefault()
+        val phone = Device(type = Device.TYPE_PHONE)
+        records.chunked(WRITE_BATCH).forEach { batch ->
+            client.insertRecords(
+                batch.map { r ->
+                    ExerciseSessionRecord(
+                        startTime = r.start,
+                        startZoneOffset = zone.rules.getOffset(r.start),
+                        endTime = r.end,
+                        endZoneOffset = zone.rules.getOffset(r.end),
+                        metadata = if (r.manualEntry) {
+                            Metadata.manualEntry(clientRecordId = r.clientRecordId, clientRecordVersion = r.version)
+                        } else {
+                            Metadata.activelyRecorded(phone, clientRecordId = r.clientRecordId, clientRecordVersion = r.version)
+                        },
+                        exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
+                        title = r.title,
+                    )
+                },
+            )
+        }
+    }
 
     override suspend fun grantedPermissions(): Set<String> = client.permissionController.getGrantedPermissions()
 
@@ -85,5 +136,6 @@ class HealthConnectClientGateway @Inject constructor(
 
     private companion object {
         const val PAGE_SIZE = 500
+        const val WRITE_BATCH = 100
     }
 }

@@ -181,4 +181,31 @@ class WorkoutViewModelTest {
         assertEquals(first, vm.selectedId.value) // kein Springen nach dem Abhaken
         collector.cancel()
     }
+
+    @Test
+    fun heavierCompletedSetIsMarkedAsRecord() = runTest {
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
+        val ex = db.exerciseDao().insert(ExerciseEntity(name = "Kniebeuge", equipment = Equipment.BARBELL))
+        // Frühere Session: 100 kg × 5
+        val old = repo.startSession("alt", Instant.now().minusSeconds(86_400))
+        val oldSe = repo.addExercise(old, ex)
+        db.sessionDao().setsOf(oldSe).forEach { db.sessionDao().deleteSet(it) }
+        db.sessionDao().insertSet(de.gymtracker.data.db.entity.LoggedSetEntity(sessionExerciseId = oldSe, position = 0, weightKg = 100.0, reps = 5))
+        repo.finish(old, Instant.now().minusSeconds(80_000))
+
+        repo.startSession("T", Instant.now())
+        vm.addExercise(ex)
+        vm.session.first { it?.exercises?.isNotEmpty() == true }
+        val set = vm.session.value!!.exercises.single().sets.single()
+        vm.setCompleted(set.copy(weightKg = 105.0, reps = 5), true)
+        vm.session.first { s -> s?.exercises?.single()?.sets?.single()?.isCompleted == true }
+        val marks = vm.records.first { it.isNotEmpty() }
+        assertTrue(de.gymtracker.core.stats.RecordType.WEIGHT in marks[set.id].orEmpty())
+        // Wieder öffnen nimmt den Pokal weg.
+        vm.setCompleted(set.copy(weightKg = 105.0, reps = 5), false)
+        vm.session.first { s -> s?.exercises?.single()?.sets?.single()?.isCompleted == false }
+        vm.records.first { it.isEmpty() }
+        vm.stopRest()
+        collector.cancel()
+    }
 }

@@ -43,6 +43,7 @@ class MotionLibraryTest {
                     val pts = when (item) {
                         is DrawItem.Seg -> listOf(item.x1 to item.y1, item.x2 to item.y2)
                         is DrawItem.Dot -> listOf(item.x to item.y)
+                        is DrawItem.Oval -> listOf(item.cx to item.cy)
                     }
                     for ((x, y) in pts) {
                         assertTrue(x in -1f..101f && y in -1f..76f, "${spec.id} außerhalb: $x,$y bei t=$t")
@@ -55,6 +56,9 @@ class MotionLibraryTest {
     @Test fun progressIsPingPong() {
         assertTrue(MotionEngine.progress(0f) == 0f)
         assertTrue(abs(MotionEngine.progress(0.5f) - 1f) < 1e-4)
+        assertTrue(MotionEngine.progress(0.04f) == 0f, "Haltephase am Start")
+        assertTrue(MotionEngine.progress(0.26f) in 0.3f..0.7f, "Bewegung nach B")
+        assertTrue(MotionEngine.progress(0.77f) in 0.3f..0.7f, "Rückweg")
         assertTrue(abs(MotionEngine.progress(1f)) < 1e-4)
     }
 
@@ -105,6 +109,7 @@ class MotionLibraryTest {
                 g.drawString("${spec.id} t=$t", ox + 4, oy + 12)
                 for (item in MotionEngine.frame(spec, t)) {
                     g.color = when (item.role) {
+                        DrawRole.SHADOW -> Color(0x2A2A2A)
                         DrawRole.FLOOR -> Color(0x555555)
                         DrawRole.MACHINE -> Color(0x6B6B6B)
                         DrawRole.MACHINE_MOVING -> Color(0x9A9A9A)
@@ -118,6 +123,7 @@ class MotionLibraryTest {
                             g.draw(Line2D.Float(ox + item.x1 * s, oy + 14 + item.y1 * s, ox + item.x2 * s, oy + 14 + item.y2 * s))
                         }
                         is DrawItem.Dot -> g.fill(Ellipse2D.Float(ox + (item.x - item.r) * s, oy + 14 + (item.y - item.r) * s, item.r * 2 * s, item.r * 2 * s))
+                        is DrawItem.Oval -> g.fill(Ellipse2D.Float(ox + (item.cx - item.rx) * s, oy + 14 + (item.cy - item.ry) * s, item.rx * 2 * s, item.ry * 2 * s))
                     }
                 }
             }

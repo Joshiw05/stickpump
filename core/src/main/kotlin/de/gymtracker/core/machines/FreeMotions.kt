@@ -19,6 +19,8 @@ internal object FreeMotions {
     private fun sh(hip: Pt, torso: Float) =
         Pt(hip.x + MotionEngine.TORSO_LEN * cos(rad(torso)), hip.y + MotionEngine.TORSO_LEN * sin(rad(torso)))
 
+    private const val BENCH_ELBOW = 1
+    private const val KICKBACK_ELBOW = 1
     private val STAND = p(46, 38)
     private val FOOT = p(47, 67)
     private val FLOOR = MotionEngine.FLOOR_Y
@@ -68,7 +70,8 @@ internal object FreeMotions {
             shapes = listOf(pad(18, 68.2f, 84, 68.2f, 1.6)),
         )
         // --- Brust/Schulter/Trizeps ---
-        l += spec("bench", p(60, 47), 180f, p(39, 40), p(38, 25), footA = p(71, 67), shapes = bench)
+        // Bankdrücken: Stange startet über der unteren Brust (Ellbogen Richtung Hüfte, unter Brusthöhe), endet senkrecht über der Schulter.
+        l += spec("bench", p(60, 47), 180f, p(45, 37.5f), p(38.5f, 25), footA = p(71, 67), elbowDir = BENCH_ELBOW, shapes = bench)
         run {
             val hip = p(60, 51); val t = -150f; val s = sh(hip, t)
             l += spec(
@@ -107,10 +110,16 @@ internal object FreeMotions {
             l += spec("overhead_press", hip, -92f, p(s.x + 5, s.y - 1), p(s.x + 3, s.y - 21), footA = p(60, 67), shapes = stool(hip))
             l += spec("triceps_overhead", hip, -92f, p(s.x - 5, s.y - 5), p(s.x + 2, s.y - 21), footA = p(60, 67), shapes = stool(hip))
         }
-        l += spec("front_raise", STAND, -90f, p(47, 37.5f), p(66, 17), handMid = p(62, 32))
+        // Frontheben: Arm fast gestreckt, Hand auf einem Kreisbogen um die Schulter bis auf Schulterhöhe.
+        l += spec("front_raise", STAND, -90f, p(47.5f, 38.2f), p(68.3f, 15.5f), handMid = p(65.7f, 36.75f))
         l += spec("upright_row", STAND, -90f, p(48, 37), p(50, 19), elbowDir = -1)
-        l += spec("pushdown", STAND, -90f, p(52, 25), p(50, 37), cableAnchor = p(60, 3), shapes = listOf(line(60, 3, 60, FLOOR, 2.0)))
-        l += spec("kickback", p(40, 38), -22f, p(61, 43), p(44, 33), footA = p(46, 67), elbowDir = 1)
+        // Trizepsdrücken am Kabel: Ellbogen bleibt seitlich am Körper, nur der Unterarm bewegt sich.
+        l += spec(
+            "pushdown", STAND, -90f, p(53.1f, 18.6f), p(47.5f, 37.8f), handMid = p(63.3f, 29.8f), elbowDir = 1,
+            cableAnchor = p(60, 3), shapes = listOf(line(60, 3, 60, FLOOR, 2.0)),
+        )
+        // Kickback: Oberarm parallel zum Rumpf nach hinten, der Unterarm streckt sich vom Hängen nach hinten.
+        l += spec("kickback", p(40, 38), -22f, p(50.2f, 44.9f), p(40, 38), handMid = p(43, 44.5f), footA = p(46, 67), elbowDir = KICKBACK_ELBOW)
         l += MotionSpec(
             id = "lateral_raise_standing", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 38),
             elbowA = p(2.5f, 10.5f), elbowB = p(10.5f, -1.5f), handA = p(4, 20), handB = p(20, -1),
@@ -123,7 +132,8 @@ internal object FreeMotions {
         )
         // --- Rücken/Bizeps ---
         l += spec("bent_row", p(40, 38), -25f, p(61, 50), p(54, 40), footA = p(47, 67))
-        l += spec("curl", STAND, -90f, p(48, 37.5f), p(52, 21))
+        // Curl: Ellbogen bleibt seitlich am Körper (x 46, y 27), die Hand beschreibt einen Kreisbogen um ihn.
+        l += spec("curl", STAND, -90f, p(47.5f, 37.8f), p(53.1f, 18.6f), handMid = p(63.3f, 29.8f), elbowDir = 1)
         l += spec("face_pull", STAND, -90f, p(67, 18), p(52, 14), elbowDir = -1, cableAnchor = p(94, 17), shapes = listOf(line(94, 6, 94, FLOOR, 2.0)))
         l += spec(
             "pullup", p(47, 52), -88f, p(48, 6), p(48, 6), footA = p(36, 62), footB = p(36, 50), hipB = p(46, 40), kneeDir = 1,

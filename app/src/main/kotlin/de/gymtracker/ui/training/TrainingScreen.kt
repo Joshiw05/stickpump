@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import androidx.compose.foundation.layout.Box
 import de.gymtracker.ui.common.LocalWeightUnit
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.Alignment
@@ -159,6 +160,7 @@ fun TrainingScreen(
             item { Text(stringResource(R.string.training_history_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         items(history, key = { it.session.id }) { h ->
+Box(Modifier.animateItem()) {
             Card(Modifier.fillMaxWidth().clickable { onOpenSession(h.session.id) }) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(h.session.name.ifBlank { h.session.startedAt.formatDate() }, style = MaterialTheme.typography.titleMedium)
@@ -181,6 +183,7 @@ fun TrainingScreen(
                 }
             }
         }
+}
     }
     if (showBackfill) {
         BackfillDialog(

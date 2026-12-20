@@ -20,6 +20,7 @@ import de.gymtracker.core.program.PlannedSetFile
 import de.gymtracker.core.program.ProgramCursor
 import de.gymtracker.core.program.ProgramFile
 import de.gymtracker.core.program.ProgramFileValidator
+import de.gymtracker.core.program.ProgramTemplate
 import de.gymtracker.core.program.SetScheme
 import de.gymtracker.core.program.WeekFile
 import de.gymtracker.data.db.GymDatabase
@@ -343,52 +344,84 @@ class ProgramRepository @Inject constructor(
     suspend fun import(file: ProgramFile, now: Instant): Long {
         val errors = ProgramFileValidator.validate(file)
         if (errors.isNotEmpty()) throw ImportException(errors)
+        return db.withTransaction { insertFile(file, ProgramSource.IMPORTED, now) { resolveExercise(it) }.first }
+    }
+
+    /**
+     * Legt einen Plan aus einer Vorlage an (inaktiv, Quelle IMPORTED). Übungen werden nur über die
+     * free-exercise-db-ID gesucht; fehlende werden ausgelassen und im Plan vermerkt.
+     * Rückgabe: Programm-ID und die Namen der ausgelassenen Übungen.
+     */
+    suspend fun createFromTemplate(template: ProgramTemplate, includeDeload: Boolean, now: Instant): Pair<Long, List<String>> {
+        val file = template.toProgramFile(includeDeload)
         return db.withTransaction {
-            val goal = ProgramGoal.entries.firstOrNull { it.name == file.goal } ?: ProgramGoal.HYPERTROPHY
-            val programId = dao.insertProgram(
-                ProgramEntity(name = file.name.trim(), goal = goal, source = ProgramSource.IMPORTED, notes = file.notes, createdAt = now),
-            )
-            val focus = file.focus.mapNotNull { n -> Muscle.entries.firstOrNull { it.name == n } }.distinct()
-            if (focus.isNotEmpty()) dao.insertFocus(focus.map { ProgramFocusEntity(programId, it) })
-            val cache = mutableMapOf<String, Long>()
-            file.weeks.forEachIndexed { wi, w ->
-                val weekId = dao.insertWeek(ProgramWeekEntity(programId = programId, weekIndex = wi, isDeload = w.isDeload, notes = w.notes))
-                w.days.forEachIndexed { di, d ->
-                    val dayId = dao.insertDay(ProgramDayEntity(weekId = weekId, dayIndex = di, name = d.name.trim()))
-                    d.exercises.forEachIndexed { ei, e ->
-                        val exerciseId = cache.getOrPut(e.exercise.externalId ?: ("name:" + e.exercise.name.lowercase())) {
-                            resolveExercise(e.exercise)
-                        }
-                        val peId = dao.insertPlannedExercise(
-                            PlannedExerciseEntity(
-                                dayId = dayId,
-                                exerciseId = exerciseId,
-                                position = ei,
-                                supersetGroup = e.supersetGroup,
-                                progressionRule = ProgressionRule.entries.firstOrNull { it.name == e.progressionRule } ?: ProgressionRule.DOUBLE_PROGRESSION,
-                                restSeconds = e.restSeconds,
-                                notes = e.notes,
-                            ),
-                        )
-                        dao.insertPlannedSets(
-                            e.sets.mapIndexed { si, s ->
-                                PlannedSetEntity(
-                                    plannedExerciseId = peId,
-                                    position = si,
-                                    setType = SetType.entries.firstOrNull { it.name == s.setType } ?: SetType.WORKING,
-                                    repsMin = s.repsMin,
-                                    repsMax = s.repsMax,
-                                    targetRir = s.targetRir,
-                                    targetWeightKg = s.targetWeightKg,
-                                    percentOf1Rm = s.percentOf1Rm,
-                                )
-                            },
-                        )
+            val (id, skipped) = insertFile(file, ProgramSource.IMPORTED, now) { ref ->
+                ref.externalId?.let { exerciseDao.getByExternalId(it)?.id }
+            }
+            if (skipped.isNotEmpty()) {
+                val program = dao.getFull(id)!!.program
+                dao.updateProgram(program.copy(notes = program.notes + "\n• Nicht gefunden und ausgelassen: " + skipped.joinToString(", ")))
+            }
+            id to skipped
+        }
+    }
+
+    /** Schreibt [file] in die Datenbank. [resolve] liefert die Übungs-ID oder null (Übung auslassen). */
+    private suspend fun insertFile(
+        file: ProgramFile,
+        source: ProgramSource,
+        now: Instant,
+        resolve: suspend (ExerciseRef) -> Long?,
+    ): Pair<Long, List<String>> {
+        val goal = ProgramGoal.entries.firstOrNull { it.name == file.goal } ?: ProgramGoal.HYPERTROPHY
+        val programId = dao.insertProgram(
+            ProgramEntity(name = file.name.trim(), goal = goal, source = source, notes = file.notes, createdAt = now),
+        )
+        val focus = file.focus.mapNotNull { n -> Muscle.entries.firstOrNull { it.name == n } }.distinct()
+        if (focus.isNotEmpty()) dao.insertFocus(focus.map { ProgramFocusEntity(programId, it) })
+        val cache = mutableMapOf<String, Long?>()
+        val skipped = linkedSetOf<String>()
+        file.weeks.forEachIndexed { wi, w ->
+            val weekId = dao.insertWeek(ProgramWeekEntity(programId = programId, weekIndex = wi, isDeload = w.isDeload, notes = w.notes))
+            w.days.forEachIndexed { di, d ->
+                val dayId = dao.insertDay(ProgramDayEntity(weekId = weekId, dayIndex = di, name = d.name.trim()))
+                var position = 0
+                d.exercises.forEach { e ->
+                    val key = e.exercise.externalId ?: ("name:" + e.exercise.name.lowercase())
+                    val exerciseId = if (key in cache) cache[key] else resolve(e.exercise).also { cache[key] = it }
+                    if (exerciseId == null) {
+                        skipped += e.exercise.name
+                        return@forEach
                     }
+                    val peId = dao.insertPlannedExercise(
+                        PlannedExerciseEntity(
+                            dayId = dayId,
+                            exerciseId = exerciseId,
+                            position = position++,
+                            supersetGroup = e.supersetGroup,
+                            progressionRule = ProgressionRule.entries.firstOrNull { it.name == e.progressionRule } ?: ProgressionRule.DOUBLE_PROGRESSION,
+                            restSeconds = e.restSeconds,
+                            notes = e.notes,
+                        ),
+                    )
+                    dao.insertPlannedSets(
+                        e.sets.mapIndexed { si, s ->
+                            PlannedSetEntity(
+                                plannedExerciseId = peId,
+                                position = si,
+                                setType = SetType.entries.firstOrNull { it.name == s.setType } ?: SetType.WORKING,
+                                repsMin = s.repsMin,
+                                repsMax = s.repsMax,
+                                targetRir = s.targetRir,
+                                targetWeightKg = s.targetWeightKg,
+                                percentOf1Rm = s.percentOf1Rm,
+                            )
+                        },
+                    )
                 }
             }
-            programId
         }
+        return programId to skipped.toList()
     }
 
     private suspend fun resolveExercise(ref: ExerciseRef): Long {

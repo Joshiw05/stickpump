@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -68,6 +69,7 @@ fun GymsScreen(
                 )
             }
             items(profiles, key = { it.profile.id }) { g ->
+Box(Modifier.animateItem()) {
                 Card(Modifier.fillMaxWidth().clickable { onOpen(g.profile.id) }) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(g.profile.name, style = MaterialTheme.typography.titleMedium)
@@ -84,6 +86,7 @@ fun GymsScreen(
                     }
                 }
             }
+}
         }
     }
     if (showCreate) {

@@ -101,6 +101,47 @@ object PatternCatalog {
 
     private val curatedIds: Set<String> by lazy { curated.values.flatten().toSet() }
 
+    /** Anfängerfreundliche Wahl je Muster: geführte oder stabile Übungen mit wenig Technikanspruch. */
+    val beginnerPreferred: Map<MovementPattern, List<String>> = mapOf(
+        MovementPattern.SQUAT to listOf("Leg_Press", "Goblet_Squat", "Smith_Machine_Squat", "Hack_Squat", "Dumbbell_Squat"),
+        MovementPattern.HINGE to listOf("Barbell_Hip_Thrust", "Stiff-Legged_Dumbbell_Deadlift", "Romanian_Deadlift", "Butt_Lift_Bridge"),
+        MovementPattern.HORIZONTAL_PUSH to listOf("Machine_Bench_Press", "Leverage_Chest_Press", "Dumbbell_Bench_Press", "Smith_Machine_Bench_Press", "Pushups"),
+        MovementPattern.INCLINE_PUSH to listOf("Incline_Dumbbell_Press", "Hammer_Grip_Incline_DB_Bench_Press"),
+        MovementPattern.VERTICAL_PUSH to listOf("Leverage_Shoulder_Press", "Seated_Dumbbell_Press", "Dumbbell_Shoulder_Press"),
+        MovementPattern.HORIZONTAL_PULL to listOf("Seated_Cable_Rows", "Leverage_High_Row", "One-Arm_Dumbbell_Row", "Dumbbell_Incline_Row"),
+        MovementPattern.VERTICAL_PULL to listOf("Wide-Grip_Lat_Pulldown", "Close-Grip_Front_Lat_Pulldown", "Leverage_Iso_Row"),
+        MovementPattern.CHEST_ISO to listOf("Butterfly", "Cable_Crossover", "Dumbbell_Flyes"),
+        MovementPattern.SIDE_DELT to listOf("Side_Lateral_Raise", "Cable_Seated_Lateral_Raise"),
+        MovementPattern.REAR_DELT to listOf("Reverse_Machine_Flyes", "Face_Pull", "Reverse_Flyes"),
+        MovementPattern.BICEPS to listOf("Dumbbell_Bicep_Curl", "Preacher_Curl", "Hammer_Curls", "Barbell_Curl"),
+        MovementPattern.TRICEPS to listOf("Triceps_Pushdown", "Triceps_Pushdown_-_Rope_Attachment", "Cable_Rope_Overhead_Triceps_Extension"),
+        MovementPattern.QUAD_ISO to listOf("Leg_Extensions"),
+        MovementPattern.HAM_CURL to listOf("Seated_Leg_Curl", "Lying_Leg_Curls"),
+        MovementPattern.GLUTE to listOf("Barbell_Hip_Thrust", "Thigh_Abductor", "Butt_Lift_Bridge"),
+        MovementPattern.ADDUCTOR to listOf("Thigh_Adductor"),
+        MovementPattern.CALVES to listOf("Seated_Calf_Raise", "Calf_Press_On_The_Leg_Press_Machine", "Standing_Calf_Raises"),
+        MovementPattern.ABS to listOf("Cable_Crunch", "Crunches", "Plank"),
+        MovementPattern.TRAPS to listOf("Dumbbell_Shrug", "Barbell_Shrug"),
+    )
+
+    /** Technisch anspruchsvolle Übungen, die Anfängern nur ohne Alternative zugeteilt werden. */
+    val advancedOnly: Set<String> = setOf(
+        "Barbell_Squat", "Front_Barbell_Squat", "Barbell_Full_Squat", "Barbell_Deadlift", "Sumo_Deadlift", "Good_Morning",
+        "Stiff-Legged_Barbell_Deadlift", "Barbell_Walking_Lunge", "Split_Squat_with_Dumbbells", "Dumbbell_Lunges",
+        "Pullups", "Chin-Up", "Dips_-_Chest_Version", "Dips_-_Triceps_Version", "Standing_Military_Press",
+        "Bent_Over_Barbell_Row", "T-Bar_Row_with_Handle", "Bent_Over_Two-Dumbbell_Row", "Inverted_Row",
+        "Hanging_Leg_Raise", "Ab_Roller", "Glute_Ham_Raise", "Natural_Glute_Ham_Raise", "EZ-Bar_Skullcrusher",
+        "Barbell_Bench_Press_-_Medium_Grip", "Barbell_Incline_Bench_Press_-_Medium_Grip", "Close-Grip_Barbell_Bench_Press",
+    )
+
+    private val advancedWords = listOf("snatch", "clean", "jerk", "olympic", "muscle up", "pistol", "deficit", "zercher", "jefferson", "overhead squat")
+
+    fun isBeginnerFriendly(c: CandidateExercise): Boolean {
+        if (c.externalId != null && c.externalId in advancedOnly) return false
+        val n = c.matchName.lowercase()
+        return advancedWords.none { it in n }
+    }
+
     /** Für Kraft wird im Haupt-Hüftslot das klassische Kreuzheben bevorzugt. */
     val strengthHinge = listOf("Barbell_Deadlift", "Sumo_Deadlift", "Romanian_Deadlift")
 

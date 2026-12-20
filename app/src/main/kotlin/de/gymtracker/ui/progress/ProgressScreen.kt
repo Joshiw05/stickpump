@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +52,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import de.gymtracker.core.model.BodyRegion
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.stats.BodyMap
+import de.gymtracker.core.stats.RecoveryStatus
 import de.gymtracker.core.stats.BodySide
 import de.gymtracker.core.stats.ExercisePoint
 import de.gymtracker.core.stats.Sex
@@ -67,7 +69,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.IsoFields
 
-private val TABS = listOf("Übersicht", "Volumen", "Levels", "Übungen")
+private val TABS = listOf("Übersicht", "Volumen", "Levels", "Übungen", "Rekorde")
 private val shortDate = DateTimeFormatter.ofPattern("dd.MM.")
 
 @Composable
@@ -98,7 +100,8 @@ fun ProgressScreen(viewModel: ProgressViewModel = hiltViewModel()) {
                     0 -> OverviewTab(viewModel)
                     1 -> VolumeTab(viewModel)
                     2 -> LevelsTab(viewModel)
-                    else -> ExercisesTab(viewModel)
+                    3 -> ExercisesTab(viewModel)
+                    else -> RecordsTab(viewModel)
                 }
             }
         }
@@ -152,8 +155,9 @@ private fun OverviewTab(vm: ProgressViewModel) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Letzte ${weekly.size} Wochen", style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Metric.entries.forEach { m -> FilterChip(selected = metric == m, onClick = { metric = m }, label = { Text(m.label) }) }
+                de.gymtracker.ui.common.InfoButton(if (metric == Metric.SETS) de.gymtracker.core.glossary.GlossaryTerm.WORKING_SET else de.gymtracker.core.glossary.GlossaryTerm.VOLUME)
             }
             val idx = if (selected in weekly.indices) selected else weekly.lastIndex
             BarChart(
@@ -365,6 +369,16 @@ private fun LevelsTab(vm: ProgressViewModel) {
         }
     }
 
+    var recoveryMode by rememberSaveable { mutableStateOf(false) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(selected = !recoveryMode, onClick = { recoveryMode = false }, label = { Text("Level") })
+        FilterChip(selected = recoveryMode, onClick = { recoveryMode = true }, label = { Text("Erholung") })
+    }
+    if (recoveryMode) {
+        RecoveryMap(vm)
+        return
+    }
+
     if (res.muscles.isEmpty()) {
         EmptyHint("Noch keine Level: Sie entstehen aus abgeschlossenen Sätzen mit Gewicht bei Übungen aus der Übungsbibliothek (z. B. Bankdrücken, Kniebeuge, Kreuzheben).")
     }
@@ -413,6 +427,67 @@ private fun LevelsTab(vm: ProgressViewModel) {
     )
 }
 
+// Erholung
+
+internal fun recoveryColor(status: RecoveryStatus): Color = when (status) {
+    RecoveryStatus.FATIGUED -> Color(0xFFD9534F)
+    RecoveryStatus.RECOVERING -> Color(0xFFF0C04A)
+    RecoveryStatus.RECOVERED -> Color(0xFF5CB176)
+    RecoveryStatus.UNTRAINED -> Color(0xFFB4B8BE)
+}
+
+/** Körperkarte im Modus "Erholung": Ermüdung aus den Arbeitssätzen der letzten Tage, mit Legende. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RecoveryMap(vm: ProgressViewModel) {
+    val recovery by vm.recovery.collectAsState()
+    // Eine Fläche zeigt den am stärksten ermüdeten zugeordneten Muskel.
+    fun colorsFor(side: BodySide): Map<String, Color> =
+        BodyMap.slugValues(side, recovery.mapValues { it.value.status.rank.toDouble() }).mapValues { (_, rank) ->
+            recoveryColor(RecoveryStatus.entries.first { it.rank == rank.toInt() })
+        }
+    BodyMapView(
+        data = vm.bodyMap,
+        frontColors = colorsFor(BodySide.FRONT),
+        backColors = colorsFor(BodySide.BACK),
+        description = "Körperkarte: Erholung je Muskel. " + recovery.entries.sortedBy { it.key.ordinal }
+            .joinToString { "${it.key.label}: ${it.value.status.label}" },
+        modifier = Modifier.height(320.dp),
+    )
+    BodyMapCredit()
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        RecoveryStatus.entries.forEach { st ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(Modifier.size(12.dp).background(recoveryColor(st), RoundedCornerShape(3.dp)))
+                Text(st.label, style = MaterialTheme.typography.labelSmall)
+            }
+        }
+    }
+    val tired = recovery.entries
+        .filter { it.value.status == RecoveryStatus.FATIGUED || it.value.status == RecoveryStatus.RECOVERING }
+        .sortedByDescending { it.value.fatigue }
+    if (tired.isEmpty()) {
+        Text(
+            if (recovery.values.all { it.status == RecoveryStatus.UNTRAINED }) "In den letzten 7 Tagen kein Training."
+            else "Alles erholt.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    } else {
+        tired.forEach { (m, r) ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(m.label, style = MaterialTheme.typography.bodyMedium)
+                Text("${r.status.label} · erholt in ca. ${r.hoursUntilRecovered} h", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+    Text(
+        "Grobe Schätzung aus deinen Arbeitssätzen: Hauptmuskel zählt 1, Nebenmuskel anteilig (Einstellung \"Gewicht von Nebenmuskeln\", Standard 0,5). " +
+            "Die Ermüdung baut sich über 48 h (kleine Muskeln) bis 72 h (große Muskeln) ab. Wie erholt du dich fühlst, zählt mehr.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
 // Übungen
 
 private enum class ExMetric(val label: String) {
@@ -444,8 +519,9 @@ private fun ExercisesTab(vm: ProgressViewModel) {
             FilterChip(selected = t.exerciseId == selectedId, onClick = { vm.selectExercise(t.exerciseId) }, label = { Text(t.name) })
         }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         ExMetric.entries.forEach { m -> FilterChip(selected = metric == m, onClick = { metric = m }, label = { Text(m.label) }) }
+        de.gymtracker.ui.common.InfoButton(if (metric == ExMetric.VOLUME) de.gymtracker.core.glossary.GlossaryTerm.VOLUME else de.gymtracker.core.glossary.GlossaryTerm.E1RM)
     }
     val points = series.mapNotNull { p -> p.value(metric)?.let { p to it } }
     if (points.size < 2) {

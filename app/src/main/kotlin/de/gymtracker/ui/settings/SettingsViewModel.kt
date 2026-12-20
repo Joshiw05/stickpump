@@ -11,6 +11,9 @@ import de.gymtracker.core.model.WeightUnit
 import de.gymtracker.core.stats.VolumeLandmarks
 import de.gymtracker.data.backup.BackupException
 import de.gymtracker.data.backup.BackupManager
+import de.gymtracker.core.io.CsvFormatException
+import de.gymtracker.data.io.CsvImportSummary
+import de.gymtracker.data.io.WorkoutCsvRepository
 import de.gymtracker.data.settings.AppSettings
 import de.gymtracker.data.settings.SettingsStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +25,7 @@ import javax.inject.Inject
 sealed interface BackupUi {
     data object Idle : BackupUi
     data object Working : BackupUi
-    data class Done(val message: String) : BackupUi
+    data class Done(val message: String, val title: String = "Sicherung") : BackupUi
     data class Failed(val message: String) : BackupUi
 
     /** Datenbank wurde ersetzt; die App muss neu starten. */
@@ -33,6 +36,7 @@ sealed interface BackupUi {
 class SettingsViewModel @Inject constructor(
     private val store: SettingsStore,
     private val backup: BackupManager,
+    private val csv: WorkoutCsvRepository,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -96,4 +100,57 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun restartApp() = backup.restartApp()
+
+    // CSV-Export und Import (Strong, Hevy)
+
+    fun exportCsv(target: Uri) {
+        backupState.value = BackupUi.Working
+        viewModelScope.launch {
+            backupState.value = try {
+                val export = csv.exportCsv()
+                val out = context.contentResolver.openOutputStream(target, "wt") ?: throw BackupException("Zieldatei konnte nicht geöffnet werden.")
+                out.use { it.write(export.text.toByteArray(Charsets.UTF_8)) }
+                BackupUi.Done("Verlauf als CSV gespeichert (${export.sets} Sätze).", title = "CSV-Export")
+            } catch (e: BackupException) {
+                BackupUi.Failed(e.message.orEmpty())
+            } catch (e: Exception) {
+                BackupUi.Failed("CSV-Export fehlgeschlagen: ${e.message ?: e.javaClass.simpleName}")
+            }
+        }
+    }
+
+    fun importCsv(source: Uri) {
+        backupState.value = BackupUi.Working
+        viewModelScope.launch {
+            backupState.value = try {
+                val input = context.contentResolver.openInputStream(source) ?: throw BackupException("Datei konnte nicht geöffnet werden.")
+                val text = input.use { it.readBytes().toString(Charsets.UTF_8) }
+                BackupUi.Done(csvSummaryText(csv.importCsv(text, store.current.unit)), title = "CSV-Import")
+            } catch (e: CsvFormatException) {
+                BackupUi.Failed(e.message.orEmpty())
+            } catch (e: BackupException) {
+                BackupUi.Failed(e.message.orEmpty())
+            } catch (e: Exception) {
+                BackupUi.Failed("CSV-Import fehlgeschlagen: ${e.message ?: e.javaClass.simpleName}")
+            }
+        }
+    }
 }
+
+/** Zusammenfassung nach dem CSV-Import (Trainings, Sätze, neue Übungen). */
+internal fun csvSummaryText(r: CsvImportSummary): String = buildString {
+    append("Aus ${r.source} importiert: ${r.workouts} Trainings, ${r.sets} Sätze.")
+    if (r.newExercises.isNotEmpty()) {
+        append("\n\n${r.newExercises.size} neue eigene Übungen: ")
+        append(r.newExercises.take(MAX_LISTED).joinToString(", "))
+        if (r.newExercises.size > MAX_LISTED) append(" und ${r.newExercises.size - MAX_LISTED} weitere")
+        append(". Muskeln kannst du in den Übungsdetails ergänzen.")
+    } else {
+        append("\n\nAlle Übungen wurden vorhandenen Übungen zugeordnet.")
+    }
+    if (r.duplicates > 0) append("\n\n${r.duplicates} Trainings waren schon vorhanden und wurden übersprungen.")
+    if (r.skippedRows > 0) append("\n\n${r.skippedRows} Zeilen ohne Kraftsatz (Cardio, Zeit, Pausen) wurden ausgelassen.")
+    r.assumedUnit?.let { append("\n\nDie Datei enthält keine Einheit; Gewichte wurden als ${it.symbol} gelesen (Einstellung \"Einheit\").") }
+}
+
+private const val MAX_LISTED = 8

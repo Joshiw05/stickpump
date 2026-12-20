@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.gymtracker.core.model.SetType
+import de.gymtracker.core.stats.RecordSet
+import de.gymtracker.core.stats.RecordType
+import de.gymtracker.core.stats.Records
 import de.gymtracker.core.workout.RestTimerState
 import de.gymtracker.AppState
 import de.gymtracker.data.Haptics
@@ -30,6 +33,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -88,6 +93,16 @@ class WorkoutViewModel @Inject constructor(
     /** Progressionsvorschlag je Session-Übung (nur für Übungen aus einem Plan). */
     val suggestions = MutableStateFlow<Map<Long, Suggestion>>(emptyMap())
 
+    /** Beenden/Verwerfen läuft: keine Benachrichtigung mehr zeigen, auch wenn die Session kurz noch da ist. */
+    @Volatile
+    private var closing = false
+
+    /** Neue persönliche Rekorde je Satz-ID im laufenden Training (für das Pokal-Symbol). */
+    val records = MutableStateFlow<Map<Long, Set<RecordType>>>(emptyMap())
+
+    /** Frühere Arbeitssätze je Übung aus beendeten Trainings; einmal je Session geladen. */
+    private val recordHistory = mutableMapOf<Long, List<RecordSet>>()
+
     init {
         viewModelScope.launch {
             var lastSessionId: Long? = null
@@ -97,7 +112,11 @@ class WorkoutViewModel @Inject constructor(
                     lastSessionId = full?.session?.id
                     previous.value = emptyMap()
                     suggestions.value = emptyMap()
+                    recordHistory.clear()
+                    records.value = emptyMap()
+                    if (full != null) closing = false
                 }
+                if (full != null) updateRecords(full)
                 val planned = full?.exercises.orEmpty()
                     .filter { it.sessionExercise.plannedExerciseId != null && it.sessionExercise.id !in suggestions.value }
                 if (planned.isNotEmpty()) {
@@ -116,8 +135,47 @@ class WorkoutViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Prüft alle abgehakten Arbeitssätze dieser Session gegen die Historie. Läuft bei jeder Änderung der
+     * Session, damit das Pokal-Symbol direkt nach dem Abhaken erscheint und beim Wiederöffnen verschwindet.
+     */
+    private suspend fun updateRecords(full: SessionFull) {
+        val byExercise = full.exercises.sortedBy { it.sessionExercise.position }.groupBy { it.exercise.id }
+        for (exerciseId in byExercise.keys) {
+            if (exerciseId !in recordHistory) recordHistory[exerciseId] = repo.recordHistory(exerciseId)
+        }
+        val found = byExercise.flatMap { (exerciseId, list) ->
+            val current = list.flatMap { se ->
+                se.sets.filter { it.isCompleted }.sortedBy { it.position }.map { set ->
+                    RecordSet(set.id, exerciseId, set.completedAt ?: full.session.startedAt, set.weightKg, set.reps, set.rir, set.setType)
+                }
+            }
+            if (current.isEmpty()) emptyList() else Records.feed(recordHistory[exerciseId].orEmpty() + current)
+                .filter { r -> current.any { it.id == r.setId } }
+        }
+        records.value = Records.bySet(found)
+    }
+
     /** Angezeigte Übung (Session-Übungs-ID). `null` = automatisch (erste offene), siehe [WorkoutSelection]. */
     val selectedId = MutableStateFlow<Long?>(null)
+
+    init {
+        // Laufende Benachrichtigung: aktuelle Übung, nächster Satz, Pausen-Countdown. Endet mit dem Training.
+        viewModelScope.launch {
+            var shown = false
+            combine(session, restTimer, selectedId, settings.settings) { full, rest, selected, s ->
+                full?.let { WorkoutBanners.build(it, selected, rest, System.currentTimeMillis(), s.unit) }
+            }.distinctUntilChanged().collect { banner ->
+                if (banner != null && !closing) {
+                    restNotifier.show(banner)
+                    shown = true
+                } else if (shown) {
+                    restNotifier.stop()
+                    shown = false
+                }
+            }
+        }
+    }
 
     fun select(sessionExerciseId: Long) {
         selectedId.value = sessionExerciseId
@@ -155,6 +213,11 @@ class WorkoutViewModel @Inject constructor(
 
     fun consumeMessage() {
         message.value = null
+    }
+
+    /** Antippen des Pokal-Symbols: kurz sagen, welche Rekorde der Satz aufgestellt hat. */
+    fun showRecordInfo(types: Set<RecordType>) {
+        message.value = "Neuer Rekord: " + types.sortedBy { it.ordinal }.joinToString(", ") { de.gymtracker.ui.progress.recordLabel(it) }
     }
 
     fun addWarmups(sessionExerciseId: Long) {
@@ -330,7 +393,9 @@ class WorkoutViewModel @Inject constructor(
     fun finish(onDone: (FinishResult) -> Unit) {
         viewModelScope.launch {
             val id = repo.runningSessionId() ?: return@launch
+            closing = true
             stopRest()
+            restNotifier.stop()
             onDone(repo.finish(id, Instant.now()))
         }
     }
@@ -338,7 +403,9 @@ class WorkoutViewModel @Inject constructor(
     fun discard(onDone: () -> Unit) {
         viewModelScope.launch {
             val id = repo.runningSessionId() ?: return@launch
+            closing = true
             stopRest()
+            restNotifier.stop()
             repo.discard(id)
             onDone()
         }
@@ -349,7 +416,6 @@ class WorkoutViewModel @Inject constructor(
     fun startRest(seconds: Int) {
         val state = RestTimerState.start(seconds, System.currentTimeMillis())
         restTimer.value = state
-        restNotifier.start(state.endAtMs)
         scheduleRestEnd(state)
     }
 
@@ -357,14 +423,13 @@ class WorkoutViewModel @Inject constructor(
         val current = restTimer.value ?: return
         val state = current.adjust(deltaSeconds, System.currentTimeMillis())
         restTimer.value = state
-        restNotifier.start(state.endAtMs)
         scheduleRestEnd(state)
     }
 
+    /** Beendet nur die Pause; die Trainings-Benachrichtigung bleibt (ohne Countdown). */
     fun stopRest() {
         restJob?.cancel()
         restTimer.value = null
-        restNotifier.stop()
     }
 
     /** Setzt die Standardpause für diese und künftige Trainings. */

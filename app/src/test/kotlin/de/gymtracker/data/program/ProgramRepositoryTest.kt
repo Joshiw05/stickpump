@@ -64,6 +64,35 @@ class ProgramRepositoryTest {
     )
 
     @Test
+    fun templateSkipsMissingExercisesAndDeloadIsOptional() = runTest {
+        val template = de.gymtracker.core.program.ProgramTemplates.byId("strength_531_4")!!
+        // Nur zwei Übungen der Vorlage sind vorhanden.
+        db.exerciseDao().insert(ExerciseEntity(externalId = "Barbell_Squat", name = "Kniebeuge", equipment = Equipment.BARBELL))
+        db.exerciseDao().insert(ExerciseEntity(externalId = "Barbell_Deadlift", name = "Kreuzheben", equipment = Equipment.BARBELL))
+
+        val (id, skipped) = repo.createFromTemplate(template, includeDeload = false, now = t0)
+        val full = assertNotNull(repo.getFull(id))
+        assertEquals(3, full.weeks.size)
+        assertTrue(full.weeks.none { it.week.isDeload })
+        assertFalse(full.program.isActive)
+        val week1 = full.weeks.minByOrNull { it.week.weekIndex }!!
+        assertEquals(4, week1.days.size)
+        val squatDay = week1.days.first { it.day.name == "Kniebeuge-Tag" }
+        assertEquals(listOf("Kniebeuge"), squatDay.exercises.map { it.exercise.name })
+        assertEquals(listOf(0), squatDay.exercises.map { it.plannedExercise.position })
+        assertEquals(listOf(5, 5, 5), squatDay.exercises.single().sets.sortedBy { it.position }.map { it.repsMin })
+        assertEquals(ProgressionRule.NONE, squatDay.exercises.single().plannedExercise.progressionRule)
+        assertTrue("Bankdrücken" in skipped && "Kniebeuge" !in skipped)
+        assertEquals(skipped.size, skipped.toSet().size)
+        assertTrue(full.program.notes.contains("Nicht gefunden und ausgelassen"))
+
+        val (withDeload, _) = repo.createFromTemplate(template, includeDeload = true, now = t0)
+        val weeks = repo.getFull(withDeload)!!.weeks.sortedBy { it.week.weekIndex }
+        assertEquals(4, weeks.size)
+        assertTrue(weeks.last().week.isDeload)
+    }
+
+    @Test
     fun createdProgramHasWeekAndDay() = runTest {
         val id = repo.createProgram("Mein Plan", ProgramGoal.HYPERTROPHY, t0)
         val full = assertNotNull(repo.getFull(id))

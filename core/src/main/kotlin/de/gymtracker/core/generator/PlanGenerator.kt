@@ -5,6 +5,12 @@ import de.gymtracker.core.model.ProgramGoal
 import de.gymtracker.core.model.ProgressionRule
 import kotlin.math.roundToInt
 
+/** Trainingserfahrung: steuert Split, Übungsauswahl, Volumen und Periodisierung. */
+enum class Experience(val label: String, val description: String) {
+    BEGINNER("Anfänger", "Weniger als ein Jahr regelmäßig trainiert"),
+    ADVANCED("Fortgeschritten", "Mindestens ein Jahr regelmäßig trainiert"),
+}
+
 data class GeneratorInput(
     val goal: ProgramGoal,
     /** Trainingstage pro Woche, 2 bis 6. */
@@ -13,9 +19,13 @@ data class GeneratorInput(
     val sessionMinutes: Int,
     /** Wochen insgesamt, inklusive Deload-Woche. */
     val weeks: Int,
-    val deload: Boolean = true,
+    /** Deload-Woche am Ende des Blocks; nur auf Wunsch. */
+    val deload: Boolean = false,
     val focus: Set<Muscle> = emptySet(),
+    val experience: Experience = Experience.ADVANCED,
 ) {
+    val beginner: Boolean get() = experience == Experience.BEGINNER
+
     init {
         require(daysPerWeek in 2..6) { "daysPerWeek 2..6" }
         require(sessionMinutes in 30..150) { "sessionMinutes 30..150" }
@@ -72,6 +82,7 @@ object PlanGenerator {
     private const val WORK_SECONDS_PER_SET = 40
     private const val WARMUP_SECONDS = 5 * 60
     private const val MAX_FILL_STEPS = 60
+    private const val BEGINNER_MAX_EXERCISES = 6
 
     private data class Slot(val pattern: MovementPattern, val role: SlotRole, val prefer: List<String> = emptyList())
     private data class Template(val name: String, val slots: List<Slot>)
@@ -81,9 +92,13 @@ object PlanGenerator {
 
     fun generate(input: GeneratorInput, candidates: List<CandidateExercise>): GeneratedPlan {
         val notes = mutableListOf<String>()
-        val (splitName, templates) = split(input.daysPerWeek, input.goal)
+        val (splitName, templates) = if (input.beginner) beginnerSplit(input.daysPerWeek) else split(input.daysPerWeek, input.goal)
         val budget = input.sessionMinutes * 60 - WARMUP_SECONDS
         notes += "Split: $splitName, ${input.daysPerWeek} Trainingstage pro Woche."
+        if (input.beginner) {
+            notes += "Anfänger: einfache, gut geführte Übungen (Maschinen, Kabel, Kurzhanteln), weniger Übungen pro Training " +
+                "und etwas weniger Volumen. Die Technik lernen steht vor schweren Gewichten."
+        }
 
         // Übungsauswahl
         val usedInWeek = mutableMapOf<Long, Int>()
@@ -91,10 +106,10 @@ object PlanGenerator {
         val days = templates.map { t ->
             val day = DayBuild(t.name, mutableListOf())
             for (slot in t.slots) {
-                val pick = pick(candidates, slot.pattern, slot.role, slot.prefer, day, usedInWeek)
+                val pick = pick(candidates, slot.pattern, slot.role, slot.prefer, day, usedInWeek, input.beginner)
                 if (pick == null) { missing += slot.pattern; continue }
                 usedInWeek.merge(pick.id, 1, Int::plus)
-                day.exercises += build(pick, slot.pattern, slot.role, input.goal)
+                day.exercises += build(pick, slot.pattern, slot.role, input.goal, input.beginner)
             }
             day
         }
@@ -126,7 +141,8 @@ object PlanGenerator {
         val mains = days.flatMap { it.exercises }.filter { it.role == SlotRole.MAIN }.map { it.name }.distinct()
         if (mains.isNotEmpty()) notes += "Hauptübungen: " + mains.joinToString() + "."
 
-        val name = "$splitName · ${input.goal.label} · ${input.daysPerWeek}×/Woche"
+        val level = if (input.beginner) " · ${Experience.BEGINNER.label}" else ""
+        val name = "$splitName · ${input.goal.label}$level · ${input.daysPerWeek}×/Woche"
         return GeneratedPlan(
             name = name,
             goal = input.goal,
@@ -185,6 +201,43 @@ object PlanGenerator {
         }
     }
 
+    /**
+     * Anfänger: Ganzkörper bis 3 Tage, ab 4 Tagen Ober/Unter im Wechsel. Höchstens 5 Übungen pro Tag,
+     * keine einbeinigen Übungen und kein schweres Kreuzheben.
+     */
+    private fun beginnerSplit(days: Int): Pair<String, List<Template>> {
+        val m = SlotRole.MAIN
+        val sec = SlotRole.SECONDARY
+        val a = SlotRole.ACCESSORY
+        fun s(p: MovementPattern, r: SlotRole) = Slot(p, r)
+        val fullA = listOf(s(MovementPattern.SQUAT, m), s(MovementPattern.HORIZONTAL_PUSH, m), s(MovementPattern.VERTICAL_PULL, sec),
+            s(MovementPattern.HAM_CURL, a), s(MovementPattern.BICEPS, a))
+        val fullB = listOf(s(MovementPattern.HINGE, m), s(MovementPattern.VERTICAL_PUSH, m), s(MovementPattern.HORIZONTAL_PULL, sec),
+            s(MovementPattern.QUAD_ISO, a), s(MovementPattern.TRICEPS, a))
+        val fullC = listOf(s(MovementPattern.SQUAT, m), s(MovementPattern.INCLINE_PUSH, sec), s(MovementPattern.HORIZONTAL_PULL, sec),
+            s(MovementPattern.SIDE_DELT, a), s(MovementPattern.ABS, a))
+        val upperA = listOf(s(MovementPattern.HORIZONTAL_PUSH, m), s(MovementPattern.VERTICAL_PULL, m), s(MovementPattern.VERTICAL_PUSH, sec),
+            s(MovementPattern.HORIZONTAL_PULL, sec), s(MovementPattern.BICEPS, a))
+        val upperB = listOf(s(MovementPattern.INCLINE_PUSH, m), s(MovementPattern.HORIZONTAL_PULL, m), s(MovementPattern.SIDE_DELT, a),
+            s(MovementPattern.CHEST_ISO, a), s(MovementPattern.TRICEPS, a))
+        val lowerA = listOf(s(MovementPattern.SQUAT, m), s(MovementPattern.HAM_CURL, sec), s(MovementPattern.QUAD_ISO, a),
+            s(MovementPattern.CALVES, a), s(MovementPattern.ABS, a))
+        val lowerB = listOf(s(MovementPattern.HINGE, m), s(MovementPattern.SQUAT, sec), s(MovementPattern.HAM_CURL, a),
+            s(MovementPattern.CALVES, a), s(MovementPattern.ABS, a))
+        return when (days) {
+            2 -> "Ganzkörper A/B" to listOf(Template("Ganzkörper A", fullA), Template("Ganzkörper B", fullB))
+            3 -> "Ganzkörper A/B/C" to listOf(Template("Ganzkörper A", fullA), Template("Ganzkörper B", fullB), Template("Ganzkörper C", fullC))
+            else -> {
+                val cycle = listOf(Template("Oberkörper A", upperA), Template("Unterkörper A", lowerA),
+                    Template("Oberkörper B", upperB), Template("Unterkörper B", lowerB))
+                "Oberkörper/Unterkörper" to List(days) { i ->
+                    val t = cycle[i % 4]
+                    if (i < 4) t else t.copy(name = t.name.dropLast(1) + "C")
+                }
+            }
+        }
+    }
+
     // Auswahl
 
     private fun pick(
@@ -194,8 +247,15 @@ object PlanGenerator {
         prefer: List<String>,
         day: DayBuild,
         usedInWeek: Map<Long, Int>,
+        beginner: Boolean = false,
     ): CandidateExercise? {
         val inDay = day.exercises.map { it.exerciseId }.toSet()
+        if (beginner) {
+            // Anfänger: zuerst die einfachen Übungen des Musters, komplexe nur, wenn das Gym nichts anderes hat.
+            val simple = candidates.filter { PatternCatalog.isBeginnerFriendly(it) }
+            val p = pick(simple, pattern, role, PatternCatalog.beginnerPreferred[pattern].orEmpty(), day, usedInWeek, false)
+            if (p != null) return p
+        }
         val ranked = candidates.mapNotNull { c -> PatternCatalog.score(c, pattern, prefer)?.let { c to it } }
             .filter { it.first.id !in inDay }
             .sortedWith(compareByDescending<Pair<CandidateExercise, Int>> { it.second }.thenBy { it.first.id })
@@ -213,9 +273,17 @@ object PlanGenerator {
 
     private data class Scheme(val sets: Int, val min: Int, val max: Int, val rir: Int, val rest: Int, val rule: ProgressionRule)
 
-    private fun scheme(goal: ProgramGoal, role: SlotRole, pattern: MovementPattern): Scheme {
+    private fun scheme(goal: ProgramGoal, role: SlotRole, pattern: MovementPattern, beginner: Boolean = false): Scheme {
         val shortRest = pattern == MovementPattern.ABS || pattern == MovementPattern.CALVES
-        val s = when (goal) {
+        val s = if (beginner) {
+            // Anfänger: moderate Wiederholungen, etwas Abstand zum Muskelversagen, Doppelte Progression für alles.
+            when (role) {
+                SlotRole.MAIN -> if (goal == ProgramGoal.HYPERTROPHY) Scheme(3, 8, 12, 2, 120, ProgressionRule.DOUBLE_PROGRESSION)
+                    else Scheme(3, 6, 10, 2, 150, ProgressionRule.DOUBLE_PROGRESSION)
+                SlotRole.SECONDARY -> Scheme(3, 8, 12, 2, 120, ProgressionRule.DOUBLE_PROGRESSION)
+                SlotRole.ACCESSORY -> Scheme(2, 10, 15, 2, 90, ProgressionRule.DOUBLE_PROGRESSION)
+            }
+        } else when (goal) {
             ProgramGoal.STRENGTH -> when (role) {
                 SlotRole.MAIN -> Scheme(4, 4, 6, 2, 180, ProgressionRule.LINEAR)
                 SlotRole.SECONDARY -> Scheme(3, 6, 8, 2, 150, ProgressionRule.DOUBLE_PROGRESSION)
@@ -235,8 +303,8 @@ object PlanGenerator {
         return if (shortRest && role == SlotRole.ACCESSORY) s.copy(rest = 60) else s
     }
 
-    private fun build(c: CandidateExercise, pattern: MovementPattern, role: SlotRole, goal: ProgramGoal): GeneratedExercise {
-        val s = scheme(goal, role, pattern)
+    private fun build(c: CandidateExercise, pattern: MovementPattern, role: SlotRole, goal: ProgramGoal, beginner: Boolean = false): GeneratedExercise {
+        val s = scheme(goal, role, pattern, beginner)
         return GeneratedExercise(c.id, c.name, pattern, role, c.primary, c.secondary, s.sets, s.min, s.max, s.rir, s.rest, s.rule)
     }
 
@@ -294,6 +362,13 @@ object PlanGenerator {
     fun target(m: Muscle, input: GeneratorInput): Double {
         val base = hypertrophyBaseline[m] ?: 0.0
         val focused = m in input.focus
+        if (input.beginner) {
+            // Anfänger wachsen schon mit wenig Volumen; Fokus nur leicht anheben.
+            return when (input.goal) {
+                ProgramGoal.STRENGTH -> if (focused) 6.0 else 0.0
+                else -> if (focused) maxOf(base, 6.0) else base * 0.7
+            }
+        }
         return when (input.goal) {
             ProgramGoal.HYPERTROPHY -> if (focused) maxOf(base, 6.0) * 1.5 else base
             ProgramGoal.POWERBUILDING -> if (focused) maxOf(base, 6.0) * 1.5 else base * 0.8
@@ -325,7 +400,7 @@ object PlanGenerator {
             if (target <= 0) continue
             var steps = 0
             while (volume(days.flatMap { it.exercises })[m].orZero() < target - 0.25 && steps++ < MAX_FILL_STEPS) {
-                if (!addSet(days, m, budget) && !addSlot(days, m, candidates, usedInWeek, input.goal, budget)) {
+                if (!addSet(days, m, budget, if (input.beginner) 3 else 4) && !addSlot(days, m, candidates, usedInWeek, input.goal, budget, input.beginner)) {
                     if (m in input.focus) short += m
                     break
                 }
@@ -338,10 +413,10 @@ object PlanGenerator {
     }
 
     /** +1 Satz auf eine vorhandene Neben-/Zusatzübung mit dem Muskel als Hauptmuskel (höchstens 4 Sätze). */
-    private fun addSet(days: List<DayBuild>, m: Muscle, budget: Int): Boolean {
+    private fun addSet(days: List<DayBuild>, m: Muscle, budget: Int, maxSets: Int = 4): Boolean {
         val options = days.flatMap { d -> d.exercises.indices.map { d to it } }.filter { (d, i) ->
             val e = d.exercises[i]
-            e.role != SlotRole.MAIN && m in e.primary && e.sets < 4 && cost(d) + setCost(e) <= budget
+            e.role != SlotRole.MAIN && m in e.primary && e.sets < maxSets && cost(d) + setCost(e) <= budget
         }
         val (d, i) = options.minByOrNull { (d, i) -> d.exercises[i].sets * 100_000 + cost(d) } ?: return false
         d.exercises[i] = d.exercises[i].copy(sets = d.exercises[i].sets + 1)
@@ -351,20 +426,25 @@ object PlanGenerator {
     /** Neue Zusatzübung für den Muskel an dem Tag mit der meisten freien Zeit, der das Muster noch nicht hat. */
     private fun addSlot(
         days: List<DayBuild>, m: Muscle, candidates: List<CandidateExercise>,
-        usedInWeek: MutableMap<Long, Int>, goal: ProgramGoal, budget: Int,
+        usedInWeek: MutableMap<Long, Int>, goal: ProgramGoal, budget: Int, beginner: Boolean = false,
     ): Boolean {
+        if (beginner && days.any { d -> d.exercises.size >= BEGINNER_MAX_EXERCISES } &&
+            days.all { d -> d.exercises.size >= BEGINNER_MAX_EXERCISES }) return false
         val pattern = PatternCatalog.focusPattern(m) ?: return false
-        val probe = scheme(goal, SlotRole.ACCESSORY, pattern)
+        val probe = scheme(goal, SlotRole.ACCESSORY, pattern, beginner)
         val need = 2 * (probe.rest + WORK_SECONDS_PER_SET)
         // Bevorzugt ein Tag, der dieselbe Körperregion schon trainiert (Brust-Zubehör nicht an den Beintag), dann die meiste freie Zeit.
-        val day = days.filter { d -> d.exercises.none { it.pattern == pattern } && budget - cost(d) >= need }
+        val day = days.filter { d ->
+            d.exercises.none { it.pattern == pattern } && budget - cost(d) >= need &&
+                (!beginner || d.exercises.size < BEGINNER_MAX_EXERCISES)
+        }
             .maxWithOrNull(
                 compareBy<DayBuild> { d -> d.exercises.any { e -> e.primary.any { it.region == m.region } } }
                     .thenBy { budget - cost(it) },
             ) ?: return false
-        val pick = pick(candidates.filter { m in it.primary }, pattern, SlotRole.ACCESSORY, emptyList(), day, usedInWeek) ?: return false
+        val pick = pick(candidates.filter { m in it.primary }, pattern, SlotRole.ACCESSORY, emptyList(), day, usedInWeek, beginner) ?: return false
         usedInWeek.merge(pick.id, 1, Int::plus)
-        val e = build(pick, pattern, SlotRole.ACCESSORY, goal)
+        val e = build(pick, pattern, SlotRole.ACCESSORY, goal, beginner)
         val fits = ((budget - cost(day)) / setCost(e)).coerceAtMost(e.sets)
         day.exercises += e.copy(sets = fits)
         return true
@@ -383,8 +463,10 @@ object PlanGenerator {
         return GeneratedWeek(false, days.map { d ->
             var dayCost = cost(d)
             GeneratedDay(d.name, d.exercises.map { e ->
-                val wave = e.role == SlotRole.MAIN && input.goal != ProgramGoal.HYPERTROPHY
+                val wave = e.role == SlotRole.MAIN && input.goal != ProgramGoal.HYPERTROPHY && !input.beginner
                 when {
+                    // Anfänger: gleiches Schema, Fortschritt kommt über Gewicht und Wiederholungen; erst im letzten Drittel RIR 1.
+                    input.beginner -> e.copy(targetRir = if (stage == 2) 1 else e.targetRir)
                     wave -> strengthWave[stage].let { st -> e.copy(repsMin = st.min, repsMax = st.max, targetRir = st.rir) }
                     input.goal == ProgramGoal.STRENGTH -> e.copy(targetRir = (e.targetRir + 1 - stage).coerceIn(1, 3))
                     else -> {
@@ -401,13 +483,15 @@ object PlanGenerator {
     }
 
     private fun periodizationNote(input: GeneratorInput, trainingWeeks: Int): String {
-        val core = when (input.goal) {
+        val core = if (input.beginner) {
+            "Periodisierung: gleichbleibendes Schema mit Doppelter Progression. Erst die Wiederholungen bis zum oberen Ende steigern, dann das Gewicht. RIR 2, im letzten Abschnitt RIR 1."
+        } else when (input.goal) {
             ProgramGoal.STRENGTH, ProgramGoal.POWERBUILDING ->
                 "Periodisierung: Hauptübungen in Wellen von 5–6 über 4–5 zu 3–4 Wdh. bei sinkendem RIR (3 → 1); das Gewicht steigt über die Progression."
             ProgramGoal.HYPERTROPHY ->
                 "Periodisierung: Anstrengung steigt über den Block (RIR 3 → 1 bei Grundübungen, 2 → 0 bei Isolationsübungen), Fokus-Zubehör bekommt im letzten Abschnitt einen Satz mehr."
         }
-        val pb = if (input.goal == ProgramGoal.POWERBUILDING) " Neben- und Zusatzübungen folgen dem Muskelaufbau-Schema." else ""
+        val pb = if (input.goal == ProgramGoal.POWERBUILDING && !input.beginner) " Neben- und Zusatzübungen folgen dem Muskelaufbau-Schema." else ""
         val dl = if (input.deload) " Woche ${trainingWeeks + 1} ist eine Deload-Woche (weniger Gewicht, halbe Sätze)." else ""
         return core + pb + " $trainingWeeks Trainingswochen." + dl
     }

@@ -167,9 +167,39 @@ class PlanGeneratorTest {
         assertTrue(all(p).any { it.exerciseId == 99_999L })
     }
 
+    @Test fun deloadIsOptionalAndOffByDefault() {
+        val p = PlanGenerator.generate(GeneratorInput(ProgramGoal.HYPERTROPHY, 3, 60, 4), fullGym)
+        assertTrue(p.weeks.none { it.isDeload })
+        assertEquals(4, p.weeks.size)
+        assertFalse(p.notes.any { "Deload" in it })
+    }
+
+    @Test fun beginnerGetsSimpleExercisesAndLessVolume() {
+        for (days in 2..6) {
+            val b = PlanGenerator.generate(GeneratorInput(ProgramGoal.HYPERTROPHY, days, 75, 4, experience = Experience.BEGINNER), fullGym)
+            val a = PlanGenerator.generate(GeneratorInput(ProgramGoal.HYPERTROPHY, days, 75, 4), fullGym)
+            val bIds = ids(b)
+            assertTrue(bIds.none { it in PatternCatalog.advancedOnly }, "$days: $bIds")
+            assertTrue(b.weeks.first().days.all { it.exercises.size <= 6 }, "$days Tage")
+            assertTrue(all(b).sumOf { it.sets } < all(a).sumOf { it.sets }, "$days Tage: weniger Sätze")
+            assertTrue(all(b).all { it.rule == ProgressionRule.DOUBLE_PROGRESSION })
+            assertTrue(b.weeks.first().days.none { d -> d.name.startsWith("Push") || d.name.startsWith("Pull") })
+            assertTrue(b.notes.any { "Anfänger" in it })
+        }
+    }
+
+    @Test fun beginnerFallsBackWhenGymOnlyHasBarbell() {
+        val p = PlanGenerator.generate(GeneratorInput(ProgramGoal.STRENGTH, 3, 60, 4, experience = Experience.BEGINNER), gym(Equipment.BARBELL))
+        assertTrue(all(p).isNotEmpty())
+    }
+
     @Test fun printSamplePlans() {
-        for ((goal, days) in listOf(ProgramGoal.HYPERTROPHY to 4, ProgramGoal.STRENGTH to 3, ProgramGoal.POWERBUILDING to 5)) {
-            val p = PlanGenerator.generate(GeneratorInput(goal, days, 60, 5, focus = setOf(Muscle.CHEST)), fullGym)
+        for ((goal, days, exp) in listOf(
+            Triple(ProgramGoal.HYPERTROPHY, 4, Experience.ADVANCED), Triple(ProgramGoal.STRENGTH, 3, Experience.ADVANCED),
+            Triple(ProgramGoal.POWERBUILDING, 5, Experience.ADVANCED), Triple(ProgramGoal.HYPERTROPHY, 3, Experience.BEGINNER),
+            Triple(ProgramGoal.STRENGTH, 4, Experience.BEGINNER),
+        )) {
+            val p = PlanGenerator.generate(GeneratorInput(goal, days, 60, 5, focus = setOf(Muscle.CHEST), experience = exp), fullGym)
             println("== ${p.name}")
             p.weeks.first().days.forEach { d -> println("  ${d.name}: " + d.exercises.joinToString { "${it.name} ${it.sets}×${it.repsMin}-${it.repsMax}@${it.targetRir}" }) }
             println("  Volumen: " + p.weeklySets.entries.sortedBy { it.key.ordinal }.joinToString { "${it.key.label} ${it.value}" })

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import de.gymtracker.ui.common.LocalWeightUnit
@@ -83,6 +84,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Timer
@@ -121,6 +124,7 @@ fun WorkoutScreen(
     val message by viewModel.message.collectAsState()
     val supersetHint by viewModel.supersetHint.collectAsState()
     val revisions by viewModel.revisions.collectAsState()
+    val records by viewModel.records.collectAsState()
     var showFinish by remember { mutableStateOf(false) }
     var showCardio by remember { mutableStateOf(false) }
     var topMenu by remember { mutableStateOf(false) }
@@ -244,6 +248,7 @@ fun WorkoutScreen(
                             previous = previous[current.exercise.id].orEmpty(),
                             suggestion = suggestions[current.sessionExercise.id],
                             revision = revisions[current.sessionExercise.id] ?: 0,
+                            records = records,
                             supersetGroup = current.sessionExercise.supersetGroup,
                             motion = motionLookup.catalog.motionFor(current.exercise),
                             catalog = motionLookup.catalog,
@@ -457,6 +462,7 @@ private fun ExerciseCard(
     previous: List<SetHistoryRow>,
     suggestion: Suggestion?,
     revision: Int,
+    records: Map<Long, Set<de.gymtracker.core.stats.RecordType>>,
     supersetGroup: Int?,
     motion: de.gymtracker.core.machines.MotionSpec,
     catalog: de.gymtracker.data.machines.MachineCatalog,
@@ -634,7 +640,7 @@ private fun ExerciseCard(
                 SetType.WORKING -> (++workingIndex).toString()
             }
             val auto = if (set.setType == SetType.WORKING) previous.filter { it.setType == SetType.WORKING }.getOrNull(workingIndex - 1) else null
-            key(set.id, revision) { SetRow(set, label, auto, viewModel) }
+            key(set.id, revision) { SetRow(set, label, auto, records[set.id].orEmpty(), viewModel) }
         }
         TextButton(onClick = { viewModel.addSet(ex.sessionExercise.id) }) {
             Icon(Icons.Filled.Add, null)
@@ -659,7 +665,10 @@ private fun SetHeader() {
         Text(unit.symbol, style = style, color = color, modifier = Modifier.weight(1.2f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Text(stringResource(R.string.set_col_reps), style = style, color = color, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         if (LocalShowRir.current) {
-            Text(stringResource(R.string.set_col_rir), style = style, color = color, modifier = Modifier.width(RIR_WIDTH), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Row(Modifier.width(RIR_WIDTH), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.set_col_rir), style = style, color = color)
+                de.gymtracker.ui.common.InfoButton(de.gymtracker.core.glossary.GlossaryTerm.RIR, compact = true)
+            }
         }
         Box(Modifier.width(CHECK_WIDTH))
     }
@@ -667,7 +676,14 @@ private fun SetHeader() {
 
 /** Dunkle, abgerundete Eingabezelle der Satztabelle. */
 @Composable
-private fun SetCell(value: String, onValueChange: (String) -> Unit, keyboard: KeyboardType, description: String, modifier: Modifier) {
+private fun SetCell(
+    value: String,
+    onValueChange: (String) -> Unit,
+    keyboard: KeyboardType,
+    description: String,
+    modifier: Modifier,
+    placeholder: String? = null,
+) {
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -687,13 +703,31 @@ private fun SetCell(value: String, onValueChange: (String) -> Unit, keyboard: Ke
                     .clip(RoundedCornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
-            ) { inner() }
+            ) {
+                // Leeres Feld: Wert vom letzten Mal grau als Hinweis (wird nicht gespeichert).
+                if (value.isEmpty() && placeholder != null) {
+                    Text(
+                        placeholder,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        maxLines = 1,
+                    )
+                }
+                inner()
+            }
         },
     )
 }
 
 @Composable
-private fun SetRow(set: LoggedSetEntity, label: String, auto: SetHistoryRow?, vm: WorkoutViewModel) {
+private fun SetRow(
+    set: LoggedSetEntity,
+    label: String,
+    auto: SetHistoryRow?,
+    records: Set<de.gymtracker.core.stats.RecordType>,
+    vm: WorkoutViewModel,
+) {
     // Eingaben leben lokal, damit Tippen nicht durch Datenbank-Updates gestört wird.
     val unit = LocalWeightUnit.current
     var weight by remember(set.id, unit) { mutableStateOf(if (set.weightKg == 0.0) "" else unit.format(set.weightKg)) }
@@ -712,8 +746,28 @@ private fun SetRow(set: LoggedSetEntity, label: String, auto: SetHistoryRow?, vm
 
     val canComplete = (NumberInput.parseReps(reps) ?: 0) > 0
 
+    // Abgeschlossene Sätze bekommen eine sanft eingeblendete Markierung, der Haken federt kurz nach.
+    val doneTint by androidx.compose.animation.animateColorAsState(
+        if (set.isCompleted) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent,
+        animationSpec = androidx.compose.animation.core.tween(220),
+        label = "set-done",
+    )
+    val checkScale = remember { androidx.compose.animation.core.Animatable(1f) }
+    var wasCompleted by remember(set.id) { mutableStateOf(set.isCompleted) }
+    LaunchedEffect(set.isCompleted) {
+        if (set.isCompleted && !wasCompleted) {
+            checkScale.snapTo(0.7f)
+            checkScale.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.35f, stiffness = 500f))
+        }
+        wasCompleted = set.isCompleted
+    }
+
     Column {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            Modifier.fillMaxWidth().background(doneTint, RoundedCornerShape(12.dp)),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             Box(Modifier.width(SET_WIDTH)) {
                 val typeColor = WorkoutMarks.setTypeColor(set.setType)
                 Surface(
@@ -731,6 +785,13 @@ private fun SetRow(set: LoggedSetEntity, label: String, auto: SetHistoryRow?, vm
                             fontWeight = if (typeColor != null) androidx.compose.ui.text.font.FontWeight.Bold else null,
                         )
                     }
+                }
+                if (records.isNotEmpty() && set.isCompleted) {
+                    RecordBadge(
+                        records,
+                        onClick = { vm.showRecordInfo(records) },
+                        modifier = Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-4).dp),
+                    )
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     SetType.entries.forEach { t ->
@@ -775,12 +836,24 @@ private fun SetRow(set: LoggedSetEntity, label: String, auto: SetHistoryRow?, vm
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    if (auto != null) "${unit.format(auto.weightKg)} ${unit.symbol} × ${auto.reps}" else "–",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        if (auto != null) "${unit.format(auto.weightKg)} ${unit.symbol} × ${auto.reps}" else "–",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                    // Kleiner Hinweis, dass ein Tipp beide Werte übernimmt; nur solange der Satz offen ist und abweicht.
+                    val differs = auto != null && (unit.parse(weight) != unit.parse(unit.format(auto.weightKg)) || NumberInput.parseReps(reps) != auto.reps)
+                    if (!set.isCompleted && differs) {
+                        Text(
+                            stringResource(R.string.workout_take_last),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                        )
+                    }
+                }
             }
             SetCell(
                 value = weight,
@@ -788,6 +861,7 @@ private fun SetRow(set: LoggedSetEntity, label: String, auto: SetHistoryRow?, vm
                 keyboard = KeyboardType.Decimal,
                 description = "Gewicht in ${unit.symbol}, Satz $label",
                 modifier = Modifier.weight(1.2f),
+                placeholder = auto?.let { unit.format(it.weightKg) },
             )
             SetCell(
                 value = reps,
@@ -795,6 +869,7 @@ private fun SetRow(set: LoggedSetEntity, label: String, auto: SetHistoryRow?, vm
                 keyboard = KeyboardType.Number,
                 description = "Wiederholungen, Satz $label",
                 modifier = Modifier.weight(1f),
+                placeholder = auto?.reps?.toString(),
             )
             if (LocalShowRir.current) Box(Modifier.width(RIR_WIDTH), contentAlignment = Alignment.Center) {
                 Box(
@@ -826,7 +901,9 @@ private fun SetRow(set: LoggedSetEntity, label: String, auto: SetHistoryRow?, vm
                 checked = set.isCompleted,
                 enabled = canComplete,
                 onCheckedChange = { vm.setCompleted(current(), it) },
-                modifier = Modifier.width(CHECK_WIDTH).semantics { contentDescription = "Satz $label abgeschlossen" },
+                modifier = Modifier.width(CHECK_WIDTH)
+                    .graphicsLayer { scaleX = checkScale.value; scaleY = checkScale.value }
+                    .semantics { contentDescription = "Satz $label abgeschlossen" },
             )
         }
         if (set.repType == RepType.PARTIAL) {
@@ -838,6 +915,22 @@ private fun SetRow(set: LoggedSetEntity, label: String, auto: SetHistoryRow?, vm
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
+        }
+    }
+}
+
+/** Kleines Pokal-Symbol am Satz, wenn er einen persönlichen Rekord aufgestellt hat. */
+@Composable
+private fun RecordBadge(records: Set<de.gymtracker.core.stats.RecordType>, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val text = "Neuer Rekord: " + records.sortedBy { it.ordinal }.joinToString(", ") { de.gymtracker.ui.progress.recordLabel(it) }
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = MaterialTheme.appColors.rirYellow,
+        modifier = modifier.size(20.dp).semantics { contentDescription = text },
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.EmojiEvents, null, tint = Color.Black, modifier = Modifier.size(14.dp))
         }
     }
 }
