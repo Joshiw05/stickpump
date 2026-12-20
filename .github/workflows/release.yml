@@ -39,11 +39,15 @@ jobs:
             echo "$KEYSTORE_BASE64" | base64 -d > ../signing/release.jks
             printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
               "$PWD/../signing/release.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > ../signing/keystore.properties
+            keytool -list -keystore ../signing/release.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1 \
+              || { echo "::error::Keystore-Passwort (KEYSTORE_PASSWORD) oder Alias (KEY_ALIAS) stimmt nicht zum Keystore"; exit 1; }
             gradle --no-daemon :app:assembleRelease
             cp app/build/outputs/apk/release/*.apk "Stickpump-${TAG#v}.apk"
+            echo "signed" > signing-state.txt
           else
             gradle --no-daemon :app:assembleDebug
             cp app/build/outputs/apk/debug/app-debug.apk "Stickpump-${TAG#v}-debug.apk"
+            echo "unsigned" > signing-state.txt
           fi
       - name: Upload to release
         env:
@@ -52,3 +56,12 @@ jobs:
           TAG="${{ inputs.tag || github.ref_name }}"
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Stickpump ${TAG#v}" --generate-notes
           gh release upload "$TAG" Stickpump-*.apk --clobber
+          # Hinweis zur Signatur in die Release-Notizen schreiben (einmalig ersetzen)
+          body=$(gh release view "$TAG" --json body --jq .body | sed '/^\*\*APK:/d')
+          if [ "$(cat signing-state.txt)" = "signed" ]; then
+            note='**APK: signiert** mit dem Release-Schlüssel (Updates über frühere signierte Versionen möglich).'
+          else
+            note='**APK: NICHT mit dem Release-Schlüssel signiert** (Debug-Build). Update über eine signierte Version geht nur nach Deinstallation.'
+          fi
+          printf '%s\n\n%s\n' "$body" "$note" > body.md
+          gh release edit "$TAG" --notes-file body.md
