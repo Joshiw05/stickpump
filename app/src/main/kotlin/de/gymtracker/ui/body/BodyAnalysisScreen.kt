@@ -1,6 +1,7 @@
 package de.gymtracker.ui.body
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -150,6 +151,7 @@ fun BodyAnalysisScreen(onBack: () -> Unit, viewModel: BodyAnalysisViewModel = hi
                 item { ComparisonCard(c, unit, state) }
                 item { StrengthCard(c, unit, state.hasTrainingData) }
             }
+            if (state.loads.any { it.sessions > 0 }) item { LoadCard(state, unit) }
             item { LegendCard() }
         }
     }
@@ -383,6 +385,60 @@ private fun PhaseListCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+/** Bewegtes Gewicht (Tonnage) je Phase, auf die Woche normiert, damit kurze und lange Phasen vergleichbar sind. */
+@Composable
+private fun LoadCard(state: BodyAnalysisState, unit: WeightUnit) {
+    val maxKg = state.loads.maxOf { it.kgPerWeek }.coerceAtLeast(1.0)
+    AppCard(Modifier.fillMaxWidth()) {
+        Text("Bewegtes Gewicht je Phase", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        Text(
+            "Summe aus Gewicht × Wiederholungen aller Arbeitssätze, pro Woche gerechnet.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        state.loads.forEachIndexed { i, l ->
+            val type = l.span.type
+            val prev = state.loads.getOrNull(i - 1)
+            val change = prev?.let { de.gymtracker.core.health.PhaseLoads.changePercent(it, l) }
+            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PhaseDot(phaseColor(type))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "${type.label} · ${day(l.span.startDay)} – ${day(l.span.endDay - 1)}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    change?.let { Text("${arrow(it)} ${signed(it, 0)} %", style = MaterialTheme.typography.labelMedium) }
+                }
+                val color = phaseColor(type)
+                val track = MaterialTheme.colorScheme.surfaceVariant
+                Canvas(Modifier.fillMaxWidth().height(12.dp).padding(vertical = 3.dp).clearAndSetSemantics { }) {
+                    drawRoundRect(track, cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2))
+                    drawRoundRect(
+                        color,
+                        size = androidx.compose.ui.geometry.Size((size.width * (l.kgPerWeek / maxKg)).toFloat().coerceAtLeast(size.height), size.height),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2),
+                    )
+                }
+                Text(
+                    if (l.sessions == 0) "Kein Training in dieser Phase"
+                    else "${unit.formatTonnage(l.kgPerWeek)}/Wo. · ${num(l.sessionsPerWeek)} Trainings/Wo. · Ø ${unit.formatTonnage(l.kgPerSession ?: 0.0)} je Training · ${l.sessions} Trainings gesamt",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Text(
+            "Prozent: Änderung des Wochenvolumens zur Phase davor (erst ab 1 Woche Länge). Kein Urteil über gut oder schlecht: in der Diät ist weniger Volumen normal.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

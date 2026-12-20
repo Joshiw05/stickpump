@@ -59,6 +59,6 @@ abstract class GymDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "gymtracker.db"
-        const val VERSION = 4
+        const val VERSION = 5
     }
 }

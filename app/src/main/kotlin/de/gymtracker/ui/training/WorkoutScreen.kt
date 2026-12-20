@@ -126,6 +126,10 @@ fun WorkoutScreen(
     val revisions by viewModel.revisions.collectAsState()
     val records by viewModel.records.collectAsState()
     var showFinish by remember { mutableStateOf(false) }
+    var finishing by remember { mutableStateOf(false) }
+    var summary by remember { mutableStateOf<WorkoutSummary?>(null) }
+    var showLocker by remember { mutableStateOf(false) }
+    var lockerAsked by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var showCardio by remember { mutableStateOf(false) }
     var topMenu by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
@@ -164,7 +168,16 @@ fun WorkoutScreen(
     // Session wurde beendet oder verworfen: zurück.
     var seenSession by remember { mutableStateOf(false) }
     LaunchedEffect(session) {
-        if (session != null) seenSession = true else if (seenSession) onClose()
+        if (session != null) seenSession = true else if (seenSession && !finishing) onClose()
+    }
+    // Beim frischen Start einmal nach der Spindnummer fragen.
+    LaunchedEffect(session?.id) {
+        val sess = session ?: return@LaunchedEffect
+        val fresh = Duration.between(sess.startedAt, java.time.Instant.now()).seconds < 120
+        if (!lockerAsked && fresh && sess.lockerNumber == null && full?.exercises?.all { it.sets.none { s -> s.isCompleted } } != false) {
+            lockerAsked = true
+            showLocker = true
+        }
     }
 
     val motionLookup: MotionLookupViewModel = hiltViewModel()
@@ -195,6 +208,10 @@ fun WorkoutScreen(
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.workout_warmups_all)) },
                                 onClick = { viewModel.addWarmupsForAll(); topMenu = false },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(session?.lockerNumber?.let { "Spindnummer: $it" } ?: "Spindnummer eintragen") },
+                                onClick = { showLocker = true; topMenu = false },
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.workout_add_cardio)) },
@@ -288,6 +305,17 @@ fun WorkoutScreen(
         )
     }
 
+    if (showLocker) {
+        LockerDialog(
+            initial = session?.lockerNumber.orEmpty(),
+            onSave = { viewModel.setLocker(it); showLocker = false },
+            onDismiss = { showLocker = false },
+        )
+    }
+    summary?.let { sum ->
+        WorkoutSummaryDialog(sum, de.gymtracker.ui.common.LocalWeightUnit.current, onDone = { summary = null; onClose() })
+    }
+
     if (showFinish) {
         AlertDialog(
             onDismissRequest = { showFinish = false },
@@ -296,7 +324,10 @@ fun WorkoutScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showFinish = false
-                    viewModel.finish { onClose() }
+                    finishing = true
+                    viewModel.finishWithSummary { _, sum ->
+                        if (sum != null) summary = sum else onClose()
+                    }
                 }) { Text(stringResource(R.string.workout_finish)) }
             },
             dismissButton = {

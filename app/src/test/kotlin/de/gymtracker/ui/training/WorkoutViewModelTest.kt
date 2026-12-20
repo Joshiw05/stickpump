@@ -234,4 +234,22 @@ class WorkoutViewModelTest {
         vm.stopRest()
         collector.cancel()
     }
+
+    @Test
+    fun lockerNumberIsStoredAndReturnedInFinishSummary() = runTest {
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
+        startWithExercise()
+        val se = vm.session.first { it?.exercises?.size == 1 }!!.exercises.single()
+        vm.setLocker("  A42 ")
+        vm.session.first { it?.session?.lockerNumber == "A42" }
+        vm.setCompleted(se.sets.first().copy(weightKg = 100.0, reps = 5), true)
+        vm.session.first { s -> s?.exercises?.single()?.sets?.any { it.isCompleted } == true }
+        val done = kotlinx.coroutines.CompletableDeferred<WorkoutSummary?>()
+        vm.finishWithSummary { _, sum -> done.complete(sum) }
+        val sum = done.await()!!
+        assertEquals("A42", sum.lockerNumber)
+        assertEquals(1, sum.exerciseCount)
+        assertEquals(500.0, sum.tonnageKg, 1e-9)
+        collector.cancel()
+    }
 }

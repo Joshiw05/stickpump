@@ -438,14 +438,25 @@ class WorkoutViewModel @Inject constructor(
         viewModelScope.launch { repo.updateSession(s.copy(notes = notes)) }
     }
 
-    fun finish(onDone: (FinishResult) -> Unit) {
+    fun finish(onDone: (FinishResult) -> Unit) = finishWithSummary { result, _ -> onDone(result) }
+
+    /** Beendet das Training und liefert, wenn es gespeichert wurde, den Überblick für den Abschlussbildschirm. */
+    fun finishWithSummary(onDone: (FinishResult, WorkoutSummary?) -> Unit) {
         viewModelScope.launch {
             val id = repo.runningSessionId() ?: return@launch
             closing = true
             stopRest()
             restNotifier.stop()
-            onDone(repo.finish(id, Instant.now()))
+            val result = repo.finish(id, Instant.now())
+            val summary = if (result == FinishResult.SAVED) repo.getFull(id)?.let(WorkoutSummary::of) else null
+            onDone(result, summary)
         }
+    }
+
+    /** Spindnummer des laufenden Trainings setzen; leer löscht sie. */
+    fun setLocker(value: String) {
+        val s = session.value?.session ?: return
+        viewModelScope.launch { repo.updateSession(s.copy(lockerNumber = value.trim().ifBlank { null })) }
     }
 
     fun discard(onDone: () -> Unit) {
@@ -502,5 +513,32 @@ class WorkoutViewModel @Inject constructor(
 
     override fun onCleared() {
         restJob?.cancel()
+    }
+}
+
+/** Kennzahlen eines beendeten Trainings für den Abschlussbildschirm. */
+data class WorkoutSummary(
+    val name: String,
+    val minutes: Long,
+    val exerciseCount: Int,
+    val workingSets: Int,
+    val tonnageKg: Double,
+    val cardioCount: Int,
+    val lockerNumber: String?,
+) {
+    companion object {
+        fun of(full: SessionFull): WorkoutSummary {
+            val s = full.session
+            val sets = full.exercises.flatMap { it.sets }.map { it.toLite() }
+            return WorkoutSummary(
+                name = s.name,
+                minutes = s.endedAt?.let { java.time.Duration.between(s.startedAt, it).toMinutes() } ?: 0,
+                exerciseCount = full.exercises.size,
+                workingSets = de.gymtracker.core.workout.WorkoutMath.workingSetCount(sets),
+                tonnageKg = full.tonnageKg(),
+                cardioCount = full.cardio.size,
+                lockerNumber = s.lockerNumber,
+            )
+        }
     }
 }

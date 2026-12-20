@@ -32,6 +32,8 @@ data class WorkoutSessionEntity(
     val bodyWeightKg: Double? = null,
     val notes: String = "",
     val isBackfilled: Boolean = false,
+    /** Spindnummer im Studio, optional. Freitext, weil manche Spinde Buchstaben haben. */
+    val lockerNumber: String? = null,
 )
 
 /** Übung innerhalb einer Session. `replacedExerciseId` hält den Übungstausch fest. */

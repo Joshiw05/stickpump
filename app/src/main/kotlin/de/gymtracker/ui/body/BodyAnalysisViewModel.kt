@@ -16,7 +16,10 @@ import de.gymtracker.core.health.PhaseEdits
 import de.gymtracker.core.health.PhaseSpan
 import de.gymtracker.core.health.PhaseStatistics
 import de.gymtracker.core.health.PhaseStats
+import de.gymtracker.core.health.PhaseLoad
+import de.gymtracker.core.health.PhaseLoads
 import de.gymtracker.core.health.PhaseType
+import de.gymtracker.core.health.SessionLoad
 import de.gymtracker.core.health.StrengthSet
 import de.gymtracker.core.model.SetType
 import de.gymtracker.data.body.BodyAnalysisPrefs
@@ -53,6 +56,8 @@ data class BodyAnalysisState(
     /** Warum kein Vergleich angezeigt wird (null, wenn es einen gibt oder nichts gewählt ist). */
     val comparisonHint: String? = null,
     val hasTrainingData: Boolean = false,
+    /** Bewegtes Gewicht je Phase, gleiche Reihenfolge wie [phases]. */
+    val loads: List<PhaseLoad> = emptyList(),
 )
 
 @HiltViewModel
@@ -65,15 +70,18 @@ class BodyAnalysisViewModel @Inject constructor(
     private val zone: ZoneId = ZoneId.systemDefault()
     private val selection = MutableStateFlow<List<Int>>(emptyList())
     private val strengthSets = MutableStateFlow<List<StrengthSet>>(emptyList())
+    private val sessionLoads = MutableStateFlow<List<SessionLoad>>(emptyList())
 
     init { reloadStrength() }
 
-    val state: StateFlow<BodyAnalysisState> = combine(bodyDao.observeAll(), store.state, selection, strengthSets) { all, prefs, sel, sets ->
-        build(all, prefs, sel, sets, zone)
+    val state: StateFlow<BodyAnalysisState> = combine(bodyDao.observeAll(), store.state, selection, strengthSets, sessionLoads) { all, prefs, sel, sets, loads ->
+        build(all, prefs, sel, sets, zone, loads)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BodyAnalysisState())
 
     fun reloadStrength() {
         viewModelScope.launch {
+            sessionLoads.value = sessionDao.sessionStats(Instant.EPOCH)
+                .map { SessionLoad(it.startedAt.atZone(zone).toLocalDate().toEpochDay(), it.tonnageKg, it.workingSets) }
             strengthSets.value = sessionDao.recordSets()
                 .filter { it.setType == SetType.WORKING && it.weightKg > 0 }
                 .map { StrengthSet(it.exerciseId, it.name, it.startedAt.atZone(zone).toLocalDate().toEpochDay(), it.weightKg, it.reps, it.rir) }
@@ -119,6 +127,7 @@ class BodyAnalysisViewModel @Inject constructor(
             selected: List<Int>,
             sets: List<StrengthSet>,
             zone: ZoneId,
+            loads: List<SessionLoad> = emptyList(),
         ): BodyAnalysisState {
             val raw = BodyDays.daily(all.map { BodySample(it.timestampMs, it.weightKg, it.bodyFatPercent) }) {
                 Instant.ofEpochMilli(it).atZone(zone).toLocalDate().toEpochDay()
@@ -160,6 +169,7 @@ class BodyAnalysisViewModel @Inject constructor(
                 comparison = comparison,
                 comparisonHint = hint,
                 hasTrainingData = sets.isNotEmpty(),
+                loads = PhaseLoads.all(rows.map { it.stats.span }, loads),
             )
         }
 

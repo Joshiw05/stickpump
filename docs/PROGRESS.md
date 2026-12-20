@@ -555,3 +555,10 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   hat Vorrang) und wird in Anzeigen und Trainingsnamen ausgeblendet (`cleanName`). Die gespeicherten Namen bleiben unverändert.
 - Dashboard-Karte: oben steht das Training des heutigen Wochentags; ist es heute schon beendet, steht dort "Heute erledigt" mit Dauer,
   Übungen, Arbeitssätzen und Volumen, darunter "Als Nächstes · <Wochentag>". An Ruhetagen "Heute Ruhetag · nächstes am …".
+
+## 2.4.0 – Phasenvergleich Gewichte, Spindnummer, Floribär
+
+- Körperanalyse: Karte "Bewegtes Gewicht je Phase" (`core/health/PhaseLoad.kt`, Test `PhaseLoadTest`). Tonnage der Arbeitssätze je Phase, auf die Woche normiert, dazu Trainings/Woche, Ø je Training und Änderung zur Vorphase (erst ab 1 Woche). Kein Gut/Schlecht-Urteil.
+- Spindnummer: neue Spalte `workout_session.lockerNumber` (Room 4 -> 5, `MIGRATION_4_5`, Schema 5.json). Abfrage einmal beim frischen Start, später über das Menü im Training änderbar.
+- Abschluss: `WorkoutSummaryDialog` mit Überblick (Dauer, Übungen, Arbeitssätze, Tonnage) und Floribär (`ui/common/Floribaer.kt`, Canvas, Stickman mit Bärenohren); danach, falls eingetragen, die Spindnummer groß. Test `lockerNumberIsStoredAndReturnedInFinishSummary`.
+- Nie auf einem Gerät gelaufen: Optik und Animation von Floribär, Dialogfolge.
