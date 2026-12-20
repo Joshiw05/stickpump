@@ -1,0 +1,65 @@
+package de.gymtracker.core.release
+
+/** Entwicklungsstand: Alpha war alles vor der Signierung, Beta ab der signierten Veröffentlichung. Ein volles Release ist es noch nicht. */
+enum class ReleaseChannel(val label: String) { ALPHA("Alpha"), BETA("Beta") }
+
+data class ReleaseNote(val version: String, val notes: List<String>) {
+    val channel: ReleaseChannel get() = Changelog.channelOf(version)
+}
+
+object Changelog {
+    /** Erste Version mit Beta-Status (Signierung). */
+    const val FIRST_BETA = "2.3.0"
+
+    fun channelOf(version: String): ReleaseChannel =
+        if (compare(version, FIRST_BETA) >= 0) ReleaseChannel.BETA else ReleaseChannel.ALPHA
+
+    /** Vergleicht Versionsnummern wie "2.3.10" und "2.3.4" zahlenweise; Zusätze nach einem Bindestrich ("-beta.1") zählen nicht. */
+    fun compare(a: String, b: String): Int {
+        fun parts(v: String) = v.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
+        val x = parts(a)
+        val y = parts(b)
+        for (i in 0 until maxOf(x.size, y.size)) {
+            val c = x.getOrElse(i) { 0 }.compareTo(y.getOrElse(i) { 0 })
+            if (c != 0) return c
+        }
+        return 0
+    }
+
+    /** Neueste zuerst. */
+    val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("2.4.1", listOf(
+            "Neuer Abschnitt Version in den Einstellungen mit Versionsübersicht und Patchnotes",
+            "Alpha/Beta-Kennzeichnung: Alpha vor 2.3.0, Beta ab 2.3.0",
+        )),
+        ReleaseNote("2.4.0", listOf(
+            "Körperanalyse: bewegtes Gewicht je Phase im Vergleich",
+            "Spindnummer beim Trainingsstart eintragen, nach dem Training angezeigt",
+            "Trainingsabschluss mit Überblick und Floribär",
+        )),
+        ReleaseNote("2.3.4", listOf(
+            "Wochentag im Tagesnamen wird erkannt und nicht doppelt angezeigt",
+            "Karte zeigt \"Heute erledigt\" mit Kurzdaten, danach das nächste Training",
+        )),
+        ReleaseNote("2.3.3", listOf("Geräte (Hersteller) beim Übungstausch als optionaler Zusatz")),
+        ReleaseNote("2.3.2", listOf("Supersatz wechselt nach einem Satz automatisch zur Partnerübung")),
+        ReleaseNote("2.3.1", listOf(
+            "Absturz beim Öffnen einer Übung behoben",
+            "Verlauf als kleine Kachel, gegliedert nach Kalenderwoche und Jahr",
+        )),
+        ReleaseNote("2.3.0", listOf(
+            "Trainingsvorschlag nach Wochentag, Trainingstag frei wählbar",
+            "Wochenübersicht Mo bis So, gleiche Übungen verschiedener Geräte zusammengefasst",
+            "Onboarding mit Planwahl, Muskelfokus, Mann/Frau und Cloud-Sicherung",
+            "Hantelbank als Ausstattung, Varianten einarmig/beidarmig/abwechselnd/einbeinig",
+            "Realistischere Levellogik",
+        )),
+        ReleaseNote("2.2.1", listOf("Körperanalyse: Phasen, Gewichtsband, Vergleich von Körperfett und Kraft")),
+        ReleaseNote("2.2.0", listOf(
+            "Planerzeugung nach Level, optionale Deload-Woche, Glossar, Onboarding",
+            "Rekorde, CSV-Export, Health Connect, Vorlagen, Erholungskarte",
+        )),
+        ReleaseNote("2.1.0", listOf("Vereinfachte Übungsauswahl, neue Startseite")),
+        ReleaseNote("2.0.0", listOf("Erstes Major Release \"Stickpump\" mit eigenem Icon")),
+    )
+}

@@ -55,6 +55,7 @@ import de.gymtracker.ui.settings.GymEditScreen
 import de.gymtracker.ui.settings.GymsScreen
 import de.gymtracker.ui.settings.LandmarksScreen
 import de.gymtracker.ui.settings.LicensesScreen
+import de.gymtracker.ui.settings.VersionScreen
 import de.gymtracker.ui.settings.SettingsScreen
 import de.gymtracker.ui.training.SessionDetailScreen
 import de.gymtracker.ui.training.SessionEditScreen
@@ -327,9 +328,11 @@ fun AppNav() {
                     onOpenGyms = { navController.navigate("settings/gyms") },
                     onOpenLandmarks = { navController.navigate("settings/landmarks") },
                     onOpenLicenses = { navController.navigate("settings/licenses") },
+                    onOpenVersion = { navController.navigate("settings/version") },
                 )
             }
             composable("settings/landmarks") { LandmarksScreen(onBack = { navController.popBackStack() }) }
+            composable("settings/version") { VersionScreen(onBack = { navController.popBackStack() }) }
             composable("settings/licenses") { LicensesScreen(onBack = { navController.popBackStack() }) }
             composable("settings/gyms") {
                 GymsScreen(
