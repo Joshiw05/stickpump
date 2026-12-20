@@ -28,6 +28,13 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("3.0.0", listOf(
+            "Lebhaftere App: Kacheln im Dashboard (Trainings, Gewichtstrend) zoomen beim Antippen zum Ziel-Screen und wieder zurück",
+            "Schalter und Filter-Chips mit leichtem Bounce und schnellem Umschalten, Karten geben beim Drücken federnd nach",
+            "Karten mit wechselndem Inhalt öffnen und schließen sich weich statt sprunghaft",
+            "Stickman-Animationen: Knie und Ellbogen beugen anatomisch richtig",
+            "Alle Animationen folgen der Systemeinstellung \"Animationen entfernen\"",
+        )),
         ReleaseNote("2.6.0", listOf(
             "Onboarding: direkt nach der Begrüßung die letzte Sicherung aus Google Drive oder einem Ordner zurückholen, die übrigen Schritte entfallen",
             "Nach einer Wiederherstellung wird die Erlaubnis für Health Connect neu eingeholt",

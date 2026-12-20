@@ -597,3 +597,12 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Posen angepasst: Liegestütz und Planke mit gestrecktem Körper (Beine fast gerade, Hüfte auf dem Bogen um die Füße), Beinheben/Glute Bridge mit gestreckten Armen am Boden.
 - Neuer Test `MotionAnatomyTest`: prüft alle Seitenansichten (inkl. einarmig/einbeinig/abwechselnd) auf Überstreckung und Gelenke unter dem Boden; schreibt `core/build/motion-anatomy.txt`.
 - Offen: Vorderansichten (Seitheben, Fly, Kabelzug) nur per Sichtprüfung geprüft, kein automatischer Test.
+
+## 3.0.0-beta – Animationen (kompiliert, Unit-Tests grün, nie auf Gerät)
+- `ui/common/StickMotion.kt`: zentrale Federwerte, `StickSwitch` (Bounce, Farbwechsel 120 ms), `StickFilterChip`, `selectBounce`, `pressScale`, `zoomContainer`.
+- Kachel-Zoom: `SharedTransitionLayout` um den NavHost (Compose-API noch experimentell, Opt-in). Dashboard-Kacheln Trainings/Gewichtstrend teilen sich Bounds mit Kalender/Körperdaten.
+  Skalierung: `RemeasureToBounds` (Text wird neu gemessen, nie gestreckt), Feder 0,9/380 ohne Überschwingen, Eckenradius schrumpft von 24 dp auf 0 (`ZoomClip`). `NavMotion` blendet bei Zoom-Paaren nur über.
+- `AppCard`: `animateContentSize` (Feder) und Druck-Skalierung 0,97. Zoom-Kacheln schalten `animateSize` ab.
+- Alle 9 Switches und alle FilterChips umgestellt. Animationen folgen "Animationen entfernen" des Systems.
+- Offen: Listen gestaffelt einfahren (`animateItem`), animiertes Häkchen, Zahlen-Hochzählen, Balkenaufbau im Dashboard (Backlog).
+- Zusammengeführt: Stickman-Anatomie (Branch cl5ddr).

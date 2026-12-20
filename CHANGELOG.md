@@ -6,6 +6,10 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 3.0.0 Beta (2026-12-20)
+
+Lebhaftere Oberfläche: Kachel-Zoom im Dashboard (Trainings, Gewichtstrend), Bounce bei Schaltern und Filter-Chips, federndes Druck-Feedback und weich öffnende Karten; Stickman-Animationen mit anatomisch korrekter Beugerichtung von Knie und Ellbogen
+
 ## 2.6.0 Beta (2026-12-20)
 
 Onboarding: letzte Sicherung aus Google Drive oder Ordner direkt nach der Begrüßung zurückholen, Überspringen pro Schritt, Mann/Frau Pflicht, Health-Connect-Zustimmung nach Wiederherstellung

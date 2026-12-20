@@ -12,3 +12,5 @@
 - Ausführungshinweise der 887 free-exercise-db-Übungen ins Deutsche übersetzen (Namen sind seit 1.1.3 deutsch).
 - R8 (minify) für den `fast`/Release-Build einschalten, sobald ein Gerätetest Hilt/Room/Compose-Regeln absichert.
 - Eigenes Baseline-Profil per Macrobenchmark erzeugen (braucht Gerät oder Emulator).
+
+- Animationen: Listen gestaffelt einfahren (animateItem), Häkchen zeichnen, Zahlen hochzählen, Dashboard-Balken aufbauen, Kachel-Zoom für Übungs- und Plan-Listen
