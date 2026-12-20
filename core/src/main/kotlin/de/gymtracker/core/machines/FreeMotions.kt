@@ -95,7 +95,7 @@ internal object FreeMotions {
             shapes = listOf(pad(18, 57.5f, 38, 57.5f), line(22, 59, 22, FLOOR), line(35, 59, 35, FLOOR)),
         )
         l += spec(
-            "leg_raise", p(52, 64.5f), 180f, p(45, 66), p(45, 66), elbowDir = -1, footA = p(81, 66), footB = p(56, 36), kneeDir = 1, focus = Focus.TORSO,
+            "leg_raise", p(52, 64.5f), 180f, p(51, 66.5f), p(51, 66.5f), elbowDir = -1, footA = p(81, 66), footB = p(56, 36), kneeDir = 1, focus = Focus.TORSO,
             shapes = listOf(pad(18, 68.2f, 84, 68.2f, 1.6)),
         )
         l += spec(
@@ -113,10 +113,10 @@ internal object FreeMotions {
             )
         }
         l += spec(
-            "pushup", p(41, 54), -25f, p(61, 67), p(61, 67), footA = p(17, 67), hipB = p(41, 60), torsoB = -12f, elbowDir = 1, kneeDir = 1,
+            "pushup", p(41, 54), -25.8f, p(61, 67), p(61, 67), footA = p(14, 67), hipB = p(43.1f, 60), torsoB = -13.5f, elbowDir = 1, kneeDir = 1,
         )
         l += spec(
-            "plank", p(40, 56.5f), -14f, p(71, 66.5f), p(71, 66.5f), footA = p(16, 67), hipB = p(40, 54.5f), elbowDir = 1, kneeDir = 1, focus = Focus.TORSO,
+            "plank", p(40, 56.5f), -20.5f, p(71, 66.5f), p(71, 66.5f), footA = p(12, 67), hipB = p(40, 54.5f), elbowDir = 1, kneeDir = 1, focus = Focus.TORSO,
         )
         l += spec(
             // Barren-Dips: frei hängend, Unterschenkel nach hinten angewinkelt, Füße nie am Boden.
@@ -161,7 +161,7 @@ internal object FreeMotions {
         }
         // Frontheben: Arm fast gestreckt, Hand auf einem Kreisbogen um die Schulter bis auf Schulterhöhe.
         l += spec("front_raise", STAND, -90f, p(47.5f, 38.2f), p(68.3f, 15.5f), handMid = p(65.7f, 36.75f))
-        l += spec("upright_row", STAND, -90f, p(48, 37), p(50, 19), elbowDir = -1)
+        l += spec("upright_row", STAND, -90f, p(48, 37), p(50, 19)).copy(elbowOut = true)
         // Trizepsdrücken am Kabel: Ellbogen bleibt seitlich am Körper, nur der Unterarm bewegt sich.
         l += spec(
             "pushdown", STAND, -90f, p(53.1f, 18.6f), p(47.5f, 37.8f), handMid = p(63.3f, 29.8f), elbowDir = 1,
@@ -184,7 +184,7 @@ internal object FreeMotions {
         l += spec("bent_row", p(40, 38), -25f, p(61, 50), p(54, 40), footA = p(47, 67))
         // Curl: Ellbogen bleibt seitlich am Körper (x 46, y 27), die Hand beschreibt einen Kreisbogen um ihn.
         l += spec("curl", STAND, -90f, p(47.5f, 37.8f), p(53.1f, 18.6f), handMid = p(63.3f, 29.8f), elbowDir = 1)
-        l += spec("face_pull", STAND, -90f, p(67, 18), p(52, 14), elbowDir = -1, cableAnchor = p(94, 17), shapes = listOf(line(94, 6, 94, FLOOR, 2.0)))
+        l += spec("face_pull", STAND, -90f, p(67, 18), p(52, 14), cableAnchor = p(94, 17), shapes = listOf(line(94, 6, 94, FLOOR, 2.0))).copy(elbowOut = true)
         l += spec(
             "pullup", p(47, 52), -88f, p(48, 6), p(48, 6), footA = p(36, 62), footB = p(36, 50), hipB = p(46, 40), kneeDir = 1,
             shapes = listOf(line(34, 5, 64, 5, 2.4), line(62, 5, 62, FLOOR, 2.2)),
@@ -325,7 +325,7 @@ internal object FreeMotions {
         }
         // Glute Bridge am Boden (ohne Bank).
         l += spec(
-            "glute_bridge", p(54, 64.5f), 180f, p(42, 66.5f), p(42, 66.5f), footA = p(68, 67), hipB = p(54, 56), torsoB = 158.9f,
+            "glute_bridge", p(54, 64.5f), 180f, p(56, 66.5f), p(56, 66.5f), footA = p(68, 67), hipB = p(54, 56), torsoB = 158.9f,
             focus = Focus.LEG, propAtHip = true, elbowDir = -1, shapes = listOf(pad(18, 68.2f, 84, 68.2f, 1.6)),
         )
         // Beinheben auf der Flachbank: Hände greifen hinter dem Kopf, gestreckte Beine bis senkrecht.

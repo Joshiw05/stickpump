@@ -588,3 +588,12 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   `HealthConsentScreen`: Health-Connect-Berechtigungen gehören zum Gerät. "Weiter" erst, nachdem der Health-Connect-Dialog gezeigt wurde (oder HC fehlt);
   was erlaubt wird, entscheidet der Nutzer. Merker `InstallStore.healthConsentPending` (nie Teil einer Sicherung).
 - Tests: `OnboardingFlowTest`, Gate-Tests für den Health-Schritt.
+
+## Animationen: Anatomie-Korrektur (Tests grün in :core, nie auf Gerät; ohne Versionserhöhung, geht in 3.0.0)
+- Ursache: Beugerichtung von Knie und Ellbogen kam pro Muster aus `kneeDir`/`elbowDir`; bei ~25 Mustern (u. a. Dips, Pull-up, Liegestütz, Planke, Beinheben,
+  Negativbank, Hoist-Dip/-Trizeps/-Bauch) knickten Knie bzw. Ellbogen in die falsche Richtung (Überstreckung bis 150°).
+- Fix: `MotionEngine.pose` legt die Beugerichtung fest (Ellbogen nur zur Vorderseite des Oberarms, Knie nur zur Rückseite des Oberschenkels, gilt in jeder Körperlage).
+  `elbowDir`/`kneeDir` sind ohne Wirkung. Ausnahme `elbowOut` (Upright Row, Face Pull: seitlich angehobener Ellbogen).
+- Posen angepasst: Liegestütz und Planke mit gestrecktem Körper (Beine fast gerade, Hüfte auf dem Bogen um die Füße), Beinheben/Glute Bridge mit gestreckten Armen am Boden.
+- Neuer Test `MotionAnatomyTest`: prüft alle Seitenansichten (inkl. einarmig/einbeinig/abwechselnd) auf Überstreckung und Gelenke unter dem Boden; schreibt `core/build/motion-anatomy.txt`.
+- Offen: Vorderansichten (Seitheben, Fly, Kabelzug) nur per Sichtprüfung geprüft, kein automatischer Test.

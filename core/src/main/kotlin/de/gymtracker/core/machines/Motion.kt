@@ -99,8 +99,15 @@ data class MotionSpec(
     val footMid: Pt? = null,
     /** SIDE: Fußziel der fernen Körperseite, falls sie still steht (einbeinige Übungen). */
     val farFoot: Pt? = null,
+    /** Ohne Wirkung: die Beugerichtung ist anatomisch festgelegt (siehe [MotionEngine.pose]). */
     val elbowDir: Int = 1,
+    /** Ohne Wirkung: die Beugerichtung ist anatomisch festgelegt (siehe [MotionEngine.pose]). */
     val kneeDir: Int = -1,
+    /**
+     * Ellbogen weit seitlich angehoben (Upright Row, Face Pull): in der Seitenansicht erscheint der Ellbogen
+     * dann vor/über dem Unterarm, die Beugerichtung der Projektion kehrt sich um. Nur SIDE.
+     */
+    val elbowOut: Boolean = false,
     /** FRONT: Ellbogen relativ zur Schulter, Knie relativ zum Hüftgelenk. */
     val elbowA: Pt? = null,
     val elbowB: Pt? = null,
@@ -216,6 +223,15 @@ object MotionEngine {
         return joint to end
     }
 
+    /**
+     * Beugerichtung der Zweigelenk-IK in der Seitenansicht. Der Ellbogen beugt nur so, dass der Unterarm zur
+     * Vorderseite des Oberarms klappt, das Knie nur so, dass die Wade zur Rückseite des Oberschenkels klappt.
+     * Das gilt unabhängig von der Körperlage (Drehung des ganzen Körpers ändert die Beugerichtung nicht),
+     * deshalb sind [MotionSpec.elbowDir] und [MotionSpec.kneeDir] hier ohne Wirkung (Überstreckung ausgeschlossen).
+     */
+    private const val ELBOW_BEND = 1
+    private const val KNEE_BEND = -1
+
     fun pose(spec: MotionSpec, t: Float): Pose = when (spec.view) {
         MotionView.SIDE -> sidePose(spec, t)
         MotionView.FRONT -> frontPose(spec, t)
@@ -235,6 +251,7 @@ object MotionEngine {
 
     private fun sidePose(spec: MotionSpec, t: Float): Pose {
         val rock = spec.rock
+        val eb = if (spec.elbowOut) -ELBOW_BEND else ELBOW_BEND
         val a = rockAngle(spec, t)
         fun rk(p: Pt) = if (rock == null) p else rotate(p, rock.pivot, a)
         fun handAt(u: Float) = path(spec.handA, spec.handB, spec.handMid, u).let { if (rock?.hands == true) rk(it) else it }
@@ -245,8 +262,8 @@ object MotionEngine {
         val uy = sin(rad(deg))
         val shoulder = Pt(hip.x + TORSO_LEN * ux, hip.y + TORSO_LEN * uy)
         val head = Pt(shoulder.x + ux * 7.2f, shoulder.y + uy * 7.2f)
-        val (elbow, hand) = ik(shoulder, handAt(t), UPPER_ARM, FOREARM, spec.elbowDir)
-        val (knee, ankle) = ik(hip, footAt(t), THIGH, SHIN, spec.kneeDir)
+        val (elbow, hand) = ik(shoulder, handAt(t), UPPER_ARM, FOREARM, eb)
+        val (knee, ankle) = ik(hip, footAt(t), THIGH, SHIN, KNEE_BEND)
 
         val limb = spec.limbForMode
         val legMode = if (limb == Limb.LEG) spec.limbMode else LimbMode.BOTH
@@ -257,15 +274,15 @@ object MotionEngine {
             LimbMode.ALTERNATING -> if (feetMove && spec.farFoot == null) footAt(1f - t) else spec.farFoot
             LimbMode.SINGLE -> spec.restFoot ?: spec.farFoot ?: restFoot(spec, hip, ux, uy, feetMove)
         }
-        val (farKnee, farAnkle) = farFootTarget?.let { ik(hip, it, THIGH, SHIN, spec.kneeDir) } ?: (knee to ankle)
+        val (farKnee, farAnkle) = farFootTarget?.let { ik(hip, it, THIGH, SHIN, KNEE_BEND) } ?: (knee to ankle)
         val (farElbow, farHand) = when (armMode) {
             LimbMode.BOTH -> elbow to hand
-            LimbMode.ALTERNATING -> ik(shoulder, handAt(1f - t), UPPER_ARM, FOREARM, spec.elbowDir)
+            LimbMode.ALTERNATING -> ik(shoulder, handAt(1f - t), UPPER_ARM, FOREARM, eb)
             LimbMode.SINGLE -> {
                 // Ruhende Hand: vorgegeben (z. B. auf der Bank) oder locker auf dem Oberschenkel.
                 val rest = spec.restHand?.let { if (rock?.hands == true) rk(it) else it }
                     ?: Pt((hip.x + farKnee.x) / 2f + 1f, (hip.y + farKnee.y) / 2f - 2.4f)
-                ik(shoulder, rest, UPPER_ARM, FOREARM, spec.elbowDir)
+                ik(shoulder, rest, UPPER_ARM, FOREARM, eb)
             }
         }
         return Pose(hip, shoulder, head, elbow, hand, knee, ankle, farKnee, farAnkle, farElbow = farElbow, farHand = farHand)
