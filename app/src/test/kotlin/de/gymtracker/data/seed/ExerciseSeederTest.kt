@@ -134,6 +134,42 @@ class ExerciseSeederTest {
     }
 
     @Test
+    fun germanInstructionsCoverEverySeedExerciseWithSteps() {
+        val seeds = ExerciseSeeder.parse(context.assets.open("exercises.json").bufferedReader().readText())
+        val de = GermanInstructions.load(context)
+        for (s in seeds.filter { e -> e.instructions.any { it.isNotBlank() } }) {
+            val steps = de[s.id]
+            assertNotNull(steps, "keine deutsche Anleitung für ${s.id}")
+            assertTrue(steps.isNotEmpty() && steps.all { it.isNotBlank() }, "leerer Schritt bei ${s.id}")
+            // Anzahl der Schritte entspricht dem Original (leere Original-Schritte entfallen).
+            assertEquals(s.instructions.count { it.isNotBlank() }, steps.size, s.id)
+        }
+    }
+
+    @Test
+    fun freshInstallShowsGermanInstructions() = runTest {
+        seeder.seed()
+        val bench = assertNotNull(db.exerciseDao().getByExternalId("Barbell_Bench_Press_-_Medium_Grip"))
+        assertTrue(bench.instructions.contains("Bank"), bench.instructions)
+        assertTrue(!bench.instructions.contains("Lie back on"), bench.instructions)
+    }
+
+    @Test
+    fun upgradeReplacesEnglishOriginalInstructionsButKeepsUserText() = runTest {
+        val dao = db.exerciseDao()
+        val seeds = ExerciseSeeder.parse(context.assets.open("exercises.json").bufferedReader().readText())
+        val benchSeed = seeds.first { it.id == "Barbell_Bench_Press_-_Medium_Grip" }
+        val englishText = benchSeed.instructions.joinToString("\n")
+        dao.insert(ExerciseEntity(externalId = benchSeed.id, name = "Barbell Bench Press - Medium Grip", equipment = Equipment.BARBELL, instructions = englishText))
+        dao.insert(ExerciseEntity(externalId = "Barbell_Squat", name = "Barbell Squat", equipment = Equipment.BARBELL, instructions = "Mein eigener Hinweis"))
+        seeder.seed()
+        val bench = assertNotNull(dao.getByExternalId(benchSeed.id))
+        assertTrue(bench.instructions != englishText)
+        assertTrue(!bench.instructions.contains("Lie back on"), bench.instructions)
+        assertEquals("Mein eigener Hinweis", dao.getByExternalId("Barbell_Squat")?.instructions)
+    }
+
+    @Test
     fun seedKeepsUserChanges() = runTest {
         seeder.seed()
         val dao = db.exerciseDao()
