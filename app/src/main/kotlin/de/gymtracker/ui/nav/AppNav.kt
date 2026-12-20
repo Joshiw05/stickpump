@@ -86,7 +86,7 @@ private val leftItems = listOf(
 )
 private val rightItems = listOf(
     BarItem(TopLevelDestination.PROGRESS, listOf("progress")),
-    BarItem(TopLevelDestination.MORE, listOf("more", "exercises", "settings", "body")),
+    BarItem(TopLevelDestination.MORE, listOf("more", "exercises", "settings", "body", "body/analysis")),
 )
 
 @Composable
@@ -109,6 +109,15 @@ fun AppNav() {
         if (openWorkout && running != null) {
             de.gymtracker.AppState.openWorkoutRequest.value = false
             if (!inWorkout) navController.navigate("today/workout")
+        }
+    }
+
+    // Onboarding "Selbst bauen": leeren Plan direkt im Editor öffnen.
+    val openProgram by de.gymtracker.AppState.openProgramRequest.collectAsState()
+    LaunchedEffect(openProgram) {
+        openProgram?.let { id ->
+            de.gymtracker.AppState.openProgramRequest.value = null
+            navController.navigate("plans/edit/$id")
         }
     }
 
@@ -202,7 +211,11 @@ fun AppNav() {
                 de.gymtracker.ui.body.BodyDataScreen(
                     onBack = { navController.popBackStack() },
                     onOpenSettings = { navController.navigate(TopLevelDestination.SETTINGS.route) },
+                    onOpenAnalysis = { navController.navigate("body/analysis") },
                 )
+            }
+            composable("body/analysis") {
+                de.gymtracker.ui.body.BodyAnalysisScreen(onBack = { navController.popBackStack() })
             }
             composable(TopLevelDestination.CALENDAR.route) {
                 de.gymtracker.ui.calendar.CalendarScreen(onOpenSession = { navController.navigate("today/session/$it") })

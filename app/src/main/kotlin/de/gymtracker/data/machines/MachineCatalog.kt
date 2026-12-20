@@ -29,6 +29,10 @@ class MachineCatalog @Inject constructor(@ApplicationContext private val context
     }
     /** 2D-Ausführungsanimation für ein Gerät (per `externalId` der Übung), sonst null. */
     fun motionFor(externalId: String?): de.gymtracker.core.machines.MotionSpec? {
+        // Herstellerneutrale Maschinenübung, die aus einem Gerät abgeleitet wurde: "pattern:<Muster>".
+        externalId?.removePrefix(PATTERN_PREFIX)?.takeIf { externalId.startsWith(PATTERN_PREFIX) }?.let {
+            return de.gymtracker.core.machines.MotionLibrary.forPattern(it)
+        }
         val seed = externalId?.let { id -> seedsByExternalId[id] } ?: return null
         val spec = de.gymtracker.core.machines.MotionLibrary.forPattern(seed.pattern) ?: return null
         // Plate-Loaded-Geräte haben keinen Gewichtsturm.
@@ -46,12 +50,17 @@ class MachineCatalog @Inject constructor(@ApplicationContext private val context
         // Zwischenspeicher: Listen rufen das beim Scrollen und bei jeder Neuzusammensetzung auf.
         val key = MotionKey(exercise.externalId, exercise.nameEn.ifBlank { exercise.name }, exercise.equipment, exercise.category, primary)
         return motionCache.getOrPut(key) {
-            motionFor(exercise.externalId) ?: de.gymtracker.core.machines.MotionResolver.resolve(
+            val resolver = de.gymtracker.core.machines.MotionResolver
+            // Variante (einarmig, einbeinig, abwechselnd) aus dem deutschen oder englischen Namen.
+            val mode = resolver.limbModeOf(exercise.name) ?: resolver.limbModeOf(exercise.nameEn)
+            val limb = resolver.limbOf(exercise.name) ?: resolver.limbOf(exercise.nameEn)
+            val spec = motionFor(exercise.externalId) ?: resolver.resolve(
                 name = key.name,
                 equipment = exercise.equipment,
                 category = exercise.category,
                 primary = primary,
             )
+            if (mode == null) spec else resolver.withLimbMode(spec, mode, limb)
         }
     }
 
@@ -70,6 +79,8 @@ class MachineCatalog @Inject constructor(@ApplicationContext private val context
     val index: MachineCatalogIndex by lazy { MachineCatalogIndex(seeds.map { it.machine }) }
 
     companion object {
+        /** Präfix der `externalId` herstellerneutraler Maschinenübungen (Bewegungsmuster statt Gerät). */
+        const val PATTERN_PREFIX = "pattern:"
         const val ASSET_FILE = "machines.json"
 
         fun parse(json: String): List<MachineSeed> {

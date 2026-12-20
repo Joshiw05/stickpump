@@ -85,6 +85,7 @@ private fun fmtPercent(v: Double) = String.format(Locale.GERMANY, "%.1f", v)
 fun BodyDataScreen(
     onBack: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenAnalysis: () -> Unit = {},
     viewModel: BodyDataViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
@@ -132,6 +133,16 @@ fun BodyDataScreen(
                 }
             }
             if (state.entries.isNotEmpty()) {
+                item {
+                    AppCard(Modifier.fillMaxWidth(), onClick = onOpenAnalysis) {
+                        Text("Körperanalyse", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Phasen erkennen und vergleichen: Körperfett und Kraft bei gleichem Gewicht.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 item {
                     TrendCard(
                         title = "Gewicht",

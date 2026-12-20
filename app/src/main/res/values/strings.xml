@@ -135,7 +135,7 @@
     <string name="dash_body_weight">Körpergewicht</string>
     <string name="dash_no_weight_history">Noch kein Verlauf</string>
     <string name="dash_habits">Gewohnheiten</string>
-    <string name="dash_last_30_days">Letzte 30 Tage</string>
+    <string name="dash_last_30_days">Letzte 5 Wochen</string>
     <string name="dash_this_week">%1$d diese Woche</string>
     <string name="dash_no_workouts_yet">Noch keine Trainings</string>
 </resources>

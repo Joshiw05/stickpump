@@ -8,4 +8,7 @@ object AppState {
 
     /** Tipp auf die Trainings-Benachrichtigung: die Navigation öffnet das laufende Training und setzt das zurück. */
     val openWorkoutRequest = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+    /** Nach dem Onboarding ("Selbst bauen"): die Navigation öffnet diesen Plan im Editor und setzt das zurück. */
+    val openProgramRequest = kotlinx.coroutines.flow.MutableStateFlow<Long?>(null)
 }

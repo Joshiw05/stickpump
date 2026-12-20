@@ -119,6 +119,21 @@ class StatsRepositoryTest {
             assertEquals(1448f, data.height)
         }
         assertEquals(724f, map.back.minX, "Rückseite beginnt bei x = 724")
+        assertTrue(map.back.parts.none { it.slug == "head" }, "keine Kopf-Fläche (Kiefer) auf der Rückseite")
+    }
+
+    @Test
+    fun femaleBodyMapIsUsedForFemaleReference() {
+        stats.sex = Sex.FEMALE
+        val map = stats.bodyMap
+        for ((side, data) in listOf(BodySide.FRONT to map.front, BodySide.BACK to map.back)) {
+            val missing = BodyMap.slugs(side).keys - data.parts.map { it.slug }.toSet()
+            assertTrue(missing.isEmpty(), "Frau $side: Flächen fehlen: $missing")
+            assertTrue(data.parts.all { p -> p.paths.isNotEmpty() && p.paths.all { it.startsWith("m") || it.startsWith("M") } })
+        }
+        assertEquals(756f, map.back.minX)
+        stats.sex = Sex.MALE
+        assertEquals(724f, stats.bodyMap.back.minX)
     }
 
     @Test
@@ -178,6 +193,11 @@ class StatsRepositoryTest {
         assertEquals(setOf(Muscle.CHEST), res.muscles.keys, "Übung ohne Seed-ID wird nicht gewertet")
 
         stats.bodyWeightKg = 60.0
+        // Ab Level 4 muss ein zweites Training die Schwelle bestätigen.
+        val single = stats.levels().muscles.getValue(Muscle.CHEST).result
+        assertEquals(3, single.level)
+        assertTrue(single.unconfirmed)
+        train("2026-12-05T10:00:00Z", bench, Triple(80.0, 5, 0))
         assertEquals(4, stats.levels().muscles.getValue(Muscle.CHEST).result.level, "Leichtere Person erreicht höheres Level")
         stats.sex = Sex.FEMALE
         assertEquals(5, stats.levels().muscles.getValue(Muscle.CHEST).result.level)

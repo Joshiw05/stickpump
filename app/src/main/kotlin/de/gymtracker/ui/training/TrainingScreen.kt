@@ -98,7 +98,15 @@ fun TrainingScreen(
                     if (next != null) {
                         Card(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Nächstes Training", style = MaterialTheme.typography.labelLarge)
+                                val wd = next.weekdays[next.dayId]
+                                Text(
+                                    when {
+                                        wd == null -> "Nächstes Training"
+                                        next.scheduledToday -> "Heute · ${de.gymtracker.core.program.WeekdaySchedule.longLabel(wd)}"
+                                        else -> "Heute Ruhetag · nächstes am ${de.gymtracker.core.program.WeekdaySchedule.longLabel(wd)}"
+                                    },
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
                                 Text(next.dayName, style = MaterialTheme.typography.titleLarge)
                                 Text(
                                     "${next.program.name} · Woche ${next.weekNumber}/${next.totalWeeks} · ${next.exerciseCount} Übungen",
@@ -111,7 +119,7 @@ fun TrainingScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                 ) { Text("Training starten") }
                                 if (next.weekDays.size > 1) {
-                                    TextButton(onClick = { chooseDay = true }) { Text("Anderen Tag wählen") }
+                                    TextButton(onClick = { chooseDay = true }) { Text("Anderes Training wählen") }
                                 }
                             }
                         }
@@ -131,7 +139,7 @@ fun TrainingScreen(
             val lastSets = DashboardStats.lastWorkoutSets(history.map { it.workingSets })
             DashboardSections(
                 lastSets = lastSets,
-                habitDays = DashboardStats.habitDays(trained, today),
+                habitDays = DashboardStats.weekGrid(trained, today),
                 daysThisWeek = DashboardStats.daysThisWeek(trained, today),
                 bodyWeightText = unit.format(bodyWeightKg),
                 weightUnit = unit.symbol,
@@ -213,11 +221,13 @@ Box(Modifier.animateItem()) {
     if (chooseDay && next != null) {
         AlertDialog(
             onDismissRequest = { chooseDay = false },
-            title = { Text("Tag wählen") },
+            title = { Text("Training wählen") },
             text = {
                 Column {
                     next.weekDays.forEach { (id, name) ->
-                        TextButton(onClick = { chooseDay = false; viewModel.startDay(id) { onOpenWorkout() } }, modifier = Modifier.fillMaxWidth()) { Text(name) }
+                        val wd = next.weekdays[id]?.let { de.gymtracker.core.program.WeekdaySchedule.shortLabel(it) + " · " } ?: ""
+                        val mark = if (id == next.dayId) " (vorgeschlagen)" else ""
+                        TextButton(onClick = { chooseDay = false; viewModel.startDay(id) { onOpenWorkout() } }, modifier = Modifier.fillMaxWidth()) { Text(wd + name + mark) }
                     }
                 }
             },

@@ -2,6 +2,10 @@
 
 Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z`) und ein GitHub-Release. Ab 2.0.0 heißt die App Stickpump, davor GymTracker.
 
+## 2.3.0 (2026-12-20)
+
+Training nach Wochentag, Maschinen nach Bewegung mit optionalem Hersteller, Hantelbank als Equipment, Onboarding mit Vorlage/eigenem Plan/Generator und Mann/Frau, Import-Dialog für Google-Sicherung, Seitenvarianten, Wochenraster, Frauen-Körperkarte, strengere Levels, neue Fortschritts-Tabs
+
 ## 2.2.0 (2026-12-20)
 
 Anfänger-Planlogik, optionaler Deload, Info-Buttons, Onboarding, Rekorde, CSV, Health Connect schreiben, Vorlagen, Erholung, Animationen

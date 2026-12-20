@@ -59,7 +59,7 @@ object GymLoad {
                 PlateCalculator.smallestStep(spec.platesKg).takeIf { it > 0 } ?: DEFAULT_STEP
             Equipment.DUMBBELL -> spec.dumbbellStepKg
             Equipment.CABLE -> spec.cableStepKg
-            Equipment.MACHINE, Equipment.KETTLEBELL, Equipment.BODYWEIGHT, Equipment.BANDS, Equipment.OTHER -> DEFAULT_STEP
+            Equipment.MACHINE, Equipment.KETTLEBELL, Equipment.BODYWEIGHT, Equipment.BANDS, Equipment.OTHER, Equipment.BENCH -> DEFAULT_STEP
         }
     }
 

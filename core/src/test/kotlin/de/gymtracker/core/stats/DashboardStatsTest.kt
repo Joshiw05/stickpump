@@ -9,6 +9,16 @@ import kotlin.test.assertEquals
 class DashboardStatsTest {
     private val berlin = ZoneId.of("Europe/Berlin")
 
+    @Test fun weekGridStartsOnMondayAndMarksFuture() {
+        val today = java.time.LocalDate.of(2026, 12, 20) // Sonntag
+        val grid = DashboardStats.weekGrid(setOf(today, java.time.LocalDate.of(2026, 12, 14)), today, weeks = 2)
+        kotlin.test.assertEquals(14, grid.size)
+        kotlin.test.assertEquals(true, grid[7]) // Mo 14.12.
+        kotlin.test.assertEquals(true, grid[13]) // So 20.12.
+        val wed = DashboardStats.weekGrid(emptySet(), java.time.LocalDate.of(2026, 12, 16), weeks = 1)
+        kotlin.test.assertEquals(listOf(false, false, false, null, null, null, null), wed)
+    }
+
     @Test fun lastWorkoutSetsAreOldestFirstAndLimited() {
         val newestFirst = listOf(9, 8, 7, 6, 5, 4, 3, 2, 1)
         assertEquals(listOf(3, 4, 5, 6, 7, 8, 9), DashboardStats.lastWorkoutSets(newestFirst))

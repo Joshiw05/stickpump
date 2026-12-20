@@ -25,6 +25,6 @@ jobs:
             case "$v" in 1.*) name="GymTracker $v";; *) name="Stickpump $v";; esac
             awk -v v="$v" '$0 ~ "^## "v" " {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
             printf '\nVollständige Liste: CHANGELOG.md\n' >> notes.md
-            latest=""; [ "$v" = "2.2.0" ] && latest="--latest"
+            latest=""; [ "$v" = "2.3.0" ] && latest="--latest"
             gh release create "$tag" --target "$sha" --title "$name" --notes-file notes.md $latest
           done

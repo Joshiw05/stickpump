@@ -402,7 +402,9 @@ class WorkoutRepository @Inject constructor(
         val gymDao = db.gymProfileDao()
         val gym = session?.gymProfileId?.let { gymDao.get(it)?.profile } ?: gymDao.getDefault()
         val available = gym?.equipment ?: Equipment.entries.toSet()
-        val pool = db.exerciseDao().activeStrength().map {
+        val pool = db.exerciseDao().activeStrength().filter {
+            de.gymtracker.core.machines.MotionResolver.fitsGym(it.exercise.nameEn.ifBlank { it.exercise.name }, it.exercise.equipment, available, it.exercise.category, it.primary)
+        }.map {
             de.gymtracker.core.generator.CandidateExercise(
                 id = it.exercise.id, externalId = it.exercise.externalId, name = it.exercise.name, matchName = it.exercise.nameEn.ifBlank { it.exercise.name },
                 equipment = it.exercise.equipment, mechanic = it.exercise.mechanic, force = it.exercise.force,

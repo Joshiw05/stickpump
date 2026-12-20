@@ -30,7 +30,11 @@ class MotionLibraryTest {
     }
 
     @Test fun sideLimbsKeepTheirLengthAndStayInCanvas() {
-        for (spec in MotionLibrary.all.values) {
+        // Jedes Muster auch in allen Varianten (einarmig/einbeinig, abwechselnd) prüfen.
+        val variants = MotionLibrary.all.values.flatMap { s ->
+            listOf(s) + LimbMode.entries.flatMap { m -> listOf(Limb.ARM, Limb.LEG).map { MotionResolver.withLimbMode(s, m, it) } }
+        }
+        for (spec in variants) {
             for (i in 0..10) {
                 val t = i / 10f
                 val p = MotionEngine.pose(spec, t)
@@ -38,6 +42,8 @@ class MotionLibraryTest {
                     fun len(a: Pt, b: Pt) = hypot(a.x - b.x, a.y - b.y)
                     assertTrue(abs(len(p.shoulder, p.elbow) - MotionEngine.UPPER_ARM) < 0.05f, spec.id)
                     assertTrue(abs(len(p.hip, p.knee) - MotionEngine.THIGH) < 0.05f, spec.id)
+                    assertTrue(abs(len(p.shoulder, p.farElbow) - MotionEngine.UPPER_ARM) < 0.05f, spec.id)
+                    assertTrue(abs(len(p.hip, p.farKnee) - MotionEngine.THIGH) < 0.05f, spec.id)
                 }
                 for (item in MotionEngine.frame(spec, t)) {
                     val pts = when (item) {
@@ -87,12 +93,24 @@ class MotionLibraryTest {
         File("build/motion-mapping.txt").writeText(counts.entries.sortedByDescending { it.value }.joinToString("\n") { "${it.key}: ${it.value}" } + "\n\n" + report)
     }
 
+    private fun previewEquipment(id: String): de.gymtracker.core.model.Equipment = when {
+        id.startsWith("cable_curl_lying") -> de.gymtracker.core.model.Equipment.CABLE
+        listOf("curl", "lunge", "row_bench", "fly_bench", "step_up", "split", "lateral", "calf_seated_free", "row_incline", "pullover_bench")
+            .any { it in id } -> de.gymtracker.core.model.Equipment.DUMBBELL
+        else -> de.gymtracker.core.model.Equipment.BARBELL
+    }
+
     /** Schreibt eine Kontaktbogen-Vorschau (A, Mitte, B je Muster) zur Sichtprüfung nach build/motion-preview.png. */
     @Test fun renderPreviewSheet() {
-        val only = System.getenv("MOTION_ONLY")?.split(',')?.toSet()
-        val specs = MotionLibrary.all.values.sortedBy { it.id }
-            .filter { only == null || it.id in only }
-            .map { MotionResolver.withProp(it, if (it.id == "curl" || it.id == "lunge") de.gymtracker.core.model.Equipment.DUMBBELL else if (it.id.startsWith("cable_curl_lying")) de.gymtracker.core.model.Equipment.CABLE else de.gymtracker.core.model.Equipment.BARBELL) }
+        // MOTION_ONLY=curl,curl@SINGLE,curl@ALTERNATING zeigt einzelne Muster bzw. Varianten.
+        val only = System.getenv("MOTION_ONLY")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+        val entries = only?.map { it.substringBefore('@') to it.substringAfter('@', "").ifEmpty { null } }
+            ?: MotionLibrary.all.keys.sorted().map { it to null }
+        val specs = entries.mapNotNull { (id, mode) ->
+            val base = MotionLibrary.all[id] ?: return@mapNotNull null
+            val spec = MotionResolver.withProp(base, previewEquipment(id))
+            if (mode == null) spec else MotionResolver.withLimbMode(spec, LimbMode.valueOf(mode)).let { it.copy(id = "${it.id}@$mode") }
+        }
         val s = 3
         val cw = (MotionEngine.WIDTH * s).toInt()
         val ch = (MotionEngine.HEIGHT * s).toInt() + 14

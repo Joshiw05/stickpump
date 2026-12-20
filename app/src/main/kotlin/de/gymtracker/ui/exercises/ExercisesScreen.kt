@@ -106,7 +106,8 @@ fun ExercisesScreen(
 
     fun choose(g: ExerciseGroup) {
         // Nur eine Variante und nichts zum Ergänzen: direkt auswählen, sonst Untermenü.
-        if (g.variants.size == 1 && viewModel.addableVariants(g).isEmpty()) onOpen(g.first.exercise.id) else openGroup = g
+        val onlyNeutral = g.machineChoices.isEmpty() || g.machineChoices.single().generic != null
+        if (g.variants.size == 1 && onlyNeutral && viewModel.addableVariants(g).isEmpty()) onOpen(g.first.exercise.id) else openGroup = g
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -230,6 +231,7 @@ fun ExercisesScreen(
             onDismiss = { openGroup = null },
             onPick = { id -> openGroup = null; onOpen(id) },
             onAdd = { label -> viewModel.addVariant(g, label) { id -> openGroup = null; onOpen(id) } },
+            onPickNeutral = { c -> viewModel.pickNeutral(c) { id -> openGroup = null; onOpen(id) } },
         )
     }
 
@@ -244,7 +246,7 @@ fun ExercisesScreen(
 }
 
 @Composable
-private fun CategoryChip(label: String, active: Boolean, color: Color, onClick: () -> Unit) {
+internal fun CategoryChip(label: String, active: Boolean, color: Color, onClick: () -> Unit) {
     AssistChip(
         onClick = onClick,
         label = { Text(label, maxLines = 1) },
@@ -417,15 +419,19 @@ private fun GroupRow(group: ExerciseGroup, catalog: MachineCatalog, accent: Colo
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
-            if (group.variants.size > 1) {
+            val brandCount = group.machineChoices.sumOf { it.brands.size }
+            if (group.choiceCount > 1 || brandCount > 0) {
                 Text(
-                    "${group.variants.size} Varianten",
+                    listOfNotNull(
+                        if (group.choiceCount > 1) "${group.choiceCount} Ausführungen" else null,
+                        when (brandCount) { 0 -> null; 1 -> "1 Gerät"; else -> "$brandCount Geräte" },
+                    ).joinToString(" · ").let { if (group.machineChoices.isEmpty()) "${group.variants.size} Varianten" else it },
                     style = MaterialTheme.typography.labelMedium,
                     color = accent,
                 )
             }
         }
-        if (group.variants.size > 1) Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (group.variants.size > 1 || group.machineChoices.any { it.generic == null }) Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -440,6 +446,7 @@ private fun VariantSheet(
     onDismiss: () -> Unit,
     onPick: (Long) -> Unit,
     onAdd: (String) -> Unit,
+    onPickNeutral: (MachineChoice) -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         LazyColumn(Modifier.fillMaxWidth().navigationBarsPadding(), contentPadding = PaddingValues(bottom = 16.dp)) {
@@ -448,6 +455,7 @@ private fun VariantSheet(
                     Text(group.name, style = MaterialTheme.typography.titleLarge)
                     Text(
                         when {
+                            group.machineChoices.isNotEmpty() -> "Welche Ausführung? Das Herstellergerät ist optional."
                             group.key.startsWith("machine:") -> "Welche Maschine?"
                             group.key.startsWith("cable:") -> "Welches Attachment?"
                             else -> "Welche Variante?"
@@ -457,7 +465,11 @@ private fun VariantSheet(
                     )
                 }
             }
-            items(group.variants, key = { it.item.exercise.id }) { v ->
+            if (group.machineChoices.isNotEmpty()) {
+                items(group.machineChoices, key = { "${it.motion}:${it.generic?.item?.exercise?.id ?: it.title}" }) { c ->
+                    MachineChoiceRow(c, catalog, accent, onPickNeutral = { onPickNeutral(c) }, onPick = onPick)
+                }
+            } else items(group.variants, key = { it.item.exercise.id }) { v ->
                 Row(
                     Modifier.fillMaxWidth().clickable { onPick(v.item.exercise.id) }.padding(horizontal = 20.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -482,7 +494,7 @@ private fun VariantSheet(
                 item {
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Andere Stange oder anderes Attachment", style = MaterialTheme.typography.labelLarge, color = accent)
+                        Text("Weitere Variante anlegen", style = MaterialTheme.typography.labelLarge, color = accent)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             addable.forEach { label ->
                                 AssistChip(
@@ -496,6 +508,42 @@ private fun VariantSheet(
                             "Legt die Übung mit dieser Variante als eigene Übung an.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Eine Ausführung: neutral auswählen oder optional ein bestimmtes Herstellergerät. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MachineChoiceRow(choice: MachineChoice, catalog: MachineCatalog, accent: Color, onPickNeutral: () -> Unit, onPick: (Long) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = onPickNeutral).padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Thumb(choice.preview, catalog, 48, onClick = null)
+            Column(Modifier.weight(1f)) {
+                Text(choice.title, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    if (choice.generic?.item?.exercise?.isCustom == true) "Beliebige Maschine · eigene" else "Beliebige Maschine",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (choice.brands.isNotEmpty()) {
+            Column(Modifier.padding(start = 80.dp, end = 20.dp, bottom = 6.dp)) {
+                Text("Bestimmtes Gerät (optional)", style = MaterialTheme.typography.labelMedium, color = accent)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    choice.brands.forEach { b ->
+                        AssistChip(
+                            onClick = { onPick(b.item.exercise.id) },
+                            label = { Text(b.label, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         )
                     }
                 }

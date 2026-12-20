@@ -33,6 +33,34 @@ enum class ShapeKind { LINE, PAD, DOT, LINK }
 enum class Prop { NONE, BARBELL, EZ_BAR, DUMBBELL, KETTLEBELL, CABLE, BAND }
 
 /**
+ * Ausführungsvariante der arbeitenden Gliedmaßen:
+ * - [BOTH]: beidseitig, die ferne Seite bewegt sich mit (Standard).
+ * - [SINGLE]: nur die nahe Seite arbeitet, die ferne bleibt in Ruhe (Hand am Oberschenkel, auf der Bank, Bein angehoben).
+ * - [ALTERNATING]: die ferne Seite arbeitet um eine halbe Wiederholung versetzt (abwechselnd).
+ */
+enum class LimbMode { BOTH, SINGLE, ALTERNATING }
+
+/** Welche Gliedmaßen eine [LimbMode]-Variante betrifft. */
+enum class Limb { ARM, LEG }
+
+/** Bank (oder Kasten), die eine Übung zusätzlich zum Gewicht braucht. Maschinen bringen ihre Polster selbst mit. */
+enum class BenchType { NONE, FLAT, INCLINE, DECLINE, SEATED, PREACHER, BOX }
+
+/**
+ * Schaukelbewegung des Sitzschlittens (Hoist ROC-IT): Sitz, Polster ([MotionShape.rocks]) und Körper
+ * drehen sich während der Wiederholung um [pivot]. Winkel in Grad, positiv = nach hinten (zurücklehnen),
+ * negativ = nach vorn. Griffe/Hebel behalten ihre eigene Bahn, außer [hands] (Griffe sitzen am Schlitten).
+ * [feet]: Füße stehen auf dem Schlitten und schaukeln mit.
+ */
+data class Rock(
+    val pivot: Pt,
+    val startDeg: Float,
+    val endDeg: Float,
+    val feet: Boolean = true,
+    val hands: Boolean = false,
+)
+
+/**
  * Teil des Geräts. Koordinaten gelten für Pose A; mit [follow] wandert das Teil mit dem Gelenk mit.
  * LINE/PAD: Strecke (x1,y1)-(x2,y2), PAD ist dick (Polster). DOT: Kreis bei (x1,y1), Radius [width].
  * LINK: Hebel/Seil von festem Punkt (x1,y1) zum Gelenk plus Versatz (x2,y2).
@@ -45,6 +73,8 @@ data class MotionShape(
     val follow: Follow = Follow.NONE,
     val width: Float = 1.4f,
     val mirror: Boolean = false,
+    /** Teil des schaukelnden Schlittens (siehe [Rock]). */
+    val rocks: Boolean = false,
 )
 
 data class MotionSpec(
@@ -54,6 +84,8 @@ data class MotionSpec(
     /** SIDE: Hüftgelenk. FRONT: Beckenmitte. */
     val hip: Pt,
     val hipB: Pt? = null,
+    /** Optionaler Kontrollpunkt: Hüfte auf einer Bogenbahn (z. B. Glute-Ham-Raise um das Knie). */
+    val hipMid: Pt? = null,
     /** Rumpfwinkel in Grad (0 = nach rechts, -90 = senkrecht nach oben). Nur SIDE. */
     val torso: Float = -90f,
     val torsoB: Float? = null,
@@ -84,7 +116,36 @@ data class MotionSpec(
     /** Umlenkrolle für Kabel/Band. */
     val cableAnchor: Pt? = null,
     val propAtHip: Boolean = false,
-)
+    /** Schaukelnder Sitzschlitten (nur Hoist ROC-IT). */
+    val rock: Rock? = null,
+    val limbMode: LimbMode = LimbMode.BOTH,
+    /** Betroffene Gliedmaßen von [limbMode]; null = die arbeitenden (siehe [workingLimb]). */
+    val modeLimb: Limb? = null,
+    /** SINGLE: Ruheposition der fernen Hand (SIDE absolut, FRONT relativ zur Schulter); null = am Oberschenkel bzw. Pose A. */
+    val restHand: Pt? = null,
+    /** SINGLE: Ruheposition des fernen Fußes (SIDE absolut); null = automatisch. */
+    val restFoot: Pt? = null,
+    /** Zusätzlich nötige Bank bzw. Kasten. */
+    val bench: BenchType = BenchType.NONE,
+    /** Bodenhöhe; tiefer als [MotionEngine.FLOOR_Y] nur, wenn die Figur sonst oben nicht ins Bild passt (Überkopf im Stand). */
+    val floorY: Float = MotionEngine.FLOOR_Y,
+    /** FRONT: Figur liegt auf dem Rücken, Blick vom Fußende (z. B. Flys auf der Bank). [hip] ist dann die Brustmitte. */
+    val lying: Boolean = false,
+) {
+    private val handsMove get() = handA != handB || handMid != null
+    private val feetMove get() = footA != footB || footMid != null
+
+    /** Die arbeitenden Gliedmaßen (bewegen sich gegenüber dem Rumpf). */
+    val workingLimb: Limb
+        get() = when (focus) {
+            Focus.LEG -> Limb.LEG
+            Focus.ARM -> Limb.ARM
+            Focus.TORSO -> if (feetMove && !handsMove) Limb.LEG else Limb.ARM
+        }
+
+    /** Gliedmaßen, auf die [limbMode] wirkt. */
+    val limbForMode: Limb get() = modeLimb ?: workingLimb
+}
 
 enum class DrawRole { SHADOW, FLOOR, MACHINE, MACHINE_MOVING, BODY_FAR, BODY, BODY_FOCUS }
 
@@ -110,6 +171,9 @@ data class Pose(
     /** FRONT: halbe Schulterbreite. */
     val halfShoulder: Float = 0f,
     val halfHip: Float = 0f,
+    /** Ferner Arm. FRONT: noch ungespiegelt (rechte Bildseite), gezeichnet wird er gespiegelt. */
+    val farElbow: Pt = elbow,
+    val farHand: Pt = hand,
 )
 
 object MotionEngine {
@@ -157,39 +221,130 @@ object MotionEngine {
         MotionView.FRONT -> frontPose(spec, t)
     }
 
+    /** Drehung um [c] im Bildschirm-Koordinatensystem (y nach unten, positiv = im Uhrzeigersinn). */
+    fun rotate(p: Pt, c: Pt, deg: Float): Pt {
+        if (deg == 0f) return p
+        val r = rad(deg)
+        val dx = p.x - c.x
+        val dy = p.y - c.y
+        return Pt(c.x + dx * cos(r) - dy * sin(r), c.y + dx * sin(r) + dy * cos(r))
+    }
+
+    /** Schaukelwinkel bei [t] in Bildschirmgrad. Zurücklehnen (positiv in [Rock]) dreht gegen den Uhrzeigersinn. */
+    fun rockAngle(spec: MotionSpec, t: Float): Float = spec.rock?.let { -lerp(it.startDeg, it.endDeg, t) } ?: 0f
+
     private fun sidePose(spec: MotionSpec, t: Float): Pose {
-        val hip = lerp(spec.hip, spec.hipB ?: spec.hip, t)
-        val deg = lerp(spec.torso, spec.torsoB ?: spec.torso, t)
+        val rock = spec.rock
+        val a = rockAngle(spec, t)
+        fun rk(p: Pt) = if (rock == null) p else rotate(p, rock.pivot, a)
+        fun handAt(u: Float) = path(spec.handA, spec.handB, spec.handMid, u).let { if (rock?.hands == true) rk(it) else it }
+        fun footAt(u: Float) = path(spec.footA, spec.footB, spec.footMid, u).let { if (rock?.feet == true) rk(it) else it }
+        val hip = rk(path(spec.hip, spec.hipB ?: spec.hip, spec.hipMid, t))
+        val deg = lerp(spec.torso, spec.torsoB ?: spec.torso, t) + a
         val ux = cos(rad(deg))
         val uy = sin(rad(deg))
         val shoulder = Pt(hip.x + TORSO_LEN * ux, hip.y + TORSO_LEN * uy)
         val head = Pt(shoulder.x + ux * 7.2f, shoulder.y + uy * 7.2f)
-        val (elbow, hand) = ik(shoulder, path(spec.handA, spec.handB, spec.handMid, t), UPPER_ARM, FOREARM, spec.elbowDir)
-        val (knee, ankle) = ik(hip, path(spec.footA, spec.footB, spec.footMid, t), THIGH, SHIN, spec.kneeDir)
-        val (farKnee, farAnkle) = spec.farFoot?.let { ik(hip, it, THIGH, SHIN, spec.kneeDir) } ?: (knee to ankle)
-        return Pose(hip, shoulder, head, elbow, hand, knee, ankle, farKnee, farAnkle)
+        val (elbow, hand) = ik(shoulder, handAt(t), UPPER_ARM, FOREARM, spec.elbowDir)
+        val (knee, ankle) = ik(hip, footAt(t), THIGH, SHIN, spec.kneeDir)
+
+        val limb = spec.limbForMode
+        val legMode = if (limb == Limb.LEG) spec.limbMode else LimbMode.BOTH
+        val armMode = if (limb == Limb.ARM) spec.limbMode else LimbMode.BOTH
+        val feetMove = spec.footA != spec.footB || spec.footMid != null
+        val farFootTarget: Pt? = when (legMode) {
+            LimbMode.BOTH -> spec.farFoot?.let { if (rock?.feet == true) rk(it) else it }
+            LimbMode.ALTERNATING -> if (feetMove && spec.farFoot == null) footAt(1f - t) else spec.farFoot
+            LimbMode.SINGLE -> spec.restFoot ?: spec.farFoot ?: restFoot(spec, hip, ux, uy, feetMove)
+        }
+        val (farKnee, farAnkle) = farFootTarget?.let { ik(hip, it, THIGH, SHIN, spec.kneeDir) } ?: (knee to ankle)
+        val (farElbow, farHand) = when (armMode) {
+            LimbMode.BOTH -> elbow to hand
+            LimbMode.ALTERNATING -> ik(shoulder, handAt(1f - t), UPPER_ARM, FOREARM, spec.elbowDir)
+            LimbMode.SINGLE -> {
+                // Ruhende Hand: vorgegeben (z. B. auf der Bank) oder locker auf dem Oberschenkel.
+                val rest = spec.restHand?.let { if (rock?.hands == true) rk(it) else it }
+                    ?: Pt((hip.x + farKnee.x) / 2f + 1f, (hip.y + farKnee.y) / 2f - 2.4f)
+                ik(shoulder, rest, UPPER_ARM, FOREARM, spec.elbowDir)
+            }
+        }
+        return Pose(hip, shoulder, head, elbow, hand, knee, ankle, farKnee, farAnkle, farElbow = farElbow, farHand = farHand)
+    }
+
+    /** Ruheposition des freien Beins bei einbeinigen Übungen ohne eigene Vorgabe. */
+    private fun restFoot(spec: MotionSpec, hip: Pt, ux: Float, uy: Float, feetMove: Boolean): Pt {
+        val hipB = spec.hipB
+        return when {
+            // Maschine/Bewegung mit Fußweg: freies Bein bleibt in der Startposition.
+            feetMove -> spec.footA
+            // Sitzen/Liegen ohne Hüftweg: freies Bein bleibt, wo es ist.
+            hipB == null && spec.hip.y > spec.floorY - 30f -> spec.footA
+            // Kniebeuge: freies Bein nach vorn (Pistol).
+            hipB != null && hipB.y > spec.hip.y + 6f -> Pt(hip.x + 24f, hip.y + 8f)
+            // Hüftbeuge (einbeiniges Kreuzheben): freies Bein in Verlängerung des Rumpfes nach hinten.
+            spec.torsoB != null && abs(spec.torsoB - spec.torso) > 30f -> Pt(hip.x - ux * 28f, minOf(hip.y - uy * 28f, spec.floorY - 1.5f))
+            // Brücke/Hip Thrust: freies Bein gestreckt nach vorn oben.
+            hipB != null && hipB.y < spec.hip.y - 4f -> Pt(hip.x + 27f, hip.y - 7f)
+            // Stehen: freies Bein angewinkelt nach hinten, Fuß vom Boden.
+            hip.y + 25f < spec.floorY - 1f -> Pt(hip.x - 7f, hip.y + 25f)
+            // Liegestütz/Planke: freies Bein angehoben.
+            else -> Pt(spec.footA.x - 2f, spec.footA.y - 7f)
+        }
     }
 
     private fun frontPose(spec: MotionSpec, t: Float): Pose {
         val hip = lerp(spec.hip, spec.hipB ?: spec.hip, t)
         val scale = lerp(1f, spec.shoulderScaleB, t)
         val half = HALF_SHOULDER * scale
-        val shoulder = Pt(hip.x + half, hip.y - TORSO_LEN + 2f)
-        val head = Pt(hip.x, hip.y - TORSO_LEN - 5.5f)
-        val hipJoint = Pt(hip.x + HALF_HIP, hip.y)
-        val elbow = shoulder + lerp(spec.elbowA ?: Pt(1f, 10f), spec.elbowB ?: spec.elbowA ?: Pt(1f, 10f), t)
-        val hand = shoulder + path(spec.handA, spec.handB, spec.handMid, t)
-        val knee = hipJoint + lerp(spec.kneeA ?: Pt(1f, 8f), spec.kneeB ?: spec.kneeA ?: Pt(1f, 8f), t)
-        val ankle = hipJoint + path(spec.footA, spec.footB, spec.footMid, t)
-        return Pose(hip, shoulder, head, elbow, hand, knee, ankle, knee, ankle, half, HALF_HIP)
+        // Schaukeln nach vorn/hinten liegt außerhalb der Bildebene: der Rumpf wirkt kürzer (Projektion).
+        val tilt = spec.rock?.let { cos(rad(lerp(it.startDeg, it.endDeg, t))) } ?: 1f
+        val shoulder: Pt
+        val head: Pt
+        val hipJoint: Pt
+        if (spec.lying) {
+            shoulder = Pt(hip.x + half, hip.y)
+            head = Pt(hip.x, hip.y - 4.6f)
+            hipJoint = Pt(hip.x + HALF_HIP, hip.y + LYING_HIP_DROP)
+        } else {
+            shoulder = Pt(hip.x + half, hip.y - (TORSO_LEN - 2f) * tilt)
+            head = Pt(hip.x, hip.y - (TORSO_LEN + 5.5f) * tilt)
+            hipJoint = Pt(hip.x + HALF_HIP, hip.y)
+        }
+        val defElbow = Pt(1f, 10f)
+        val defKnee = Pt(1f, 8f)
+        fun elbowAt(u: Float) = lerp(spec.elbowA ?: defElbow, spec.elbowB ?: spec.elbowA ?: defElbow, u)
+        fun handAt(u: Float) = path(spec.handA, spec.handB, spec.handMid, u)
+        fun kneeAt(u: Float) = lerp(spec.kneeA ?: defKnee, spec.kneeB ?: spec.kneeA ?: defKnee, u)
+        fun footAt(u: Float) = path(spec.footA, spec.footB, spec.footMid, u)
+        val elbow = shoulder + elbowAt(t)
+        val hand = shoulder + handAt(t)
+        val knee = hipJoint + kneeAt(t)
+        val ankle = hipJoint + footAt(t)
+        val limb = spec.limbForMode
+        val armMode = if (limb == Limb.ARM) spec.limbMode else LimbMode.BOTH
+        val legMode = if (limb == Limb.LEG) spec.limbMode else LimbMode.BOTH
+        val (farElbow, farHand) = when (armMode) {
+            LimbMode.BOTH -> elbow to hand
+            LimbMode.ALTERNATING -> (shoulder + elbowAt(1f - t)) to (shoulder + handAt(1f - t))
+            LimbMode.SINGLE -> spec.restHand?.let { r -> (shoulder + Pt(r.x * 0.5f + 1f, r.y * 0.5f)) to (shoulder + r) }
+                ?: ((shoulder + elbowAt(0f)) to (shoulder + handAt(0f)))
+        }
+        val (farKnee, farAnkle) = when (legMode) {
+            LimbMode.BOTH -> knee to ankle
+            LimbMode.ALTERNATING -> (hipJoint + kneeAt(1f - t)) to (hipJoint + footAt(1f - t))
+            LimbMode.SINGLE -> (hipJoint + kneeAt(0f)) to (hipJoint + footAt(0f))
+        }
+        return Pose(hip, shoulder, head, elbow, hand, knee, ankle, farKnee, farAnkle, half, HALF_HIP, farElbow, farHand)
     }
 
-    private fun joint(p: Pose, f: Follow): Pt = when (f) {
+    private const val LYING_HIP_DROP = 2.5f
+
+    private fun joint(p: Pose, f: Follow, far: Boolean = false): Pt = when (f) {
         Follow.NONE -> Pt(0f, 0f)
-        Follow.HAND -> p.hand
-        Follow.FOOT -> p.ankle
-        Follow.KNEE -> p.knee
-        Follow.ELBOW -> p.elbow
+        Follow.HAND -> if (far) p.farHand else p.hand
+        Follow.FOOT -> if (far) p.farAnkle else p.ankle
+        Follow.KNEE -> if (far) p.farKnee else p.knee
+        Follow.ELBOW -> if (far) p.farElbow else p.elbow
         Follow.HIP -> p.hip
         Follow.SHOULDER -> p.shoulder
     }
@@ -203,13 +358,14 @@ object MotionEngine {
         val pose = pose(spec, p)
         val poseA = pose(spec, 0f)
         val out = ArrayList<DrawItem>()
-        out += DrawItem.Seg(3f, FLOOR_Y + 1.2f, 97f, FLOOR_Y + 1.2f, 1.0f, DrawRole.FLOOR)
+        out += DrawItem.Seg(3f, spec.floorY + 1.2f, 97f, spec.floorY + 1.2f, 1.0f, DrawRole.FLOOR)
 
         val sx = spec.stackX
         if (withStack && sx != null) stack(out, sx, p)
 
+        val rockDeg = if (spec.view == MotionView.SIDE) rockAngle(spec, p) else 0f
         for (s in spec.shapes) {
-            drawShape(out, s, pose, poseA, mirrored = false)
+            drawShape(out, s, pose, poseA, mirrored = false, rock = spec.rock?.pivot?.takeIf { s.rocks }, rockDeg = rockDeg)
             if (s.mirror && spec.view == MotionView.FRONT) drawShape(out, s, pose, poseA, mirrored = true)
         }
         drawCable(out, spec, pose)
@@ -218,12 +374,12 @@ object MotionEngine {
             MotionView.FRONT -> drawFront(out, spec, pose)
         }
         drawProp(out, spec, pose)
-        shadow(out)?.let { out.add(1, it) }
+        shadow(out, spec.floorY)?.let { out.add(1, it) }
         return out
     }
 
     /** Bodenschatten unter der Figur: Breite folgt der Körperspanne, nur wenn die Figur nah am Boden ist. */
-    private fun shadow(items: List<DrawItem>): DrawItem.Oval? {
+    private fun shadow(items: List<DrawItem>, floor: Float): DrawItem.Oval? {
         var minX = Float.MAX_VALUE
         var maxX = -Float.MAX_VALUE
         var maxY = -Float.MAX_VALUE
@@ -239,9 +395,9 @@ object MotionEngine {
                 is DrawItem.Oval -> Unit
             }
         }
-        if (minX > maxX || maxY < FLOOR_Y - 14f) return null
+        if (minX > maxX || maxY < floor - 14f) return null
         val rx = ((maxX - minX) / 2f + 3f).coerceIn(6f, 30f)
-        return DrawItem.Oval((minX + maxX) / 2f, FLOOR_Y + 1.2f, rx, 1.9f, DrawRole.SHADOW)
+        return DrawItem.Oval((minX + maxX) / 2f, floor + 1.2f, rx, 1.9f, DrawRole.SHADOW)
     }
 
     private fun stack(out: MutableList<DrawItem>, x: Float, p: Float) {
@@ -266,8 +422,10 @@ object MotionEngine {
         val a = spec.cableAnchor ?: Pt(94f, pose.hand.y)
         val w = if (spec.prop == Prop.BAND) 0.9f else 0.8f
         out += DrawItem.Seg(a.x, a.y, pose.hand.x, pose.hand.y, w, DrawRole.MACHINE_MOVING)
-        if (spec.view == MotionView.FRONT) {
-            out += DrawItem.Seg(2 * pose.hip.x - a.x, a.y, 2 * pose.hip.x - pose.hand.x, pose.hand.y, w, DrawRole.MACHINE_MOVING)
+        if (spec.view == MotionView.FRONT && !singleArm(spec)) {
+            out += DrawItem.Seg(2 * pose.hip.x - a.x, a.y, 2 * pose.hip.x - pose.farHand.x, pose.farHand.y, w, DrawRole.MACHINE_MOVING)
+        } else if (spec.view == MotionView.SIDE && alternatingArms(spec)) {
+            out += DrawItem.Seg(a.x, a.y, pose.farHand.x - 1.4f, pose.farHand.y, w, DrawRole.MACHINE_MOVING)
         }
         if (spec.prop == Prop.CABLE) {
             out += DrawItem.Dot(a.x, a.y, 1.6f, DrawRole.MACHINE)
@@ -275,21 +433,31 @@ object MotionEngine {
         }
     }
 
+    private fun singleArm(spec: MotionSpec) = spec.limbMode == LimbMode.SINGLE && spec.limbForMode == Limb.ARM
+    private fun alternatingArms(spec: MotionSpec) = spec.limbMode == LimbMode.ALTERNATING && spec.limbForMode == Limb.ARM
+
     private fun drawProp(out: MutableList<DrawItem>, spec: MotionSpec, pose: Pose) {
-        val hands = if (spec.view == MotionView.FRONT) listOf(pose.hand, Pt(2 * pose.hip.x - pose.hand.x, pose.hand.y)) else listOf(pose.hand)
+        val hands = when {
+            spec.view == MotionView.FRONT && singleArm(spec) -> listOf(pose.hand)
+            spec.view == MotionView.FRONT -> listOf(pose.hand, Pt(2 * pose.hip.x - pose.farHand.x, pose.farHand.y))
+            alternatingArms(spec) -> listOf(pose.hand, Pt(pose.farHand.x - 1.4f, pose.farHand.y))
+            else -> listOf(pose.hand)
+        }
         when (spec.prop) {
             Prop.BARBELL, Prop.EZ_BAR -> {
                 val r = if (spec.prop == Prop.BARBELL) 6.2f else 4.2f
-                if (spec.view == MotionView.FRONT) {
+                if (spec.view == MotionView.FRONT && !singleArm(spec)) {
                     val y = pose.hand.y
                     val l = 2 * pose.hip.x - pose.hand.x
                     out += DrawItem.Seg(minOf(l, pose.hand.x) - 12f, y, maxOf(l, pose.hand.x) + 12f, y, 1.3f, DrawRole.MACHINE_MOVING)
                     out += DrawItem.Seg(minOf(l, pose.hand.x) - 10f, y - r, minOf(l, pose.hand.x) - 10f, y + r, 2.4f, DrawRole.MACHINE_MOVING)
                     out += DrawItem.Seg(maxOf(l, pose.hand.x) + 10f, y - r, maxOf(l, pose.hand.x) + 10f, y + r, 2.4f, DrawRole.MACHINE_MOVING)
                 } else {
-                    val c = if (spec.propAtHip) Pt(pose.hip.x, pose.hip.y - r + 1f) else pose.hand
-                    out += DrawItem.Dot(c.x, c.y, r, DrawRole.MACHINE_MOVING)
-                    out += DrawItem.Dot(c.x, c.y, 1.0f, DrawRole.MACHINE)
+                    val cs = if (spec.propAtHip) listOf(Pt(pose.hip.x, pose.hip.y - r + 1f)) else hands
+                    for (c in cs) {
+                        out += DrawItem.Dot(c.x, c.y, r, DrawRole.MACHINE_MOVING)
+                        out += DrawItem.Dot(c.x, c.y, 1.0f, DrawRole.MACHINE)
+                    }
                 }
             }
             Prop.DUMBBELL -> for (h in hands) {
@@ -307,18 +475,25 @@ object MotionEngine {
 
     private fun mx(x: Float, m: Boolean) = if (m) 2 * CENTER_X - x else x
 
-    private fun drawShape(out: MutableList<DrawItem>, s: MotionShape, pose: Pose, poseA: Pose, mirrored: Boolean) {
-        val moving = s.follow != Follow.NONE || s.kind == ShapeKind.LINK
+    private fun drawShape(
+        out: MutableList<DrawItem>, s: MotionShape, pose: Pose, poseA: Pose, mirrored: Boolean,
+        rock: Pt? = null, rockDeg: Float = 0f,
+    ) {
+        val moving = s.follow != Follow.NONE || s.kind == ShapeKind.LINK || (rock != null && rockDeg != 0f)
         val role = if (moving) DrawRole.MACHINE_MOVING else DrawRole.MACHINE
-        val j = joint(pose, s.follow)
+        val j = joint(pose, s.follow, far = mirrored)
+        // Bezug ist immer Pose A der nahen Seite: so sind die Teile gezeichnet (gespiegelt für die ferne Seite).
         val jA = joint(poseA, s.follow)
         val dx = if (s.follow == Follow.NONE) 0f else j.x - jA.x
         val dy = if (s.follow == Follow.NONE) 0f else j.y - jA.y
         val m = mirrored
+        // Schlittenteile schaukeln um den Drehpunkt mit.
+        val a = Pt(s.x1 + dx, s.y1 + dy).let { if (rock != null) rotate(it, rock, rockDeg) else it }
+        val b = Pt(s.x2 + dx, s.y2 + dy).let { if (rock != null) rotate(it, rock, rockDeg) else it }
         when (s.kind) {
-            ShapeKind.LINE -> out += DrawItem.Seg(mx(s.x1 + dx, m), s.y1 + dy, mx(s.x2 + dx, m), s.y2 + dy, s.width, role)
-            ShapeKind.PAD -> out += DrawItem.Seg(mx(s.x1 + dx, m), s.y1 + dy, mx(s.x2 + dx, m), s.y2 + dy, s.width.coerceAtLeast(2.6f), role)
-            ShapeKind.DOT -> out += DrawItem.Dot(mx(s.x1 + dx, m), s.y1 + dy, s.width, role)
+            ShapeKind.LINE -> out += DrawItem.Seg(mx(a.x, m), a.y, mx(b.x, m), b.y, s.width, role)
+            ShapeKind.PAD -> out += DrawItem.Seg(mx(a.x, m), a.y, mx(b.x, m), b.y, s.width.coerceAtLeast(2.6f), role)
+            ShapeKind.DOT -> out += DrawItem.Dot(mx(a.x, m), a.y, s.width, role)
             ShapeKind.LINK -> out += DrawItem.Seg(mx(s.x1, m), s.y1, mx(j.x + s.x2, m), j.y + s.y2, s.width, DrawRole.MACHINE_MOVING)
         }
     }
@@ -340,8 +515,8 @@ object MotionEngine {
         seg(p.hip, p.farKnee, 3.4f, legFar, off)
         seg(p.farKnee, p.farAnkle, 3.2f, legFar, off)
         seg(p.farAnkle, Pt(p.farAnkle.x + FOOT_LEN, p.farAnkle.y), 2.8f, legFar, off)
-        seg(p.shoulder, p.elbow, 2.9f, armFar, -off)
-        seg(p.elbow, p.hand, 2.6f, armFar, -off)
+        seg(p.shoulder, p.farElbow, 2.9f, armFar, -off)
+        seg(p.farElbow, p.farHand, 2.6f, armFar, -off)
         // Rumpf und Kopf
         seg(p.hip, p.shoulder, 6.0f, limbRole(spec, Focus.TORSO, false))
         out += DrawItem.Dot(p.head.x, p.head.y, HEAD_R, DrawRole.BODY)
@@ -357,29 +532,51 @@ object MotionEngine {
     }
 
     private fun drawFront(out: MutableList<DrawItem>, spec: MotionSpec, p: Pose) {
-        val leg = limbRole(spec, Focus.LEG, false)
+        val legBase = limbRole(spec, Focus.LEG, false)
         val arm = limbRole(spec, Focus.ARM, false)
         val torso = limbRole(spec, Focus.TORSO, false)
+        val single = spec.limbMode == LimbMode.SINGLE
+        // Ruhende Gliedmaßen der fernen Seite sind nicht hervorgehoben.
+        val farLegBase = if (single && spec.limbForMode == Limb.LEG) DrawRole.BODY else legBase
+        val farArm = if (single && spec.limbForMode == Limb.ARM) DrawRole.BODY else arm
+        // Liegend vom Fußende gesehen: Beine treten zurück, damit Rumpf und Arme lesbar bleiben.
+        val leg = if (spec.lying && legBase != DrawRole.BODY_FOCUS) DrawRole.BODY_FAR else legBase
+        val farLeg = if (spec.lying && farLegBase != DrawRole.BODY_FOCUS) DrawRole.BODY_FAR else farLegBase
         val c = p.hip.x
-        fun both(a: Pt, b: Pt, w: Float, role: DrawRole) {
-            out += DrawItem.Seg(a.x, a.y, b.x, b.y, w, role)
-            out += DrawItem.Seg(2 * c - a.x, a.y, 2 * c - b.x, b.y, w, role)
+        fun mir(a: Pt) = Pt(2 * c - a.x, a.y)
+        fun seg(a: Pt, b: Pt, w: Float, role: DrawRole) { out += DrawItem.Seg(a.x, a.y, b.x, b.y, w, role) }
+        val hipJoint = Pt(c + p.halfHip, p.hip.y + if (spec.lying) LYING_HIP_DROP else 0f)
+        fun legs() {
+            seg(hipJoint, p.knee, 3.8f, leg)
+            seg(p.knee, p.ankle, 3.4f, leg)
+            seg(mir(hipJoint), mir(p.farKnee), 3.8f, farLeg)
+            seg(mir(p.farKnee), mir(p.farAnkle), 3.4f, farLeg)
         }
-        val hipJoint = Pt(c + p.halfHip, p.hip.y)
-        // Beine
-        both(hipJoint, p.knee, 3.8f, leg)
-        both(p.knee, p.ankle, 3.4f, leg)
+        fun arms() {
+            seg(p.shoulder, p.elbow, 3.2f, arm)
+            seg(p.elbow, p.hand, 2.9f, arm)
+            seg(mir(p.shoulder), mir(p.farElbow), 3.2f, farArm)
+            seg(mir(p.farElbow), mir(p.farHand), 2.9f, farArm)
+            out += DrawItem.Dot(p.hand.x, p.hand.y, 1.7f, arm)
+            out += DrawItem.Dot(2 * c - p.farHand.x, p.farHand.y, 1.7f, farArm)
+        }
+        if (spec.lying) {
+            // Liegend, Blick vom Fußende: Kopf hinter der Brust, Brustkorb als Querschnitt, Knie vorn.
+            out += DrawItem.Dot(p.head.x, p.head.y, HEAD_R, DrawRole.BODY)
+            seg(Pt(c - p.halfShoulder, p.shoulder.y), Pt(c + p.halfShoulder, p.shoulder.y), 6.0f, torso)
+            seg(Pt(c - p.halfHip - 1f, hipJoint.y), Pt(c + p.halfHip + 1f, hipJoint.y), 4.6f, torso)
+            arms()
+            legs()
+            return
+        }
+        legs()
         // Rumpf als Trapez aus Linien
         out += DrawItem.Seg(c, p.hip.y, c, p.shoulder.y + 1f, 8.5f, torso)
         out += DrawItem.Seg(c - p.halfShoulder, p.shoulder.y, c + p.halfShoulder, p.shoulder.y, 3.6f, torso)
         out += DrawItem.Seg(c - p.halfHip - 1f, p.hip.y, c + p.halfHip + 1f, p.hip.y, 3.6f, torso)
         out += DrawItem.Seg(c, p.shoulder.y, c, p.head.y, 2.4f, DrawRole.BODY)
         out += DrawItem.Dot(p.head.x, p.head.y, HEAD_R, DrawRole.BODY)
-        // Arme
-        both(p.shoulder, p.elbow, 3.2f, arm)
-        both(p.elbow, p.hand, 2.9f, arm)
-        out += DrawItem.Dot(p.hand.x, p.hand.y, 1.7f, arm)
-        out += DrawItem.Dot(2 * c - p.hand.x, p.hand.y, 1.7f, arm)
+        arms()
     }
 
     /** Ping-Pong-Fortschritt mit weicher Beschleunigung: [phase] 0..1 ist ein voller Hin- und Rückweg. */

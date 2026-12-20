@@ -23,4 +23,14 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
-val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+/** 3 -> 4: Hantelbank ist jetzt eigenes Gym-Equipment; bestehende Gyms haben sie (wie bisher stillschweigend angenommen). */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "UPDATE `gym_profile` SET `equipment` = CASE WHEN `equipment` = '' THEN 'BENCH' " +
+                "ELSE `equipment` || char(31) || 'BENCH' END WHERE instr(`equipment`, 'BENCH') = 0",
+        )
+    }
+}
+
+val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)

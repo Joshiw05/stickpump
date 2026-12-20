@@ -451,3 +451,80 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   Phase wird erst beim Zeichnen gelesen (keine Recomposition pro Bild). Korrigiert: Curl und Trizepsdrücken (Ellbogen fix),
   Frontheben (Arm gestreckt), Kickback (Oberarm am Rumpf), Bankdrücken (Startposition).
 - Referenz-Repos (nur Konzepte): hammaadworks/stickfit, android/compose-samples, android/snippets.
+
+## Phase 18a – Maschinen, ROC-IT, Varianten, Bank (Branch feat-motion, `:core` getestet, App kompiliert, nie auf Gerät)
+- **Herstellerabgleich** (Recherche Hammer Strength, Hoist, Gym80; Quellen in `docs/DATA_SOURCES.md`): neue Gerätemuster in
+  `core/.../machines/MachineMotions.kt`: `crunch_dual`, `leg_curl_kneeling`, `tbar_unsupported` (auch Gym80 4318), `machine_bench_lying`,
+  `fly_lying` (Vorderansicht liegend), `ghr`, `hip_thrust_machine`, `pendulum_squat`, `squat_press_lever`, `reverse_v_squat`, `belt_squat`,
+  `glute_standing_radial`, `multi_hip_standing`, `crunch_lying`, `ab_swing`, `leg_press_lever`, `leg_press_seated_lever`, `assist_standing`,
+  `rotary_kneeling`, `hoist_triceps_press`, `hoist_biceps_curl`, `hoist_mid_row`, `hoist_prone_leg_curl`, `hoist_rotary_calf`,
+  `hoist_abdominals`; in `MotionLibrary`: `dy_row`, `incline_press_steep`. Korrigiert: `high_row` (Oberschenkelpolster statt Brustpolster),
+  `incline_press` (Hebel von oben), `pullover` (30° Lehne, Ellbogenpolster, Ellbogen ~90°), `hack` (45°-Schlitten), `squat_machine`
+  (Hebel statt Schiene), `tbar` (Brustpolster ~40°, schräge Fußplattform), `chest_lever_seated` (hoch-außen nach tief-mittig).
+  `machines.json`: Muster neu zugeordnet, Produktcodes für alle 47 Hammer-Geräte ergänzt (IDs unverändert, Seed 8 benennt bestehende
+  Übungen über `previous` um). Super Fly heißt jetzt "Super Fly (Flys liegend)".
+- **ROC-IT-Schaukel:** `MotionSpec.rock = Rock(pivot, startDeg, endDeg, feet, hands)` dreht Hüfte, Rumpf, Polster (`MotionShape.rocks`)
+  und je nach Gerät Füße/Hände um den Drehpunkt; Griffe/Hebel behalten ihre Bahn. Nur die 19 Hoist-ROC-IT-Muster (`hoist_*`) schaukeln
+  (Rotary Torso und Chin/Dip Assist nicht). Vorderansicht: Schaukeln nur als leichte Rumpfverkürzung sichtbar.
+- **Varianten:** `MotionSpec.limbMode` (BOTH/SINGLE/ALTERNATING) und `modeLimb` (ARM/LEG, sonst die arbeitenden Gliedmaßen).
+  Einarmig: ferne Hand ruht am Oberschenkel bzw. auf der Bank (`restHand`), nur eine Hantel; einbeinig: freies Bein je nach Übung
+  angehoben, in Rumpfverlängerung (einbeiniges Kreuzheben), nach vorn (Pistol/Brücke) oder in der Startposition (Maschinen);
+  abwechselnd: ferne Seite mit Fortschritt 1 − t, zwei Hanteln. `MotionResolver.resolve(..., limbMode)`, `limbModeOf(name)`, `limbOf(name)`,
+  `withLimbMode(spec, mode, limb)`; Schlüsselwörter deutsch und englisch. Die App liest die Variante aus deutschem und englischem Namen.
+- **Bank:** `MotionSpec.bench: BenchType` (NONE/FLAT/INCLINE/DECLINE/SEATED/PREACHER/BOX), `MotionResolver.needsBench(spec)` und
+  `benchFor(spec)`; Flachbank-Muster mit "incline"/"decline" im Namen melden die verstellte Bank. Neue freie Muster mit Bank: `skull_crusher`,
+  `bench_decline`, `incline_curl`, `curl_seated`, `preacher_curl`, `concentration_curl`, `row_bench` (einarmig, Knie und Hand auf der Bank),
+  `row_incline_bench`, `pullover_bench`, `fly_bench` (liegend, Vorderansicht), `calf_seated_free`, `step_up` (Kasten), `split_squat_bench`,
+  `box_squat`, `leg_raise_bench`, `decline_crunch`, `wrist_curl`, `lateral_raise_seated`; Schulterdrücken/Trizeps über Kopf sitzend mit Lehne,
+  neu stehend ohne Bank (`overhead_press_standing`, `triceps_overhead_standing`, Boden dafür tiefer: `MotionSpec.floorY`); ohne Bank:
+  `floor_press`, `glute_bridge`. Die App nutzt `needsBench` noch nicht als Equipment-Bedingung (offen).
+- Tests: `MotionLibraryTest` prüft Gliedlängen und Bildgrenzen für jedes Muster in allen Varianten; neu `MotionVariantsTest` (9).
+  Vorschau: `MOTION_ONLY=curl,curl@SINGLE,curl@ALTERNATING` zeigt Varianten.
+- Offen/nicht belegt: Gelenkwinkel und Drehpunktlagen nennen die Hersteller selten (gezeichnet als übliche Bauform); RS-2602 (dreht die
+  Kniebank oder der Oberkörper?), RS-1103 (Ellbogenpolster?), RS-2415 (Beine gestreckt?), Gym80 4307 (Polster an der Brust?), 4317,
+  4314/4324 (Drehpunkte), 3005 (Polster hinter dem Oberschenkel?) an Fotos prüfen. Hammer Chest/Back und Glute Ham/Reverse Hyper haben
+  je eine zweite Übung, die das Datenmodell (ein Muster je Gerät) nicht abbildet. Bei bestehenden Installationen ändern sich Muskeln
+  der neu zugeordneten Geräte nicht (Seed ergänzt nur Namen und Hinweise).
+
+## Phase 18 – Körperanalyse (2.2.1, gebaut, Tests grün, nie auf Gerät)
+- Neuer Bildschirm Körperdaten > Körperanalyse (`ui/body/BodyAnalysisScreen.kt`, `BodyAnalysisViewModel`).
+- `:core` `health/BodyAnalysis.kt`:
+  - Tagesmittel je Kalendertag (`BodyDays`), Körperfett-Ausreißer (`BodyFatOutliers`: ≥ 2 %-Punkte vom Median der ±7 Tage, mind. 3 Nachbarn) werden nicht gewertet und angezeigt.
+  - Phasenerkennung (`PhaseDetector`): 7-Tage-Schnitt, rekursives Teilen an der größten Abweichung von der Sehne (Douglas-Peucker, 1 kg, mind. 21 Tage),
+    kurze Abschnitte (< 2 kg, < 6 Wochen) dem Nachbarn zuschlagen, Einordnung über Regression (|Tempo| < 0,15 %/Woche oder < 2 kg = Halten), gleiche Nachbarn zusammenfassen.
+    An echten Waagendaten des Nutzers (14 Monate) geprüft: Halten, Diät, Aufbau, Halten, Aufbau, Halten.
+  - Gewichtsband (`WeightBand`, Standard ±0,75 kg um das aktuelle Gewicht, einstellbar): pro Phase die Tage im Band, Mittelwerte Gewicht/Körperfett, daraus Fett- und fettfreie Masse.
+  - Vergleich (`BodyComparisons`): grün/rot nur über dem Rauschen (Körperfett 1 %-Punkt, Massen gleichwertig, Kraft 2,5 %), sonst grau; ab 3 Körperfettmessungen je Seite.
+    Kraft: bester geschätzter 1RM je Übung im Zeitraum der Band-Tage, nur Übungen mit ≥ 2 Trainingstagen auf beiden Seiten, Gesamt = Median. Klartext-Fazit ohne Schönreden.
+  - Phasen von Hand bearbeiten (`PhaseEdits`): Typ ändern, Ende verschieben, teilen, zusammenführen; neue Daten verlängern die letzte Phase.
+- Speicherung in SharedPreferences `body_analysis` (Phasen als Text, Bandmitte, Bandbreite), Teil der Sicherung (`BackupManager.PREF_SCHEMA`). Keine Room-Schemaänderung.
+- Quellen in `docs/DATA_SOURCES.md` und auf der Lizenzseite.
+- Nicht auf einem Gerät geprüft: Darstellung, Bedien-Dialog der Phasen, Diagramm.
+## Levellogik realistischer (in 2.3.0 übernommen, Tests grün, nie auf Gerät)
+- `strength_standards.json` Version 2: Schwellen für Maschinen und Kabel um 15 bis 40 % angehoben (Stapel/Umlenkung lassen Gewichte leichter wirken),
+  Level 3 = solide trainierter Durchschnitt, Level 5 selten. Neues optionales Feld `secondary` (Nebenmuskeln).
+- `:core` `StrengthLevels`: Nebenmuskeln zählen mit 70 % (`SECONDARY_FACTOR`), nur Sätze bis 10 Wdh. (`LEVEL_MAX_REPS`),
+  ab Level 4 muss die Schwelle in zwei Trainings erreicht sein (`confirmedE1rm`, `confirmedLevel`, `LevelResult.unconfirmed`).
+- UI: Hinweis "noch unbestätigt" in der Levels-Liste, Erklärtext angepasst. Tests in `StatsTest` ergänzt.
+- In 2.3.0 gebaut und getestet; `StatsRepositoryTest` an die Bestätigungsregel angepasst (zweites Training für Level 4). Körpergewicht aus Health Connect wird nur beim Sync übernommen.
+
+## Phase 19 – Release 2.3.0 (gebaut, Tests grün, nie auf Gerät)
+- Training nach Wochentag: `:core` `program/WeekdaySchedule` (Standardverteilung 2–6 Tage, eigene Zuordnung, Auswahl heute/nächster Tag),
+  `WeekdayStore` (Prefs `schedule`), `ProgramRepository.nextDay(today, overrides)` mit `weekdays`/`scheduledToday`. Startseite zeigt
+  "Heute · Montag" bzw. "Heute Ruhetag · nächstes am …", "Anderes Training wählen" listet alle Tage der Woche mit Wochentag.
+  Plan-Editor: Tagesmenü "Wochentag festlegen". Tests: `WeekdayScheduleTest`, `ProgramRepositoryTest.nextDayFollowsWeekday`.
+- Dashboard: Trainingskacheln als Wochenraster Mo–So über 5 Wochen (`DashboardStats.weekGrid`, `WeekTiles`).
+- Körperkarte: Kieferteil der Rückansicht entfernt; Frauenfigur (`bodymap_female.json`, gleiche Quelle/Lizenz) bei Referenz "Frauen".
+- Maschinen: gleiche Bewegung = eine Ausführung (`ExerciseGrouping.motionOf/motionLabel`, `ExerciseVariant.brand/motion`).
+  Auswahlblatt zeigt Ausführungen ("Beliebige Maschine") und darunter optional das Herstellergerät. Fehlt eine neutrale Übung,
+  wird sie bei Auswahl angelegt (`externalId = "pattern:<Muster>"`, Animation über das Muster). Test `ExerciseSeederTest.machineGroups…`.
+- Variantenauswahl: einarmig/beidarmig/abwechselnd/einbeinig als anlegbare Varianten (Animation über den Namen).
+- Hantelbank als Gym-Equipment (`Equipment.BENCH`, Migration 3→4 ergänzt bestehende Gyms). Freie Übungen, deren Animation eine Bank
+  zeigt, brauchen sie im Generator, beim Tausch und im Filter "Mein Gym" (`MotionResolver.fitsGym`).
+- Fortschritt: Tabs "Übungen" (Auswahl-Chips, Übungsblatt mit Suche, Kennzahlen-Karten) und "Rekorde" (Filter-Chip, nach Tag und Übung gruppiert) im Layout der übrigen Seiten.
+- Onboarding: Schritt "Über dich" (Mann/Frau → Levels-Referenz und Körperkarte), Plan per Vorlage, selbst bauen (leerer Plan, Editor öffnet
+  nach dem Onboarding) oder generieren mit optionalem Muskelfokus (bis 3). Tests `OnboardingViewModelTest`.
+- Google-Konto: Android-Sicherung bleibt der Weg (kein Login). Neuer Merker `install` (von der Sicherung ausgeschlossen). Frische Installation
+  mit wiederhergestellten Trainings/Plänen → Dialog "Daten aus deinem Google-Konto gefunden": übernehmen oder (nach Rückfrage) löschen und
+  neu starten. Updates älterer Versionen sehen den Dialog nicht (firstInstallTime ≠ lastUpdateTime). Tests `OnboardingGateTest`.
+- Nie auf einem Gerät geprüft: alles oben, insbesondere die echte Wiederherstellung über Google (nur mit `adb shell bmgr` oder Neuinstallation testbar).

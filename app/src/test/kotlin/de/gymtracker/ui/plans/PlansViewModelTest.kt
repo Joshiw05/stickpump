@@ -53,7 +53,7 @@ class PlansViewModelTest {
     fun builderAddsPickedExerciseToPendingDayAndManagesWeeks() = runTest {
         val id = repo.createProgram("P", ProgramGoal.STRENGTH, Instant.now())
         val ex = db.exerciseDao().insert(ExerciseEntity(name = "Kreuzheben", equipment = Equipment.BARBELL, mechanic = Mechanic.COMPOUND))
-        val vm = ProgramBuilderViewModel(SavedStateHandle(mapOf("id" to id)), repo)
+        val vm = ProgramBuilderViewModel(SavedStateHandle(mapOf("id" to id)), repo, de.gymtracker.data.settings.WeekdayStore(ApplicationProvider.getApplicationContext()))
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.program.collect {} }
 
         val dayId = vm.program.first { it != null }!!.weeks.single().days.single().day.id

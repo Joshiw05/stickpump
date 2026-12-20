@@ -10,18 +10,87 @@ import de.gymtracker.core.model.Muscle
  */
 object MotionResolver {
 
+    /**
+     * Animation für eine Übung. [limbMode] erzwingt eine Variante (einarmig, abwechselnd, beidarmig),
+     * auch wenn der Name nichts dazu sagt; ohne Angabe wird sie aus dem Namen (deutsch oder englisch) gelesen.
+     */
     fun resolve(
         name: String,
         equipment: Equipment,
         category: ExerciseCategory = ExerciseCategory.STRENGTH,
         primary: List<Muscle> = emptyList(),
         machinePattern: String? = null,
+        limbMode: LimbMode? = null,
     ): MotionSpec {
-        machinePattern?.let { MotionLibrary.forPattern(it) }?.let { return it }
-        val id = patternFor(name, equipment, category, primary)
-        val base = MotionLibrary.forPattern(id) ?: MotionLibrary.all.getValue("squat")
-        return withProp(base, equipment)
+        val machine = machinePattern?.let { MotionLibrary.forPattern(it) }
+        val base = machine ?: run {
+            val id = patternFor(name, equipment, category, primary)
+            val spec = withProp(MotionLibrary.forPattern(id) ?: MotionLibrary.all.getValue("squat"), equipment)
+            spec.copy(bench = benchFromName(spec.bench, name.lowercase()))
+        }
+        val mode = limbMode ?: limbModeOf(name) ?: return base
+        return withLimbMode(base, mode, if (limbMode == null) limbOf(name) else null)
     }
+
+    /** Variante setzen; [limb] null = die arbeitenden Gliedmaßen des Musters. */
+    fun withLimbMode(spec: MotionSpec, mode: LimbMode, limb: Limb? = null): MotionSpec =
+        spec.copy(limbMode = mode, modeLimb = limb ?: spec.modeLimb)
+
+    /** Variante aus dem Übungsnamen (deutsch/englisch), null = Name sagt nichts dazu. */
+    fun limbModeOf(name: String): LimbMode? {
+        val n = name.lowercase()
+        return when {
+            has(n, *ALTERNATING_KEYS) -> LimbMode.ALTERNATING
+            has(n, *SINGLE_ARM_KEYS) || has(n, *SINGLE_LEG_KEYS) -> LimbMode.SINGLE
+            has(n, *BOTH_KEYS) -> LimbMode.BOTH
+            else -> null
+        }
+    }
+
+    /** Welche Gliedmaßen der Name meint (einarmig → Arm, einbeinig → Bein), sonst null. */
+    fun limbOf(name: String): Limb? {
+        val n = name.lowercase()
+        return when {
+            has(n, *SINGLE_LEG_KEYS) -> Limb.LEG
+            has(n, *SINGLE_ARM_KEYS) -> Limb.ARM
+            else -> null
+        }
+    }
+
+    /** Braucht die Übung eine Bank bzw. einen Kasten als zusätzliches Gerät? */
+    fun needsBench(spec: MotionSpec): Boolean = spec.bench != BenchType.NONE
+
+    /**
+     * Passt die Übung zum Gym? Ihr Equipment muss vorhanden sein, und freie Übungen, deren Animation eine Bank zeigt,
+     * brauchen zusätzlich [Equipment.BENCH] (Maschinen haben ihren Sitz eingebaut).
+     */
+    fun fitsGym(
+        name: String,
+        equipment: Equipment,
+        available: Set<Equipment>,
+        category: ExerciseCategory = ExerciseCategory.STRENGTH,
+        primary: List<Muscle> = emptyList(),
+    ): Boolean {
+        if (equipment !in available) return false
+        if (Equipment.BENCH in available || equipment == Equipment.MACHINE) return true
+        return !needsBench(resolve(name, equipment, category, primary))
+    }
+
+    /** Art der benötigten Bank ([BenchType.NONE] = keine). */
+    fun benchFor(spec: MotionSpec): BenchType = spec.bench
+
+    /** Flachbank-Muster mit "incline"/"decline" bzw. "Schrägbank"/"Negativ" im Namen brauchen die verstellte Bank. */
+    private fun benchFromName(bench: BenchType, n: String): BenchType = when {
+        bench != BenchType.FLAT -> bench
+        has(n, "incline", "schrägbank", "schraegbank") -> BenchType.INCLINE
+        has(n, "decline", "negativ") -> BenchType.DECLINE
+        else -> bench
+    }
+
+    private val ALTERNATING_KEYS = arrayOf("abwechselnd", "alternierend", "alternating", "alternate", "see-saw", "seesaw")
+    private val SINGLE_ARM_KEYS = arrayOf("einarmig", "einhändig", "one arm", "one-arm", "single arm", "single-arm", "1-arm")
+    private val SINGLE_LEG_KEYS = arrayOf("einbeinig", "one leg", "one-leg", "single leg", "single-leg", "1-leg")
+    private val BOTH_KEYS = arrayOf("beidarmig", "beidbeinig", "two-arm", "two arm", "both arms")
 
     /** Gewicht/Griff passend zum Equipment; Maschinenmuster behalten ihr eigenes Gerät. */
     fun withProp(spec: MotionSpec, equipment: Equipment): MotionSpec {
@@ -42,7 +111,10 @@ object MotionResolver {
         return spec.copy(prop = if (noProp) Prop.NONE else prop)
     }
 
-    private val NO_PROP = setOf("run", "bike", "row_erg", "pushup", "plank", "pullup", "dip_bars", "bench_dip", "stretch", "leg_raise", "floor_crunch")
+    private val NO_PROP = setOf(
+        "run", "bike", "row_erg", "pushup", "plank", "pullup", "dip_bars", "bench_dip", "stretch", "leg_raise", "floor_crunch",
+        "leg_raise_bench", "decline_crunch",
+    )
 
     /** Muster, die ihr Gerät selbst zeichnen (aus dem Gerätekatalog). */
     private val MACHINE_DRAWN: Set<String> by lazy { MotionLibrary.all.keys - FreeMotions.build().map { it.id }.toSet() }
@@ -66,21 +138,30 @@ object MotionResolver {
             has(n, "farmer", "carry", "yoke", "walk", "sled", "suitcase") -> "carry"
             has(n, "leg press") -> "leg_press"
             has(n, "hack squat") -> "hack"
+            has(n, "box squat", "squat to a bench", "squat to bench") -> "box_squat"
+            has(n, "step-up", "step up", "stepup") -> "step_up"
+            has(n, "bulgarian", "rear foot elevated", "rear-foot elevated") -> "split_squat_bench"
             has(n, "front squat", "goblet", "zercher") -> "front_squat"
             has(n, "lunge", "split squat", "step-up", "step up", "stepup", "bulgarian") -> "lunge"
             has(n, "squat") -> if (machine) "squat_machine" else "squat"
             has(n, "romanian", "stiff-leg", "stiff leg", "rdl", "good morning", "good-morning") -> "rdl"
             has(n, "swing") -> "kb_swing"
             has(n, "deadlift", "rack pull", "clean", "snatch", "power pull") || (has(n, "high pull") && !has(n, "pulley")) -> "deadlift"
-            has(n, "hip thrust", "glute bridge", "butt lift", "hip lift", "hip raise", "bridge") && !has(n, "ab ") -> "hip_thrust"
-            has(n, "calf", "calves", "heel raise", "toe raise") -> if (has(n, "seated")) "calf_seated" else "calf_standing"
+            has(n, "hip thrust") -> "hip_thrust"
+            has(n, "glute bridge", "butt lift", "hip lift", "hip raise", "bridge") && !has(n, "ab ") -> "glute_bridge"
+            has(n, "calf", "calves", "heel raise", "toe raise") -> when {
+                has(n, "seated") && !machine -> "calf_seated_free"
+                has(n, "seated") -> "calf_seated"
+                else -> "calf_standing"
+            }
             has(n, "leg extension") -> "leg_ext"
             has(n, "leg curl", "hamstring curl") -> when {
                 has(n, "seated") -> "leg_curl_seated"
                 has(n, "standing") -> "leg_curl_standing"
                 else -> "leg_curl_lying"
             }
-            has(n, "glute ham", "reverse hyper") -> "glute_ham"
+            has(n, "reverse hyper") -> "glute_ham"
+            has(n, "glute ham", "glute-ham", "nordic") -> "ghr"
             has(n, "abduct") -> "abductor"
             has(n, "adduct") -> "adductor"
             has(n, "kickback", "kick back", "donkey kick", "glute kick") ->
@@ -90,12 +171,15 @@ object MotionResolver {
             has(n, "plank", "bridge") -> "plank"
             has(n, "bench dip", "dips - bench", "bank-dip", "bankdip") -> "bench_dip"
             has(n, "dip") -> if (machine) "dip" else "dip_bars"
-            has(n, "pullover") -> "pullover"
+            has(n, "pullover") -> if (machine) "pullover" else "pullover_bench"
             has(n, "pull-up", "pullup", "pull up", "chin-up", "chinup", "chin up", "muscle up") -> if (machine) "assist_dip_chin" else "pullup"
             has(n, "pulldown", "pull-down", "pull down") -> "pulldown"
             has(n, "face pull") -> "face_pull"
             has(n, "upright row") -> "upright_row"
             has(n, "t-bar", "t bar") -> "tbar"
+            has(n, "row") && has(n, "incline", "chest supported", "chest-supported", "prone", "lying") && !cable && !machine -> "row_incline_bench"
+            has(n, "row") && (equipment == Equipment.DUMBBELL || equipment == Equipment.KETTLEBELL) && has(n, "one-arm", "one arm", "single-arm", "single arm") &&
+                !has(n, "renegade", "long bar") -> "row_bench"
             has(n, "row") -> when {
                 has(n, "seated", "cable", "low pulley", "machine", "elevated") || cable || machine -> "row_seated"
                 has(n, "high") -> "high_row"
@@ -106,31 +190,59 @@ object MotionResolver {
             has(n, "crossover", "cross over", "iron cross") -> "cable_cross"
             has(n, "pec deck", "with pads", "polster") -> "fly"
             has(n, "butterfly") && equipment == Equipment.MACHINE -> "fly_straight"
-            has(n, "fly", "flye", "butterfly") -> "fly"
-            has(n, "lateral raise", "side lateral", "deltoid raise", "side raise", "lateral") -> if (machine) "lateral_raise" else "lateral_raise_standing"
+            has(n, "fly", "flye", "butterfly") ->
+                if (!machine && (has(n, "bench", "lying", "incline", "decline") || equipment == Equipment.DUMBBELL)) "fly_bench" else "fly"
+            has(n, "lateral raise", "side lateral", "deltoid raise", "side raise", "lateral") -> when {
+                machine -> "lateral_raise"
+                has(n, "seated") -> "lateral_raise_seated"
+                else -> "lateral_raise_standing"
+            }
             has(n, "front raise", "front cable raise", "front plate raise", "front two-dumbbell") -> "front_raise"
             has(n, "pushdown", "push-down", "pressdown") -> "pushdown"
-            has(n, "skull", "french", "overhead tricep", "overhead extension", "triceps extension", "tricep extension", "lying tricep") ->
-                if (machine) "triceps" else "triceps_overhead"
+            has(n, "skull", "lying tricep", "lying close-grip barbell triceps", "lying dumbbell tricep", "lying triceps", "decline ez bar triceps",
+                "decline dumbbell triceps", "triceps press to chin") || (has(n, "incline") && has(n, "tricep")) -> if (machine) "triceps" else "skull_crusher"
+            has(n, "french", "overhead tricep", "overhead extension", "triceps extension", "tricep extension", "triceps press") -> when {
+                machine -> "triceps"
+                has(n, "bent-over", "bent over") -> "kickback"
+                has(n, "seated") || (has(n, "triceps press") && !has(n, "standing")) -> "triceps_overhead"
+                else -> "triceps_overhead_standing"
+            }
+            has(n, "wrist curl") && has(n, "seated", "bench") -> "wrist_curl"
             has(n, "curl") && has(n, "lying") && cable -> if (has(n, "high pulley")) "cable_curl_lying_high" else "cable_curl_lying"
-            has(n, "curl") -> if (machine || has(n, "preacher")) "biceps" else "curl"
+            has(n, "curl") && has(n, "preacher") -> if (machine) "biceps" else "preacher_curl"
+            has(n, "curl") && has(n, "concentration") -> "concentration_curl"
+            has(n, "curl") && has(n, "incline") && !has(n, "prone", "over incline") -> "incline_curl"
+            has(n, "curl") && has(n, "seated") && !cable -> "curl_seated"
+            has(n, "curl") -> if (machine) "biceps" else "curl"
             has(n, "incline") && has(n, "press", "bench") -> if (machine) "incline_press" else "incline_bench"
-            has(n, "decline") && has(n, "press", "bench") -> if (machine) "decline_press" else "bench"
-            has(n, "bench press", "floor press", "board press", "chest press", "pin press", "close-grip press", "close grip press") ->
+            has(n, "decline") && has(n, "press", "bench") -> if (machine) "decline_press" else "bench_decline"
+            has(n, "floor press") -> "floor_press"
+            has(n, "bench press", "board press", "chest press", "pin press", "close-grip press", "close grip press") ->
                 if (machine) "chest_press" else "bench"
             has(n, "shoulder press", "military", "overhead press", "arnold", "push press", "jerk", "press behind", "seated press", "standing press", "bradford") ->
-                if (machine) "shoulder_press" else "overhead_press"
+                overhead(n, equipment, machine)
+            has(n, "decline") && has(n, "crunch", "sit-up", "situp", "sit up") -> "decline_crunch"
             has(n, "crunch", "sit-up", "situp", "sit up", "jackknife", "v-up", "toe touch", "roll-out", "rollout", "ab wheel") ->
                 if (machine || cable) "crunch" else "floor_crunch"
+            has(n, "bench") && has(n, "leg raise", "leg pull-in", "knee raise") -> "leg_raise_bench"
             has(n, "leg raise", "knee raise", "knee tuck", "flutter", "scissor", "leg lift", "hanging") -> "leg_raise"
             has(n, "twist", "wood chop", "woodchop", "rotation", "oblique", "side bend", "pallof", "windmill", "russian") -> "rotary"
             has(n, "hyperextension", "back extension", "superman", "back raise") -> "low_back"
             has(n, "neck") -> "neck"
             has(n, "extension") && Muscle.QUADS in primary -> "leg_ext"
             has(n, "press") && Muscle.CHEST in primary -> if (machine) "chest_press" else "bench"
-            has(n, "press") && primary.any { it.region == de.gymtracker.core.model.BodyRegion.SHOULDERS } -> if (machine) "shoulder_press" else "overhead_press"
+            has(n, "press") && primary.any { it.region == de.gymtracker.core.model.BodyRegion.SHOULDERS } -> overhead(n, equipment, machine)
             else -> byMuscle(primary.firstOrNull(), machine)
         }
+    }
+
+    /** Schulterdrücken: sitzend auf der Bank mit Lehne oder stehend ohne Bank. */
+    private fun overhead(n: String, equipment: Equipment, machine: Boolean): String = when {
+        machine -> "shoulder_press"
+        has(n, "seated", "arnold") -> "overhead_press"
+        has(n, "standing", "push press", "jerk", "military", "behind the neck", "bradford") -> "overhead_press_standing"
+        equipment == Equipment.DUMBBELL || equipment == Equipment.CABLE -> "overhead_press"
+        else -> "overhead_press_standing"
     }
 
     private fun byMuscle(m: Muscle?, machine: Boolean): String = when (m) {
@@ -139,7 +251,7 @@ object MotionResolver {
         Muscle.UPPER_BACK -> if (machine) "row_seated" else "bent_row"
         Muscle.TRAPS -> "shrug"
         Muscle.LOWER_BACK -> "low_back"
-        Muscle.FRONT_DELTS -> "overhead_press"
+        Muscle.FRONT_DELTS -> "overhead_press_standing"
         Muscle.SIDE_DELTS -> "lateral_raise_standing"
         Muscle.REAR_DELTS -> "rear_delt"
         Muscle.NECK -> "neck"

@@ -85,6 +85,8 @@ fun ProgramBuilderScreen(
     var weekMenu by remember { mutableStateOf(false) }
     var editScheme by remember { mutableStateOf<PlannedExerciseWithSets?>(null) }
     var renameDay by remember { mutableStateOf<ProgramDayEntity?>(null) }
+    var weekdayFor by remember { mutableStateOf<Pair<Int, Int>?>(null) } // Position, Anzahl Tage
+    val weekdayOverrides by viewModel.weekdayOverrides.collectAsState()
     var deleteDay by remember { mutableStateOf<ProgramDayEntity?>(null) }
     var deleteWeek by remember { mutableStateOf(false) }
     var bulkEdit by remember { mutableStateOf(false) }
@@ -178,7 +180,8 @@ fun ProgramBuilderScreen(
             val days = week.days.sortedBy { it.day.dayIndex }
             // Jede Übung ist ein eigenes Lazy-Item (statt alle Übungen eines Tages in einer Karte),
             // damit beim Scrollen nur sichtbare Zeilen komponiert und gezeichnet werden.
-            days.forEach { day ->
+            val weekdays = de.gymtracker.core.program.WeekdaySchedule.assign(days.size, weekdayOverrides)
+            days.forEachIndexed { pos, day ->
                 val dayId = day.day.id
                 val exercises = day.exercises.sortedBy { it.plannedExercise.position }
                 val open = dayId !in collapsed
@@ -189,6 +192,8 @@ fun ProgramBuilderScreen(
                         onToggle = { collapsed = if (open) collapsed + dayId else collapsed - dayId },
                         onRename = { renameDay = day.day },
                         onDelete = { deleteDay = day.day },
+                        weekday = de.gymtracker.core.program.WeekdaySchedule.longLabel(weekdays[pos]),
+                        onWeekday = { weekdayFor = pos to days.size },
                     )
                 }
                 if (open) {
@@ -249,6 +254,25 @@ Box(Modifier.animateItem()) {
             },
         )
     }
+    weekdayFor?.let { (pos, count) ->
+        val current = de.gymtracker.core.program.WeekdaySchedule.assign(count, weekdayOverrides)[pos]
+        AlertDialog(
+            onDismissRequest = { weekdayFor = null },
+            title = { Text("Wochentag festlegen") },
+            text = {
+                Column {
+                    java.time.DayOfWeek.entries.forEach { d ->
+                        TextButton(
+                            onClick = { viewModel.setWeekday(pos, d); weekdayFor = null },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(de.gymtracker.core.program.WeekdaySchedule.longLabel(d) + if (d == current) " ✓" else "") }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { viewModel.setWeekday(pos, null); weekdayFor = null }) { Text("Standard") } },
+            dismissButton = { TextButton(onClick = { weekdayFor = null }) { Text("Abbrechen") } },
+        )
+    }
     renameDay?.let { d ->
         var name by remember(d.id) { mutableStateOf(d.name) }
         AlertDialog(
@@ -302,6 +326,8 @@ private fun DayHeader(
     onToggle: () -> Unit,
     onRename: () -> Unit,
     onDelete: () -> Unit,
+    weekday: String,
+    onWeekday: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
     val count = day.exercises.size
@@ -317,7 +343,7 @@ private fun DayHeader(
             Column(Modifier.weight(1f)) {
                 Text(day.day.name, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    if (count == 1) "1 Übung" else "$count Übungen",
+                    "$weekday · " + if (count == 1) "1 Übung" else "$count Übungen",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -330,6 +356,7 @@ private fun DayHeader(
                 IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Tagesmenü") }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text("Umbenennen") }, onClick = { menu = false; onRename() })
+                    DropdownMenuItem(text = { Text("Wochentag festlegen") }, onClick = { menu = false; onWeekday() })
                     DropdownMenuItem(text = { Text("Tag löschen") }, onClick = { menu = false; onDelete() })
                 }
             }

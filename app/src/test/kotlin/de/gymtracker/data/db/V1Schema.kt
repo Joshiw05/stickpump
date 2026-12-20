@@ -33,6 +33,8 @@ object V1Schema {
                         "VALUES ('$exerciseName', 'BARBELL', 'STRENGTH', '', '', '', 1, 0)",
                 )
             }
+            // Gym mit Equipment im alten Format (ohne Hantelbank), für die Migration 3 -> 4
+            d.execSQL("INSERT INTO gym_profile (name, equipment, isDefault, barWeightKg, ezBarWeightKg, platesKg, dumbbellMinKg, dumbbellMaxKg, dumbbellStepKg, cableStepKg) VALUES ('Alt', 'BARBELL' || char(31) || 'DUMBBELL', 1, 20, 10, '', 2, 40, 2, 5)")
             d.execSQL("PRAGMA user_version = 1")
         }
     }

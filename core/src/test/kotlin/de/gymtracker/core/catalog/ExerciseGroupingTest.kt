@@ -48,6 +48,22 @@ class ExerciseGroupingTest {
         assertEquals(g2("A · Butterfly (1)", "fly").baseKey, g2("B · Butterfly gestreckt (2)", "fly_straight").baseKey)
     }
 
+    @Test
+    fun sameMotionMergesBrandsAndKeepsBentArmFlyApart() {
+        val generic = g2("Butterfly (Brustmaschine, Arme gestreckt)", "fly_straight")
+        val gym80 = g2("Gym80 · Butterfly (Arme gestreckt) (3022)", "fly_straight")
+        val hoist = g2("Hoist · Pec Fly (Butterfly, Arme gestreckt) (RS-2302)", "hoist_pec_fly")
+        val bent = g2("Gym80 · Butterfly mit Polstern (Arme angewinkelt) (3021)", "fly")
+        assertEquals(null, generic.brand)
+        assertEquals("Gym80 · Butterfly (Arme gestreckt) (3022)", gym80.brand)
+        assertEquals(generic.motion, gym80.motion)
+        assertEquals(generic.motion, hoist.motion)
+        assertNotEquals(generic.motion, bent.motion)
+        assertEquals(generic.baseKey, bent.baseKey)
+        assertEquals("Arme angewinkelt, mit Polstern", ExerciseGrouping.motionLabel(bent.motion!!))
+        assertEquals(g2("Hoist · Rudern (RS-2203)", "hoist_mid_row").motion, g2("X · Iso-Lateral Rudern (1)", "iso_row").motion)
+    }
+
     private fun g2(n: String, pattern: String) = ExerciseGrouping.of(n, Equipment.MACHINE, pattern)
 
     @Test

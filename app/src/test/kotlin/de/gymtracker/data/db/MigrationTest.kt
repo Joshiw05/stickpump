@@ -37,6 +37,9 @@ class MigrationTest {
             // 2 -> 3: neue Spalte nameEn, für Altbestand leer (wird beim nächsten Seed-Lauf gefüllt).
             val nameEn = db.openHelper.readableDatabase.query("SELECT nameEn FROM exercise").use { c -> c.moveToFirst(); c.getString(0) }
             assertEquals("", nameEn)
+            // 3 -> 4: bestehende Gyms bekommen die Hantelbank
+            val gymEq = runBlocking { db.gymProfileDao().getDefault()!!.equipment }
+            assertEquals(setOf(de.gymtracker.core.model.Equipment.BARBELL, de.gymtracker.core.model.Equipment.DUMBBELL, de.gymtracker.core.model.Equipment.BENCH), gymEq)
             val dao = db.bodyMetricDao()
             runBlocking {
                 dao.upsertAll(listOf(BodyMetricEntity(timestampMs = 1, weightKg = 80.0, source = MetricSource.HEALTH_CONNECT, externalId = "w:1")))

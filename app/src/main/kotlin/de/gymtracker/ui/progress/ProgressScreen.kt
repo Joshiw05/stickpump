@@ -26,6 +26,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.navigationBarsPadding
+import de.gymtracker.ui.theme.appColors
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -413,7 +416,8 @@ private fun LevelsTab(vm: ProgressViewModel) {
             androidx.compose.material3.LinearProgressIndicator(progress = { r.progress }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
             Text(
                 "${humanize(ml.viaKey)} · geschätztes 1RM ${unit.format(ml.e1rmKg)} ${unit.symbol}" +
-                    (r.nextKg?.let { " · nächstes Level ab ${unit.format(it)} ${unit.symbol}" } ?: " · höchstes Level erreicht"),
+                    (r.nextKg?.let { " · nächstes Level ab ${unit.format(it)} ${unit.symbol}" } ?: " · höchstes Level erreicht") +
+                    (if (r.unconfirmed) " · höheres Level noch unbestätigt: Schwelle in einem zweiten Training erreichen" else ""),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -421,7 +425,7 @@ private fun LevelsTab(vm: ProgressViewModel) {
     }
     Text(
         "Level sind eine grobe Einordnung: geschätztes 1RM (Epley, mit RIR) im Verhältnis zum Körpergewicht, nach einer eigenen, editierbaren Tabelle. " +
-            "Hantelübungen zählen je Hantel, Maschinen unterscheiden sich stark. Muskeln ohne passende Übung bleiben grau.",
+            "Hantelübungen zählen je Hantel, Maschinen unterscheiden sich stark. Nebenmuskeln zählen mit 70 %, Sätze über 10 Wiederholungen zählen nicht, und ab Level 4 muss die Schwelle in zwei Trainings erreicht sein. Muskeln ohne passende Übung bleiben grau.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -500,56 +504,134 @@ private fun ExercisePoint.value(m: ExMetric): Float? = when (m) {
     ExMetric.VOLUME -> volumeKg.toFloat()
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun ExercisesTab(vm: ProgressViewModel) {
     val unit = LocalWeightUnit.current
+    val colors = MaterialTheme.appColors
     val trained by vm.trained.collectAsState()
     val selectedId by vm.selectedExercise.collectAsState()
     val series by vm.series.collectAsState()
     var metric by remember { mutableStateOf(ExMetric.E1RM) }
     var selected by remember(selectedId, metric) { mutableIntStateOf(-1) }
+    var pickExercise by remember { mutableStateOf(false) }
+    var metricMenu by remember { mutableStateOf(false) }
 
     if (trained.isEmpty()) {
         EmptyHint("Noch keine Übungen mit abgeschlossenen Sätzen.")
         return
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        trained.take(24).forEach { t ->
-            FilterChip(selected = t.exerciseId == selectedId, onClick = { vm.selectExercise(t.exerciseId) }, label = { Text(t.name) })
+    val current = trained.firstOrNull { it.exerciseId == selectedId }
+    // Filterzeile wie in der Übungsbibliothek: farbige Auswahl-Chips mit Menü.
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f, fill = false)) {
+            de.gymtracker.ui.exercises.CategoryChip(current?.name ?: "Übung", active = true, color = colors.violet, onClick = { pickExercise = true })
         }
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        ExMetric.entries.forEach { m -> FilterChip(selected = metric == m, onClick = { metric = m }, label = { Text(m.label) }) }
+        Box {
+            de.gymtracker.ui.exercises.CategoryChip(metric.label, active = true, color = colors.coral, onClick = { metricMenu = true })
+            androidx.compose.material3.DropdownMenu(expanded = metricMenu, onDismissRequest = { metricMenu = false }) {
+                ExMetric.entries.forEach { m ->
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(m.label) }, onClick = { metric = m; metricMenu = false })
+                }
+            }
+        }
         de.gymtracker.ui.common.InfoButton(if (metric == ExMetric.VOLUME) de.gymtracker.core.glossary.GlossaryTerm.VOLUME else de.gymtracker.core.glossary.GlossaryTerm.E1RM)
     }
+
     val points = series.mapNotNull { p -> p.value(metric)?.let { p to it } }
-    if (points.size < 2) {
-        EmptyHint(
-            if (points.isEmpty()) "Für diese Auswertung gibt es noch keine Werte." else "Ein Datenpunkt reicht noch nicht für einen Verlauf: ${formatPoint(points.first().first, metric, unit)}",
-        )
-        return
-    }
-    val idx = if (selected in points.indices) selected else points.lastIndex
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            LineChart(
-                values = points.map { it.second },
-                labels = points.map { shortDate.format(it.first.time.atZone(ZoneId.systemDefault())) },
-                selected = idx,
-                onSelect = { selected = it },
-                valueText = { i -> "${dateText(points[i].first.time)} · ${formatPoint(points[i].first, metric, unit)}" },
-                description = "Liniendiagramm ${metric.label} über ${points.size} Trainings",
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(current?.name ?: "", style = MaterialTheme.typography.titleMedium, maxLines = 2)
+            current?.let {
+                Text(
+                    "${it.sessions} ${if (it.sessions == 1) "Training" else "Trainings"} · zuletzt ${it.lastAt.formatDate()}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (points.size < 2) {
+                Text(
+                    if (points.isEmpty()) "Für diese Auswertung gibt es noch keine Werte."
+                    else "Der Verlauf erscheint ab dem zweiten Training.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                val idx = if (selected in points.indices) selected else points.lastIndex
+                LineChart(
+                    values = points.map { it.second },
+                    labels = points.map { shortDate.format(it.first.time.atZone(ZoneId.systemDefault())) },
+                    selected = idx,
+                    onSelect = { selected = it },
+                    valueText = { i -> "${dateText(points[i].first.time)} · ${formatPoint(points[i].first, metric, unit)}" },
+                    description = "Liniendiagramm ${metric.label} über ${points.size} Trainings",
+                )
+            }
+        }
+    }
+    if (points.isNotEmpty()) {
+        val first = points.first().second
+        val last = points.last().second
+        val best = points.maxOf { it.second }
+        fun kg(v: Float) = unit.format(v.toDouble()) + " " + unit.symbol
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatCard("Aktuell", kg(last), Modifier.weight(1f))
+            StatCard("Bestwert", kg(best), Modifier.weight(1f))
+            StatCard(
+                "Veränderung",
+                if (points.size < 2) "–" else (if (last >= first) "+" else "") + kg(last - first),
+                Modifier.weight(1f),
             )
         }
     }
-    val first = points.first().second
-    val last = points.last().second
-    Text(
-        "Seit ${points.first().first.time.formatDate()}: ${if (last >= first) "+" else ""}${unit.format((last - first).toDouble())} ${unit.symbol}",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+
+    if (pickExercise) {
+        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { pickExercise = false }) {
+            var q by remember { mutableStateOf("") }
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Übung wählen", style = MaterialTheme.typography.titleLarge)
+                androidx.compose.material3.OutlinedTextField(
+                    value = q, onValueChange = { q = it }, singleLine = true,
+                    placeholder = { Text("Übung suchen") }, modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            androidx.compose.foundation.lazy.LazyColumn(
+                Modifier.fillMaxWidth().navigationBarsPadding(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 8.dp),
+            ) {
+                val shown = trained.filter { q.isBlank() || it.name.contains(q.trim(), ignoreCase = true) }
+                items(shown.size) { i ->
+                    val t = shown[i]
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clickable { vm.selectExercise(t.exerciseId); pickExercise = false }
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(t.name, style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                "${t.sessions} ${if (t.sessions == 1) "Training" else "Trainings"} · zuletzt ${t.lastAt.formatDate()}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (t.exerciseId == selectedId) Text("✓", color = colors.violet)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
+    Card(modifier) {
+        Column(Modifier.padding(12.dp)) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+        }
+    }
 }
 
 private fun dateText(time: Instant) = time.formatDate()

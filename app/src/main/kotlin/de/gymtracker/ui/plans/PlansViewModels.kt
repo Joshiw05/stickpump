@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -108,8 +109,16 @@ class PlansViewModel @Inject constructor(
 class ProgramBuilderViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val repo: ProgramRepository,
+    private val weekdayStore: de.gymtracker.data.settings.WeekdayStore,
 ) : ViewModel() {
     private val programId: Long = checkNotNull(savedState["id"])
+
+    /** Geplanter Wochentag je Tag-Position (eigene Zuordnung oder Standard). */
+    val weekdayOverrides: StateFlow<Map<Int, java.time.DayOfWeek>> = weekdayStore.version
+        .map { weekdayStore.overrides(programId) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, weekdayStore.overrides(programId))
+
+    fun setWeekday(dayPosition: Int, day: java.time.DayOfWeek?) = weekdayStore.set(programId, dayPosition, day)
 
     val program: StateFlow<ProgramFull?> = repo.observeFull(programId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

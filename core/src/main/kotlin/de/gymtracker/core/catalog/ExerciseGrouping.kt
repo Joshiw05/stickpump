@@ -3,7 +3,15 @@ package de.gymtracker.core.catalog
 import de.gymtracker.core.model.Equipment
 
 /** Grundübung (z. B. "Bizepscurl liegend am Kabelzug") und die Variante einer konkreten Übung (z. B. "SZ-Stange"). */
-data class ExerciseVariant(val baseKey: String, val baseName: String, val variantLabel: String)
+data class ExerciseVariant(
+    val baseKey: String,
+    val baseName: String,
+    val variantLabel: String,
+    /** Herstellergerät ("Gym80 · Butterfly (3022)"), null bei herstellerneutralen Übungen. */
+    val brand: String? = null,
+    /** Bewegung an der Maschine (vereinheitlichtes Muster, z. B. "fly_straight"); gleiche Bewegung = gleiche Übung. */
+    val motion: String? = null,
+)
 
 /**
  * Fasst Übungen zu Grundübungen zusammen. Stange, Hantelart, Griff und Attachment werden zur Variante,
@@ -54,7 +62,18 @@ object ExerciseGrouping {
      * Maschinen werden nach ihrem Bewegungsmuster gruppiert: "Brustpresse" ist die Übung,
      * Hoist, Hammer Strength oder Gym80 sind nur die Variante (welche Maschine).
      */
-    private val MACHINE_BASES: Map<String, Pair<String, String>> = mapOf(
+    private val MACHINE_BASES: Map<String, Pair<String, String>> by lazy { BASES_PLAIN + EXTRA_BASES }
+
+    /** Hoist-ROC-IT-Varianten (mit Schaukelschlitten) gruppieren wie ihr Grundmuster. */
+    private val ROC_IT = mapOf(
+        "hoist_chest_press" to "chest_press", "hoist_shoulder_press" to "shoulder_press", "hoist_dip" to "dip",
+        "hoist_pulldown" to "pulldown", "hoist_low_back" to "low_back", "hoist_leg_ext" to "leg_ext",
+        "hoist_leg_curl" to "leg_curl_seated", "hoist_leg_press" to "leg_press", "hoist_pec_fly" to "fly_straight",
+        "hoist_lateral_raise" to "lateral_raise", "hoist_inner_thigh" to "adductor", "hoist_outer_thigh" to "abductor",
+        "hoist_glute_master" to "glute_kick",
+    )
+
+    private val BASES_PLAIN: Map<String, Pair<String, String>> = mapOf(
         "chest_press" to ("chest_press" to "Brustpresse"),
         "incline_press" to ("incline_press" to "Schrägbankpresse"),
         "decline_press" to ("decline_press" to "Negativ-Brustpresse"),
@@ -96,12 +115,96 @@ object ExerciseGrouping {
         "high_row" to ("high_row" to "Rudern von oben (High Row)"),
     )
 
+    private val EXTRA_BASES: Map<String, Pair<String, String>> = mapOf(
+        // Phase 18a: gerätespezifische Muster aus dem Herstellerabgleich.
+        "dy_row" to ("high_row" to "Rudern von oben (High Row)"),
+        "incline_press_steep" to ("incline_press" to "Schrägbankpresse"),
+        "crunch_dual" to ("crunch" to "Bauchmaschine (Crunch)"),
+        "crunch_lying" to ("crunch" to "Bauchmaschine (Crunch)"),
+        "ab_swing" to ("ab_swing" to "Ab Swing"),
+        "leg_curl_kneeling" to ("leg_curl_kneeling" to "Beinbeuger kniend"),
+        "tbar_unsupported" to ("tbar" to "T-Bar-Rudern"),
+        "machine_bench_lying" to ("chest_press_lying" to "Bankdrücken an der Maschine"),
+        "fly_lying" to ("fly_lying" to "Flys liegend an der Maschine"),
+        "ghr" to ("ghr" to "Glute-Ham-Raise"),
+        "hip_thrust_machine" to ("hip_thrust_machine" to "Hip Thrust an der Maschine"),
+        "pendulum_squat" to ("squat_machine" to "Kniebeuge an der Maschine"),
+        "reverse_v_squat" to ("squat_machine" to "Kniebeuge an der Maschine"),
+        "belt_squat" to ("belt_squat" to "Belt Squat"),
+        "squat_press_lever" to ("leg_press" to "Beinpresse"),
+        "leg_press_lever" to ("leg_press" to "Beinpresse"),
+        "leg_press_seated_lever" to ("leg_press" to "Beinpresse"),
+        "glute_standing_radial" to ("glute_kick" to "Glute Kickback an der Maschine"),
+        "multi_hip_standing" to ("multi_hip" to "Hüftmaschine stehend"),
+        "assist_standing" to ("assist" to "Klimmzug/Dip mit Unterstützung"),
+        "rotary_kneeling" to ("rotary" to "Rumpfrotation an der Maschine"),
+        "hoist_triceps_press" to ("triceps" to "Trizeps an der Maschine"),
+        "hoist_biceps_curl" to ("biceps" to "Bizepscurl an der Maschine"),
+        "hoist_mid_row" to ("row" to "Rudern an der Maschine"),
+        "hoist_prone_leg_curl" to ("leg_curl_lying" to "Beinbeuger liegend"),
+        "hoist_rotary_calf" to ("calf_seated" to "Wadenheben sitzend"),
+        "hoist_abdominals" to ("crunch" to "Bauchmaschine (Crunch)"),
+    ) + ROC_IT.mapValues { (_, base) -> BASES_PLAIN.getValue(base) }
+
+    /**
+     * Herstellervarianten derselben Bewegung: Hoist-ROC-IT und gerätespezifische Muster, die sich nur im
+     * Gerät (Schaukelsitz, Hebel) unterscheiden, zählen als dieselbe Übung wie ihr Grundmuster.
+     */
+    private val SAME_MOTION: Map<String, String> = ROC_IT + mapOf(
+        "fly" to "fly_bent",
+        "hoist_triceps_press" to "triceps",
+        "hoist_biceps_curl" to "biceps",
+        "hoist_mid_row" to "row",
+        "iso_row" to "row",
+        "row_seated" to "row",
+        "hoist_prone_leg_curl" to "leg_curl_lying",
+        "hoist_rotary_calf" to "calf_seated",
+        "hoist_abdominals" to "crunch",
+        "pulldown_front" to "pulldown_front",
+    )
+
+    /** Kurzname der Bewegung, wenn eine Grundübung mehrere Bewegungen hat (z. B. Butterfly gestreckt/angewinkelt). */
+    private val MOTION_LABELS: Map<String, String> = mapOf(
+        "fly_straight" to "Arme gestreckt",
+        "fly_bent" to "Arme angewinkelt, mit Polstern",
+        "crunch" to "sitzend",
+        "crunch_lying" to "liegend",
+        "crunch_dual" to "mit getrennten Griffen",
+        "assist_dip_chin" to "kniend",
+        "assist_standing" to "stehend",
+        "glute_kick" to "kniend",
+        "glute_standing_radial" to "stehend, radial",
+        "high_row" to "hohes Rudern",
+        "dy_row" to "D.Y.-Rudern",
+        "incline_press" to "Schrägbank",
+        "incline_press_steep" to "steile Schrägbank",
+        "pulldown" to "breit",
+        "pulldown_front" to "zur Front",
+        "leg_press" to "linear",
+        "leg_press_lever" to "mit Drehpunkt",
+        "leg_press_seated_lever" to "sitzend, Hebel",
+        "squat_press_lever" to "Squat Press",
+        "squat_machine" to "Kniebeugenmaschine",
+        "pendulum_squat" to "Pendulum",
+        "reverse_v_squat" to "Reverse V",
+        "tbar" to "mit Brustauflage",
+        "tbar_unsupported" to "ohne Brustauflage",
+        "chest_press" to "Brustpresse",
+        "decline_press" to "Negativ",
+    )
+
+    /** Vereinheitlichte Bewegung eines Maschinenmusters (gleiche Bewegung = gleicher Wert). */
+    fun motionOf(pattern: String): String = SAME_MOTION[pattern] ?: pattern
+
+    /** Kurzname der Bewegung oder null, wenn keiner hinterlegt ist. */
+    fun motionLabel(motion: String): String? = MOTION_LABELS[motion]
+
     fun of(name: String, equipment: Equipment, machinePattern: String? = null): ExerciseVariant {
         if (equipment == Equipment.MACHINE) {
             MACHINE_BASES[machinePattern]?.let { (k, label) ->
                 val brand = BRAND.matchEntire(name.trim())
                 val variant = brand?.let { m -> "${m.groupValues[1]} · ${m.groupValues[2].trim()} (${m.groupValues[3]})" } ?: name.trim()
-                return ExerciseVariant("machine:$k", label, variant)
+                return ExerciseVariant("machine:$k", label, variant, brand = brand?.let { variant }, motion = motionOf(machinePattern!!))
             }
         }
         BRAND.matchEntire(name.trim())?.let { m ->

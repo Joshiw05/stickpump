@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -118,6 +119,43 @@ fun MiniLine(values: List<Double>, color: Color, modifier: Modifier = Modifier) 
 /** Kachelraster der letzten Tage (ältester oben links), 10 Spalten wie in der Referenz. */
 @Composable
 fun HabitTiles(days: List<Boolean>, on: Color, off: Color, modifier: Modifier = Modifier, columns: Int = 10, tile: Dp = 14.dp) {
+    HabitGrid(days, on, off, modifier, columns, tile)
+}
+
+/** Wochenraster: Spalten Montag bis Sonntag mit Kopfzeile, Zeilen = Wochen (aktuelle Woche unten). */
+@Composable
+fun WeekTiles(days: List<Boolean?>, on: Color, off: Color, modifier: Modifier = Modifier, tile: Dp = 10.dp) {
+    Column(modifier.clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            WEEKDAYS.forEach {
+                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.width(tile + 6.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+        }
+        val rows = (days.size + 6) / 7
+        Canvas(Modifier.fillMaxWidth().height(tile * rows + 4.dp * (rows - 1))) {
+            val t = tile.toPx()
+            val gap = 4.dp.toPx()
+            val slot = size.width / 7f
+            days.forEachIndexed { i, trained ->
+                if (trained == null) return@forEachIndexed
+                val col = i % 7
+                val row = i / 7
+                drawRoundRect(
+                    color = if (trained) on else off,
+                    topLeft = Offset(col * slot + (slot - t) / 2f, row * (t + gap)),
+                    size = Size(t, t),
+                    cornerRadius = CornerRadius(3.dp.toPx()),
+                )
+            }
+        }
+    }
+}
+
+private val WEEKDAYS = listOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
+
+@Composable
+private fun HabitGrid(days: List<Boolean>, on: Color, off: Color, modifier: Modifier, columns: Int, tile: Dp) {
     val rows = (days.size + columns - 1) / columns
     Canvas(modifier.fillMaxWidth().height(tile * rows + 4.dp * (rows - 1)).clearAndSetSemantics { }) {
         val t = tile.toPx()
@@ -146,7 +184,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun DashboardSections(
     lastSets: List<Int>,
-    habitDays: List<Boolean>,
+    habitDays: List<Boolean?>,
     daysThisWeek: Int,
     bodyWeightText: String,
     weightUnit: String,
@@ -174,7 +212,7 @@ fun DashboardSections(
                 unit = thisWeekText.substringAfter(' ', ""),
                 description = "$workoutsTitle, $habitsSubtitle: $thisWeekText",
                 modifier = Modifier.weight(1f), onClick = onOpenCalendar,
-            ) { HabitTiles(habitDays, colors.coral, colors.tileOff, tile = 8.dp) }
+            ) { WeekTiles(habitDays, colors.coral, colors.tileOff, tile = 9.dp) }
             InsightCard(
                 title = weightTitle, subtitle = weightSubtitle, value = bodyWeightText, unit = weightUnit,
                 description = "$weightTitle: $bodyWeightText $weightUnit",

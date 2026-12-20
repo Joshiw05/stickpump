@@ -97,43 +97,115 @@ P = {
    ["Aufrecht sitzen, Füße abstützen.", "Griff zum Bauch ziehen.", "Schulterblätter zusammen.", "Langsam strecken."]),
 }
 
-def m(brand, line, typ, name, pattern, model=None, de=None):
-    return dict(brand=brand, line=line, type=typ, name=name, model=model, pattern=pattern)
+# Neue Muster aus dem Herstellerabgleich (Phase 18a). Eigene Texte.
+P.update({
+ "high_row": ("Leverage_High_Row", ["UPPER_BACK"], ["LATS", "BICEPS", "REAR_DELTS"], "COMPOUND", "PULL",
+   ["Sitz so einstellen, dass die Oberschenkel fest unter dem Polster liegen.", "Griffe hoch vor dem Körper fassen, Arme gestreckt.", "Im Bogen nach unten/hinten bis neben die untere Brust ziehen.", "Kontrolliert zurück, Schulterblätter mitführen."]),
+ "dy_row": ("Leverage_High_Row", ["LATS", "UPPER_BACK"], ["BICEPS", "REAR_DELTS"], "COMPOUND", "PULL",
+   ["Brust ans Polster, Griffe im Untergriff vorn oben fassen.", "Ellbogen eng am Körper nach unten/hinten ziehen.", "Bis zur Taille ziehen, Latissimus anspannen.", "Langsam in die Dehnung zurück."]),
+ "incline_press_steep": ("Leverage_Incline_Chest_Press", ["CHEST", "FRONT_DELTS"], ["TRICEPS"], "COMPOUND", "PUSH",
+   ["Steile Lehne, Griffe auf Höhe der oberen Brust.", "Schulterblätter an die Lehne.", "Nach vorn oben drücken, Ellbogen nicht sperren.", "Kontrolliert zurück."]),
+ "crunch_dual": ("Ab_Crunch_Machine", ["ABS"], [], "ISOLATION", "PULL",
+   ["Sitz einstellen, Füße unter die Rollen.", "Griffe neben dem Kopf fassen.", "Oberkörper einrollen und gleichzeitig die Knie anheben.", "Langsam zurück, Spannung halten."]),
+ "leg_curl_kneeling": ("Lying_Leg_Curls", ["HAMSTRINGS"], ["CALVES"], "ISOLATION", "PULL",
+   ["Knie auf das Polster, Knie auf Höhe der Drehachse.", "Unterarme aufstützen, Polster an der unteren Wade.", "Ferse Richtung Gesäß beugen.", "Langsam strecken."]),
+ "tbar_unsupported": ("T-Bar_Row_with_Handle", ["UPPER_BACK", "LATS"], ["BICEPS", "REAR_DELTS", "LOWER_BACK"], "COMPOUND", "PULL",
+   ["Auf die Fußplattformen stellen, Hüfte beugen, Rücken gerade.", "Griff mit gestreckten Armen fassen.", "Zum Bauch ziehen, Ellbogen nach hinten.", "Kontrolliert senken, Rumpfhaltung bleibt."]),
+ "machine_bench_lying": ("Leverage_Chest_Press", ["CHEST"], ["FRONT_DELTS", "TRICEPS"], "COMPOUND", "PUSH",
+   ["Wie beim Bankdrücken auf die Bank legen, Füße fest am Boden.", "Griffe neben der Brust fassen.", "Nach oben drücken, bis die Arme fast gestreckt sind.", "Langsam bis neben die Brust zurück."]),
+ "fly_lying": ("Dumbbell_Flyes", ["CHEST"], ["FRONT_DELTS"], "ISOLATION", "PUSH",
+   ["Auf die Bank legen, Füße auf die Ablage.", "Griffe mit leicht gebeugten Armen seitlich fassen.", "Arme im Bogen über der Brust zusammenführen.", "Langsam öffnen bis zur Dehnung."]),
+ "hip_thrust_machine": ("Barbell_Hip_Thrust", ["GLUTES"], ["HAMSTRINGS"], "ISOLATION", "PUSH",
+   ["Schulterblätter ans Rückenpolster, Füße auf die Plattform.", "Hüftpolster auf die Hüftknochen legen.", "Hüfte bis in die Waagrechte hochschieben, Gesäß anspannen.", "Kontrolliert absenken."]),
+ "pendulum_squat": ("Hack_Squat", ["QUADS", "GLUTES"], ["HAMSTRINGS"], "COMPOUND", "PUSH",
+   ["Rücken ans Polster, Schultern unter die Polster.", "Füße auf die schräge Platte.", "Tief beugen, Knie weit nach vorn.", "Kraftvoll hochdrücken."]),
+ "squat_press_lever": ("Leg_Press", ["QUADS", "GLUTES"], ["HAMSTRINGS"], "COMPOUND", "PUSH",
+   ["Rücken ans feste Polster, Füße auf die Fußplatten.", "Griffe seitlich fassen, Sicherung lösen.", "Platten nach vorn oben wegdrücken, Knie nicht sperren.", "Kontrolliert zurück in die tiefe Position."]),
+ "reverse_v_squat": ("Hack_Squat", ["QUADS"], ["GLUTES"], "COMPOUND", "PUSH",
+   ["Gesicht zur Maschine, Brust ans Polster, Schultern unter die Polster.", "Füße auf die Plattform.", "Hüfte nach hinten unten beugen.", "Hochdrücken, Brust bleibt am Polster."]),
+ "belt_squat": ("Barbell_Squat", ["QUADS", "GLUTES"], ["HAMSTRINGS"], "COMPOUND", "PUSH",
+   ["Hüftgurt anlegen und an der Kette einhängen.", "Auf die Plattform stellen, Bügel greifen.", "Aufrecht tief beugen.", "Aus den Beinen hochdrücken."]),
+ "glute_standing_radial": ("One-Legged_Cable_Kickback", ["GLUTES"], ["HAMSTRINGS"], "ISOLATION", "PUSH",
+   ["Brust ans Polster, Griffe fassen, Standbein fest.", "Polster hinter den Oberschenkel des Arbeitsbeins.", "Bein nach hinten drücken, Gesäß anspannen.", "Langsam zurück."]),
+ "multi_hip_standing": ("Thigh_Abductor", ["ABDUCTORS"], ["GLUTES"], "ISOLATION", "PUSH",
+   ["Plattform so einstellen, dass die Hüfte auf Höhe der Drehachse liegt.", "Polster außen über dem Knie, Griffe fassen.", "Bein seitlich abspreizen, Oberkörper bleibt ruhig.", "Langsam zurück."]),
+ "crunch_lying": ("Ab_Crunch_Machine", ["ABS"], [], "ISOLATION", "PULL",
+   ["Auf den Rücken legen, Griffe fassen.", "Polster auf die obere Brust.", "Schultern einrollen, Bauch anspannen.", "Langsam ablegen."]),
+ "ab_swing": ("Ab_Crunch_Machine", ["ABS"], [], "ISOLATION", "PULL",
+   ["Auf den Pendelsitz knien, Unterarme auf die Polster.", "Füße am Polster einhaken.", "Knie nach vorn oben zur Brust ziehen, Rücken runden.", "Kontrolliert zurückschwingen."]),
+ "leg_press_lever": ("Leg_Press", ["QUADS"], ["GLUTES", "HAMSTRINGS"], "COMPOUND", "PUSH",
+   ["Rücken und Gesäß an die Lehne.", "Füße schulterbreit auf die Platte.", "Platte im Bogen wegdrücken, Knie nicht sperren.", "Kontrolliert zurück."]),
+ "leg_press_seated_lever": ("Leg_Press", ["QUADS"], ["GLUTES", "HAMSTRINGS"], "COMPOUND", "PUSH",
+   ["Aufrecht sitzen, Rücken an der Lehne.", "Füße auf die beiden Platten.", "Nach vorn wegdrücken, auch einbeinig möglich.", "Langsam zurück."]),
+ "assist_standing": ("Dip_Machine", ["LATS", "TRICEPS"], ["BICEPS", "CHEST"], "COMPOUND", "PULL",
+   ["Gegengewicht wählen (mehr Gewicht = leichter).", "Auf die Fußplatte stellen, Griffe fassen.", "Klimmzug oder Dip ausführen, die Platte schiebt mit.", "Langsam zurück."]),
+ "rotary_kneeling": ("Torso_Rotation", ["ABS"], [], "ISOLATION", "PULL",
+   ["Auf das Kniepolster knien, Brust ans Polster.", "Griffe fassen, Schultern bleiben gerade.", "Becken mit der Kniebank zur Seite drehen.", "Kontrolliert zurück, Seite wechseln."]),
+ "hoist_triceps_press": ("Machine_Triceps_Extension", ["TRICEPS"], [], "ISOLATION", "PUSH",
+   ["Rücken an die Lehne, Griffe neben dem Kopf fassen.", "Ellbogen ruhig halten.", "Griffe nach vorn strecken, der Sitz schaukelt mit nach hinten.", "Kontrolliert zurück."]),
+ "hoist_biceps_curl": ("Machine_Bicep_Curl", ["BICEPS"], ["FOREARMS"], "ISOLATION", "PULL",
+   ["Rücken an die Lehne, Kabelgriffe fassen.", "Ellbogen am Körper halten.", "Griffe zu den Schultern curlen, der Sitz schaukelt nach hinten.", "Langsam strecken."]),
+ "hoist_mid_row": ("Seated_Cable_Rows", ["UPPER_BACK"], ["LATS", "BICEPS", "REAR_DELTS"], "COMPOUND", "PULL",
+   ["Füße auf die Stützen, Oberkörper frei.", "Griffe mit gestreckten Armen fassen.", "Zum Bauch ziehen, der Sitz hebt und kippt nach hinten.", "Kontrolliert zurück."]),
+ "hoist_prone_leg_curl": ("Lying_Leg_Curls", ["HAMSTRINGS"], ["CALVES"], "ISOLATION", "PULL",
+   ["Bäuchlings auflegen, Knie an der Drehachse.", "Knöchel unter die Rollen, Griffe fassen.", "Fersen zum Gesäß beugen, der Oberkörper taucht mit ab.", "Langsam strecken."]),
+ "hoist_rotary_calf": ("Seated_Calf_Raise", ["CALVES"], [], "ISOLATION", "PUSH",
+   ["Sitz auf die Beinlänge einstellen, Ballen auf die Platten.", "Beine fast gestreckt.", "Platten mit den Ballen wegdrücken.", "Langsam zurück in die Dehnung."]),
+ "hoist_abdominals": ("Ab_Crunch_Machine", ["ABS"], [], "ISOLATION", "PULL",
+   ["Rücken an die Lehne, Füße hinter die Rollen.", "Griffe über dem Kopf fassen.", "Griffe nach unten ziehen und die Knie anheben.", "Kontrolliert zurück."]),
+})
+# Hoist-ROC-IT-Varianten mit Schaukelschlitten teilen Muskeln/Texte mit ihrem Grundmuster.
+BASE = {
+ "hoist_chest_press": "chest_press", "hoist_shoulder_press": "shoulder_press", "hoist_dip": "dip", "hoist_pulldown": "pulldown",
+ "hoist_low_back": "low_back", "hoist_leg_ext": "leg_ext", "hoist_leg_curl": "leg_curl_seated", "hoist_leg_press": "leg_press",
+ "hoist_pec_fly": "fly_straight", "hoist_lateral_raise": "lateral_raise", "hoist_inner_thigh": "adductor",
+ "hoist_outer_thigh": "abductor", "hoist_glute_master": "glute_kick",
+}
+for k, v in BASE.items():
+    P[k] = P[v]
+
+def m(brand, line, typ, name, pattern, model=None, de=None, id_model=None):
+    """[id_model]: Modell für die ID (stabil halten, wenn das Modell erst später ergänzt wurde)."""
+    return dict(brand=brand, line=line, type=typ, name=name, model=model, pattern=pattern,
+                id_model=model if id_model is None else (id_model or None))
 
 H, HS, G = "Hoist", "Hammer Strength", "Gym80"
 M = []
 # Hoist ROC-IT Selectorized (Modellnummern laut hoistfitness.com)
+# Muster laut Abgleich mit hoistfitness.com/johnsonfitness.com: ROC-IT-Geräte schaukeln (hoist_*), Phase 18a.
 for model, name, pat in [
- ("RS-1103","Triceps Extension","triceps"),("RS-1502","Lateral Raise","lateral_raise"),("RS-2101","Seated Dip","dip"),
- ("RS-2102","Biceps Curl","biceps"),("RS-2201","Lat Pulldown","pulldown"),("RS-2203","Seated Mid Row","row_seated"),
- ("RS-2204","Low Back","low_back"),("RS-2301","Chest Press","chest_press"),("RS-2302","Pec Fly","fly_straight"),
- ("RS-2401","Leg Extension","leg_ext"),("RS-2402","Leg Curl","leg_curl_seated"),("RS-2403","Leg Press","leg_press"),
- ("RS-2406","Inner Thigh","adductor"),("RS-2407","Outer Thigh","abductor"),("RS-2408","Prone Leg Curl","leg_curl_lying"),
- ("RS-2412","Glute Master","glute_kick"),("RS-2415","Rotary Calf","calf_seated"),("RS-2501","Shoulder Press","shoulder_press"),
- ("RS-2601","Abdominals","crunch"),("RS-2602","Rotary Torso","rotary"),("RS-2700","Chin/Dip Assist","assist_dip_chin")]:
+ ("RS-1103","Triceps Extension","hoist_triceps_press"),("RS-1502","Lateral Raise","hoist_lateral_raise"),("RS-2101","Seated Dip","hoist_dip"),
+ ("RS-2102","Biceps Curl","hoist_biceps_curl"),("RS-2201","Lat Pulldown","hoist_pulldown"),("RS-2203","Seated Mid Row","hoist_mid_row"),
+ ("RS-2204","Low Back","hoist_low_back"),("RS-2301","Chest Press","hoist_chest_press"),("RS-2302","Pec Fly","hoist_pec_fly"),
+ ("RS-2401","Leg Extension","hoist_leg_ext"),("RS-2402","Leg Curl","hoist_leg_curl"),("RS-2403","Leg Press","hoist_leg_press"),
+ ("RS-2406","Inner Thigh","hoist_inner_thigh"),("RS-2407","Outer Thigh","hoist_outer_thigh"),("RS-2408","Prone Leg Curl","hoist_prone_leg_curl"),
+ ("RS-2412","Glute Master","hoist_glute_master"),("RS-2415","Rotary Calf","hoist_rotary_calf"),("RS-2501","Shoulder Press","hoist_shoulder_press"),
+ ("RS-2601","Abdominals","hoist_abdominals"),("RS-2602","Rotary Torso","rotary_kneeling"),("RS-2700","Chin/Dip Assist","assist_standing")]:
     M.append(m(H, "ROC-IT Selectorized", "STACK", name, pat, model))
 # Hammer Strength MTS (Select)
-for name, pat in [("MTS Abdominal Crunch","crunch"),("MTS Iso-Lateral Biceps Curl","biceps"),("MTS Iso-Lateral Chest Press","chest_press"),
- ("MTS Iso-Lateral Decline Press","decline_press"),("MTS Iso-Lateral Front Pulldown","pulldown_front"),("MTS Iso-Lateral High Row","high_row"),
- ("MTS Iso-Lateral Incline Press","incline_press"),("MTS Iso-Lateral Row","iso_row"),("MTS Iso-Lateral Shoulder Press","shoulder_press"),
- ("MTS Iso-Lateral Triceps Extension","triceps"),("MTS Iso-Lateral Leg Extension","leg_ext"),("MTS Iso-Lateral Kneeling Leg Curl","leg_curl_lying")]:
-    M.append(m(HS, "MTS (Select)", "STACK", name, pat))
+# Produktcodes laut lifefitness.com (Phase 18a ergänzt; die ID bleibt ohne Code, damit bestehende Übungen erhalten bleiben).
+for model, name, pat in [("MTSAB","MTS Abdominal Crunch","crunch_dual"),("MTSBC","MTS Iso-Lateral Biceps Curl","biceps"),("MTSCP","MTS Iso-Lateral Chest Press","chest_press"),
+ ("MTSDP","MTS Iso-Lateral Decline Press","decline_press"),("MTSFP","MTS Iso-Lateral Front Pulldown","pulldown_front"),("MTSHR","MTS Iso-Lateral High Row","high_row"),
+ ("MTSIP","MTS Iso-Lateral Incline Press","incline_press"),("MTSRW","MTS Iso-Lateral Row","iso_row"),("MTSSP","MTS Iso-Lateral Shoulder Press","shoulder_press"),
+ ("MTSTE","MTS Iso-Lateral Triceps Extension","triceps"),("MTSLE","MTS Iso-Lateral Leg Extension","leg_ext"),("MTSKC","MTS Iso-Lateral Kneeling Leg Curl","leg_curl_kneeling")]:
+    M.append(m(HS, "MTS (Select)", "STACK", name, pat, model, id_model=""))
 # Hammer Strength Plate-Loaded
-for name, pat in [("4-Way Neck","neck"),("T-Bar Row","tbar"),("Iso-Lateral Bench Press","chest_press"),("Abdominal / Oblique Crunch","crunch"),
- ("Iso-Lateral Chest / Back","chest_press"),("Iso-Lateral D.Y. Row","iso_row"),("Iso-Lateral Decline Chest Press","decline_press"),
- ("Iso-Lateral Front Lat Pulldown","pulldown_front"),("Iso-Lateral High Row","high_row"),("Iso-Lateral Horizontal Bench Press","chest_press"),
- ("Iso-Lateral Incline Press","incline_press"),("Iso-Lateral Low Row","low_row"),("Iso-Lateral Row","iso_row"),
- ("Iso-Lateral Shoulder Press","shoulder_press"),("Iso-Lateral Super Incline Press","incline_press"),("Iso-Lateral Wide Chest","fly"),
- ("Iso-Lateral Wide Pulldown","pulldown"),("Lateral Raise","lateral_raise"),("Pullover","pullover"),("Seated Biceps","biceps"),
- ("Seated Dip","dip"),("Seated / Standing Shrug","shrug"),("Super Fly","fly_straight"),("Iso-Lateral T-Bar Row","tbar"),
- ("Glute Ham / Reverse Hyper","glute_ham"),("Glute Drive","glute_kick"),("Iso-Lateral Leg Curl","leg_curl_lying"),
- ("Hack Squat","hack"),("Linear Leg Press","leg_press"),("Seated Calf Raise","calf_seated"),("Iso-Lateral Leg Extension","leg_ext"),
- ("Pendulum-X Squat","squat_machine"),("Super Squat Press","squat_machine"),("Reverse V-Squat","squat_machine"),("Belt Squat","squat_machine")]:
-    M.append(m(HS, "Plate-Loaded", "PLATE", name, pat))
+for model, name, pat in [("PL-4W","4-Way Neck","neck"),("PL-TBR-01","T-Bar Row","tbar_unsupported"),("IL-BP","Iso-Lateral Bench Press","chest_press"),
+ ("PL-AB","Abdominal / Oblique Crunch","crunch"),
+ ("IL-CB","Iso-Lateral Chest / Back","chest_press"),("IL-DRW","Iso-Lateral D.Y. Row","dy_row"),("IL-DCP","Iso-Lateral Decline Chest Press","decline_press"),
+ ("IL-PD","Iso-Lateral Front Lat Pulldown","pulldown_front"),("IL-HR","Iso-Lateral High Row","high_row"),("IL-HBP","Iso-Lateral Horizontal Bench Press","machine_bench_lying"),
+ ("IL-IP","Iso-Lateral Incline Press","incline_press"),("IL-LR","Iso-Lateral Low Row","low_row"),("IL-ROW","Iso-Lateral Row","iso_row"),
+ ("IL-SP","Iso-Lateral Shoulder Press","shoulder_press"),("IL-FMP","Iso-Lateral Super Incline Press","incline_press_steep"),("IL-WC","Iso-Lateral Wide Chest","decline_press"),
+ ("IL-WPD","Iso-Lateral Wide Pulldown","pulldown"),("PL-LR","Lateral Raise","lateral_raise"),("PL-PO","Pullover","pullover"),("PL-BI","Seated Biceps","biceps"),
+ ("PL-DIP","Seated Dip","dip"),("PL-SH","Seated / Standing Shrug","shrug"),("PL-FLY","Super Fly","fly_lying"),("IL-TBR","Iso-Lateral T-Bar Row","tbar"),
+ ("PL-GHRH","Glute Ham / Reverse Hyper","glute_ham"),("PL-GLD","Glute Drive","hip_thrust_machine"),("IL-LC","Iso-Lateral Leg Curl","leg_curl_lying"),
+ ("PL-HSQ2","Hack Squat","hack"),("HSLLP","Linear Leg Press","leg_press"),("PL-CALF","Seated Calf Raise","calf_seated"),("IL-LE","Iso-Lateral Leg Extension","leg_ext"),
+ ("PL-XSQ","Pendulum-X Squat","pendulum_squat"),("PL-SSP","Super Squat Press","squat_press_lever"),("PL-RVSQ","Reverse V-Squat","reverse_v_squat"),("PL-BSQ","Belt Squat","belt_squat")]:
+    M.append(m(HS, "Plate-Loaded", "PLATE", name, pat, model, id_model=""))
 # Gym80 Sygnum (Weight Stack) – Nummern laut gym80.de
 for model, name, pat in [
  ("3001","Leg Extension","leg_ext"),("3002","Lying Leg Curl","leg_curl_lying"),("3003","Seated Leg Curl","leg_curl_seated"),
- ("3004","Kneeling Glutes Kick","glute_kick"),("3005","Gluteus Kick Radial","glute_kick"),("3006","Total Hip Machine","abductor"),
+ ("3004","Kneeling Glutes Kick","glute_kick"),("3005","Gluteus Kick Radial","glute_standing_radial"),("3006","Total Hip Machine","multi_hip_standing"),
  ("3007","Lower Back Machine","low_back"),("3008","Abdominal Crunch","crunch"),("3010","Biceps Machine","biceps"),
  ("3011","Triceps Extension","triceps"),("3012N","Pull Over Machine","pullover"),("3013","Standing Leg Curl","leg_curl_standing"),
  ("3014","Chest Crossover Machine","chest_lever_seated"),("3016","Seated Chest Press","chest_press"),
@@ -143,10 +215,10 @@ for model, name, pat in [
 # Gym80 Pure Kraft (Plate-Loaded)
 for model, name, pat in [
  ("4018","T-Bar Row","tbar"),("4023","45 Degrees Linear Leg Press","leg_press"),("4026","Seated Calf Raise","calf_seated"),
- ("4038N","Squat Machine","squat_machine"),("4159N","Hack Squat","hack"),("4307","Lying Abdominal","crunch"),
- ("4311","Lat Pulldown Dual","pulldown"),("4314","Seated Leg Press Dual","leg_press"),("4317","Ab Swing","crunch"),
- ("4318","Bent Over Row","iso_row"),("4319","Low Row Dual","low_row"),("4320","Shoulder Press Dual","shoulder_press"),
- ("4321","Gluteus Kick Machine","glute_kick"),("4322","Seated Row Dual","row_seated"),("4324","45 Degrees Pivot Leg Press","leg_press"),
+ ("4038N","Squat Machine","squat_machine"),("4159N","Hack Squat","hack"),("4307","Lying Abdominal","crunch_lying"),
+ ("4311","Lat Pulldown Dual","pulldown"),("4314","Seated Leg Press Dual","leg_press_seated_lever"),("4317","Ab Swing","ab_swing"),
+ ("4318","Bent Over Row","tbar_unsupported"),("4319","Low Row Dual","low_row"),("4320","Shoulder Press Dual","shoulder_press"),
+ ("4321","Gluteus Kick Machine","glute_kick"),("4322","Seated Row Dual","row_seated"),("4324","45 Degrees Pivot Leg Press","leg_press_lever"),
  ("4325","Shoulder Lateral Raise Dual","lateral_raise")]:
     M.append(m(G, "Pure Kraft", "PLATE", name, pat, model))
 
@@ -157,7 +229,7 @@ for x in M:
     if not imgs:
         sys.exit(f"keine Bilder für {ref}")
     slug = lambda s: "".join(c if c.isalnum() else "-" for c in s.lower()).strip("-")
-    mid = "-".join(filter(None, [slug(x["brand"]), slug(x["line"]), slug(x["model"] or ""), slug(x["name"])]))
+    mid = "-".join(filter(None, [slug(x["brand"]), slug(x["line"]), slug(x["id_model"] or ""), slug(x["name"])]))
     mid = "-".join(p for p in mid.split("-") if p)
     assert mid not in seen, mid
     seen.add(mid)

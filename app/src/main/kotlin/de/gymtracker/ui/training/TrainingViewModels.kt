@@ -55,6 +55,7 @@ class TrainingViewModel @Inject constructor(
     private val repo: WorkoutRepository,
     private val programs: ProgramRepository,
     private val gyms: GymRepository,
+    private val weekdayStore: de.gymtracker.data.settings.WeekdayStore,
 ) : ViewModel() {
 
     val gymList: StateFlow<List<GymProfileWithStacks>> = gyms.observeAll()
@@ -67,8 +68,9 @@ class TrainingViewModel @Inject constructor(
         repo.observeRunning(),
         repo.observeHistory(),
         programs.observePrograms(false),
-    ) { _, _, _ -> }
-        .map { programs.nextDay() }
+        weekdayStore.version,
+    ) { _, _, _, _ -> }
+        .map { programs.nextDay(java.time.LocalDate.now().dayOfWeek, weekdayStore::overrides) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Startet eine Session aus dem gewählten Plantag. */

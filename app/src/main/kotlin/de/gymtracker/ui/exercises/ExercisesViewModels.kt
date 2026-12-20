@@ -31,9 +31,34 @@ import javax.inject.Inject
 /** Eine konkrete Übung als Variante einer Grundübung. */
 data class ExerciseVariantItem(val item: ExerciseWithMuscles, val label: String)
 
+/**
+ * Eine Ausführung einer Maschinen-Grundübung: die herstellerneutrale Übung ([generic], fehlt sie, wird sie
+ * bei Auswahl angelegt) und die Herstellergeräte derselben Bewegung als optionale Auswahl.
+ */
+data class MachineChoice(
+    val title: String,
+    val motion: String,
+    val generic: ExerciseVariantItem?,
+    val brands: List<ExerciseVariantItem>,
+) {
+    /** Vorschaubild/Animation: die neutrale Übung, sonst das erste Gerät. */
+    val preview: ExerciseWithMuscles get() = (generic ?: brands.first()).item
+}
+
+/** Varianten für eine Seite oder beide (siehe ExercisesViewModel.addableVariants). */
+private val LIMB_LABELS = setOf("Einarmig", "Beidarmig", "Abwechselnd", "Einbeinig")
+
 /** Grundübung mit ihren Varianten (mindestens eine). */
-data class ExerciseGroup(val key: String, val name: String, val variants: List<ExerciseVariantItem>) {
+data class ExerciseGroup(
+    val key: String,
+    val name: String,
+    val variants: List<ExerciseVariantItem>,
+    /** Nur bei Maschinen: gleiche Bewegungen zusammengefasst, Hersteller optional. Sonst leer. */
+    val machineChoices: List<MachineChoice> = emptyList(),
+) {
     val first: ExerciseWithMuscles get() = variants.first().item
+    /** Anzahl der wählbaren Ausführungen (bei Maschinen ohne die optionalen Herstellergeräte). */
+    val choiceCount: Int get() = if (machineChoices.isNotEmpty()) machineChoices.size else variants.size
 }
 
 @HiltViewModel
@@ -79,7 +104,11 @@ class ExercisesViewModel @Inject constructor(
             }
             .combine(gymOnly) { list, only -> list to only }
             .combine(gymEquipment) { (list, only), available ->
-                if (only && available != null) list.filter { it.exercise.equipment in available } else list
+                if (only && available != null) list.filter { e ->
+                    // Maschinen und Übungen mit eigenem Gerät: Equipment genügt; freie Übungen mit Bank brauchen die Hantelbank.
+                    e.exercise.equipment in available &&
+                        (Equipment.BENCH in available || e.exercise.equipment == Equipment.MACHINE || !de.gymtracker.core.machines.MotionResolver.needsBench(catalog.motionFor(e.exercise, e.primary)))
+                } else list
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -101,9 +130,70 @@ class ExercisesViewModel @Inject constructor(
             .map { (key, items) ->
                 val variants = items.map { ExerciseVariantItem(it, variantOf(it).variantLabel) }
                     .sortedWith(compareBy({ it.item.exercise.isCustom }, { it.label }))
-                ExerciseGroup(key, variantOf(items.first()).baseName, variants)
+                ExerciseGroup(key, variantOf(items.first()).baseName, variants, if (key.startsWith("machine:")) machineChoices(variants) else emptyList())
             }
             .sortedBy { it.name.lowercase() }
+
+    /**
+     * Fasst Maschinenvarianten nach Bewegung zusammen: jede herstellerneutrale Übung ist eine Ausführung,
+     * Herstellergeräte hängen als optionale Auswahl an der ersten neutralen Übung derselben Bewegung.
+     * Bewegungen nur mit Herstellergeräten bekommen eine neutrale Ausführung, die bei Auswahl angelegt wird.
+     */
+    private fun machineChoices(variants: List<ExerciseVariantItem>): List<MachineChoice> {
+        val info = variants.map { it to variantOf(it.item) }
+        val neutral = info.filter { it.second.brand == null }
+        val branded = info.filter { it.second.brand != null }
+        val motions = info.mapNotNull { it.second.motion }.distinct()
+        val base = info.first().second.baseName
+        fun titleFor(motion: String) =
+            if (motions.size > 1) de.gymtracker.core.catalog.ExerciseGrouping.motionLabel(motion)?.let { "$base ($it)" } ?: base else base
+        // Geräte hängen an der neutralen Übung derselben Bewegung, deren Name am besten passt
+        // (z. B. Wadenmaschine an "Wadenheben stehend", nicht an "Schulterheben an der Wadenmaschine").
+        fun words(n: String) = n.lowercase().split(Regex("""[^a-zäöüß]+""")).filter { it.length > 3 }.toSet()
+        val home = branded.associate { (b, ev) ->
+            val candidates = neutral.filter { it.second.motion == ev.motion }
+            val bw = words(b.item.exercise.name)
+            b.item.exercise.id to candidates.maxByOrNull { c -> words(c.first.item.exercise.name).count { w -> bw.any { it.startsWith(w) || w.startsWith(it) } } }?.first?.item?.exercise?.id
+        }
+        val choices = mutableListOf<MachineChoice>()
+        val taken = mutableSetOf<String>()
+        neutral.forEach { (v, ev) ->
+            val motion = ev.motion.orEmpty()
+            taken += motion
+            val brands = branded.filter { home[it.first.item.exercise.id] == v.item.exercise.id }.map { it.first }
+            choices += MachineChoice(v.item.exercise.name, motion, v, brands)
+        }
+        branded.groupBy { it.second.motion.orEmpty() }
+            .filterKeys { it !in taken }
+            .forEach { (motion, items) -> choices += MachineChoice(titleFor(motion), motion, null, items.map { it.first }) }
+        return choices
+    }
+
+    /**
+     * Legt die herstellerneutrale Übung einer Ausführung an (Kopie des ersten Geräts ohne Hersteller,
+     * Animation über das Bewegungsmuster) oder findet die schon angelegte, und meldet die ID.
+     */
+    fun pickNeutral(choice: MachineChoice, onPicked: (Long) -> Unit) {
+        choice.generic?.let { onPicked(it.item.exercise.id); return }
+        // Ohne Schaukelsitz (Hoist ROC-IT), wenn es ein anderes Gerät derselben Bewegung gibt.
+        fun patternOf(e: ExerciseWithMuscles) = catalog.motionFor(e.exercise.externalId)?.id ?: catalog.motionFor(e.exercise, e.primary).id
+        val src = choice.brands.firstOrNull { !patternOf(it.item).startsWith("hoist_") }?.item ?: choice.brands.first().item
+        val pattern = patternOf(src)
+        val externalId = de.gymtracker.data.machines.MachineCatalog.PATTERN_PREFIX + pattern
+        viewModelScope.launch {
+            val existing = repo.getByExternalId(externalId)
+            if (existing?.isArchived == true) repo.setArchived(existing.id, false)
+            val id = existing?.id ?: repo.save(
+                src.exercise.copy(
+                    id = 0, externalId = externalId, name = choice.title, nameEn = "",
+                    imagePaths = emptyList(), videoUri = null, notes = "", isArchived = false, isCustom = true,
+                ),
+                src.primary.toSet(),
+                src.secondary.toSet(),
+            )
+            onPicked(id)
+        }
+    }
 
     /** Varianten, die für eine Grundübung zusätzlich angelegt werden können (fehlende Stangen/Attachments). */
     fun addableVariants(group: ExerciseGroup): List<String> {
@@ -113,12 +203,35 @@ class ExercisesViewModel @Inject constructor(
             group.key.startsWith("free:") -> de.gymtracker.core.catalog.ExerciseGrouping.FREE_IMPLEMENTS.keys.toList()
             else -> emptyList()
         }
-        return options.filter { o -> existing.none { o.lowercase() in it } }
+        return (options + limbOptions(group)).filter { o -> existing.none { o.lowercase() in it } }
+    }
+
+    /**
+     * Ausführungsvarianten für eine Seite oder beide: Oberkörper mit Kurzhantel, Kettlebell oder Kabel
+     * einarmig/beidarmig (Kurzhantel und Kettlebell auch abwechselnd), Beine an Kabel und Maschine einbeinig.
+     * Die Animation zeigt die Variante über den Namen (MotionResolver.limbModeOf).
+     */
+    private fun limbOptions(group: ExerciseGroup): List<String> {
+        val ex = group.first.exercise
+        if (ex.category != de.gymtracker.core.model.ExerciseCategory.STRENGTH) return emptyList()
+        val regions = group.first.primary.map { it.region }.toSet()
+        val legs = de.gymtracker.core.model.BodyRegion.LEGS in regions
+        val upper = regions.any { it != de.gymtracker.core.model.BodyRegion.LEGS && it != de.gymtracker.core.model.BodyRegion.CORE }
+        val equipment = group.variants.map { it.item.exercise.equipment }.toSet()
+        val free = equipment.any { it == Equipment.DUMBBELL || it == Equipment.KETTLEBELL }
+        return buildList {
+            if (upper && !legs && (free || Equipment.CABLE in equipment)) {
+                add("Einarmig"); add("Beidarmig")
+                if (free) add("Abwechselnd")
+            }
+            if (legs && (Equipment.CABLE in equipment || Equipment.MACHINE in equipment)) add("Einbeinig")
+        }
     }
 
     /** Legt die Grundübung mit einer neuen Stange oder einem Attachment als eigene Übung an und meldet die ID. */
     fun addVariant(group: ExerciseGroup, label: String, onCreated: (Long) -> Unit) {
-        val base = group.first
+        // Seitenvarianten (einarmig …) mit der Kurzhantel-/Kettlebell-Version als Vorlage, sonst die erste Variante.
+        val base = group.variants.firstOrNull { label in LIMB_LABELS && it.item.exercise.equipment in setOf(Equipment.DUMBBELL, Equipment.KETTLEBELL, Equipment.CABLE) }?.item ?: group.first
         val equipment = if (group.key.startsWith("free:")) {
             de.gymtracker.core.catalog.ExerciseGrouping.FREE_IMPLEMENTS[label] ?: base.exercise.equipment
         } else base.exercise.equipment

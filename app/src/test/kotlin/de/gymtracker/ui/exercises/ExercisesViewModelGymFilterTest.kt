@@ -22,6 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -84,6 +85,26 @@ class ExercisesViewModelGymFilterTest {
         val rope = after.single { it.key == cable.key }.variants.single { it.label == "Seil" }
         assertEquals(created, rope.item.exercise.id)
         assertEquals(Equipment.CABLE, rope.item.exercise.equipment)
+        collector.cancel()
+    }
+
+    @Test
+    fun limbVariantsCanBeAddedForDumbbellCurl() = runTest {
+        val repo = ExerciseRepository(db.exerciseDao())
+        repo.save(ExerciseEntity(name = "Bizepscurl mit Kurzhanteln", equipment = Equipment.DUMBBELL), setOf(de.gymtracker.core.model.Muscle.BICEPS), emptySet())
+        val vm = ExercisesViewModel(repo, GymRepository(db), de.gymtracker.data.machines.MachineCatalog(ApplicationProvider.getApplicationContext()))
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.groups.collect {} }
+        val g = vm.groups.first { it.isNotEmpty() }.single()
+        val addable = vm.addableVariants(g)
+        assertTrue(listOf("Einarmig", "Beidarmig", "Abwechselnd").all { it in addable }, addable.toString())
+        val done = kotlinx.coroutines.CompletableDeferred<Long>()
+        vm.addVariant(g, "Einarmig") { done.complete(it) }
+        val id = done.await()
+        val created = repo.get(id)!!
+        assertEquals(Equipment.DUMBBELL, created.exercise.equipment)
+        val motion = de.gymtracker.data.machines.MachineCatalog(ApplicationProvider.getApplicationContext()).motionFor(created.exercise, created.primary)
+        assertEquals(de.gymtracker.core.machines.LimbMode.SINGLE, motion.limbMode)
+        assertTrue("Einarmig" !in vm.addableVariants(vm.groups.first { gs -> gs.single().variants.size == 2 }.single()))
         collector.cancel()
     }
 }

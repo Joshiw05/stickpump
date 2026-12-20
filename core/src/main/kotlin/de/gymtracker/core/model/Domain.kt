@@ -12,6 +12,8 @@ enum class Equipment(val label: String) {
     BODYWEIGHT("Körpergewicht"),
     BANDS("Bänder"),
     OTHER("Sonstiges"),
+    /** Nur Gym-Ausstattung: Hantelbank (flach/schräg). Übungen selbst haben nie dieses Equipment. */
+    BENCH("Hantelbank"),
 }
 
 /** Rolle eines Muskels in einer Übung. Für Volumen: primär 1,0, sekundär 0,5 (konfigurierbar). */

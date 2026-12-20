@@ -185,5 +185,39 @@ class ExerciseSeederTest {
         job.coroutineContext[kotlinx.coroutines.Job]?.cancel()
     }
 
+    @Test
+    fun machineGroupsMergeSameMotionAndOfferBrandsOptionally() = runTest {
+        seeder.seed()
+        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), de.gymtracker.data.repo.GymRepository(db), de.gymtracker.data.machines.MachineCatalog(context))
+        val job = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).also {
+            it.launch { vm.groups.collect {} }
+        }
+        val groups = vm.groups.first { it.isNotEmpty() }
+        val dump = groups.filter { it.machineChoices.isNotEmpty() }.joinToString("\n") { g ->
+            "## ${g.name}\n" + g.machineChoices.joinToString("\n") { c -> "  ${c.title} [${c.generic?.item?.exercise?.name ?: "neu"}] <- " + c.brands.joinToString(" | ") { it.label } }
+        }
+        System.getenv("DUMP_DIR")?.let { java.io.File(it, "machine_choices.txt").writeText(dump) }
+        val fly = groups.single { it.key == "machine:fly" }
+        assertEquals(2, fly.machineChoices.size, dump)
+        val straight = fly.machineChoices.single { it.generic != null }
+        assertEquals(2, straight.brands.size)
+        val bent = fly.machineChoices.single { it.generic == null }
+        assertEquals("Butterfly (Arme angewinkelt, mit Polstern)", bent.title)
+        assertEquals(1, bent.brands.size)
+        // Neutrale Ausführung wird einmal angelegt und danach wiederverwendet.
+        val createdD = kotlinx.coroutines.CompletableDeferred<Long>()
+        vm.pickNeutral(bent) { createdD.complete(it) }
+        val created = createdD.await()
+        val again = vm.groups.first { l -> l.single { it.key == "machine:fly" }.machineChoices.all { it.generic != null } }
+        val merged = again.single { it.key == "machine:fly" }
+        assertEquals(2, merged.machineChoices.size)
+        assertEquals(created, merged.machineChoices.single { it.motion == "fly_bent" }.generic!!.item.exercise.id)
+        assertEquals("fly", de.gymtracker.data.machines.MachineCatalog(context).motionFor(merged.machineChoices.single { it.motion == "fly_bent" }.generic!!.item.exercise).id)
+        val second = kotlinx.coroutines.CompletableDeferred<Long>()
+        vm.pickNeutral(bent) { second.complete(it) }
+        assertEquals(created, second.await())
+        job.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+    }
+
     private val TOTAL get() = 887 + de.gymtracker.data.machines.MachineCatalog(context).seeds.size
 }

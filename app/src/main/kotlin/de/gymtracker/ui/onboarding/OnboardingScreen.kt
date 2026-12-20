@@ -78,9 +78,9 @@ import de.gymtracker.ui.settings.AutoBackupViewModel
 import de.gymtracker.ui.settings.HealthSetupResult
 import de.gymtracker.ui.settings.rememberHealthConnectSetup
 
-private const val PAGES = 5
+private const val PAGES = 6
 
-/** Erststart: Begrüßung, Trainingsplan, Health Connect, Sicherung, fertig. Jeder Schritt lässt sich überspringen. */
+/** Erststart: Begrüßung, Mann/Frau, Trainingsplan, Health Connect, Sicherung, fertig. Jeder Schritt lässt sich überspringen. */
 @Composable
 fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hiltViewModel()) {
     var page by rememberSaveable { mutableIntStateOf(0) }
@@ -116,9 +116,10 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
                 ) {
                     when (p) {
                         0 -> WelcomePage()
-                        1 -> PlanPage(viewModel)
-                        2 -> HealthPage(viewModel)
-                        3 -> BackupPage()
+                        1 -> AboutPage(viewModel)
+                        2 -> PlanPage(viewModel)
+                        3 -> HealthPage(viewModel)
+                        4 -> BackupPage()
                         else -> DonePage(viewModel)
                     }
                 }
@@ -161,9 +162,36 @@ private fun WelcomePage() {
         style = MaterialTheme.typography.bodyLarge,
     )
     Text(
-        "In drei kurzen Schritten richten wir ein: einen Trainingsplan, die Verbindung zu Health Connect und eine Sicherung deiner Daten. " +
+        "In wenigen kurzen Schritten richten wir ein: ein paar Angaben zu dir, einen Trainingsplan, die Verbindung zu Health Connect und eine Sicherung deiner Daten. " +
             "Alles lässt sich überspringen und später in den Einstellungen ändern.",
         style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun AboutPage(viewModel: OnboardingViewModel) {
+    val sex by viewModel.sex.collectAsState()
+    Text("Über dich", style = MaterialTheme.typography.headlineSmall)
+    Text(
+        "Damit die Kraft-Levels passend eingeordnet werden und die Körperkarte die richtige Figur zeigt.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        listOf(de.gymtracker.core.stats.Sex.MALE to "Mann", de.gymtracker.core.stats.Sex.FEMALE to "Frau").forEach { (value, label) ->
+            ChoiceCard(
+                title = label,
+                text = null,
+                selected = sex == value,
+                onClick = { viewModel.setSex(value) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+    Text(
+        "Lässt sich später im Tab Levels unter „Referenz“ ändern.",
+        style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
@@ -175,40 +203,114 @@ private fun PlanPage(viewModel: OnboardingViewModel) {
     val plan by viewModel.plan.collectAsState()
     Text("Dein Trainingsplan", style = MaterialTheme.typography.headlineSmall)
     Text(
-        "Ein paar Angaben, dann stellt die App einen Plan zusammen. Du kannst ihn danach frei bearbeiten.",
+        "Wie soll dein erster Plan entstehen? Du kannst ihn danach jederzeit frei bearbeiten.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    LabelWithInfo("Erfahrung", GlossaryTerm.EXPERIENCE)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Experience.entries.forEach { e ->
-            FilterChip(selected = form.experience == e, onClick = { viewModel.update { it.copy(experience = e) } }, label = { Text(e.label) })
+    PlanMode.entries.forEach { m ->
+        ChoiceCard(m.label, m.description, selected = form.mode == m, onClick = { viewModel.update { it.copy(mode = m) } })
+    }
+    when (form.mode) {
+        PlanMode.TEMPLATE -> {
+            Text("Vorlage", style = MaterialTheme.typography.titleSmall)
+            de.gymtracker.core.program.ProgramTemplates.ALL.forEach { t ->
+                ChoiceCard(
+                    title = t.name,
+                    text = "${t.level.label} · ${t.daysPerWeek} Tage pro Woche\n${t.description}",
+                    selected = form.templateId == t.id,
+                    onClick = { viewModel.update { it.copy(templateId = t.id) } },
+                )
+            }
         }
-    }
-    Text(form.experience.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    LabelWithInfo("Ziel", goalTerm(form.goal))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ProgramGoal.entries.forEach { g ->
-            FilterChip(selected = form.goal == g, onClick = { viewModel.update { it.copy(goal = g) } }, label = { Text(g.label()) })
+        PlanMode.CUSTOM -> {
+            Text(
+                "Es wird ein leerer Plan „${OnboardingViewModel.CUSTOM_NAME}“ angelegt. Nach der Einrichtung öffnet sich der Plan-Editor, dort fügst du Tage und Übungen hinzu.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            LabelWithInfo("Ziel", goalTerm(form.goal))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ProgramGoal.entries.forEach { g ->
+                    FilterChip(selected = form.goal == g, onClick = { viewModel.update { it.copy(goal = g) } }, label = { Text(g.label()) })
+                }
+            }
         }
-    }
-    LabelWithInfo("Trainingstage pro Woche", GlossaryTerm.SPLIT)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        (2..6).forEach { d -> FilterChip(selected = form.days == d, onClick = { viewModel.update { it.copy(days = d) } }, label = { Text("$d") }) }
-    }
-    Text("Dauer pro Training", style = MaterialTheme.typography.titleSmall)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(45, 60, 75, 90).forEach { m ->
-            FilterChip(selected = form.minutes == m, onClick = { viewModel.update { it.copy(minutes = m) } }, label = { Text("$m min") })
+        PlanMode.GENERATE -> {
+            LabelWithInfo("Erfahrung", GlossaryTerm.EXPERIENCE)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Experience.entries.forEach { e ->
+                    FilterChip(selected = form.experience == e, onClick = { viewModel.update { it.copy(experience = e) } }, label = { Text(e.label) })
+                }
+            }
+            Text(form.experience.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            LabelWithInfo("Ziel", goalTerm(form.goal))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ProgramGoal.entries.forEach { g ->
+                    FilterChip(selected = form.goal == g, onClick = { viewModel.update { it.copy(goal = g) } }, label = { Text(g.label()) })
+                }
+            }
+            LabelWithInfo("Trainingstage pro Woche", GlossaryTerm.SPLIT)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                (2..6).forEach { d -> FilterChip(selected = form.days == d, onClick = { viewModel.update { it.copy(days = d) } }, label = { Text("$d") }) }
+            }
+            Text("Dauer pro Training", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(45, 60, 75, 90).forEach { m ->
+                    FilterChip(selected = form.minutes == m, onClick = { viewModel.update { it.copy(minutes = m) } }, label = { Text("$m min") })
+                }
+            }
+            LabelWithInfo("Fokus-Muskeln (optional, bis zu ${OnboardingPlanForm.MAX_FOCUS})", GlossaryTerm.FOCUS)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                de.gymtracker.core.model.Muscle.entries.filter { it != de.gymtracker.core.model.Muscle.NECK }.forEach { m ->
+                    FilterChip(
+                        selected = m in form.focus,
+                        enabled = m in form.focus || form.focus.size < OnboardingPlanForm.MAX_FOCUS,
+                        onClick = { viewModel.update { it.copy(focus = if (m in it.focus) it.focus - m else it.focus + m) } },
+                        label = { Text(m.label) },
+                    )
+                }
+            }
         }
     }
     when (val p = plan) {
-        PlanState.Idle -> Button(onClick = { viewModel.createPlan() }, modifier = Modifier.fillMaxWidth()) { Text("Plan erstellen") }
+        PlanState.Idle -> Button(onClick = { viewModel.createPlan() }, enabled = form.ready, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                when (form.mode) {
+                    PlanMode.TEMPLATE -> if (form.ready) "Vorlage übernehmen" else "Vorlage wählen"
+                    PlanMode.CUSTOM -> "Leeren Plan anlegen"
+                    PlanMode.GENERATE -> "Plan erstellen"
+                },
+            )
+        }
         PlanState.Busy -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        is PlanState.Created -> Done("Plan „${p.name}“ erstellt und aktiviert.")
+        is PlanState.Created -> Done(
+            if (p.openBuilder) "Plan „${p.name}“ angelegt. Der Editor öffnet sich nach der Einrichtung." else "Plan „${p.name}“ erstellt und aktiviert.",
+        )
         is PlanState.Failed -> {
             Text(p.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             Button(onClick = { viewModel.createPlan() }) { Text("Nochmal versuchen") }
+        }
+    }
+}
+
+/** Auswahlkarte mit Rahmen in der Akzentfarbe, wenn gewählt. */
+@Composable
+private fun ChoiceCard(title: String, text: String?, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth()) {
+    val border by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        label = "choice-border",
+    )
+    androidx.compose.material3.OutlinedCard(
+        onClick = onClick,
+        modifier = modifier,
+        border = androidx.compose.foundation.BorderStroke(if (selected) 2.dp else 1.dp, border),
+    ) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (selected) Icon(Icons.Filled.CheckCircle, contentDescription = "gewählt", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -269,8 +371,9 @@ private fun BackupPage(backup: AutoBackupViewModel = hiltViewModel()) {
     OptionCard(
         icon = Icons.Outlined.CloudUpload,
         title = "Google-Konto (Android-Sicherung)",
-        text = "Android sichert die App-Daten automatisch in deinem Google-Konto, wenn die Gerätesicherung eingeschaltet ist. " +
-            "Beim Einrichten eines neuen Handys kommen sie zurück. Prüfe in den Einstellungen unter Google › Sicherung, ob sie aktiv ist.",
+        text = "Android sichert Pläne, Trainings und Einstellungen automatisch in deinem Google-Konto, wenn die Gerätesicherung eingeschaltet ist " +
+            "(etwa einmal täglich, wenn das Handy lädt und im WLAN ist). Nach einer Neuinstallation oder auf einem neuen Handy fragt Stickpump beim Start, " +
+            "ob die gefundenen Daten übernommen werden sollen. Prüfe in den Einstellungen unter Google › Sicherung, ob sie aktiv ist.",
         action = "Sicherungs-Einstellungen öffnen",
         onAction = { openBackupSettings(context) },
     )
@@ -317,7 +420,8 @@ private fun DonePage(viewModel: OnboardingViewModel) {
     }
     Text("Alles bereit", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     Text(
-        if (plan is PlanState.Created) "Dein Plan wartet auf der Startseite. Tippe auf das Plus unten, um dein erstes Training zu starten."
+        if ((plan as? PlanState.Created)?.openBuilder == true) "Gleich öffnet sich dein leerer Plan im Editor. Füge dort Tage und Übungen hinzu."
+        else if (plan is PlanState.Created) "Dein Plan wartet auf der Startseite. Tippe auf das Plus unten, um dein erstes Training zu starten."
         else "Einen Plan kannst du jederzeit unter „Pläne“ erstellen oder aus einer Vorlage wählen.",
         style = MaterialTheme.typography.bodyLarge,
         textAlign = TextAlign.Center,

@@ -61,9 +61,15 @@ class StatsRepository @Inject constructor(
         StrengthStandardsParser.parse(context.assets.open("strength_standards.json").bufferedReader().use { it.readText() })
     }
 
-    val bodyMap: BodyMapData by lazy {
+    private val bodyMapMale: BodyMapData by lazy {
         BodyMapData.parse(context.assets.open("bodymap.json").bufferedReader().use { it.readText() })
     }
+    private val bodyMapFemale: BodyMapData by lazy {
+        BodyMapData.parse(context.assets.open("bodymap_female.json").bufferedReader().use { it.readText() })
+    }
+
+    /** Körperkarte passend zur gewählten Referenz (Mann/Frau). */
+    val bodyMap: BodyMapData get() = if (sex == Sex.FEMALE) bodyMapFemale else bodyMapMale
 
     var bodyWeightKg: Double
         get() = profile.bodyWeightKg
@@ -93,8 +99,9 @@ class StatsRepository @Inject constructor(
     suspend fun levels(): LevelsResult {
         val sets = dao.strengthSets().map { SetRecord(it.externalId, it.startedAt, it.weightKg, it.reps, it.rir) }
         val best = StrengthLevels.bestE1rm(sets)
+        val confirmed = StrengthLevels.confirmedE1rm(sets)
         val bw = profile.bodyWeightKg
-        return LevelsResult(bw, profile.sex, standards.levelNames, StrengthLevels.muscleLevels(best, standards, bw, profile.sex))
+        return LevelsResult(bw, profile.sex, standards.levelNames, StrengthLevels.muscleLevels(best, standards, bw, profile.sex, confirmed))
     }
 
     /** Erholungszustand je Muskel aus den Arbeitssätzen der letzten 7 Tage. */

@@ -53,7 +53,7 @@ val LICENSE_ENTRIES = listOf(
     LicenseEntry(
         "react-native-body-highlighter",
         "MIT, © 2022 ELABBASSI Hicham",
-        "Umrisse der Körperkarte (vorne und hinten). Die Pfade wurden in ein eigenes Format umgewandelt, der volle Lizenztext steht unten.",
+        "Umrisse der Körperkarte (Mann und Frau, vorne und hinten). Die Pfade wurden in ein eigenes Format umgewandelt, der volle Lizenztext steht unten.",
         "github.com/HichamELBSI/react-native-body-highlighter",
     ),
     LicenseEntry(
@@ -68,6 +68,14 @@ val LICENSE_ENTRIES = listOf(
         "Kraftlevel-Tabelle",
         "Eigene Werte",
         "Die Schwellen für die Levels sind eigene, grobe Schätzungen in Anlehnung an gängige Kraftstandards und keine übernommene Tabelle.",
+    ),
+    LicenseEntry(
+        "Körperanalyse: Studien und Schwellen",
+        "Wissenschaftliche Veröffentlichungen, nur Zahlen als Fakten zitiert",
+        "Messrauschen Körperfett und Gewicht: Kutáč et al. 2015 (Inter-daily variability in body composition among young men, " +
+            "J Physiol Anthropol, Tanita BC-418): Tag-zu-Tag ca. 1 %-Punkt, Woche ca. 1,2 %-Punkte. Abnahmetempo 0,5–1 % pro Woche: " +
+            "Helms et al. 2014 (JISSN). Zunahmetempo 0,25–0,5 % pro Woche: Iraki et al. 2019 (Sports). Schwelle 1 %-Punkt, " +
+            "Ausreißer-Grenze 2 %-Punkte, Kraft-Schwelle 2,5 % und die Phasenerkennung sind eigene Festlegungen.",
     ),
     LicenseEntry(
         "Referenzprojekte",

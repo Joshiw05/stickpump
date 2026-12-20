@@ -15,6 +15,9 @@ internal object FreeMotions {
     private fun pad(x1: Number, y1: Number, x2: Number, y2: Number, w: Number = 3.2f) =
         MotionShape(ShapeKind.PAD, x1.toFloat(), y1.toFloat(), x2.toFloat(), y2.toFloat(), Follow.NONE, w.toFloat())
 
+    private fun dot(x: Number, y: Number, r: Number = 1.8f) =
+        MotionShape(ShapeKind.DOT, x.toFloat(), y.toFloat(), 0f, 0f, Follow.NONE, r.toFloat())
+
     private fun rad(d: Float) = d * PI.toFloat() / 180f
     private fun sh(hip: Pt, torso: Float) =
         Pt(hip.x + MotionEngine.TORSO_LEN * cos(rad(torso)), hip.y + MotionEngine.TORSO_LEN * sin(rad(torso)))
@@ -30,15 +33,45 @@ internal object FreeMotions {
     /** Hocker ohne Lehne. */
     private fun stool(hip: Pt) = listOf(pad(hip.x - 7, hip.y + 3.2f, hip.x + 7, hip.y + 3.2f), line(hip.x, hip.y + 4.5f, hip.x, FLOOR, 2.2))
 
+    /** Sitzbank mit Rückenlehne parallel zum Rumpf (z. B. Kurzhantel-Schulterdrücken sitzend). */
+    private fun seatBench(hip: Pt, torso: Float, backLen: Float = 20f): List<MotionShape> {
+        val ux = cos(rad(torso))
+        val uy = sin(rad(torso))
+        val nx = uy
+        val ny = -ux // senkrecht zum Rumpf, nach hinten
+        val a = Pt(hip.x + nx * 3.8f + ux, hip.y + ny * 3.8f + uy)
+        val b = Pt(a.x + ux * backLen, a.y + uy * backLen)
+        return listOf(
+            pad(hip.x - 7, hip.y + 3.2f, hip.x + 7, hip.y + 3.2f),
+            line(hip.x - 5, hip.y + 4.5f, hip.x - 5, FLOOR), line(hip.x + 5, hip.y + 4.5f, hip.x + 5, FLOOR),
+            pad(a.x, a.y, b.x, b.y), line(a.x + ux * 3, a.y + uy * 3, hip.x - 5, hip.y + 4.5f, 1.6),
+        )
+    }
+
+    /** Flache Bank mit Oberkante [top] von [x1] bis [x2]. */
+    private fun flat(x1: Number, x2: Number, top: Number = 50f): List<MotionShape> {
+        val a = x1.toFloat(); val b = x2.toFloat(); val t = top.toFloat()
+        return listOf(pad(a, t + 0.5f, b, t + 0.5f), line(a + 4, t + 2, a + 4, FLOOR), line(b - 4, t + 2, b - 4, FLOOR))
+    }
+
+    /** Kasten (Step-up, Box Squat), Oberkante [top]. */
+    private fun box(x1: Number, x2: Number, top: Number): List<MotionShape> {
+        val a = x1.toFloat(); val b = x2.toFloat(); val t = top.toFloat()
+        return listOf(pad(a, t + 0.6f, b, t + 0.6f, 2.4), line(a + 0.6f, t + 1.5f, a + 0.6f, FLOOR, 1.6), line(b - 0.6f, t + 1.5f, b - 0.6f, FLOOR, 1.6),
+            line(a + 0.6f, FLOOR - 0.6f, b - 0.6f, FLOOR - 0.6f, 1.2))
+    }
+
     private fun spec(
         id: String, hip: Pt, torso: Float, handA: Pt, handB: Pt, footA: Pt = FOOT, footB: Pt = footA,
         hipB: Pt? = null, torsoB: Float? = null, handMid: Pt? = null, footMid: Pt? = null, farFoot: Pt? = null,
         elbowDir: Int = 1, kneeDir: Int = -1, focus: Focus = Focus.ARM, shapes: List<MotionShape> = emptyList(),
-        cableAnchor: Pt? = null, propAtHip: Boolean = false,
+        cableAnchor: Pt? = null, propAtHip: Boolean = false, bench: BenchType = BenchType.NONE,
+        limbMode: LimbMode = LimbMode.BOTH, restHand: Pt? = null, restFoot: Pt? = null,
     ) = MotionSpec(
         id = id, hip = hip, hipB = hipB, torso = torso, torsoB = torsoB, handA = handA, handB = handB, handMid = handMid,
         footA = footA, footB = footB, footMid = footMid, farFoot = farFoot, elbowDir = elbowDir, kneeDir = kneeDir,
-        focus = focus, stackX = null, shapes = shapes, cableAnchor = cableAnchor, propAtHip = propAtHip,
+        focus = focus, stackX = null, shapes = shapes, cableAnchor = cableAnchor, propAtHip = propAtHip, bench = bench,
+        limbMode = limbMode, restHand = restHand, restFoot = restFoot,
     )
 
     fun build(): List<MotionSpec> {
@@ -58,7 +91,7 @@ internal object FreeMotions {
         l += spec(
             // Schultern auf der Bank, Hüfte aus der Tiefe bis in die Waagrechte.
             "hip_thrust", p(54, 62), -158f, p(53, 60), p(54, 50.5f), footA = p(70, 67), hipB = p(55, 53), torsoB = -185f,
-            focus = Focus.LEG, propAtHip = true,
+            focus = Focus.LEG, propAtHip = true, bench = BenchType.FLAT,
             shapes = listOf(pad(18, 57.5f, 38, 57.5f), line(22, 59, 22, FLOOR), line(35, 59, 35, FLOOR)),
         )
         l += spec(
@@ -71,11 +104,11 @@ internal object FreeMotions {
         )
         // --- Brust/Schulter/Trizeps ---
         // Bankdrücken: Stange startet über der unteren Brust (Ellbogen Richtung Hüfte, unter Brusthöhe), endet senkrecht über der Schulter.
-        l += spec("bench", p(60, 47), 180f, p(45, 37.5f), p(38.5f, 25), footA = p(71, 67), elbowDir = BENCH_ELBOW, shapes = bench)
+        l += spec("bench", p(60, 47), 180f, p(45, 37.5f), p(38.5f, 25), footA = p(71, 67), elbowDir = BENCH_ELBOW, shapes = bench, bench = BenchType.FLAT)
         run {
             val hip = p(60, 51); val t = -150f; val s = sh(hip, t)
             l += spec(
-                "incline_bench", hip, t, p(s.x + 3, s.y - 6), p(s.x + 8, s.y - 21), footA = p(73, 67),
+                "incline_bench", hip, t, p(s.x + 3, s.y - 6), p(s.x + 8, s.y - 21), footA = p(73, 67), bench = BenchType.INCLINE,
                 shapes = listOf(pad(s.x - 2, s.y + 5, hip.x + 2, hip.y + 4), line(hip.x - 4, hip.y + 4, hip.x - 4, FLOOR), line(s.x + 2, s.y + 7, s.x + 2, FLOOR)),
             )
         }
@@ -93,22 +126,38 @@ internal object FreeMotions {
         // Kabelcurl liegend mit SZ-Stange: Rückenlage auf der Bank, Füße zum Kabelturm, Oberarme bleiben am Körper.
         l += spec(
             "cable_curl_lying", p(60, 47), 180f, p(59.5f, 43.5f), p(40, 40.5f), handMid = p(49, 35), footA = p(71, 67), elbowDir = 1,
-            cableAnchor = p(84, 52), shapes = bench + listOf(line(86, 8, 86, FLOOR, 2.2), line(78, 8, 90, 8, 2.2), line(84, 50, 88, 50, 1.6)),
+            cableAnchor = p(84, 52), bench = BenchType.FLAT, shapes = bench + listOf(line(86, 8, 86, FLOOR, 2.2), line(78, 8, 90, 8, 2.2), line(84, 50, 88, 50, 1.6)),
         )
         // Kabelcurl liegend am hohen Kabelzug: Kopf zum Turm, Oberarme senkrecht, Unterarme beugen Richtung Stirn.
         l += spec(
             "cable_curl_lying_high", p(60, 47), 180f, p(38.5f, 25), p(28, 40), handMid = p(30.5f, 28.5f), footA = p(71, 67), elbowDir = 1,
-            cableAnchor = p(12, 9), shapes = bench + listOf(line(10, 6, 10, FLOOR, 2.2), line(6, 6, 16, 6, 2.2), line(10, 9, 14, 9, 1.6)),
+            cableAnchor = p(12, 9), bench = BenchType.FLAT, shapes = bench + listOf(line(10, 6, 10, FLOOR, 2.2), line(6, 6, 16, 6, 2.2), line(10, 9, 14, 9, 1.6)),
         )
         // Bank-Dips: Hände hinter dem Körper auf der Bank, Beine gestreckt nach vorn, Fersen am Boden.
         l += spec(
             "bench_dip", p(40, 44), -88f, p(35, 45), p(35, 45), footA = p(72, 67), hipB = p(41, 55), torsoB = -84f, elbowDir = 1, kneeDir = -1,
+            bench = BenchType.FLAT,
             shapes = listOf(pad(18, 46.5f, 35, 46.5f), line(21, 48, 21, FLOOR), line(32, 48, 32, FLOOR)),
         )
         run {
+            // Sitzend auf der Bank mit Rückenlehne.
             val hip = p(46, 53); val s = sh(hip, -92f)
-            l += spec("overhead_press", hip, -92f, p(s.x + 5, s.y - 1), p(s.x + 3, s.y - 21), footA = p(60, 67), shapes = stool(hip))
-            l += spec("triceps_overhead", hip, -92f, p(s.x - 5, s.y - 5), p(s.x + 2, s.y - 21), footA = p(60, 67), shapes = stool(hip))
+            l += spec("overhead_press", hip, -92f, p(s.x + 5, s.y - 1), p(s.x + 3, s.y - 21), footA = p(60, 67), shapes = seatBench(hip, -92f), bench = BenchType.SEATED)
+            l += spec("triceps_overhead", hip, -92f, p(s.x - 5, s.y - 5), p(s.x + 2, s.y - 21), footA = p(60, 67), shapes = seatBench(hip, -92f), bench = BenchType.SEATED)
+            // Stehend ohne Bank. Damit die Stange über dem Kopf ins Bild passt, liegt der Boden hier tiefer.
+            val low = 4.8f
+            val st = p(STAND.x, STAND.y + low)
+            val ss = sh(st, -90f)
+            l += spec("overhead_press_standing", st, -90f, p(ss.x + 5, ss.y - 1), p(ss.x + 2.5f, ss.y - 21.4f), footA = p(47, 67 + low))
+                .copy(floorY = FLOOR + low)
+            l += spec("triceps_overhead_standing", st, -90f, p(ss.x - 5, ss.y - 5), p(ss.x + 2, ss.y - 21.4f), footA = p(47, 67 + low))
+                .copy(floorY = FLOOR + low)
+            // Sitzender Curl auf der Bank mit Lehne: wie der stehende Curl, Ellbogen bleibt am Körper.
+            val c = sh(hip, -92f)
+            l += spec(
+                "curl_seated", hip, -92f, p(c.x + 1.5f, c.y + 21.8f), p(c.x + 7.1f, c.y + 2.6f), handMid = p(c.x + 17.3f, c.y + 13.8f),
+                footA = p(60, 67), shapes = seatBench(hip, -92f), bench = BenchType.SEATED,
+            )
         }
         // Frontheben: Arm fast gestreckt, Hand auf einem Kreisbogen um die Schulter bis auf Schulterhöhe.
         l += spec("front_raise", STAND, -90f, p(47.5f, 38.2f), p(68.3f, 15.5f), handMid = p(65.7f, 36.75f))
@@ -130,6 +179,7 @@ internal object FreeMotions {
             elbowA = p(2.5f, 10.5f), elbowB = p(4f, -9f), handA = p(4, 20), handB = p(-1, -16),
             kneeA = p(1.5f, 15), footA = p(2.5f, 30), footB = p(2.5f, 30), stackX = null,
         )
+        benchVariants(l)
         // --- Rücken/Bizeps ---
         l += spec("bent_row", p(40, 38), -25f, p(61, 50), p(54, 40), footA = p(47, 67))
         // Curl: Ellbogen bleibt seitlich am Körper (x 46, y 27), die Hand beschreibt einen Kreisbogen um ihn.
@@ -157,5 +207,161 @@ internal object FreeMotions {
             cableAnchor = p(84, 60), shapes = listOf(line(8, 65.5f, 86, 65.5f, 2.2), pad(55, 60, 58, 67, 2.4)),
         )
         return l
+    }
+
+    /** Übungen mit Bank, Kasten oder Schrägbank (Phase 18a). */
+    private fun benchVariants(l: MutableList<MotionSpec>) {
+        // Stirndrücken (Skull Crusher): Rückenlage auf der Flachbank, Oberarme fast senkrecht, Unterarme senken zur Stirn.
+        l += spec(
+            "skull_crusher", p(60, 47), 180f, p(26.1f, 40.6f), p(34.5f, 25.3f), handMid = p(22.3f, 28.6f), footA = p(71, 67),
+            elbowDir = 1, shapes = bench, bench = BenchType.FLAT,
+        )
+        // Negativ-Bankdrücken: Kopf tiefer als Hüfte, Beine unter der Rolle eingehakt.
+        run {
+            val hip = p(60, 43); val t = 165f; val s = sh(hip, t)
+            l += spec(
+                "bench_decline", hip, t, p(s.x + 7, s.y - 9.5f), p(s.x + 2.5f, s.y - 21.5f), footA = p(78, 51), kneeDir = 1,
+                bench = BenchType.DECLINE,
+                shapes = listOf(pad(20, 55.5f, 64, 44.5f), line(26, 55, 26, FLOOR), line(58, 47, 58, FLOOR), line(58, 47, 76, 45, 1.8), dot(77, 46, 2.4)),
+            )
+        }
+        // Bodendrücken: Rückenlage am Boden, Oberarme setzen am Boden auf.
+        run {
+            val s = p(38, 64.5f)
+            l += spec("floor_press", p(60, 64.5f), 180f, p(s.x + 4.5f, s.y - 13), p(s.x + 0.5f, s.y - 22), footA = p(71, 67), kneeDir = -1, elbowDir = BENCH_ELBOW)
+        }
+        // Schrägbank-Curl: Rücken an der Schrägbank, Arme hängen hinter dem Rumpf, Ellbogen bleibt hinten.
+        run {
+            val hip = p(56, 51); val t = -130f; val s = sh(hip, t)
+            val elbow = p(s.x - 0.3f, s.y + 11)
+            l += spec(
+                "incline_curl", hip, t, p(elbow.x - 0.2f, elbow.y + 11), p(elbow.x + 7.1f, elbow.y - 8.4f), handMid = p(elbow.x + 17.2f, elbow.y + 6.5f),
+                footA = p(70, 67), bench = BenchType.INCLINE, shapes = seatBench(hip, t, 24f),
+            )
+        }
+        // Scott-Curl am Preacher-Pult: Oberarme auf dem schrägen Polster.
+        run {
+            val hip = p(46, 53); val t = -80f; val s = sh(hip, t)
+            l += spec(
+                "preacher_curl", hip, t, p(s.x + 18, s.y + 13), p(s.x + 6, s.y - 4), footA = p(60, 67), bench = BenchType.PREACHER,
+                shapes = stool(hip) + listOf(pad(s.x + 4, s.y + 5, s.x + 13, s.y + 11), line(s.x + 9, s.y + 10, s.x + 9, FLOOR, 1.8), line(s.x + 4, FLOOR, s.x + 14, FLOOR, 2.0)),
+            )
+        }
+        // Konzentrationscurl: auf der Bank sitzend, vorgebeugt, Ellbogen innen am Oberschenkel; einarmig.
+        run {
+            val hip = p(42, 53); val t = -52f; val s = sh(hip, t)
+            val elbow = p(s.x + 0.6f, s.y + 11)
+            l += spec(
+                "concentration_curl", hip, t, p(elbow.x + 0.5f, elbow.y + 11), p(elbow.x + 2.5f, elbow.y - 10.7f), handMid = p(elbow.x + 18.5f, elbow.y + 2.5f),
+                footA = p(60, 67), bench = BenchType.FLAT, shapes = flat(26, 54, 56f),
+                limbMode = LimbMode.SINGLE, restHand = p(55, 52),
+            )
+        }
+        // Einarmiges Kurzhantelrudern: fernes Knie und ferne Hand auf der Bank, nahes Bein steht.
+        run {
+            val hip = p(38, 39); val t = -10f; val s = sh(hip, t)
+            l += spec(
+                "row_bench", hip, t, p(s.x + 1, s.y + 21.3f), p(s.x - 6, s.y + 11.3f), footA = p(45, 67), farFoot = p(18, 51.5f),
+                bench = BenchType.FLAT, shapes = flat(12, 66, 52f),
+                limbMode = LimbMode.SINGLE, restHand = p(s.x + 1, 51.5f),
+            )
+        }
+        // Rudern bauchlings auf der Schrägbank (Brust gestützt), Füße auf den Zehen dahinter.
+        run {
+            val hip = p(34, 43); val t = -40f; val s = sh(hip, t)
+            val nx = 0.643f; val ny = 0.766f
+            val o = 6.2f
+            l += spec(
+                "row_incline_bench", hip, t, p(s.x + 2, s.y + 21.3f), p(s.x - 5.5f, s.y + 11), footA = p(24, 67), kneeDir = -1,
+                bench = BenchType.INCLINE,
+                shapes = listOf(
+                    pad(hip.x + nx * o - 1f, hip.y + ny * o, s.x + nx * o - 1f, s.y + ny * o),
+                    pad(hip.x - 2, hip.y + 9, hip.x + 8, hip.y + 9),
+                    line(hip.x + 3, hip.y + 10, hip.x + 3, FLOOR), line(hip.x + 14, hip.y + 4, hip.x + 20, FLOOR),
+                ),
+            )
+        }
+        // Überzüge quer... hier längs auf der Flachbank: Arme gestreckt von über der Brust bis hinter den Kopf.
+        l += spec(
+            "pullover_bench", p(60, 47), 180f, p(39.5f, 25.5f), p(17.5f, 50), handMid = p(16.1f, 26.6f), footA = p(71, 67),
+            elbowDir = -1, focus = Focus.ARM, bench = BenchType.FLAT, shapes = flat(20, 64),
+        )
+        // Wadenheben sitzend mit Gewicht auf den Knien.
+        run {
+            val hip = p(42, 50); val fA = p(57, 64); val fB = p(57, 60.5f)
+            val kA = MotionEngine.ik(hip, fA, MotionEngine.THIGH, MotionEngine.SHIN, -1).first
+            val kB = MotionEngine.ik(hip, fB, MotionEngine.THIGH, MotionEngine.SHIN, -1).first
+            l += spec(
+                "calf_seated_free", hip, -92f, p(kA.x - 1, kA.y - 3), p(kB.x - 1, kB.y - 3), footA = fA, footB = fB, focus = Focus.LEG,
+                bench = BenchType.FLAT, shapes = flat(24, 50, 52.5f) + listOf(pad(55, 66.3f, 65, 66.3f, 2.6)),
+            )
+        }
+        // Step-up auf den Kasten: nahes Bein steigt, das hintere Bein folgt.
+        run {
+            val hipA = p(46, 45); val hipB = p(55.5f, 31.5f); val t = -82f
+            val sA = sh(hipA, t); val sB = sh(hipB, t)
+            l += spec(
+                "step_up", hipA, t, p(sA.x + 1, sA.y + 21.5f), p(sB.x + 1, sB.y + 21.5f), footA = p(57, 60), hipB = hipB,
+                farFoot = p(38, 67), focus = Focus.LEG, bench = BenchType.BOX, shapes = box(51, 72, 60.5f),
+            )
+        }
+        // Bulgarische Kniebeuge: hinterer Fuß auf der Bank.
+        run {
+            val hipA = p(46, 38); val hipB = p(44, 51); val t = -86f
+            val sA = sh(hipA, t); val sB = sh(hipB, t)
+            l += spec(
+                "split_squat_bench", hipA, t, p(sA.x + 1, sA.y + 21.5f), p(sB.x + 1, sB.y + 21.5f), footA = p(60, 67), hipB = hipB,
+                farFoot = p(24, 51), focus = Focus.LEG, bench = BenchType.FLAT, shapes = flat(8, 30, 52f),
+            )
+        }
+        // Box Squat: Kniebeuge bis auf den Kasten.
+        run {
+            val hipB = p(36, 53); val tB = -58f
+            val sA = sh(STAND, -90f); val sB = sh(hipB, tB)
+            l += spec(
+                "box_squat", STAND, -90f, p(sA.x - 1, sA.y + 3), p(sB.x - 1, sB.y + 3), footA = p(48, 67), hipB = hipB, torsoB = tB,
+                focus = Focus.LEG, bench = BenchType.BOX, shapes = box(24, 40, 56.5f),
+            )
+        }
+        // Glute Bridge am Boden (ohne Bank).
+        l += spec(
+            "glute_bridge", p(54, 64.5f), 180f, p(42, 66.5f), p(42, 66.5f), footA = p(68, 67), hipB = p(54, 56), torsoB = 158.9f,
+            focus = Focus.LEG, propAtHip = true, elbowDir = -1, shapes = listOf(pad(18, 68.2f, 84, 68.2f, 1.6)),
+        )
+        // Beinheben auf der Flachbank: Hände greifen hinter dem Kopf, gestreckte Beine bis senkrecht.
+        l += spec(
+            "leg_raise_bench", p(54, 47), 180f, p(25, 50), p(25, 50), footA = p(83, 48), footB = p(57, 18), kneeDir = 1, elbowDir = -1,
+            focus = Focus.TORSO, bench = BenchType.FLAT, shapes = flat(22, 58),
+        )
+        // Crunch auf der Negativbank: Füße unter der Rolle, Oberkörper rollt auf.
+        run {
+            val hip = p(60, 44); val tA = 163f; val tB = 230f
+            val sA = sh(hip, tA); val sB = sh(hip, tB)
+            l += spec(
+                "decline_crunch", hip, tA, p(sA.x + 2, sA.y - 3), p(sB.x + 3, sB.y - 1), torsoB = tB, footA = p(78, 51), kneeDir = 1,
+                focus = Focus.TORSO, bench = BenchType.DECLINE,
+                shapes = listOf(pad(20, 57.5f, 64, 46.5f), line(26, 57, 26, FLOOR), line(58, 49, 58, FLOOR), line(58, 49, 76, 45, 1.8), dot(77, 46, 2.4)),
+            )
+        }
+        // Handgelenkscurl: auf der Bank sitzend, Unterarme auf den Oberschenkeln, nur die Hände bewegen sich.
+        l += spec(
+            "wrist_curl", p(40, 52), -42f, p(63, 53), p(63.5f, 48.5f), footA = p(58, 67), elbowDir = -1,
+            bench = BenchType.FLAT, shapes = flat(20, 48, 55f),
+        )
+        // Flys auf der Flachbank (Vorderansicht vom Fußende): Arme fast gestreckt im Bogen über die Brust.
+        val lyingBench = listOf(pad(41, 50.5f, 59, 50.5f), line(43, 52, 43, FLOOR, 1.8), line(57, 52, 57, FLOOR, 1.8))
+        l += MotionSpec(
+            id = "fly_bench", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 46), lying = true,
+            elbowA = p(10.5f, 3), elbowB = p(-1, -10.5f), handA = p(20.5f, 6), handB = p(-5.5f, -20), handMid = p(22, -23),
+            kneeA = p(9, -3), footA = p(13, 19), footB = p(13, 19), stackX = null, bench = BenchType.FLAT, shapes = lyingBench,
+            cableAnchor = p(88, 66),
+        )
+        // Seitheben sitzend auf der Bank (Vorderansicht).
+        l += MotionSpec(
+            id = "lateral_raise_seated", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 52),
+            elbowA = p(2.5f, 10.5f), elbowB = p(10.5f, -1.5f), handA = p(4, 20), handB = p(20, -1),
+            kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15), stackX = null, bench = BenchType.FLAT,
+            shapes = listOf(pad(42, 55.5f, 58, 55.5f), line(44, 57, 44, FLOOR, 1.8), line(56, 57, 56, FLOOR, 1.8)),
+        )
     }
 }

@@ -50,6 +50,10 @@ data class NextDay(
     val exerciseCount: Int,
     /** Alle Tage der Woche von `dayId`, für "anderen Tag wählen". */
     val weekDays: List<Pair<Long, String>>,
+    /** Geplanter Wochentag je Tag-ID (eigene Zuordnung oder Standard). */
+    val weekdays: Map<Long, java.time.DayOfWeek> = emptyMap(),
+    /** true: der vorgeschlagene Tag ist für heute geplant; false: heute Ruhetag, Vorschlag ist der nächste geplante Tag. */
+    val scheduledToday: Boolean = true,
 )
 
 @Singleton
@@ -218,14 +222,32 @@ class ProgramRepository @Inject constructor(
 
     // Nächster Tag
 
-    /** Nächster Trainingstag im aktiven Plan, oder null ohne aktiven Plan bzw. ohne Tage. */
-    suspend fun nextDay(): NextDay? {
+    /**
+     * Nächster Trainingstag im aktiven Plan, oder null ohne aktiven Plan bzw. ohne Tage.
+     * Mit [today] wird innerhalb der aktuellen Planwoche nach Wochentag gewählt ([overrides] = eigene Zuordnung je Tag-Position);
+     * ohne [today] gilt die reine Reihenfolge.
+     */
+    suspend fun nextDay(
+        today: java.time.DayOfWeek? = null,
+        overrides: (Long) -> Map<Int, java.time.DayOfWeek> = { emptyMap() },
+    ): NextDay? {
         val program = dao.getActive() ?: return null
         val full = dao.getFull(program.id) ?: return null
         val weeks = full.weeks.sortedBy { it.week.weekIndex }
         val flat = weeks.flatMap { w -> w.days.sortedBy { it.day.dayIndex }.map { w to it } }
-        val nextId = ProgramCursor.next(flat.map { it.second.day.id }, dao.lastDoneDayId(program.id)) ?: return null
-        val (week, day) = flat.first { it.second.day.id == nextId }
+        val lastDone = dao.lastDoneDayId(program.id)
+        val nextId = ProgramCursor.next(flat.map { it.second.day.id }, lastDone) ?: return null
+        var (week, day) = flat.first { it.second.day.id == nextId }
+        val weekDayList = week.days.sortedBy { it.day.dayIndex }
+        val weekdays = de.gymtracker.core.program.WeekdaySchedule.assign(weekDayList.size, overrides(program.id))
+        var scheduledToday = true
+        if (today != null) {
+            val pick = de.gymtracker.core.program.WeekdaySchedule.pick(weekdays, today)
+            if (pick != null && weekDayList[pick.index].day.id != lastDone) {
+                day = weekDayList[pick.index]
+                scheduledToday = pick.today
+            }
+        }
         return NextDay(
             program = program,
             dayId = day.day.id,
@@ -233,7 +255,9 @@ class ProgramRepository @Inject constructor(
             weekNumber = week.week.weekIndex + 1,
             totalWeeks = weeks.size,
             exerciseCount = day.exercises.size,
-            weekDays = week.days.sortedBy { it.day.dayIndex }.map { it.day.id to it.day.name },
+            weekDays = weekDayList.map { it.day.id to it.day.name },
+            weekdays = weekDayList.mapIndexed { i, d -> d.day.id to weekdays[i] }.toMap(),
+            scheduledToday = scheduledToday,
         )
     }
 
@@ -248,7 +272,11 @@ class ProgramRepository @Inject constructor(
         val gym = gymProfileId?.let { gymDao.get(it)?.profile } ?: gymDao.getDefault()
         val available = gym?.equipment ?: Equipment.entries.toSet()
         val candidates = exerciseDao.activeStrength()
-            .filter { it.exercise.equipment in available }
+            .filter {
+                de.gymtracker.core.machines.MotionResolver.fitsGym(
+                    it.exercise.nameEn.ifBlank { it.exercise.name }, it.exercise.equipment, available, it.exercise.category, it.primary,
+                )
+            }
             .map {
                 CandidateExercise(
                     id = it.exercise.id, externalId = it.exercise.externalId, name = it.exercise.name, matchName = it.exercise.nameEn.ifBlank { it.exercise.name },

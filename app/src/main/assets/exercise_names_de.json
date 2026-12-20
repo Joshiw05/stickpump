@@ -981,7 +981,7 @@
 "Squat Machine": "Kniebeugenmaschine",
 "Standing Calf Raise Machine": "Wadenheben stehend an der Maschine",
 "Standing Leg Curl": "Beinbeuger stehend",
-"Super Fly": "Super Fly (Butterfly, Arme gestreckt)",
+"Super Fly": "Super Fly (Flys liegend)",
 "Super Squat Press": "Super Squat Press",
 "T-Bar Row": "T-Bar-Rudern",
 "Total Hip Machine": "Total-Hip-Maschine",
@@ -1009,13 +1009,194 @@
 "Gym80 · Butterfly (3022)"
 ],
 "machine:hammer-strength-plate-loaded-super-fly": [
-"Hammer Strength · Super Fly (Butterfly)"
+"Hammer Strength · Super Fly (Butterfly)",
+"Hammer Strength · Super Fly (Butterfly, Arme gestreckt)",
+"Hammer Strength · Super Fly"
 ],
 "machine:hoist-roc-it-selectorized-rs-2302-pec-fly": [
 "Hoist · Pec Fly (Butterfly) (RS-2302)"
 ],
 "Lying_Close-Grip_Bar_Curl_On_High_Pulley": [
 "Liegender Curl mit Stange am hohen Kabelzug – enger Griff"
+],
+"machine:hammer-strength-mts-select-mts-abdominal-crunch": [
+"Hammer Strength · MTS Bauchcrunch",
+"Hammer Strength · MTS Abdominal Crunch"
+],
+"machine:hammer-strength-mts-select-mts-iso-lateral-biceps-curl": [
+"Hammer Strength · MTS Iso-Lateral Bizepscurl",
+"Hammer Strength · MTS Iso-Lateral Biceps Curl"
+],
+"machine:hammer-strength-mts-select-mts-iso-lateral-chest-press": [
+"Hammer Strength · MTS Iso-Lateral Brustpresse",
+"Hammer Strength · MTS Iso-Lateral Chest Press"
+],
+"machine:hammer-strength-mts-select-mts-iso-lateral-decline-press": [
+"Hammer Strength · MTS Iso-Lateral Negativ-Drücken",
+"Hammer Strength · MTS Iso-Lateral Decline Press"
+],
+"machine:hammer-strength-mts-select-mts-iso-lateral-front-pulldown": [
+"Hammer Strength · MTS Iso-Lateral Latziehen zur Front",
+"Hammer Strength · MTS Iso-Lateral Front Pulldown"
+],
+"machine:hammer-strength-mts-select-mts-iso-lateral-high-row": [
+"Hammer Strength · MTS Iso-Lateral High Row (hohes Rudern)",
+"Hammer Strength · MTS Iso-Lateral High Row"
+],
+"machine:hammer-strength-mts-select-mts-iso-lateral-incline-press": [
+"Hammer Strength · MTS Iso-Lateral Schrägbankdrücken",
+"Hammer Strength · MTS Iso-Lateral Incline Press"
+],
+"machine:hammer-strength-mts-select-mts-iso-lateral-row": [
+"Hammer Strength · MTS Iso-Lateral Rudern",
+"Hammer Strength · MTS Iso-Lateral Row"
+],
+"machine:hammer-strength-mts-select-mts-iso-lateral-shoulder-press": [
+"Hammer Strength · MTS Iso-Lateral Schulterdrücken",
+"Hammer Strength · MTS Iso-Lateral Shoulder Press"
+],
+"machine:hammer-strength-mts-select-mts-iso-lateral-triceps-extension": [
+"Hammer Strength · MTS Iso-Lateral Trizepsstrecken",
+"Hammer Strength · MTS Iso-Lateral Triceps Extension"
+],
+"machine:hammer-strength-mts-select-mts-iso-lateral-leg-extension": [
+"Hammer Strength · MTS Iso-Lateral Beinstrecker",
+"Hammer Strength · MTS Iso-Lateral Leg Extension"
+],
+"machine:hammer-strength-mts-select-mts-iso-lateral-kneeling-leg-curl": [
+"Hammer Strength · MTS Iso-Lateral Beinbeuger kniend",
+"Hammer Strength · MTS Iso-Lateral Kneeling Leg Curl"
+],
+"machine:hammer-strength-plate-loaded-4-way-neck": [
+"Hammer Strength · 4-Wege-Nackenmaschine",
+"Hammer Strength · 4-Way Neck"
+],
+"machine:hammer-strength-plate-loaded-t-bar-row": [
+"Hammer Strength · T-Bar-Rudern",
+"Hammer Strength · T-Bar Row"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-bench-press": [
+"Hammer Strength · Iso-Lateral Bankdrücken",
+"Hammer Strength · Iso-Lateral Bench Press"
+],
+"machine:hammer-strength-plate-loaded-abdominal-oblique-crunch": [
+"Hammer Strength · Bauch-/Schrägcrunch an der Maschine",
+"Hammer Strength · Abdominal / Oblique Crunch"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-chest-back": [
+"Hammer Strength · Iso-Lateral Brust/Rücken",
+"Hammer Strength · Iso-Lateral Chest / Back"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-d-y-row": [
+"Hammer Strength · Iso-Lateral D.Y. Rudern",
+"Hammer Strength · Iso-Lateral D.Y. Row"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-decline-chest-press": [
+"Hammer Strength · Iso-Lateral Negativ-Brustpresse",
+"Hammer Strength · Iso-Lateral Decline Chest Press"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-front-lat-pulldown": [
+"Hammer Strength · Iso-Lateral Latziehen zur Front",
+"Hammer Strength · Iso-Lateral Front Lat Pulldown"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-high-row": [
+"Hammer Strength · Iso-Lateral High Row (hohes Rudern)",
+"Hammer Strength · Iso-Lateral High Row"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-horizontal-bench-press": [
+"Hammer Strength · Iso-Lateral Horizontal-Bankdrücken",
+"Hammer Strength · Iso-Lateral Horizontal Bench Press"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-incline-press": [
+"Hammer Strength · Iso-Lateral Schrägbankdrücken",
+"Hammer Strength · Iso-Lateral Incline Press"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-low-row": [
+"Hammer Strength · Iso-Lateral Low Row (tiefes Rudern)",
+"Hammer Strength · Iso-Lateral Low Row"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-row": [
+"Hammer Strength · Iso-Lateral Rudern",
+"Hammer Strength · Iso-Lateral Row"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-shoulder-press": [
+"Hammer Strength · Iso-Lateral Schulterdrücken",
+"Hammer Strength · Iso-Lateral Shoulder Press"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-super-incline-press": [
+"Hammer Strength · Iso-Lateral Super-Schrägbankdrücken",
+"Hammer Strength · Iso-Lateral Super Incline Press"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-wide-chest": [
+"Hammer Strength · Iso-Lateral Brust weit",
+"Hammer Strength · Iso-Lateral Wide Chest"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-wide-pulldown": [
+"Hammer Strength · Iso-Lateral Latziehen weit",
+"Hammer Strength · Iso-Lateral Wide Pulldown"
+],
+"machine:hammer-strength-plate-loaded-lateral-raise": [
+"Hammer Strength · Seitheben",
+"Hammer Strength · Lateral Raise"
+],
+"machine:hammer-strength-plate-loaded-pullover": [
+"Hammer Strength · Pullover"
+],
+"machine:hammer-strength-plate-loaded-seated-biceps": [
+"Hammer Strength · Bizepscurl sitzend",
+"Hammer Strength · Seated Biceps"
+],
+"machine:hammer-strength-plate-loaded-seated-dip": [
+"Hammer Strength · Dips sitzend",
+"Hammer Strength · Seated Dip"
+],
+"machine:hammer-strength-plate-loaded-seated-standing-shrug": [
+"Hammer Strength · Schulterheben sitzend/stehend (Shrugs)",
+"Hammer Strength · Seated / Standing Shrug"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-t-bar-row": [
+"Hammer Strength · Iso-Lateral T-Bar-Rudern",
+"Hammer Strength · Iso-Lateral T-Bar Row"
+],
+"machine:hammer-strength-plate-loaded-glute-ham-reverse-hyper": [
+"Hammer Strength · Glute-Ham-Raise / Reverse Hyperextension",
+"Hammer Strength · Glute Ham / Reverse Hyper"
+],
+"machine:hammer-strength-plate-loaded-glute-drive": [
+"Hammer Strength · Glute Drive (Hip Thrust)",
+"Hammer Strength · Glute Drive"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-leg-curl": [
+"Hammer Strength · Iso-Lateral Beinbeuger",
+"Hammer Strength · Iso-Lateral Leg Curl"
+],
+"machine:hammer-strength-plate-loaded-hack-squat": [
+"Hammer Strength · Hackenschmidt-Kniebeuge (Hack Squat)",
+"Hammer Strength · Hack Squat"
+],
+"machine:hammer-strength-plate-loaded-linear-leg-press": [
+"Hammer Strength · Lineare Beinpresse",
+"Hammer Strength · Linear Leg Press"
+],
+"machine:hammer-strength-plate-loaded-seated-calf-raise": [
+"Hammer Strength · Wadenheben sitzend",
+"Hammer Strength · Seated Calf Raise"
+],
+"machine:hammer-strength-plate-loaded-iso-lateral-leg-extension": [
+"Hammer Strength · Iso-Lateral Beinstrecker",
+"Hammer Strength · Iso-Lateral Leg Extension"
+],
+"machine:hammer-strength-plate-loaded-pendulum-x-squat": [
+"Hammer Strength · Pendulum-X Squat"
+],
+"machine:hammer-strength-plate-loaded-super-squat-press": [
+"Hammer Strength · Super Squat Press"
+],
+"machine:hammer-strength-plate-loaded-reverse-v-squat": [
+"Hammer Strength · Reverse V-Squat"
+],
+"machine:hammer-strength-plate-loaded-belt-squat": [
+"Hammer Strength · Belt Squat"
 ]
 }
 }

@@ -21,6 +21,18 @@ object DashboardStats {
     fun habitDays(trained: Set<LocalDate>, today: LocalDate, days: Int = 30): List<Boolean> =
         (days - 1 downTo 0).map { today.minusDays(it.toLong()) in trained }
 
+    /**
+     * Wochenraster Montag bis Sonntag für die letzten [weeks] Wochen (älteste Woche zuerst, je 7 Einträge).
+     * true = trainiert, false = nicht trainiert, null = Tag liegt in der Zukunft.
+     */
+    fun weekGrid(trained: Set<LocalDate>, today: LocalDate, weeks: Int = 5): List<Boolean?> {
+        val firstMonday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks((weeks - 1).toLong())
+        return (0 until weeks * 7).map { i ->
+            val d = firstMonday.plusDays(i.toLong())
+            if (d.isAfter(today)) null else d in trained
+        }
+    }
+
     /** Anzahl Trainingstage in der laufenden Woche (Montag bis Sonntag). */
     fun daysThisWeek(trained: Set<LocalDate>, today: LocalDate): Int {
         val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))

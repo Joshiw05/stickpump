@@ -50,6 +50,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Startet die App neu (nach "Neu beginnen" im Import-Dialog), damit alle Speicher frisch geladen werden. */
+    private fun restartApp() {
+        val intent = packageManager.getLaunchIntentForPackage(packageName)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        if (intent != null) startActivity(intent)
+        finishAffinity()
+        Runtime.getRuntime().exit(0)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handleOpenWorkout(intent)
@@ -60,7 +68,12 @@ class MainActivity : ComponentActivity() {
                 GymTrackerTheme {
                     val gate: OnboardingGateViewModel = hiltViewModel()
                     val needed by gate.needed.collectAsState()
-                    when (needed) {
+                    val restored by gate.restored.collectAsState()
+                    restored?.let { r ->
+                        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+                        de.gymtracker.ui.onboarding.RestoreDialog(r, onKeep = gate::keepRestored, onFresh = { gate.startFresh { restartApp() } })
+                    }
+                    if (restored == null) when (needed) {
                         null -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
                         true -> OnboardingScreen(onFinished = gate::finished)
                         false -> AppNav()

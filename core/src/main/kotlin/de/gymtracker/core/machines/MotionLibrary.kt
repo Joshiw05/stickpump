@@ -87,7 +87,16 @@ object MotionLibrary {
             list += seated(
                 "incline_press", hip = hip, torso = t, foot = p(62, 67),
                 handA = p(s.x + 5, s.y - 1), handB = p(s.x + 15, s.y - 16),
-                extra = listOf(link(s.x + 26, s.y + 12, Follow.HAND), dot(s.x + 5, s.y - 1, 2.0, Follow.HAND)),
+                // Hammer-typisch: Drehpunkt über/hinter dem Kopf, der Hebel hängt von oben zum Griff.
+                extra = listOf(link(s.x - 4, 3, Follow.HAND), dot(s.x + 5, s.y - 1, 2.0, Follow.HAND), line(s.x - 4, 3, 18, 3, 2.2)),
+            )
+            // Super Incline (Hammer IL-FMP): steilere Lehne (~15° hinter der Senkrechten), Druck nach vorn oben.
+            val ts = -105f
+            val ss = shoulderOf(hip, ts)
+            list += seated(
+                "incline_press_steep", hip = hip, torso = ts, foot = p(62, 67),
+                handA = p(ss.x + 5, ss.y), handB = p(ss.x + 11, ss.y - 19),
+                extra = listOf(link(ss.x - 5, 3, Follow.HAND), dot(ss.x + 5, ss.y, 2.0, Follow.HAND), line(ss.x - 5, 3, 18, 3, 2.2)),
             )
         }
         run {
@@ -129,10 +138,18 @@ object MotionLibrary {
                 handA = p(s.x + 21, s.y + 6), handB = p(s.x + 4, s.y + 9),
                 extra = listOf(link(90, 60, Follow.HAND), dot(s.x + 21, s.y + 6, 2.0, Follow.HAND), pad(71, 54, 71, 66)),
             )
+            // Hammer High Row: Sitz und Oberschenkelpolster, kein Brustpolster; Griffe hoch vorn, Zug nach unten/hinten.
+            val thighPad = pad(SEAT_HIP.x + 8, SEAT_HIP.y - 4.5f, SEAT_HIP.x + 15, SEAT_HIP.y - 4.5f)
             list += seated(
-                "high_row", torso = t, back = false,
-                handA = p(s.x + 14, s.y - 16), handB = p(s.x + 3, s.y + 6),
-                extra = chest + listOf(link(s.x + 22, 4, Follow.HAND), dot(s.x + 14, s.y - 16, 2.0, Follow.HAND)),
+                "high_row", torso = -84f, back = false,
+                handA = p(s.x + 16, s.y - 14), handB = p(s.x + 2, s.y + 7),
+                extra = listOf(thighPad, link(s.x + 24, 4, Follow.HAND), dot(s.x + 16, s.y - 14, 2.0, Follow.HAND), line(s.x + 24, 4, s.x + 24, 0, 2.2)),
+            )
+            // Hammer D.Y. Row: Brust am Polster, Untergriff von vorn oben bis zur Taille.
+            list += seated(
+                "dy_row", torso = -84f, back = false,
+                handA = p(s.x + 15, s.y - 12), handB = p(s.x + 3, s.y + 13),
+                extra = chest + listOf(link(s.x + 24, 4, Follow.HAND), dot(s.x + 15, s.y - 12, 2.0, Follow.HAND), line(s.x + 24, 4, s.x + 24, 0, 2.2)),
             )
         }
         run {
@@ -171,22 +188,44 @@ object MotionLibrary {
                 ),
             )
         }
-        list += seated(
-            "pullover", torso = -95f,
-            handA = p(sh.x - 2, sh.y - 20), handB = p(sh.x + 10, sh.y + 16), handMid = p(sh.x + 24, sh.y - 12),
-            extra = listOf(dot(sh.x - 2, sh.y - 20, 2.0, Follow.HAND), link(sh.x, sh.y, Follow.HAND, 1.2)),
-        )
+        run {
+            // Pullover-Maschine (Hammer PL-PO, Gym80 3012N): Lehne ~30° zurück, Oberarme drücken mit dem Ellbogen
+            // gegen Polster eines Hebels, der um die Schulterachse schwingt; Ellbogen bleibt etwa 90° gebeugt.
+            val hip = p(48, 54)
+            val t = -120f
+            val s = shoulderOf(hip, t)
+            val r = 11f
+            fun at(deg: Float) = p(s.x + r * cos(rad(deg)), s.y + r * sin(rad(deg)))
+            // Ellbogen: von über/hinter dem Kopf (-120°) nach vorn unten neben den Rumpf (+75°); Hand 90° dazu.
+            fun hand(deg: Float) = at(deg).let { e -> p(e.x + 11 * cos(rad(deg + 90)), e.y + 11 * sin(rad(deg + 90))) }
+            list += seated(
+                "pullover", hip = hip, torso = t, foot = p(64, 67),
+                handA = hand(-125f), handB = hand(70f), handMid = hand(-27f).let { m -> p(2 * m.x - (hand(-125f).x + hand(70f).x) / 2, 2 * m.y - (hand(-125f).y + hand(70f).y) / 2) },
+                elbowDir = -1,
+                extra = listOf(
+                    pad(at(-125f).x - 1.5f, at(-125f).y - 1.5f, at(-125f).x + 1.5f, at(-125f).y + 1.5f, Follow.ELBOW, 3.4),
+                    link(s.x, s.y, Follow.ELBOW, 1.6), dot(s.x, s.y, 1.6),
+                ),
+            )
+        }
         // T-Bar-Rudern (stehend, Brust auf Polster)
         run {
-            val hip = p(40, 38)
-            val t = -22f
+            // Brustgestütztes T-Bar-Rudern (Hammer IL-TBR, Gym80 4018): Brust auf dem Schrägpolster (~40°),
+            // Füße auf der schrägen Plattform, Griffe hängen unter dem Polster und gehen zum Bauch.
+            val hip = p(38, 40)
+            val t = -40f
             val s = shoulderOf(hip, t)
+            val ux = cos(rad(t)); val uy = sin(rad(t))
+            val nx = -uy; val ny = ux // nach vorn unten (unter die Brust)
+            val o = 5.2f
             list += MotionSpec(
                 id = "tbar", hip = hip, torso = t,
-                handA = p(s.x + 2, s.y + 21), handB = p(s.x - 4, s.y + 9),
-                footA = p(42, 67), footB = p(42, 67), elbowDir = 1, stackX = null,
+                handA = p(s.x + 2, s.y + 21), handB = p(s.x - 4.5f, s.y + 10),
+                footA = p(42, 63), footB = p(42, 63), elbowDir = 1, stackX = null,
                 shapes = listOf(
-                    pad(s.x - 12, s.y + 9, s.x + 2, s.y + 3.5f), line(s.x - 5, s.y + 7, 40, 68, 1.8),
+                    pad(hip.x + ux * 8 + nx * o, hip.y + uy * 8 + ny * o, s.x + nx * o, s.y + ny * o),
+                    line(hip.x + ux * 12 + nx * o, hip.y + uy * 12 + ny * o, hip.x + ux * 12 + nx * o, 68, 1.8),
+                    pad(34, 65.5f, 50, 62.5f, w = 2.4), line(36, 65.5f, 36, 68, 1.6),
                     link(90, 64, Follow.HAND), dot(s.x + 2, s.y + 21, 2.0, Follow.HAND), dot(80, 60, 5.5, Follow.HAND),
                 ),
             )
@@ -266,8 +305,14 @@ object MotionLibrary {
                 footA = foot, footB = foot, stackX = null, shapes = shapes,
             )
         }
-        list += squat("hack", -105f, p(46, 38), p(49.5f, 51.5f), p(52, 66.5f), rail = true)
-        list += squat("squat_machine", -96f, p(44, 38), p(41, 52), p(50, 66.5f), rail = true)
+        // Hack Squat: Schlitten auf 45°-Schiene (Hammer PL-HSQ2, Gym80 4159N), Rücken liegt ~45° zurück.
+        list += squat("hack", -135f, p(37, 44), p(45, 52), p(55, 64.5f), rail = true).let { sp ->
+            sp.copy(shapes = sp.shapes + listOf(pad(50, 67.2f, 63, 63.5f, w = 2.4)))
+        }
+        // Squat-Maschine (Gym80 4038N): Schulterpolster an einem Hebel mit Drehpunkt hinten unten, Schultern auf flachem Bogen.
+        list += squat("squat_machine", -96f, p(44, 38), p(41, 52), p(50, 66.5f), rail = false).let { sp ->
+            sp.copy(shapes = sp.shapes + listOf(link(14, 62, Follow.SHOULDER, 2.2), dot(14, 62, 2.0), line(10, 68, 18, 62, 2.0), pad(40, 67.6f, 62, 67.6f, w = 2.0)))
+        }
         list += MotionSpec(
             id = "calf_seated", focus = Focus.LEG, hip = legSeat, torso = -95f,
             handA = p(57, 46), handB = p(57, 46), footA = p(61, 67.5f), footB = p(61, 64), stackX = null,
@@ -355,10 +400,10 @@ object MotionLibrary {
         // beide Arme fast gestreckt im Bogen vor der Brust zusammen. In der Seitenansicht wäre der Bogen nicht lesbar.
         list += MotionSpec(
             id = "chest_lever_seated", view = MotionView.FRONT, focus = Focus.ARM, hip = fHip,
-            elbowA = p(10.5f, 1.5f), elbowB = p(5, 4), handA = p(21, 2), handB = p(-2, 5),
+            elbowA = p(10, -4.5f), elbowB = p(5, 6), handA = p(19.5f, -10), handB = p(-1, 13), handMid = p(13, 6),
             kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15),
             shapes = frontSeat + listOf(
-                dot(frontShoulder.x + 21, frontShoulder.y + 2, 2.0, Follow.HAND, mirror = true),
+                dot(frontShoulder.x + 19.5f, frontShoulder.y - 10, 2.0, Follow.HAND, mirror = true),
                 line(frontShoulder.x + 27, frontShoulder.y - 14, frontShoulder.x + 27, MotionEngine.FLOOR_Y, 2.2, mirror = true),
             ),
         )
@@ -381,6 +426,7 @@ object MotionLibrary {
             shapes = frontSeat + listOf(pad(41, 33, 59, 33, Follow.SHOULDER)),
         )
         list += FreeMotions.build()
+        list += MachineMotions.build(list.associateBy { it.id })
         return list
     }
 }

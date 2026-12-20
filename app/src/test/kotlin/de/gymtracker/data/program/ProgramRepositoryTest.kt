@@ -263,6 +263,26 @@ class ProgramRepositoryTest {
     }
 
     @Test
+    fun nextDayFollowsWeekday() = runTest {
+        val id = repo.createProgram("OK/UK", ProgramGoal.HYPERTROPHY, t0)
+        val week = repo.getFull(id)!!.weeks.single()
+        val d1 = week.days.single().day
+        val d2 = repo.addDay(week.week.id, "Tag 2")
+        repo.setActive(id)
+        // Standard bei 2 Tagen: Mo, Do
+        val thu = assertNotNull(repo.nextDay(java.time.DayOfWeek.THURSDAY))
+        assertEquals(d2, thu.dayId)
+        assertTrue(thu.scheduledToday)
+        val tue = assertNotNull(repo.nextDay(java.time.DayOfWeek.TUESDAY))
+        assertEquals(d2, tue.dayId, "Ruhetag: nächster geplanter Tag")
+        assertTrue(!tue.scheduledToday)
+        // Eigene Zuordnung: Tag 1 auf Dienstag
+        val custom = assertNotNull(repo.nextDay(java.time.DayOfWeek.TUESDAY) { mapOf(0 to java.time.DayOfWeek.TUESDAY) })
+        assertEquals(d1.id, custom.dayId)
+        assertEquals(java.time.DayOfWeek.TUESDAY, custom.weekdays[d1.id])
+    }
+
+    @Test
     fun nextDayCyclesAndStartFromDayCreatesPlannedSession() = runTest {
         val id = repo.createProgram("PPL", ProgramGoal.HYPERTROPHY, t0)
         val week = repo.getFull(id)!!.weeks.single()

@@ -147,7 +147,7 @@ private fun EquipmentPicker(selected: Equipment, onSelect: (Equipment) -> Unit) 
             Text(stringResource(R.string.edit_equipment) + ": " + selected.label)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Equipment.entries.forEach { e ->
+            Equipment.entries.filter { it != Equipment.BENCH }.forEach { e ->
                 DropdownMenuItem(text = { Text(e.label) }, onClick = { onSelect(e); open = false })
             }
         }
