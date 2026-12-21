@@ -21,7 +21,7 @@ android {
         applicationId = "de.gymtracker"
         minSdk = 26
         targetSdk = 35
-        versionCode = 29
+        versionCode = 30
         versionName = "3.3.0-beta"
     }
 
@@ -44,10 +44,10 @@ android {
 
     buildTypes {
         release {
-            // R8-Verkleinerung ist aus: Sie ließ sich ohne Gerätetest nicht absichern (Hilt, Room, Compose) und
-            // bringt für eine private App wenig. Der Release-Build ist trotzdem nicht debugbar und voll optimiert.
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // R8 entfernt ungenutzten Code und Ressourcen. Die Regeln für Hilt, Room, WorkManager usw. bringen die Bibliotheken mit.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             isDebuggable = false
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }

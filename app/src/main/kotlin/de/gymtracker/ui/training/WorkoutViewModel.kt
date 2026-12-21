@@ -433,11 +433,6 @@ class WorkoutViewModel @Inject constructor(
         viewModelScope.launch { repo.updateSessionExercise(se.copy(notes = notes)) }
     }
 
-    fun updateSessionNotes(notes: String) {
-        val s = session.value?.session ?: return
-        viewModelScope.launch { repo.updateSession(s.copy(notes = notes)) }
-    }
-
     fun finish(onDone: (FinishResult) -> Unit) = finishWithSummary { result, _ -> onDone(result) }
 
     /** Beendet das Training und liefert, wenn es gespeichert wurde, den Überblick für den Abschlussbildschirm. */

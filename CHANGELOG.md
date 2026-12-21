@@ -12,6 +12,10 @@ Neuer App-Teil Ernährung: Tagebuch mit Kalorien und Makros, Suche in 245.000 Le
 
 Behoben: Ältere Sicherungen (Datenbankversion 3 und 4) lassen sich wieder einspielen. Die App wird durch die Lebensmitteldatenbank etwa 14 MB größer
 
+## 3.2.2 Beta (2026-12-21)
+
+Deutlich kleinere APK: Ungenutzter Code und ungenutzte Ressourcen werden beim Bauen entfernt (R8), die APK schrumpft von rund 15 auf rund 3,4 MB. Dazu interner Code aufgeräumt, keine neuen Funktionen
+
 ## 3.2.1 Beta (2026-12-21)
 
 Deutsche Texte korrigiert: Der Gewichtsvergleich im Trainingsabschluss ist jetzt ein grammatisch richtiger Satz ("Das ist, als hättest du 13.960 Gummibärchen-Tüten gestemmt."), das bewegte Gewicht steht mit Komma ("2,79 t")

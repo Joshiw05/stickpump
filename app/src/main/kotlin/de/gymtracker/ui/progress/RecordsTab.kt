@@ -40,18 +40,6 @@ fun recordLabel(type: RecordType): String = when (type) {
     RecordType.SET_VOLUME -> "Satzvolumen"
 }
 
-/** Neuer Wert und Vorwert eines Rekords als Text, z. B. "102,5 kg (vorher 100 kg)". */
-internal fun recordValueText(r: PersonalRecord, unit: WeightUnit): String {
-    fun kg(v: Double) = unit.format(v) + " " + unit.symbol
-    return when (r.type) {
-        RecordType.E1RM, RecordType.WEIGHT, RecordType.SET_VOLUME -> "${kg(r.value)} (vorher ${kg(r.previous)})"
-        RecordType.REPS_AT_WEIGHT -> {
-            val w = if (r.weightKg > 0) kg(r.weightKg) else "Körpergewicht"
-            "${r.value.toInt()} Wdh. mit $w (vorher ${r.previous.toInt()})"
-        }
-    }
-}
-
 /** Höchstens so viele Einträge, damit die Liste im Scroll-Container leicht bleibt. */
 private const val MAX_ENTRIES = 150
 

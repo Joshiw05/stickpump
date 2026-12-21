@@ -39,7 +39,6 @@ interface ProgramDao {
     @Query("DELETE FROM planned_set WHERE plannedExerciseId = :id") suspend fun deletePlannedSets(id: Long)
 
     @Query("DELETE FROM program_focus WHERE programId = :programId") suspend fun deleteFocus(programId: Long)
-    @Query("SELECT * FROM program WHERE id = :id") suspend fun getProgram(id: Long): ProgramEntity?
     @Query("SELECT * FROM program WHERE isActive = 1 LIMIT 1") suspend fun getActive(): ProgramEntity?
     @Query("SELECT * FROM program_week WHERE programId = :programId ORDER BY weekIndex") suspend fun weeks(programId: Long): List<ProgramWeekEntity>
     @Query("SELECT * FROM program_day WHERE weekId = :weekId ORDER BY dayIndex") suspend fun days(weekId: Long): List<ProgramDayEntity>

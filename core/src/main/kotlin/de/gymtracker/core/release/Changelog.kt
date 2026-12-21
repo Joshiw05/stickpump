@@ -35,6 +35,9 @@ object Changelog {
             "Einstellung für den Startbereich, Auswahl der App-Teile im Onboarding",
             "Behoben: ältere Sicherungen lassen sich wieder einspielen",
         )),
+        ReleaseNote("3.2.2", listOf(
+            "Deutlich kleinere App: Der Download schrumpft von rund 15 auf rund 3,4 MB, ohne Änderungen am Funktionsumfang",
+        )),
         ReleaseNote("3.2.1", listOf(
             "Gewichtsvergleich im Trainingsabschluss als korrekter deutscher Satz, bewegtes Gewicht mit Komma (2,79 t)",
         )),
