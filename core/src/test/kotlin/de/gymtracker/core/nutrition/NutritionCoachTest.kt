@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
 class NutritionCoachTest {
     private val today = 20_000L
     private val man = EnergyProfile(Sex.MALE, 30, 180.0, 80.0)
-    private val formula = EnergyNeeds.formulaMaintenance(man, ActivityLevel.MODERATE) // 2848
+    private val formula = EnergyNeeds.formulaMaintenance(man, ActivityLevel.MODERATE, 0) // 2848
 
     private fun input(
         goal: PhaseType,
@@ -27,6 +27,7 @@ class NutritionCoachTest {
         today = today,
         profile = man,
         activity = ActivityLevel.MODERATE,
+        trainingsPerWeek = 0,
         goal = goal,
         goalSinceDay = today - 60,
         current = EnergyNeeds.withMacros(man, current, 2850, goal),
@@ -132,7 +133,7 @@ class NutritionCoachTest {
         for (day in start..120L) {
             body += BodyDay(day, weight, null)
             val r = NutritionCoach.review(
-                CoachInput(day, man.copy(weightKg = weight), ActivityLevel.MODERATE, PhaseType.CUT, start, target, last, body, intake),
+                CoachInput(day, man.copy(weightKg = weight), ActivityLevel.MODERATE, 0, PhaseType.CUT, start, target, last, body, intake),
             )
             if (r.proposal != null) { target = r.proposal!!; last = day }
             intake[day] = target.kcal.toDouble()

@@ -347,6 +347,7 @@ class BackupManager @Inject constructor(
                 "heightCm" to PrefType.FLOAT,
                 "birthYear" to PrefType.INT,
                 "activity" to PrefType.STRING,
+                "trainingsPerWeek" to PrefType.INT,
             ),
             de.gymtracker.data.body.BodyAnalysisStore.PREFS to mapOf(
                 de.gymtracker.data.body.BodyAnalysisStore.KEY_PHASES to PrefType.STRING,

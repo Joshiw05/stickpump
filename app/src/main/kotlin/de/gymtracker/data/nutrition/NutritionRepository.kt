@@ -82,6 +82,7 @@ class NutritionRepository @Inject constructor(
             birthYear = profile.birthYear,
             sex = profile.sex,
             activity = profile.activity,
+            trainingsPerWeek = profile.trainingsPerWeek ?: DEFAULT_TRAININGS,
         )
     }
 
@@ -92,7 +93,7 @@ class NutritionRepository @Inject constructor(
     suspend fun preview(setup: NutritionSetup, today: LocalDate = LocalDate.now()): CalorieTarget {
         val p = checkNotNull(setup.toProfile(recentBodyFat(today), today)) { "Größe, Gewicht oder Geburtsjahr fehlen." }
         val known = if (dao.lastCheckInDay() != null) dao.latestTarget()?.maintenanceKcal?.toDouble() else null
-        return EnergyNeeds.target(p, known ?: EnergyNeeds.formulaMaintenance(p, setup.activity), setup.goal)
+        return EnergyNeeds.target(p, known ?: EnergyNeeds.formulaMaintenance(p, setup.activity, setup.trainingsPerWeek), setup.goal)
     }
 
     /** Einrichtung oder Zielwechsel: speichert Körperdaten und Tagesziel. */
@@ -103,6 +104,7 @@ class NutritionRepository @Inject constructor(
         profile.birthYear = setup.birthYear
         profile.sex = setup.sex
         profile.activity = setup.activity
+        profile.trainingsPerWeek = setup.trainingsPerWeek
         val weight = checkNotNull(setup.weightKg)
         if (before == null || abs(before - weight) >= WEIGHT_EPSILON_KG) {
             // Auch als Messung speichern, sonst fehlt dem Coach der erste Punkt des Gewichtsverlaufs.
@@ -126,6 +128,7 @@ class NutritionRepository @Inject constructor(
                 today = now,
                 profile = p,
                 activity = profile.activity,
+                trainingsPerWeek = profile.trainingsPerWeek ?: 0,
                 goal = current.goal,
                 goalSinceDay = current.goalSinceDay,
                 current = CalorieTarget(current.kcal, current.proteinG, current.carbsG, current.fatG, current.maintenanceKcal),
@@ -182,6 +185,8 @@ class NutritionRepository @Inject constructor(
     }
 }
 
+private const val DEFAULT_TRAININGS = 3
+
 /** Angaben der Einrichtung. Null = noch nicht ausgefüllt. */
 data class NutritionSetup(
     val goal: PhaseType = PhaseType.MAINTAIN,
@@ -190,6 +195,7 @@ data class NutritionSetup(
     val birthYear: Int? = null,
     val sex: Sex = Sex.MALE,
     val activity: ActivityLevel = ActivityLevel.MODERATE,
+    val trainingsPerWeek: Int = DEFAULT_TRAININGS,
 ) {
     /** Null, solange etwas fehlt oder außerhalb des erlaubten Bereichs liegt. */
     fun toProfile(bodyFatPercent: Double? = null, today: LocalDate = LocalDate.now()): EnergyProfile? {

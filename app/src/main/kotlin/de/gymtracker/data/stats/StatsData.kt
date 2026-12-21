@@ -4,6 +4,7 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.nutrition.ActivityLevel
+import de.gymtracker.core.nutrition.EnergyNeeds
 import de.gymtracker.core.nutrition.EnergyProfile
 import de.gymtracker.core.stats.LiftGroup
 import de.gymtracker.core.stats.Sex
@@ -130,6 +131,14 @@ class ProfileStore @Inject constructor(@ApplicationContext context: Context) {
         get() = ActivityLevel.entries.firstOrNull { it.name == prefs.getString(KEY_ACTIVITY, null) } ?: ActivityLevel.MODERATE
         set(value) = prefs.edit().putString(KEY_ACTIVITY, value.name).apply()
 
+    /** Krafttrainings pro Woche für den Kalorienbedarf. Null = nie gefragt (bis 4.0.0 steckte das Training in [activity]). */
+    var trainingsPerWeek: Int?
+        get() = prefs.getInt(KEY_TRAININGS, -1).takeIf { it in EnergyNeeds.TRAININGS_PER_WEEK }
+        set(value) {
+            require(value != null && value in EnergyNeeds.TRAININGS_PER_WEEK) { "Trainings pro Woche außerhalb von ${EnergyNeeds.TRAININGS_PER_WEEK}" }
+            prefs.edit().putInt(KEY_TRAININGS, value).apply()
+        }
+
     companion object {
         const val DEFAULT_WEIGHT = 80.0
         const val MIN_WEIGHT = 30.0
@@ -139,6 +148,7 @@ class ProfileStore @Inject constructor(@ApplicationContext context: Context) {
         private const val KEY_HEIGHT = "heightCm"
         private const val KEY_BIRTH_YEAR = "birthYear"
         private const val KEY_ACTIVITY = "activity"
+        private const val KEY_TRAININGS = "trainingsPerWeek"
         private const val KEY_SOURCE = "weightSource"
         private const val KEY_AT = "weightAtMs"
         private const val SOURCE_MANUAL = "MANUAL"

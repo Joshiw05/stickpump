@@ -75,7 +75,7 @@ class NutritionRepositoryTest {
         repo.preview(setup(PhaseType.CUT), start)
         assertNull(repo.observeTarget().first()) // die Vorschau speichert nichts
         val t = repo.setUp(setup(PhaseType.CUT), start)
-        assertEquals(2850, t.maintenanceKcal) // (800 + 1125 - 150 + 5) * 1,6
+        assertEquals(2950, t.maintenanceKcal) // (800 + 1125 - 150 + 5) * 1,6 + 80 * 3 * 3 / 7
         assertEquals(t.kcal, repo.observeTarget().first()!!.kcal)
         assertEquals(setup(PhaseType.CUT), repo.setupDraft())
         assertEquals(listOf(80.0), db.bodyMetricDao().observeAll().first().map { it.weightKg })

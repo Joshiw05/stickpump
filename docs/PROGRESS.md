@@ -677,3 +677,9 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   `app/build/ui-previews`, `BarcodeDecoderTest` liest erzeugte Codes in beiden Ausrichtungen.
 - Nicht prüfbar ohne Gerät: Kamerabild und echter Scan, Flüssigkeit der Überblende, Tastaturverhalten.
 - Offen: Gerätetest, echte Screenshots der Ernährung im README.
+
+## 4.0.1-beta – Kalorienziel und Barcode-Scan (kompiliert, 283 Kern- und 221 App-Tests grün, nie auf Gerät)
+- Rückmeldung nach dem ersten Gerätetest: Bürojob mit 5 Trainings ergab 3.870 kcal. Ursache: Die Stufe "Aktiv" (PAL 1,8, Beruf im Stehen und Gehen) nannte auch "5 und mehr Trainings".
+- Alltag (PAL) und Krafttrainings pro Woche (3 kcal je kg und Einheit) sind jetzt getrennt, Quelle in `DATA_SOURCES.md`. Ohne gespeicherte Trainingszahl rechnet der Coach wie bisher.
+  Gespeicherte Ziele ändern sich nicht von allein, dafür die Einrichtung einmal neu durchgehen.
+- `BarcodeDecoder` versucht jedes Bild waagerecht und um 90° gedreht. Zielrahmen richtet sich im Querformat nach der Höhe.

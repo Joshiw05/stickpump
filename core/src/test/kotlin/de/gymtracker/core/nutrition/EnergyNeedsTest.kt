@@ -24,6 +24,22 @@ class EnergyNeedsTest {
     }
 
     @Test
+    fun trainingCountsOnceOnTopOfDailyLife() {
+        assertEquals(1780 * 1.4, EnergyNeeds.formulaMaintenance(man, ActivityLevel.LOW, 0), 0.01)
+        assertEquals(1780 * 1.4 + 80 * 3.0 * 5 / 7, EnergyNeeds.formulaMaintenance(man, ActivityLevel.LOW, 5), 0.01)
+        assertFailsWith<IllegalArgumentException> { EnergyNeeds.formulaMaintenance(man, ActivityLevel.LOW, 8) }
+    }
+
+    /** Rückmeldung aus 4.0.0: Bürojob mit 5 Trainings ergab über "Aktiv" 3.870 kcal. */
+    @Test
+    fun officeJobWithFiveTrainingsStaysModerate() {
+        val p = man.copy(weightKg = 82.0, bodyFatPercent = 18.3)
+        val target = EnergyNeeds.target(p, EnergyNeeds.formulaMaintenance(p, ActivityLevel.LOW, 5), PhaseType.BULK)
+        assertEquals(2940, target.maintenanceKcal)
+        assertEquals(3250, target.kcal)
+    }
+
+    @Test
     fun goalsShiftMaintenanceByRate() {
         val m = 2800.0
         assertEquals(2800, EnergyNeeds.target(man, m, PhaseType.MAINTAIN).kcal)
