@@ -130,9 +130,12 @@ class NutritionFlowTest {
             tap("Mehr")
             waitFor("Einstellungen")
             tap("Einstellungen")
-            waitFor("Beim Öffnen zeigen")
+            waitFor("Training und Timer")
             waitFor("Abnehmen · 181 cm")
             scenario.shot("einstellungen")
+            tap("Allgemein und Einheit")
+            waitFor("Beim Öffnen zeigen")
+            scenario.shot("einstellungen-allgemein")
         }
     }
 }

@@ -67,6 +67,11 @@ import de.gymtracker.ui.settings.LandmarksScreen
 import de.gymtracker.ui.settings.LicensesScreen
 import de.gymtracker.ui.settings.VersionScreen
 import de.gymtracker.ui.settings.SettingsScreen
+import de.gymtracker.ui.settings.DataSettingsScreen
+import de.gymtracker.ui.settings.GeneralSettingsScreen
+import de.gymtracker.ui.settings.HealthSettingsScreen
+import de.gymtracker.ui.settings.TrainingSettingsScreen
+import de.gymtracker.ui.settings.VolumeSettingsScreen
 import de.gymtracker.ui.training.SessionDetailScreen
 import de.gymtracker.ui.training.SessionEditScreen
 import de.gymtracker.ui.training.TrainingScreen
@@ -345,12 +350,23 @@ fun AppNav() {
             composable(TopLevelDestination.SETTINGS.route) {
                 SettingsScreen(
                     onOpenGyms = { navController.navigate("settings/gyms") },
-                    onOpenLandmarks = { navController.navigate("settings/landmarks") },
+                    onOpenTraining = { navController.navigate("settings/training") },
+                    onOpenVolume = { navController.navigate("settings/volume") },
+                    onOpenGeneral = { navController.navigate("settings/general") },
+                    onOpenData = { navController.navigate("settings/data") },
+                    onOpenHealth = { navController.navigate("settings/health") },
                     onOpenLicenses = { navController.navigate("settings/licenses") },
                     onOpenVersion = { navController.navigate("settings/version") },
                     onOpenNutrition = { navController.navigate("settings/nutrition") },
                 )
             }
+            composable("settings/training") { TrainingSettingsScreen(onBack = { navController.popBackStack() }) }
+            composable("settings/volume") {
+                VolumeSettingsScreen(onBack = { navController.popBackStack() }, onOpenLandmarks = { navController.navigate("settings/landmarks") })
+            }
+            composable("settings/general") { GeneralSettingsScreen(onBack = { navController.popBackStack() }) }
+            composable("settings/data") { DataSettingsScreen(onBack = { navController.popBackStack() }) }
+            composable("settings/health") { HealthSettingsScreen(onBack = { navController.popBackStack() }) }
             composable("settings/landmarks") { LandmarksScreen(onBack = { navController.popBackStack() }) }
             composable("settings/nutrition") {
                 de.gymtracker.ui.nutrition.NutritionSetupScreen(onCancel = { navController.popBackStack() }, onDone = { navController.popBackStack() })
