@@ -12,6 +12,19 @@ Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
 
 Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases).
 
+## Screenshots
+<!-- screenshots-start -->
+| Dashboard | Training | Plan |
+|---|---|---|
+| <img src="docs/screenshots/dashboard.jpg" width="240" alt="Dashboard mit nächstem Training und Überblick"> | <img src="docs/screenshots/workout.jpg" width="240" alt="Workout-Screen mit Smart Progression"> | <img src="docs/screenshots/plan.jpg" width="240" alt="Trainingsplan mit Übungen"> |
+
+| Übungen | Rekorde | Körperanalyse |
+|---|---|---|
+| <img src="docs/screenshots/exercises.jpg" width="240" alt="Übungsdatenbank nach Muskelgruppen"> | <img src="docs/screenshots/records.jpg" width="240" alt="Persönliche Rekorde"> | <img src="docs/screenshots/body-analysis.jpg" width="240" alt="Körperanalyse mit Gewicht und Phasen"> |
+
+Stand: Version 3.1.0, aufgenommen auf einem echten Android-Gerät.
+<!-- screenshots-end -->
+
 ## Status
 **Beta.** Aktuelle Version und Downloads: [Releases](https://github.com/Joshiw05/stickpump/releases). Ab 2.3.0 hängt an jedem Release eine mit dem Release-Schlüssel signierte APK (Beta). Versionen bis 2.2.0 sind **Alpha** (vor der Signierung, nur Quellcode). Es gibt noch keinen vollen Release: Die neueste Beta ist auf GitHub als "Latest" markiert, ältere sind Vorabversionen. Änderungen je Version: [CHANGELOG.md](CHANGELOG.md).
 
