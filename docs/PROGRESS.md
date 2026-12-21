@@ -635,3 +635,9 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Manifest: `REQUEST_INSTALL_PACKAGES`, FileProvider. `PRIVACY.md` ergänzt (Internet nun auch für die Update-Suche).
 - Grenzen: Android installiert nur bei gleicher Signatur (Release-Schlüssel); Debug-/Fast-Builds können nicht über Release-APKs aktualisiert werden. Nur auf Tastendruck, kein Hintergrund-Check. Unbekannt: ob GitHub-Ratelimit (60/h ohne Token) im Alltag stört.
 - Offen: Screenshot der Versionsübersicht im README, sobald ein Gerätelauf möglich ist.
+
+## Aufräumen nach ponytail-Audit
+- Toten Code entfernt (ohne Aufrufer in `src/main`): `MiniBars`, `HabitTiles`/`HabitGrid`, `schemeSummary`, `recordValueText`, `openBackupSettings`, `updateSessionNotes`, `hasPermissions`, `pendingIntentOf`, DAO `getProgram`/`deleteSession`/`updateCardio`, `VolumeWeights`, `PhaseLoad.setsPerWeek`.
+- Zahlenformatierung: `WorkoutCsv` und `PlanGenerator` nutzen `NumberInput.formatWeight` statt eigener Kopien.
+- Geprüft: `:core:test` grün (251 Tests). `:app` nicht kompiliert (SDK gesperrt), Entfernungen per Textsuche abgesichert.
+- Offen: R8/Minify (braucht Gerätetest, siehe BACKLOG).

@@ -1,10 +1,6 @@
 package de.gymtracker.ui.onboarding
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
 import android.net.Uri
-import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -470,25 +466,6 @@ private fun RestorePage(backup: AutoBackupViewModel = hiltViewModel()) {
             confirmButton = { TextButton(onClick = backup::restartApp) { Text("Neu starten") } },
         )
         else -> Unit
-    }
-}
-
-/** Öffnet die Android-Sicherungseinstellungen; je nach Hersteller heißen sie anders, daher mit Rückfallebenen. */
-private fun openBackupSettings(context: Context) {
-    val intents = listOf(
-        Intent("android.settings.BACKUP_AND_RESET_SETTINGS"),
-        Intent(Settings.ACTION_PRIVACY_SETTINGS),
-        Intent(Settings.ACTION_SETTINGS),
-    )
-    for (i in intents) {
-        try {
-            context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            return
-        } catch (_: ActivityNotFoundException) {
-            // nächste Variante
-        } catch (_: SecurityException) {
-            // nächste Variante
-        }
     }
 }
 
