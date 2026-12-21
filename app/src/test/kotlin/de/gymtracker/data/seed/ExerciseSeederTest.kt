@@ -144,6 +144,8 @@ class ExerciseSeederTest {
             // Anzahl der Schritte entspricht dem Original (leere Original-Schritte entfallen).
             assertEquals(s.instructions.count { it.isNotBlank() }, steps.size, s.id)
         }
+        // Übungen ohne Original-Text haben eigene deutsche Anleitungen.
+        for (id in listOf("Iron_Cross", "Side_Jackknife")) assertTrue(de[id].orEmpty().isNotEmpty(), id)
     }
 
     @Test

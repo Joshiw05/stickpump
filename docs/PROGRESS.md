@@ -608,9 +608,9 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Zusammengeführt: Stickman-Anatomie (Branch cl5ddr).
 
 ## Übungstexte auf Deutsch (nicht kompiliert, nie auf Gerät; Auslieferung mit 3.0.1)
-- Neu: `assets/exercise_instructions_de.json` mit den Ausführungshinweisen von 885 der 887 Seed-Übungen (eigene Übersetzung, Du-Form, metrische Einheiten, Fachbegriffe wie Clean, Snatch, Hook Grip bleiben). Quelle und Lizenz: `docs/DATA_SOURCES.md`.
+- Neu: `assets/exercise_instructions_de.json` mit den Ausführungshinweisen aller 887 Seed-Übungen (eigene Übersetzung, Du-Form, metrische Einheiten, Fachbegriffe wie Clean, Snatch, Hook Grip bleiben). Quelle und Lizenz: `docs/DATA_SOURCES.md`.
 - `:core` `SeedInstructions` (reine Logik, mit `SeedInstructionsTest`): Neuinstallation bekommt den deutschen Text; bei vorhandenen Übungen wird nur ein unverändert englischer (oder leerer) Text ersetzt, eigene Änderungen bleiben.
 - `ExerciseSeeder`: nutzt `SeedInstructions`, `SEED_VERSION` 8 auf 9, damit bestehende Installationen beim Start umgestellt werden. Eigene Geräte-Texte (MachineCatalog) bleiben unberührt.
 - Tests in `ExerciseSeederTest`: Abdeckung (jede Übung mit Anleitung hat gleich viele Schritte wie das Original), Neuinstallation auf Deutsch, Update ersetzt nur das englische Original.
-- Geprüft: Skript-Abgleich aller Übungs-IDs und Schrittzahlen gegen `exercises.json` (alle 885 stimmen). Nicht möglich: Gradle-Build und Tests (Android-Plugin in der Sandbox nicht auflösbar), also weder `:core`- noch App-Tests gelaufen.
+- Geprüft: Skript-Abgleich aller Übungs-IDs und Schrittzahlen gegen `exercises.json` (alle stimmen; Iron Cross und Side Jackknife haben im Original keinen Text und bekamen eigene Texte). Nicht möglich: Gradle-Build und Tests (Android-Plugin in der Sandbox nicht auflösbar), also weder `:core`- noch App-Tests gelaufen.
 - Kein Versions-Bump, kein CHANGELOG-Eintrag: kommt mit dem Release 3.0.1 (dort "Ausführungshinweise der 887 Übungen auf Deutsch" ergänzen).
