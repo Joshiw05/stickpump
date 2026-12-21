@@ -3,6 +3,7 @@ package de.gymtracker.core.io
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.SetType
 import de.gymtracker.core.model.WeightUnit
+import de.gymtracker.core.workout.NumberInput
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -276,7 +277,7 @@ object WorkoutCsvExport {
                 r.exercise,
                 r.setIndex.toString(),
                 r.setType.name.lowercase(Locale.ROOT),
-                formatKg(r.weightKg),
+                NumberInput.formatWeight(r.weightKg),
                 r.reps.toString(),
                 r.rir?.toString().orEmpty(),
                 r.notes,
@@ -284,8 +285,4 @@ object WorkoutCsvExport {
         },
     )
 
-    private fun formatKg(kg: Double): String {
-        val rounded = Math.round(kg * 100) / 100.0
-        return if (rounded == Math.floor(rounded)) rounded.toLong().toString() else rounded.toString()
-    }
 }

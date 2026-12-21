@@ -458,15 +458,6 @@ internal fun compactSummary(pe: PlannedExerciseWithSets, showRir: Boolean, showR
     return parts.joinToString(" · ")
 }
 
-internal fun schemeSummary(pe: PlannedExerciseWithSets): String {
-    val working = pe.sets.sortedBy { it.position }
-    val first = working.firstOrNull() ?: return "keine Sätze"
-    val reps = if (first.repsMin == first.repsMax) "${first.repsMin}" else "${first.repsMin}–${first.repsMax}"
-    val rir = first.targetRir?.let { " · RIR $it" } ?: ""
-    val ss = pe.plannedExercise.supersetGroup?.let { " · SS $it" } ?: ""
-    return "${working.size}×$reps$rir · ${pe.plannedExercise.restSeconds} s · ${pe.plannedExercise.progressionRule.label()}$ss"
-}
-
 @Composable
 private fun HeaderDialog(name: String, goal: ProgramGoal, notes: String, onDismiss: () -> Unit, onSave: (String, ProgramGoal, String) -> Unit) {
     var n by remember { mutableStateOf(name) }

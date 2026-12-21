@@ -13,7 +13,6 @@ data class PhaseLoad(
     val weeks: Double get() = span.days / 7.0
     val kgPerWeek: Double get() = totalKg / weeks
     val sessionsPerWeek: Double get() = sessions / weeks
-    val setsPerWeek: Double get() = workingSets / weeks
     val kgPerSession: Double? get() = if (sessions == 0) null else totalKg / sessions
 }
 

@@ -1,6 +1,5 @@
 package de.gymtracker.data.backup
 
-import android.app.PendingIntent
 import android.content.Context
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
@@ -39,5 +38,4 @@ class DriveAuth @Inject constructor(@ApplicationContext private val context: Con
         return result.accessToken ?: throw BackupException("Google hat kein Zugriffstoken geliefert. Bitte erneut verbinden.")
     }
 
-    fun pendingIntentOf(result: AuthorizationResult): PendingIntent? = result.pendingIntent
 }

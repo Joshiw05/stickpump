@@ -23,7 +23,6 @@ interface SessionDao {
 
     @Insert suspend fun insertSession(session: WorkoutSessionEntity): Long
     @Update suspend fun updateSession(session: WorkoutSessionEntity)
-    @Delete suspend fun deleteSession(session: WorkoutSessionEntity)
 
     @Insert suspend fun insertSessionExercise(exercise: SessionExerciseEntity): Long
     @Update suspend fun updateSessionExercise(exercise: SessionExerciseEntity)
@@ -34,7 +33,6 @@ interface SessionDao {
     @Delete suspend fun deleteSet(set: LoggedSetEntity)
 
     @Insert suspend fun insertCardio(log: CardioLogEntity): Long
-    @Update suspend fun updateCardio(log: CardioLogEntity)
     @Delete suspend fun deleteCardio(log: CardioLogEntity)
 
     @Query("SELECT * FROM logged_set WHERE sessionExerciseId = :sessionExerciseId ORDER BY position DESC LIMIT 1")

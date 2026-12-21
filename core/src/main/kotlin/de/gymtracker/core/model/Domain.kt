@@ -43,14 +43,3 @@ enum class ProgressionRule {
     DOUBLE_PROGRESSION,
     RIR_AUTOREGULATED,
 }
-
-/** Volumen-Gewichtung je Muskelrolle. */
-object VolumeWeights {
-    const val PRIMARY = 1.0
-    const val SECONDARY = 0.5
-
-    fun of(role: MuscleRole): Double = when (role) {
-        MuscleRole.PRIMARY -> PRIMARY
-        MuscleRole.SECONDARY -> SECONDARY
-    }
-}

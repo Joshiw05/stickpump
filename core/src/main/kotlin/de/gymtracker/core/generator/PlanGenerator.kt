@@ -3,6 +3,7 @@ package de.gymtracker.core.generator
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.model.ProgramGoal
 import de.gymtracker.core.model.ProgressionRule
+import de.gymtracker.core.workout.NumberInput
 import kotlin.math.roundToInt
 
 /** Trainingserfahrung: steuert Split, Übungsauswahl, Volumen und Periodisierung. */
@@ -497,5 +498,5 @@ object PlanGenerator {
     }
 
     private fun Double?.orZero() = this ?: 0.0
-    private fun fmt(v: Double) = if (v % 1.0 == 0.0) v.toInt().toString() else v.toString().replace('.', ',')
+    private fun fmt(v: Double) = NumberInput.formatWeight(v).replace('.', ',')
 }

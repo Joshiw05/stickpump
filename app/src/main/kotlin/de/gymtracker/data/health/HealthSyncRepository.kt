@@ -96,9 +96,6 @@ class HealthSyncRepository @Inject constructor(
         return runCatching { h !in gateway.grantedPermissions() }.getOrDefault(false)
     }
 
-    suspend fun hasPermissions(): Boolean =
-        availability() == HcAvailability.AVAILABLE && runCatching { gateway.grantedPermissions().containsAll(gateway.permissions) }.getOrDefault(false)
-
     /** Mindestens eine Berechtigung vorhanden (z. B. nur Gewicht freigegeben). */
     suspend fun hasAnyPermission(): Boolean =
         availability() == HcAvailability.AVAILABLE && runCatching { gateway.grantedPermissions().any { it in gateway.permissions } }.getOrDefault(false)

@@ -76,30 +76,6 @@ private val CHART_HEIGHT = 108.dp
 const val ZOOM_TRAININGS = "zoom-trainings"
 const val ZOOM_WEIGHT = "zoom-weight"
 
-/** Balken der Arbeitssätze pro Training (ältestes links). */
-@Composable
-fun MiniBars(values: List<Int>, color: Color, modifier: Modifier = Modifier) {
-    val empty = MaterialTheme.colorScheme.surfaceVariant
-    Canvas(modifier.fillMaxWidth().height(48.dp).clearAndSetSemantics { }) {
-        val n = 7
-        val gap = 6.dp.toPx()
-        val barW = (size.width - gap * (n - 1)) / n
-        val max = (values.maxOrNull() ?: 0).coerceAtLeast(1)
-        for (i in 0 until n) {
-            val slot = i - (n - values.size) // rechtsbündig: neueste Trainings rechts
-            val x = i * (barW + gap)
-            val v = values.getOrNull(slot)
-            val h = if (v == null) 6.dp.toPx() else (size.height * (v.toFloat() / max)).coerceAtLeast(6.dp.toPx())
-            drawRoundRect(
-                color = if (v == null) empty else color,
-                topLeft = Offset(x, size.height - h),
-                size = Size(barW, h),
-                cornerRadius = CornerRadius(3.dp.toPx()),
-            )
-        }
-    }
-}
-
 /** Linie mit hohlen Punkten. Ohne Verlauf (weniger als 2 Werte) nur eine gestrichelte Grundlinie. */
 @Composable
 fun MiniLine(values: List<Double>, color: Color, modifier: Modifier = Modifier) {
@@ -129,12 +105,6 @@ fun MiniLine(values: List<Double>, color: Color, modifier: Modifier = Modifier) 
         for (i in 0 until pts.size - 1) drawLine(color, pts[i], pts[i + 1], strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
         pts.forEach { drawCircle(bg, r, it); drawCircle(color, r, it, style = stroke) }
     }
-}
-
-/** Kachelraster der letzten Tage (ältester oben links), 10 Spalten wie in der Referenz. */
-@Composable
-fun HabitTiles(days: List<Boolean>, on: Color, off: Color, modifier: Modifier = Modifier, columns: Int = 10, tile: Dp = 14.dp) {
-    HabitGrid(days, on, off, modifier, columns, tile)
 }
 
 /** Wochenraster: Spalten Montag bis Sonntag mit Kopfzeile, Zeilen = Wochen (aktuelle Woche unten). */
@@ -169,27 +139,6 @@ fun WeekTiles(days: List<Boolean?>, on: Color, off: Color, modifier: Modifier = 
 }
 
 private val WEEKDAYS = listOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
-
-@Composable
-private fun HabitGrid(days: List<Boolean>, on: Color, off: Color, modifier: Modifier, columns: Int, tile: Dp) {
-    val rows = (days.size + columns - 1) / columns
-    Canvas(modifier.fillMaxWidth().height(tile * rows + 4.dp * (rows - 1)).clearAndSetSemantics { }) {
-        val t = tile.toPx()
-        val gap = 4.dp.toPx()
-        val total = columns * t + (columns - 1) * gap
-        val left = ((size.width - total) / 2f).coerceAtLeast(0f)
-        days.forEachIndexed { i, trained ->
-            val col = i % columns
-            val row = i / columns
-            drawRoundRect(
-                color = if (trained) on else off,
-                topLeft = Offset(left + col * (t + gap), row * (t + gap)),
-                size = Size(t, t),
-                cornerRadius = CornerRadius(3.dp.toPx()),
-            )
-        }
-    }
-}
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
