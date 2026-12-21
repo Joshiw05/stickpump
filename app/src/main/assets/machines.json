@@ -2938,5 +2938,262 @@
   ],
   "demoRef": "Cable_Seated_Lateral_Raise",
   "pattern": "lateral_raise"
+ },
+ {
+  "id": "hoist-roc-it-plate-loaded-rpl-5201-lat-pulldown-wide-grip",
+  "brand": "Hoist",
+  "line": "ROC-IT Plate-Loaded",
+  "type": "PLATE",
+  "model": "RPL-5201",
+  "name": "Lat Pulldown – Wide Grip",
+  "primary": [
+   "LATS"
+  ],
+  "secondary": [
+   "BICEPS",
+   "UPPER_BACK",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Sitz einstellen und Oberschenkel unter die Polster klemmen.",
+   "Äußere Griffe im Obergriff fassen (Handflächen nach vorn), deutlich breiter als schulterbreit.",
+   "Griffe ausatmend zur oberen Brust ziehen, Ellbogen nach unten und hinten.",
+   "Oben kurz halten, dann kontrolliert nach oben lassen, bis die Lats gedehnt sind."
+  ],
+  "images": [
+   "Wide-Grip_Lat_Pulldown/0.webp",
+   "Wide-Grip_Lat_Pulldown/1.webp"
+  ],
+  "demoRef": "Wide-Grip_Lat_Pulldown",
+  "pattern": "hoist_plate_pulldown"
+ },
+ {
+  "id": "hoist-roc-it-plate-loaded-rpl-5201-lat-pulldown-neutral-grip",
+  "brand": "Hoist",
+  "line": "ROC-IT Plate-Loaded",
+  "type": "PLATE",
+  "model": "RPL-5201",
+  "name": "Lat Pulldown – Neutral Grip",
+  "primary": [
+   "LATS"
+  ],
+  "secondary": [
+   "BICEPS",
+   "UPPER_BACK",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Sitz einstellen und Oberschenkel unter die Polster klemmen.",
+   "Parallelgriffe fassen (Handflächen zueinander), etwa schulterbreit. Schont die Schultern und belastet die Lats stark.",
+   "Griffe ausatmend zur oberen Brust ziehen, Ellbogen nach unten und hinten.",
+   "Oben kurz halten, dann kontrolliert nach oben lassen, bis die Lats gedehnt sind."
+  ],
+  "images": [
+   "Wide-Grip_Lat_Pulldown/0.webp",
+   "Wide-Grip_Lat_Pulldown/1.webp"
+  ],
+  "demoRef": "Wide-Grip_Lat_Pulldown",
+  "pattern": "hoist_plate_pulldown"
+ },
+ {
+  "id": "hoist-roc-it-plate-loaded-rpl-5201-lat-pulldown-underhand-grip",
+  "brand": "Hoist",
+  "line": "ROC-IT Plate-Loaded",
+  "type": "PLATE",
+  "model": "RPL-5201",
+  "name": "Lat Pulldown – Underhand Grip",
+  "primary": [
+   "LATS"
+  ],
+  "secondary": [
+   "BICEPS",
+   "UPPER_BACK",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Sitz einstellen und Oberschenkel unter die Polster klemmen.",
+   "Innere Griffe im Untergriff fassen (Handflächen zum Körper). Ellbogen bleiben nah am Körper, der Bizeps hilft stärker mit.",
+   "Griffe ausatmend zur oberen Brust ziehen, Ellbogen nach unten und hinten.",
+   "Oben kurz halten, dann kontrolliert nach oben lassen, bis die Lats gedehnt sind."
+  ],
+  "images": [
+   "Wide-Grip_Lat_Pulldown/0.webp",
+   "Wide-Grip_Lat_Pulldown/1.webp"
+  ],
+  "demoRef": "Wide-Grip_Lat_Pulldown",
+  "pattern": "hoist_plate_pulldown"
+ },
+ {
+  "id": "hoist-roc-it-plate-loaded-rpl-5601-abdominal-crunch",
+  "brand": "Hoist",
+  "line": "ROC-IT Plate-Loaded",
+  "type": "PLATE",
+  "model": "RPL-5601",
+  "name": "Abdominal Crunch",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitz einstellen, Rücken an die Lehne, Füße unter die Rollen.",
+   "Griffe bzw. Schulterpolster oben fassen, Ellbogen nah am Körper.",
+   "Oberkörper ausatmend einrollen, den Bauch anspannen.",
+   "Kurz halten, langsam zurück, ohne die Spannung zu verlieren."
+  ],
+  "images": [
+   "Ab_Crunch_Machine/0.webp",
+   "Ab_Crunch_Machine/1.webp"
+  ],
+  "demoRef": "Ab_Crunch_Machine",
+  "pattern": "hoist_plate_crunch"
+ },
+ {
+  "id": "gym80-sygnum-4116-lat-pulldown-station",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "4116",
+  "name": "Lat Pulldown Station",
+  "primary": [
+   "LATS"
+  ],
+  "secondary": [
+   "BICEPS",
+   "UPPER_BACK",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Kniepolster einstellen, Stange im weiten Obergriff fassen.",
+   "Oberkörper leicht zurücklehnen, Brust heraus.",
+   "Stange ausatmend zur oberen Brust ziehen, Ellbogen nach unten.",
+   "Kurz halten und langsam nach oben lassen, bis die Lats gedehnt sind."
+  ],
+  "images": [
+   "Wide-Grip_Lat_Pulldown/0.webp",
+   "Wide-Grip_Lat_Pulldown/1.webp"
+  ],
+  "demoRef": "Wide-Grip_Lat_Pulldown",
+  "pattern": "pulldown"
+ },
+ {
+  "id": "gym80-sygnum-4016-rowing-station",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "4016",
+  "name": "Rowing Station",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "LATS",
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Füße auf die Fußplatte, Knie leicht gebeugt.",
+   "Mit geradem Rücken nach vorn lehnen und den Griff (V-Griff oder Stange) fassen.",
+   "Griff zum Bauch ziehen, Ellbogen nach hinten, Schulterblätter zusammen.",
+   "Langsam zurück, bis die Arme gestreckt sind."
+  ],
+  "images": [
+   "Seated_Cable_Rows/0.webp",
+   "Seated_Cable_Rows/1.webp"
+  ],
+  "demoRef": "Seated_Cable_Rows",
+  "pattern": "cable_row"
+ },
+ {
+  "id": "gym80-sygnum-3040-seated-row-machine",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3040",
+  "name": "Seated Row Machine",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "LATS",
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Sitz so einstellen, dass die Griffe auf Brusthöhe liegen, Brust an das Polster.",
+   "Griffe fassen, Schultern tief.",
+   "Griffe zum Körper ziehen, Schulterblätter zusammenführen.",
+   "Kurz halten, langsam zurück."
+  ],
+  "images": [
+   "Seated_Cable_Rows/0.webp",
+   "Seated_Cable_Rows/1.webp"
+  ],
+  "demoRef": "Seated_Cable_Rows",
+  "pattern": "row_seated"
+ },
+ {
+  "id": "gym80-sygnum-3034-lying-abdominal",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3034",
+  "name": "Lying Abdominal",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Auf den Rücken legen, Beine auflegen, Griffe fassen.",
+   "Schultern einrollen, Bauch anspannen.",
+   "Kurz halten und langsam ablegen."
+  ],
+  "images": [
+   "Ab_Crunch_Machine/0.webp",
+   "Ab_Crunch_Machine/1.webp"
+  ],
+  "demoRef": "Ab_Crunch_Machine",
+  "pattern": "crunch_lying"
+ },
+ {
+  "id": "gym80-sygnum-3124-crunch-machine",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3124",
+  "name": "Crunch Machine",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitz so einstellen, dass die Drehachse auf Höhe des Nabels liegt.",
+   "Griffe/Polster fassen.",
+   "Oberkörper einrollen, Bauch anspannen.",
+   "Langsam zurück."
+  ],
+  "images": [
+   "Ab_Crunch_Machine/0.webp",
+   "Ab_Crunch_Machine/1.webp"
+  ],
+  "demoRef": "Ab_Crunch_Machine",
+  "pattern": "crunch"
  }
 ]

@@ -6,6 +6,10 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 3.1.0 Beta (2026-12-21)
+
+Kabelzug und Geräte überarbeitet: Seitheben einarmig am Kabelzug mit richtiger Bewegung, Kabelrudern mit Fußplatte und Turm vorn, neue Griffarten fürs Latziehen und Rudern (Mittel-, Parallel-, Untergriff, Stange, Seil, Einzelgriffe), neue Geräte Hoist RPL-5201 (Latzug) und RPL-5601 (Bauchcrunch), Gym80 4116, 4016, 3040, 3034, 3124, flachere Crunch-Animation, deutsche Namen werden für die Animation erkannt, deutsche Ausführungstexte für alle neuen Übungen
+
 ## 3.0.0 Beta (2026-12-20)
 
 Lebhaftere Oberfläche: Kachel-Zoom im Dashboard (Trainings, Gewichtstrend), Bounce bei Schaltern und Filter-Chips, federndes Druck-Feedback und weich öffnende Karten; Stickman-Animationen mit anatomisch korrekter Beugerichtung von Knie und Ellbogen

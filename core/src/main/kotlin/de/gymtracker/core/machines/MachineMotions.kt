@@ -360,6 +360,20 @@ internal object MachineMotions {
             val lp = b("leg_press")
             l += rocked(lp, "hoist_leg_press", Rock(lp.hip, 0f, 12f, feet = false, hands = true))
         }
+        // Plate-Loaded RPL-5201 (Latzug mit Griffauswahl): Griffe an einem Bogen über dem Kopf, Gewichtsscheiben hinten.
+        run {
+            val pd = b("pulldown_front")
+            val pivot = p(30, 8)
+            l += pd.copy(
+                id = "hoist_plate_pulldown", stackX = null,
+                shapes = pd.shapes.filterNot { it.kind == ShapeKind.LINK } + listOf(
+                    link(pivot.x, pivot.y, Follow.HAND, 2.0), dot(pivot.x, pivot.y, 1.8), line(pivot.x, pivot.y, 20, FLOOR, 2.2),
+                    dot(15, 56, 6.5), dot(15, 44, 6.5),
+                ),
+            )
+        }
+        // Plate-Loaded RPL-5601 (Bauchcrunch sitzend): wie die Bauchmaschine, Gewichtsscheiben seitlich hinter dem Sitz.
+        l += b("crunch").let { c -> c.copy(id = "hoist_plate_crunch", stackX = null, shapes = c.shapes + listOf(dot(16, 52, 6.5), dot(22, 62, 5.5))) }
         // Vorderansicht: Schaukeln wirkt als leichte Verkürzung des Rumpfes.
         l += rocked(b("fly_straight"), "hoist_pec_fly", Rock(SEAT_PIVOT, 0f, 12f))
         l += rocked(b("lateral_raise"), "hoist_lateral_raise", Rock(SEAT_PIVOT, 0f, -10f))

@@ -446,7 +446,7 @@ object MotionEngine {
         }
         if (spec.prop == Prop.CABLE) {
             out += DrawItem.Dot(a.x, a.y, 1.6f, DrawRole.MACHINE)
-            if (spec.view == MotionView.FRONT) out += DrawItem.Dot(2 * pose.hip.x - a.x, a.y, 1.6f, DrawRole.MACHINE)
+            if (spec.view == MotionView.FRONT && !singleArm(spec)) out += DrawItem.Dot(2 * pose.hip.x - a.x, a.y, 1.6f, DrawRole.MACHINE)
         }
     }
 

@@ -614,3 +614,14 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Tests in `ExerciseSeederTest`: Abdeckung (jede Übung mit Anleitung hat gleich viele Schritte wie das Original), Neuinstallation auf Deutsch, Update ersetzt nur das englische Original.
 - Geprüft: Skript-Abgleich aller Übungs-IDs und Schrittzahlen gegen `exercises.json` (alle stimmen; Iron Cross und Side Jackknife haben im Original keinen Text und bekamen eigene Texte). Nicht möglich: Gradle-Build und Tests (Android-Plugin in der Sandbox nicht auflösbar), also weder `:core`- noch App-Tests gelaufen.
 - Kein Versions-Bump, kein CHANGELOG-Eintrag: kommt mit dem Release 3.0.1 (dort "Ausführungshinweise der 887 Übungen auf Deutsch" ergänzen).
+
+## 3.1.0-beta – Kabelzug, Rudern, Latzug, Crunch (core-Tests grün, App-Tests und Build hier nicht möglich, nie auf Gerät)
+- Anlass: Screenshots vom Gerät. Seitheben einarmig am Kabelzug zeigte eine Kniebeuge, Rudern am Kabelzug hatte den Gewichtsturm links und das Kabel rechts.
+- Ursache Seitheben: `MotionResolver` kannte nur englische Begriffe. Eigene Übungen mit rein deutschem Namen fielen auf die Kniebeuge. Neu: `englishHints` ergänzt Seitheben, Frontheben, Latziehen/Latzug, Rudern, Kabelzug.
+- Neue Muster: `lateral_raise_cable` (Vorderansicht, einarmig, unteres Kabel diagonal vor dem Körper, Hand am Turm), `cable_row` neu (Bank, Fußplatte, Turm vorn, waagrechtes Kabel), `row_seated` mit Turm vorn (rechts), `hoist_plate_pulldown`, `hoist_plate_crunch`. `floor_crunch` hebt den Oberkörper nur noch ca. 25° (vorher 38°).
+- Kabelrudern (alle Kabel-Rudern ohne Maschine) nutzt `cable_row`, Maschinenrudern `row_seated`.
+- Neue Übungen (eigene deutsche Texte, `SP_`-IDs): Seitheben einarmig am Kabelzug, Latziehen mittlerer Griff, Latziehen breiter Neutralgriff, Rudern sitzend am Kabelzug mit gerader Stange (Obergriff, Untergriff), Neutralgriff breit, Seil, zwei Einzelgriffen.
+- Neue Geräte: Hoist RPL-5201 Lat Pulldown (weit, Neutral, Untergriff), Hoist RPL-5601 Abdominal Crunch (Linie "ROC-IT Plate-Loaded"), Gym80 Sygnum 4116 Latzugstation, 4016 Ruderstation, 3040 Rudermaschine, 3034 Bauchmaschine liegend, 3124 Crunchmaschine.
+- Offen/unsicher: Modellnummern und Zuordnung der Gym80-Geräte stammen aus den Screenshots und Herstellerlisten (archiexpo, danksport); 3040 und 3124 sind nicht unabhängig belegt. 4032 (4-Stationenturm), 3044 und 4342N wurden nicht aufgenommen (Funktion unklar).
+- `SEED_VERSION` 10, `ExerciseSeederTest` auf 895 Seed-Übungen. Baut auf dem Branch der deutschen Übungstexte (PR #3) auf.
+

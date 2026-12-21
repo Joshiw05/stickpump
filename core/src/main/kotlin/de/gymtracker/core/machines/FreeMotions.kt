@@ -99,7 +99,7 @@ internal object FreeMotions {
             shapes = listOf(pad(18, 68.2f, 84, 68.2f, 1.6)),
         )
         l += spec(
-            "floor_crunch", p(52, 64.5f), 180f, p(27, 60), p(32, 49), footA = p(67, 67), torsoB = 218f, focus = Focus.TORSO,
+            "floor_crunch", p(52, 64.5f), 180f, p(27, 60), p(33, 52), footA = p(67, 67), torsoB = 207f, focus = Focus.TORSO,
             shapes = listOf(pad(18, 68.2f, 84, 68.2f, 1.6)),
         )
         // --- Brust/Schulter/Trizeps ---

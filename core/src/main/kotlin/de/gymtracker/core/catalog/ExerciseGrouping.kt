@@ -43,7 +43,7 @@ object ExerciseGrouping {
         """\bmit (?:gerader stange|stange)\b""" to "Gerade Stange",
         """\bmit (?:seilgriff|seil)\b""" to "Seil",
         """\bmit v-griff\b""" to "V-Griff",
-        """\bmit einzelgriff\b""" to "Einzelgriff",
+        """\bmit (?:zwei )?einzelgriff(?:en)?\b""" to "Einzelgriff",
         """\b(?:mit|und) (?:band|bändern)\b""" to "Band",
         """\bmit (?:hantelscheibe|scheibe)\b""" to "Hantelscheibe",
         """\bmit ketten\b""" to "Ketten",
@@ -144,6 +144,9 @@ object ExerciseGrouping {
         "hoist_prone_leg_curl" to ("leg_curl_lying" to "Beinbeuger liegend"),
         "hoist_rotary_calf" to ("calf_seated" to "Wadenheben sitzend"),
         "hoist_abdominals" to ("crunch" to "Bauchmaschine (Crunch)"),
+        "hoist_plate_crunch" to ("crunch" to "Bauchmaschine (Crunch)"),
+        "hoist_plate_pulldown" to ("pulldown" to "Latzug"),
+        "cable_row" to ("row" to "Rudern an der Maschine"),
     ) + ROC_IT.mapValues { (_, base) -> BASES_PLAIN.getValue(base) }
 
     /**
@@ -160,6 +163,9 @@ object ExerciseGrouping {
         "hoist_prone_leg_curl" to "leg_curl_lying",
         "hoist_rotary_calf" to "calf_seated",
         "hoist_abdominals" to "crunch",
+        "hoist_plate_crunch" to "crunch",
+        "hoist_plate_pulldown" to "pulldown",
+        "cable_row" to "row",
         "pulldown_front" to "pulldown_front",
     )
 
