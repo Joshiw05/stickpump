@@ -678,6 +678,14 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Nicht prüfbar ohne Gerät: Kamerabild und echter Scan, Flüssigkeit der Überblende, Tastaturverhalten.
 - Offen: Gerätetest, echte Screenshots der Ernährung im README.
 
+## 4.0.1-beta – Kalorienziel und Barcode-Scan (kompiliert, 282 Kern- und 221 App-Tests grün, nie auf Gerät)
+- Rückmeldung nach dem ersten Gerätetest: Bürojob mit 5 Trainings ergab 3.870 kcal. Ursache: Die Stufe "Aktiv" (PAL 1,8, Beruf im Stehen und Gehen) nannte auch "5 und mehr Trainings".
+- Alltag (PAL) und Krafttrainings pro Woche (3 kcal je kg und Einheit) sind jetzt getrennt, Quelle in `DATA_SOURCES.md`. Ohne gespeicherte Trainingszahl rechnet der Coach wie bisher.
+  Gespeicherte Ziele ändern sich nicht von allein, dafür die Einrichtung einmal neu durchgehen.
+- `BarcodeDecoder` versucht jedes Bild waagerecht und um 90° gedreht. Zielrahmen richtet sich im Querformat nach der Höhe.
+- Zweite Rückmeldung (weiter zu hoch), Abgleich mit Rechnern und Studien: Ruheumsatz nur noch Mifflin, weil Waagen das Körperfett zu niedrig messen und Cunningham dann zu hoch liegt.
+  Aufbau 0,25 statt 0,35 % pro Woche (Bremse 0,15). Beispiel Mann, 30 Jahre, 180 cm, 82 kg, Bürojob, 5 Trainings: Bedarf 2.700, Aufbau 2.920 kcal. Referenz der National Academies: 2.754 kcal.
+
 ## Einstellungen neu gegliedert (kompiliert, Tests grün, in Robolectric gerendert, nie auf Gerät)
 - Einstellungen sind jetzt eine Übersicht aus Karten (Designsprache wie "Mehr"), gruppiert in Training, Ernährung und App. Jede Karte öffnet eine Unterseite:
   Training und Timer, Volumen, Allgemein und Einheit, Daten und Sicherung (manuelle, CSV- und automatische Sicherung), Health Connect.

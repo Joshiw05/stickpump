@@ -84,14 +84,14 @@ class BackupManagerTest {
         settings.setUnit(WeightUnit.LB)
         settings.setRestSeconds(90)
         settings.setLandmarks(Muscle.CHEST, VolumeLandmarks(4.0, 8.0, 12.0, 18.0))
-        ProfileStore(ctx).apply { bodyWeightKg = 72.5; heightCm = 181.0; birthYear = 1990; activity = de.gymtracker.core.nutrition.ActivityLevel.HIGH }
+        ProfileStore(ctx).apply { bodyWeightKg = 72.5; heightCm = 181.0; birthYear = 1990; activity = de.gymtracker.core.nutrition.ActivityLevel.HIGH; trainingsPerWeek = 5 }
         val backup = exportBytes()
 
         addExercise("Neu")
         settings.setUnit(WeightUnit.KG)
         settings.setRestSeconds(200)
         settings.resetLandmarks()
-        ProfileStore(ctx).apply { bodyWeightKg = 99.0; heightCm = 150.0; birthYear = 2000; activity = de.gymtracker.core.nutrition.ActivityLevel.LOW }
+        ProfileStore(ctx).apply { bodyWeightKg = 99.0; heightCm = 150.0; birthYear = 2000; activity = de.gymtracker.core.nutrition.ActivityLevel.LOW; trainingsPerWeek = 1 }
         assertEquals(listOf("Alt", "Neu"), names(db))
 
         restore(backup)
@@ -106,6 +106,7 @@ class BackupManagerTest {
         assertEquals(181.0, ProfileStore(ctx).heightCm)
         assertEquals(1990, ProfileStore(ctx).birthYear)
         assertEquals(de.gymtracker.core.nutrition.ActivityLevel.HIGH, ProfileStore(ctx).activity)
+        assertEquals(5, ProfileStore(ctx).trainingsPerWeek)
         assertEquals(1, restarts)
 
         // Vorheriger Stand liegt als Sicherheitskopie bereit.

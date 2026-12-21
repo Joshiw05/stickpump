@@ -59,6 +59,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
+import com.google.zxing.LuminanceSource
 import com.google.zxing.MultiFormatReader
 import com.google.zxing.NotFoundException
 import com.google.zxing.PlanarYUVLuminanceSource
@@ -77,22 +78,21 @@ internal class BarcodeDecoder {
         )
     }
 
-    /** [sideways]: Der Sensor liegt quer zum Display, ein waagerechter Code steht im Bild also senkrecht. */
-    fun decode(luma: ByteArray, rowStride: Int, width: Int, height: Int, sideways: Boolean): String? {
-        val source = if (sideways) {
-            val turned = ByteArray(width * height)
-            for (y in 0 until height) for (x in 0 until width) turned[x * height + (height - 1 - y)] = luma[y * rowStride + x]
-            PlanarYUVLuminanceSource(turned, height, width, 0, 0, height, width, false)
-        } else {
-            PlanarYUVLuminanceSource(luma, rowStride, height, 0, 0, width, height, false)
-        }
-        return try {
-            reader.decodeWithState(BinaryBitmap(HybridBinarizer(source))).text
-        } catch (_: NotFoundException) {
-            null
-        } finally {
-            reader.reset()
-        }
+    /** Findet waagerechte und senkrechte Codes, egal wie Handy oder Packung gehalten werden. */
+    fun decode(luma: ByteArray, rowStride: Int, width: Int, height: Int): String? {
+        read(PlanarYUVLuminanceSource(luma, rowStride, height, 0, 0, width, height, false))?.let { return it }
+        // ZXing sucht in diesem Bildformat nur waagerecht, deshalb ein zweiter Versuch mit gedrehtem Bild.
+        val turned = ByteArray(width * height)
+        for (y in 0 until height) for (x in 0 until width) turned[x * height + (height - 1 - y)] = luma[y * rowStride + x]
+        return read(PlanarYUVLuminanceSource(turned, height, width, 0, 0, height, width, false))
+    }
+
+    private fun read(source: LuminanceSource): String? = try {
+        reader.decodeWithState(BinaryBitmap(HybridBinarizer(source))).text
+    } catch (_: NotFoundException) {
+        null
+    } finally {
+        reader.reset()
     }
 }
 
@@ -158,7 +158,7 @@ private fun CameraView(active: Boolean, onCode: suspend (String) -> Unit) {
             val code = image.use {
                 val plane = it.planes[0]
                 val luma = ByteArray(plane.buffer.remaining()).also(plane.buffer::get)
-                decoder.decode(luma, plane.rowStride, it.width, it.height, sideways = it.imageInfo.rotationDegrees % 180 != 0)
+                decoder.decode(luma, plane.rowStride, it.width, it.height)
             }
             if (code != null) main.execute {
                 if (isActive && !busy) {
@@ -183,7 +183,7 @@ private fun CameraView(active: Boolean, onCode: suspend (String) -> Unit) {
 @Composable
 internal fun ScanFrame() {
     Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-        val w = size.width * 0.78f
+        val w = size.minDimension * 0.78f // im Querformat an der Höhe ausgerichtet
         val h = w * 0.55f
         val at = Offset((size.width - w) / 2, size.height * 0.2f)
         val box = androidx.compose.ui.geometry.Size(w, h)

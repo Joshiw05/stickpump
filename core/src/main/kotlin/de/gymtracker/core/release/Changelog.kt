@@ -28,6 +28,12 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("4.0.1", listOf(
+            "Kalorienziel korrigiert: Alltag und Krafttraining zählen getrennt, das Ziel war vorher deutlich zu hoch",
+            "Dein gespeichertes Ziel ändert sich erst, wenn du die Einrichtung der Ernährung einmal neu durchgehst",
+            "Barcode-Scan erkennt Codes waagerecht und senkrecht",
+            "Einstellungen übersichtlicher: Karten mit eigenen Seiten statt einer langen Liste",
+        )),
         ReleaseNote("4.0.0", listOf(
             "Neuer App-Teil Ernährung: Tagebuch mit Kalorien und Makros, Wechsel über den runden Button oben rechts",
             "245.000 Lebensmittel ohne Internet durchsuchen, Barcode scannen oder eigene Lebensmittel anlegen",

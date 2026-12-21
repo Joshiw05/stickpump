@@ -9,6 +9,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,6 +49,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.gymtracker.core.health.PhaseType
 import de.gymtracker.core.nutrition.ActivityLevel
 import de.gymtracker.core.nutrition.CalorieTarget
+import de.gymtracker.core.nutrition.EnergyNeeds
 import de.gymtracker.core.nutrition.EnergyProfile
 import de.gymtracker.core.nutrition.GoalRate
 import de.gymtracker.core.stats.Sex
@@ -264,11 +267,22 @@ private fun NumberField(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActivityPage(f: NutritionSetup, update: ((NutritionSetup) -> NutritionSetup) -> Unit) {
     PageTitle("Wie aktiv ist dein Alltag?")
+    Text(
+        "Ohne Krafttraining, das zählt unten extra.",
+        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     ActivityLevel.entries.forEach { a ->
         ChoiceCard(a.label, a.hint, selected = f.activity == a, onClick = { update { it.copy(activity = a) } })
+    }
+    Text("Krafttrainings pro Woche", style = MaterialTheme.typography.titleSmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        EnergyNeeds.TRAININGS_PER_WEEK.forEach { n ->
+            StickFilterChip(selected = f.trainingsPerWeek == n, onClick = { update { it.copy(trainingsPerWeek = n) } }, label = { Text("$n") })
+        }
     }
 }
 

@@ -22,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import de.gymtracker.core.health.PhaseType
+import de.gymtracker.core.nutrition.ActivityLevel
 import de.gymtracker.core.nutrition.CalorieTarget
 import de.gymtracker.core.nutrition.CheckIn
 import de.gymtracker.core.nutrition.CheckInStatus
@@ -141,6 +142,13 @@ class NutritionRenderTest {
     fun setupBody() = render("einrichtung-angaben") {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             NutritionSetupPage(NutritionStep.BODY, NutritionSetup(heightCm = 181.0, weightKg = 80.0, birthYear = 1996), null, {})
+        }
+    }
+
+    @Test
+    fun setupActivity() = render("einrichtung-alltag") {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            NutritionSetupPage(NutritionStep.ACTIVITY, NutritionSetup(activity = ActivityLevel.LOW, trainingsPerWeek = 5), null, {})
         }
     }
 

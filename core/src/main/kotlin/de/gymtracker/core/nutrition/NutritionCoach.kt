@@ -14,6 +14,7 @@ data class CoachInput(
     val today: Long,
     val profile: EnergyProfile,
     val activity: ActivityLevel,
+    val trainingsPerWeek: Int,
     val goal: PhaseType,
     val goalSinceDay: Long,
     val current: CalorieTarget,
@@ -63,7 +64,7 @@ object NutritionCoach {
         val due = (since + INTERVAL_DAYS - i.today).toInt()
         if (due > 0) return CheckIn(CheckInStatus.NOT_DUE, "Nächster Check-in ${inDays(due)}.", dueInDays = due)
 
-        val formula = EnergyNeeds.formulaMaintenance(i.profile, i.activity)
+        val formula = EnergyNeeds.formulaMaintenance(i.profile, i.activity, i.trainingsPerWeek)
         val need = NeedEstimator.estimate(formula, EnergyNeeds.restingKcal(i.profile), i.body, i.intake, i.goalSinceDay, i.today)
         val est = when (need) {
             is NeedResult.NotEnough -> return needsData(need.missing)

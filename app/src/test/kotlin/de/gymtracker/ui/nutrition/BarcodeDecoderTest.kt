@@ -11,7 +11,7 @@ class BarcodeDecoderTest {
     private val h = 360
     private val stride = 704 // Kamerazeilen sind oft breiter als das Bild
 
-    /** Graues Bild mit einem Code in der Mitte, optional um 90° gedreht wie im Hochformat. */
+    /** Graues Bild mit einem Code in der Mitte, optional um 90° gedreht. */
     private fun frame(code: String, format: BarcodeFormat, sideways: Boolean): ByteArray {
         val m = MultiFormatWriter().encode(code, format, 240, 100)
         val out = ByteArray(stride * h) { 200.toByte() }
@@ -26,11 +26,11 @@ class BarcodeDecoderTest {
     fun readsCodesInBothOrientations() {
         val decoder = BarcodeDecoder()
         listOf("4001724819806" to BarcodeFormat.EAN_13, "96385074" to BarcodeFormat.EAN_8).forEach { (code, format) ->
-            assertEquals(code, decoder.decode(frame(code, format, false), stride, w, h, sideways = false))
-            assertEquals(code, decoder.decode(frame(code, format, true), stride, w, h, sideways = true))
+            assertEquals(code, decoder.decode(frame(code, format, false), stride, w, h))
+            assertEquals(code, decoder.decode(frame(code, format, true), stride, w, h))
         }
     }
 
     @Test
-    fun emptyFrameHasNoCode() = assertNull(BarcodeDecoder().decode(ByteArray(stride * h) { 120 }, stride, w, h, sideways = true))
+    fun emptyFrameHasNoCode() = assertNull(BarcodeDecoder().decode(ByteArray(stride * h) { 120 }, stride, w, h))
 }
