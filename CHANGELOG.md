@@ -10,6 +10,8 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 
 In-App-Update: Die Versionsübersicht sucht auf Tastendruck in den GitHub-Releases nach einer neueren Version, lädt die signierte APK mit Fortschrittsanzeige und startet den Android-Installer (einmalige Freigabe "Apps installieren" nötig)
 
+Trainingsabschluss: Zum bewegten Gesamtgewicht gibt es einen lustigen Vergleich (z. B. "10.000 Döner gehoben" oder "3 Elefanten bewegt"). Der Vergleich wechselt bei jedem Training, der zuletzt gezeigte wird nicht wiederholt
+
 ## 3.1.0 Beta (2026-12-21)
 
 Kabelzug und Geräte überarbeitet: Seitheben einarmig am Kabelzug mit richtiger Bewegung, Kabelrudern mit Fußplatte und Turm vorn, neue Griffarten fürs Latziehen und Rudern (Mittel-, Parallel-, Untergriff, Stange, Seil, Einzelgriffe), neue Geräte Hoist RPL-5201 (Latzug) und RPL-5601 (Bauchcrunch), Gym80 4116, 4016, 3040, 3034, 3124, flachere Crunch-Animation, deutsche Namen werden für die Animation erkannt, Ausführungshinweise auf Deutsch für alle Übungen (eigene Übersetzung) und für alle neuen Übungen
