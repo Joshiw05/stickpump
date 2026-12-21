@@ -685,3 +685,11 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - `BarcodeDecoder` versucht jedes Bild waagerecht und um 90° gedreht. Zielrahmen richtet sich im Querformat nach der Höhe.
 - Zweite Rückmeldung (weiter zu hoch), Abgleich mit Rechnern und Studien: Ruheumsatz nur noch Mifflin, weil Waagen das Körperfett zu niedrig messen und Cunningham dann zu hoch liegt.
   Aufbau 0,25 statt 0,35 % pro Woche (Bremse 0,15). Beispiel Mann, 30 Jahre, 180 cm, 82 kg, Bürojob, 5 Trainings: Bedarf 2.700, Aufbau 2.920 kcal. Referenz der National Academies: 2.754 kcal.
+
+## Einstellungen neu gegliedert (kompiliert, Tests grün, in Robolectric gerendert, nie auf Gerät)
+- Einstellungen sind jetzt eine Übersicht aus Karten (Designsprache wie "Mehr"), gruppiert in Training, Ernährung und App. Jede Karte öffnet eine Unterseite:
+  Training und Timer, Volumen, Allgemein und Einheit, Daten und Sicherung (manuelle, CSV- und automatische Sicherung), Health Connect.
+  Gym-Profile, Version, Lizenzen, Volumen-Richtwerte und Ernährungs-Einrichtung öffnen wie zuvor ihre bestehenden Seiten.
+- Code: `SettingsScreen.kt` (Übersicht), `SettingsSubScreens.kt` (Unterseiten), Routen `settings/training|volume|general|data|health` in `AppNav`.
+  Version und Changelog bewusst nicht angefasst (kommt mit 4.0.1).
+

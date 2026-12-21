@@ -12,6 +12,8 @@ Kalorienziel korrigiert: Alltag und Krafttraining werden getrennt abgefragt und 
 
 Der Barcode-Scan erkennt Codes jetzt waagerecht und senkrecht
 
+Einstellungen sind übersichtlicher: Karten für Training und Timer, Volumen, Allgemein und Einheit, Daten und Sicherung sowie Health Connect statt einer langen Seite
+
 ## 4.0.0 Beta (2026-12-21)
 
 Neuer App-Teil Ernährung: Tagebuch mit Kalorien und Makros, Suche in 245.000 Lebensmitteln ohne Internet, Barcode-Scan, eigene Lebensmittel und Coach Floribär, der jede Woche aus Gewicht, Essen und Training einen begründeten Vorschlag macht. Wechsel über den runden Button oben rechts, Startbereich in den Einstellungen wählbar, Auswahl der App-Teile im Onboarding
