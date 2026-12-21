@@ -693,3 +693,10 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Code: `SettingsScreen.kt` (Übersicht), `SettingsSubScreens.kt` (Unterseiten), Routen `settings/training|volume|general|data|health` in `AppNav`.
   Version und Changelog bewusst nicht angefasst (kommt mit 4.0.1).
 
+
+## iOS I0 und I1, erster Teil (Tests grün auf JVM, iOS kompiliert, nie auf Gerät)
+- Versionen: Kotlin 2.3.21, KSP 2.3.16, Hilt 2.58, Room 2.8.4, AGP 8.13.2.
+- `java.time` ist in `:core` und `:app` durch kotlinx-datetime ersetzt, Ausnahme ist nur die Übergabe an Health Connect. Datumstexte und Kalenderwochen
+  wurden über mehrere Jahrzehnte gegen `java.time` verglichen und sind gleich. Der CSV-Import liest dieselben Formate; unmögliche Tage wie der 31.02. werden jetzt abgelehnt statt verschoben.
+- `:core` ist ein Multiplatform-Modul (`commonMain`, `commonTest`, `jvmTest`). Der Testbefehl heißt jetzt `gradle :core:jvmTest`.
+- `.github/workflows/ci.yml` testet jeden Pull Request: Android/JVM unter Linux, `:core` im iOS-Simulator unter macOS.

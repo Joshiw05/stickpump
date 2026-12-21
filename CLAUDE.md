@@ -9,7 +9,10 @@ Muskelaufbau. Antworte auf Deutsch, Code und Bezeichner auf Englisch.
 Kotlin, Jetpack Compose + Material 3, Navigation Compose, Room, Hilt (KSP), Coroutines/Flow,
 DataStore, Media3 (Videos). Diagramme zeichnet die App selbst (Compose Canvas). minSdk 26, Package `de.gymtracker`.
 Kein Backend, kein Account. Reine Logik (Progression, Plan-Generator, Plate-Calculator,
-Volumenberechnung) liegt im Android-freien Kotlin-JVM-Modul `:core` mit Unit-Tests.
+Volumenberechnung) liegt im Kotlin-Multiplatform-Modul `:core` (Android/JVM und iOS) mit Unit-Tests.
+`commonMain` von `:core` nutzt kein `java.*` und kein `android.*`; Datum und Zeit laufen überall über kotlinx-datetime und `kotlin.time`
+(deutsche Datumstexte: `core/time/GermanDate`). Vor jedem PR auch `gradle :core:compileKotlinIosArm64` laufen lassen (geht unter Linux).
+iOS-Plan: `docs/IOS-PLAN.md`.
 Module: `:app` (UI, Room, Hilt) und `:core` (Domain, reine Logik).
 
 ## Funktionsumfang
