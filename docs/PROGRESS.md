@@ -644,7 +644,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   Zwischenstand), `NutritionCoach` (Check-in mit Begründungen, nutzt den Kraftvergleich aus `BodyComparisons`), `Food` (Nährwerte, Barcode-Prüfung, Suchabfrage).
 - Datenbank Version 6: `food_entry` (Nährwerte werden kopiert), `custom_food`, `calorie_target` (neueste Zeile gilt, dient auch als Check-in-Verlauf).
   Größe, Geburtsjahr und Aktivität liegen im `ProfileStore` und sind Teil der Sicherung.
-- `FoodDatabase` (eigene, nur lesende Room-DB aus `assets/foods.db`, 24 MB, etwa 12 MB in der APK) liegt in `noBackupFilesDir`, weil sie sonst das 25-MB-Limit der Google-Sicherung sprengen würde.
+- `FoodDatabase` (eigene, nur lesende Room-DB aus `assets/foods.db`, 24 MB, etwa 14 MB in der APK) liegt in `noBackupFilesDir`, weil sie sonst das 25-MB-Limit der Google-Sicherung sprengen würde.
   Neu bauen: `scripts/build_foods.py`, dabei `FoodDatabase.VERSION` erhöhen.
 - Behobener Fehler: Sicherungen mit Datenbankversion 3 bis 5 wären nach dem Versionssprung abgelehnt worden (3 und 4 schon vorher). `BackupManagerTest` prüft jetzt alle alten Versionen.
 - Grenzen: Der Coach braucht mindestens 6 Wiegetage über 14 Tage und 70 % protokollierte Tage, nach einem Zielwechsel also frühestens nach drei Wochen.
