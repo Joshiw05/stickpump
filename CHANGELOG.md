@@ -8,7 +8,7 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 
 ## 3.1.0 Beta (2026-12-21)
 
-Kabelzug und Geräte überarbeitet: Seitheben einarmig am Kabelzug mit richtiger Bewegung, Kabelrudern mit Fußplatte und Turm vorn, neue Griffarten fürs Latziehen und Rudern (Mittel-, Parallel-, Untergriff, Stange, Seil, Einzelgriffe), neue Geräte Hoist RPL-5201 (Latzug) und RPL-5601 (Bauchcrunch), Gym80 4116, 4016, 3040, 3034, 3124, flachere Crunch-Animation, deutsche Namen werden für die Animation erkannt, deutsche Ausführungstexte für alle neuen Übungen
+Kabelzug und Geräte überarbeitet: Seitheben einarmig am Kabelzug mit richtiger Bewegung, Kabelrudern mit Fußplatte und Turm vorn, neue Griffarten fürs Latziehen und Rudern (Mittel-, Parallel-, Untergriff, Stange, Seil, Einzelgriffe), neue Geräte Hoist RPL-5201 (Latzug) und RPL-5601 (Bauchcrunch), Gym80 4116, 4016, 3040, 3034, 3124, flachere Crunch-Animation, deutsche Namen werden für die Animation erkannt, Ausführungshinweise auf Deutsch für alle Übungen (eigene Übersetzung) und für alle neuen Übungen
 
 ## 3.0.0 Beta (2026-12-20)
 
