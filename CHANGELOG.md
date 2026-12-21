@@ -6,6 +6,10 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 3.2.0 Beta (2026-12-21)
+
+In-App-Update: Die Versionsübersicht sucht auf Tastendruck in den GitHub-Releases nach einer neueren Version, lädt die signierte APK mit Fortschrittsanzeige und startet den Android-Installer (einmalige Freigabe "Apps installieren" nötig)
+
 ## 3.1.0 Beta (2026-12-21)
 
 Kabelzug und Geräte überarbeitet: Seitheben einarmig am Kabelzug mit richtiger Bewegung, Kabelrudern mit Fußplatte und Turm vorn, neue Griffarten fürs Latziehen und Rudern (Mittel-, Parallel-, Untergriff, Stange, Seil, Einzelgriffe), neue Geräte Hoist RPL-5201 (Latzug) und RPL-5601 (Bauchcrunch), Gym80 4116, 4016, 3040, 3034, 3124, flachere Crunch-Animation, deutsche Namen werden für die Animation erkannt, Ausführungshinweise auf Deutsch für alle Übungen (eigene Übersetzung) und für alle neuen Übungen

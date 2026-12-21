@@ -626,3 +626,12 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - `SEED_VERSION` 10, `ExerciseSeederTest` auf 895 Seed-Übungen. Baut auf dem Branch der deutschen Übungstexte (PR #3) auf.
 - Nachtrag Animationen: `crunch_lying` (Gym80 3034, 4307) mit auf der Bank liegenden Beinen statt gefalteter Knie unter der Bank, `hoist_plate_crunch` mit Gewichtsscheiben an Haltearmen. Vorschau (`renderPreviewSheet`) geprüft, nie auf Gerät.
 - Release-Lauf 3.1.0: Kompilierfehler in `ExerciseSeeder` (Smart-Cast bei `var updated = existing`, aus PR 3) behoben. Er fiel erst im CI auf, weil hier kein Android SDK zur Verfügung steht. Der Workflow baut pro Version nur noch den neuesten Commit und führt vor dem Build `:core:test` und `:app:testDebugUnitTest` aus (Fehlschlag = Warnung, der Build läuft weiter).
+
+## 3.2.0-beta – In-App-Update (nicht kompiliert, Tests nicht gelaufen, nie auf Gerät)
+- Anlass: Update direkt aus der Versionsübersicht, Quelle sind die GitHub-Releases.
+- `:core` `UpdateCheck` (reine Logik, `UpdateCheckTest`): neuestes Release ohne Entwurf mit APK, numerischer Versionsvergleich, Download nur von `https://github.com/Joshiw05/stickpump/releases/download/…apk`.
+- `:app` `UpdateManager`: Release-Liste per `api.github.com/repos/Joshiw05/stickpump/releases` (auch Vorabversionen, daher nicht `/latest`), Download nach `cache/updates` mit Fortschritt, Installation über `FileProvider` (`<applicationId>.updates`) und `ACTION_VIEW`. Ohne Freigabe öffnet die App die Systemeinstellung "Apps installieren".
+- `VersionScreen`: Abschnitt "Update" mit Suchen-Button, Patchnotes des Releases, Download/Installieren-Button und Fortschritt.
+- Manifest: `REQUEST_INSTALL_PACKAGES`, FileProvider. `PRIVACY.md` ergänzt (Internet nun auch für die Update-Suche).
+- Grenzen: Android installiert nur bei gleicher Signatur (Release-Schlüssel); Debug-/Fast-Builds können nicht über Release-APKs aktualisiert werden. Nur auf Tastendruck, kein Hintergrund-Check. Unbekannt: ob GitHub-Ratelimit (60/h ohne Token) im Alltag stört.
+- Offen: Screenshot der Versionsübersicht im README, sobald ein Gerätelauf möglich ist.

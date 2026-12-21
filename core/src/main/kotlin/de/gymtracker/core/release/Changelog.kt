@@ -28,6 +28,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("3.2.0", listOf(
+            "In-App-Update: In der Versionsübersicht nach einer neueren Version suchen, die signierte APK aus den GitHub-Releases laden und direkt installieren",
+            "Die Suche läuft nur auf Tastendruck; Android prüft die Signatur, Daten bleiben erhalten",
+        )),
         ReleaseNote("3.0.0", listOf(
             "Lebhaftere App: Kacheln im Dashboard (Trainings, Gewichtstrend) zoomen beim Antippen zum Ziel-Screen und wieder zurück",
             "Schalter und Filter-Chips mit leichtem Bounce und schnellem Umschalten, Karten geben beim Drücken federnd nach",
