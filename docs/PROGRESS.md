@@ -624,4 +624,4 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Neue Geräte: Hoist RPL-5201 Lat Pulldown (weit, Neutral, Untergriff), Hoist RPL-5601 Abdominal Crunch (Linie "ROC-IT Plate-Loaded"), Gym80 Sygnum 4116 Latzugstation, 4016 Ruderstation, 3040 Rudermaschine, 3034 Bauchmaschine liegend, 3124 Crunchmaschine.
 - Offen/unsicher: Modellnummern und Zuordnung der Gym80-Geräte stammen aus den Screenshots und Herstellerlisten (archiexpo, danksport); 3040 und 3124 sind nicht unabhängig belegt. 4032 (4-Stationenturm), 3044 und 4342N wurden nicht aufgenommen (Funktion unklar).
 - `SEED_VERSION` 10, `ExerciseSeederTest` auf 895 Seed-Übungen. Baut auf dem Branch der deutschen Übungstexte (PR #3) auf.
-
+- Nachtrag Animationen: `crunch_lying` (Gym80 3034, 4307) mit auf der Bank liegenden Beinen statt gefalteter Knie unter der Bank, `hoist_plate_crunch` mit Gewichtsscheiben an Haltearmen. Vorschau (`renderPreviewSheet`) geprüft, nie auf Gerät.
