@@ -78,6 +78,27 @@ val LICENSE_ENTRIES = listOf(
             "Ausreißer-Grenze 2 %-Punkte, Kraft-Schwelle 2,5 % und die Phasenerkennung sind eigene Festlegungen.",
     ),
     LicenseEntry(
+        "Bundeslebensmittelschlüssel (BLS) 4.0",
+        "CC BY 4.0, Max Rubner-Institut",
+        "Nährwerte von 7.137 Grundlebensmitteln und Gerichten, gerundet und auf Kalorien und Makros gekürzt. Max Rubner-Institut (2025): " +
+            "Bundeslebensmittelschlüssel (BLS), Version 4.0 – Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0.",
+        "blsdb.de",
+    ),
+    LicenseEntry(
+        "Open Food Facts",
+        "Open Database License (ODbL) 1.0, Inhalte Database Contents License 1.0",
+        "Rund 238.000 in Deutschland verkaufte Produkte mit Barcode und Nährwerten, © Open Food Facts contributors. Auszug vom 21.12.2026; " +
+            "die daraus erzeugte Datenbank steht ebenfalls unter ODbL und liegt mit dem Skript im Quellcode der App. Angaben ohne Gewähr.",
+        "openfoodfacts.org",
+    ),
+    LicenseEntry(
+        "Kalorienbedarf und Coach: Studien",
+        "Wissenschaftliche Veröffentlichungen, nur Zahlen als Fakten zitiert",
+        "Ruheumsatz: Mifflin et al. 1990, mit Körperfett Cunningham (geprüft von ten Haaf und Weijs 2014). Bedarf aus dem Gewichtsverlauf: Prinzip nach " +
+            "Sanghvi et al. 2015. Tempo: Helms et al. 2014, Iraki et al. 2019. Eiweiß: Morton et al. 2018. Zeitfenster, Schrittgrößen und " +
+            "Untergrenzen sind eigene Festlegungen. Kein Ersatz für ärztlichen Rat.",
+    ),
+    LicenseEntry(
         "Referenzprojekte",
         "wger (AGPL), Liftosaur (AGPL), simonalveteg/workout-tracker (ohne Lizenz)",
         "Nur als Anregung für Konzepte gelesen. Es wurde kein Code, keine Daten und keine Grafik daraus übernommen.",

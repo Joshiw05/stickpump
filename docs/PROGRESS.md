@@ -635,3 +635,18 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Manifest: `REQUEST_INSTALL_PACKAGES`, FileProvider. `PRIVACY.md` ergänzt (Internet nun auch für die Update-Suche).
 - Grenzen: Android installiert nur bei gleicher Signatur (Release-Schlüssel); Debug-/Fast-Builds können nicht über Release-APKs aktualisiert werden. Nur auf Tastendruck, kein Hintergrund-Check. Unbekannt: ob GitHub-Ratelimit (60/h ohne Token) im Alltag stört.
 - Offen: Screenshot der Versionsübersicht im README, sobald ein Gerätelauf möglich ist.
+
+## Ernährung E1 und E2 – Logik und Daten (kompiliert, Unit-Tests grün, nie auf Gerät; noch ohne Oberfläche und ohne Versionserhöhung)
+- Entscheidungen mit dem Nutzer: Kalorien, Makros und Barcode; BLS 4.0 plus Open Food Facts Deutschland offline; Formel als Start, danach adaptiv;
+  wöchentlicher Check-in mit Bestätigung; Navigation nur "Heute" und "Coach"; Einrichtung per Assistent beim ersten Wechsel, Zurück bleibt möglich.
+- `:core` `nutrition` (frei von `java.*`): `EnergyNeeds` (Mifflin, mit Körperfett Cunningham statt des zuerst geplanten Katch-McArdle, weil an Freizeitsportlern
+  belegt; Ziel, Makros, Leitplanken), `NeedEstimator` (Bedarf aus Gewichtstrend und Tagebuch, nach Unsicherheit mit der Formel gewichtet, ohne gespeicherten
+  Zwischenstand), `NutritionCoach` (Check-in mit Begründungen, nutzt den Kraftvergleich aus `BodyComparisons`), `Food` (Nährwerte, Barcode-Prüfung, Suchabfrage).
+- Datenbank Version 6: `food_entry` (Nährwerte werden kopiert), `custom_food`, `calorie_target` (neueste Zeile gilt, dient auch als Check-in-Verlauf).
+  Größe, Geburtsjahr und Aktivität liegen im `ProfileStore` und sind Teil der Sicherung.
+- `FoodDatabase` (eigene, nur lesende Room-DB aus `assets/foods.db`, 24 MB, etwa 12 MB in der APK) liegt in `noBackupFilesDir`, weil sie sonst das 25-MB-Limit der Google-Sicherung sprengen würde.
+  Neu bauen: `scripts/build_foods.py`, dabei `FoodDatabase.VERSION` erhöhen.
+- Behobener Fehler: Sicherungen mit Datenbankversion 3 bis 5 wären nach dem Versionssprung abgelehnt worden (3 und 4 schon vorher). `BackupManagerTest` prüft jetzt alle alten Versionen.
+- Grenzen: Der Coach braucht mindestens 6 Wiegetage über 14 Tage und 70 % protokollierte Tage, nach einem Zielwechsel also frühestens nach drei Wochen.
+  Tage unter der Hälfte des Ruheumsatzes gelten als unvollständig. Open Food Facts ist von Nutzern gepflegt und kann falsche Werte enthalten.
+- Offen: E3 bis E6 (Oberfläche), jeweils erst nach Auswahl einer Vorschau-Variante.

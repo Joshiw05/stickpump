@@ -6,12 +6,16 @@ import androidx.room.TypeConverters
 import de.gymtracker.data.db.dao.BodyMetricDao
 import de.gymtracker.data.db.dao.ExerciseDao
 import de.gymtracker.data.db.dao.GymProfileDao
+import de.gymtracker.data.db.dao.NutritionDao
 import de.gymtracker.data.db.dao.ProgramDao
 import de.gymtracker.data.db.dao.SessionDao
 import de.gymtracker.data.db.entity.BodyMetricEntity
+import de.gymtracker.data.db.entity.CalorieTargetEntity
 import de.gymtracker.data.db.entity.CardioLogEntity
+import de.gymtracker.data.db.entity.CustomFoodEntity
 import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.ExerciseMuscleEntity
+import de.gymtracker.data.db.entity.FoodEntryEntity
 import de.gymtracker.data.db.entity.GymProfileEntity
 import de.gymtracker.data.db.entity.LoggedSetEntity
 import de.gymtracker.data.db.entity.MachineStackEntity
@@ -45,6 +49,9 @@ import de.gymtracker.data.db.entity.WorkoutSessionEntity
         LoggedSetEntity::class,
         CardioLogEntity::class,
         BodyMetricEntity::class,
+        FoodEntryEntity::class,
+        CustomFoodEntity::class,
+        CalorieTargetEntity::class,
     ],
     version = GymDatabase.VERSION,
     exportSchema = true,
@@ -56,9 +63,10 @@ abstract class GymDatabase : RoomDatabase() {
     abstract fun programDao(): ProgramDao
     abstract fun sessionDao(): SessionDao
     abstract fun bodyMetricDao(): BodyMetricDao
+    abstract fun nutritionDao(): NutritionDao
 
     companion object {
         const val NAME = "gymtracker.db"
-        const val VERSION = 5
+        const val VERSION = 6
     }
 }

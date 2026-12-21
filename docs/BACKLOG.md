@@ -13,3 +13,5 @@
 - Eigenes Baseline-Profil per Macrobenchmark erzeugen (braucht Gerät oder Emulator).
 
 - Animationen: Listen gestaffelt einfahren (animateItem), Häkchen zeichnen, Zahlen hochzählen, Dashboard-Balken aufbauen, Kachel-Zoom für Übungs- und Plan-Listen
+
+- Ernährung: Rezepte/Mahlzeiten als Vorlage, Ballaststoffe/Zucker/Salz, Nährwerte nach Health Connect schreiben, Datenbank per App-Update unabhängig aktualisieren
