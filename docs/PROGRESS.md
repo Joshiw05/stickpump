@@ -677,3 +677,11 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   `app/build/ui-previews`, `BarcodeDecoderTest` liest erzeugte Codes in beiden Ausrichtungen.
 - Nicht prüfbar ohne Gerät: Kamerabild und echter Scan, Flüssigkeit der Überblende, Tastaturverhalten.
 - Offen: Gerätetest, echte Screenshots der Ernährung im README.
+
+## Einstellungen neu gegliedert (kompiliert, Tests grün, in Robolectric gerendert, nie auf Gerät)
+- Einstellungen sind jetzt eine Übersicht aus Karten (Designsprache wie "Mehr"), gruppiert in Training, Ernährung und App. Jede Karte öffnet eine Unterseite:
+  Training und Timer, Volumen, Allgemein und Einheit, Daten und Sicherung (manuelle, CSV- und automatische Sicherung), Health Connect.
+  Gym-Profile, Version, Lizenzen, Volumen-Richtwerte und Ernährungs-Einrichtung öffnen wie zuvor ihre bestehenden Seiten.
+- Code: `SettingsScreen.kt` (Übersicht), `SettingsSubScreens.kt` (Unterseiten), Routen `settings/training|volume|general|data|health` in `AppNav`.
+  Version und Changelog bewusst nicht angefasst (kommt mit 4.0.1).
+
