@@ -57,3 +57,8 @@ siehe `docs/PROGRESS.md`, Phase 18a.
 (Unlicense, `exercises.json`). Quelle des Inhalts ist ausschließlich dieser Datensatz. Es wurden keine Texte aus AGPL-/GPL-Projekten
 (wger, Liftosaur) oder von Herstellerseiten übernommen. Maßeinheiten sind in metrische Werte umgerechnet (Zoll in cm, Pfund in kg,
 Fuß und Meilen in m und km). Die Texte sind frei editierbar; Für `Iron_Cross` und `Side_Jackknife` (im Original ohne Text) sind die Anleitungen frei selbst geschrieben.
+
+## Neue Kabel- und Geräteübungen (3.1.0)
+Die Übungen mit ID `SP_…` in `exercises.json` und die neuen Geräte (Hoist RPL-5201/5601, Gym80 4116, 4016, 3040, 3034, 3124) in `machines.json`
+haben frei selbst geschriebene deutsche Anleitungen. Von den Herstellerseiten wurden nur Gerätename, Modellnummer und Bauform übernommen,
+keine Texte oder Bilder.

@@ -119,12 +119,27 @@ object MotionResolver {
     /** Muster, die ihr Gerät selbst zeichnen (aus dem Gerätekatalog). */
     private val MACHINE_DRAWN: Set<String> by lazy { MotionLibrary.all.keys - FreeMotions.build().map { it.id }.toSet() }
 
+    /**
+     * Eigene Übungen tragen oft nur einen deutschen Namen (kein englisches Original): die wichtigsten deutschen Begriffe
+     * werden um ihr englisches Gegenstück ergänzt, damit dieselben Regeln greifen.
+     */
+    internal fun englishHints(n: String): String {
+        val extra = buildString {
+            if ("seitheben" in n) append(" lateral raise")
+            if ("frontheben" in n) append(" front raise")
+            if ("latzug" in n || "latziehen" in n) append(" pulldown")
+            if ("aufrechtes rudern" in n) append(" upright row") else if ("rudern" in n) append(" row")
+            if ("kabelzug" in n || "kabel" in n) append(" cable")
+        }
+        return n + extra
+    }
+
     private fun has(n: String, vararg keys: String) = keys.any { it in n }
 
     fun patternFor(name: String, equipment: Equipment, category: ExerciseCategory, primary: List<Muscle>): String {
-        val n = name.lowercase()
+        val n = englishHints(name.lowercase())
         val machine = equipment == Equipment.MACHINE
-        val cable = equipment == Equipment.CABLE
+        val cable = equipment == Equipment.CABLE || "kabelzug" in n
         when (category) {
             ExerciseCategory.CARDIO -> return when {
                 has(n, "bike", "bicycl", "cycl", "spinning") -> "bike"
@@ -181,7 +196,8 @@ object MotionResolver {
             has(n, "row") && (equipment == Equipment.DUMBBELL || equipment == Equipment.KETTLEBELL) && has(n, "one-arm", "one arm", "single-arm", "single arm") &&
                 !has(n, "renegade", "long bar") -> "row_bench"
             has(n, "row") -> when {
-                has(n, "seated", "cable", "low pulley", "machine", "elevated") || cable || machine -> "row_seated"
+                machine -> "row_seated"
+                has(n, "seated", "cable", "low pulley", "elevated") || cable -> "cable_row"
                 has(n, "high") -> "high_row"
                 else -> "bent_row"
             }
@@ -195,6 +211,7 @@ object MotionResolver {
             has(n, "lateral raise", "side lateral", "deltoid raise", "side raise", "lateral") -> when {
                 machine -> "lateral_raise"
                 has(n, "seated") -> "lateral_raise_seated"
+                cable -> "lateral_raise_cable"
                 else -> "lateral_raise_standing"
             }
             has(n, "front raise", "front cable raise", "front plate raise", "front two-dumbbell") -> "front_raise"

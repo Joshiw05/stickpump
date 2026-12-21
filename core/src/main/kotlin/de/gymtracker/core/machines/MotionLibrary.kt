@@ -123,21 +123,32 @@ object MotionLibrary {
             val t = -88f
             val s = shoulderOf(SEAT_HIP, t)
             val chest = listOf(pad(s.x + 6, s.y + 2, s.x + 6, s.y + 14))
+            // Rudermaschine mit Brustpolster: der Stapel steht vorn (rechts), die Griffe zeigen zum Gerät.
             list += seated(
                 "row_seated", torso = t, back = false,
                 handA = p(s.x + 21, s.y + 4), handB = p(s.x + 4, s.y + 8),
                 extra = chest + listOf(link(84, s.y + 4, Follow.HAND), dot(s.x + 21, s.y + 4, 2.0, Follow.HAND)),
-            )
+            ).copy(stackX = 88f)
             list += seated(
                 "iso_row", torso = -82f, back = false,
                 handA = p(s.x + 22, s.y + 6), handB = p(s.x + 5, s.y + 9),
                 extra = chest + listOf(link(s.x + 22, 60, Follow.HAND), dot(s.x + 22, s.y + 6, 2.0, Follow.HAND)),
             )
-            list += seated(
-                "cable_row", torso = t, back = false, foot = p(66, 60),
-                handA = p(s.x + 21, s.y + 6), handB = p(s.x + 4, s.y + 9),
-                extra = listOf(link(90, 60, Follow.HAND), dot(s.x + 21, s.y + 6, 2.0, Follow.HAND), pad(71, 54, 71, 66)),
-            )
+            // Rudern sitzend am Kabelzug: Bank, Füße auf der Fußplatte, Turm vorn. Start vorgebeugt mit gestreckten Armen,
+            // Zug zum Bauch bis der Oberkörper leicht zurückliegt; das Kabel bleibt waagrecht. Griffart (V-Griff, Stange, Seil) ist Sache der Übung.
+            run {
+                val hip = p(32, 53)
+                val foot = p(58, 60)
+                list += MotionSpec(
+                    id = "cable_row", focus = Focus.ARM, hip = hip, torso = -70f, torsoB = -96f,
+                    handA = p(58, 42), handB = p(37, 45), footA = foot, footB = foot, stackX = 88f,
+                    shapes = listOf(
+                        pad(14, 56.4f, 40, 56.4f), line(18, 57.5f, 18, MotionEngine.FLOOR_Y, 2.0), line(36, 57.5f, 36, MotionEngine.FLOOR_Y, 2.0),
+                        pad(61, 51, 61, 65), line(61, 65, 71, MotionEngine.FLOOR_Y, 1.8), line(14, MotionEngine.FLOOR_Y, 72, MotionEngine.FLOOR_Y, 1.8),
+                        link(82, 44, Follow.HAND, 1.0), dot(58, 42, 1.9, Follow.HAND),
+                    ),
+                )
+            }
             // Hammer High Row: Sitz und Oberschenkelpolster, kein Brustpolster; Griffe hoch vorn, Zug nach unten/hinten.
             val thighPad = pad(SEAT_HIP.x + 8, SEAT_HIP.y - 4.5f, SEAT_HIP.x + 15, SEAT_HIP.y - 4.5f)
             list += seated(
@@ -381,6 +392,19 @@ object MotionLibrary {
             kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15),
             shapes = frontSeat + listOf(pad(frontShoulder.x + 2.5f + 2.6f, frontShoulder.y + 5, frontShoulder.x + 2.5f + 2.6f, frontShoulder.y + 10, Follow.ELBOW, mirror = true),
                 line(frontShoulder.x + 1, frontShoulder.y - 3, 80, frontShoulder.y - 3, 1.4)),
+        )
+        // Seitheben einarmig am Kabelzug: seitlich zum Turm, die turmnahe Hand hält sich fest, die ferne zieht das untere Kabel
+        // diagonal vor dem Körper nach außen oben bis Schulterhöhe (Vorderansicht, die Figur steht frei).
+        list += MotionSpec(
+            id = "lateral_raise_cable", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 38),
+            elbowA = p(-2f, 10.5f), elbowB = p(10.5f, -1.5f), handA = p(-8, 19), handB = p(20, -1),
+            kneeA = p(1.5f, 15), footA = p(2.5f, 30), footB = p(2.5f, 30), stackX = null,
+            limbMode = LimbMode.SINGLE, modeLimb = Limb.ARM, restHand = p(11, 3),
+            prop = Prop.CABLE, cableAnchor = p(30, 63),
+            shapes = listOf(
+                line(30, 8, 30, MotionEngine.FLOOR_Y, 2.2), line(23, MotionEngine.FLOOR_Y, 37, MotionEngine.FLOOR_Y, 2.2),
+                pad(25, 60, 35, 60, w = 2.0), pad(25, 56.4f, 35, 56.4f, w = 2.0), pad(25, 52.8f, 35, 52.8f, w = 2.0),
+            ),
         )
         list += MotionSpec(
             id = "fly", view = MotionView.FRONT, focus = Focus.ARM, hip = fHip,

@@ -279,9 +279,9 @@ internal object MachineMotions {
             l += MotionSpec(
                 id = "crunch_lying", focus = Focus.TORSO, hip = hip, torso = 0f, torsoB = -32f,
                 handA = p(sA.x - 4, sA.y - 3), handB = p(sB.x - 3, sB.y - 4), elbowDir = 1,
-                footA = p(24, 50), footB = p(24, 50), kneeDir = 1, stackX = null,
+                footA = p(12, 50.5f), footB = p(12, 50.5f), kneeDir = 1, stackX = null,
                 shapes = listOf(
-                    pad(16, 53.6f, 72, 53.6f), line(20, 55, 20, FLOOR, 2.0), line(68, 55, 68, FLOOR, 2.0),
+                    pad(10, 53.6f, 72, 53.6f), line(14, 55, 14, FLOOR, 2.0), line(68, 55, 68, FLOOR, 2.0),
                     pad(sA.x - 6, sA.y - 3.4f, sA.x - 1, sA.y - 3.4f, Follow.SHOULDER), link(50, 51, Follow.SHOULDER, 1.6, -3, -3.5), dot(50, 51, 1.6),
                 ),
             )
@@ -360,6 +360,20 @@ internal object MachineMotions {
             val lp = b("leg_press")
             l += rocked(lp, "hoist_leg_press", Rock(lp.hip, 0f, 12f, feet = false, hands = true))
         }
+        // Plate-Loaded RPL-5201 (Latzug mit Griffauswahl): Griffe an einem Bogen über dem Kopf, Gewichtsscheiben hinten.
+        run {
+            val pd = b("pulldown_front")
+            val pivot = p(30, 8)
+            l += pd.copy(
+                id = "hoist_plate_pulldown", stackX = null,
+                shapes = pd.shapes.filterNot { it.kind == ShapeKind.LINK } + listOf(
+                    link(pivot.x, pivot.y, Follow.HAND, 2.0), dot(pivot.x, pivot.y, 1.8), line(pivot.x, pivot.y, 20, FLOOR, 2.2),
+                    dot(15, 56, 6.5), dot(15, 44, 6.5),
+                ),
+            )
+        }
+        // Plate-Loaded RPL-5601 (Bauchcrunch sitzend): wie die Bauchmaschine, Gewichtsscheiben seitlich hinter dem Sitz.
+        l += b("crunch").let { c -> c.copy(id = "hoist_plate_crunch", stackX = null, shapes = c.shapes + listOf(line(16, 52, 40, 58, 2.0), line(22, 62, 40, 60, 2.0), dot(16, 52, 6.5), dot(22, 62, 5.5))) }
         // Vorderansicht: Schaukeln wirkt als leichte Verkürzung des Rumpfes.
         l += rocked(b("fly_straight"), "hoist_pec_fly", Rock(SEAT_PIVOT, 0f, 12f))
         l += rocked(b("lateral_raise"), "hoist_lateral_raise", Rock(SEAT_PIVOT, 0f, -10f))

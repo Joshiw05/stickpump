@@ -886,7 +886,15 @@
 "Yoke_Walk": "Yoke Walk",
 "Zercher_Squats": "Zercher-Kniebeugen",
 "Zottman_Curl": "Zottman Curl",
-"Zottman_Preacher_Curl": "Zottman Scottcurl"
+"Zottman_Preacher_Curl": "Zottman Scottcurl",
+"SP_Cable_One-Arm_Lateral_Raise": "Seitheben einarmig am Kabelzug",
+"SP_Lat_Pulldown_-_Medium_Grip": "Latziehen – mittlerer Griff",
+"SP_Lat_Pulldown_-_Wide_Neutral_Grip": "Latziehen – breiter Neutralgriff (Parallelgriff)",
+"SP_Seated_Cable_Row_-_Wide_Overhand_Bar": "Rudern sitzend am Kabelzug mit gerader Stange im Obergriff",
+"SP_Seated_Cable_Row_-_Straight_Bar_Underhand": "Rudern sitzend am Kabelzug mit gerader Stange im Untergriff",
+"SP_Seated_Cable_Row_-_Wide_Neutral_Grip": "Rudern sitzend am Kabelzug im Neutralgriff (breit)",
+"SP_Seated_Cable_Row_-_Rope": "Rudern sitzend am Kabelzug mit Seil",
+"SP_Seated_Cable_Row_-_Two_Single_Handles": "Rudern sitzend am Kabelzug mit zwei Einzelgriffen"
 },
 "machines": {
 "4-Way Neck": "4-Wege-Nackenmaschine",
@@ -985,7 +993,14 @@
 "Super Squat Press": "Super Squat Press",
 "T-Bar Row": "T-Bar-Rudern",
 "Total Hip Machine": "Total-Hip-Maschine",
-"Triceps Extension": "Trizepsstrecken an der Maschine"
+"Triceps Extension": "Trizepsstrecken an der Maschine",
+"Lat Pulldown – Wide Grip": "Latziehen – weiter Obergriff",
+"Lat Pulldown – Neutral Grip": "Latziehen – Neutralgriff",
+"Lat Pulldown – Underhand Grip": "Latziehen – enger Untergriff",
+"Lat Pulldown Station": "Latzugstation",
+"Rowing Station": "Ruderstation",
+"Seated Row Machine": "Rudermaschine sitzend",
+"Crunch Machine": "Crunchmaschine"
 },
 "previous": {
 "Lying_Cable_Curl": [
