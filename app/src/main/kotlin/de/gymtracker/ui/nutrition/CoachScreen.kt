@@ -35,6 +35,10 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.gymtracker.core.nutrition.CheckIn
 import de.gymtracker.core.nutrition.CheckInStatus
+import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.minusDays
+import de.gymtracker.core.time.plusDays
+import de.gymtracker.core.time.today
 import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.CalorieTargetEntity
 import de.gymtracker.data.nutrition.NutritionRepository
@@ -46,6 +50,10 @@ import de.gymtracker.ui.common.FloribaerPose
 import de.gymtracker.ui.common.LocalWeightUnit
 import de.gymtracker.ui.progress.BarChart
 import de.gymtracker.ui.progress.LineChart
+import java.util.Locale
+import javax.inject.Inject
+import kotlin.math.roundToInt
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -53,13 +61,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-import javax.inject.Inject
-import kotlin.math.roundToInt
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format
+import kotlinx.datetime.toLocalDateTime
 
 data class CoachState(
     val target: CalorieTargetEntity,
@@ -78,13 +83,13 @@ class CoachViewModel @Inject constructor(private val repo: NutritionRepository) 
     fun refresh() = viewModelScope.launch { load() }
 
     private suspend fun load() {
-        val today = LocalDate.now()
+        val today = today()
         _state.value = withContext(Dispatchers.Default) {
             val target = repo.observeTarget().first() ?: return@withContext null
             val checkIn = repo.checkIn(today) ?: return@withContext null
-            val from = today.minusDays(DAYS - 1L)
+            val from = today.minusDays(DAYS - 1)
             val kcal = repo.kcalPerDay(from)
-            CoachState(target, checkIn, List(DAYS) { from.plusDays(it.toLong()) }.map { it to (kcal[it] ?: 0.0).roundToInt() })
+            CoachState(target, checkIn, List(DAYS) { from.plusDays(it) }.map { it to (kcal[it] ?: 0.0).roundToInt() })
         }
     }
 
@@ -108,8 +113,7 @@ class CoachViewModel @Inject constructor(private val repo: NutritionRepository) 
     }
 }
 
-private val shortDay = DateTimeFormatter.ofPattern("d.M.", Locale.GERMANY)
-private const val WEIGHT_DAYS = 28L
+private const val WEIGHT_DAYS = 28
 
 @Composable
 fun CoachScreen(onEditGoal: () -> Unit, viewModel: CoachViewModel = hiltViewModel(), body: BodyDataViewModel = hiltViewModel()) {
@@ -219,9 +223,9 @@ private fun WeightCard(entries: List<BodyMetricEntity>, onAdd: () -> Unit) {
     val unit = LocalWeightUnit.current
     // Ein Wert pro Tag (Mittel), damit mehrmaliges Wiegen das Bild nicht verzerrt.
     val days = remember(entries) {
-        val zone = ZoneId.systemDefault()
-        val since = LocalDate.now(zone).minusDays(WEIGHT_DAYS)
-        entries.mapNotNull { e -> e.weightKg?.let { Instant.ofEpochMilli(e.timestampMs).atZone(zone).toLocalDate() to it } }
+        val zone = TimeZone.currentSystemDefault()
+        val since = today(zone).minusDays(WEIGHT_DAYS)
+        entries.mapNotNull { e -> e.weightKg?.let { Instant.fromEpochMilliseconds(e.timestampMs).toLocalDateTime(zone).date to it } }
             .filter { it.first > since }.groupBy({ it.first }, { it.second }).mapValues { it.value.average() }.toSortedMap().toList()
     }
     var selected by remember(days) { mutableIntStateOf(days.lastIndex.coerceAtLeast(0)) }
@@ -236,7 +240,7 @@ private fun WeightCard(entries: List<BodyMetricEntity>, onAdd: () -> Unit) {
             LineChart(
                 values = days.map { unit.fromKg(it.second).toFloat() }, labels = days.map { "${it.first.dayOfMonth}." },
                 selected = selected, onSelect = { selected = it },
-                valueText = { i -> "${unit.format(days[i].second).replace('.', ',')} ${unit.symbol} am ${days[i].first.format(shortDay)}" },
+                valueText = { i -> "${unit.format(days[i].second).replace('.', ',')} ${unit.symbol} am ${days[i].first.format(GermanDate.dayMonthShort)}" },
                 description = "Gewichtsverlauf der letzten 4 Wochen",
             )
         }
@@ -251,7 +255,7 @@ private fun KcalCard(days: List<Pair<LocalDate, Int>>) {
         BarChart(
             values = days.map { it.second.toFloat() }, labels = days.map { "${it.first.dayOfMonth}." },
             selected = selected, onSelect = { selected = it },
-            valueText = { i -> days[i].let { (d, k) -> if (k == 0) "Nichts eingetragen am ${d.format(shortDay)}" else "${k.grouped()} kcal am ${d.format(shortDay)}" } },
+            valueText = { i -> days[i].let { (d, k) -> if (k == 0) "Nichts eingetragen am ${d.format(GermanDate.dayMonthShort)}" else "${k.grouped()} kcal am ${d.format(GermanDate.dayMonthShort)}" } },
             description = "Gegessene Kalorien der letzten 14 Tage",
         )
     }

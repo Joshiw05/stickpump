@@ -1,15 +1,15 @@
 package de.gymtracker.core.backup
 
-import java.time.LocalDateTime
-import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDateTime
 
 class AutoBackupPlannerTest {
     @Test fun fileNameRoundTrips() {
-        val t = LocalDateTime.of(2026, 12, 19, 7, 5, 9)
+        val t = LocalDateTime(2026, 12, 19, 7, 5, 9)
         val name = AutoBackupPlanner.fileName(t)
         assertEquals("gymtracker-auto-20261219-070509.zip", name)
         assertTrue(AutoBackupPlanner.isAutoBackup(name))

@@ -1,7 +1,8 @@
 package de.gymtracker.core.backup
 
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.char
+
 
 /** Wie oft die automatische Sicherung laufen soll. */
 enum class BackupInterval(val label: String, val hours: Long) {
@@ -22,7 +23,9 @@ object AutoBackupPlanner {
     /** Toleranz, weil periodische Arbeit vom System nicht auf die Minute genau startet. */
     private const val DUE_TOLERANCE_MS = 15L * 60_000
 
-    private val STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
+    private val STAMP = LocalDateTime.Format {
+        year(); monthNumber(); day(); char('-'); hour(); minute(); second()
+    }
     private val NAME = Regex("^" + Regex.escape(PREFIX) + "(\\d{8}-\\d{6})" + Regex.escape(EXTENSION) + "$")
 
     fun fileName(time: LocalDateTime): String = PREFIX + STAMP.format(time) + EXTENSION
@@ -42,3 +45,4 @@ object AutoBackupPlanner {
     fun isDue(lastSuccessMs: Long?, nowMs: Long, interval: BackupInterval): Boolean =
         lastSuccessMs == null || nowMs - lastSuccessMs >= interval.hours * 3_600_000 - DUE_TOLERANCE_MS
 }
+

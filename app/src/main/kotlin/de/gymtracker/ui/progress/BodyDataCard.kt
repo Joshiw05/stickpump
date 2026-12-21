@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -17,14 +17,12 @@ import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.MetricSource
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.LocalWeightUnit
+import de.gymtracker.ui.training.formatDate
+import javax.inject.Inject
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import javax.inject.Inject
 
 @HiltViewModel
 class BodyDataViewModel @Inject constructor(dao: BodyMetricDao) : ViewModel() {
@@ -41,9 +39,8 @@ fun BodyDataCard(vm: BodyDataViewModel = hiltViewModel()) {
     val fat by vm.bodyFat.collectAsState()
     if (weight == null && fat == null) return
     val unit = LocalWeightUnit.current
-    val fmt = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withZone(ZoneId.systemDefault())
     fun source(e: BodyMetricEntity) =
-        (if (e.source == MetricSource.HEALTH_CONNECT) "Health Connect" else "manuell") + ", " + fmt.format(Instant.ofEpochMilli(e.timestampMs))
+        (if (e.source == MetricSource.HEALTH_CONNECT) "Health Connect" else "manuell") + ", " + Instant.fromEpochMilliseconds(e.timestampMs).formatDate()
     AppCard(Modifier.fillMaxWidth()) {
         Column {
             Text("Körperdaten", style = MaterialTheme.typography.titleMedium)

@@ -6,6 +6,14 @@ import androidx.test.core.app.ApplicationProvider
 import de.gymtracker.core.health.BodyMetricSample
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -13,12 +21,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Duration
-import java.time.Instant
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 private class WritingGateway(var granted: Set<String> = setOf("W", "EX")) : HealthConnectGateway {
     val written = mutableListOf<WorkoutRecord>()
@@ -53,9 +55,9 @@ class HealthWorkoutExporterTest {
     fun tearDown() = db.close()
 
     private suspend fun session(name: String, daysAgo: Long, minutes: Long = 60, ended: Boolean = true, backfilled: Boolean = false): Long {
-        val start = now.minus(Duration.ofDays(daysAgo))
+        val start = now.minus(daysAgo.days)
         return db.sessionDao().insertSession(
-            WorkoutSessionEntity(name = name, startedAt = start, endedAt = if (ended) start.plus(Duration.ofMinutes(minutes)) else null, isBackfilled = backfilled),
+            WorkoutSessionEntity(name = name, startedAt = start, endedAt = if (ended) start.plus(minutes.minutes) else null, isBackfilled = backfilled),
         )
     }
 
@@ -87,13 +89,13 @@ class HealthWorkoutExporterTest {
         assertEquals("Push", byId.getValue("stickpump-workout-$push").title)
         assertEquals("Krafttraining", byId.getValue("stickpump-workout-$manual").title)
         assertTrue(byId.getValue("stickpump-workout-$manual").manualEntry)
-        assertEquals(now.toEpochMilli(), settings.lastWorkoutExportMs)
+        assertEquals(now.toEpochMilliseconds(), settings.lastWorkoutExportMs)
 
         // Nächster Lauf: nur, was seit dem letzten Schreiben beendet wurde.
         gateway.written.clear()
-        val later = now.plus(Duration.ofHours(3))
+        val later = now.plus(3.hours)
         val next = db.sessionDao().insertSession(
-            WorkoutSessionEntity(name = "Pull", startedAt = now.plus(Duration.ofHours(1)), endedAt = now.plus(Duration.ofHours(2))),
+            WorkoutSessionEntity(name = "Pull", startedAt = now.plus(1.hours), endedAt = now.plus(2.hours)),
         )
         exporter.exportPending(later)
         assertEquals(listOf("stickpump-workout-$next"), gateway.written.map { it.clientRecordId })

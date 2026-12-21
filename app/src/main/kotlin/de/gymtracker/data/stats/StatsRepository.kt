@@ -4,11 +4,14 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.gymtracker.core.model.BodyRegion
 import de.gymtracker.core.model.Muscle
-import de.gymtracker.core.stats.MuscleRecovery
-import de.gymtracker.core.stats.Recovery
-import de.gymtracker.core.stats.RecoverySet
 import de.gymtracker.core.stats.ExercisePoint
 import de.gymtracker.core.stats.MuscleLevel
+import de.gymtracker.core.stats.MuscleRecovery
+import de.gymtracker.core.stats.PersonalRecord
+import de.gymtracker.core.stats.RecordSet
+import de.gymtracker.core.stats.Records
+import de.gymtracker.core.stats.Recovery
+import de.gymtracker.core.stats.RecoverySet
 import de.gymtracker.core.stats.SessionStat
 import de.gymtracker.core.stats.SetRecord
 import de.gymtracker.core.stats.Sex
@@ -19,16 +22,14 @@ import de.gymtracker.core.stats.VolumeMath
 import de.gymtracker.core.stats.WeekMath
 import de.gymtracker.core.stats.WeekSummary
 import de.gymtracker.data.db.GymDatabase
-import de.gymtracker.data.settings.SettingsStore
-import de.gymtracker.data.db.dao.TrainedExerciseRow
 import de.gymtracker.data.db.dao.RecordSetRow
-import de.gymtracker.core.stats.PersonalRecord
-import de.gymtracker.core.stats.RecordSet
-import de.gymtracker.core.stats.Records
-import java.time.Instant
-import java.time.ZoneId
+import de.gymtracker.data.db.dao.TrainedExerciseRow
+import de.gymtracker.data.settings.SettingsStore
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
 
 /** Wochenvolumen je Muskel, plus Summen je Körperregion. */
 /** Rekord mit Übungsnamen für die Rekordliste. */
@@ -80,7 +81,7 @@ class StatsRepository @Inject constructor(
         set(value) { profile.sex = value }
 
     /** Die letzten [weeks] Wochen, älteste zuerst. */
-    suspend fun weekly(now: Instant, zone: ZoneId, weeks: Int): List<WeekSummary> {
+    suspend fun weekly(now: Instant, zone: TimeZone, weeks: Int): List<WeekSummary> {
         val from = WeekMath.weekStartAgo(now, zone, weeks - 1)
         val stats = dao.sessionStats(from).map {
             SessionStat(it.startedAt, Summaries.duration(it.startedAt, it.endedAt), it.workingSets, it.tonnageKg)
@@ -89,7 +90,7 @@ class StatsRepository @Inject constructor(
     }
 
     /** Gewichtetes Satzvolumen je Muskel für die letzten [weeks] Wochen, älteste zuerst. */
-    suspend fun weeklyVolume(now: Instant, zone: ZoneId, weeks: Int): List<WeekVolume> =
+    suspend fun weeklyVolume(now: Instant, zone: TimeZone, weeks: Int): List<WeekVolume> =
         (weeks - 1 downTo 0).map { ago ->
             val start = WeekMath.weekStartAgo(now, zone, ago)
             val rows = dao.volumeByMuscle(start, WeekMath.nextWeek(start, zone), settings.current.secondaryWeight)
@@ -106,10 +107,10 @@ class StatsRepository @Inject constructor(
 
     /** Erholungszustand je Muskel aus den Arbeitssätzen der letzten 7 Tage. */
     suspend fun recovery(now: Instant): Map<Muscle, MuscleRecovery> {
-        val from = now.minus(java.time.Duration.ofDays(Recovery.WINDOW_DAYS.toLong()))
+        val from = now - Recovery.WINDOW_DAYS.days
         val sets = dao.recentMuscleSets(from, settings.current.secondaryWeight)
-            .map { RecoverySet(it.muscle, it.weight, it.doneAt.toEpochMilli()) }
-        return Recovery.compute(sets, now.toEpochMilli())
+            .map { RecoverySet(it.muscle, it.weight, it.doneAt.toEpochMilliseconds()) }
+        return Recovery.compute(sets, now.toEpochMilliseconds())
     }
 
     suspend fun trainedExercises(): List<TrainedExerciseRow> = dao.trainedExercises()

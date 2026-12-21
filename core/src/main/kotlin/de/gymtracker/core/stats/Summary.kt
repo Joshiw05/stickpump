@@ -1,8 +1,7 @@
 package de.gymtracker.core.stats
 
-import java.time.Duration
-import java.time.Instant
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
 
 /** Ein beendetes Training für die Wochenstatistik. Tonnage ohne Aufwärmsätze. */
 data class SessionStat(val startedAt: Instant, val durationSeconds: Long, val workingSets: Int, val tonnageKg: Double)
@@ -21,7 +20,7 @@ data class ExercisePoint(val time: Instant, val e1rmKg: Double?, val topWeightKg
 object Summaries {
 
     /** Die letzten [weeks] Wochen (älteste zuerst, aktuelle Woche zuletzt), leere Wochen inklusive. */
-    fun weekly(sessions: List<SessionStat>, now: Instant, zone: ZoneId, weeks: Int): List<WeekSummary> {
+    fun weekly(sessions: List<SessionStat>, now: Instant, zone: TimeZone, weeks: Int): List<WeekSummary> {
         require(weeks > 0) { "weeks muss positiv sein" }
         return (weeks - 1 downTo 0).map { ago ->
             val start = WeekMath.weekStartAgo(now, zone, ago)
@@ -51,7 +50,7 @@ object Summaries {
 
     /** Je Trainingstag: bestes geschätztes 1RM, höchstes Gewicht und Volumen (Gewicht × Wdh.). Älteste zuerst. */
     fun exerciseSeries(sets: List<SetRecord>): List<ExercisePoint> =
-        sets.groupBy { it.time }.toSortedMap().map { (time, group) ->
+        sets.groupBy { it.time }.toList().sortedBy { it.first }.map { (time, group) ->
             ExercisePoint(
                 time = time,
                 e1rmKg = group.mapNotNull { OneRepMax.estimate(it.weightKg, it.reps, it.rir) }.maxOrNull(),
@@ -60,5 +59,6 @@ object Summaries {
             )
         }
 
-    fun duration(start: Instant, end: Instant?): Long = if (end == null) 0 else Duration.between(start, end).seconds.coerceAtLeast(0)
+    fun duration(start: Instant, end: Instant?): Long = if (end == null) 0 else (end - start).inWholeSeconds.coerceAtLeast(0)
 }
+

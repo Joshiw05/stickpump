@@ -13,11 +13,11 @@ import de.gymtracker.core.health.BodyFatOutliers
 import de.gymtracker.core.health.BodySample
 import de.gymtracker.core.health.PhaseDetector
 import de.gymtracker.core.health.PhaseEdits
+import de.gymtracker.core.health.PhaseLoad
+import de.gymtracker.core.health.PhaseLoads
 import de.gymtracker.core.health.PhaseSpan
 import de.gymtracker.core.health.PhaseStatistics
 import de.gymtracker.core.health.PhaseStats
-import de.gymtracker.core.health.PhaseLoad
-import de.gymtracker.core.health.PhaseLoads
 import de.gymtracker.core.health.PhaseType
 import de.gymtracker.core.health.SessionLoad
 import de.gymtracker.core.health.StrengthSet
@@ -27,16 +27,17 @@ import de.gymtracker.data.body.BodyAnalysisStore
 import de.gymtracker.data.db.dao.BodyMetricDao
 import de.gymtracker.data.db.dao.SessionDao
 import de.gymtracker.data.db.entity.BodyMetricEntity
+import javax.inject.Inject
+import kotlin.math.roundToInt
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.ZoneId
-import javax.inject.Inject
-import kotlin.math.roundToInt
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 /** Eine Phase mit Kennzahlen und, falls sie das Gewichtsband erreicht, den Band-Werten. */
 data class PhaseRow(val index: Int, val stats: PhaseStats, val band: BandStats?)
@@ -67,7 +68,7 @@ class BodyAnalysisViewModel @Inject constructor(
     private val store: BodyAnalysisStore,
 ) : ViewModel() {
 
-    private val zone: ZoneId = ZoneId.systemDefault()
+    private val zone: TimeZone = TimeZone.currentSystemDefault()
     private val selection = MutableStateFlow<List<Int>>(emptyList())
     private val strengthSets = MutableStateFlow<List<StrengthSet>>(emptyList())
     private val sessionLoads = MutableStateFlow<List<SessionLoad>>(emptyList())
@@ -80,11 +81,11 @@ class BodyAnalysisViewModel @Inject constructor(
 
     fun reloadStrength() {
         viewModelScope.launch {
-            sessionLoads.value = sessionDao.sessionStats(Instant.EPOCH)
-                .map { SessionLoad(it.startedAt.atZone(zone).toLocalDate().toEpochDay(), it.tonnageKg, it.workingSets) }
+            sessionLoads.value = sessionDao.sessionStats(Instant.fromEpochMilliseconds(0))
+                .map { SessionLoad(it.startedAt.toLocalDateTime(zone).date.toEpochDays(), it.tonnageKg, it.workingSets) }
             strengthSets.value = sessionDao.recordSets()
                 .filter { it.setType == SetType.WORKING && it.weightKg > 0 }
-                .map { StrengthSet(it.exerciseId, it.name, it.startedAt.atZone(zone).toLocalDate().toEpochDay(), it.weightKg, it.reps, it.rir) }
+                .map { StrengthSet(it.exerciseId, it.name, it.startedAt.toLocalDateTime(zone).date.toEpochDays(), it.weightKg, it.reps, it.rir) }
         }
     }
 
@@ -126,11 +127,11 @@ class BodyAnalysisViewModel @Inject constructor(
             prefs: BodyAnalysisPrefs,
             selected: List<Int>,
             sets: List<StrengthSet>,
-            zone: ZoneId,
+            zone: TimeZone,
             loads: List<SessionLoad> = emptyList(),
         ): BodyAnalysisState {
             val raw = BodyDays.daily(all.map { BodySample(it.timestampMs, it.weightKg, it.bodyFatPercent) }) {
-                Instant.ofEpochMilli(it).atZone(zone).toLocalDate().toEpochDay()
+                Instant.fromEpochMilliseconds(it).toLocalDateTime(zone).date.toEpochDays()
             }
             if (raw.isEmpty()) return BodyAnalysisState(loaded = true, hasTrainingData = sets.isNotEmpty())
             val outliers = BodyFatOutliers.find(raw)

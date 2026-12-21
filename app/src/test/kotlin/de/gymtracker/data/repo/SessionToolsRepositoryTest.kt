@@ -2,6 +2,7 @@ package de.gymtracker.data.repo
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.Mechanic
 import de.gymtracker.core.model.Muscle
@@ -14,6 +15,13 @@ import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.ExerciseMuscleEntity
 import de.gymtracker.data.db.entity.LoggedSetEntity
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -21,13 +29,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNotEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -173,9 +174,9 @@ class SessionToolsRepositoryTest {
         // Historie der Ersatzübung
         val (hs, hse) = sessionWith(dumbbell, 30.0, 10)
         repo.updateSet(sets(hse).single().copy(isCompleted = true, weightKg = 30.0, reps = 10))
-        repo.finish(hs, t0.plusSeconds(100))
+        repo.finish(hs, t0.plus(100.seconds))
 
-        val s = repo.startSession("T2", t0.plusSeconds(1000))
+        val s = repo.startSession("T2", t0.plus(1000.seconds))
         val se = repo.addExercise(s, barbell)
         repo.updateSet(sets(se).single().copy(weightKg = 100.0, reps = 5))
         repo.addWarmups(se)
@@ -238,9 +239,9 @@ class SessionToolsRepositoryTest {
         val (hs, hse) = sessionWith(dumbbell, 24.0, 12)
         repo.addSet(hse); repo.addSet(hse)
         sets(hse).forEach { repo.updateSet(it.copy(isCompleted = true, weightKg = 24.0, reps = 12, rir = 2)) }
-        repo.finish(hs, t0.plusSeconds(100))
+        repo.finish(hs, t0.plus(100.seconds))
 
-        val s = repo.startFromDay(day, t0.plusSeconds(86_400))
+        val s = repo.startFromDay(day, t0.plus(86_400.seconds))
         val se = db.sessionDao().exercisesOf(s).single().id
         val target = repo.swapExercise(se, dumbbell)
         val working = sets(target)
@@ -278,19 +279,19 @@ class SessionToolsRepositoryTest {
     fun cardioOnlySessionIsSavedAndEmptyOneDiscarded() = runTest {
         val s = repo.startSession("Lauf", t0)
         repo.addCardio(s, "Laufen", 1800, 5200.0, t0)
-        assertEquals(FinishResult.SAVED, repo.finish(s, t0.plusSeconds(1900)))
+        assertEquals(FinishResult.SAVED, repo.finish(s, t0.plus(1900.seconds)))
         val full = repo.getFull(s)!!
         assertEquals(1, full.cardio.size)
         assertEquals(5200.0, full.cardio.single().distanceMeters)
         assertTrue(full.exercises.isEmpty())
 
-        val empty = repo.startSession("Leer", t0.plusSeconds(5000))
-        assertEquals(FinishResult.DISCARDED_EMPTY, repo.finish(empty, t0.plusSeconds(5100)))
+        val empty = repo.startSession("Leer", t0.plus(5000.seconds))
+        assertEquals(FinishResult.DISCARDED_EMPTY, repo.finish(empty, t0.plus(5100.seconds)))
 
-        val s2 = repo.startSession("Mix", t0.plusSeconds(9000))
+        val s2 = repo.startSession("Mix", t0.plus(9000.seconds))
         val log = repo.addCardio(s2, "Rudern", 600, null, t0)
         repo.deleteCardio(repo.getFull(s2)!!.cardio.single { it.id == log })
-        assertEquals(FinishResult.DISCARDED_EMPTY, repo.finish(s2, t0.plusSeconds(9100)))
+        assertEquals(FinishResult.DISCARDED_EMPTY, repo.finish(s2, t0.plus(9100.seconds)))
         assertFailsWithIllegal { repo.addCardio(s2, "Laufen", 0, null, t0) }
         assertFailsWithIllegal { repo.addCardio(s2, "Laufen", 60, -1.0, t0) }
     }

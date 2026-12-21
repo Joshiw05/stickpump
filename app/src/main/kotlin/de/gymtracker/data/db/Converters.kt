@@ -2,7 +2,7 @@ package de.gymtracker.data.db
 
 import androidx.room.TypeConverter
 import de.gymtracker.core.model.Equipment
-import java.time.Instant
+import kotlin.time.Instant
 
 /**
  * Room-Konverter. Enums speichert Room selbst als Namen.
@@ -10,10 +10,10 @@ import java.time.Instant
  */
 class Converters {
     @TypeConverter
-    fun instantToLong(value: Instant?): Long? = value?.toEpochMilli()
+    fun instantToLong(value: Instant?): Long? = value?.toEpochMilliseconds()
 
     @TypeConverter
-    fun longToInstant(value: Long?): Instant? = value?.let(Instant::ofEpochMilli)
+    fun longToInstant(value: Long?): Instant? = value?.let(Instant::fromEpochMilliseconds)
 
     @TypeConverter
     fun stringListToString(value: List<String>): String = value.joinToString(SEP)

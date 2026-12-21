@@ -1,10 +1,10 @@
 package de.gymtracker.data.db
 
-import de.gymtracker.core.model.Equipment
-import org.junit.Test
-import java.time.Instant
 import kotlin.test.assertEquals
+import de.gymtracker.core.model.Equipment
 import kotlin.test.assertNull
+import kotlin.time.Instant
+import org.junit.Test
 
 class ConvertersTest {
     private val c = Converters()

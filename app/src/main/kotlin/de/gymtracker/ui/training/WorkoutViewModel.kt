@@ -3,17 +3,18 @@ package de.gymtracker.ui.training
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.gymtracker.AppState
 import de.gymtracker.core.model.SetType
+import de.gymtracker.core.progression.Suggestion
 import de.gymtracker.core.stats.RecordSet
 import de.gymtracker.core.stats.RecordType
 import de.gymtracker.core.stats.Records
-import de.gymtracker.core.workout.RestTimerState
-import de.gymtracker.AppState
-import de.gymtracker.data.Haptics
-import de.gymtracker.data.RestNotifier
 import de.gymtracker.core.workout.CardioMath
+import de.gymtracker.core.workout.RestTimerState
 import de.gymtracker.core.workout.Superset
 import de.gymtracker.core.workout.SupersetMember
+import de.gymtracker.data.Haptics
+import de.gymtracker.data.RestNotifier
 import de.gymtracker.data.db.entity.CardioLogEntity
 import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.LoggedSetEntity
@@ -21,28 +22,27 @@ import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.SessionFull
 import de.gymtracker.data.db.entity.SetHistoryRow
 import de.gymtracker.data.repo.FinishResult
-import de.gymtracker.core.progression.Suggestion
 import de.gymtracker.data.repo.ProgressionService
 import de.gymtracker.data.repo.WorkoutRepository
 import de.gymtracker.data.settings.AppSettings
 import de.gymtracker.data.settings.SettingsStore
+import javax.inject.Inject
+import kotlin.time.Clock
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.Instant
-import javax.inject.Inject
 
 /** Pausen-Vorgaben. Standard- und Aufwärmpause sind in den Einstellungen änderbar. */
 object RestDefaults {
@@ -350,7 +350,7 @@ class WorkoutViewModel @Inject constructor(
     fun addCardio(activity: String, durationSeconds: Int, distanceMeters: Double?) {
         viewModelScope.launch {
             val s = repo.runningSessionId() ?: return@launch
-            repo.addCardio(s, activity, durationSeconds, distanceMeters, Instant.now())
+            repo.addCardio(s, activity, durationSeconds, distanceMeters, Clock.System.now())
         }
     }
 
@@ -372,7 +372,7 @@ class WorkoutViewModel @Inject constructor(
      */
     fun setCompleted(set: LoggedSetEntity, completed: Boolean) {
         viewModelScope.launch {
-            repo.updateSet(set.copy(isCompleted = completed, completedAt = if (completed) Instant.now() else null))
+            repo.updateSet(set.copy(isCompleted = completed, completedAt = if (completed) Clock.System.now() else null))
             if (!completed) {
                 supersetHint.value = null
                 return@launch
@@ -442,7 +442,7 @@ class WorkoutViewModel @Inject constructor(
             closing = true
             stopRest()
             restNotifier.stop()
-            val result = repo.finish(id, Instant.now())
+            val result = repo.finish(id, Clock.System.now())
             val summary = if (result == FinishResult.SAVED) repo.getFull(id)?.let(WorkoutSummary::of) else null
             onDone(result, summary)
         }
@@ -527,7 +527,7 @@ data class WorkoutSummary(
             val sets = full.exercises.flatMap { it.sets }.map { it.toLite() }
             return WorkoutSummary(
                 name = s.name,
-                minutes = s.endedAt?.let { java.time.Duration.between(s.startedAt, it).toMinutes() } ?: 0,
+                minutes = s.endedAt?.let { (it - s.startedAt).inWholeMinutes } ?: 0,
                 exerciseCount = full.exercises.size,
                 workingSets = de.gymtracker.core.workout.WorkoutMath.workingSetCount(sets),
                 tonnageKg = full.tonnageKg(),

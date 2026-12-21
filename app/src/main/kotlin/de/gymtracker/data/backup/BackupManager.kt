@@ -5,18 +5,18 @@ import android.database.sqlite.SQLiteDatabase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.settings.SettingsStore
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
-import java.time.Instant
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Clock
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 /** Fehler mit einer Meldung, die direkt in der Oberfläche angezeigt werden kann. */
 class BackupException(message: String, cause: Throwable? = null) : Exception(message, cause)
@@ -44,7 +44,7 @@ class BackupManager @Inject constructor(
     private val restarter: ProcessRestarter,
 ) {
     suspend fun export(out: OutputStream): BackupInfo = withContext(Dispatchers.IO) {
-        val stamp = Instant.now().toString()
+        val stamp = Clock.System.now().toString()
         val dbFile = context.getDatabasePath(GymDatabase.NAME)
         // Alle Änderungen aus dem WAL in die Hauptdatei schreiben, damit die Kopie vollständig ist.
         db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }

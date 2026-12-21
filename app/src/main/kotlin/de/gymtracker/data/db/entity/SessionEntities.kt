@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Relation
 import de.gymtracker.core.model.RepType
 import de.gymtracker.core.model.SetType
-import java.time.Instant
+import kotlin.time.Instant
 
 /**
  * Durchgeführtes Training. `endedAt == null` bedeutet laufende Session.

@@ -14,11 +14,14 @@ import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.LoggedSetEntity
 import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
-import java.time.Duration
-import java.time.ZoneId
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 
 data class CsvExport(val text: String, val sets: Int)
 
@@ -44,11 +47,11 @@ class WorkoutCsvRepository @Inject constructor(private val db: GymDatabase) {
     private val exercises get() = db.exerciseDao()
 
     /** Alle beendeten Trainings als CSV-Text; Zeiten in [zone]. */
-    suspend fun exportCsv(zone: ZoneId = ZoneId.systemDefault()): CsvExport {
+    suspend fun exportCsv(zone: TimeZone = TimeZone.currentSystemDefault()): CsvExport {
         val rows = ArrayList<ExportSetRow>()
         for (s in sessions.finishedSessions()) {
             val full = sessions.getFull(s.id) ?: continue
-            val start = s.startedAt.atZone(zone).toLocalDateTime()
+            val start = s.startedAt.toLocalDateTime(zone)
             for (ex in full.exercises.sortedBy { it.sessionExercise.position }) {
                 ex.sets.filter { it.isCompleted }.sortedBy { it.position }.forEachIndexed { i, set ->
                     rows += ExportSetRow(
@@ -69,19 +72,19 @@ class WorkoutCsvRepository @Inject constructor(private val db: GymDatabase) {
     }
 
     /** Liest die Datei (wirft [de.gymtracker.core.io.CsvFormatException]) und speichert die Trainings. */
-    suspend fun importCsv(text: String, defaultUnit: WeightUnit, zone: ZoneId = ZoneId.systemDefault()): CsvImportSummary =
+    suspend fun importCsv(text: String, defaultUnit: WeightUnit, zone: TimeZone = TimeZone.currentSystemDefault()): CsvImportSummary =
         save(WorkoutCsvImport.parse(text, defaultUnit), zone)
 
-    suspend fun save(parsed: CsvImport, zone: ZoneId): CsvImportSummary = db.withTransaction {
+    suspend fun save(parsed: CsvImport, zone: TimeZone): CsvImportSummary = db.withTransaction {
         val cache = HashMap<String, Long>()
         val created = ArrayList<String>()
         var workouts = 0
         var sets = 0
         var duplicates = 0
         for (w in parsed.workouts) {
-            val startedAt = w.start.atZone(zone).toInstant()
+            val startedAt = w.start.toInstant(zone)
             if (sessions.sessionExists(startedAt, w.name)) { duplicates++; continue }
-            val endedAt = w.end?.atZone(zone)?.toInstant() ?: startedAt.plus(estimatedDuration(w))
+            val endedAt = w.end?.toInstant(zone) ?: startedAt.plus(estimatedDuration(w))
             val sessionId = sessions.insertSession(
                 WorkoutSessionEntity(name = w.name, startedAt = startedAt, endedAt = endedAt, notes = w.notes, isBackfilled = true),
             )
@@ -127,5 +130,5 @@ class WorkoutCsvRepository @Inject constructor(private val db: GymDatabase) {
 
     /** Ohne Endzeit: grob 3 Minuten pro Satz, mindestens 20 Minuten. */
     private fun estimatedDuration(w: ImportedWorkout): Duration =
-        Duration.ofMinutes(maxOf(20L, 3L * w.exercises.sumOf { it.sets.size }))
+        maxOf(20L, 3L * w.exercises.sumOf { it.sets.size }).minutes
 }

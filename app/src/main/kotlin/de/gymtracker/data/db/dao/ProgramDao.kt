@@ -6,14 +6,15 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import de.gymtracker.data.db.entity.PlannedExerciseEntity
-import de.gymtracker.data.db.entity.PlannedSetEntity
 import de.gymtracker.data.db.entity.PlannedExerciseWithSets
+import de.gymtracker.data.db.entity.PlannedSetEntity
 import de.gymtracker.data.db.entity.ProgramDayEntity
 import de.gymtracker.data.db.entity.ProgramDayWithExercises
 import de.gymtracker.data.db.entity.ProgramEntity
 import de.gymtracker.data.db.entity.ProgramFocusEntity
 import de.gymtracker.data.db.entity.ProgramFull
 import de.gymtracker.data.db.entity.ProgramWeekEntity
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -103,7 +104,7 @@ interface ProgramDao {
      * Die Kopie ist nicht aktiv und nicht archiviert.
      */
     @Transaction
-    suspend fun duplicate(programId: Long, newName: String, now: java.time.Instant): Long {
+    suspend fun duplicate(programId: Long, newName: String, now: Instant): Long {
         val full = getFull(programId) ?: error("Program $programId not found")
         val newId = insertProgram(
             full.program.copy(id = 0, name = newName, isActive = false, isArchived = false, createdAt = now),

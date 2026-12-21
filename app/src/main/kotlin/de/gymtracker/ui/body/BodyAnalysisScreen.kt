@@ -1,7 +1,6 @@
 package de.gymtracker.ui.body
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +52,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -72,18 +72,17 @@ import de.gymtracker.core.health.MetricChange
 import de.gymtracker.core.health.PhaseDetector
 import de.gymtracker.core.health.PhaseType
 import de.gymtracker.core.model.WeightUnit
+import de.gymtracker.core.time.GermanDate
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.LocalWeightUnit
 import de.gymtracker.ui.theme.appColors
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.format
+import kotlinx.datetime.format.DateTimeFormat
 
-private val dayFmt = DateTimeFormatter.ofPattern("dd.MM.yy", Locale.GERMANY)
-private val shortDayFmt = DateTimeFormatter.ofPattern("dd.MM.", Locale.GERMANY)
-private val monthFmt = DateTimeFormatter.ofPattern("MM/yy", Locale.GERMANY)
-private fun day(d: Long, f: DateTimeFormatter = dayFmt) = LocalDate.ofEpochDay(d).format(f)
+private fun day(d: Long, f: DateTimeFormat<LocalDate> = GermanDate.compact) = LocalDate.fromEpochDays(d).format(f)
 private fun num(v: Double, digits: Int = 1) = String.format(Locale.GERMANY, "%.${digits}f", v)
 private fun signed(v: Double, digits: Int = 1) = (if (v > 0) "+" else if (v < 0) "−" else "±") + num(abs(v), digits)
 
@@ -221,7 +220,7 @@ private fun PhaseChartCard(state: BodyAnalysisState, unit: WeightUnit) {
                 }
                 xTicks.forEachIndexed { i, t ->
                     val d = t / DAY_MS
-                    val layout = measurer.measure(day(d, if (d1 - d0 > 300) monthFmt else shortDayFmt), labelStyle)
+                    val layout = measurer.measure(day(d, if (d1 - d0 > 300) GermanDate.monthYear else GermanDate.dayMonth), labelStyle)
                     val cx = x(d)
                     val lx = when (i) {
                         0 -> cx
@@ -483,8 +482,8 @@ private fun ComparisonCard(c: BodyComparison, unit: WeightUnit, state: BodyAnaly
         Text("Vergleich bei ${unit.format(center)} ${unit.symbol}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(6.dp))
         CompareHeader(
-            "${a.stats.span.type.label}\n${day(c.before.firstDay, shortDayFmt)}–${day(c.before.lastDay)}",
-            "${b.stats.span.type.label}\n${day(c.after.firstDay, shortDayFmt)}–${day(c.after.lastDay)}",
+            "${a.stats.span.type.label}\n${day(c.before.firstDay, GermanDate.dayMonth)}–${day(c.before.lastDay)}",
+            "${b.stats.span.type.label}\n${day(c.after.firstDay, GermanDate.dayMonth)}–${day(c.after.lastDay)}",
         )
         CompareRow("Gewicht im Band", "${unit.format(c.before.weightMeanKg)} ${unit.symbol}", "${unit.format(c.after.weightMeanKg)} ${unit.symbol}", null)
         CompareRow("Körperfett", c.bodyFat.before?.let { num(it) + " %" }, c.bodyFat.after?.let { num(it) + " %" }) {

@@ -53,7 +53,8 @@ object TimeFormat {
         val h = s / 3600
         val m = (s % 3600) / 60
         val sec = s % 60
-        return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
+        fun two(v: Long) = v.toString().padStart(2, '0')
+        return if (h > 0) "$h:${two(m)}:${two(sec)}" else "$m:${two(sec)}"
     }
 }
 

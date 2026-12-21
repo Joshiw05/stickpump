@@ -3,6 +3,7 @@ package de.gymtracker.data.program
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.core.generator.GeneratorInput
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.Muscle
@@ -14,6 +15,8 @@ import de.gymtracker.data.repo.ProgramRepository
 import de.gymtracker.data.repo.ProgressionService
 import de.gymtracker.data.repo.WorkoutRepository
 import de.gymtracker.data.seed.ExerciseSeeder
+import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -21,9 +24,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])

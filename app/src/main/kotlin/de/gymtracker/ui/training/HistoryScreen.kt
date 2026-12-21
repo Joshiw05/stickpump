@@ -36,7 +36,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import de.gymtracker.R
 import de.gymtracker.core.stats.DashboardStats
 import de.gymtracker.ui.common.LocalWeightUnit
-import java.time.ZoneId
+import de.gymtracker.ui.training.formatDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 /** Kompakte Verlaufs-Kachel fürs Dashboard: Anzahl und letztes Training, Tippen öffnet die Verlaufsseite. */
 @Composable
@@ -71,7 +73,7 @@ fun HistoryTile(history: List<HistoryItem>, onClick: () -> Unit) {
 fun HistoryScreen(onBack: () -> Unit, onOpenSession: (Long) -> Unit, viewModel: TrainingViewModel = hiltViewModel()) {
     val all by viewModel.allHistory.collectAsState()
     val unit = LocalWeightUnit.current
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { TimeZone.currentSystemDefault() }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -89,7 +91,7 @@ fun HistoryScreen(onBack: () -> Unit, onOpenSession: (Long) -> Unit, viewModel: 
                 modifier = Modifier.padding(padding).padding(16.dp),
             )
             else -> {
-                val weeks = remember(list) { DashboardStats.byCalendarWeek(list) { it.session.startedAt.atZone(zone).toLocalDate() } }
+                val weeks = remember(list) { DashboardStats.byCalendarWeek(list) { it.session.startedAt.toLocalDateTime(zone).date } }
                 LazyColumn(
                     Modifier.fillMaxSize().padding(padding),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
@@ -121,7 +123,7 @@ private fun HistoryCard(h: HistoryItem, unit: de.gymtracker.core.model.WeightUni
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(h.session.name.ifBlank { h.session.startedAt.formatDate() }, style = MaterialTheme.typography.titleMedium)
-            val minutes = h.session.duration()?.toMinutes() ?: 0
+            val minutes = h.session.duration()?.inWholeMinutes ?: 0
             Text(
                 stringResource(
                     R.string.training_history_line,

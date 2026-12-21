@@ -1,8 +1,8 @@
 package de.gymtracker.core.stats
 
 import de.gymtracker.core.model.SetType
-import java.time.Instant
 import kotlin.math.abs
+import kotlin.time.Instant
 
 /** Arten persönlicher Rekorde je Übung. */
 enum class RecordType {

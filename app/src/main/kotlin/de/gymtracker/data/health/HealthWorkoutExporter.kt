@@ -2,10 +2,13 @@ package de.gymtracker.data.health
 
 import de.gymtracker.data.db.dao.SessionDao
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
-import java.time.Duration
-import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 /** Ergebnis eines Schreibvorgangs nach Health Connect. */
 sealed interface WorkoutExportResult {
@@ -36,17 +39,17 @@ class HealthWorkoutExporter @Inject constructor(
     }
 
     /** Überträgt noch nicht geschriebene Trainings. Ohne Schalter oder Berechtigung passiert nichts. */
-    suspend fun exportPending(now: Instant = Instant.now()): WorkoutExportResult {
+    suspend fun exportPending(now: Instant = Clock.System.now()): WorkoutExportResult {
         if (!settings.writeWorkouts.value) return WorkoutExportResult.Disabled
         val a = gateway.availability()
         if (a != HcAvailability.AVAILABLE) return WorkoutExportResult.NotAvailable(a)
         if (!hasWritePermission()) return WorkoutExportResult.NoPermission
-        val since = settings.lastWorkoutExportMs?.let { Instant.ofEpochMilli(it).minus(OVERLAP) }
-            ?: now.minus(Duration.ofDays(BACKFILL_DAYS))
+        val since = settings.lastWorkoutExportMs?.let { Instant.fromEpochMilliseconds(it).minus(OVERLAP) }
+            ?: now.minus(BACKFILL_DAYS.days)
         return try {
             val records = sessions.finishedSince(since).mapNotNull(::toRecord)
             gateway.writeWorkouts(records)
-            settings.lastWorkoutExportMs = now.toEpochMilli()
+            settings.lastWorkoutExportMs = now.toEpochMilliseconds()
             WorkoutExportResult.Written(records.size)
         } catch (e: SecurityException) {
             WorkoutExportResult.NoPermission
@@ -57,17 +60,17 @@ class HealthWorkoutExporter @Inject constructor(
 
     companion object {
         const val BACKFILL_DAYS = 30L
-        private val OVERLAP: Duration = Duration.ofMinutes(5)
+        private val OVERLAP: Duration = 5.minutes
 
         fun clientRecordId(sessionId: Long) = "stickpump-workout-$sessionId"
 
         /** Health Connect verlangt Ende nach Start; leere Namen werden zu "Krafttraining". */
         fun toRecord(s: WorkoutSessionEntity): WorkoutRecord? {
             val end = s.endedAt ?: return null
-            if (!end.isAfter(s.startedAt)) return null
+            if (end <= s.startedAt) return null
             return WorkoutRecord(
                 clientRecordId = clientRecordId(s.id),
-                version = end.toEpochMilli(),
+                version = end.toEpochMilliseconds(),
                 title = s.name.ifBlank { "Krafttraining" },
                 start = s.startedAt,
                 end = end,

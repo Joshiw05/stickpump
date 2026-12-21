@@ -1,6 +1,6 @@
 package de.gymtracker.core.program
 
-import java.time.DayOfWeek
+import kotlinx.datetime.DayOfWeek
 
 /**
  * Ordnet die Trainingstage einer Planwoche Wochentagen zu und wählt danach das Training für heute.
@@ -36,7 +36,7 @@ object WeekdaySchedule {
         if (weekdays.isEmpty()) return null
         weekdays.indexOf(today).takeIf { it >= 0 }?.let { return Pick(it, true) }
         for (ahead in 1..6) {
-            val d = today.plus(ahead.toLong())
+            val d = DayOfWeek.entries[(today.ordinal + ahead) % 7]
             weekdays.indexOf(d).takeIf { it >= 0 }?.let { return Pick(it, false) }
         }
         return Pick(0, false)
@@ -81,3 +81,4 @@ object WeekdaySchedule {
         DayOfWeek.SUNDAY -> "Sonntag"
     }
 }
+

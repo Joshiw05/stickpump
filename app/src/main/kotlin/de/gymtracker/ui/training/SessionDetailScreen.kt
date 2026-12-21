@@ -1,19 +1,13 @@
 package de.gymtracker.ui.training
 
-import androidx.compose.ui.draw.clip
-
 import androidx.compose.foundation.background
-
-import androidx.compose.foundation.layout.size
-
-import de.gymtracker.ui.common.LocalWeightUnit
-import de.gymtracker.core.workout.CardioMath
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -35,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -42,7 +37,10 @@ import de.gymtracker.R
 import de.gymtracker.core.model.RepType
 import de.gymtracker.core.model.Rir
 import de.gymtracker.core.model.SetType
+import de.gymtracker.core.workout.CardioMath
 import de.gymtracker.core.workout.NumberInput
+import de.gymtracker.ui.common.LocalWeightUnit
+import de.gymtracker.ui.training.formatDate
 
 /** Schreibgeschützte Ansicht einer abgeschlossenen Session. Bearbeiten folgt in Phase 9. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -78,7 +76,7 @@ fun SessionDetailScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                val minutes = f.session.duration()?.toMinutes() ?: 0
+                val minutes = f.session.duration()?.inWholeMinutes ?: 0
                 Text(
                     stringResource(R.string.session_summary, minutes, unit.formatTonnage(f.tonnageKg())),
                     style = MaterialTheme.typography.bodyMedium,

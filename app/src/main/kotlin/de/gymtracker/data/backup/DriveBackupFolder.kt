@@ -1,10 +1,5 @@
 package de.gymtracker.data.backup
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -14,7 +9,12 @@ import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
-import java.time.Instant
+import kotlin.time.Instant
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 
 /** Liefert ein gültiges OAuth-Token für den Drive-Bereich "appdata" oder wirft eine [BackupException] mit verständlichem Text. */
 fun interface DriveTokenProvider {
@@ -48,7 +48,7 @@ class DriveBackupFolder(
                     name = f.optString("name"),
                     id = f.getString("id"),
                     size = f.optString("size", "0").toLongOrNull() ?: 0L,
-                    modifiedMs = f.optString("modifiedTime").takeIf { it.isNotBlank() }?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: 0L,
+                    modifiedMs = f.optString("modifiedTime").takeIf { it.isNotBlank() }?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() } ?: 0L,
                 )
             }
             page = json.optString("nextPageToken").takeIf { it.isNotBlank() }

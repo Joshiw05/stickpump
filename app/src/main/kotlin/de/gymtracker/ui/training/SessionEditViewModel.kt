@@ -9,14 +9,16 @@ import de.gymtracker.data.db.entity.LoggedSetEntity
 import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.SessionFull
 import de.gymtracker.data.repo.WorkoutRepository
+import javax.inject.Inject
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.Instant
-import javax.inject.Inject
 
 /** Bearbeitet ein beendetes oder nachgetragenes Training. Änderungen gelten sofort und wirken auf alle Auswertungen. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -46,7 +48,7 @@ class SessionEditViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 require(durationMinutes > 0) { "Die Dauer muss größer als 0 sein." }
-                repo.updateSessionTimes(id, startedAt, startedAt.plusSeconds(durationMinutes * 60L), Instant.now())
+                repo.updateSessionTimes(id, startedAt, startedAt.plus((durationMinutes * 60L).seconds), Clock.System.now())
             } catch (e: IllegalArgumentException) {
                 error.value = e.message
             }

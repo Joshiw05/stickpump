@@ -1,12 +1,13 @@
 package de.gymtracker.core.health
 
 import kotlin.math.abs
+import kotlinx.datetime.LocalDate
 
 /**
  * Körperanalyse: Phasen (Diät, Aufbau, Halten) aus dem Gewichtsverlauf erkennen und Körperfett,
  * Fett- und fettfreie Masse sowie Kraft bei gleichem Gewicht zwischen Phasen vergleichen.
  *
- * Alle Tage sind Epoch-Tage (`LocalDate.toEpochDay()`), die Zeitzone legt der Aufrufer fest.
+ * Alle Tage sind Epoch-Tage (`LocalDate.toEpochDays()`), die Zeitzone legt der Aufrufer fest.
  * Quellen der Schwellen: siehe `docs/DATA_SOURCES.md` (Körperanalyse).
  */
 enum class PhaseType(val label: String) {
@@ -45,7 +46,7 @@ object BodyDays {
     private const val DAY_MS = 86_400_000L
 
     /** Tagesmittel je Kalendertag. [dayOf] bildet die Messzeit auf den Epoch-Tag ab (Zeitzone des Geräts). */
-    fun daily(samples: List<BodySample>, dayOf: (Long) -> Long = { Math.floorDiv(it, DAY_MS) }): List<BodyDay> =
+    fun daily(samples: List<BodySample>, dayOf: (Long) -> Long = { it.floorDiv(DAY_MS) }): List<BodyDay> =
         samples.groupBy { dayOf(it.timeMs) }.map { (day, list) ->
             BodyDay(
                 day = day,

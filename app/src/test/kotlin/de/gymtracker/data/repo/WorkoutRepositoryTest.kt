@@ -2,10 +2,17 @@ package de.gymtracker.data.repo
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.SetType
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.ExerciseEntity
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -14,12 +21,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -44,7 +45,7 @@ class WorkoutRepositoryTest {
     @Test
     fun startSessionIsIdempotentWhileRunning() = runTest {
         val a = repo.startSession("Training", t0)
-        val b = repo.startSession("Anderes", t0.plusSeconds(5))
+        val b = repo.startSession("Anderes", t0.plus(5.seconds))
         assertEquals(a, b)
         assertEquals(a, repo.observeRunning().first()?.id)
     }
@@ -86,9 +87,9 @@ class WorkoutRepositoryTest {
         repo.addExercise(s1, ex)
         val set = assertNotNull(repo.getFull(s1)).exercises.single().sets.single()
         repo.updateSet(set.copy(weightKg = 82.5, reps = 6, rir = 1, isCompleted = true))
-        assertEquals(FinishResult.SAVED, repo.finish(s1, t0.plusSeconds(3600)))
+        assertEquals(FinishResult.SAVED, repo.finish(s1, t0.plus(3600.seconds)))
 
-        val s2 = repo.startSession("T2", t0.plusSeconds(86_400))
+        val s2 = repo.startSession("T2", t0.plus(86_400.seconds))
         repo.addExercise(s2, ex)
         val prefilled = assertNotNull(repo.getFull(s2)).exercises.single().sets.single()
         assertEquals(82.5, prefilled.weightKg)
@@ -108,7 +109,7 @@ class WorkoutRepositoryTest {
         repo.updateSet(bs.copy(weightKg = 60.0, reps = 10, isCompleted = true))
         repo.addSet(assertNotNull(repo.getFull(s)).exercises.first { it.exercise.id == bench }.sessionExercise.id)
 
-        assertEquals(FinishResult.SAVED, repo.finish(s, t0.plusSeconds(1800)))
+        assertEquals(FinishResult.SAVED, repo.finish(s, t0.plus(1800.seconds)))
         val full = assertNotNull(repo.getFull(s))
         assertEquals(1, full.exercises.size)
         assertEquals(1, full.exercises.single().sets.size)
@@ -121,7 +122,7 @@ class WorkoutRepositoryTest {
         val ex = exercise()
         val s = repo.startSession("T", t0)
         repo.addExercise(s, ex)
-        assertEquals(FinishResult.DISCARDED_EMPTY, repo.finish(s, t0.plusSeconds(60)))
+        assertEquals(FinishResult.DISCARDED_EMPTY, repo.finish(s, t0.plus(60.seconds)))
         assertNull(repo.getFull(s))
         assertTrue(repo.observeHistory().first().isEmpty())
     }

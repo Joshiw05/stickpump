@@ -11,7 +11,7 @@ import de.gymtracker.core.model.ProgramGoal
 import de.gymtracker.core.model.ProgramSource
 import de.gymtracker.core.model.ProgressionRule
 import de.gymtracker.core.model.SetType
-import java.time.Instant
+import kotlin.time.Instant
 
 /** Trainingsplan: Program > Week > Day > PlannedExercise > PlannedSet. */
 @Entity(tableName = "program")

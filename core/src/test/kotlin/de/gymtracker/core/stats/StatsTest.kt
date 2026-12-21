@@ -2,18 +2,19 @@ package de.gymtracker.core.stats
 
 import de.gymtracker.core.model.BodyRegion
 import de.gymtracker.core.model.Muscle
-import org.junit.Test
-import java.time.Instant
-import java.time.ZoneId
+import de.gymtracker.core.stats.SessionStat
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import de.gymtracker.core.stats.SessionStat
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import org.junit.Test
 
 class StatsTest {
-    private val berlin = ZoneId.of("Europe/Berlin")
+    private val berlin = TimeZone.of("Europe/Berlin")
 
     @Test
     fun epleyWithRirAndLimits() {
@@ -35,10 +36,10 @@ class StatsTest {
         val next = WeekMath.nextWeek(start, berlin)
         assertEquals("2026-11-01T23:00:00Z", next.toString(), "Mo 02.11. 00:00 MEZ")
         assertEquals(start, WeekMath.weekStart(start, berlin), "Montag 00:00 gehört zur eigenen Woche")
-        assertEquals(WeekMath.weekStartAgo(wed, berlin, 1), WeekMath.weekStart(start.minusSeconds(1), berlin))
+        assertEquals(WeekMath.weekStartAgo(wed, berlin, 1), WeekMath.weekStart(start.minus(1.seconds), berlin))
         // Woche mit Zeitumstellung dauert 7 Tage + 1 h
         val before = WeekMath.weekStartAgo(wed, berlin, 1)
-        assertEquals(7 * 24 * 3600L + 3600, java.time.Duration.between(before, start).seconds)
+        assertEquals(7 * 24 * 3600L + 3600, (start - before).inWholeSeconds)
     }
 
     @Test
@@ -177,7 +178,7 @@ class StatsTest {
 }
 
 class SummaryTest {
-    private val berlin = ZoneId.of("Europe/Berlin")
+    private val berlin = TimeZone.of("Europe/Berlin")
     private val now = Instant.parse("2026-12-19T12:00:00Z") // Samstag
 
     private fun s(iso: String, sets: Int = 10, ton: Double = 5000.0) = SessionStat(Instant.parse(iso), 3600, sets, ton)
@@ -200,7 +201,7 @@ class SummaryTest {
         assertFailsWith<IllegalArgumentException> { Summaries.weekly(emptyList(), now, berlin, 0) }
     }
 
-    private fun week(vararg sessions: Int) = sessions.mapIndexed { i, n -> WeekSummary(Instant.ofEpochSecond(i * 1000L), n, 0, 0.0, 0) }
+    private fun week(vararg sessions: Int) = sessions.mapIndexed { i, n -> WeekSummary(Instant.fromEpochSeconds(i * 1000L), n, 0, 0.0, 0) }
 
     @Test
     fun streakCountsBackwardsAndForgivesRunningWeek() {

@@ -1,7 +1,7 @@
 package de.gymtracker.core.stats
 
 import de.gymtracker.core.model.Muscle
-import java.time.Instant
+import kotlin.time.Instant
 
 /** Geschätztes Einwiederholungsmaximum (Epley), RIR-korrigiert. */
 object OneRepMax {

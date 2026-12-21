@@ -7,16 +7,16 @@ import de.gymtracker.core.health.StrengthSet
 import de.gymtracker.data.body.BodyAnalysisPrefs
 import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.MetricSource
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.ZoneOffset
 
 class BodyAnalysisStateTest {
     private val dayMs = 86_400_000L
-    private val utc = ZoneOffset.UTC
+    private val utc = TimeZone.UTC
 
     /** Diät 86 -> 78 kg über 16 Wochen, dann Aufbau 78 -> 84 kg über 16 Wochen; Körperfett beim Aufbau niedriger. */
     private fun entities(): List<BodyMetricEntity> {

@@ -3,6 +3,7 @@ package de.gymtracker.ui.plans
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.Mechanic
 import de.gymtracker.core.model.ProgramGoal
@@ -11,6 +12,7 @@ import de.gymtracker.core.program.SetScheme
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.repo.ProgramRepository
+import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -25,8 +27,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -51,7 +51,7 @@ class PlansViewModelTest {
 
     @Test
     fun builderAddsPickedExerciseToPendingDayAndManagesWeeks() = runTest {
-        val id = repo.createProgram("P", ProgramGoal.STRENGTH, Instant.now())
+        val id = repo.createProgram("P", ProgramGoal.STRENGTH, Clock.System.now())
         val ex = db.exerciseDao().insert(ExerciseEntity(name = "Kreuzheben", equipment = Equipment.BARBELL, mechanic = Mechanic.COMPOUND))
         val vm = ProgramBuilderViewModel(SavedStateHandle(mapOf("id" to id)), repo, de.gymtracker.data.settings.WeekdayStore(ApplicationProvider.getApplicationContext()))
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.program.collect {} }

@@ -3,6 +3,7 @@ package de.gymtracker.ui.onboarding
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.program.ProgramTemplates
 import de.gymtracker.core.stats.Sex
@@ -12,8 +13,11 @@ import de.gymtracker.data.seed.ExerciseSeeder
 import de.gymtracker.data.settings.OnboardingStore
 import de.gymtracker.data.settings.SettingsStore
 import de.gymtracker.data.settings.StartArea
-import de.gymtracker.ui.nutrition.AppPart
 import de.gymtracker.data.stats.ProfileStore
+import de.gymtracker.ui.nutrition.AppPart
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -27,9 +31,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -141,7 +142,7 @@ class OnboardingGateTest {
 
     @Test
     fun restoredDataOnFreshInstallAsksBeforeImport() = runTest {
-        ProgramRepository(db).createProgram("Alt", de.gymtracker.core.model.ProgramGoal.HYPERTROPHY, java.time.Instant.EPOCH)
+        ProgramRepository(db).createProgram("Alt", de.gymtracker.core.model.ProgramGoal.HYPERTROPHY, Instant.fromEpochMilliseconds(0))
         OnboardingStore(ctx).markDone() // wiederhergestellt: auch das Onboarding-Flag kommt aus der Sicherung
         val g = gate()
         val r = g.restored.first { it != null }!!
@@ -164,7 +165,7 @@ class OnboardingGateTest {
     fun restoreInOnboardingRequiresHealthConsentAfterRestart() = runTest {
         // Wie nach "Letzte Sicherung laden": Daten da, Merker gesetzt, App neu gestartet
         de.gymtracker.data.settings.InstallStore(ctx).markKnown()
-        ProgramRepository(db).createProgram("Alt", de.gymtracker.core.model.ProgramGoal.HYPERTROPHY, java.time.Instant.EPOCH)
+        ProgramRepository(db).createProgram("Alt", de.gymtracker.core.model.ProgramGoal.HYPERTROPHY, Instant.fromEpochMilliseconds(0))
         de.gymtracker.data.settings.InstallStore(ctx).setHealthConsentPending(true)
         val g = gate()
         g.needed.first { it != null }
@@ -174,7 +175,7 @@ class OnboardingGateTest {
 
     @Test
     fun startFreshWipesDataButKeepsInstallMarker() = runTest {
-        ProgramRepository(db).createProgram("Alt", de.gymtracker.core.model.ProgramGoal.HYPERTROPHY, java.time.Instant.EPOCH)
+        ProgramRepository(db).createProgram("Alt", de.gymtracker.core.model.ProgramGoal.HYPERTROPHY, Instant.fromEpochMilliseconds(0))
         val g = gate()
         g.restored.first { it != null }
         val wiped = kotlinx.coroutines.CompletableDeferred<Unit>()

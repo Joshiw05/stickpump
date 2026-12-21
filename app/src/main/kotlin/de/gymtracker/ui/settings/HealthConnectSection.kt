@@ -31,22 +31,23 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.gymtracker.core.time.GermanDate
 import de.gymtracker.data.health.HcAvailability
 import de.gymtracker.data.health.HealthSettings
 import de.gymtracker.data.health.HealthSyncRepository
 import de.gymtracker.data.health.HealthWorkoutExporter
-import de.gymtracker.data.health.WorkoutExportResult
 import de.gymtracker.data.health.SyncResult
+import de.gymtracker.data.health.WorkoutExportResult
 import de.gymtracker.data.stats.ProfileStore
 import de.gymtracker.ui.health.HEALTH_PRIVACY_TEXT
+import javax.inject.Inject
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import javax.inject.Inject
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format
+import kotlinx.datetime.toLocalDateTime
 
 data class HealthUi(
     val availability: HcAvailability = HcAvailability.UNAVAILABLE,
@@ -177,8 +178,7 @@ class HealthConnectViewModel @Inject constructor(
     fun dismissMessage() { _ui.value = _ui.value.copy(message = null) }
 
     fun format(ms: Long): String =
-        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-            .withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(ms))
+        Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault()).format(GermanDate.dateTime)
 }
 
 /**

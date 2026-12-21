@@ -7,20 +7,22 @@ import android.os.Looper
 import android.view.PixelCopy
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import de.gymtracker.MainActivity
 import de.gymtracker.data.settings.OnboardingStore
+import java.io.File
+import kotlin.time.Duration
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,8 +30,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
-import java.time.Duration
 
 /** Bedient die ganze App: wechseln, abbrechen, einrichten, suchen, eintragen, Coach, zurück. */
 @RunWith(RobolectricTestRunner::class)
@@ -41,7 +41,7 @@ class NutritionFlowTest {
     /** Room antwortet auf eigenen Threads, darum warten statt nur auf Leerlauf zu setzen. */
     private fun waitFor(text: String) = try {
         rule.waitUntil(20_000) {
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50)) // lässt auch delay() ablaufen
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(50)) // lässt auch delay() ablaufen
             rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     } catch (e: ComposeTimeoutException) {

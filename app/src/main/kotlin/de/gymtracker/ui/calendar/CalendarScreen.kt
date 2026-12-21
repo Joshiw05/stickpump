@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -37,19 +38,21 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import de.gymtracker.R
 import de.gymtracker.core.calendar.MonthGrid
+import de.gymtracker.core.program.WeekdaySchedule
+import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.today
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.LocalWeightUnit
 import de.gymtracker.ui.training.HistoryItem
 import de.gymtracker.ui.training.duration
 import de.gymtracker.ui.training.formatTime
-import androidx.compose.ui.res.stringResource
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
 import java.util.Locale
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.format
+import kotlinx.datetime.number
 
 private val GERMAN = Locale.GERMAN
-private val dayHeader = DateTimeFormatter.ofPattern("EEEE, d. MMMM", GERMAN)
 
 @Composable
 fun CalendarScreen(
@@ -62,7 +65,7 @@ fun CalendarScreen(
     val count by viewModel.monthTrainingCount.collectAsState()
     val items by viewModel.selectedItems.collectAsState()
     val grid = MonthGrid.of(month)
-    val today = LocalDate.now()
+    val today = today()
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -76,7 +79,7 @@ fun CalendarScreen(
                 }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        "${month.month.getDisplayName(TextStyle.FULL_STANDALONE, GERMAN)} ${month.year}",
+                        "${GermanDate.monthName(month.month.number)} ${month.year}",
                         style = MaterialTheme.typography.titleLarge,
                     )
                     Text(
@@ -93,9 +96,9 @@ fun CalendarScreen(
         item {
             AppCard {
                 Row(Modifier.fillMaxWidth()) {
-                    for (d in java.time.DayOfWeek.entries) {
+                    for (d in DayOfWeek.entries) {
                         Text(
-                            d.getDisplayName(TextStyle.SHORT_STANDALONE, GERMAN).take(2),
+                            WeekdaySchedule.shortLabel(d),
                             modifier = Modifier.weight(1f),
                             textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.labelSmall,
@@ -125,7 +128,7 @@ fun CalendarScreen(
         }
         selected?.let { day ->
             item {
-                Text(dayHeader.format(day), style = MaterialTheme.typography.titleMedium)
+                Text(day.format(GermanDate.weekdayLong), style = MaterialTheme.typography.titleMedium)
             }
             if (items.isEmpty()) {
                 item {
@@ -154,7 +157,7 @@ private fun DayCell(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val description = date.format(DateTimeFormatter.ofPattern("d. MMMM", GERMAN)) +
+    val description = date.format(GermanDate.dayMonthLong) +
         if (trained) ", Training" else ""
     Box(modifier.padding(2.dp).aspectRatio(1f), contentAlignment = Alignment.Center) {
         Box(
@@ -192,7 +195,7 @@ private fun DayCell(
 @Composable
 private fun SessionCard(h: HistoryItem, onClick: () -> Unit) {
     val unit = LocalWeightUnit.current
-    val minutes = h.session.duration()?.toMinutes() ?: 0
+    val minutes = h.session.duration()?.inWholeMinutes ?: 0
     AppCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Text(h.session.name.ifBlank { stringResource(R.string.calendar_unnamed) }, style = MaterialTheme.typography.titleMedium)
         Text(

@@ -2,10 +2,17 @@ package de.gymtracker.data.repo
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.MachineStackEntity
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -13,13 +20,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -119,7 +119,7 @@ class GymRepositoryTest {
         assertNull(db.sessionDao().getRunning(), "kein Lauf vorab")
         val a = repo.create("A")
         repo.create("B")
-        val s = workouts.startSession("T", Instant.now())
+        val s = workouts.startSession("T", Clock.System.now())
         assertEquals(a, db.sessionDao().getRunning()!!.gymProfileId)
         assertEquals(s, db.sessionDao().getRunning()!!.id)
         repo.setDefault(repo.get(a)!!.profile.id) // keine Änderung

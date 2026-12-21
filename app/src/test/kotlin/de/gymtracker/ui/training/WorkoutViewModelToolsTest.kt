@@ -1,8 +1,8 @@
 package de.gymtracker.ui.training
 
-import de.gymtracker.data.settings.SettingsStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.Mechanic
 import de.gymtracker.core.model.Muscle
@@ -15,6 +15,11 @@ import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.ExerciseMuscleEntity
 import de.gymtracker.data.repo.ProgressionService
 import de.gymtracker.data.repo.WorkoutRepository
+import de.gymtracker.data.settings.SettingsStore
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -32,11 +37,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /** Pausen-Regeln für Aufwärmsätze, Drop-Ketten und Supersätze sowie Tausch über die Bibliothek. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -86,7 +86,7 @@ class WorkoutViewModelToolsTest {
     private suspend fun settle() = withContext(Dispatchers.Default) { delay(400) }
 
     private suspend fun withWorkingSets(vararg ids: Long, sets: Int = 1): List<Long> {
-        val s = repo.startSession("T", Instant.now())
+        val s = repo.startSession("T", Clock.System.now())
         settings.setRestEnabled(s, true) // Pausen sind standardmäßig aus
         return ids.map { id ->
             val se = repo.addExercise(s, id)
@@ -185,7 +185,7 @@ class WorkoutViewModelToolsTest {
             ExerciseEntity(name = "SZ-Curl", equipment = Equipment.BARBELL, mechanic = Mechanic.ISOLATION),
             listOf(ExerciseMuscleEntity(0, Muscle.BICEPS, MuscleRole.PRIMARY)),
         )
-        val s = repo.startSession("T", Instant.now())
+        val s = repo.startSession("T", Clock.System.now())
         val se = repo.addExercise(s, curl)
         repo.updateSet(set(se, 0).copy(weightKg = 20.0, reps = 10))
         vm.addDropSet(set(se, 0))

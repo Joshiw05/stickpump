@@ -13,8 +13,8 @@ import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.SessionFull
 import de.gymtracker.data.db.entity.SetHistoryRow
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
-import java.time.Instant
 
 @Dao
 interface SessionDao {

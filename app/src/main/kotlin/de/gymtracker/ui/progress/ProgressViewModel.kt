@@ -14,12 +14,12 @@ import de.gymtracker.data.stats.LevelsResult
 import de.gymtracker.data.stats.RecordEntry
 import de.gymtracker.data.stats.StatsRepository
 import de.gymtracker.data.stats.WeekVolume
+import javax.inject.Inject
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.ZoneId
-import javax.inject.Inject
+import kotlinx.datetime.TimeZone
 
 @HiltViewModel
 class ProgressViewModel @Inject constructor(
@@ -58,8 +58,8 @@ class ProgressViewModel @Inject constructor(
 
     fun refresh() {
         viewModelScope.launch {
-            val now = Instant.now()
-            val zone = ZoneId.systemDefault()
+            val now = Clock.System.now()
+            val zone = TimeZone.currentSystemDefault()
             weekly.value = stats.weekly(now, zone, WEEKS)
             volume.value = stats.weeklyVolume(now, zone, WEEKS)
             levels.value = stats.levels()

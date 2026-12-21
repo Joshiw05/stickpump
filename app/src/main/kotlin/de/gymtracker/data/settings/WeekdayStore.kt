@@ -2,11 +2,11 @@ package de.gymtracker.data.settings
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import java.time.DayOfWeek
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.datetime.DayOfWeek
 
 /** Eigene Wochentag-Zuordnung je Plan und Tag-Position (SharedPreferences "schedule"). */
 @Singleton

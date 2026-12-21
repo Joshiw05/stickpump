@@ -1,6 +1,7 @@
 package de.gymtracker.core.health
 
 import kotlin.math.abs
+import kotlin.math.roundToLong
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.log10
@@ -22,7 +23,7 @@ object ChartAxis {
         val out = mutableListOf<Double>()
         var v = first
         while (v <= max + 1e-9) {
-            out += (Math.round(v / step) * step).let { if (abs(it) < 1e-12) 0.0 else it }
+            out += ((v / step).roundToLong() * step).let { if (abs(it) < 1e-12) 0.0 else it }
             v += step
         }
         return out

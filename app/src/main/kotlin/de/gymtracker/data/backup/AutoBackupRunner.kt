@@ -4,15 +4,15 @@ import android.content.Context
 import android.net.Uri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.gymtracker.core.backup.AutoBackupPlanner
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import java.io.InputStream
 import java.io.OutputStream
-import java.time.Instant
-import java.time.LocalDateTime
-import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Instant
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 sealed interface AutoBackupResult {
     data object NoFolder : AutoBackupResult
@@ -32,7 +32,7 @@ class AutoBackupRunner internal constructor(
     private val exporter: suspend (OutputStream) -> BackupInfo,
     private val restorer: suspend (InputStream) -> BackupInfo,
     private val nowMs: () -> Long,
-    private val zone: () -> ZoneId,
+    private val zone: () -> TimeZone,
 ) {
     @Inject
     constructor(store: AutoBackupStore, backup: BackupManager, drive: DriveAuth, @ApplicationContext context: Context) : this(
@@ -43,7 +43,7 @@ class AutoBackupRunner internal constructor(
         exporter = { backup.export(it) },
         restorer = { backup.restore(it) },
         nowMs = { System.currentTimeMillis() },
-        zone = { ZoneId.systemDefault() },
+        zone = { TimeZone.currentSystemDefault() },
     )
 
     private val lock = Mutex()
@@ -57,7 +57,7 @@ class AutoBackupRunner internal constructor(
         var created: FolderEntry? = null
         val folder = folderOf(uri)
         try {
-            val name = AutoBackupPlanner.fileName(LocalDateTime.ofInstant(Instant.ofEpochMilli(now), zone()))
+            val name = AutoBackupPlanner.fileName(Instant.fromEpochMilliseconds(now).toLocalDateTime(zone()))
             val entry = folder.create(name).also { created = it }
             val info = folder.openForWrite(entry).use { exporter(it) }
             val deleted = rotate(folder, config.keep)

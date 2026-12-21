@@ -17,6 +17,8 @@ import de.gymtracker.data.db.entity.ProgramFull
 import de.gymtracker.data.program.ProgramJson
 import de.gymtracker.data.repo.ImportException
 import de.gymtracker.data.repo.ProgramRepository
+import javax.inject.Inject
+import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,8 +29,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.Instant
-import javax.inject.Inject
+import kotlinx.datetime.DayOfWeek
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -51,13 +52,13 @@ class PlansViewModel @Inject constructor(
 
     fun create(name: String, goal: ProgramGoal, onCreated: (Long) -> Unit) {
         if (name.isBlank()) return
-        viewModelScope.launch { onCreated(repo.createProgram(name, goal, Instant.now())) }
+        viewModelScope.launch { onCreated(repo.createProgram(name, goal, Clock.System.now())) }
     }
 
     /** Legt einen Plan aus einer Vorlage an und öffnet ihn. Fehlende Übungen werden ausgelassen und gemeldet. */
     fun createFromTemplate(template: ProgramTemplate, includeDeload: Boolean, onCreated: (Long) -> Unit) {
         viewModelScope.launch {
-            val (id, skipped) = repo.createFromTemplate(template, includeDeload, Instant.now())
+            val (id, skipped) = repo.createFromTemplate(template, includeDeload, Clock.System.now())
             message.value = if (skipped.isEmpty()) "Plan \"${template.name}\" angelegt"
             else "Plan angelegt, ${skipped.size} Übungen nicht gefunden und ausgelassen: ${skipped.joinToString(", ")}"
             onCreated(id)
@@ -68,7 +69,7 @@ class PlansViewModel @Inject constructor(
     fun setArchived(id: Long, archived: Boolean) = viewModelScope.launch { repo.setArchived(id, archived) }
     fun delete(id: Long) = viewModelScope.launch { repo.delete(id) }
     fun duplicate(program: ProgramEntity) = viewModelScope.launch {
-        repo.duplicate(program.id, "${program.name} (Kopie)", Instant.now())
+        repo.duplicate(program.id, "${program.name} (Kopie)", Clock.System.now())
     }
 
     fun export(uri: Uri) {
@@ -91,7 +92,7 @@ class PlansViewModel @Inject constructor(
                 val text = withContext(Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) }
                 }
-                repo.import(ProgramJson.fromJson(text), Instant.now())
+                repo.import(ProgramJson.fromJson(text), Clock.System.now())
                 "Plan importiert"
             } catch (e: ImportException) {
                 "Import nicht möglich:\n" + e.errors.take(5).joinToString("\n") { "• $it" }
@@ -114,11 +115,11 @@ class ProgramBuilderViewModel @Inject constructor(
     private val programId: Long = checkNotNull(savedState["id"])
 
     /** Geplanter Wochentag je Tag-Position (eigene Zuordnung oder Standard). */
-    val weekdayOverrides: StateFlow<Map<Int, java.time.DayOfWeek>> = weekdayStore.version
+    val weekdayOverrides: StateFlow<Map<Int, DayOfWeek>> = weekdayStore.version
         .map { weekdayStore.overrides(programId) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, weekdayStore.overrides(programId))
 
-    fun setWeekday(dayPosition: Int, day: java.time.DayOfWeek?) = weekdayStore.set(programId, dayPosition, day)
+    fun setWeekday(dayPosition: Int, day: DayOfWeek?) = weekdayStore.set(programId, dayPosition, day)
 
     val program: StateFlow<ProgramFull?> = repo.observeFull(programId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

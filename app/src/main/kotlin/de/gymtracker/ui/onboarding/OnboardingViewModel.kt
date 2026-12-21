@@ -12,12 +12,12 @@ import de.gymtracker.data.repo.ProgramRepository
 import de.gymtracker.data.settings.OnboardingStore
 import de.gymtracker.ui.nutrition.AppPart
 import de.gymtracker.ui.settings.HealthSetupResult
+import javax.inject.Inject
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.time.Instant
-import javax.inject.Inject
 
 /** Wie der erste Plan entsteht: fertige Vorlage, selbst bauen oder generieren lassen. */
 enum class PlanMode(val label: String, val description: String) {
@@ -97,7 +97,7 @@ class OnboardingViewModel @Inject constructor(
         _plan.value = PlanState.Busy
         viewModelScope.launch {
             val f = _form.value
-            val now = Instant.now()
+            val now = Clock.System.now()
             _plan.value = try {
                 when (f.mode) {
                     PlanMode.GENERATE -> {

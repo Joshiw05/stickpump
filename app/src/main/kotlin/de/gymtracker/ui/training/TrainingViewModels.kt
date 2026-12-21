@@ -1,20 +1,27 @@
 package de.gymtracker.ui.training
 
-import de.gymtracker.core.workout.CardioMath
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.today
+import de.gymtracker.core.workout.CardioMath
 import de.gymtracker.core.workout.SetLite
 import de.gymtracker.core.workout.WorkoutMath
+import de.gymtracker.data.db.entity.GymProfileWithStacks
 import de.gymtracker.data.db.entity.LoggedSetEntity
 import de.gymtracker.data.db.entity.SessionFull
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
-import de.gymtracker.data.db.entity.GymProfileWithStacks
 import de.gymtracker.data.repo.GymRepository
 import de.gymtracker.data.repo.NextDay
 import de.gymtracker.data.repo.ProgramRepository
 import de.gymtracker.data.repo.WorkoutRepository
+import de.gymtracker.ui.training.formatDate
+import javax.inject.Inject
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,17 +30,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.Duration
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import javax.inject.Inject
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format
+import kotlinx.datetime.toLocalDateTime
 
 internal fun LoggedSetEntity.toLite() = SetLite(setType, weightKg, reps, isCompleted)
 
 fun SessionFull.tonnageKg(): Double = WorkoutMath.tonnageKg(exercises.flatMap { it.sets }.map { it.toLite() })
 
-fun WorkoutSessionEntity.duration(): Duration? = endedAt?.let { Duration.between(startedAt, it) }
+fun WorkoutSessionEntity.duration(): Duration? = endedAt?.let { (it - startedAt) }
 
 data class HistoryItem(
     val session: WorkoutSessionEntity,
@@ -43,11 +48,8 @@ data class HistoryItem(
     val cardio: List<String> = emptyList(),
 )
 
-private val dayFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy")
-private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
-
-fun Instant.formatDate(): String = dayFormat.format(atZone(ZoneId.systemDefault()))
-fun Instant.formatTime(): String = timeFormat.format(atZone(ZoneId.systemDefault()))
+fun Instant.formatDate(): String = toLocalDateTime(TimeZone.currentSystemDefault()).date.format(GermanDate.full)
+fun Instant.formatTime(): String = toLocalDateTime(TimeZone.currentSystemDefault()).format(GermanDate.time)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -70,12 +72,12 @@ class TrainingViewModel @Inject constructor(
         programs.observePrograms(false),
         weekdayStore.version,
     ) { _, _, _, _ -> }
-        .map { programs.nextDay(java.time.LocalDate.now().dayOfWeek, weekdayStore::overrides) }
+        .map { programs.nextDay(today().dayOfWeek, weekdayStore::overrides) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Startet eine Session aus dem gewählten Plantag. */
     fun startDay(dayId: Long, onStarted: (Long) -> Unit) {
-        viewModelScope.launch { onStarted(repo.startFromDay(dayId, Instant.now())) }
+        viewModelScope.launch { onStarted(repo.startFromDay(dayId, Clock.System.now())) }
     }
 
     val running: StateFlow<WorkoutSessionEntity?> = repo.observeRunning()
@@ -106,7 +108,7 @@ class TrainingViewModel @Inject constructor(
     fun backfill(name: String, startedAt: Instant, durationMinutes: Int, onResult: (Long?, String?) -> Unit) {
         viewModelScope.launch {
             try {
-                onResult(repo.createBackfilled(name, startedAt, durationMinutes, Instant.now()), null)
+                onResult(repo.createBackfilled(name, startedAt, durationMinutes, Clock.System.now()), null)
             } catch (e: IllegalArgumentException) {
                 onResult(null, e.message)
             }
@@ -116,7 +118,7 @@ class TrainingViewModel @Inject constructor(
     /** Startet eine leere Session (oder setzt die laufende fort) und liefert deren ID. */
     fun start(onStarted: (Long) -> Unit) {
         viewModelScope.launch {
-            val now = Instant.now()
+            val now = Clock.System.now()
             onStarted(repo.startSession("Training ${now.formatDate()}", now))
         }
     }

@@ -1,6 +1,10 @@
 package de.gymtracker.data.repo
 
 import androidx.room.withTransaction
+import de.gymtracker.core.generator.CandidateExercise
+import de.gymtracker.core.generator.GeneratedPlan
+import de.gymtracker.core.generator.GeneratorInput
+import de.gymtracker.core.generator.PlanGenerator
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.model.MuscleRole
@@ -8,10 +12,6 @@ import de.gymtracker.core.model.ProgramGoal
 import de.gymtracker.core.model.ProgramSource
 import de.gymtracker.core.model.ProgressionRule
 import de.gymtracker.core.model.SetType
-import de.gymtracker.core.generator.CandidateExercise
-import de.gymtracker.core.generator.GeneratedPlan
-import de.gymtracker.core.generator.GeneratorInput
-import de.gymtracker.core.generator.PlanGenerator
 import de.gymtracker.core.program.DayFile
 import de.gymtracker.core.program.ExerciseRef
 import de.gymtracker.core.program.PlanDefaults
@@ -23,6 +23,7 @@ import de.gymtracker.core.program.ProgramFileValidator
 import de.gymtracker.core.program.ProgramTemplate
 import de.gymtracker.core.program.SetScheme
 import de.gymtracker.core.program.WeekFile
+import de.gymtracker.core.program.WeekdaySchedule
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.ExerciseMuscleEntity
@@ -33,10 +34,11 @@ import de.gymtracker.data.db.entity.ProgramEntity
 import de.gymtracker.data.db.entity.ProgramFocusEntity
 import de.gymtracker.data.db.entity.ProgramFull
 import de.gymtracker.data.db.entity.ProgramWeekEntity
-import kotlinx.coroutines.flow.Flow
-import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.DayOfWeek
 
 class ImportException(val errors: List<String>) : Exception(errors.joinToString("\n"))
 
@@ -51,7 +53,7 @@ data class NextDay(
     /** Alle Tage der Woche von `dayId`, für "anderen Tag wählen". */
     val weekDays: List<Pair<Long, String>>,
     /** Geplanter Wochentag je Tag-ID (eigene Zuordnung oder Standard). */
-    val weekdays: Map<Long, java.time.DayOfWeek> = emptyMap(),
+    val weekdays: Map<Long, DayOfWeek> = emptyMap(),
     /** true: der vorgeschlagene Tag ist für heute geplant; false: heute Ruhetag, Vorschlag ist der nächste geplante Tag. */
     val scheduledToday: Boolean = true,
 )
@@ -228,8 +230,8 @@ class ProgramRepository @Inject constructor(
      * ohne [today] gilt die reine Reihenfolge.
      */
     suspend fun nextDay(
-        today: java.time.DayOfWeek? = null,
-        overrides: (Long) -> Map<Int, java.time.DayOfWeek> = { emptyMap() },
+        today: DayOfWeek? = null,
+        overrides: (Long) -> Map<Int, DayOfWeek> = { emptyMap() },
     ): NextDay? {
         val program = dao.getActive() ?: return null
         val full = dao.getFull(program.id) ?: return null

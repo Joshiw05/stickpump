@@ -1,45 +1,53 @@
 package de.gymtracker.ui.training
 
-import androidx.compose.foundation.layout.Box
-import de.gymtracker.ui.common.LocalWeightUnit
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.ui.Alignment
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import de.gymtracker.R
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import de.gymtracker.core.program.WeekdaySchedule
 import de.gymtracker.core.stats.DashboardStats
+import de.gymtracker.core.time.today
 import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.core.workout.TimeFormat
+import de.gymtracker.ui.common.LocalWeightUnit
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 @Composable
 fun TrainingScreen(
@@ -62,8 +70,8 @@ fun TrainingScreen(
     val gyms by viewModel.gymList.collectAsState()
     val activeGym = gyms.firstOrNull { it.profile.isDefault }
 
-    val zone = remember { java.time.ZoneId.systemDefault() }
-    val today = java.time.LocalDate.now(zone)
+    val zone = remember { TimeZone.currentSystemDefault() }
+    val today = today(zone)
     val trained = remember(history) { DashboardStats.trainedDates(history.map { it.session.startedAt }, zone) }
     val bodyWeightKg by dashboard.bodyWeightKg.collectAsState()
     val weightTrend by dashboard.weightTrend.collectAsState()
@@ -108,7 +116,7 @@ fun TrainingScreen(
                                 // Heute schon ein Plantraining beendet? Dann steht oben "erledigt" mit den Eckdaten.
                                 val doneToday = history.firstOrNull { h ->
                                     h.session.endedAt != null && h.session.programDayId in next.weekDays.map { it.first } &&
-                                        h.session.startedAt.atZone(zone).toLocalDate() == today
+                                        h.session.startedAt.toLocalDateTime(zone).date == today
                                 }
                                 if (doneToday != null) {
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -116,7 +124,7 @@ fun TrainingScreen(
                                         Column {
                                             Text("Heute erledigt: ${doneToday.session.name.ifBlank { "Training" }}", style = MaterialTheme.typography.titleMedium)
                                             Text(
-                                                "${doneToday.session.duration()?.toMinutes() ?: 0} Min. · ${doneToday.exerciseCount} Übungen · ${doneToday.workingSets} Arbeitssätze · ${unit.formatTonnage(doneToday.tonnageKg)}",
+                                                "${doneToday.session.duration()?.inWholeMinutes ?: 0} Min. · ${doneToday.exerciseCount} Übungen · ${doneToday.workingSets} Arbeitssätze · ${unit.formatTonnage(doneToday.tonnageKg)}",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -243,7 +251,7 @@ fun TrainingScreen(
 @Composable
 private fun BackfillDialog(viewModel: TrainingViewModel, onDismiss: () -> Unit, onCreated: (Long) -> Unit) {
     var name by remember { mutableStateOf("") }
-    var start by remember { mutableStateOf(java.time.LocalDateTime.now().withSecond(0).withNano(0).minusHours(1)) }
+    var start by remember { mutableStateOf((Clock.System.now() - 1.hours).toLocal().let { LocalDateTime(it.date, LocalTime(it.hour, it.minute)) }) }
     var minutes by remember { mutableStateOf("60") }
     var error by remember { mutableStateOf<String?>(null) }
     val duration = minutes.toIntOrNull()

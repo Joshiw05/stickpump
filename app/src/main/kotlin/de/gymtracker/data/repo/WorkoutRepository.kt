@@ -1,26 +1,29 @@
 package de.gymtracker.data.repo
 
 import androidx.room.withTransaction
-import de.gymtracker.core.model.SetType
-import de.gymtracker.data.db.entity.CardioLogEntity
-import de.gymtracker.core.workout.WarmupCalculator
-import de.gymtracker.core.workout.DropSets
-import de.gymtracker.core.progression.Suggestion
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.Mechanic
+import de.gymtracker.core.model.SetType
+import de.gymtracker.core.program.WeekdaySchedule
+import de.gymtracker.core.progression.Suggestion
+import de.gymtracker.core.workout.DropSets
+import de.gymtracker.core.workout.WarmupCalculator
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.dao.ProgramDao
 import de.gymtracker.data.db.dao.SessionDao
-import de.gymtracker.data.stats.toRecordSet
+import de.gymtracker.data.db.entity.CardioLogEntity
 import de.gymtracker.data.db.entity.LoggedSetEntity
 import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.SessionFull
 import de.gymtracker.data.db.entity.SetHistoryRow
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
-import kotlinx.coroutines.flow.Flow
-import java.time.Instant
+import de.gymtracker.data.stats.toRecordSet
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
 
 /** Ergebnis von [WorkoutRepository.finish]. */
 enum class FinishResult { SAVED, DISCARDED_EMPTY }
@@ -170,12 +173,12 @@ class WorkoutRepository @Inject constructor(
     // Historie bearbeiten und nachtragen
 
     /** Längstes erlaubtes Training beim Nachtragen oder Ändern der Zeiten. */
-    private val maxDuration = java.time.Duration.ofHours(24)
+    private val maxDuration = 24.hours
 
     private fun validateTimes(startedAt: Instant, endedAt: Instant, now: Instant) {
-        require(endedAt.isAfter(startedAt)) { "Das Ende muss nach dem Start liegen." }
-        require(java.time.Duration.between(startedAt, endedAt) <= maxDuration) { "Ein Training darf höchstens 24 Stunden dauern." }
-        require(!startedAt.isAfter(now.plusSeconds(60))) { "Der Start darf nicht in der Zukunft liegen." }
+        require(endedAt > startedAt) { "Das Ende muss nach dem Start liegen." }
+        require((endedAt - startedAt) <= maxDuration) { "Ein Training darf höchstens 24 Stunden dauern." }
+        require(startedAt <= now + 60.seconds) { "Der Start darf nicht in der Zukunft liegen." }
     }
 
     /**
@@ -184,7 +187,7 @@ class WorkoutRepository @Inject constructor(
      */
     suspend fun createBackfilled(name: String, startedAt: Instant, durationMinutes: Int, now: Instant, gymProfileId: Long? = null): Long {
         require(durationMinutes in 1..24 * 60) { "Dauer muss zwischen 1 Minute und 24 Stunden liegen." }
-        val end = startedAt.plusSeconds(durationMinutes * 60L)
+        val end = startedAt.plus((durationMinutes * 60L).seconds)
         validateTimes(startedAt, end, now)
         return dao.insertSession(
             WorkoutSessionEntity(
@@ -477,7 +480,7 @@ class WorkoutRepository @Inject constructor(
 }
 
 /** Ein Trainingstag einer Übung im Verlauf. */
-data class ExerciseDay(val sessionId: Long, val startedAt: java.time.Instant, val sets: List<SetHistoryRow>) {
+data class ExerciseDay(val sessionId: Long, val startedAt: Instant, val sets: List<SetHistoryRow>) {
     /** Schwerster Satz (bei Gleichstand der mit mehr Wiederholungen). */
     val topSet: SetHistoryRow? get() = sets.maxWithOrNull(compareBy<SetHistoryRow> { it.weightKg }.thenBy { it.reps })
     val volumeKg: Double get() = sets.sumOf { it.weightKg * it.reps }

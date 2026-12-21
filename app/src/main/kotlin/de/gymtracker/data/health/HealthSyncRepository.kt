@@ -7,12 +7,14 @@ import de.gymtracker.data.db.dao.BodyMetricDao
 import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.MetricSource
 import de.gymtracker.data.stats.ProfileStore
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.time.Instant
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Ergebnis eines Sync-Laufs. */
 sealed interface SyncResult {
@@ -101,10 +103,10 @@ class HealthSyncRepository @Inject constructor(
         availability() == HcAvailability.AVAILABLE && runCatching { gateway.grantedPermissions().any { it in gateway.permissions } }.getOrDefault(false)
 
     /** Sync beim App-Start: nur, wenn schon eine Berechtigung erteilt wurde (kein Dialog). */
-    suspend fun syncIfPermitted(now: Instant = Instant.now()): SyncResult? =
+    suspend fun syncIfPermitted(now: Instant = Clock.System.now()): SyncResult? =
         if (hasAnyPermission()) sync(now) else null
 
-    suspend fun sync(now: Instant = Instant.now()): SyncResult {
+    suspend fun sync(now: Instant = Clock.System.now()): SyncResult {
         val a = gateway.availability()
         if (a != HcAvailability.AVAILABLE) return SyncResult.NotAvailable(a)
         if (!hasAnyPermission()) return SyncResult.NoPermission
@@ -113,8 +115,8 @@ class HealthSyncRepository @Inject constructor(
             val h = gateway.historyPermission
             val historyGranted = h != null && h in gateway.grantedPermissions()
             val full = historyGranted && !settings.fullHistoryDone
-            val start = Instant.ofEpochMilli(BodyMetrics.syncStartMs(settings.lastSyncMs.value, now.toEpochMilli(), needsFullHistory = full))
-            val samples = BodyMetrics.normalize(gateway.read(start, now.plusSeconds(60)))
+            val start = Instant.fromEpochMilliseconds(BodyMetrics.syncStartMs(settings.lastSyncMs.value, now.toEpochMilliseconds(), needsFullHistory = full))
+            val samples = BodyMetrics.normalize(gateway.read(start, now.plus(60.seconds)))
             dao.upsertAll(
                 samples.map {
                     BodyMetricEntity(
@@ -123,7 +125,7 @@ class HealthSyncRepository @Inject constructor(
                     )
                 },
             )
-            settings.setLastSync(now.toEpochMilli())
+            settings.setLastSync(now.toEpochMilliseconds())
             if (full) settings.fullHistoryDone = true
             return SyncResult.Success(samples.size, adoptLatestWeight())
         } catch (e: SecurityException) {

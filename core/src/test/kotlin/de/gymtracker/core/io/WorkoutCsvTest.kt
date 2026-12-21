@@ -1,14 +1,15 @@
 package de.gymtracker.core.io
 
+import kotlin.test.assertEquals
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.SetType
 import de.gymtracker.core.model.WeightUnit
-import org.junit.Test
-import java.time.LocalDateTime
-import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlinx.datetime.LocalDateTime
+import org.junit.Test
 
 class WorkoutCsvTest {
 
@@ -45,15 +46,15 @@ class WorkoutCsvTest {
         assertEquals(2, r.skippedRows)
         val w = r.workouts[0]
         assertEquals("Upper A", w.name)
-        assertEquals(LocalDateTime.of(2024, 1, 22, 12, 28), w.start)
-        assertEquals(LocalDateTime.of(2024, 1, 22, 13, 33), w.end)
+        assertEquals(LocalDateTime(2024, 1, 22, 12, 28), w.start)
+        assertEquals(LocalDateTime(2024, 1, 22, 13, 33), w.end)
         assertEquals("Gut, schnell", w.notes)
         val bench = w.exercises.single()
         assertEquals("Bench Press (Barbell)", bench.name)
         assertEquals(listOf(SetType.WARMUP, SetType.WORKING, SetType.WORKING), bench.sets.map { it.type })
         assertEquals(listOf(null, 2, 1), bench.sets.map { it.rir }, "RPE 9,5 → RIR 0,5 → 1")
         assertEquals("Pause", bench.sets[1].notes)
-        assertEquals(LocalDateTime.of(2024, 1, 24, 18, 44), r.workouts[1].end)
+        assertEquals(LocalDateTime(2024, 1, 24, 18, 44), r.workouts[1].end)
     }
 
     @Test
@@ -67,7 +68,7 @@ class WorkoutCsvTest {
         assertEquals(14.5, ex[0].sets[0].weightKg, 1e-9)
         assertEquals(45 / WeightUnit.LB_PER_KG, ex[1].sets[0].weightKg, 1e-9)
         assertEquals(3, ex[1].sets[0].rir)
-        assertEquals(LocalDateTime.of(2023, 7, 30, 17, 33, 28), r.workouts.single().end)
+        assertEquals(LocalDateTime(2023, 7, 30, 17, 33, 28), r.workouts.single().end)
     }
 
     @Test
@@ -85,8 +86,8 @@ class WorkoutCsvTest {
         assertEquals(2, r.workouts.size)
         assertEquals(1, r.skippedRows)
         val push = r.workouts[0]
-        assertEquals(LocalDateTime.of(2024, 7, 26, 7, 32), push.start)
-        assertEquals(LocalDateTime.of(2024, 7, 26, 8, 40), push.end)
+        assertEquals(LocalDateTime(2024, 7, 26, 7, 32), push.start)
+        assertEquals(LocalDateTime(2024, 7, 26, 8, 40), push.end)
         assertEquals("Morgens", push.notes)
         val bench = push.exercises.single()
         assertEquals("Enger Griff", bench.notes)
@@ -112,11 +113,16 @@ class WorkoutCsvTest {
 
     @Test
     fun dateDurationAndRpeHelpers() {
-        assertEquals(LocalDateTime.of(2021, 12, 27, 10, 2, 51), WorkoutCsvImport.parseDateTime("2021-12-27 10:02:51 +0000"))
-        assertEquals(LocalDateTime.of(2024, 3, 5, 18, 5), WorkoutCsvImport.parseDateTime("5 Mar 2024, 18:05"))
-        assertEquals(LocalDateTime.of(2024, 3, 5, 12, 0), WorkoutCsvImport.parseDateTime("2024-03-05"))
-        assertEquals(LocalDateTime.of(2024, 3, 5, 18, 5), WorkoutCsvImport.parseDateTime("05.03.2024 18:05"))
+        assertEquals(LocalDateTime(2021, 12, 27, 10, 2, 51), WorkoutCsvImport.parseDateTime("2021-12-27 10:02:51 +0000"))
+        assertEquals(LocalDateTime(2024, 3, 5, 18, 5), WorkoutCsvImport.parseDateTime("5 Mar 2024, 18:05"))
+        assertEquals(LocalDateTime(2024, 3, 5, 12, 0), WorkoutCsvImport.parseDateTime("2024-03-05"))
+        assertEquals(LocalDateTime(2024, 3, 5, 18, 5), WorkoutCsvImport.parseDateTime("05.03.2024 18:05"))
         assertNull(WorkoutCsvImport.parseDateTime("gestern"))
+        assertEquals(LocalDateTime(2024, 3, 5, 18, 5), WorkoutCsvImport.parseDateTime("3/5/2024, 6:05 PM"))
+        assertEquals(LocalDateTime(2024, 3, 5, 0, 5), WorkoutCsvImport.parseDateTime("3/5/2024, 12:05 AM"))
+        assertEquals(LocalDateTime(2024, 3, 5, 18, 5), WorkoutCsvImport.parseDateTime("Mar 5, 2024, 18:05"))
+        assertNull(WorkoutCsvImport.parseDateTime("2024-13-01 10:00"))
+        assertNull(WorkoutCsvImport.parseDateTime("5 Xyz 2024, 18:05"))
         assertEquals(3900L, WorkoutCsvImport.parseDuration("1h 5m"))
         assertEquals(3720L, WorkoutCsvImport.parseDuration("01:02:00"))
         assertEquals(2640L, WorkoutCsvImport.parseDuration("44m"))
@@ -144,8 +150,8 @@ class WorkoutCsvTest {
     fun exportWritesOneRowPerSet() {
         val out = WorkoutCsvExport.write(
             listOf(
-                ExportSetRow(LocalDateTime.of(2024, 1, 2, 18, 30, 45), "Push, schwer", "Bankdrücken", 1, SetType.WORKING, 102.5, 5, 2, "sauber"),
-                ExportSetRow(LocalDateTime.of(2024, 1, 2, 18, 30), "Push, schwer", "Bankdrücken", 2, SetType.DROP, 80.0, 8, null, ""),
+                ExportSetRow(LocalDateTime(2024, 1, 2, 18, 30, 45), "Push, schwer", "Bankdrücken", 1, SetType.WORKING, 102.5, 5, 2, "sauber"),
+                ExportSetRow(LocalDateTime(2024, 1, 2, 18, 30), "Push, schwer", "Bankdrücken", 2, SetType.DROP, 80.0, 8, null, ""),
             ),
         )
         val rows = Csv.parse(out)

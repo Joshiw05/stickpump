@@ -52,7 +52,6 @@ import de.gymtracker.core.model.SetType
 import de.gymtracker.core.workout.CardioMath
 import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.data.db.entity.LoggedSetEntity
-import java.time.Duration
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,7 +91,7 @@ fun SessionEditScreen(
     ) { padding ->
         val f = full ?: return@Scaffold
         val start = f.session.startedAt
-        val minutes = f.session.endedAt?.let { Duration.between(start, it).toMinutes().toInt() } ?: 60
+        val minutes = f.session.endedAt?.let { (it - start).inWholeMinutes.toInt() } ?: 60
         LazyColumn(
             Modifier.padding(padding),
             contentPadding = PaddingValues(16.dp),

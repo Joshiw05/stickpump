@@ -3,10 +3,6 @@ package de.gymtracker.ui.body
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
-import de.gymtracker.core.health.ChartAxis
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -50,32 +47,36 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import de.gymtracker.core.health.BodyRange
+import de.gymtracker.core.health.ChartAxis
 import de.gymtracker.core.health.TrendChange
 import de.gymtracker.core.health.TrendPoint
 import de.gymtracker.core.model.WeightUnit
+import de.gymtracker.core.time.GermanDate
 import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.MetricSource
 import de.gymtracker.data.stats.ProfileStore
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.LocalWeightUnit
 import de.gymtracker.ui.theme.appColors
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format
+import kotlinx.datetime.format.DateTimeFormat
+import kotlinx.datetime.toLocalDateTime
 
-private val dateFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.GERMANY)
-private val shortFmt = DateTimeFormatter.ofPattern("dd.MM.", Locale.GERMANY)
-private val monthFmt = DateTimeFormatter.ofPattern("MM/yy", Locale.GERMANY)
-private fun fmtDate(ms: Long, f: DateTimeFormatter = dateFmt) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).format(f)
+private fun fmtDate(ms: Long, f: DateTimeFormat<LocalDate> = GermanDate.full) = Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault()).date.format(f)
 private fun fmtPercent(v: Double) = String.format(Locale.GERMANY, "%.1f", v)
 
 /** Körperdaten: Gewichts- und Körperfettverlauf, Messungen, manuelle Eingabe. */
@@ -266,7 +267,7 @@ private fun TrendCard(
         val t1 = points.last().timeMs
         val yTicks = remember(min, max) { ChartAxis.niceTicks(min, max, 4) }
         val xTicks = remember(t0, t1) { ChartAxis.timeTicks(t0, t1, 4) }
-        val xFmt = if (t1 - t0 > 300L * 24 * 3600 * 1000) monthFmt else shortFmt
+        val xFmt = if (t1 - t0 > 300L * 24 * 3600 * 1000) GermanDate.monthYear else GermanDate.dayMonth
         Box(
             Modifier
                 .fillMaxWidth()

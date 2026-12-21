@@ -76,6 +76,8 @@ import de.gymtracker.data.nutrition.FoodItem
 import de.gymtracker.data.nutrition.FoodRepository
 import de.gymtracker.data.nutrition.NutritionRepository
 import de.gymtracker.ui.common.StickFilterChip
+import javax.inject.Inject
+import kotlin.math.roundToInt
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -86,9 +88,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import javax.inject.Inject
-import kotlin.math.roundToInt
+import kotlinx.datetime.LocalDate
 
 /** Ein Listeneintrag samt der zuletzt gegessenen Menge. */
 data class FoodChoice(val item: FoodItem, val lastG: Double? = null) {
@@ -105,7 +105,7 @@ class FoodAddViewModel @Inject constructor(
     private val foods: FoodRepository,
     private val repo: NutritionRepository,
 ) : ViewModel() {
-    private val day = LocalDate.ofEpochDay(checkNotNull(saved.get<Long>("day")))
+    private val day = LocalDate.fromEpochDays(checkNotNull(saved.get<Long>("day")))
     private val _meal = MutableStateFlow(Meal.valueOf(checkNotNull(saved.get<String>("meal"))))
     val meal: StateFlow<Meal> = _meal.asStateFlow()
     private val _query = MutableStateFlow("")

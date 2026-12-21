@@ -24,9 +24,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import de.gymtracker.core.nutrition.Meal
+import de.gymtracker.core.time.today
 import de.gymtracker.ui.common.FloribaerHead
-import java.time.LocalDate
-import java.time.LocalTime
+import kotlin.time.Clock
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 private const val TODAY = "nutrition/today"
 private const val COACH = "nutrition/coach"
@@ -39,7 +42,7 @@ fun NutritionNav() {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
-    fun add(day: LocalDate, meal: Meal) = nav.navigate("$ADD/${day.toEpochDay()}/${meal.name}") { launchSingleTop = true }
+    fun add(day: LocalDate, meal: Meal) = nav.navigate("$ADD/${day.toEpochDays()}/${meal.name}") { launchSingleTop = true }
 
     Scaffold(
         bottomBar = {
@@ -53,7 +56,7 @@ fun NutritionNav() {
                     )
                     Box(Modifier.weight(1f).align(Alignment.CenterVertically), contentAlignment = Alignment.Center) {
                         FilledIconButton(
-                            onClick = { add(LocalDate.now(), Meal.forHour(LocalTime.now().hour)) },
+                            onClick = { add(today(), Meal.forHour(Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour)) },
                             modifier = Modifier.size(56.dp),
                         ) { Icon(Icons.Filled.Add, contentDescription = "Lebensmittel eintragen", modifier = Modifier.size(30.dp)) }
                     }

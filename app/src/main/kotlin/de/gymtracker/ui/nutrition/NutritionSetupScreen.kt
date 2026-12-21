@@ -53,6 +53,7 @@ import de.gymtracker.core.nutrition.EnergyNeeds
 import de.gymtracker.core.nutrition.EnergyProfile
 import de.gymtracker.core.nutrition.GoalRate
 import de.gymtracker.core.stats.Sex
+import de.gymtracker.core.time.today
 import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.data.nutrition.NutritionRepository
 import de.gymtracker.data.nutrition.NutritionSetup
@@ -61,14 +62,13 @@ import de.gymtracker.ui.common.LocalWeightUnit
 import de.gymtracker.ui.common.StickFilterChip
 import de.gymtracker.ui.onboarding.ChoiceCard
 import de.gymtracker.ui.onboarding.PageDots
+import java.util.Locale
+import javax.inject.Inject
+import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.util.Locale
-import javax.inject.Inject
-import kotlin.math.abs
 
 @HiltViewModel
 class NutritionSetupViewModel @Inject constructor(private val repo: NutritionRepository) : ViewModel() {
@@ -209,7 +209,7 @@ private fun BodyPage(f: NutritionSetup, update: ((NutritionSetup) -> NutritionSe
     var weight by rememberSaveable { mutableStateOf(f.weightKg?.let(unit::format).orEmpty()) }
     var year by rememberSaveable { mutableStateOf(f.birthYear?.toString().orEmpty()) }
     val weightKnown = remember { f.weightKg != null }
-    val thisYear = remember { LocalDate.now().year }
+    val thisYear = remember { today().year }
 
     PageTitle("Über dich")
     Text(

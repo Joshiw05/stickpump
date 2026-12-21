@@ -13,10 +13,11 @@ import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.gymtracker.core.health.BodyMetricSample
-import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Instant
+import kotlin.time.toJavaInstant
 
 enum class HcAvailability { AVAILABLE, UPDATE_REQUIRED, UNAVAILABLE }
 
@@ -87,11 +88,13 @@ class HealthConnectClientGateway @Inject constructor(
         records.chunked(WRITE_BATCH).forEach { batch ->
             client.insertRecords(
                 batch.map { r ->
+                    val start = r.start.toJavaInstant()
+                    val end = r.end.toJavaInstant()
                     ExerciseSessionRecord(
-                        startTime = r.start,
-                        startZoneOffset = zone.rules.getOffset(r.start),
-                        endTime = r.end,
-                        endZoneOffset = zone.rules.getOffset(r.end),
+                        startTime = start,
+                        startZoneOffset = zone.rules.getOffset(start),
+                        endTime = end,
+                        endZoneOffset = zone.rules.getOffset(end),
                         metadata = if (r.manualEntry) {
                             Metadata.manualEntry(clientRecordId = r.clientRecordId, clientRecordVersion = r.version)
                         } else {
@@ -110,7 +113,7 @@ class HealthConnectClientGateway @Inject constructor(
     override suspend fun read(from: Instant, to: Instant): List<BodyMetricSample> {
         val granted = grantedPermissions()
         val out = ArrayList<BodyMetricSample>()
-        val filter = TimeRangeFilter.between(from, to)
+        val filter = TimeRangeFilter.between(from.toJavaInstant(), to.toJavaInstant())
         if (HealthPermission.getReadPermission(WeightRecord::class) in granted) {
             var token: String? = null
             do {

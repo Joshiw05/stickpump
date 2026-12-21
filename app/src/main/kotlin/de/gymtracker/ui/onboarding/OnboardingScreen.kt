@@ -67,6 +67,7 @@ import de.gymtracker.core.glossary.GlossaryTerm
 import de.gymtracker.core.machines.MotionLibrary
 import de.gymtracker.core.machines.Prop
 import de.gymtracker.core.model.ProgramGoal
+import de.gymtracker.core.time.GermanDate
 import de.gymtracker.ui.common.LabelWithInfo
 import de.gymtracker.ui.common.MotionAnimation
 import de.gymtracker.ui.nutrition.AppPart
@@ -76,6 +77,7 @@ import de.gymtracker.ui.plans.label
 import de.gymtracker.ui.settings.AutoBackupViewModel
 import de.gymtracker.ui.settings.HealthSetupResult
 import de.gymtracker.ui.settings.rememberHealthConnectSetup
+import kotlinx.datetime.format
 
 /**
  * Erststart: Begrüßung, Sicherung wiederherstellen, App-Teile, Mann/Frau, Trainingsplan, Health Connect, Ernährung, Sicherung, fertig.
@@ -473,7 +475,7 @@ private fun RestorePage(backup: AutoBackupViewModel = hiltViewModel()) {
             title = { Text("Sicherung gefunden") },
             text = {
                 val time = de.gymtracker.core.backup.AutoBackupPlanner.parseTimestamp(s.entry.name)?.let {
-                    java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm").format(it)
+                    it.format(GermanDate.dateTime)
                 } ?: s.entry.name
                 Text("Neueste Sicherung in „${s.label}“ vom $time (${s.entry.size / 1024} KB). Jetzt wiederherstellen? Die App startet danach neu.")
             },

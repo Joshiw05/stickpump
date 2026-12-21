@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.data.Haptics
 import de.gymtracker.data.RestNotifier
 import de.gymtracker.data.db.GymDatabase
@@ -13,6 +14,9 @@ import de.gymtracker.data.repo.ProgressionService
 import de.gymtracker.data.repo.WorkoutRepository
 import de.gymtracker.data.seed.ExerciseSeeder
 import de.gymtracker.data.settings.SettingsStore
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
@@ -28,10 +32,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 /** Tausch im Training: Geräte derselben Bewegung als optionaler Zusatz, nicht als eigene Übungen. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -64,7 +64,7 @@ class SwapOptionsTest {
     fun legExtensionDevicesAreOptionsOfOneExercise() = runTest {
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
         val gym80 = db.exerciseDao().getByExternalId("machine:gym80-sygnum-3001-leg-extension")!!.id
-        repo.startSession("T", Instant.now())
+        repo.startSession("T", Clock.System.now())
         vm.addExercise(gym80)
         val se = vm.session.first { it?.exercises?.isNotEmpty() == true }!!.exercises.single().sessionExercise.id
         vm.loadAlternatives(se)

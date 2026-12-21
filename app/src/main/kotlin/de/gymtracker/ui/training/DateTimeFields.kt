@@ -22,19 +22,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.gymtracker.R
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
+import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.today
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.format
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 
-private val dateText = DateTimeFormatter.ofPattern("dd.MM.yyyy")
-private val timeText = DateTimeFormatter.ofPattern("HH:mm")
-
-fun Instant.toLocal(): LocalDateTime = LocalDateTime.ofInstant(this, ZoneId.systemDefault())
-fun LocalDateTime.toInstant(): Instant = atZone(ZoneId.systemDefault()).toInstant()
+fun Instant.toLocal(): LocalDateTime = toLocalDateTime(TimeZone.currentSystemDefault())
+fun LocalDateTime.toInstant(): Instant = toInstant(TimeZone.currentSystemDefault())
 
 /** Datum und Uhrzeit als zwei Knöpfe mit Auswahldialogen. Zukünftige Tage sind nicht wählbar. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,15 +43,15 @@ fun DateTimeFields(value: LocalDateTime, onChange: (LocalDateTime) -> Unit, modi
     var showDate by remember { mutableStateOf(false) }
     var showTime by remember { mutableStateOf(false) }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { showDate = true }) { Text(dateText.format(value)) }
-        OutlinedButton(onClick = { showTime = true }) { Text(timeText.format(value)) }
+        OutlinedButton(onClick = { showDate = true }) { Text(value.date.format(GermanDate.full)) }
+        OutlinedButton(onClick = { showTime = true }) { Text(value.format(GermanDate.time)) }
     }
     if (showDate) {
         val state = rememberDatePickerState(
-            initialSelectedDateMillis = value.toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+            initialSelectedDateMillis = value.date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long) =
-                    !Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate().isAfter(LocalDate.now())
+                    Instant.fromEpochMilliseconds(utcTimeMillis).toLocalDateTime(TimeZone.UTC).date <= today()
             },
         )
         DatePickerDialog(
@@ -59,8 +59,8 @@ fun DateTimeFields(value: LocalDateTime, onChange: (LocalDateTime) -> Unit, modi
             confirmButton = {
                 TextButton(onClick = {
                     state.selectedDateMillis?.let { ms ->
-                        val d = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()
-                        onChange(LocalDateTime.of(d, value.toLocalTime()))
+                        val d = Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.UTC).date
+                        onChange(LocalDateTime(d, value.time))
                     }
                     showDate = false
                 }) { Text(stringResource(R.string.ok)) }
@@ -75,7 +75,7 @@ fun DateTimeFields(value: LocalDateTime, onChange: (LocalDateTime) -> Unit, modi
             text = { TimePicker(state) },
             confirmButton = {
                 TextButton(onClick = {
-                    onChange(LocalDateTime.of(value.toLocalDate(), LocalTime.of(state.hour, state.minute)))
+                    onChange(LocalDateTime(value.date, LocalTime(state.hour, state.minute)))
                     showTime = false
                 }) { Text(stringResource(R.string.ok)) }
             },

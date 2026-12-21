@@ -10,10 +10,11 @@ import de.gymtracker.core.stats.LiftGroup
 import de.gymtracker.core.stats.Sex
 import de.gymtracker.core.stats.StrengthStandard
 import de.gymtracker.core.stats.StrengthStandards
-import org.json.JSONException
-import org.json.JSONObject
+import de.gymtracker.core.time.today
 import javax.inject.Inject
 import javax.inject.Singleton
+import org.json.JSONException
+import org.json.JSONObject
 
 /** Liest `assets/strength_standards.json`. Fehlerhafte Dateien werden mit klarer Meldung abgelehnt. */
 object StrengthStandardsParser {
@@ -123,7 +124,7 @@ class ProfileStore @Inject constructor(@ApplicationContext context: Context) {
     var birthYear: Int?
         get() = prefs.getInt(KEY_BIRTH_YEAR, 0).takeIf { it > 0 }
         set(value) {
-            require(value != null && java.time.Year.now().value - value in EnergyProfile.AGE_RANGE) { "Alter außerhalb von ${EnergyProfile.AGE_RANGE}" }
+            require(value != null && today().year - value in EnergyProfile.AGE_RANGE) { "Alter außerhalb von ${EnergyProfile.AGE_RANGE}" }
             prefs.edit().putInt(KEY_BIRTH_YEAR, value).apply()
         }
 

@@ -1,7 +1,5 @@
 package de.gymtracker.ui.plans
 
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -30,6 +28,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -38,18 +38,18 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.gymtracker.core.generator.Experience
 import de.gymtracker.core.generator.GeneratorInput
 import de.gymtracker.core.glossary.GlossaryTerm
-import de.gymtracker.ui.common.LabelWithInfo
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.model.ProgramGoal
 import de.gymtracker.data.repo.GymRepository
 import de.gymtracker.data.repo.ProgramRepository
+import de.gymtracker.ui.common.LabelWithInfo
+import javax.inject.Inject
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.Instant
-import javax.inject.Inject
 
 @HiltViewModel
 class GeneratorViewModel @Inject constructor(
@@ -65,7 +65,7 @@ class GeneratorViewModel @Inject constructor(
         busy.value = true
         viewModelScope.launch {
             try {
-                onDone(programs.generate(input, null, activate, Instant.now()).first)
+                onDone(programs.generate(input, null, activate, Clock.System.now()).first)
             } finally {
                 busy.value = false
             }

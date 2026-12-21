@@ -3,6 +3,8 @@ plugins {
 }
 
 dependencies {
+    api(libs.kotlinx.datetime)
+
     testImplementation(libs.kotlin.test)
     testImplementation(libs.junit)
     // Nur für Tests: Seed-JSON lesen, um den Generator gegen die echte Übungsdatenbank zu prüfen.

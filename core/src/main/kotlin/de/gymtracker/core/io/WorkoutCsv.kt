@@ -4,13 +4,15 @@ import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.SetType
 import de.gymtracker.core.model.WeightUnit
 import de.gymtracker.core.workout.NumberInput
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeFormatterBuilder
-import java.time.temporal.ChronoField
-import java.util.Locale
 import kotlin.math.roundToInt
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format.char
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 
 /** Herkunft einer importierten CSV-Datei. */
 enum class CsvSource(val label: String) { STRONG("Strong"), HEVY("Hevy") }
@@ -63,7 +65,7 @@ object WorkoutCsvImport {
         val delimiter = Csv.detectDelimiter(text)
         val rows = Csv.parse(text, delimiter)
         if (rows.isEmpty()) throw CsvFormatException("Die Datei ist leer.")
-        val header = rows.first().map { it.trim().lowercase(Locale.ROOT) }
+        val header = rows.first().map { it.trim().lowercase() }
         val body = rows.drop(1)
         val decimalComma = delimiter == ';'
         return when {
@@ -88,11 +90,11 @@ object WorkoutCsvImport {
         val workouts = groups.map { (key, rows) ->
             val start = parseDateTime(key.first) ?: throw CsvFormatException("Unbekanntes Datum: ${key.first}")
             val durationText = c.get(rows.first(), "duration").ifEmpty { c.get(rows.first(), "workout duration") }
-            val end = parseDuration(durationText)?.takeIf { it > 0 }?.let { start.plusSeconds(it) }
+            val end = parseDuration(durationText)?.takeIf { it > 0 }?.let { start.toInstant(TimeZone.UTC).plus(it.seconds).toLocalDateTime(TimeZone.UTC) }
             val exercises = LinkedHashMap<String, Pair<String, MutableList<ImportedSet>>>()
             for (r in rows) {
                 val name = c.get(r, "exercise name")
-                val order = c.get(r, "set order").uppercase(Locale.ROOT)
+                val order = c.get(r, "set order").uppercase()
                 val type = when {
                     order == "W" -> SetType.WARMUP
                     order == "D" -> SetType.DROP
@@ -125,11 +127,11 @@ object WorkoutCsvImport {
         for (r in body) groups.getOrPut(c.get(r, "title") to c.get(r, "start_time")) { mutableListOf() }.add(r)
         val workouts = groups.map { (key, rows) ->
             val start = parseDateTime(key.second) ?: throw CsvFormatException("Unbekanntes Datum: ${key.second}")
-            val end = parseDateTime(c.get(rows.first(), "end_time"))?.takeIf { it.isAfter(start) }
+            val end = parseDateTime(c.get(rows.first(), "end_time"))?.takeIf { it > start }
             val exercises = LinkedHashMap<String, Pair<String, MutableList<ImportedSet>>>()
             for (r in rows) {
                 val name = c.get(r, "exercise_title")
-                val type = when (c.get(r, "set_type").lowercase(Locale.ROOT)) {
+                val type = when (c.get(r, "set_type").lowercase()) {
                     "warmup" -> SetType.WARMUP
                     "dropset" -> SetType.DROP
                     else -> SetType.WORKING
@@ -158,7 +160,7 @@ object WorkoutCsvImport {
         return (10.0 - rpe).roundToInt().coerceIn(0, 6)
     }
 
-    private fun unitOf(text: String): WeightUnit? = when (text.lowercase(Locale.ROOT)) {
+    private fun unitOf(text: String): WeightUnit? = when (text.lowercase()) {
         "kg", "kgs" -> WeightUnit.KG
         "lb", "lbs" -> WeightUnit.LB
         else -> null
@@ -172,27 +174,46 @@ object WorkoutCsvImport {
         return normalized.toDoubleOrNull()
     }
 
-    private val formats: List<DateTimeFormatter> = listOf(
-        "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm",
-        "d MMM yyyy, HH:mm", "d MMM yyyy, HH:mm:ss", "d MMM yyyy HH:mm", "MMM d, yyyy, HH:mm", "MMM d, yyyy HH:mm",
-        "dd.MM.yyyy HH:mm:ss", "dd.MM.yyyy HH:mm", "dd.MM.yyyy, HH:mm", "M/d/yyyy H:mm:ss", "M/d/yyyy H:mm", "M/d/yyyy, h:mm a",
-    ).map { DateTimeFormatterBuilder().parseCaseInsensitive().appendPattern(it).toFormatter(Locale.ENGLISH) }
+    private const val TIME = """(\d{1,2}):(\d{2})(?::(\d{2}))?"""
+    private val isoDate = Regex("""(\d{4})-(\d{2})-(\d{2})(?:[ T]$TIME)?""", RegexOption.IGNORE_CASE)
+    private val germanDate = Regex("""(\d{2})\.(\d{2})\.(\d{4})(?:,? $TIME)?""")
+    private val dayMonthName = Regex("""(\d{1,2}) ([a-z]{3,}) (\d{4})(?:,? $TIME)?""", RegexOption.IGNORE_CASE)
+    private val monthNameDay = Regex("""([a-z]{3,}) (\d{1,2}), (\d{4}),? $TIME""", RegexOption.IGNORE_CASE)
+    private val usDate = Regex("""(\d{1,2})/(\d{1,2})/(\d{4}),? $TIME(?: ([ap])m)?""", RegexOption.IGNORE_CASE)
+    private val monthNames = listOf("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 
-    private val dateOnly: List<DateTimeFormatter> = listOf("yyyy-MM-dd", "dd.MM.yyyy", "d MMM yyyy")
-        .map { DateTimeFormatterBuilder().parseCaseInsensitive().appendPattern(it).toFormatter(Locale.ENGLISH) }
-
-    /** Liest gängige Datumsformate der Exporte; eine Zeitzonen-Angabe am Ende (z. B. "+0000", "Z") wird ignoriert. */
+    /**
+     * Liest gängige Datumsformate der Exporte; eine Zeitzonen-Angabe am Ende (z. B. "+0000", "Z") wird ignoriert.
+     * Ein Datum ohne Uhrzeit gilt als 12:00. Null bei unbekanntem Format oder unmöglichem Datum.
+     */
     fun parseDateTime(text: String): LocalDateTime? {
         val t = text.trim().replace(Regex("""\s*(Z|[+-]\d{2}:?\d{2})$"""), "").replace(Regex("""\.\d+$"""), "")
-        if (t.isEmpty()) return null
-        for (f in formats) runCatching { return LocalDateTime.parse(t, f) }
-        for (f in dateOnly) runCatching { return LocalDate.parse(t, f).atTime(12, 0) }
+        fun MatchResult.at(year: Int, month: Int, day: Int): LocalDateTime? {
+            val g = groupValues
+            var hour = g[4].toIntOrNull() ?: 12
+            val meridiem = g.getOrNull(7).orEmpty().lowercase()
+            if (meridiem.isNotEmpty()) {
+                if (hour !in 1..12) return null
+                hour = hour % 12 + if (meridiem == "p") 12 else 0
+            }
+            return runCatching {
+                LocalDateTime(g[year].toInt(), monthOf(g[month]), g[day].toInt(), hour, g[5].toIntOrNull() ?: 0, g[6].toIntOrNull() ?: 0)
+            }.getOrNull()
+        }
+        isoDate.matchEntire(t)?.let { return it.at(1, 2, 3) }
+        germanDate.matchEntire(t)?.let { return it.at(3, 2, 1) }
+        dayMonthName.matchEntire(t)?.let { return it.at(3, 2, 1) }
+        monthNameDay.matchEntire(t)?.let { return it.at(3, 1, 2) }
+        usDate.matchEntire(t)?.let { return it.at(3, 1, 2) }
         return null
     }
 
+    /** Monatszahl aus "03" oder "Mar"; 0 (ungültig), wenn der Name unbekannt ist. */
+    private fun monthOf(text: String): Int = text.toIntOrNull() ?: (monthNames.indexOf(text.take(3).lowercase()) + 1)
+
     /** Dauer in Sekunden aus "1h 5m", "44m", "30s", "01:02:00", "62:00" oder einer reinen Sekundenzahl. */
     fun parseDuration(text: String): Long? {
-        val t = text.trim().lowercase(Locale.ROOT)
+        val t = text.trim().lowercase()
         if (t.isEmpty()) return null
         t.toLongOrNull()?.let { return it }
         if (':' in t) {
@@ -234,7 +255,7 @@ object ExerciseNameMatch {
 
     /** Equipment aus einem Namen wie "Curl (Dumbbell)" oder "Hantelcurl"; [Equipment.OTHER], wenn nichts passt. */
     fun guessEquipment(name: String): Equipment {
-        val n = name.lowercase(Locale.ROOT)
+        val n = name.lowercase()
         return when {
             "smith" in n || "multipresse" in n -> Equipment.SMITH_MACHINE
             "ez bar" in n || "ez-bar" in n || "sz-stange" in n -> Equipment.EZ_BAR
@@ -267,16 +288,16 @@ data class ExportSetRow(
 /** Eigener Export: eine Zeile pro Satz, Komma-getrennt, Punkt als Dezimaltrennzeichen, Gewicht immer in kg. */
 object WorkoutCsvExport {
     val HEADER = listOf("date", "workout_name", "exercise", "set_index", "set_type", "weight_kg", "reps", "rir", "notes")
-    private val dateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+    private val dateFormat = LocalDateTime.Format { date(LocalDate.Formats.ISO); char(' '); hour(); char(':'); minute() }
 
     fun write(rows: List<ExportSetRow>): String = Csv.write(
         listOf(HEADER) + rows.map { r ->
             listOf(
-                dateFormat.format(r.start.with(ChronoField.SECOND_OF_MINUTE, 0)),
+                dateFormat.format(r.start),
                 r.workoutName,
                 r.exercise,
                 r.setIndex.toString(),
-                r.setType.name.lowercase(Locale.ROOT),
+                r.setType.name.lowercase(),
                 NumberInput.formatWeight(r.weightKg),
                 r.reps.toString(),
                 r.rir?.toString().orEmpty(),

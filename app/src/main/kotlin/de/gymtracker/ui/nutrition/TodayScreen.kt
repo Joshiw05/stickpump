@@ -51,6 +51,10 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.gymtracker.core.nutrition.Meal
+import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.minusDays
+import de.gymtracker.core.time.plusDays
+import de.gymtracker.core.time.today
 import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.data.db.entity.CalorieTargetEntity
 import de.gymtracker.data.db.entity.FoodEntryEntity
@@ -58,6 +62,10 @@ import de.gymtracker.data.nutrition.NutritionRepository
 import de.gymtracker.data.nutrition.total
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.theme.appColors
+import java.util.Locale
+import javax.inject.Inject
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -66,12 +74,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-import javax.inject.Inject
-import kotlin.math.abs
-import kotlin.math.roundToInt
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.format
 
 data class TodayState(
     val day: LocalDate,
@@ -84,19 +88,19 @@ data class TodayState(
 @HiltViewModel
 class TodayViewModel @Inject constructor(private val repo: NutritionRepository) : ViewModel() {
     /** Angezeigter Tag und der heutige Tag beim letzten Öffnen. */
-    private val days = MutableStateFlow(LocalDate.now().let { it to it })
+    private val days = MutableStateFlow(today().let { it to it })
 
     val state: StateFlow<TodayState> = days.flatMapLatest { (day, today) ->
         combine(repo.observeDay(day), repo.observeTarget(day)) { e, t -> TodayState(day, today, e, t) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), days.value.let { TodayState(it.first, it.second) })
 
     /** Nach Mitternacht springt die Ansicht mit, außer es ist gerade ein älterer Tag offen. */
-    fun refreshToday(now: LocalDate = LocalDate.now()) {
+    fun refreshToday(now: LocalDate = today()) {
         val (day, today) = days.value
         if (now != today) days.value = (if (day == today) now else day) to now
     }
 
-    fun move(by: Long) {
+    fun move(by: Int) {
         val (day, today) = days.value
         val next = day.plusDays(by)
         if (next <= today) days.value = next to today
@@ -106,7 +110,6 @@ class TodayViewModel @Inject constructor(private val repo: NutritionRepository) 
     fun delete(id: Long) = viewModelScope.launch { repo.delete(id) }
 }
 
-private val dayFormat = DateTimeFormatter.ofPattern("EE d. MMM", Locale.GERMANY)
 
 @Composable
 fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, viewModel: TodayViewModel = hiltViewModel()) {
@@ -128,7 +131,7 @@ fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, viewModel: TodayViewModel = hi
 }
 
 @Composable
-internal fun TodayContent(state: TodayState, onMove: (Long) -> Unit, onAdd: (Meal) -> Unit, onEdit: (FoodEntryEntity) -> Unit) {
+internal fun TodayContent(state: TodayState, onMove: (Int) -> Unit, onAdd: (Meal) -> Unit, onEdit: (FoodEntryEntity) -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -149,7 +152,7 @@ internal fun TodayContent(state: TodayState, onMove: (Long) -> Unit, onAdd: (Mea
                     // Der Pfeil sitzt mittig in seiner 48-dp-Fläche, so schließt er optisch mit dem Titel ab.
                     Row(Modifier.offset(x = (-12).dp), verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { onMove(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Vorheriger Tag") }
-                        Text(state.day.format(dayFormat), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(state.day.format(GermanDate.weekdayShort), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         IconButton(onClick = { onMove(1) }, enabled = state.day < state.today) {
                             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Nächster Tag")
                         }

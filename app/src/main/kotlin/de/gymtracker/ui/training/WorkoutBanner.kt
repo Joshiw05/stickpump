@@ -53,6 +53,6 @@ object WorkoutBanners {
             }
         }
         val restEnd = rest?.takeIf { !it.isFinished(nowMs) }?.endAtMs
-        return WorkoutBanner(title, text, full.session.startedAt.toEpochMilli(), restEnd)
+        return WorkoutBanner(title, text, full.session.startedAt.toEpochMilliseconds(), restEnd)
     }
 }

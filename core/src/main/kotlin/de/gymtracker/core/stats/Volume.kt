@@ -2,24 +2,26 @@ package de.gymtracker.core.stats
 
 import de.gymtracker.core.model.BodyRegion
 import de.gymtracker.core.model.Muscle
-import java.time.DayOfWeek
-import java.time.Instant
-import java.time.ZoneId
-import java.time.temporal.TemporalAdjusters
+import de.gymtracker.core.time.minusDays
+import de.gymtracker.core.time.monday
+import de.gymtracker.core.time.plusDays
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
 
 /** Wochen laufen von Montag 00:00 bis zum nächsten Montag in der gegebenen Zeitzone. */
 object WeekMath {
-    fun weekStart(at: Instant, zone: ZoneId): Instant =
-        at.atZone(zone).toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).atStartOfDay(zone).toInstant()
+    fun weekStart(at: Instant, zone: TimeZone): Instant =
+        at.toLocalDateTime(zone).date.monday().atStartOfDayIn(zone)
 
     /** Beginn der Woche, die [weeksAgo] Wochen vor der Woche von [now] liegt (0 = aktuelle Woche). */
-    fun weekStartAgo(now: Instant, zone: ZoneId, weeksAgo: Int): Instant =
-        now.atZone(zone).toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(weeksAgo.toLong())
-            .atStartOfDay(zone).toInstant()
+    fun weekStartAgo(now: Instant, zone: TimeZone, weeksAgo: Int): Instant =
+        now.toLocalDateTime(zone).date.monday().minusDays(7 * weeksAgo).atStartOfDayIn(zone)
 
     /** Beginn der Woche nach [weekStart]. Rechnet in Kalendertagen, damit Zeitumstellungen die Woche nicht verschieben. */
-    fun nextWeek(weekStart: Instant, zone: ZoneId): Instant =
-        weekStart.atZone(zone).toLocalDate().plusWeeks(1).atStartOfDay(zone).toInstant()
+    fun nextWeek(weekStart: Instant, zone: TimeZone): Instant =
+        weekStart.toLocalDateTime(zone).date.plusDays(7).atStartOfDayIn(zone)
 }
 
 /** Zusammenfassung von Muskelvolumen (gewichtete Arbeitssätze) zu Körperregionen. */

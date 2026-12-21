@@ -13,26 +13,28 @@ import de.gymtracker.core.nutrition.CoachInput
 import de.gymtracker.core.nutrition.EnergyNeeds
 import de.gymtracker.core.nutrition.EnergyProfile
 import de.gymtracker.core.nutrition.Meal
-import de.gymtracker.core.nutrition.NutritionCoach
 import de.gymtracker.core.nutrition.Nutrients
+import de.gymtracker.core.nutrition.NutritionCoach
+import de.gymtracker.core.stats.Sex
+import de.gymtracker.core.time.today
 import de.gymtracker.data.db.dao.BodyMetricDao
 import de.gymtracker.data.db.dao.NutritionDao
 import de.gymtracker.data.db.dao.SessionDao
-import de.gymtracker.core.stats.Sex
 import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.CalorieTargetEntity
 import de.gymtracker.data.db.entity.FoodEntryEntity
 import de.gymtracker.data.db.entity.MetricSource
 import de.gymtracker.data.db.entity.TargetSource
 import de.gymtracker.data.stats.ProfileStore
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.abs
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 /** Tagebuch, Tagesziel und Wochen-Check-in. Gerechnet wird in `:core`, hier nur Daten holen und speichern. */
 @Singleton
@@ -42,15 +44,15 @@ class NutritionRepository @Inject constructor(
     private val sessionDao: SessionDao,
     private val profile: ProfileStore,
 ) {
-    fun observeDay(day: LocalDate): Flow<List<FoodEntryEntity>> = dao.observeDay(day.toEpochDay())
+    fun observeDay(day: LocalDate): Flow<List<FoodEntryEntity>> = dao.observeDay(day.toEpochDays())
 
     /** Aktuelles Ziel, null solange die Ernährung nicht eingerichtet ist. */
     fun observeTarget(): Flow<CalorieTargetEntity?> = dao.observeTarget()
 
-    fun observeTarget(day: LocalDate): Flow<CalorieTargetEntity?> = dao.observeTargetOn(day.toEpochDay())
+    fun observeTarget(day: LocalDate): Flow<CalorieTargetEntity?> = dao.observeTargetOn(day.toEpochDays())
 
     suspend fun kcalPerDay(from: LocalDate): Map<LocalDate, Double> =
-        dao.kcalPerDay(from.toEpochDay()).associate { LocalDate.ofEpochDay(it.day) to it.kcal }
+        dao.kcalPerDay(from.toEpochDays()).associate { LocalDate.fromEpochDays(it.day) to it.kcal }
 
     suspend fun recent(limit: Int = 20): List<FoodEntryEntity> = dao.recentEntries(limit)
 
@@ -59,7 +61,7 @@ class NutritionRepository @Inject constructor(
         val name = if (item.brand.isEmpty()) item.name else "${item.name} (${item.brand})"
         return dao.insertEntry(
             FoodEntryEntity(
-                day = day.toEpochDay(), meal = meal, name = name, amountG = amountG, per100 = item.per100,
+                day = day.toEpochDays(), meal = meal, name = name, amountG = amountG, per100 = item.per100,
                 foodId = item.foodId, customFoodId = item.customFoodId,
             ),
         )
@@ -90,14 +92,14 @@ class NutritionRepository @Inject constructor(
      * Tagesziel zu diesen Angaben, ohne etwas zu speichern. Ein bereits aus eigenen Daten bekannter Bedarf bleibt
      * beim Zielwechsel erhalten, sonst gilt die Formel.
      */
-    suspend fun preview(setup: NutritionSetup, today: LocalDate = LocalDate.now()): CalorieTarget {
+    suspend fun preview(setup: NutritionSetup, today: LocalDate = today()): CalorieTarget {
         val p = checkNotNull(setup.toProfile(today)) { "Größe, Gewicht oder Geburtsjahr fehlen." }
         val known = if (dao.lastCheckInDay() != null) dao.latestTarget()?.maintenanceKcal?.toDouble() else null
         return EnergyNeeds.target(p, known ?: EnergyNeeds.formulaMaintenance(p, setup.activity, setup.trainingsPerWeek), setup.goal)
     }
 
     /** Einrichtung oder Zielwechsel: speichert Körperdaten und Tagesziel. */
-    suspend fun setUp(setup: NutritionSetup, today: LocalDate = LocalDate.now()): CalorieTarget {
+    suspend fun setUp(setup: NutritionSetup, today: LocalDate = today()): CalorieTarget {
         val target = preview(setup, today)
         val before = setupDraft().weightKg
         profile.heightCm = setup.heightCm
@@ -112,17 +114,17 @@ class NutritionRepository @Inject constructor(
             profile.bodyWeightKg = weight
         }
         // Nur korrigierte Angaben bei gleichem Ziel: die Eingewöhnung beginnt nicht von vorn.
-        val since = dao.latestTarget()?.takeIf { it.goal == setup.goal }?.goalSinceDay ?: today.toEpochDay()
-        dao.insertTarget(target.toEntity(today.toEpochDay(), setup.goal, since, TargetSource.SETUP))
+        val since = dao.latestTarget()?.takeIf { it.goal == setup.goal }?.goalSinceDay ?: today.toEpochDays()
+        dao.insertTarget(target.toEntity(today.toEpochDays(), setup.goal, since, TargetSource.SETUP))
         return target
     }
 
     /** Aktueller Stand des Coachs, null solange die Ernährung nicht eingerichtet ist. Ändert nichts. */
-    suspend fun checkIn(today: LocalDate = LocalDate.now(), zone: ZoneId = ZoneId.systemDefault()): CheckIn? {
+    suspend fun checkIn(today: LocalDate = today(), zone: TimeZone = TimeZone.currentSystemDefault()): CheckIn? {
         val current = dao.latestTarget() ?: return null
         val p = energyProfile(today) ?: return null
-        fun dayOf(i: Instant) = i.atZone(zone).toLocalDate().toEpochDay()
-        val now = today.toEpochDay()
+        fun dayOf(i: Instant) = i.toLocalDateTime(zone).date.toEpochDays()
+        val now = today.toEpochDays()
         return NutritionCoach.review(
             CoachInput(
                 today = now,
@@ -134,7 +136,7 @@ class NutritionRepository @Inject constructor(
                 current = CalorieTarget(current.kcal, current.proteinG, current.carbsG, current.fatG, current.maintenanceKcal),
                 lastCheckInDay = dao.lastCheckInDay(),
                 body = BodyDays.daily(bodyDao.observeAll().first().map { BodySample(it.timestampMs, it.weightKg, it.bodyFatPercent) }) {
-                    dayOf(Instant.ofEpochMilli(it))
+                    dayOf(Instant.fromEpochMilliseconds(it))
                 },
                 intake = dao.kcalPerDay(now - HISTORY_DAYS).associate { it.day to it.kcal },
                 strength = sessionDao.recordSets().filter { it.setType == SetType.WORKING && it.weightKg > 0 }
@@ -147,10 +149,10 @@ class NutritionRepository @Inject constructor(
      * Schließt den Check-in ab. [accept] = false behält das bisherige Ziel, der nächste Check-in ist trotzdem erst in einer Woche.
      * Ohne auswertbare Daten passiert nichts, der Coach fragt dann weiter nach.
      */
-    suspend fun finishCheckIn(result: CheckIn, accept: Boolean, today: LocalDate = LocalDate.now()) {
+    suspend fun finishCheckIn(result: CheckIn, accept: Boolean, today: LocalDate = today()) {
         val proposal = result.proposal ?: return
         val current = dao.latestTarget() ?: return
-        val day = today.toEpochDay()
+        val day = today.toEpochDays()
         dao.insertTarget(
             if (accept && result.status == CheckInStatus.CHANGE) {
                 proposal.toEntity(day, current.goal, current.goalSinceDay, TargetSource.COACH)
@@ -161,7 +163,7 @@ class NutritionRepository @Inject constructor(
     }
 
     /** Aktuelle Körperdaten für die Formeln, null solange Größe oder Geburtsjahr fehlen. */
-    suspend fun energyProfile(today: LocalDate = LocalDate.now()): EnergyProfile? =
+    suspend fun energyProfile(today: LocalDate = today()): EnergyProfile? =
         setupDraft().copy(weightKg = profile.bodyWeightKg).toProfile(today)
 
     private fun requireAmount(g: Double) = require(g > 0 && g <= MAX_AMOUNT_G) { "Die Menge muss zwischen 1 g und 5 kg liegen." }
@@ -191,7 +193,7 @@ data class NutritionSetup(
     val trainingsPerWeek: Int = DEFAULT_TRAININGS,
 ) {
     /** Null, solange etwas fehlt oder außerhalb des erlaubten Bereichs liegt. */
-    fun toProfile(today: LocalDate = LocalDate.now()): EnergyProfile? {
+    fun toProfile(today: LocalDate = today()): EnergyProfile? {
         val age = today.year - (birthYear ?: return null)
         val height = heightCm ?: return null
         val weight = weightKg ?: return null

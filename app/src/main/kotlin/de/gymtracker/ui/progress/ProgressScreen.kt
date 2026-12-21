@@ -1,11 +1,7 @@
 package de.gymtracker.ui.progress
 
-import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
-import de.gymtracker.core.model.WeightUnit
-import de.gymtracker.ui.common.LocalAppSettings
-import de.gymtracker.ui.common.LocalWeightUnit
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,9 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.navigationBarsPadding
-import de.gymtracker.ui.theme.appColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,26 +47,35 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import de.gymtracker.core.model.BodyRegion
 import de.gymtracker.core.model.Muscle
+import de.gymtracker.core.model.WeightUnit
 import de.gymtracker.core.stats.BodyMap
-import de.gymtracker.core.stats.RecoveryStatus
 import de.gymtracker.core.stats.BodySide
 import de.gymtracker.core.stats.ExercisePoint
+import de.gymtracker.core.stats.RecoveryStatus
 import de.gymtracker.core.stats.Sex
 import de.gymtracker.core.stats.VolumeLandmarks
 import de.gymtracker.core.stats.VolumeZone
 import de.gymtracker.core.stats.WeekSummary
+import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.isoWeek
+import de.gymtracker.core.time.plusDays
 import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.core.workout.TimeFormat
 import de.gymtracker.data.stats.LevelsResult
 import de.gymtracker.data.stats.WeekVolume
+import de.gymtracker.ui.common.LocalAppSettings
+import de.gymtracker.ui.common.LocalWeightUnit
+import de.gymtracker.ui.theme.appColors
 import de.gymtracker.ui.training.formatDate
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.temporal.IsoFields
+import kotlin.math.roundToInt
+import kotlin.time.Instant
+import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format
+import kotlinx.datetime.toLocalDateTime
 
 private val TABS = listOf("Übersicht", "Volumen", "Levels", "Übungen", "Rekorde")
-private val shortDate = DateTimeFormatter.ofPattern("dd.MM.")
+private fun Instant.localDate() = toLocalDateTime(TimeZone.currentSystemDefault()).date
 
 @Composable
 fun ProgressScreen(viewModel: ProgressViewModel = hiltViewModel()) {
@@ -120,7 +123,7 @@ private fun WeekSummary.value(m: Metric): Float = when (m) {
     Metric.SESSIONS -> sessions.toFloat()
 }
 
-private fun weekNumber(start: Instant): Int = start.atZone(ZoneId.systemDefault()).get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)
+private fun weekNumber(start: Instant): Int = start.localDate().isoWeek().second
 
 @Composable
 private fun OverviewTab(vm: ProgressViewModel) {
@@ -174,7 +177,7 @@ private fun OverviewTab(vm: ProgressViewModel) {
                         Metric.TONNAGE -> unit.formatTonnage(w.tonnageKg) + " Volumen"
                         Metric.SESSIONS -> "${w.sessions} Trainings"
                     }
-                    "KW ${weekNumber(w.weekStart)} (ab ${shortDate.format(w.weekStart.atZone(ZoneId.systemDefault()))}): $v"
+                    "KW ${weekNumber(w.weekStart)} (ab ${w.weekStart.localDate().format(GermanDate.dayMonth)}): $v"
                 },
                 description = "Säulendiagramm ${metric.label} pro Woche der letzten ${weekly.size} Wochen",
             )
@@ -227,8 +230,7 @@ private fun VolumeTab(vm: ProgressViewModel) {
     val ago by vm.volumeWeeksAgo.collectAsState()
     if (volume.isEmpty()) return
     val week: WeekVolume = volume[volume.lastIndex - ago]
-    val zone = ZoneId.systemDefault()
-    val start = week.weekStart.atZone(zone)
+    val start = week.weekStart.localDate()
     val end = start.plusDays(6)
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -237,7 +239,7 @@ private fun VolumeTab(vm: ProgressViewModel) {
         }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(if (ago == 0) "Diese Woche" else "KW ${weekNumber(week.weekStart)}", style = MaterialTheme.typography.titleMedium)
-            Text("${shortDate.format(start)}–${shortDate.format(end)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("${start.format(GermanDate.dayMonth)}–${end.format(GermanDate.dayMonth)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         IconButton(onClick = { vm.shiftVolumeWeek(-1) }, enabled = ago > 0) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Nächste Woche")
@@ -559,7 +561,7 @@ private fun ExercisesTab(vm: ProgressViewModel) {
                 val idx = if (selected in points.indices) selected else points.lastIndex
                 LineChart(
                     values = points.map { it.second },
-                    labels = points.map { shortDate.format(it.first.time.atZone(ZoneId.systemDefault())) },
+                    labels = points.map { it.first.time.localDate().format(GermanDate.dayMonth) },
                     selected = idx,
                     onSelect = { selected = it },
                     valueText = { i -> "${dateText(points[i].first.time)} · ${formatPoint(points[i].first, metric, unit)}" },

@@ -10,17 +10,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.asAndroidPath
-import androidx.compose.ui.unit.dp
-import de.gymtracker.data.nutrition.NutritionSetup
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.unit.dp
 import de.gymtracker.core.health.PhaseType
 import de.gymtracker.core.nutrition.ActivityLevel
 import de.gymtracker.core.nutrition.CalorieTarget
@@ -28,14 +27,24 @@ import de.gymtracker.core.nutrition.CheckIn
 import de.gymtracker.core.nutrition.CheckInStatus
 import de.gymtracker.core.nutrition.Meal
 import de.gymtracker.core.nutrition.Nutrients
+import de.gymtracker.core.time.minusDays
+import de.gymtracker.core.time.today as currentDay
 import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.CalorieTargetEntity
 import de.gymtracker.data.db.entity.FoodEntryEntity
 import de.gymtracker.data.db.entity.MetricSource
 import de.gymtracker.data.db.entity.TargetSource
 import de.gymtracker.data.nutrition.FoodItem
+import de.gymtracker.data.nutrition.NutritionSetup
 import de.gymtracker.ui.onboarding.PartsPage
 import de.gymtracker.ui.theme.GymTrackerTheme
+import java.io.File
+import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -44,21 +53,16 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
-import java.time.Duration
-import java.time.LocalDate
-import java.time.ZoneId
-import kotlin.test.assertTrue
 
 /** Zeichnet die Ansichten der Ernährung mit Beispieldaten. Bilder landen in `app/build/ui-previews`. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], application = android.app.Application::class, qualifiers = "w390dp-h844dp-night-xhdpi")
 class NutritionRenderTest {
-    private val today = LocalDate.of(2026, 12, 21)
-    private val target = CalorieTargetEntity(1, today.toEpochDay(), PhaseType.CUT, today.toEpochDay() - 30, 2230, 176, 242, 62, 2840, TargetSource.SETUP)
+    private val today = LocalDate(2026, 12, 21)
+    private val target = CalorieTargetEntity(1, today.toEpochDays(), PhaseType.CUT, today.toEpochDays() - 30, 2230, 176, 242, 62, 2840, TargetSource.SETUP)
     private val oats = Nutrients(348.0, 13.2, 55.0, 6.7)
-    private fun entry(id: Long, meal: Meal, name: String, g: Double, n: Nutrients) = FoodEntryEntity(id, today.toEpochDay(), meal, name, g, n)
+    private fun entry(id: Long, meal: Meal, name: String, g: Double, n: Nutrients) = FoodEntryEntity(id, today.toEpochDays(), meal, name, g, n)
     private val entries = listOf(
         entry(1, Meal.BREAKFAST, "Hafer Flocken", 60.0, oats),
         entry(2, Meal.BREAKFAST, "Skyr Natur (Arla)", 250.0, Nutrients(60.0, 11.0, 4.0, 0.2)),
@@ -74,12 +78,12 @@ class NutritionRenderTest {
         activity.setContent {
             GymTrackerTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() } }
         }
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2))
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
         val metrics = activity.resources.displayMetrics
         root.measure(View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY))
         root.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
         val bitmap = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))
         val colors = (0 until bitmap.height step 7).flatMap { y -> (0 until bitmap.width step 7).map { x -> bitmap.getPixel(x, y) } }.toSet()
@@ -109,13 +113,13 @@ class NutritionRenderTest {
     fun amount() = render("menge") { AmountContent("Hafer Flocken", "", oats, 60.0, listOf("1 Portion" to 50.0, "100 g" to 100.0, "Zuletzt" to 60.0), "Eintragen", {}) }
 
     private fun coach(status: CheckInStatus, headline: String, reasons: List<String>, proposal: CalorieTarget?) = @Composable {
-        val now = LocalDate.now()
+        val now = currentDay()
         val weights = List(12) { i ->
-            val at = now.minusDays(24L - i * 2).atTime(7, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            val at = now.minusDays(24 - i * 2).atTime(7, 0).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
             BodyMetricEntity(i.toLong() + 1, timestampMs = at, weightKg = 82.2 - i * 0.18 + (i % 3) * 0.2, source = MetricSource.MANUAL)
         }
         CoachContent(
-            CoachState(target, CheckIn(status, headline, reasons, proposal), List(14) { now.minusDays(13L - it) to if (it == 5) 0 else 2100 + it * 23 % 300 }),
+            CoachState(target, CheckIn(status, headline, reasons, proposal), List(14) { now.minusDays(13 - it) to if (it == 5) 0 else 2100 + it * 23 % 300 }),
             weights, busy = false, onAnswer = {}, onAddWeight = {}, onEditGoal = {}, animate = false,
         )
     }

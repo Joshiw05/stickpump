@@ -1,10 +1,11 @@
 package de.gymtracker.core.stats
 
-import de.gymtracker.core.model.SetType
-import org.junit.Test
-import java.time.Instant
 import kotlin.test.assertEquals
+import de.gymtracker.core.model.SetType
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import org.junit.Test
 
 class RecordsTest {
     private var nextId = 1L
@@ -15,7 +16,7 @@ class RecordsTest {
         rir: Int? = null,
         type: SetType = SetType.WORKING,
         key: Long = 1,
-    ) = RecordSet(nextId++, key, Instant.parse("2026-01-01T10:00:00Z").plusSeconds(day * 86_400L), weight, reps, rir, type)
+    ) = RecordSet(nextId++, key, Instant.parse("2026-01-01T10:00:00Z").plus((day * 86_400L).seconds), weight, reps, rir, type)
 
     private fun types(r: List<PersonalRecord>) = r.map { it.type }.toSet()
 
@@ -90,7 +91,7 @@ class RecordsTest {
             set(100.0, 5, day = 4),
         )
         val feed = Records.feed(sets)
-        assertTrue(feed.zipWithNext().all { (a, b) -> !a.time.isBefore(b.time) }, "neueste zuerst")
+        assertTrue(feed.zipWithNext().all { (a, b) -> a.time >= b.time }, "neueste zuerst")
         assertEquals(setOf(2L), feed.filter { it.time == sets[3].time }.map { it.key }.toSet())
         assertEquals(sets[3].id, feed.first().setId)
         assertTrue(feed.none { it.setId == sets[4].id }, "kein Rekord bei Rückschritt")
