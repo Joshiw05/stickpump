@@ -59,7 +59,7 @@ class ExerciseSeeder @Inject constructor(
                 val existing = dao.getByExternalId(m.externalId)
                 val germanText = deText[m.externalId].orEmpty()
                 if (existing != null) {
-                    var updated = existing
+                    var updated: ExerciseEntity = existing
                     SeedInstructions.forExisting(existing.instructions, m.instructions, germanText)?.let {
                         updated = updated.copy(instructions = it)
                     }
