@@ -20,6 +20,7 @@ import de.gymtracker.core.model.Mechanic
 import de.gymtracker.core.model.Muscle
 import org.json.JSONArray
 import org.json.JSONObject
+import de.gymtracker.core.seed.SeedInstructions
 import de.gymtracker.core.seed.SeedNames
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -49,20 +50,27 @@ class ExerciseSeeder @Inject constructor(
         val mapped = parse(context.assets.open(ASSET_FILE).bufferedReader().use { it.readText() })
             .map(SeedMapping::map)
         val de = GermanNames.load(context)
+        val deText = GermanInstructions.load(context)
         val dao = db.exerciseDao()
         return db.withTransaction {
             var inserted = 0
             for (m in mapped) {
                 val german = de.exercises[m.externalId]
                 val existing = dao.getByExternalId(m.externalId)
+                val germanText = deText[m.externalId].orEmpty()
                 if (existing != null) {
-                    SeedNames.forExisting(existing.name, existing.nameEn, m.name, german, de.previous[m.externalId].orEmpty())?.let {
-                        dao.update(existing.copy(name = it.name, nameEn = it.nameEn))
+                    var updated = existing
+                    SeedInstructions.forExisting(existing.instructions, m.instructions, germanText)?.let {
+                        updated = updated.copy(instructions = it)
                     }
+                    SeedNames.forExisting(existing.name, existing.nameEn, m.name, german, de.previous[m.externalId].orEmpty())?.let {
+                        updated = updated.copy(name = it.name, nameEn = it.nameEn)
+                    }
+                    if (updated != existing) dao.update(updated)
                     continue
                 }
                 val names = SeedNames.forInsert(m.name, german)
-                dao.insertWithMuscles(m.toEntity().copy(name = names.name, nameEn = names.nameEn), m.toMuscleEntities())
+                dao.insertWithMuscles(m.toEntity().copy(name = names.name, nameEn = names.nameEn, instructions = SeedInstructions.forInsert(m.instructions, germanText)), m.toMuscleEntities())
                 inserted++
             }
             // Gerätekatalog (Hoist, Hammer Strength, Gym80) als Übungen mit Maschinen-Equipment.
@@ -89,7 +97,7 @@ class ExerciseSeeder @Inject constructor(
     companion object {
         const val ASSET_FILE = "exercises.json"
         /** Bei neuen Seed-Daten erhöhen. Der Import ergänzt nur fehlende Übungen. */
-        const val SEED_VERSION = 8
+        const val SEED_VERSION = 9
         private const val KEY_VERSION = "exercise_seed_version"
 
         fun parse(json: String): List<SeedExercise> {
@@ -174,4 +182,17 @@ internal class GermanNames(
             runCatching { parse(context.assets.open(ASSET).bufferedReader().use { it.readText() }) }
                 .getOrElse { GermanNames(emptyMap(), emptyMap()) }
     }
+}
+
+/** Deutsche Ausführungshinweise aus `exercise_instructions_de.json` (eigene Übersetzung): Seed-ID -> Schritte. */
+internal object GermanInstructions {
+    const val ASSET = "exercise_instructions_de.json"
+
+    fun parse(json: String): Map<String, List<String>> {
+        val o = JSONObject(json)
+        return o.keys().asSequence().associateWith { k -> o.getJSONArray(k).let { a -> List(a.length()) { a.getString(it) } } }
+    }
+
+    fun load(context: Context): Map<String, List<String>> =
+        runCatching { parse(context.assets.open(ASSET).bufferedReader().use { it.readText() }) }.getOrElse { emptyMap() }
 }
