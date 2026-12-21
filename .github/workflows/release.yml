@@ -112,7 +112,11 @@ jobs:
     if: always() && needs.plan.result == 'success'
     runs-on: ubuntu-latest
     steps:
+      # Immer den aktuellen main-Stand holen, nicht den Commit des Auslösers. Sonst überschreibt ein
+      # älterer, später fertiger Lauf die README mit einer veralteten Version.
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Titel, Kanal und APK-Hinweis an allen Releases
         env:
           GH_TOKEN: ${{ github.token }}
