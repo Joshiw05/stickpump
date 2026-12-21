@@ -8,7 +8,7 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 
 ## 4.0.1 Beta (2026-12-21)
 
-Kalorienziel korrigiert: Alltag und Krafttraining werden getrennt abgefragt und berechnet. Vorher zählte ein Bürojob mit 5 Trainings wie ein Beruf im Stehen und Gehen, das Ziel war deutlich zu hoch. Ein gespeichertes Ziel ändert sich nicht von allein, dafür die Einrichtung der Ernährung einmal neu durchgehen
+Kalorienziel korrigiert: Alltag und Krafttraining werden getrennt abgefragt und berechnet. Vorher zählte ein Bürojob mit 5 Trainings wie ein Beruf im Stehen und Gehen, das Ziel war deutlich zu hoch. Der Ruheumsatz kommt jetzt immer aus Größe, Gewicht und Alter statt aus dem Körperfett der Waage, und beim Aufbauen plant die App 0,25 % statt 0,35 % Zunahme pro Woche. Ein gespeichertes Ziel ändert sich nicht von allein, dafür die Einrichtung der Ernährung einmal neu durchgehen
 
 Der Barcode-Scan erkennt Codes jetzt waagerecht und senkrecht
 

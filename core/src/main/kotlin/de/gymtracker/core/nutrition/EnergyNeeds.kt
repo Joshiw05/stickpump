@@ -19,13 +19,12 @@ enum class ActivityLevel(val pal: Double, val label: String, val hint: String) {
     VERY_HIGH(2.0, "Sehr aktiv", "Körperlich harte Arbeit, etwa Bau oder Landwirtschaft"),
 }
 
-/** Körperdaten für die Formeln. [bodyFatPercent] ist optional (Waage oder Health Connect). */
+/** Körperdaten für die Formeln. */
 data class EnergyProfile(
     val sex: Sex,
     val ageYears: Int,
     val heightCm: Double,
     val weightKg: Double,
-    val bodyFatPercent: Double? = null,
 ) {
     init {
         require(ageYears in AGE_RANGE) { "Alter außerhalb von $AGE_RANGE" }
@@ -66,7 +65,7 @@ data class GoalRate(val standard: Double, val gentle: Double) {
         fun of(goal: PhaseType): GoalRate = when (goal) {
             PhaseType.CUT -> GoalRate(-0.7, -0.5)
             PhaseType.MAINTAIN -> GoalRate(0.0, 0.0)
-            PhaseType.BULK -> GoalRate(0.35, 0.25)
+            PhaseType.BULK -> GoalRate(0.25, 0.15)
         }
     }
 }
@@ -79,8 +78,6 @@ object EnergyNeeds {
     val TRAININGS_PER_WEEK = 0..7
     /** Zusatzverbrauch je kg und Krafttraining: 3,5 MET abzüglich Ruhe (1 MET) über gut 70 Minuten samt Pausen. */
     private const val KCAL_PER_KG_AND_TRAINING = 3.0
-    private const val PLAUSIBLE_MIN_FAT = 4.0
-    private const val PLAUSIBLE_MAX_FAT = 60.0
     private const val MIN_FAT_G_PER_KG = 0.6
     private const val FAT_SHARE = 0.25
     /** Protein orientiert sich höchstens am Gewicht bei diesem BMI, sonst wird es bei starkem Übergewicht unnötig hoch. */
@@ -88,12 +85,12 @@ object EnergyNeeds {
 
     fun minKcal(sex: Sex): Int = if (sex == Sex.MALE) 1500 else 1200
 
-    /** Ruheumsatz: mit Körperfett Cunningham (fettfreie Masse), sonst Mifflin-St Jeor. */
-    fun restingKcal(p: EnergyProfile): Double {
-        val fat = p.bodyFatPercent?.takeIf { it in PLAUSIBLE_MIN_FAT..PLAUSIBLE_MAX_FAT }
-        if (fat != null) return 500 + 22 * p.weightKg * (1 - fat / 100)
-        return 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.ageYears + if (p.sex == Sex.MALE) 5 else -161
-    }
+    /**
+     * Ruheumsatz nach Mifflin-St Jeor. Körperfett fließt bewusst nicht ein: Waagen messen es oft zu niedrig,
+     * und Formeln über die fettfreie Masse fallen damit zu hoch aus.
+     */
+    fun restingKcal(p: EnergyProfile): Double =
+        10 * p.weightKg + 6.25 * p.heightCm - 5 * p.ageYears + if (p.sex == Sex.MALE) 5 else -161
 
     /** Krafttraining auf den Tag umgelegt. */
     fun trainingKcalPerDay(weightKg: Double, trainingsPerWeek: Int): Double {

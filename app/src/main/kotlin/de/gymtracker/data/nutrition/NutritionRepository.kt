@@ -91,7 +91,7 @@ class NutritionRepository @Inject constructor(
      * beim Zielwechsel erhalten, sonst gilt die Formel.
      */
     suspend fun preview(setup: NutritionSetup, today: LocalDate = LocalDate.now()): CalorieTarget {
-        val p = checkNotNull(setup.toProfile(recentBodyFat(today), today)) { "Größe, Gewicht oder Geburtsjahr fehlen." }
+        val p = checkNotNull(setup.toProfile(today)) { "Größe, Gewicht oder Geburtsjahr fehlen." }
         val known = if (dao.lastCheckInDay() != null) dao.latestTarget()?.maintenanceKcal?.toDouble() else null
         return EnergyNeeds.target(p, known ?: EnergyNeeds.formulaMaintenance(p, setup.activity, setup.trainingsPerWeek), setup.goal)
     }
@@ -162,13 +162,7 @@ class NutritionRepository @Inject constructor(
 
     /** Aktuelle Körperdaten für die Formeln, null solange Größe oder Geburtsjahr fehlen. */
     suspend fun energyProfile(today: LocalDate = LocalDate.now()): EnergyProfile? =
-        setupDraft().copy(weightKg = profile.bodyWeightKg).toProfile(recentBodyFat(today), today)
-
-    private suspend fun recentBodyFat(today: LocalDate): Double? {
-        val since = today.minusDays(BODY_FAT_MAX_AGE_DAYS).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        return bodyDao.observeAll().first().filter { it.timestampMs >= since }.mapNotNull { it.bodyFatPercent }
-            .takeIf { it.isNotEmpty() }?.average()
-    }
+        setupDraft().copy(weightKg = profile.bodyWeightKg).toProfile(today)
 
     private fun requireAmount(g: Double) = require(g > 0 && g <= MAX_AMOUNT_G) { "Die Menge muss zwischen 1 g und 5 kg liegen." }
 
@@ -179,7 +173,6 @@ class NutritionRepository @Inject constructor(
 
     private companion object {
         const val HISTORY_DAYS = 60L
-        const val BODY_FAT_MAX_AGE_DAYS = 28L
         const val MAX_AMOUNT_G = 5_000.0
         const val WEIGHT_EPSILON_KG = 0.05
     }
@@ -198,12 +191,12 @@ data class NutritionSetup(
     val trainingsPerWeek: Int = DEFAULT_TRAININGS,
 ) {
     /** Null, solange etwas fehlt oder außerhalb des erlaubten Bereichs liegt. */
-    fun toProfile(bodyFatPercent: Double? = null, today: LocalDate = LocalDate.now()): EnergyProfile? {
+    fun toProfile(today: LocalDate = LocalDate.now()): EnergyProfile? {
         val age = today.year - (birthYear ?: return null)
         val height = heightCm ?: return null
         val weight = weightKg ?: return null
         if (age !in EnergyProfile.AGE_RANGE || height !in EnergyProfile.HEIGHT_RANGE_CM || weight !in EnergyProfile.WEIGHT_RANGE_KG) return null
-        return EnergyProfile(sex, age, height, weight, bodyFatPercent)
+        return EnergyProfile(sex, age, height, weight)
     }
 }
 

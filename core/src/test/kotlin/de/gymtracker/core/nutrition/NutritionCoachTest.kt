@@ -106,7 +106,7 @@ class NutritionCoachTest {
 
     @Test
     fun bulkOnTrackWithoutStrengthDoesNotJustAddFood() {
-        val r = NutritionCoach.review(input(PhaseType.BULK, 0.04, 3150.0, 3150, strength = lifts(0.0)))
+        val r = NutritionCoach.review(input(PhaseType.BULK, 0.0286, 3070.0, 3070, strength = lifts(0.0)))
         assertEquals(CheckInStatus.KEEP, r.status)
         assertTrue(r.reasons.any { "Mehr Kalorien lösen das nicht" in it })
     }
