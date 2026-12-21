@@ -645,5 +645,5 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 ## R8 eingeschaltet
 - Release und `fast`: `isMinifyEnabled` und `isShrinkResources` an, `-dontobfuscate` (Namen in Fehlermeldungen und Stacktraces bleiben lesbar). Unsigniertes Release-APK 15,3 MB -> 3,4 MB.
 - R8 warnt zu `SkipToLookaheadElement` (Compose Animation). Die Klasse gehört zu `scaleToBounds`; die App nutzt nur `RemeasureToBounds`. Bei Umstieg auf `scaleToBounds` erneut prüfen.
-- Verkleinerter `fast`-Build im Emulator (Android 11, ohne Bildausgabe, nur Bedienelemente und Log geprüft) durchgeklickt. Kein echtes Gerät.
+- Verkleinerter `fast`-Build im Emulator (Android 11, ohne Bildausgabe, nur Bedienelemente und Log geprüft) durchgeklickt. Danach hat der Nutzer die Test-APK auf dem eigenen Gerät größtenteils getestet, ohne Probleme. Offen: Google Drive mit der signierten Version.
 - Umgebung: dl.google.com ist erreichbar, `scripts/setup_android_sdk.sh` funktioniert; zusätzlich `platforms;android-36` nötig.
