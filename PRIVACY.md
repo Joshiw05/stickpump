@@ -28,7 +28,8 @@ Die Nutzung von Daten aus Google-APIs entspricht der [Google API Services User D
 
 ## Berechtigungen
 
-- **Internet:** nur für die optionale Google-Drive-Sicherung.
+- **Internet:** für die optionale Google-Drive-Sicherung und für die Update-Suche in der Versionsübersicht. Die Update-Suche ruft nur auf Tastendruck die öffentliche Release-Liste von GitHub ab (dabei sieht GitHub deine IP-Adresse, es werden keine Daten aus der App übertragen).
+- **Apps installieren:** nur, um ein von dir ausgelöstes Update aus den GitHub-Releases dieser App zu installieren. Android fragt dafür einmal nach.
 - **Benachrichtigungen, Vordergrunddienst, Vibration:** für Pausen- und Trainings-Timer.
 - **Health Connect:** nur nach deiner Freigabe, siehe oben.
 
