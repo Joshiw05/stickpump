@@ -663,7 +663,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   Tage unter der Hälfte des Ruheumsatzes gelten als unvollständig. Open Food Facts ist von Nutzern gepflegt und kann falsche Werte enthalten.
 - Oberfläche: siehe E3 bis E6.
 
-## Ernährung E3 bis E6 – Oberfläche (kompiliert, Tests grün, in Robolectric durchgeklickt, nie auf Gerät; Version 3.3.0-beta)
+## Ernährung E3 bis E6 – Oberfläche (kompiliert, Tests grün, in Robolectric durchgeklickt, nie auf Gerät; Version 4.0.0-beta)
 - Vom Nutzer gewählte Vorschauen: 1A Runder Icon-Button, 2B Balken, 3A Floribär spricht, 4A eine Frage pro Seite, 5A eigene Suchseite, 6A Vollbild-Kamera,
   7A zwei Karten im Onboarding, 8 Startbereich mit "Zuletzt benutzt".
 - `ui/nutrition/AppParts`: Hülle um `AppNav` und `NutritionNav`, flache Welle aus der Ecke des Buttons als Überblende (700 ms, ohne Farbtönung, vom Nutzer aus zwei Vorschauen gewählt). Nur der sichtbare Teil ist in der Komposition.

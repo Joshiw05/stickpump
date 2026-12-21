@@ -28,7 +28,7 @@ Aufgenommen mit Version 3.1.0, auf einem echten Android-Gerät.
 |---|---|---|
 | <img src="docs/screenshots/nutrition-today.jpg" width="240" alt="Tagesbilanz mit Kalorien, Makros und Mahlzeiten"> | <img src="docs/screenshots/nutrition-search.jpg" width="240" alt="Lebensmittelsuche mit Barcode-Scan"> | <img src="docs/screenshots/nutrition-coach.jpg" width="240" alt="Wochen-Check-in mit begründetem Vorschlag"> |
 
-Ernährung (Version 3.3.0): aus der simulierten App mit Beispieldaten, noch nicht auf einem Gerät aufgenommen.
+Ernährung (Version 4.0.0): aus der simulierten App mit Beispieldaten, noch nicht auf einem Gerät aufgenommen.
 <!-- screenshots-end -->
 
 ## Status

@@ -28,7 +28,7 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
-        ReleaseNote("3.3.0", listOf(
+        ReleaseNote("4.0.0", listOf(
             "Neuer App-Teil Ernährung: Tagebuch mit Kalorien und Makros, Wechsel über den runden Button oben rechts",
             "245.000 Lebensmittel ohne Internet durchsuchen, Barcode scannen oder eigene Lebensmittel anlegen",
             "Coach Floribär macht jede Woche einen begründeten Vorschlag, der erst nach deiner Bestätigung gilt",
