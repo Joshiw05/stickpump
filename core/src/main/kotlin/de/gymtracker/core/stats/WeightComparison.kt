@@ -14,6 +14,9 @@ data class WeightComparison(val count: Long, val item: ComparisonItem, val index
             return "$name ${item.verb}"
         }
 
+    /** Vollständiger deutscher Satz, grammatisch korrekt: "Das ist, als hättest du 13.960 Gummibärchen-Tüten gestemmt." */
+    val sentence: String get() = "Das ist, als hättest du $text."
+
     private fun formatCount(n: Long): String = n.toString().reversed().chunked(3).joinToString(".").reversed()
 }
 

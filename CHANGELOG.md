@@ -6,6 +6,10 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 3.2.1 Beta (2026-12-21)
+
+Deutsche Texte korrigiert: Der Gewichtsvergleich im Trainingsabschluss ist jetzt ein grammatisch richtiger Satz ("Das ist, als hättest du 13.960 Gummibärchen-Tüten gestemmt."), das bewegte Gewicht steht mit Komma ("2,79 t")
+
 ## 3.2.0 Beta (2026-12-21)
 
 In-App-Update: Die Versionsübersicht sucht auf Tastendruck in den GitHub-Releases nach einer neueren Version, lädt die signierte APK mit Fortschrittsanzeige und startet den Android-Installer (einmalige Freigabe "Apps installieren" nötig)

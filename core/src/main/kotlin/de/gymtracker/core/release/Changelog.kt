@@ -28,6 +28,9 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("3.2.1", listOf(
+            "Gewichtsvergleich im Trainingsabschluss als korrekter deutscher Satz, bewegtes Gewicht mit Komma (2,79 t)",
+        )),
         ReleaseNote("3.2.0", listOf(
             "In-App-Update: In der Versionsübersicht nach einer neueren Version suchen, die signierte APK aus den GitHub-Releases laden und direkt installieren",
             "Trainingsabschluss: Zum bewegten Gesamtgewicht gibt es einen lustigen, wechselnden Vergleich (z. B. 10.000 Döner gehoben)",
