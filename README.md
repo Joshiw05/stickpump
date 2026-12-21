@@ -1,6 +1,6 @@
 # Stickpump
 
-Private, offline-first Android-App zum Tracken von Krafttraining (Kraft und Muskelaufbau).
+Private, offline-first Android-App zum Tracken von Krafttraining (Kraft und Muskelaufbau) und Ernährung.
 Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
 
 > **Mit Claude entwickelt:** Die komplette App (Code, Tests, Dokumentation, Build- und Release-Pipeline) wird vollständig mit [Claude](https://claude.ai) von Anthropic entwickelt.
@@ -23,6 +23,12 @@ Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases).
 | <img src="docs/screenshots/exercises.jpg" width="240" alt="Übungsdatenbank nach Muskelgruppen"> | <img src="docs/screenshots/records.jpg" width="240" alt="Persönliche Rekorde"> | <img src="docs/screenshots/body-analysis.jpg" width="240" alt="Körperanalyse mit Gewicht und Phasen"> |
 
 Aufgenommen mit Version 3.1.0, auf einem echten Android-Gerät.
+
+| Ernährung: Heute | Lebensmittel suchen | Coach Floribär |
+|---|---|---|
+| <img src="docs/screenshots/nutrition-today.jpg" width="240" alt="Tagesbilanz mit Kalorien, Makros und Mahlzeiten"> | <img src="docs/screenshots/nutrition-search.jpg" width="240" alt="Lebensmittelsuche mit Barcode-Scan"> | <img src="docs/screenshots/nutrition-coach.jpg" width="240" alt="Wochen-Check-in mit begründetem Vorschlag"> |
+
+Ernährung (Version 3.3.0): aus der simulierten App mit Beispieldaten, noch nicht auf einem Gerät aufgenommen.
 <!-- screenshots-end -->
 
 ## Status
@@ -37,9 +43,10 @@ Hinweis zur Installation: Die APK kommt nicht aus dem Play Store. Android kann b
 - **Übungen:** Übungsdatenbank mit Varianten (einarmig, beidarmig, abwechselnd) und eigenen 2D-Animationen, Suche auf Deutsch und Englisch
 - **Progression:** regelbasiert und erklärbar (Double Progression, linear, RIR-Autoregulation), Anfänger-Planlogik
 - **Auswertung:** Dashboard, Levels-Körperkarte (Mann und Frau), Volumen je Körperregion, Rekorde, Phasenvergleich, Körperdaten mit Health Connect, Historie nachträglich bearbeiten, CSV-Export
+- **Ernährung:** Tagebuch mit Kalorien und Makros, 245.000 Lebensmittel offline (BLS 4.0, Open Food Facts Deutschland), Barcode-Scan, eigene Lebensmittel, Kalorienziel für Abnehmen, Halten oder Aufbauen, Coach Floribär mit wöchentlichem, begründetem Vorschlag
 - **Daten:** In-App-Update (Suche nach neuerer Version in den GitHub-Releases, Installation der signierten APK), Backup/Restore, automatische Sicherung in einen Ordner oder optional direkt in Google Drive (versteckter App-Bereich), Wiederherstellen der letzten Sicherung direkt im Onboarding, Import-Dialog für die Google-Sicherung, kg/lb
 
-Nicht-Ziele: automatisches Conditioning, Mobility, Power-Training, Ernährung, Social.
+Nicht-Ziele: automatisches Conditioning, Mobility, Power-Training, Social.
 
 ## Bauen
 Voraussetzungen: JDK 21, Android SDK (`scripts/setup_android_sdk.sh`), Gradle 8.14.
