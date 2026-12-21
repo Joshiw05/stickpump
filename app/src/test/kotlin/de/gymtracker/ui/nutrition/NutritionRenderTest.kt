@@ -13,10 +13,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.unit.dp
 import de.gymtracker.data.nutrition.NutritionSetup
-import kotlin.math.hypot
-import kotlin.test.assertEquals
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -151,11 +150,14 @@ class NutritionRenderTest {
     }
 
     @Test
-    fun revealCoversTheWholeScreen() {
-        val size = Size(400f, 800f)
-        val radius = RevealShape(1f, Offset(360f, 60f)).radius(size)
-        assertTrue(radius >= hypot(360f, 740f))
-        assertEquals(0f, RevealShape(0f, Offset(360f, 60f)).radius(size))
+    fun waveStartsEmptyAndCoversTheWholeScreen() {
+        val size = Size(780f, 1688f)
+        val corner = Offset(700f, 80f)
+        assertTrue(RevealWave(0f, corner, 2f).path(size).isEmpty)
+        val end = android.graphics.Region().apply {
+            setPath(RevealWave(1f, corner, 2f).path(size).asAndroidPath(), android.graphics.Region(0, 0, 780, 1688))
+        }
+        listOf(0 to 0, 779 to 0, 0 to 1687, 779 to 1687).forEach { (x, y) -> assertTrue(end.contains(x, y), "$x/$y") }
     }
 
     @Test

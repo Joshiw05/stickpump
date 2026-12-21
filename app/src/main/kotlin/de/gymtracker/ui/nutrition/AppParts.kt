@@ -3,7 +3,7 @@ package de.gymtracker.ui.nutrition
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -30,11 +30,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInRoot
@@ -52,7 +52,6 @@ import de.gymtracker.data.nutrition.NutritionRepository
 import de.gymtracker.data.settings.SettingsStore
 import de.gymtracker.data.settings.StartArea
 import de.gymtracker.ui.nav.AppNav
-import de.gymtracker.ui.theme.appColors
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -61,8 +60,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.sin
 
 /** Die beiden Teile der App. */
 enum class AppPart(val switchLabel: String, val icon: ImageVector) {
@@ -107,7 +109,7 @@ class AppPartsViewModel @Inject constructor(
 }
 
 /**
- * Hält Workout und Ernährung und blendet mit einem Kreis aus der Ecke des Buttons zwischen beiden um.
+ * Hält Workout und Ernährung und blendet mit einer flachen Welle aus der Ecke des Buttons zwischen beiden um.
  * Nur der sichtbare Teil ist in der Komposition, sonst würden verdeckte Screens auf "Zurück" und TalkBack reagieren.
  */
 @Composable
@@ -128,7 +130,7 @@ private fun AppParts(start: AppPart, viewModel: AppPartsViewModel) {
     LaunchedEffect(part) {
         viewModel.opened(part)
         val open = part == AppPart.NUTRITION
-        reveal.animateTo(if (open) 1f else 0f, tween(if (open) 520 else 420, easing = REVEAL_EASING))
+        reveal.animateTo(if (open) 1f else 0f, tween(REVEAL_MS, easing = FastOutSlowInEasing))
     }
     // Benachrichtigung eines laufenden Trainings oder ein neuer Plan führen immer ins Workout.
     val openWorkout by AppState.openWorkoutRequest.collectAsState()
@@ -138,24 +140,32 @@ private fun AppParts(start: AppPart, viewModel: AppPartsViewModel) {
     }
 
     CompositionLocalProvider(LocalPartSwitch provides { to, from -> origin = from; part = to }) {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        val foam = MaterialTheme.colorScheme.onSurface
+        fun wave(size: Size, density: Density) =
+            RevealWave(reveal.value, origin ?: with(density) { Offset(size.width - 40.dp.toPx(), 64.dp.toPx()) }, density.density)
+        Box(
+            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).drawWithContent {
+                drawContent()
+                if (reveal.value > 0f && reveal.value < 1f) {
+                    // Feiner Saum auf dem Wellenrand, dahinter ein breiterer, kaum sichtbarer Nachlauf.
+                    val w = wave(size, this)
+                    val strength = sin(PI.toFloat() * reveal.value)
+                    drawPath(w.path(size), foam, alpha = 0.3f * strength, style = Stroke(1.5.dp.toPx()))
+                    drawPath(w.path(size, inset = 12.dp.toPx()), foam, alpha = 0.07f * strength, style = Stroke(7.dp.toPx()))
+                }
+            },
+        ) {
             if (showWorkout) {
-                Box(Modifier.fillMaxSize().graphicsLayer { (1f - 0.06f * reveal.value).let { scaleX = it; scaleY = it } }) {
+                Box(Modifier.fillMaxSize().graphicsLayer { (1f - 0.02f * reveal.value).let { scaleX = it; scaleY = it } }) {
                     states.SaveableStateProvider(AppPart.WORKOUT) { AppNav() }
                 }
             }
             if (showNutrition) {
-                val corner = origin
-                val tint = MaterialTheme.appColors.green
                 Box(
                     Modifier.fillMaxSize().graphicsLayer {
                         clip = reveal.value < 1f
-                        shape = RevealShape(reveal.value, corner ?: Offset(size.width - 40.dp.toPx(), 64.dp.toPx()))
-                    }.background(MaterialTheme.colorScheme.background).drawWithContent {
-                        drawContent()
-                        // Nur während der Überblende: grüner Schleier, der sich beim Öffnen auflöst.
-                        if (reveal.value < 1f) drawRect(tint, alpha = REVEAL_TINT * (1f - reveal.value))
-                    },
+                        shape = wave(size, this)
+                    }.background(MaterialTheme.colorScheme.background),
                 ) {
                     BackHandler { part = AppPart.WORKOUT }
                     val ready by viewModel.nutritionReady.collectAsState()
@@ -174,17 +184,38 @@ private fun AppParts(start: AppPart, viewModel: AppPartsViewModel) {
     }
 }
 
-/** Deckkraft der Tönung am Anfang der Überblende. */
-private const val REVEAL_TINT = 0.85f
-private val REVEAL_EASING = CubicBezierEasing(0.3f, 0f, 0.1f, 1f)
+private const val REVEAL_MS = 700
 
-/** Kreis um [center], der bei [progress] = 1 die ganze Fläche bedeckt. */
-internal class RevealShape(private val progress: Float, private val center: Offset) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
-        Outline.Generic(Path().apply { addOval(Rect(center, radius(size))) })
+/**
+ * Fläche um [center] mit Wellenrand, die bei [progress] = 1 alles bedeckt. Die Wellen sind flach und laufen zum Ende hin aus.
+ * [density] rechnet dp in Pixel um.
+ */
+internal class RevealWave(private val progress: Float, private val center: Offset, private val density: Float) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = Outline.Generic(path(size))
 
+    /** Rand der Welle, um [inset] Pixel nach innen versetzt. */
+    fun path(size: Size, inset: Float = 0f): Path = Path().apply {
+        val radius = radius(size) - inset
+        if (radius <= 0f) return@apply
+        val height = WAVE_DP * density * sin(PI.toFloat() * (progress * 1.15f).coerceAtMost(1f))
+        for (i in 0 until POINTS) {
+            val angle = 2 * PI.toFloat() * i / POINTS
+            val r = (radius + height * (sin(angle * 12 + progress * 7) + 0.3f * sin(angle * 7 - progress * 5))).coerceAtLeast(0f)
+            val x = center.x + r * cos(angle)
+            val y = center.y + r * sin(angle)
+            if (i == 0) moveTo(x, y) else lineTo(x, y)
+        }
+        close()
+    }
+
+    /** Mittlerer Radius. Der Zuschlag sorgt dafür, dass auch Wellentäler am Ende außerhalb des Bildschirms liegen. */
     fun radius(size: Size): Float =
-        progress * hypot(max(center.x, size.width - center.x), max(center.y, size.height - center.y))
+        progress * (hypot(max(center.x, size.width - center.x), max(center.y, size.height - center.y)) + 2 * WAVE_DP * density)
+
+    private companion object {
+        const val WAVE_DP = 9f
+        const val POINTS = 240
+    }
 }
 
 /** Runder Button in der Ecke, zeigt immer das Ziel des Wechsels. */

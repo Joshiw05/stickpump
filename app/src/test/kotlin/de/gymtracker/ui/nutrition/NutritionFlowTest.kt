@@ -108,7 +108,7 @@ class NutritionFlowTest {
             rule.mainClock.autoAdvance = false
             rule.onNodeWithContentDescription(AppPart.WORKOUT.switchLabel).performClick()
             repeat(3) {
-                rule.mainClock.advanceTimeBy(100)
+                rule.mainClock.advanceTimeBy(160)
                 scenario.shot("ueberblende-$it")
             }
             rule.mainClock.autoAdvance = true
