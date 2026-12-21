@@ -24,7 +24,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import de.gymtracker.core.model.WeightUnit
+import de.gymtracker.core.stats.WeightComparisons
+import kotlin.random.Random
 import de.gymtracker.ui.common.Floribaer
 
 /** Schritt 1: Überblick mit Floribär. Schritt 2 (nur mit Spindnummer): die Nummer groß. */
@@ -32,6 +36,15 @@ import de.gymtracker.ui.common.Floribaer
 fun WorkoutSummaryDialog(summary: WorkoutSummary, unit: WeightUnit, onDone: () -> Unit) {
     var step by rememberSaveable { mutableStateOf(0) }
     val locker = summary.lockerNumber
+    val context = LocalContext.current
+    // Jedes Mal ein anderer Vergleich: der zuletzt gezeigte wird in den SharedPreferences gemerkt.
+    val comparison = remember {
+        val prefs = context.getSharedPreferences("summary_fun", android.content.Context.MODE_PRIVATE)
+        val last = prefs.getInt("last_comparison", -1).takeIf { it >= 0 }
+        WeightComparisons.pick(summary.tonnageKg, Random.Default, last)?.also {
+            prefs.edit().putInt("last_comparison", it.index).apply()
+        }
+    }
     if (step == 0) {
         AlertDialog(
             onDismissRequest = {},
@@ -49,6 +62,16 @@ fun WorkoutSummaryDialog(summary: WorkoutSummary, unit: WeightUnit, onDone: () -
                         SummaryRow("Arbeitssätze", summary.workingSets.toString())
                         SummaryRow("Bewegtes Gewicht", unit.formatTonnage(summary.tonnageKg))
                         if (summary.cardioCount > 0) SummaryRow("Cardio", summary.cardioCount.toString())
+                    }
+                    if (comparison != null) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            "Das entspricht etwa ${comparison.text}.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.primary,
+                            textAlign = TextAlign.Center,
+                        )
                     }
                 }
             },
