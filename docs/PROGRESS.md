@@ -639,5 +639,11 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 ## Aufräumen nach ponytail-Audit
 - Toten Code entfernt (ohne Aufrufer in `src/main`): `MiniBars`, `HabitTiles`/`HabitGrid`, `schemeSummary`, `recordValueText`, `openBackupSettings`, `updateSessionNotes`, `hasPermissions`, `pendingIntentOf`, DAO `getProgram`/`deleteSession`/`updateCardio`, `VolumeWeights`, `PhaseLoad.setsPerWeek`.
 - Zahlenformatierung: `WorkoutCsv` und `PlanGenerator` nutzen `NumberInput.formatWeight` statt eigener Kopien.
-- Geprüft: `:core:test` grün (251 Tests). `:app` nicht kompiliert (SDK gesperrt), Entfernungen per Textsuche abgesichert.
-- Offen: R8/Minify (braucht Gerätetest, siehe BACKLOG).
+- Geprüft: `:core:test` grün (251 Tests), `:app` kompiliert, `:app:testDebugUnitTest` 195 von 196 grün. `ProgramRepositoryTest.addExerciseUsesManualDefaults` fiel im Gesamtlauf einmal durch
+  (Seeder aus `GymTrackerApp.onCreate` lief über das Ende eines anderen Tests hinaus), einzeln grün. Offen: diesen Wettlauf in den Tests beheben.
+
+## R8 eingeschaltet
+- Release und `fast`: `isMinifyEnabled` und `isShrinkResources` an, `-dontobfuscate` (Namen in Fehlermeldungen und Stacktraces bleiben lesbar). Unsigniertes Release-APK 15,3 MB -> 3,4 MB.
+- R8 warnt zu `SkipToLookaheadElement` (Compose Animation). Die Klasse gehört zu `scaleToBounds`; die App nutzt nur `RemeasureToBounds`. Bei Umstieg auf `scaleToBounds` erneut prüfen.
+- Verkleinerter `fast`-Build im Emulator (Android 11, ohne Bildausgabe, nur Bedienelemente und Log geprüft) durchgeklickt. Kein echtes Gerät.
+- Umgebung: dl.google.com ist erreichbar, `scripts/setup_android_sdk.sh` funktioniert; zusätzlich `platforms;android-36` nötig.
