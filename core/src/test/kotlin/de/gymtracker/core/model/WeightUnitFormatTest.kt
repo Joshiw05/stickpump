@@ -43,8 +43,8 @@ class WeightUnitFormatTest {
 
     @Test
     fun tonnageFormatting() {
-        assertEquals("12.5 t", WeightUnit.KG.formatTonnage(12_500.0))
-        assertEquals("27558 lb", WeightUnit.LB.formatTonnage(12_500.0))
+        assertEquals("12,5 t", WeightUnit.KG.formatTonnage(12_500.0))
+        assertEquals("27.558 lb", WeightUnit.LB.formatTonnage(12_500.0))
         assertEquals("0 t", WeightUnit.KG.formatTonnage(0.0))
     }
 

@@ -66,7 +66,7 @@ fun WorkoutSummaryDialog(summary: WorkoutSummary, unit: WeightUnit, onDone: () -
                     if (comparison != null) {
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "Das entspricht etwa ${comparison.text}.",
+                            comparison.sentence,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.primary,

@@ -49,5 +49,6 @@ class WeightComparisonTest {
         assertEquals("10.000 Döner gehoben", c.text)
         val one = WeightComparison(1, ComparisonItem("Elefant", "Elefanten", 5000.0, "bewegt"), 0)
         assertEquals("1 Elefant bewegt", one.text)
+        assertEquals("Das ist, als hättest du 10.000 Döner gehoben.", c.sentence)
     }
 }

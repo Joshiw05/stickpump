@@ -32,10 +32,10 @@ enum class WeightUnit(val symbol: String) {
     /** Eingabe in dieser Einheit nach kg. Null bei leerer oder ungültiger Eingabe. */
     fun parse(text: String): Double? = NumberInput.parseWeight(text)?.let { toKg(it) }
 
-    /** Anzeige eines Gesamtvolumens: kg als Tonnen ("12.5 t"), lb ganzzahlig ("27557 lb"). */
+    /** Anzeige eines Gesamtvolumens auf Deutsch: kg als Tonnen ("12,5 t"), lb ganzzahlig mit Tausenderpunkt ("27.558 lb"). */
     fun formatTonnage(kg: Double): String = when (this) {
-        KG -> NumberInput.formatWeight(kg / 1000.0) + " t"
-        LB -> "${fromKg(kg).roundToInt()} lb"
+        KG -> NumberInput.formatWeight(kg / 1000.0).replace('.', ',') + " t"
+        LB -> fromKg(kg).roundToInt().toString().reversed().chunked(3).joinToString(".").reversed() + " lb"
     }
 
     companion object {
