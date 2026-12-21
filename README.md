@@ -51,7 +51,7 @@ Nicht-Ziele: automatisches Conditioning, Mobility, Power-Training, Social.
 ## Bauen
 Voraussetzungen: JDK 21, Android SDK (`scripts/setup_android_sdk.sh`), Gradle 8.14.
 ```
-gradle :core:test :app:testDebugUnitTest
+gradle :core:jvmTest :app:testDebugUnitTest
 gradle :app:assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
 ```
 Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhalb des Repos (`-PsigningProps=/pfad/keystore.properties`). Schlüssel gehören nie ins Repository. Die Beta-APKs baut der Workflow [Release APK](.github/workflows/release.yml) automatisch mit Secrets.

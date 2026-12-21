@@ -86,7 +86,7 @@ jobs:
           keytool -list -keystore ../signing/release.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1 \
             || { echo "::error::Keystore-Passwort oder Alias stimmt nicht zum Keystore"; exit 1; }
           # Tests laufen vor dem Build. Schlagen sie fehl, erscheint eine Warnung, der Build läuft trotzdem weiter.
-          gradle --no-daemon :core:test :app:testDebugUnitTest \
+          gradle --no-daemon :core:jvmTest :app:testDebugUnitTest \
             || echo "::warning::Unit-Tests fehlgeschlagen, Details im Log und in build/reports"
           gradle --no-daemon :app:assembleRelease
           cp app/build/outputs/apk/release/*.apk "Stickpump-${{ matrix.version }}.apk"
