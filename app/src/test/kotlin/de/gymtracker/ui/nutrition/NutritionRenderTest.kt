@@ -72,7 +72,7 @@ class NutritionRenderTest {
         shadowOf(RuntimeEnvironment.getApplication().packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA, true)
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         activity.setContent {
-            GymTrackerTheme { NutritionTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() } } }
+            GymTrackerTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() } }
         }
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
         val root = activity.findViewById<ViewGroup>(android.R.id.content)

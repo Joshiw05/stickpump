@@ -28,15 +28,14 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -53,6 +52,7 @@ import de.gymtracker.data.nutrition.NutritionRepository
 import de.gymtracker.data.settings.SettingsStore
 import de.gymtracker.data.settings.StartArea
 import de.gymtracker.ui.nav.AppNav
+import de.gymtracker.ui.theme.appColors
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -146,22 +146,25 @@ private fun AppParts(start: AppPart, viewModel: AppPartsViewModel) {
             }
             if (showNutrition) {
                 val corner = origin
-                NutritionTheme {
-                    Box(
-                        Modifier.fillMaxSize().graphicsLayer {
-                            clip = reveal.value < 1f
-                            shape = RevealShape(reveal.value, corner ?: Offset(size.width - 40.dp.toPx(), 64.dp.toPx()))
-                        }.background(MaterialTheme.colorScheme.background),
-                    ) {
-                        BackHandler { part = AppPart.WORKOUT }
-                        val ready by viewModel.nutritionReady.collectAsState()
-                        states.SaveableStateProvider(AppPart.NUTRITION) {
-                            Crossfade(ready, label = "nutrition-ready") { r ->
-                                when (r) {
-                                    null -> Unit
-                                    true -> NutritionNav()
-                                    false -> NutritionSetupScreen(onCancel = { part = AppPart.WORKOUT })
-                                }
+                val tint = MaterialTheme.appColors.green
+                Box(
+                    Modifier.fillMaxSize().graphicsLayer {
+                        clip = reveal.value < 1f
+                        shape = RevealShape(reveal.value, corner ?: Offset(size.width - 40.dp.toPx(), 64.dp.toPx()))
+                    }.background(MaterialTheme.colorScheme.background).drawWithContent {
+                        drawContent()
+                        // Nur während der Überblende: grüner Schleier, der sich beim Öffnen auflöst.
+                        if (reveal.value < 1f) drawRect(tint, alpha = REVEAL_TINT * (1f - reveal.value))
+                    },
+                ) {
+                    BackHandler { part = AppPart.WORKOUT }
+                    val ready by viewModel.nutritionReady.collectAsState()
+                    states.SaveableStateProvider(AppPart.NUTRITION) {
+                        Crossfade(ready, label = "nutrition-ready") { r ->
+                            when (r) {
+                                null -> Unit
+                                true -> NutritionNav()
+                                false -> NutritionSetupScreen(onCancel = { part = AppPart.WORKOUT })
                             }
                         }
                     }
@@ -171,6 +174,8 @@ private fun AppParts(start: AppPart, viewModel: AppPartsViewModel) {
     }
 }
 
+/** Deckkraft der Tönung am Anfang der Überblende. */
+private const val REVEAL_TINT = 0.85f
 private val REVEAL_EASING = CubicBezierEasing(0.3f, 0f, 0.1f, 1f)
 
 /** Kreis um [center], der bei [progress] = 1 die ganze Fläche bedeckt. */
@@ -191,27 +196,4 @@ fun PartSwitchButton(target: AppPart, modifier: Modifier = Modifier) {
         onClick = { switch(target, center) },
         modifier = modifier.size(48.dp).onGloballyPositioned { center = it.boundsInRoot().center },
     ) { Icon(target.icon, contentDescription = target.switchLabel) }
-}
-
-/** Gleiche Palette wie die App, Flächen leicht grünlich: so ist auf einen Blick klar, in welchem Teil man ist. */
-@Composable
-internal fun NutritionTheme(content: @Composable () -> Unit) {
-    val base = MaterialTheme.colorScheme
-    val scheme = if (base.background.luminance() < 0.5f) {
-        val card = Color(0xFF27302E)
-        val back = Color(0xFF1B2120)
-        base.copy(
-            background = back, surface = back, surfaceVariant = Color(0xFF34403D), secondaryContainer = Color(0xFF37433F),
-            surfaceContainerLowest = Color(0xFF141918), surfaceContainerLow = card, surfaceContainer = Color(0xFF232B29),
-            surfaceContainerHigh = card, surfaceContainerHighest = card, outlineVariant = Color(0xFF3B4744),
-            onSurfaceVariant = Color(0xFFA9B3B0),
-        )
-    } else {
-        val back = Color(0xFFF0F5F3)
-        base.copy(
-            background = back, surface = back, surfaceVariant = Color(0xFFDFE8E5), secondaryContainer = Color(0xFFDFE8E5),
-            outlineVariant = Color(0xFFD3DDDA), onSurfaceVariant = Color(0xFF56615E),
-        )
-    }
-    MaterialTheme(colorScheme = scheme, shapes = MaterialTheme.shapes, typography = MaterialTheme.typography, content = content)
 }

@@ -107,8 +107,10 @@ class NutritionFlowTest {
             // Mitten in der Überblende sind beide Teile zu sehen.
             rule.mainClock.autoAdvance = false
             rule.onNodeWithContentDescription(AppPart.WORKOUT.switchLabel).performClick()
-            rule.mainClock.advanceTimeBy(160)
-            scenario.shot("ueberblende")
+            repeat(3) {
+                rule.mainClock.advanceTimeBy(100)
+                scenario.shot("ueberblende-$it")
+            }
             rule.mainClock.autoAdvance = true
             waitFor("Training starten")
             rule.onNodeWithContentDescription(AppPart.NUTRITION.switchLabel).performClick()

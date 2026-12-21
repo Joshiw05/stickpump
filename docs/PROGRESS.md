@@ -655,6 +655,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Vom Nutzer gewählte Vorschauen: 1A Runder Icon-Button, 2B Balken, 3A Floribär spricht, 4A eine Frage pro Seite, 5A eigene Suchseite, 6A Vollbild-Kamera,
   7A zwei Karten im Onboarding, 8 Startbereich mit "Zuletzt benutzt".
 - `ui/nutrition/AppParts`: Hülle um `AppNav` und `NutritionNav`, Kreis-Überblende aus der Ecke des Buttons. Nur der sichtbare Teil ist in der Komposition.
+  Farben wie im Workout (Wunsch des Nutzers, statt der grünlichen Flächen der Vorschau), grün getönt ist nur die Überblende.
   Zurück auf "Heute" führt ins Workout. Benachrichtigung eines laufenden Trainings öffnet immer das Workout.
 - Einrichtung (`NutritionSetupScreen`) mit denselben Seiten im Onboarding und über "Angaben und Ziel ändern" (Einstellungen, Coach). Eingetipptes Gewicht wird auch als Messung gespeichert.
   Bleibt das Ziel gleich, beginnt die Eingewöhnung des Coachs nicht neu.
