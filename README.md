@@ -7,7 +7,7 @@ Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
 
 ## Download
 <!-- latest-start -->
-**[Neueste Beta-APK 3.1.0 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 3.1.0 Beta vom 2026-12-21, signiert, Android 8 oder neuer)
+**[Neueste Beta-APK 3.2.0 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 3.2.0 Beta vom 2026-12-21, signiert, Android 8 oder neuer)
 <!-- latest-end -->
 
 Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases).
@@ -22,7 +22,7 @@ Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases).
 |---|---|---|
 | <img src="docs/screenshots/exercises.jpg" width="240" alt="Übungsdatenbank nach Muskelgruppen"> | <img src="docs/screenshots/records.jpg" width="240" alt="Persönliche Rekorde"> | <img src="docs/screenshots/body-analysis.jpg" width="240" alt="Körperanalyse mit Gewicht und Phasen"> |
 
-Stand: Version 3.1.0, aufgenommen auf einem echten Android-Gerät.
+Aufgenommen mit Version 3.1.0, auf einem echten Android-Gerät.
 <!-- screenshots-end -->
 
 ## Status
@@ -32,12 +32,12 @@ Hinweis zur Installation: Die APK kommt nicht aus dem Play Store. Android kann b
 
 ## Funktionen
 - **Pläne:** Smart-Generator (Kraft, Hypertrophie oder beides, wöchentliche Periodisierung, optionaler Deload, Fokus-Muskelgruppen), eigener Plan-Builder, Vorlagen, JSON-Import/Export, Onboarding mit Vorlage, eigenem Plan oder Generator
-- **Training:** nächstes Training nach Wochentag, Übungstausch (Ersatz nach Bewegung), Drop-Sets, Supersätze mit automatischem Wechsel, Smart Warm-ups, Scheibenrechner, Pausen- und Session-Timer, RIR 0 bis 6+, volle und Teilwiederholungen, einfaches Cardio-Tracking
+- **Training:** nächstes Training nach Wochentag, Übungstausch (Ersatz nach Bewegung), Drop-Sets, Supersätze mit automatischem Wechsel, Smart Warm-ups, Scheibenrechner, Pausen- und Session-Timer, RIR 0 bis 6+, volle und Teilwiederholungen, einfaches Cardio-Tracking, am Ende jedes Trainings das bewegte Gesamtgewicht mit wechselndem lustigem Vergleich (z. B. "10.000 Döner gehoben")
 - **Geräte und Gyms:** mehrere Gym-Profile, Maschinen (Hoist, Hammer Strength, Gym80) nach Bewegung mit optionalem Hersteller, Gewichtsstapel, Hantelbank als Equipment, Spindnummer
 - **Übungen:** Übungsdatenbank mit Varianten (einarmig, beidarmig, abwechselnd) und eigenen 2D-Animationen, Suche auf Deutsch und Englisch
 - **Progression:** regelbasiert und erklärbar (Double Progression, linear, RIR-Autoregulation), Anfänger-Planlogik
 - **Auswertung:** Dashboard, Levels-Körperkarte (Mann und Frau), Volumen je Körperregion, Rekorde, Phasenvergleich, Körperdaten mit Health Connect, Historie nachträglich bearbeiten, CSV-Export
-- **Daten:** Backup/Restore, automatische Sicherung in einen Ordner oder optional direkt in Google Drive (versteckter App-Bereich), Wiederherstellen der letzten Sicherung direkt im Onboarding, Import-Dialog für die Google-Sicherung, kg/lb
+- **Daten:** In-App-Update (Suche nach neuerer Version in den GitHub-Releases, Installation der signierten APK), Backup/Restore, automatische Sicherung in einen Ordner oder optional direkt in Google Drive (versteckter App-Bereich), Wiederherstellen der letzten Sicherung direkt im Onboarding, Import-Dialog für die Google-Sicherung, kg/lb
 
 Nicht-Ziele: automatisches Conditioning, Mobility, Power-Training, Ernährung, Social.
 
