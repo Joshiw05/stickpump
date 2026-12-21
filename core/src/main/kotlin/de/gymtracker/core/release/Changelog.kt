@@ -30,6 +30,7 @@ object Changelog {
     val releases: List<ReleaseNote> = listOf(
         ReleaseNote("3.2.0", listOf(
             "In-App-Update: In der Versionsübersicht nach einer neueren Version suchen, die signierte APK aus den GitHub-Releases laden und direkt installieren",
+            "Trainingsabschluss: Zum bewegten Gesamtgewicht gibt es einen lustigen, wechselnden Vergleich (z. B. 10.000 Döner gehoben)",
             "Die Suche läuft nur auf Tastendruck; Android prüft die Signatur, Daten bleiben erhalten",
         )),
         ReleaseNote("3.0.0", listOf(
