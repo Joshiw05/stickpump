@@ -1,0 +1,89 @@
+package de.gymtracker.data.nutrition
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import de.gymtracker.core.nutrition.Nutrients
+import de.gymtracker.data.db.GymDatabase
+import de.gymtracker.data.db.entity.CustomFoodEntity
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+/** Läuft gegen die echte `assets/foods.db`; Room prüft dabei, dass das Skript-Schema zu [FoodDatabase] passt. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = android.app.Application::class)
+class FoodRepositoryTest {
+    private val ctx = ApplicationProvider.getApplicationContext<Context>()
+    private lateinit var foods: FoodDatabase
+    private lateinit var db: GymDatabase
+    private lateinit var repo: FoodRepository
+
+    @Before
+    fun setUp() {
+        foods = FoodDatabase.open(ctx)
+        db = Room.inMemoryDatabaseBuilder(ctx, GymDatabase::class.java).allowMainThreadQueries().build()
+        repo = FoodRepository(foods, db.nutritionDao())
+    }
+
+    @After
+    fun tearDown() {
+        foods.close()
+        db.close()
+    }
+
+    private fun search(q: String) = runBlocking { repo.search(q) }
+
+    @Test
+    fun findsBasicFoodsAndProducts() {
+        assertEquals("Apfel roh", search("apfel").first().name)
+        val oats = search("Haferflocken")
+        assertTrue(oats.any { it.name == "Hafer Flocken" && it.brand.isEmpty() }, "BLS schreibt es getrennt")
+        assertTrue(oats.any { it.brand.isNotEmpty() })
+        val skyr = search("arla skyr nat")
+        assertTrue(skyr.isNotEmpty() && skyr.all { it.brand.contains("arla", true) || it.name.contains("arla", true) })
+        assertEquals(skyr.size, skyr.distinctBy { Triple(it.name.lowercase(), it.brand.lowercase(), it.per100.kcal) }.size)
+    }
+
+    @Test
+    fun oddInputIsHarmless() {
+        listOf("", " ", "a", "\"", "%_'", "x\" OR *", "NOT AND (", "🍎").forEach { search(it) }
+        assertTrue(search("qqxxyyzz").isEmpty())
+    }
+
+    @Test
+    fun barcodeLookup() = runBlocking {
+        val nutella = assertIs<BarcodeResult.Found>(repo.byBarcode("80177173")).item
+        assertEquals("Nutella", nutella.name)
+        assertEquals(539.0, nutella.per100.kcal)
+        assertEquals(30.9, nutella.per100.fatG, 0.001)
+        assertEquals("9999999999994", assertIs<BarcodeResult.Unknown>(repo.byBarcode("9999999999994")).barcode)
+        assertIs<BarcodeResult.Invalid>(repo.byBarcode("123"))
+        Unit
+    }
+
+    @Test
+    fun customFoodOverridesBarcodeAndIsSearchable() = runBlocking {
+        val id = repo.saveCustom(CustomFoodEntity(name = " Omas Nusscreme ", per100 = Nutrients(500.0, 6.0, 50.0, 30.0), barcode = "0000080177173"))
+        assertEquals(id, assertIs<BarcodeResult.Found>(repo.byBarcode("80177173")).item.customFoodId)
+        assertEquals("Omas Nusscreme", repo.search("nusscreme").first().name)
+        repo.deleteCustom(id)
+        assertEquals("Nutella", assertIs<BarcodeResult.Found>(repo.byBarcode("80177173")).item.name)
+    }
+
+    @Test
+    fun invalidCustomFoodsAreRejected() {
+        val ok = CustomFoodEntity(name = "Test", per100 = Nutrients(100.0, 1.0, 1.0, 1.0))
+        for (bad in listOf(ok.copy(name = " "), ok.copy(per100 = Nutrients(4000.0)), ok.copy(portionG = 0.0), ok.copy(barcode = "123"))) {
+            assertFailsWith<IllegalArgumentException> { runBlocking { repo.saveCustom(bad) } }
+        }
+    }
+}

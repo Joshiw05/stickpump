@@ -21,8 +21,8 @@ android {
         applicationId = "de.gymtracker"
         minSdk = 26
         targetSdk = 35
-        versionCode = 29
-        versionName = "3.2.2-beta"
+        versionCode = 30
+        versionName = "4.0.0-beta"
     }
 
     // Signaturschlüssel liegen bewusst NICHT im Repository. Pfad zur Datei mit storeFile, storePassword,
@@ -111,10 +111,17 @@ dependencies {
     implementation(libs.health.connect)
     implementation(libs.play.services.auth)
 
+    // Barcode-Scan: ZXing erkennt offline und ohne Google-Dienste.
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.view)
+    implementation(libs.zxing.core)
+
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.room.testing)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test)
 }

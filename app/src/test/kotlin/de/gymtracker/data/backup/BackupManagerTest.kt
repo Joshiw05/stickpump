@@ -84,14 +84,14 @@ class BackupManagerTest {
         settings.setUnit(WeightUnit.LB)
         settings.setRestSeconds(90)
         settings.setLandmarks(Muscle.CHEST, VolumeLandmarks(4.0, 8.0, 12.0, 18.0))
-        ProfileStore(ctx).bodyWeightKg = 72.5
+        ProfileStore(ctx).apply { bodyWeightKg = 72.5; heightCm = 181.0; birthYear = 1990; activity = de.gymtracker.core.nutrition.ActivityLevel.HIGH }
         val backup = exportBytes()
 
         addExercise("Neu")
         settings.setUnit(WeightUnit.KG)
         settings.setRestSeconds(200)
         settings.resetLandmarks()
-        ProfileStore(ctx).bodyWeightKg = 99.0
+        ProfileStore(ctx).apply { bodyWeightKg = 99.0; heightCm = 150.0; birthYear = 2000; activity = de.gymtracker.core.nutrition.ActivityLevel.LOW }
         assertEquals(listOf("Alt", "Neu"), names(db))
 
         restore(backup)
@@ -103,6 +103,9 @@ class BackupManagerTest {
         assertEquals(90, settings.current.restSeconds)
         assertEquals(VolumeLandmarks(4.0, 8.0, 12.0, 18.0), settings.current.landmarks(Muscle.CHEST))
         assertEquals(72.5, ProfileStore(ctx).bodyWeightKg, 0.001)
+        assertEquals(181.0, ProfileStore(ctx).heightCm)
+        assertEquals(1990, ProfileStore(ctx).birthYear)
+        assertEquals(de.gymtracker.core.nutrition.ActivityLevel.HIGH, ProfileStore(ctx).activity)
         assertEquals(1, restarts)
 
         // Vorheriger Stand liegt als Sicherheitskopie bereit.
@@ -204,32 +207,36 @@ class BackupManagerTest {
         assertTrue(ctx.getSharedPreferences("other", Context.MODE_PRIVATE).all.isEmpty())
     }
 
-    // Sicherungen aus der App-Version mit Datenbank 1 bleiben wiederherstellbar (Migration auf der Kopie vor dem Austausch).
-    private fun v1Backup(hash: String? = null): ByteArray {
+    // Sicherungen älterer Datenbankversionen bleiben wiederherstellbar (Migration auf der Kopie vor dem Austausch).
+    private fun oldBackup(version: Int, hash: String? = null): ByteArray {
         val good = entries(exportBytes())
-        val tmp = File(ctx.cacheDir, "v1.db")
-        de.gymtracker.data.db.V1Schema.create(tmp, exerciseName = "Aus Version 1")
+        val tmp = File(ctx.cacheDir, "old.db")
+        de.gymtracker.data.db.OldSchema(version).create(tmp, exerciseName = "Aus Version $version")
         if (hash != null) SQLiteDatabase.openDatabase(tmp.path, null, SQLiteDatabase.OPEN_READWRITE).use {
             it.execSQL("UPDATE room_master_table SET identity_hash = '$hash' WHERE id = 42")
         }
         val manifest = org.json.JSONObject(String(good.getValue("manifest.json")))
-            .put("dbVersion", 1).put("identityHash", hash ?: de.gymtracker.data.db.V1Schema.identityHash)
+            .put("dbVersion", version).put("identityHash", hash ?: de.gymtracker.data.db.OldSchema(version).identityHash)
         return zipOf(good + ("gymtracker.db" to tmp.readBytes()) + ("manifest.json" to manifest.toString().toByteArray()))
     }
 
     @Test
-    fun version1BackupIsRestoredAndMigrated() {
+    fun backupsOfAllOlderVersionsAreRestoredAndMigrated() {
         addExercise("Aktuell")
-        restore(v1Backup())
-        manager.restartApp()
-        db = openDb() // Room migriert beim Öffnen nicht mehr, die Kopie wurde schon migriert
-        assertEquals(listOf("Aus Version 1"), names(db))
-        assertEquals(GymDatabase.VERSION, db.openHelper.readableDatabase.version)
-        assertEquals(0, runBlocking { db.bodyMetricDao().count() })
+        // Schlägt fehl, wenn nach einer Schemaänderung der Hash der Vorversion in BackupManager fehlt.
+        for (version in 1 until GymDatabase.VERSION) {
+            restore(oldBackup(version))
+            db = openDb() // Room migriert beim Öffnen nicht mehr, die Kopie wurde schon migriert
+            manager = BackupManager(ctx, db, settings) { restarts++ }
+            assertEquals(listOf("Aus Version $version"), names(db))
+            assertEquals(GymDatabase.VERSION, db.openHelper.readableDatabase.version)
+            assertEquals(0, runBlocking { db.bodyMetricDao().count() })
+            assertEquals(null, runBlocking { db.nutritionDao().latestTarget() })
+        }
     }
 
     @Test
     fun version1BackupWithForeignSchemaIsRejected() {
-        assertRejected(v1Backup(hash = "00000000000000000000000000000000"), "Datenbankschema")
+        assertRejected(oldBackup(1, hash = "00000000000000000000000000000000"), "Datenbankschema")
     }
 }

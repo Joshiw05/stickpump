@@ -647,3 +647,33 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - R8 warnt zu `SkipToLookaheadElement` (Compose Animation). Die Klasse gehört zu `scaleToBounds`; die App nutzt nur `RemeasureToBounds`. Bei Umstieg auf `scaleToBounds` erneut prüfen.
 - Verkleinerter `fast`-Build im Emulator (Android 11, ohne Bildausgabe, nur Bedienelemente und Log geprüft) durchgeklickt. Danach hat der Nutzer die Test-APK auf dem eigenen Gerät größtenteils getestet, ohne Probleme. Offen: Google Drive mit der signierten Version.
 - Umgebung: dl.google.com ist erreichbar, `scripts/setup_android_sdk.sh` funktioniert; zusätzlich `platforms;android-36` nötig.
+
+## Ernährung E1 und E2 – Logik und Daten (kompiliert, Unit-Tests grün, nie auf Gerät; noch ohne Oberfläche und ohne Versionserhöhung)
+- Entscheidungen mit dem Nutzer: Kalorien, Makros und Barcode; BLS 4.0 plus Open Food Facts Deutschland offline; Formel als Start, danach adaptiv;
+  wöchentlicher Check-in mit Bestätigung; Navigation nur "Heute" und "Coach"; Einrichtung per Assistent beim ersten Wechsel, Zurück bleibt möglich.
+- `:core` `nutrition` (frei von `java.*`): `EnergyNeeds` (Mifflin, mit Körperfett Cunningham statt des zuerst geplanten Katch-McArdle, weil an Freizeitsportlern
+  belegt; Ziel, Makros, Leitplanken), `NeedEstimator` (Bedarf aus Gewichtstrend und Tagebuch, nach Unsicherheit mit der Formel gewichtet, ohne gespeicherten
+  Zwischenstand), `NutritionCoach` (Check-in mit Begründungen, nutzt den Kraftvergleich aus `BodyComparisons`), `Food` (Nährwerte, Barcode-Prüfung, Suchabfrage).
+- Datenbank Version 6: `food_entry` (Nährwerte werden kopiert), `custom_food`, `calorie_target` (neueste Zeile gilt, dient auch als Check-in-Verlauf).
+  Größe, Geburtsjahr und Aktivität liegen im `ProfileStore` und sind Teil der Sicherung.
+- `FoodDatabase` (eigene, nur lesende Room-DB aus `assets/foods.db`, 24 MB, etwa 14 MB in der APK) liegt in `noBackupFilesDir`, weil sie sonst das 25-MB-Limit der Google-Sicherung sprengen würde.
+  Neu bauen: `scripts/build_foods.py`, dabei `FoodDatabase.VERSION` erhöhen.
+- Behobener Fehler: Sicherungen mit Datenbankversion 3 bis 5 wären nach dem Versionssprung abgelehnt worden (3 und 4 schon vorher). `BackupManagerTest` prüft jetzt alle alten Versionen.
+- Grenzen: Der Coach braucht mindestens 6 Wiegetage über 14 Tage und 70 % protokollierte Tage, nach einem Zielwechsel also frühestens nach drei Wochen.
+  Tage unter der Hälfte des Ruheumsatzes gelten als unvollständig. Open Food Facts ist von Nutzern gepflegt und kann falsche Werte enthalten.
+- Oberfläche: siehe E3 bis E6.
+
+## Ernährung E3 bis E6 – Oberfläche (kompiliert, Tests grün, in Robolectric durchgeklickt, nie auf Gerät; Version 4.0.0-beta)
+- Vom Nutzer gewählte Vorschauen: 1A Runder Icon-Button, 2B Balken, 3A Floribär spricht, 4A eine Frage pro Seite, 5A eigene Suchseite, 6A Vollbild-Kamera,
+  7A zwei Karten im Onboarding, 8 Startbereich mit "Zuletzt benutzt".
+- `ui/nutrition/AppParts`: Hülle um `AppNav` und `NutritionNav`, flache Welle aus der Ecke des Buttons als Überblende (700 ms, ohne Farbtönung, vom Nutzer aus zwei Vorschauen gewählt). Nur der sichtbare Teil ist in der Komposition.
+  Farben wie im Workout (Wunsch des Nutzers, statt der grünlichen Flächen der Vorschau).
+  Zurück auf "Heute" führt ins Workout. Benachrichtigung eines laufenden Trainings öffnet immer das Workout.
+- Einrichtung (`NutritionSetupScreen`) mit denselben Seiten im Onboarding und über "Angaben und Ziel ändern" (Einstellungen, Coach). Eingetipptes Gewicht wird auch als Messung gespeichert.
+  Bleibt das Ziel gleich, beginnt die Eingewöhnung des Coachs nicht neu.
+- "Heute" zeigt für frühere Tage das damals gültige Ziel. Tippen auf eine Mahlzeit klappt die Einträge zum Ändern und Löschen auf.
+- Barcode: CameraX und ZXing (offline, ohne Google-Dienste). Kamera-Berechtigung wird erst beim Scan erfragt. Unbekannte Codes lassen sich als eigenes Lebensmittel anlegen.
+- Tests: `NutritionFlowTest` bedient die echte App (wechseln, abbrechen, einrichten, suchen, eintragen, Coach, zurück), `NutritionRenderTest` zeichnet Ansichten nach
+  `app/build/ui-previews`, `BarcodeDecoderTest` liest erzeugte Codes in beiden Ausrichtungen.
+- Nicht prüfbar ohne Gerät: Kamerabild und echter Scan, Flüssigkeit der Überblende, Tastaturverhalten.
+- Offen: Gerätetest, echte Screenshots der Ernährung im README.

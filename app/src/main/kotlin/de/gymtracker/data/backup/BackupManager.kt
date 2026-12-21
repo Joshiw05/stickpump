@@ -196,7 +196,7 @@ class BackupManager @Inject constructor(
             // Ältere Sicherungen: Tabellen, die erst später dazukamen, dürfen fehlen; das Schema muss exakt dem
             // bekannten Stand dieser Version entsprechen. Die Migration passiert danach auf der Kopie (migrateStaged).
             val older = version != GymDatabase.VERSION
-            val allowedMissing = if (older) TABLES_ADDED_AFTER[version].orEmpty() else emptySet()
+            val allowedMissing = TABLE_ADDED_IN.filterValues { it > version }.keys
             val missing = expectedTables - allowedMissing - tableNames(d)
             if (missing.isNotEmpty()) throw BackupException("In der Sicherung fehlen Tabellen: ${missing.sorted().joinToString()}")
             val hashOk = if (older) identityHash(d) == LEGACY_IDENTITY_HASHES[version] else identityHash(d) == expectedHash
@@ -321,10 +321,13 @@ class BackupManager @Inject constructor(
         private val LEGACY_IDENTITY_HASHES = mapOf(
             1 to "87c882c9e63777385124da06027a61a4",
             2 to "023486d5d2f35868ac6b0311fc0684bc",
+            3 to "8126577b1580d77ffe066b277050cf46",
+            4 to "8126577b1580d77ffe066b277050cf46",
+            5 to "d278f6468fca95607e3f8ef7c7a0c68d",
         )
 
-        /** Tabellen, die in der Version danach hinzukamen und in älteren Sicherungen fehlen dürfen. */
-        private val TABLES_ADDED_AFTER = mapOf(1 to setOf("body_metric"), 2 to emptySet())
+        /** Tabellen mit der Version, in der sie hinzukamen. In älteren Sicherungen dürfen sie fehlen. */
+        private val TABLE_ADDED_IN = mapOf("body_metric" to 2, "food_entry" to 6, "custom_food" to 6, "calorie_target" to 6)
         private const val MAX_DB_BYTES = 512L * 1024 * 1024
         private const val MAX_JSON_BYTES = 1L * 1024 * 1024
         private const val MAX_PREF_STRING = 8_192
@@ -336,8 +339,15 @@ class BackupManager @Inject constructor(
                 "warmupRestSeconds" to PrefType.INT,
                 "secondaryWeight" to PrefType.FLOAT,
                 "landmarks" to PrefType.STRING,
+                "startArea" to PrefType.STRING,
             ),
-            "profile" to mapOf("bodyWeightKg" to PrefType.FLOAT, "sex" to PrefType.STRING),
+            "profile" to mapOf(
+                "bodyWeightKg" to PrefType.FLOAT,
+                "sex" to PrefType.STRING,
+                "heightCm" to PrefType.FLOAT,
+                "birthYear" to PrefType.INT,
+                "activity" to PrefType.STRING,
+            ),
             de.gymtracker.data.body.BodyAnalysisStore.PREFS to mapOf(
                 de.gymtracker.data.body.BodyAnalysisStore.KEY_PHASES to PrefType.STRING,
                 de.gymtracker.data.body.BodyAnalysisStore.KEY_CENTER to PrefType.FLOAT,

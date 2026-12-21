@@ -1,15 +1,34 @@
 package de.gymtracker.ui.onboarding
 
+import de.gymtracker.ui.nutrition.AppPart
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class OnboardingFlowTest {
+    private val both = AppPart.entries.toSet()
+    private val start = listOf(OnboardingPage.WELCOME, OnboardingPage.RESTORE, OnboardingPage.PARTS)
+
     @Test
-    fun restoreComesRightAfterWelcome() {
-        assertEquals(OnboardingPage.WELCOME, OnboardingFlow.page(0))
-        assertEquals(OnboardingPage.RESTORE, OnboardingFlow.page(1))
+    fun partsDecideWhichPagesFollow() {
+        assertEquals(OnboardingPage.entries.toList(), OnboardingFlow.pages(both))
+        assertEquals(
+            start + listOf(OnboardingPage.ABOUT, OnboardingPage.PLAN, OnboardingPage.HEALTH, OnboardingPage.BACKUP, OnboardingPage.DONE),
+            OnboardingFlow.pages(setOf(AppPart.WORKOUT)),
+        )
+        val nutrition = OnboardingFlow.pages(setOf(AppPart.NUTRITION))
+        assertEquals(start, nutrition.take(3))
+        assertFalse(OnboardingPage.PLAN in nutrition)
+        assertEquals(4, nutrition.count { it.nutrition != null })
+    }
+
+    @Test
+    fun atLeastOnePartStaysSelected() {
+        val one = OnboardingFlow.toggle(both, AppPart.WORKOUT)
+        assertEquals(setOf(AppPart.NUTRITION), one)
+        assertEquals(one, OnboardingFlow.toggle(one, AppPart.NUTRITION))
+        assertEquals(both, OnboardingFlow.toggle(one, AppPart.WORKOUT))
     }
 
     @Test
@@ -20,14 +39,11 @@ class OnboardingFlowTest {
     }
 
     @Test
-    fun otherStepsCanBeSkippedOneAtATime() {
+    fun otherStepsCanBeSkipped() {
         listOf(OnboardingPage.WELCOME, OnboardingPage.RESTORE, OnboardingPage.PLAN, OnboardingPage.HEALTH, OnboardingPage.BACKUP).forEach {
             assertTrue(OnboardingFlow.showSkip(it), it.name)
             assertTrue(OnboardingFlow.canAdvance(it, sexChosen = false), it.name)
-            // Überspringen = genau ein Schritt weiter
-            assertEquals(it.ordinal + 1, OnboardingFlow.next(it.ordinal))
         }
         assertFalse(OnboardingFlow.showSkip(OnboardingPage.DONE))
-        assertEquals(OnboardingFlow.count - 1, OnboardingFlow.next(OnboardingFlow.count - 1))
     }
 }

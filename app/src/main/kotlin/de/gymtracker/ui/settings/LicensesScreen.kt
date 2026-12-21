@@ -62,6 +62,8 @@ val LICENSE_ENTRIES = listOf(
         "Oberfläche, lokale Datenbank, Navigation, geplante automatische Sicherung.",
         "developer.android.com/jetpack",
     ),
+    LicenseEntry("CameraX", "Apache License 2.0", "Kamerabild für den Barcode-Scan. Bilder werden nur im Speicher ausgewertet und nie gespeichert.", "developer.android.com/media/camera/camerax"),
+    LicenseEntry("ZXing (core 3.5.3)", "Apache License 2.0", "Erkennt Barcodes im Kamerabild, vollständig auf dem Gerät.", "github.com/zxing/zxing"),
     LicenseEntry("Dagger und Hilt", "Apache License 2.0", "Dependency Injection.", "dagger.dev"),
     LicenseEntry("Kotlin und kotlinx.coroutines", "Apache License 2.0", "Programmiersprache und Nebenläufigkeit.", "kotlinlang.org"),
     LicenseEntry(
@@ -76,6 +78,27 @@ val LICENSE_ENTRIES = listOf(
             "J Physiol Anthropol, Tanita BC-418): Tag-zu-Tag ca. 1 %-Punkt, Woche ca. 1,2 %-Punkte. Abnahmetempo 0,5–1 % pro Woche: " +
             "Helms et al. 2014 (JISSN). Zunahmetempo 0,25–0,5 % pro Woche: Iraki et al. 2019 (Sports). Schwelle 1 %-Punkt, " +
             "Ausreißer-Grenze 2 %-Punkte, Kraft-Schwelle 2,5 % und die Phasenerkennung sind eigene Festlegungen.",
+    ),
+    LicenseEntry(
+        "Bundeslebensmittelschlüssel (BLS) 4.0",
+        "CC BY 4.0, Max Rubner-Institut",
+        "Nährwerte von 7.137 Grundlebensmitteln und Gerichten, gerundet und auf Kalorien und Makros gekürzt. Max Rubner-Institut (2025): " +
+            "Bundeslebensmittelschlüssel (BLS), Version 4.0 – Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0.",
+        "blsdb.de",
+    ),
+    LicenseEntry(
+        "Open Food Facts",
+        "Open Database License (ODbL) 1.0, Inhalte Database Contents License 1.0",
+        "Rund 238.000 in Deutschland verkaufte Produkte mit Barcode und Nährwerten, © Open Food Facts contributors. Auszug vom 21.12.2026; " +
+            "die daraus erzeugte Datenbank steht ebenfalls unter ODbL und liegt mit dem Skript im Quellcode der App. Angaben ohne Gewähr.",
+        "openfoodfacts.org",
+    ),
+    LicenseEntry(
+        "Kalorienbedarf und Coach: Studien",
+        "Wissenschaftliche Veröffentlichungen, nur Zahlen als Fakten zitiert",
+        "Ruheumsatz: Mifflin et al. 1990, mit Körperfett Cunningham (geprüft von ten Haaf und Weijs 2014). Bedarf aus dem Gewichtsverlauf: Prinzip nach " +
+            "Sanghvi et al. 2015. Tempo: Helms et al. 2014, Iraki et al. 2019. Eiweiß: Morton et al. 2018. Zeitfenster, Schrittgrößen und " +
+            "Untergrenzen sind eigene Festlegungen. Kein Ersatz für ärztlichen Rat.",
     ),
     LicenseEntry(
         "Referenzprojekte",

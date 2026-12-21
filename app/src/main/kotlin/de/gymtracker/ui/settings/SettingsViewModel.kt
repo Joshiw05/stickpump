@@ -16,8 +16,14 @@ import de.gymtracker.data.io.CsvImportSummary
 import de.gymtracker.data.io.WorkoutCsvRepository
 import de.gymtracker.data.settings.AppSettings
 import de.gymtracker.data.settings.SettingsStore
+import de.gymtracker.data.settings.StartArea
+import de.gymtracker.core.workout.NumberInput
+import de.gymtracker.ui.nutrition.nutritionLabel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -37,12 +43,21 @@ class SettingsViewModel @Inject constructor(
     private val store: SettingsStore,
     private val backup: BackupManager,
     private val csv: WorkoutCsvRepository,
+    nutrition: de.gymtracker.data.nutrition.NutritionRepository,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = store.settings
     val backupState = MutableStateFlow<BackupUi>(BackupUi.Idle)
 
+    /** Angaben der Ernährung in einer Zeile, null = noch nicht eingerichtet. */
+    val nutritionSummary: StateFlow<String?> = nutrition.observeTarget().map { t ->
+        val d = nutrition.setupDraft()
+        if (t == null || d.heightCm == null) null
+        else "${t.goal.nutritionLabel} · ${NumberInput.formatWeight(d.heightCm).replace('.', ',')} cm · ${d.activity.label}"
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun setStartArea(area: StartArea) = store.setStartArea(area)
     fun setUnit(unit: WeightUnit) = store.setUnit(unit)
     fun setRestSeconds(seconds: Int) = store.setRestSeconds(seconds)
     fun setShowRir(show: Boolean) = store.setShowRir(show)

@@ -40,4 +40,27 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
     }
 }
 
-val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+/** 5 -> 6: Ernährung (Tagebuch, eigene Lebensmittel, Tagesziele). */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        val nutrients = "`kcal` REAL NOT NULL, `proteinG` REAL NOT NULL, `carbsG` REAL NOT NULL, `fatG` REAL NOT NULL"
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `food_entry` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `day` INTEGER NOT NULL, " +
+                "`meal` TEXT NOT NULL, `name` TEXT NOT NULL, `amountG` REAL NOT NULL, `foodId` INTEGER, `customFoodId` INTEGER, $nutrients)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_food_entry_day` ON `food_entry` (`day`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `custom_food` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, " +
+                "`portionG` REAL, `barcode` TEXT, $nutrients)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_custom_food_barcode` ON `custom_food` (`barcode`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `calorie_target` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `day` INTEGER NOT NULL, " +
+                "`goal` TEXT NOT NULL, `goalSinceDay` INTEGER NOT NULL, `kcal` INTEGER NOT NULL, `proteinG` INTEGER NOT NULL, " +
+                "`carbsG` INTEGER NOT NULL, `fatG` INTEGER NOT NULL, `maintenanceKcal` INTEGER NOT NULL, `source` TEXT NOT NULL)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_calorie_target_day` ON `calorie_target` (`day`)")
+    }
+}
+
+val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)

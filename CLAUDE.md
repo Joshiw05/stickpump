@@ -37,10 +37,17 @@ Module: `:app` (UI, Room, Hilt) und `:core` (Domain, reine Logik).
 3. Auswertung
    - Dashboard, Levels-Body-Map (Stärke-Level je Muskelgruppe), Volumenübersicht pro
      Körperpartie, nachträgliches Bearbeiten und Eintragen der Historie.
+4. Ernährung (zweiter App-Teil, offline wie der Rest)
+   - Tagebuch mit Kalorien und Makros, Suche in der mitgelieferten Datenbank (BLS 4.0 und Open Food Facts
+     Deutschland), eigene Lebensmittel, Barcode-Scan mit Offline-Abfrage.
+   - Kalorienziel für Abnehmen, Halten, Aufbauen: Start aus der Formel, danach aus Gewichtsverlauf und Tagebuch.
+   - Coach Floribär: wöchentlicher Check-in mit begründetem Vorschlag, der erst nach Bestätigung gilt.
+   - Navigation nur "Heute" und "Coach". Wechsel über einen Button in der Ecke, Einrichtung beim ersten Wechsel.
 
 ## Nicht-Ziele
 Kein automatisch programmiertes Conditioning, keine Mobility, kein Power-/Explosivtraining.
-Cardio wird nur geloggt. Keine Ernährung, kein Social, keine Cloud.
+Cardio wird nur geloggt. Kein Social, keine Cloud.
+(Ernährung war bis Dezember 2026 ein Nicht-Ziel und ist seitdem ein eigener App-Teil, siehe Funktionsumfang 4.)
 
 ## Domain-Regeln (verbindlich)
 - Satztypen: WORKING, WARMUP, DROP. Teilwiederholungen separat zählen.
@@ -56,6 +63,9 @@ Cardio wird nur geloggt. Keine Ernährung, kein Social, keine Cloud.
   Level je Muskelgruppe aus dem besten geschätzten 1RM (Epley). Keine proprietären
   Tabellen kopieren. Quelle in `docs/DATA_SOURCES.md` dokumentieren.
 - Alle Gewichte intern in kg, Anzeige umschaltbar (kg/lb).
+- Ernährung: Der Coach ändert nie etwas von allein. Leitplanken (kein Defizit bei BMI unter 18,5 oder unter 18 Jahren,
+  höchstens 25 % Defizit, Untergrenze 1200/1500 kcal, höchstens 250 kcal Änderung pro Woche) nicht aufweichen.
+- `core/nutrition` bleibt frei von `java.*` (Tage als Epoch-Tag), damit eine spätere iOS-Variante möglich ist.
 
 ## Referenz-Repos (nur lesen, flach geklont, liegen außerhalb des Projekts)
 | Pfad | Zweck | Lizenz |
@@ -105,6 +115,14 @@ Demo-Videos: keine freie Quelle bekannt. Datenmodell sieht eigene Links/lokale D
    (SVG-Pfade nach Compose konvertieren), Historie nachträglich bearbeiten/eintragen.
 10. Feinschliff: Backup/Restore, Einstellungen (Einheiten, Timer, Landmarks),
     Accessibility, Release-Build, Lizenz-/Attributionsseite. (erledigt, siehe docs/PROGRESS.md)
+
+Ernährung (Nummern E1 bis E6, weil PROGRESS.md 11 bis 18 schon anders vergibt). UI immer erst nach Vorschau-Varianten und Auswahl:
+E1. Logik in `:core`: Bedarf, Ziel, Coach. (erledigt)
+E2. Datenmodell, Lebensmitteldatenbank, Repositories. (erledigt)
+E3. Wechsel zwischen den App-Teilen, Startbereich-Einstellung, Onboarding-Auswahl, Einrichtung Ernährung. (erledigt)
+E4. "Heute": Tagesbilanz, Mahlzeiten, Suche, eigene Lebensmittel. (erledigt)
+E5. Barcode-Scan. (erledigt, nie auf Gerät)
+E6. Coach Floribär: Check-in, Posen, Verlauf. (erledigt) Danach Feinschliff, README, Beta-Release.
 
 Release-Signatur: Der Schlüssel liegt NICHT im Repo, sondern in `../signing/` (neben dem Projektordner,
 `keystore.properties` mit storeFile/storePassword/keyAlias/keyPassword). Ohne diese Datei entsteht ein unsignierter Release-APK.

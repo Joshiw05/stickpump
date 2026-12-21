@@ -10,6 +10,9 @@ import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.repo.ProgramRepository
 import de.gymtracker.data.seed.ExerciseSeeder
 import de.gymtracker.data.settings.OnboardingStore
+import de.gymtracker.data.settings.SettingsStore
+import de.gymtracker.data.settings.StartArea
+import de.gymtracker.ui.nutrition.AppPart
 import de.gymtracker.data.stats.ProfileStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,6 +40,7 @@ class OnboardingViewModelTest {
     private lateinit var programs: ProgramRepository
     private lateinit var profile: ProfileStore
     private lateinit var vm: OnboardingViewModel
+    private lateinit var settings: SettingsStore
 
     @Before
     fun setUp() = runTest {
@@ -46,7 +50,9 @@ class OnboardingViewModelTest {
         ExerciseSeeder(ctx, db, de.gymtracker.data.machines.MachineCatalog(ctx)).seedIfNeeded()
         programs = ProgramRepository(db)
         profile = ProfileStore(ctx)
-        vm = OnboardingViewModel(OnboardingStore(ctx), programs, profile)
+        ctx.getSharedPreferences(SettingsStore.PREFS, 0).edit().clear().commit()
+        settings = SettingsStore(ctx)
+        vm = OnboardingViewModel(OnboardingStore(ctx), programs, profile, settings)
         de.gymtracker.AppState.openProgramRequest.value = null
     }
 
@@ -64,6 +70,15 @@ class OnboardingViewModelTest {
     fun sexChoiceIsStoredInProfile() {
         vm.setSex(Sex.FEMALE)
         assertEquals(Sex.FEMALE, profile.sex)
+    }
+
+    @Test
+    fun onlyNutritionBecomesTheStartArea() {
+        vm.finish()
+        assertEquals(StartArea.WORKOUT, settings.current.startArea)
+        vm.togglePart(AppPart.WORKOUT)
+        vm.finish()
+        assertEquals(StartArea.NUTRITION, SettingsStore(ctx).current.startArea)
     }
 
     @Test

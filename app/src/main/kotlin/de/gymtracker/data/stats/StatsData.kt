@@ -3,6 +3,8 @@ package de.gymtracker.data.stats
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.gymtracker.core.model.Muscle
+import de.gymtracker.core.nutrition.ActivityLevel
+import de.gymtracker.core.nutrition.EnergyProfile
 import de.gymtracker.core.stats.LiftGroup
 import de.gymtracker.core.stats.Sex
 import de.gymtracker.core.stats.StrengthStandard
@@ -109,12 +111,34 @@ class ProfileStore @Inject constructor(@ApplicationContext context: Context) {
         get() = runCatching { Sex.valueOf(prefs.getString(KEY_SEX, null) ?: Sex.MALE.name) }.getOrDefault(Sex.MALE)
         set(value) = prefs.edit().putString(KEY_SEX, value.name).apply()
 
+    /** Körpergröße für den Kalorienbedarf, null = noch nicht eingerichtet. */
+    var heightCm: Double?
+        get() = prefs.getFloat(KEY_HEIGHT, 0f).toDouble().takeIf { it in EnergyProfile.HEIGHT_RANGE_CM }
+        set(value) {
+            require(value != null && value in EnergyProfile.HEIGHT_RANGE_CM) { "Größe außerhalb von ${EnergyProfile.HEIGHT_RANGE_CM} cm" }
+            prefs.edit().putFloat(KEY_HEIGHT, value.toFloat()).apply()
+        }
+
+    var birthYear: Int?
+        get() = prefs.getInt(KEY_BIRTH_YEAR, 0).takeIf { it > 0 }
+        set(value) {
+            require(value != null && java.time.Year.now().value - value in EnergyProfile.AGE_RANGE) { "Alter außerhalb von ${EnergyProfile.AGE_RANGE}" }
+            prefs.edit().putInt(KEY_BIRTH_YEAR, value).apply()
+        }
+
+    var activity: ActivityLevel
+        get() = ActivityLevel.entries.firstOrNull { it.name == prefs.getString(KEY_ACTIVITY, null) } ?: ActivityLevel.MODERATE
+        set(value) = prefs.edit().putString(KEY_ACTIVITY, value.name).apply()
+
     companion object {
         const val DEFAULT_WEIGHT = 80.0
         const val MIN_WEIGHT = 30.0
         const val MAX_WEIGHT = 300.0
         private const val KEY_WEIGHT = "bodyWeightKg"
         private const val KEY_SEX = "sex"
+        private const val KEY_HEIGHT = "heightCm"
+        private const val KEY_BIRTH_YEAR = "birthYear"
+        private const val KEY_ACTIVITY = "activity"
         private const val KEY_SOURCE = "weightSource"
         private const val KEY_AT = "weightAtMs"
         private const val SOURCE_MANUAL = "MANUAL"

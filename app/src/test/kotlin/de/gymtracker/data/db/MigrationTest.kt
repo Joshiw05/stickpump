@@ -25,7 +25,7 @@ class MigrationTest {
 
     @Test
     fun migrationFrom1ToCurrentKeepsDataAddsBodyMetricAndEnglishName() {
-        V1Schema.create(file, exerciseName = "Kniebeuge")
+        OldSchema(1).create(file, exerciseName = "Kniebeuge")
         val db = Room.databaseBuilder(ctx, GymDatabase::class.java, "migration-test.db")
             .addMigrations(*ALL_MIGRATIONS).allowMainThreadQueries().build()
         try {
@@ -55,6 +55,18 @@ class MigrationTest {
                     ),
                 )
                 assertEquals(3, dao.count())
+            }
+            // 5 -> 6: Ernährungstabellen sind da und benutzbar
+            runBlocking {
+                val food = db.nutritionDao()
+                food.insertEntry(
+                    de.gymtracker.data.db.entity.FoodEntryEntity(
+                        day = 1, meal = de.gymtracker.core.nutrition.Meal.LUNCH, name = "Reis", amountG = 200.0,
+                        per100 = de.gymtracker.core.nutrition.Nutrients(112.0, 2.0, 25.0, 0.2),
+                    ),
+                )
+                assertEquals(224.0, food.kcalPerDay(0).single().kcal, 0.001)
+                assertEquals(null, food.latestTarget())
             }
             assertEquals(de.gymtracker.data.db.GymDatabase.VERSION, db.openHelper.readableDatabase.version)
         } finally {

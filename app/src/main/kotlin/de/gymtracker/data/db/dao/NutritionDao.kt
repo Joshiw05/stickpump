@@ -1,0 +1,54 @@
+package de.gymtracker.data.db.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
+import de.gymtracker.data.db.entity.CalorieTargetEntity
+import de.gymtracker.data.db.entity.CustomFoodEntity
+import de.gymtracker.data.db.entity.FoodEntryEntity
+import kotlinx.coroutines.flow.Flow
+
+data class DayKcal(val day: Long, val kcal: Double)
+
+@Dao
+interface NutritionDao {
+    @Insert suspend fun insertEntry(entry: FoodEntryEntity): Long
+    @Update suspend fun updateEntry(entry: FoodEntryEntity)
+    @Query("DELETE FROM food_entry WHERE id = :id") suspend fun deleteEntry(id: Long)
+
+    @Query("SELECT * FROM food_entry WHERE day = :day ORDER BY meal, id")
+    fun observeDay(day: Long): Flow<List<FoodEntryEntity>>
+
+    @Query("SELECT day, SUM(kcal * amountG / 100) AS kcal FROM food_entry WHERE day >= :fromDay GROUP BY day ORDER BY day")
+    suspend fun kcalPerDay(fromDay: Long): List<DayKcal>
+
+    /** Zuletzt gegessene Lebensmittel, je Name nur der neueste Eintrag. */
+    @Query("SELECT * FROM food_entry WHERE id IN (SELECT MAX(id) FROM food_entry GROUP BY name) ORDER BY id DESC LIMIT :limit")
+    suspend fun recentEntries(limit: Int): List<FoodEntryEntity>
+
+    @Insert suspend fun insertCustomFood(food: CustomFoodEntity): Long
+    @Update suspend fun updateCustomFood(food: CustomFoodEntity)
+    @Query("DELETE FROM custom_food WHERE id = :id") suspend fun deleteCustomFood(id: Long)
+
+    @Query("SELECT * FROM custom_food ORDER BY name COLLATE NOCASE")
+    suspend fun customFoods(): List<CustomFoodEntity>
+
+    @Query("SELECT * FROM custom_food WHERE barcode = :barcode ORDER BY id DESC LIMIT 1")
+    suspend fun customFoodByBarcode(barcode: String): CustomFoodEntity?
+
+    @Insert suspend fun insertTarget(target: CalorieTargetEntity): Long
+
+    @Query("SELECT * FROM calorie_target ORDER BY id DESC LIMIT 1")
+    fun observeTarget(): Flow<CalorieTargetEntity?>
+
+    /** Ziel, das am [day] galt. Für Tage vor der Einrichtung das erste. */
+    @Query("SELECT * FROM calorie_target ORDER BY day <= :day DESC, CASE WHEN day <= :day THEN id ELSE -id END DESC LIMIT 1")
+    fun observeTargetOn(day: Long): Flow<CalorieTargetEntity?>
+
+    @Query("SELECT * FROM calorie_target ORDER BY id DESC LIMIT 1")
+    suspend fun latestTarget(): CalorieTargetEntity?
+
+    @Query("SELECT MAX(day) FROM calorie_target WHERE source IN ('COACH', 'COACH_KEPT')")
+    suspend fun lastCheckInDay(): Long?
+}

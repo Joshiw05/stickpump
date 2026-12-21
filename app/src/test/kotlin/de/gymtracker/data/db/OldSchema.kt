@@ -4,9 +4,9 @@ import android.database.sqlite.SQLiteDatabase
 import org.json.JSONObject
 import java.io.File
 
-/** Baut eine Datenbank im Stand von Schema-Version 1 aus dem exportierten `schemas/.../1.json` (für Migrations- und Backup-Tests). */
-object V1Schema {
-    private val schemaFile = File("schemas/de.gymtracker.data.db.GymDatabase/1.json")
+/** Baut eine Datenbank im Stand einer älteren [version] aus dem exportierten Schema (für Migrations- und Backup-Tests). */
+class OldSchema(private val version: Int) {
+    private val schemaFile = File("schemas/de.gymtracker.data.db.GymDatabase/$version.json")
 
     val identityHash: String get() = JSONObject(schemaFile.readText()).getJSONObject("database").getString("identityHash")
 
@@ -29,13 +29,13 @@ object V1Schema {
             d.execSQL("UPDATE room_master_table SET identity_hash = '$identityHash' WHERE id = 42")
             if (exerciseName != null) {
                 d.execSQL(
-                    "INSERT INTO exercise (name, equipment, category, instructions, imagePaths, notes, isCustom, isArchived) " +
-                        "VALUES ('$exerciseName', 'BARBELL', 'STRENGTH', '', '', '', 1, 0)",
+                    "INSERT INTO exercise (name, equipment, category, instructions, imagePaths, notes, isCustom, isArchived${if (version >= 3) ", nameEn" else ""}) " +
+                        "VALUES ('$exerciseName', 'BARBELL', 'STRENGTH', '', '', '', 1, 0${if (version >= 3) ", ''" else ""})",
                 )
             }
             // Gym mit Equipment im alten Format (ohne Hantelbank), für die Migration 3 -> 4
             d.execSQL("INSERT INTO gym_profile (name, equipment, isDefault, barWeightKg, ezBarWeightKg, platesKg, dumbbellMinKg, dumbbellMaxKg, dumbbellStepKg, cableStepKg) VALUES ('Alt', 'BARBELL' || char(31) || 'DUMBBELL', 1, 20, 10, '', 2, 40, 2, 5)")
-            d.execSQL("PRAGMA user_version = 1")
+            d.execSQL("PRAGMA user_version = $version")
         }
     }
 }

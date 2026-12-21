@@ -1,0 +1,171 @@
+package de.gymtracker.ui.nutrition
+
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.unit.dp
+import de.gymtracker.data.nutrition.NutritionSetup
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import de.gymtracker.core.health.PhaseType
+import de.gymtracker.core.nutrition.CalorieTarget
+import de.gymtracker.core.nutrition.CheckIn
+import de.gymtracker.core.nutrition.CheckInStatus
+import de.gymtracker.core.nutrition.Meal
+import de.gymtracker.core.nutrition.Nutrients
+import de.gymtracker.data.db.entity.BodyMetricEntity
+import de.gymtracker.data.db.entity.CalorieTargetEntity
+import de.gymtracker.data.db.entity.FoodEntryEntity
+import de.gymtracker.data.db.entity.MetricSource
+import de.gymtracker.data.db.entity.TargetSource
+import de.gymtracker.data.nutrition.FoodItem
+import de.gymtracker.ui.onboarding.PartsPage
+import de.gymtracker.ui.theme.GymTrackerTheme
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.Duration
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.test.assertTrue
+
+/** Zeichnet die Ansichten der Ernährung mit Beispieldaten. Bilder landen in `app/build/ui-previews`. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], application = android.app.Application::class, qualifiers = "w390dp-h844dp-night-xhdpi")
+class NutritionRenderTest {
+    private val today = LocalDate.of(2026, 12, 21)
+    private val target = CalorieTargetEntity(1, today.toEpochDay(), PhaseType.CUT, today.toEpochDay() - 30, 2230, 176, 242, 62, 2840, TargetSource.SETUP)
+    private val oats = Nutrients(348.0, 13.2, 55.0, 6.7)
+    private fun entry(id: Long, meal: Meal, name: String, g: Double, n: Nutrients) = FoodEntryEntity(id, today.toEpochDay(), meal, name, g, n)
+    private val entries = listOf(
+        entry(1, Meal.BREAKFAST, "Hafer Flocken", 60.0, oats),
+        entry(2, Meal.BREAKFAST, "Skyr Natur (Arla)", 250.0, Nutrients(60.0, 11.0, 4.0, 0.2)),
+        entry(3, Meal.LUNCH, "Reis gekocht", 250.0, Nutrients(120.0, 2.5, 26.0, 0.3)),
+        entry(4, Meal.LUNCH, "Hähnchenbrustfilet", 200.0, Nutrients(110.0, 23.0, 0.0, 1.5)),
+        entry(5, Meal.SNACK, "Apfel roh", 150.0, Nutrients(58.0, 0.3, 12.0, 0.4)),
+    )
+
+    /** Rendert [content] und prüft, dass wirklich etwas gezeichnet wurde. */
+    private fun render(name: String, content: @Composable () -> Unit) {
+        shadowOf(RuntimeEnvironment.getApplication().packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA, true)
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        activity.setContent {
+            GymTrackerTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() } }
+        }
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        val metrics = activity.resources.displayMetrics
+        root.measure(View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY))
+        root.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        val bitmap = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bitmap))
+        val colors = (0 until bitmap.height step 7).flatMap { y -> (0 until bitmap.width step 7).map { x -> bitmap.getPixel(x, y) } }.toSet()
+        File("build/ui-previews").apply { mkdirs() }.resolve("$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertTrue(colors.size > 5, "$name ist leer")
+    }
+
+    @Test
+    fun today() = render("heute") { TodayContent(TodayState(today, today, entries, target), {}, {}, {}) }
+
+    @Test
+    @Config(qualifiers = "w390dp-h844dp-notnight-xhdpi")
+    fun todayLightAndOverTarget() = render("heute-hell") {
+        TodayContent(TodayState(today.minusDays(1), today, entries + entry(6, Meal.DINNER, "Pizza Margherita", 450.0, Nutrients(250.0, 10.0, 30.0, 9.0)), target), {}, {}, {})
+    }
+
+    @Test
+    fun addFood() = render("eintragen") {
+        FoodAddContent(
+            Meal.BREAKFAST, "Haferfl",
+            FoodAddState(results = listOf("Hafer Flocken" to "", "Köllnflocken Blütenzart" to "Kölln", "Zarte Haferflocken" to "Golden Bridge").map { FoodChoice(FoodItem(it.first, it.second, oats, 50.0)) }),
+            {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test
+    fun amount() = render("menge") { AmountContent("Hafer Flocken", "", oats, 60.0, listOf("1 Portion" to 50.0, "100 g" to 100.0, "Zuletzt" to 60.0), "Eintragen", {}) }
+
+    private fun coach(status: CheckInStatus, headline: String, reasons: List<String>, proposal: CalorieTarget?) = @Composable {
+        val now = LocalDate.now()
+        val weights = List(12) { i ->
+            val at = now.minusDays(24L - i * 2).atTime(7, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            BodyMetricEntity(i.toLong() + 1, timestampMs = at, weightKg = 82.2 - i * 0.18 + (i % 3) * 0.2, source = MetricSource.MANUAL)
+        }
+        CoachContent(
+            CoachState(target, CheckIn(status, headline, reasons, proposal), List(14) { now.minusDays(13L - it) to if (it == 5) 0 else 2100 + it * 23 % 300 }),
+            weights, busy = false, onAnswer = {}, onAddWeight = {}, onEditGoal = {}, animate = false,
+        )
+    }
+
+    @Test
+    fun coachChange() = render(
+        "coach-vorschlag",
+        coach(
+            CheckInStatus.CHANGE, "Iss etwas mehr: 2.400 kcal pro Tag.",
+            listOf(
+                "Du isst im Schnitt 2.230 kcal pro Tag, dein Gewicht sinkt im Trend um 0,56 kg (0,7 %) pro Woche. Daraus ergibt sich ein Bedarf von etwa 2.840 kcal.",
+                "Deine Kraft ist um 6,0 % gefallen. Ich nehme Tempo raus (0,5 % pro Woche), um Muskeln zu schützen.",
+            ),
+            CalorieTarget(2400, 176, 274, 67, 2840),
+        ),
+    )
+
+    @Test
+    fun onboardingParts() = render("onboarding-teile") {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { PartsPage(AppPart.entries.toSet(), {}) }
+    }
+
+    @Test
+    fun setupBody() = render("einrichtung-angaben") {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            NutritionSetupPage(NutritionStep.BODY, NutritionSetup(heightCm = 181.0, weightKg = 80.0, birthYear = 1996), null, {})
+        }
+    }
+
+    @Test
+    fun setupTarget() = render("einrichtung-startziel") {
+        Column(Modifier.padding(20.dp)) { NutritionSetupPage(NutritionStep.TARGET, NutritionSetup(), CalorieTarget(2230, 176, 242, 62, 2840), {}, animate = false) }
+    }
+
+    @Test
+    fun waveStartsEmptyAndCoversTheWholeScreen() {
+        val size = Size(780f, 1688f)
+        val corner = Offset(700f, 80f)
+        assertTrue(RevealWave(0f, corner, 2f).path(size).isEmpty)
+        val end = android.graphics.Region().apply {
+            setPath(RevealWave(1f, corner, 2f).path(size).asAndroidPath(), android.graphics.Region(0, 0, 780, 1688))
+        }
+        listOf(0 to 0, 779 to 0, 0 to 1687, 779 to 1687).forEach { (x, y) -> assertTrue(end.contains(x, y), "$x/$y") }
+    }
+
+    @Test
+    fun coachWaiting() = render("coach-wartet", coach(CheckInStatus.NOT_DUE, "Nächster Check-in in 5 Tagen.", emptyList(), null))
+
+    @Test
+    fun coachNeedsData() = render(
+        "coach-daten",
+        coach(CheckInStatus.NEEDS_DATA, "Ich brauche noch etwas mehr Daten. Dein Ziel bleibt so lange gleich.", listOf("Gewogen: 2 Tage über 5 Tage verteilt. Ich brauche mindestens 6 über 14 Tage."), null),
+    )
+}

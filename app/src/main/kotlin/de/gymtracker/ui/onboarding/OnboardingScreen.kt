@@ -69,38 +69,48 @@ import de.gymtracker.core.machines.Prop
 import de.gymtracker.core.model.ProgramGoal
 import de.gymtracker.ui.common.LabelWithInfo
 import de.gymtracker.ui.common.MotionAnimation
+import de.gymtracker.ui.nutrition.AppPart
+import de.gymtracker.ui.nutrition.NutritionSetupPage
+import de.gymtracker.ui.nutrition.NutritionSetupViewModel
 import de.gymtracker.ui.plans.label
 import de.gymtracker.ui.settings.AutoBackupViewModel
 import de.gymtracker.ui.settings.HealthSetupResult
 import de.gymtracker.ui.settings.rememberHealthConnectSetup
 
-private val PAGES get() = OnboardingFlow.count
-
 /**
- * Erststart: Begrüßung, Sicherung wiederherstellen, Mann/Frau, Trainingsplan, Health Connect, Sicherung, fertig.
- * "Überspringen" springt über den aktuellen Schritt; nur Mann/Frau ist Pflicht (siehe [OnboardingFlow]).
+ * Erststart: Begrüßung, Sicherung wiederherstellen, App-Teile, Mann/Frau, Trainingsplan, Health Connect, Ernährung, Sicherung, fertig.
+ * "Überspringen" springt über den aktuellen Schritt; Mann/Frau und die Angaben zur gewählten Ernährung sind Pflicht (siehe [OnboardingFlow]).
  */
 @Composable
-fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hiltViewModel()) {
+fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hiltViewModel(), nutrition: NutritionSetupViewModel = hiltViewModel()) {
     var page by rememberSaveable { mutableIntStateOf(0) }
     var forward by remember { mutableStateOf(true) }
     val sex by viewModel.sex.collectAsState()
-    val current = OnboardingFlow.page(page)
+    val parts by viewModel.parts.collectAsState()
+    val setup by nutrition.form.collectAsState()
+    val preview by nutrition.preview.collectAsState()
+    val pages = OnboardingFlow.pages(parts)
+    val current = pages[page.coerceIn(pages.indices)]
     fun go(to: Int) {
         forward = to > page
-        page = to.coerceIn(0, PAGES - 1)
+        page = to.coerceIn(pages.indices)
     }
     fun finish() {
-        viewModel.finish()
-        onFinished()
+        val done = { viewModel.finish(); onFinished() }
+        if (AppPart.NUTRITION in parts) nutrition.finish(done) else done()
+    }
+    androidx.compose.runtime.LaunchedEffect(current) {
+        // Erst hier laden: Health Connect kann das Gewicht auf der Seite davor geliefert haben.
+        if (current == OnboardingPage.NUTRITION_GOAL) nutrition.load()
+        if (current == OnboardingPage.NUTRITION_TARGET) nutrition.loadPreview()
     }
     BackHandler(enabled = page > 0) { go(page - 1) }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                PageDots(page, Modifier.weight(1f))
-                if (OnboardingFlow.showSkip(current)) TextButton(onClick = { go(OnboardingFlow.next(page)) }) { Text("Überspringen") }
+                PageDots(page, pages.size, Modifier.weight(1f))
+                if (OnboardingFlow.showSkip(current)) TextButton(onClick = { go(page + 1) }) { Text("Überspringen") }
             }
             AnimatedContent(
                 targetState = page,
@@ -115,22 +125,26 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    when (OnboardingFlow.page(p)) {
+                    val shown = pages[p.coerceIn(pages.indices)]
+                    when (shown) {
                         OnboardingPage.WELCOME -> WelcomePage()
                         OnboardingPage.RESTORE -> RestorePage()
-                        OnboardingPage.ABOUT -> AboutPage(viewModel)
+                        OnboardingPage.PARTS -> PartsPage(parts, viewModel::togglePart)
+                        OnboardingPage.ABOUT -> AboutPage(viewModel, onSex = { viewModel.setSex(it); nutrition.setSex(it) })
                         OnboardingPage.PLAN -> PlanPage(viewModel)
                         OnboardingPage.HEALTH -> HealthPage(viewModel)
                         OnboardingPage.BACKUP -> BackupPage()
-                        OnboardingPage.DONE -> DonePage(viewModel)
+                        OnboardingPage.DONE -> DonePage(viewModel, parts)
+                        OnboardingPage.NUTRITION_GOAL, OnboardingPage.NUTRITION_BODY, OnboardingPage.NUTRITION_ACTIVITY, OnboardingPage.NUTRITION_TARGET ->
+                            setup?.let { NutritionSetupPage(shown.nutrition!!, it, preview, nutrition::update) }
                     }
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (page > 0) OutlinedButton(onClick = { go(page - 1) }, modifier = Modifier.weight(1f)) { Text("Zurück") }
                 Button(
-                    onClick = { if (current.isLast) finish() else go(OnboardingFlow.next(page)) },
-                    enabled = OnboardingFlow.canAdvance(current, sexChosen = sex != null),
+                    onClick = { if (current.isLast) finish() else go(page + 1) },
+                    enabled = current.nutrition?.canAdvance(setup, preview) ?: OnboardingFlow.canAdvance(current, sexChosen = sex != null),
                     modifier = Modifier.weight(1f),
                 ) { Text(if (current.isLast) "Los geht's" else "Weiter") }
             }
@@ -139,9 +153,9 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
 }
 
 @Composable
-private fun PageDots(page: Int, modifier: Modifier = Modifier) {
+internal fun PageDots(page: Int, count: Int, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        repeat(PAGES) { i ->
+        repeat(count) { i ->
             val active = i == page
             val width by animateDpAsState(if (active) 22.dp else 8.dp, spring(dampingRatio = 0.7f), label = "dot-width")
             val color by animateColorAsState(
@@ -161,19 +175,31 @@ private fun WelcomePage() {
     }
     Text("Willkommen bei Stickpump", style = MaterialTheme.typography.headlineMedium)
     Text(
-        "Dein privates Trainingstagebuch für Kraft und Muskelaufbau. Alles bleibt auf deinem Gerät, ohne Konto und ohne Cloud-Zwang.",
+        "Dein privates Tagebuch für Krafttraining und Ernährung. Alles bleibt auf deinem Gerät, ohne Konto und ohne Cloud-Zwang.",
         style = MaterialTheme.typography.bodyLarge,
     )
     Text(
-        "In wenigen kurzen Schritten richten wir ein: ein paar Angaben zu dir, einen Trainingsplan, die Verbindung zu Health Connect und eine Sicherung deiner Daten. " +
-            "Hast du Stickpump schon benutzt, holst du im nächsten Schritt deine letzte Sicherung zurück. Bis auf Mann/Frau lässt sich jeder Schritt überspringen.",
+        "In wenigen kurzen Schritten richten wir ein: Training und Ernährung, wie du magst, die Verbindung zu Health Connect und eine Sicherung deiner Daten. " +
+            "Hast du Stickpump schon benutzt, holst du im nächsten Schritt deine letzte Sicherung zurück.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
 @Composable
-private fun AboutPage(viewModel: OnboardingViewModel) {
+internal fun PartsPage(parts: Set<AppPart>, onToggle: (AppPart) -> Unit) {
+    Text("Was möchtest du einrichten?", style = MaterialTheme.typography.headlineSmall)
+    Text(
+        "Was du jetzt weglässt, richtest du beim ersten Wechsel dorthin ein.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    ChoiceCard("Workout", "Pläne, Training und Kraft-Levels", AppPart.WORKOUT in parts, { onToggle(AppPart.WORKOUT) }, icon = AppPart.WORKOUT.icon)
+    ChoiceCard("Ernährung", "Kalorien, Makros und Coach Floribär", AppPart.NUTRITION in parts, { onToggle(AppPart.NUTRITION) }, icon = AppPart.NUTRITION.icon)
+}
+
+@Composable
+private fun AboutPage(viewModel: OnboardingViewModel, onSex: (de.gymtracker.core.stats.Sex) -> Unit) {
     val sex by viewModel.sex.collectAsState()
     Text("Über dich", style = MaterialTheme.typography.headlineSmall)
     Text(
@@ -187,7 +213,7 @@ private fun AboutPage(viewModel: OnboardingViewModel) {
                 title = label,
                 text = null,
                 selected = sex == value,
-                onClick = { viewModel.setSex(value) },
+                onClick = { onSex(value) },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -299,7 +325,7 @@ private fun PlanPage(viewModel: OnboardingViewModel) {
 
 /** Auswahlkarte mit Rahmen in der Akzentfarbe, wenn gewählt. */
 @Composable
-private fun ChoiceCard(title: String, text: String?, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth()) {
+internal fun ChoiceCard(title: String, text: String?, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth(), icon: ImageVector? = null) {
     val border by animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
         label = "choice-border",
@@ -310,6 +336,7 @@ private fun ChoiceCard(title: String, text: String?, selected: Boolean, onClick:
         border = androidx.compose.foundation.BorderStroke(if (selected) 2.dp else 1.dp, border),
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -470,7 +497,7 @@ private fun RestorePage(backup: AutoBackupViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun DonePage(viewModel: OnboardingViewModel) {
+private fun DonePage(viewModel: OnboardingViewModel, parts: Set<AppPart>) {
     val plan by viewModel.plan.collectAsState()
     var shown by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(Unit) { shown = true }
@@ -482,7 +509,8 @@ private fun DonePage(viewModel: OnboardingViewModel) {
     }
     Text("Alles bereit", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     Text(
-        if ((plan as? PlanState.Created)?.openBuilder == true) "Gleich öffnet sich dein leerer Plan im Editor. Füge dort Tage und Übungen hinzu."
+        if (AppPart.WORKOUT !in parts) "Dein Tagesziel steht. Tippe auf das Plus unten, um dein erstes Essen einzutragen."
+        else if ((plan as? PlanState.Created)?.openBuilder == true) "Gleich öffnet sich dein leerer Plan im Editor. Füge dort Tage und Übungen hinzu."
         else if (plan is PlanState.Created) "Dein Plan wartet auf der Startseite. Tippe auf das Plus unten, um dein erstes Training zu starten."
         else "Einen Plan kannst du jederzeit unter „Pläne“ erstellen oder aus einer Vorlage wählen.",
         style = MaterialTheme.typography.bodyLarge,
