@@ -42,4 +42,12 @@ class FoodTest {
         assertNull(FoodSearch.matchQuery(" - * \""))
         assertNull(FoodSearch.matchQuery("a"))
     }
+
+    @Test
+    fun mealFollowsTheClock() {
+        assertEquals(
+            listOf(Meal.SNACK, Meal.BREAKFAST, Meal.LUNCH, Meal.SNACK, Meal.DINNER, Meal.SNACK),
+            listOf(2, 7, 12, 15, 19, 23).map(Meal::forHour),
+        )
+    }
 }

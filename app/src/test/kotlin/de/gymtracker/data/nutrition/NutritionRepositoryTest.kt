@@ -49,11 +49,7 @@ class NutritionRepositoryTest {
     @After
     fun tearDown() = db.close()
 
-    private fun setUpProfile() {
-        profile.bodyWeightKg = 80.0
-        profile.heightCm = 180.0
-        profile.birthYear = 1996
-    }
+    private fun setup(goal: PhaseType) = NutritionSetup(goal, heightCm = 180.0, weightKg = 80.0, birthYear = 1996)
 
     @Test
     fun diaryAddsUpAndKeepsValues() = runTest {
@@ -74,11 +70,21 @@ class NutritionRepositoryTest {
     @Test
     fun setupNeedsProfileAndStoresFormulaTarget() = runTest {
         assertNull(repo.checkIn(start, zone))
-        assertFailsWith<IllegalStateException> { repo.setGoal(PhaseType.CUT, start) }
-        setUpProfile()
-        val t = repo.setGoal(PhaseType.CUT, start)
+        assertFailsWith<IllegalStateException> { repo.setUp(setup(PhaseType.CUT).copy(heightCm = null), start) }
+        assertNull(repo.setupDraft().weightKg) // nie eingegeben: der Standardwert gilt nicht als bekannt
+        repo.preview(setup(PhaseType.CUT), start)
+        assertNull(repo.observeTarget().first()) // die Vorschau speichert nichts
+        val t = repo.setUp(setup(PhaseType.CUT), start)
         assertEquals(2850, t.maintenanceKcal) // (800 + 1125 - 150 + 5) * 1,6
         assertEquals(t.kcal, repo.observeTarget().first()!!.kcal)
+        assertEquals(setup(PhaseType.CUT), repo.setupDraft())
+        assertEquals(listOf(80.0), db.bodyMetricDao().observeAll().first().map { it.weightKg })
+        repo.setUp(setup(PhaseType.BULK), start.plusDays(2)) // gleiches Gewicht: keine zweite Messung
+        assertEquals(1, db.bodyMetricDao().count())
+        // Jeder Tag zeigt das Ziel, das damals galt, Tage davor das erste.
+        suspend fun goalOn(d: Long) = repo.observeTarget(start.plusDays(d)).first()!!.goal
+        assertEquals(listOf(PhaseType.CUT, PhaseType.CUT, PhaseType.BULK), listOf(goalOn(-3), goalOn(1), goalOn(5)))
+        repo.setUp(setup(PhaseType.CUT), start)
         assertEquals(CheckInStatus.NOT_DUE, repo.checkIn(start.plusDays(3), zone)!!.status)
         assertEquals(CheckInStatus.NEEDS_DATA, repo.checkIn(start.plusDays(8), zone)!!.status)
     }
@@ -98,8 +104,7 @@ class NutritionRepositoryTest {
 
     @Test
     fun acceptedAndDeclinedCheckIns() = runTest {
-        setUpProfile()
-        val first = repo.setGoal(PhaseType.CUT, start)
+        val first = repo.setUp(setup(PhaseType.CUT), start)
         liveOnPlan(35, first.kcal.toDouble(), 0.0) // Gewicht steht: Bedarf liegt niedriger als die Formel
         val today = start.plusDays(28)
         val r = assertNotNull(repo.checkIn(today, zone))
@@ -118,7 +123,7 @@ class NutritionRepositoryTest {
         assertEquals(start.toEpochDay(), accepted.goalSinceDay)
 
         // Zielwechsel: der gelernte Bedarf bleibt, die Eingewöhnung beginnt neu.
-        val maintain = repo.setGoal(PhaseType.MAINTAIN, today.plusDays(8))
+        val maintain = repo.setUp(setup(PhaseType.MAINTAIN), today.plusDays(8))
         assertEquals(accepted.maintenanceKcal, maintain.kcal)
         assertEquals(CheckInStatus.NOT_DUE, repo.checkIn(today.plusDays(9), zone)!!.status)
     }

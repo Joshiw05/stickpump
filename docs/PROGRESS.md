@@ -649,4 +649,18 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Behobener Fehler: Sicherungen mit Datenbankversion 3 bis 5 wären nach dem Versionssprung abgelehnt worden (3 und 4 schon vorher). `BackupManagerTest` prüft jetzt alle alten Versionen.
 - Grenzen: Der Coach braucht mindestens 6 Wiegetage über 14 Tage und 70 % protokollierte Tage, nach einem Zielwechsel also frühestens nach drei Wochen.
   Tage unter der Hälfte des Ruheumsatzes gelten als unvollständig. Open Food Facts ist von Nutzern gepflegt und kann falsche Werte enthalten.
-- Offen: E3 bis E6 (Oberfläche), jeweils erst nach Auswahl einer Vorschau-Variante.
+- Oberfläche: siehe E3 bis E6.
+
+## Ernährung E3 bis E6 – Oberfläche (kompiliert, Tests grün, in Robolectric durchgeklickt, nie auf Gerät; noch ohne Versionserhöhung)
+- Vom Nutzer gewählte Vorschauen: 1A Runder Icon-Button, 2B Balken, 3A Floribär spricht, 4A eine Frage pro Seite, 5A eigene Suchseite, 6A Vollbild-Kamera,
+  7A zwei Karten im Onboarding, 8 Startbereich mit "Zuletzt benutzt".
+- `ui/nutrition/AppParts`: Hülle um `AppNav` und `NutritionNav`, Kreis-Überblende aus der Ecke des Buttons. Nur der sichtbare Teil ist in der Komposition.
+  Zurück auf "Heute" führt ins Workout. Benachrichtigung eines laufenden Trainings öffnet immer das Workout.
+- Einrichtung (`NutritionSetupScreen`) mit denselben Seiten im Onboarding und über "Angaben und Ziel ändern" (Einstellungen, Coach). Eingetipptes Gewicht wird auch als Messung gespeichert.
+  Bleibt das Ziel gleich, beginnt die Eingewöhnung des Coachs nicht neu.
+- "Heute" zeigt für frühere Tage das damals gültige Ziel. Tippen auf eine Mahlzeit klappt die Einträge zum Ändern und Löschen auf.
+- Barcode: CameraX und ZXing (offline, ohne Google-Dienste). Kamera-Berechtigung wird erst beim Scan erfragt. Unbekannte Codes lassen sich als eigenes Lebensmittel anlegen.
+- Tests: `NutritionFlowTest` bedient die echte App (wechseln, abbrechen, einrichten, suchen, eintragen, Coach, zurück), `NutritionRenderTest` zeichnet Ansichten nach
+  `app/build/ui-previews`, `BarcodeDecoderTest` liest erzeugte Codes in beiden Ausrichtungen.
+- Nicht prüfbar ohne Gerät: Kamerabild und echter Scan, Flüssigkeit der Überblende, Tastaturverhalten.
+- Offen: README mit Screenshots, Versionserhöhung und Beta-Release.

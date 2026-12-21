@@ -62,6 +62,8 @@ val LICENSE_ENTRIES = listOf(
         "Oberfläche, lokale Datenbank, Navigation, geplante automatische Sicherung.",
         "developer.android.com/jetpack",
     ),
+    LicenseEntry("CameraX", "Apache License 2.0", "Kamerabild für den Barcode-Scan. Bilder werden nur im Speicher ausgewertet und nie gespeichert.", "developer.android.com/media/camera/camerax"),
+    LicenseEntry("ZXing (core 3.5.3)", "Apache License 2.0", "Erkennt Barcodes im Kamerabild, vollständig auf dem Gerät.", "github.com/zxing/zxing"),
     LicenseEntry("Dagger und Hilt", "Apache License 2.0", "Dependency Injection.", "dagger.dev"),
     LicenseEntry("Kotlin und kotlinx.coroutines", "Apache License 2.0", "Programmiersprache und Nebenläufigkeit.", "kotlinlang.org"),
     LicenseEntry(

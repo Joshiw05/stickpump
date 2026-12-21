@@ -339,6 +339,7 @@ class BackupManager @Inject constructor(
                 "warmupRestSeconds" to PrefType.INT,
                 "secondaryWeight" to PrefType.FLOAT,
                 "landmarks" to PrefType.STRING,
+                "startArea" to PrefType.STRING,
             ),
             "profile" to mapOf(
                 "bodyWeightKg" to PrefType.FLOAT,

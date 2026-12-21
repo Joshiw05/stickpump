@@ -42,6 +42,10 @@ interface NutritionDao {
     @Query("SELECT * FROM calorie_target ORDER BY id DESC LIMIT 1")
     fun observeTarget(): Flow<CalorieTargetEntity?>
 
+    /** Ziel, das am [day] galt. Für Tage vor der Einrichtung das erste. */
+    @Query("SELECT * FROM calorie_target ORDER BY day <= :day DESC, CASE WHEN day <= :day THEN id ELSE -id END DESC LIMIT 1")
+    fun observeTargetOn(day: Long): Flow<CalorieTargetEntity?>
+
     @Query("SELECT * FROM calorie_target ORDER BY id DESC LIMIT 1")
     suspend fun latestTarget(): CalorieTargetEntity?
 

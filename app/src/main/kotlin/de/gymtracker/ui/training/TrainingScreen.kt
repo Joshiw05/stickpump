@@ -74,11 +74,14 @@ fun TrainingScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Text(
-                stringResource(R.string.dash_title),
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.semantics { heading() },
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.dash_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+                de.gymtracker.ui.nutrition.PartSwitchButton(de.gymtracker.ui.nutrition.AppPart.NUTRITION)
+            }
         }
         item {
             val r = running

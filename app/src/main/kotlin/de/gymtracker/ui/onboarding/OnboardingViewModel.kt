@@ -10,6 +10,7 @@ import de.gymtracker.data.db.dao.ProgramDao
 import de.gymtracker.data.db.dao.SessionDao
 import de.gymtracker.data.repo.ProgramRepository
 import de.gymtracker.data.settings.OnboardingStore
+import de.gymtracker.ui.nutrition.AppPart
 import de.gymtracker.ui.settings.HealthSetupResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -59,7 +60,16 @@ class OnboardingViewModel @Inject constructor(
     private val store: OnboardingStore,
     private val programs: ProgramRepository,
     private val profile: de.gymtracker.data.stats.ProfileStore,
+    private val settings: de.gymtracker.data.settings.SettingsStore,
 ) : ViewModel() {
+    private val _parts = MutableStateFlow(AppPart.entries.toSet())
+    /** App-Teile, die jetzt eingerichtet werden. */
+    val parts: StateFlow<Set<AppPart>> = _parts.asStateFlow()
+
+    fun togglePart(part: AppPart) {
+        _parts.value = OnboardingFlow.toggle(_parts.value, part)
+    }
+
     private val _sex = MutableStateFlow<de.gymtracker.core.stats.Sex?>(null)
     /** Auswahl Mann/Frau; null = noch nicht gewählt (Standard bleibt Mann). */
     val sex: StateFlow<de.gymtracker.core.stats.Sex?> = _sex.asStateFlow()
@@ -119,6 +129,8 @@ class OnboardingViewModel @Inject constructor(
     /** Schließt ab; ein selbst zu bauender Plan wird danach direkt im Plan-Editor geöffnet. */
     fun finish() {
         store.markDone()
+        // Wer nur die Ernährung nutzt, soll auch dort landen.
+        if (AppPart.WORKOUT !in _parts.value) settings.setStartArea(de.gymtracker.data.settings.StartArea.NUTRITION)
         (_plan.value as? PlanState.Created)?.takeIf { it.openBuilder }?.let { de.gymtracker.AppState.openProgramRequest.value = it.programId }
     }
 
@@ -169,7 +181,8 @@ class OnboardingGateViewModel @Inject constructor(
             viewModelScope.launch {
                 val s = runCatching { sessions.sessionCount() }.getOrDefault(0)
                 val p = runCatching { programDao.programCount() }.getOrDefault(0)
-                val hasData = s > 0 || p > 0
+                val n = runCatching { db.nutritionDao().latestTarget() != null }.getOrDefault(false)
+                val hasData = s > 0 || p > 0 || n
                 when {
                     fresh && hasData -> _restored.value = RestoredData(s, p)
                     hasData -> { store.markDone(); _needed.value = false }

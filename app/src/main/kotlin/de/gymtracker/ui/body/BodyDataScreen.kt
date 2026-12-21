@@ -378,7 +378,7 @@ private fun EntryRow(e: BodyMetricEntity, unit: WeightUnit, onDelete: () -> Unit
 }
 
 @Composable
-private fun AddWeightDialog(unit: WeightUnit, onDismiss: () -> Unit, onSave: (Double, Double?) -> Unit) {
+internal fun AddWeightDialog(unit: WeightUnit, onDismiss: () -> Unit, onSave: (Double, Double?) -> Unit) {
     var weight by remember { mutableStateOf("") }
     var fat by remember { mutableStateOf("") }
     val kg = unit.parse(weight)

@@ -14,7 +14,7 @@ import de.gymtracker.data.settings.SettingsStore
 import de.gymtracker.ui.common.LocalAppSettings
 import de.gymtracker.ui.common.LocalWeightUnit
 import javax.inject.Inject
-import de.gymtracker.ui.nav.AppNav
+import de.gymtracker.ui.nutrition.AppParts
 import de.gymtracker.ui.onboarding.OnboardingGateViewModel
 import de.gymtracker.ui.onboarding.OnboardingScreen
 import androidx.compose.foundation.background
@@ -77,7 +77,7 @@ class MainActivity : ComponentActivity() {
                     if (restored == null) when (needed) {
                         null -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
                         true -> OnboardingScreen(onFinished = gate::finished)
-                        false -> if (healthNeeded) de.gymtracker.ui.onboarding.HealthConsentScreen(onDone = gate::healthDone) else AppNav()
+                        false -> if (healthNeeded) de.gymtracker.ui.onboarding.HealthConsentScreen(onDone = gate::healthDone) else AppParts()
                     }
                 }
             }

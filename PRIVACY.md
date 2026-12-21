@@ -1,18 +1,18 @@
 # Datenschutzerklärung für Stickpump
 
-Stand: 20. Dezember 2026
+Stand: 21. Dezember 2026
 
-Stickpump ist eine private Android-App zum Tracken von Krafttraining. Sie wird von einer Privatperson entwickelt und ohne Gewinnabsicht kostenlos angeboten.
+Stickpump ist eine private Android-App zum Tracken von Krafttraining und Ernährung. Sie wird von einer Privatperson entwickelt und ohne Gewinnabsicht kostenlos angeboten.
 
 ## Kurz gesagt
 
-- Alle Trainingsdaten bleiben auf deinem Gerät.
+- Alle Trainings- und Ernährungsdaten bleiben auf deinem Gerät.
 - Es gibt keinen Server der App, kein Benutzerkonto, keine Werbung, kein Tracking und keine Analyse-Dienste.
 - Es werden keine Daten an den Entwickler oder an Dritte übermittelt oder verkauft.
 
 ## Welche Daten die App verarbeitet
 
-Die App speichert lokal auf deinem Gerät, was du selbst einträgst: Trainingspläne, Übungen, Sätze (Gewicht, Wiederholungen, RIR), Notizen, Körpergewicht und Einstellungen.
+Die App speichert lokal auf deinem Gerät, was du selbst einträgst: Trainingspläne, Übungen, Sätze (Gewicht, Wiederholungen, RIR), Notizen, gegessene Lebensmittel, Körpergewicht, Größe, Geburtsjahr und Einstellungen. Die Lebensmitteldatenbank ist Teil der App, Suche und Barcode-Abfrage laufen ohne Internet.
 
 Optional und nur nach deiner Freigabe liest die App über **Health Connect** Körpergewicht und Körperfettanteil und kann absolvierte Trainings dorthin schreiben. Diese Daten verlassen dein Gerät dadurch nicht über die App.
 
@@ -30,6 +30,7 @@ Die Nutzung von Daten aus Google-APIs entspricht der [Google API Services User D
 
 - **Internet:** für die optionale Google-Drive-Sicherung und für die Update-Suche in der Versionsübersicht. Die Update-Suche ruft nur auf Tastendruck die öffentliche Release-Liste von GitHub ab (dabei sieht GitHub deine IP-Adresse, es werden keine Daten aus der App übertragen).
 - **Apps installieren:** nur, um ein von dir ausgelöstes Update aus den GitHub-Releases dieser App zu installieren. Android fragt dafür einmal nach.
+- **Kamera:** nur für den Barcode-Scan und erst nach deiner Freigabe. Die Bilder werden auf dem Gerät ausgewertet und nicht gespeichert.
 - **Benachrichtigungen, Vordergrunddienst, Vibration:** für Pausen- und Trainings-Timer.
 - **Health Connect:** nur nach deiner Freigabe, siehe oben.
 

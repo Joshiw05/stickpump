@@ -348,9 +348,13 @@ fun AppNav() {
                     onOpenLandmarks = { navController.navigate("settings/landmarks") },
                     onOpenLicenses = { navController.navigate("settings/licenses") },
                     onOpenVersion = { navController.navigate("settings/version") },
+                    onOpenNutrition = { navController.navigate("settings/nutrition") },
                 )
             }
             composable("settings/landmarks") { LandmarksScreen(onBack = { navController.popBackStack() }) }
+            composable("settings/nutrition") {
+                de.gymtracker.ui.nutrition.NutritionSetupScreen(onCancel = { navController.popBackStack() }, onDone = { navController.popBackStack() })
+            }
             composable("settings/version") { VersionScreen(onBack = { navController.popBackStack() }) }
             composable("settings/licenses") { LicensesScreen(onBack = { navController.popBackStack() }) }
             composable("settings/gyms") {

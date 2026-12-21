@@ -1,6 +1,18 @@
 package de.gymtracker.core.nutrition
 
-enum class Meal(val label: String) { BREAKFAST("Frühstück"), LUNCH("Mittagessen"), DINNER("Abendessen"), SNACK("Snacks") }
+enum class Meal(val label: String) {
+    BREAKFAST("Frühstück"), LUNCH("Mittagessen"), DINNER("Abendessen"), SNACK("Snacks");
+
+    companion object {
+        /** Naheliegende Mahlzeit zur Uhrzeit, Vorauswahl beim zentralen Plus. */
+        fun forHour(hour: Int): Meal = when (hour) {
+            in 4..10 -> BREAKFAST
+            in 11..14 -> LUNCH
+            in 17..21 -> DINNER
+            else -> SNACK
+        }
+    }
+}
 
 /** Brennwert und Makros, je nach Verwendung pro 100 g (bzw. 100 ml) oder als Summe. */
 data class Nutrients(val kcal: Double = 0.0, val proteinG: Double = 0.0, val carbsG: Double = 0.0, val fatG: Double = 0.0) {

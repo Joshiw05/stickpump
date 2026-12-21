@@ -119,10 +119,10 @@ Demo-Videos: keine freie Quelle bekannt. Datenmodell sieht eigene Links/lokale D
 Ernährung (Nummern E1 bis E6, weil PROGRESS.md 11 bis 18 schon anders vergibt). UI immer erst nach Vorschau-Varianten und Auswahl:
 E1. Logik in `:core`: Bedarf, Ziel, Coach. (erledigt)
 E2. Datenmodell, Lebensmitteldatenbank, Repositories. (erledigt)
-E3. Wechsel zwischen den App-Teilen, Startbereich-Einstellung, Onboarding-Auswahl, Einrichtung Ernährung.
-E4. "Heute": Tagesbilanz, Mahlzeiten, Suche, eigene Lebensmittel.
-E5. Barcode-Scan.
-E6. Coach Floribär: Check-in, Posen, Verlauf. Danach Feinschliff, README, Beta-Release.
+E3. Wechsel zwischen den App-Teilen, Startbereich-Einstellung, Onboarding-Auswahl, Einrichtung Ernährung. (erledigt)
+E4. "Heute": Tagesbilanz, Mahlzeiten, Suche, eigene Lebensmittel. (erledigt)
+E5. Barcode-Scan. (erledigt, nie auf Gerät)
+E6. Coach Floribär: Check-in, Posen, Verlauf. (erledigt) Danach Feinschliff, README, Beta-Release.
 
 Release-Signatur: Der Schlüssel liegt NICHT im Repo, sondern in `../signing/` (neben dem Projektordner,
 `keystore.properties` mit storeFile/storePassword/keyAlias/keyPassword). Ohne diese Datei entsteht ein unsignierter Release-APK.

@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Welcher App-Teil beim Öffnen erscheint. */
+enum class StartArea(val label: String) { WORKOUT("Workout"), NUTRITION("Ernährung"), LAST("Zuletzt benutzt") }
+
 /** Alle App-Einstellungen. Gewichte werden intern immer in kg gespeichert, [unit] betrifft nur Anzeige und Eingabe. */
 data class AppSettings(
     val unit: WeightUnit = WeightUnit.KG,
@@ -25,6 +28,7 @@ data class AppSettings(
     val showRestTimes: Boolean = false,
     /** Session, in der der Pausentimer eingeschaltet wurde. Standard: Pausen aus (null). */
     val restEnabledSessionId: Long? = null,
+    val startArea: StartArea = StartArea.WORKOUT,
 ) {
     fun restEnabledFor(sessionId: Long?): Boolean = sessionId != null && sessionId == restEnabledSessionId
 
@@ -57,7 +61,18 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         showRir = prefs.getBoolean(KEY_SHOW_RIR, false),
         showRestTimes = prefs.getBoolean(KEY_SHOW_REST_TIMES, false),
         restEnabledSessionId = prefs.getLong(KEY_REST_SESSION, -1L).takeIf { it >= 0 },
+        startArea = StartArea.entries.firstOrNull { it.name == prefs.getString(KEY_START_AREA, null) } ?: StartArea.WORKOUT,
     )
+
+    fun setStartArea(area: StartArea) {
+        prefs.edit().putString(KEY_START_AREA, area.name).apply()
+        state.value = state.value.copy(startArea = area)
+    }
+
+    /** War zuletzt die Ernährung offen? Nur für [StartArea.LAST]. */
+    var lastWasNutrition: Boolean
+        get() = prefs.getBoolean(KEY_LAST_NUTRITION, false)
+        set(value) = prefs.edit().putBoolean(KEY_LAST_NUTRITION, value).apply()
 
     fun setShowRir(show: Boolean) {
         prefs.edit().putBoolean(KEY_SHOW_RIR, show).apply()
@@ -120,6 +135,8 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
 
     companion object {
         const val PREFS = "settings"
+        private const val KEY_START_AREA = "startArea"
+        private const val KEY_LAST_NUTRITION = "lastWasNutrition"
         private const val KEY_UNIT = "unit"
         private const val KEY_REST = "restSeconds"
         private const val KEY_WARMUP_REST = "warmupRestSeconds"

@@ -18,8 +18,11 @@ import de.gymtracker.core.nutrition.Nutrients
 import de.gymtracker.data.db.dao.BodyMetricDao
 import de.gymtracker.data.db.dao.NutritionDao
 import de.gymtracker.data.db.dao.SessionDao
+import de.gymtracker.core.stats.Sex
+import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.CalorieTargetEntity
 import de.gymtracker.data.db.entity.FoodEntryEntity
+import de.gymtracker.data.db.entity.MetricSource
 import de.gymtracker.data.db.entity.TargetSource
 import de.gymtracker.data.stats.ProfileStore
 import kotlinx.coroutines.flow.Flow
@@ -29,6 +32,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.abs
 
 /** Tagebuch, Tagesziel und Wochen-Check-in. Gerechnet wird in `:core`, hier nur Daten holen und speichern. */
 @Singleton
@@ -42,6 +46,11 @@ class NutritionRepository @Inject constructor(
 
     /** Aktuelles Ziel, null solange die Ernährung nicht eingerichtet ist. */
     fun observeTarget(): Flow<CalorieTargetEntity?> = dao.observeTarget()
+
+    fun observeTarget(day: LocalDate): Flow<CalorieTargetEntity?> = dao.observeTargetOn(day.toEpochDay())
+
+    suspend fun kcalPerDay(from: LocalDate): Map<LocalDate, Double> =
+        dao.kcalPerDay(from.toEpochDay()).associate { LocalDate.ofEpochDay(it.day) to it.kcal }
 
     suspend fun recent(limit: Int = 20): List<FoodEntryEntity> = dao.recentEntries(limit)
 
@@ -63,15 +72,46 @@ class NutritionRepository @Inject constructor(
 
     suspend fun delete(entryId: Long) = dao.deleteEntry(entryId)
 
+    /** Bekannte Angaben als Vorbelegung der Einrichtung. */
+    suspend fun setupDraft(): NutritionSetup {
+        val weightKnown = profile.weightAtMs > 0 || profile.bodyWeightKg != ProfileStore.DEFAULT_WEIGHT
+        return NutritionSetup(
+            goal = dao.latestTarget()?.goal ?: PhaseType.MAINTAIN,
+            heightCm = profile.heightCm,
+            weightKg = profile.bodyWeightKg.takeIf { weightKnown },
+            birthYear = profile.birthYear,
+            sex = profile.sex,
+            activity = profile.activity,
+        )
+    }
+
     /**
-     * Einrichtung oder Zielwechsel. [ProfileStore] muss Größe, Geburtsjahr und Aktivität schon enthalten.
-     * Ein bereits aus eigenen Daten bekannter Bedarf bleibt beim Zielwechsel erhalten, sonst gilt die Formel.
+     * Tagesziel zu diesen Angaben, ohne etwas zu speichern. Ein bereits aus eigenen Daten bekannter Bedarf bleibt
+     * beim Zielwechsel erhalten, sonst gilt die Formel.
      */
-    suspend fun setGoal(goal: PhaseType, today: LocalDate = LocalDate.now()): CalorieTarget {
-        val p = checkNotNull(energyProfile(today)) { "Größe und Geburtsjahr fehlen." }
+    suspend fun preview(setup: NutritionSetup, today: LocalDate = LocalDate.now()): CalorieTarget {
+        val p = checkNotNull(setup.toProfile(recentBodyFat(today), today)) { "Größe, Gewicht oder Geburtsjahr fehlen." }
         val known = if (dao.lastCheckInDay() != null) dao.latestTarget()?.maintenanceKcal?.toDouble() else null
-        val target = EnergyNeeds.target(p, known ?: EnergyNeeds.formulaMaintenance(p, profile.activity), goal)
-        dao.insertTarget(target.toEntity(today.toEpochDay(), goal, today.toEpochDay(), TargetSource.SETUP))
+        return EnergyNeeds.target(p, known ?: EnergyNeeds.formulaMaintenance(p, setup.activity), setup.goal)
+    }
+
+    /** Einrichtung oder Zielwechsel: speichert Körperdaten und Tagesziel. */
+    suspend fun setUp(setup: NutritionSetup, today: LocalDate = LocalDate.now()): CalorieTarget {
+        val target = preview(setup, today)
+        val before = setupDraft().weightKg
+        profile.heightCm = setup.heightCm
+        profile.birthYear = setup.birthYear
+        profile.sex = setup.sex
+        profile.activity = setup.activity
+        val weight = checkNotNull(setup.weightKg)
+        if (before == null || abs(before - weight) >= WEIGHT_EPSILON_KG) {
+            // Auch als Messung speichern, sonst fehlt dem Coach der erste Punkt des Gewichtsverlaufs.
+            bodyDao.insert(BodyMetricEntity(timestampMs = System.currentTimeMillis(), weightKg = weight, bodyFatPercent = null, source = MetricSource.MANUAL))
+            profile.bodyWeightKg = weight
+        }
+        // Nur korrigierte Angaben bei gleichem Ziel: die Eingewöhnung beginnt nicht von vorn.
+        val since = dao.latestTarget()?.takeIf { it.goal == setup.goal }?.goalSinceDay ?: today.toEpochDay()
+        dao.insertTarget(target.toEntity(today.toEpochDay(), setup.goal, since, TargetSource.SETUP))
         return target
     }
 
@@ -118,18 +158,13 @@ class NutritionRepository @Inject constructor(
     }
 
     /** Aktuelle Körperdaten für die Formeln, null solange Größe oder Geburtsjahr fehlen. */
-    suspend fun energyProfile(today: LocalDate = LocalDate.now()): EnergyProfile? {
-        val height = profile.heightCm ?: return null
-        val birthYear = profile.birthYear ?: return null
-        val fatSince = today.minusDays(BODY_FAT_MAX_AGE_DAYS).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val fat = bodyDao.observeAll().first().filter { it.timestampMs >= fatSince }.mapNotNull { it.bodyFatPercent }
-        return EnergyProfile(
-            sex = profile.sex,
-            ageYears = (today.year - birthYear).coerceIn(EnergyProfile.AGE_RANGE),
-            heightCm = height,
-            weightKg = profile.bodyWeightKg,
-            bodyFatPercent = fat.takeIf { it.isNotEmpty() }?.average(),
-        )
+    suspend fun energyProfile(today: LocalDate = LocalDate.now()): EnergyProfile? =
+        setupDraft().copy(weightKg = profile.bodyWeightKg).toProfile(recentBodyFat(today), today)
+
+    private suspend fun recentBodyFat(today: LocalDate): Double? {
+        val since = today.minusDays(BODY_FAT_MAX_AGE_DAYS).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        return bodyDao.observeAll().first().filter { it.timestampMs >= since }.mapNotNull { it.bodyFatPercent }
+            .takeIf { it.isNotEmpty() }?.average()
     }
 
     private fun requireAmount(g: Double) = require(g > 0 && g <= MAX_AMOUNT_G) { "Die Menge muss zwischen 1 g und 5 kg liegen." }
@@ -143,6 +178,26 @@ class NutritionRepository @Inject constructor(
         const val HISTORY_DAYS = 60L
         const val BODY_FAT_MAX_AGE_DAYS = 28L
         const val MAX_AMOUNT_G = 5_000.0
+        const val WEIGHT_EPSILON_KG = 0.05
+    }
+}
+
+/** Angaben der Einrichtung. Null = noch nicht ausgefüllt. */
+data class NutritionSetup(
+    val goal: PhaseType = PhaseType.MAINTAIN,
+    val heightCm: Double? = null,
+    val weightKg: Double? = null,
+    val birthYear: Int? = null,
+    val sex: Sex = Sex.MALE,
+    val activity: ActivityLevel = ActivityLevel.MODERATE,
+) {
+    /** Null, solange etwas fehlt oder außerhalb des erlaubten Bereichs liegt. */
+    fun toProfile(bodyFatPercent: Double? = null, today: LocalDate = LocalDate.now()): EnergyProfile? {
+        val age = today.year - (birthYear ?: return null)
+        val height = heightCm ?: return null
+        val weight = weightKg ?: return null
+        if (age !in EnergyProfile.AGE_RANGE || height !in EnergyProfile.HEIGHT_RANGE_CM || weight !in EnergyProfile.WEIGHT_RANGE_KG) return null
+        return EnergyProfile(sex, age, height, weight, bodyFatPercent)
     }
 }
 

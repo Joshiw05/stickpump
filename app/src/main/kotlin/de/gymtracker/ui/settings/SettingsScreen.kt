@@ -41,14 +41,19 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import de.gymtracker.core.model.WeightUnit
 import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.data.settings.AppSettings
+import de.gymtracker.data.settings.StartArea
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import java.time.LocalDate
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     onOpenGyms: () -> Unit,
     onOpenLandmarks: () -> Unit = {},
     onOpenLicenses: () -> Unit = {},
     onOpenVersion: () -> Unit = {},
+    onOpenNutrition: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsState()
@@ -78,6 +83,28 @@ fun SettingsScreen(
             headlineContent = { Text("Stickpump $current (${de.gymtracker.core.release.Changelog.channelOf(current).label})") },
             supportingContent = { Text("Versionsübersicht und Patchnotes") },
             modifier = Modifier.clickable(onClick = onOpenVersion),
+        )
+        HorizontalDivider()
+        SectionTitle("Allgemein")
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Beim Öffnen zeigen", style = MaterialTheme.typography.bodyLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StartArea.entries.forEach { a ->
+                    de.gymtracker.ui.common.StickFilterChip(selected = settings.startArea == a, onClick = { viewModel.setStartArea(a) }, label = { Text(a.label) })
+                }
+            }
+            Text(
+                "Läuft gerade ein Training, öffnet die App immer das Workout.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        SectionTitle("Ernährung")
+        val nutrition by viewModel.nutritionSummary.collectAsState()
+        ListItem(
+            headlineContent = { Text("Angaben und Ziel ändern") },
+            supportingContent = { Text(nutrition ?: "Noch nicht eingerichtet") },
+            modifier = Modifier.clickable(onClick = onOpenNutrition),
         )
         HorizontalDivider()
         SectionTitle("Training")
