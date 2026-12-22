@@ -75,6 +75,8 @@ data class MotionShape(
     val mirror: Boolean = false,
     /** Teil des schaukelnden Schlittens (siehe [Rock]). */
     val rocks: Boolean = false,
+    /** LINK als Kette zeichnen (kurze Glieder statt durchgehender Linie). */
+    val chain: Boolean = false,
 )
 
 data class MotionSpec(
@@ -511,7 +513,24 @@ object MotionEngine {
             ShapeKind.LINE -> out += DrawItem.Seg(mx(a.x, m), a.y, mx(b.x, m), b.y, s.width, role)
             ShapeKind.PAD -> out += DrawItem.Seg(mx(a.x, m), a.y, mx(b.x, m), b.y, s.width.coerceAtLeast(2.6f), role)
             ShapeKind.DOT -> out += DrawItem.Dot(mx(a.x, m), a.y, s.width, role)
-            ShapeKind.LINK -> out += DrawItem.Seg(mx(s.x1, m), s.y1, mx(j.x + s.x2, m), j.y + s.y2, s.width, DrawRole.MACHINE_MOVING)
+            ShapeKind.LINK -> if (s.chain) {
+                chainLinks(out, mx(s.x1, m), s.y1, mx(j.x + s.x2, m), j.y + s.y2, s.width)
+            } else out += DrawItem.Seg(mx(s.x1, m), s.y1, mx(j.x + s.x2, m), j.y + s.y2, s.width, DrawRole.MACHINE_MOVING)
+        }
+    }
+
+    /** Kette: abwechselnd längliche und runde Glieder entlang der Strecke, ihre Zahl wächst mit der Länge. */
+    private fun chainLinks(out: MutableList<DrawItem>, x1: Float, y1: Float, x2: Float, y2: Float, w: Float) {
+        val len = hypot(x2 - x1, y2 - y1)
+        if (len < 0.5f) return
+        val step = 2.4f
+        val n = (len / step).toInt().coerceAtLeast(1)
+        val dx = (x2 - x1) / len
+        val dy = (y2 - y1) / len
+        for (i in 0 until n) {
+            val a = i * step
+            val b = a + if (i % 2 == 0) 1.9f else 0.9f
+            out += DrawItem.Seg(x1 + dx * a, y1 + dy * a, x1 + dx * b, y1 + dy * b, w, DrawRole.MACHINE_MOVING)
         }
     }
 

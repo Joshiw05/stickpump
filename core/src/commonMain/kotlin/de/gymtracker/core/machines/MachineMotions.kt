@@ -236,9 +236,9 @@ internal object MachineMotions {
                 // Säule mit senkrechtem Haltegriff auf Brusthöhe
                 line(68, 12, 68, FLOOR, 3.0), line(62, 12, 68, 12, 2.4), line(60, 26, 60, 38, 2.0), line(60, 32, 68, 32, 1.8),
                 // Hebel unter der Plattform, Gurtkette zum Becken, Scheiben auf den Dornen rechts
-                line(46, 67, 80, 66, 2.4), link(46, 67, Follow.HIP, 1.0, 0, 2.5),
+                line(46, 67, 80, 66, 2.4), link(56, 66.5f, Follow.HIP, 2.0, 4.6f, 0f).copy(chain = true), dot(56, 66.5f, 1.5f),
                 dot(80, 66, 2.0), dot(86, 54, 7.2f), dot(86, 54, 1.2f), dot(88, 64, 6.4f), dot(88, 64, 1.2f), line(80, 66, 86, 54, 2.2),
-                pad(42, 36.5f, 50, 36.5f, Follow.HIP, w = 2.2),
+                pad(46, 31.2f, 46, 35.2f, Follow.HIP, w = 8.6f), dot(50.6f, 34, 1.5f, Follow.HIP),
             ),
         )
     }
