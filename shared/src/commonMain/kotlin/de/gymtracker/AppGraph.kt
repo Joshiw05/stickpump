@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import de.gymtracker.data.AssetSource
 import de.gymtracker.data.Haptics
 import de.gymtracker.data.KeyValueStore
+import de.gymtracker.data.LiveWorkout
 import de.gymtracker.data.RestNotifier
 import de.gymtracker.data.backup.AutoBackupRunner
 import de.gymtracker.data.backup.AutoBackupStore
@@ -38,6 +39,7 @@ import de.gymtracker.data.settings.WeekdayStore
 import de.gymtracker.data.stats.ProfileStore
 import de.gymtracker.data.stats.StatsRepository
 import de.gymtracker.data.update.SigningStore
+import de.gymtracker.data.watch.WatchSync
 import de.gymtracker.ui.PlatformUi
 import de.gymtracker.ui.body.BodyAnalysisViewModel
 import de.gymtracker.ui.body.BodyDataViewModel
@@ -118,6 +120,10 @@ abstract class AppGraph {
     val programs by lazy { ProgramRepository(db) }
     val progression by lazy { ProgressionService(db) }
     val workouts by lazy { WorkoutRepository(db, db.sessionDao(), db.programDao(), progression) }
+    private val liveWorkout = LiveWorkout()
+    val watch by lazy {
+        WatchSync(db, workouts, programs, progression, gyms, weekdays, settings, liveWorkout, restNotifier, prefs(WatchSync.PREFS))
+    }
     val csv by lazy { WorkoutCsvRepository(db) }
     val stats by lazy { StatsRepository(db, profile, settings, assets) }
     val foods by lazy { FoodRepository(foodDb, db.nutritionDao()) }
@@ -175,7 +181,7 @@ abstract class AppGraph {
 
         initializer { TrainingViewModel(workouts, programs, gyms, weekdays) }
         initializer { DashboardViewModel(profile, db.bodyMetricDao()) }
-        initializer { WorkoutViewModel(workouts, haptics, progression, restNotifier, settings, exercises, machines) }
+        initializer { WorkoutViewModel(workouts, haptics, progression, restNotifier, settings, exercises, machines, liveWorkout) }
         initializer { MotionLookupViewModel(machines) }
         initializer { PlateCalcViewModel(gyms) }
         initializer { SessionDetailViewModel(createSavedStateHandle(), workouts, machines, settings) }

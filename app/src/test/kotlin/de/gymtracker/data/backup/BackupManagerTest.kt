@@ -169,7 +169,7 @@ class BackupManagerTest {
     fun wrongUserVersionIsRejected() {
         val good = entries(exportBytes())
         val tmp = File(ctx.cacheDir, "v.db").apply { writeBytes(good.getValue("gymtracker.db")) }
-        SQLiteDatabase.openDatabase(tmp.path, null, SQLiteDatabase.OPEN_READWRITE).use { it.execSQL("PRAGMA user_version = 7") }
+        SQLiteDatabase.openDatabase(tmp.path, null, SQLiteDatabase.OPEN_READWRITE).use { it.execSQL("PRAGMA user_version = 99") }
         // Nach dem Schließen im WAL-Modus kann die Hauptdatei veraltet sein; bei Bedarf mit -wal sichern, hier reicht die Datei selbst.
         assertRejected(zipOf(good + ("gymtracker.db" to tmp.readBytes())), "Datenbankversion")
     }

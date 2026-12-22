@@ -14,7 +14,8 @@ Volumenberechnung) liegt im Kotlin-Multiplatform-Modul `:core` (Android/JVM und 
 (deutsche Datumstexte: `core/time/GermanDate`). Vor jedem PR auch `gradle :core:compileKotlinIosArm64` laufen lassen (geht unter Linux).
 iOS-Plan: `docs/IOS-PLAN.md`.
 Module: `:core` (Domain, reine Logik), `:shared` (Datenbank, Repositories, ViewModels, alle Bildschirme und Texte für Android und iOS),
-`:app` (Android-Hülle: Health Connect, WorkManager, Drive, Update, Kamera-Scan, Trainings-Dienst) und `iosApp/` (iOS-Hülle, Xcode-Projekt per XcodeGen).
+`:app` (Android-Hülle: Health Connect, WorkManager, Drive, Update, Kamera-Scan, Trainings-Dienst), `:wear` (Uhr-App für Wear OS, nutzt nur `:core`) und `iosApp/` (iOS-Hülle, Xcode-Projekt per XcodeGen).
+Uhren-Plan und Regeln des Abgleichs: `docs/UHR-PLAN.md`.
 Der Funktionsumfang ist auf Android und iOS identisch: Jede neue Funktion kommt auf beide Plattformen, Ausnahmen stehen begründet im Funktionsvergleich in `docs/IOS-PLAN.md`.
 Neue Funktionen kommen in `:shared`. Nur was eine Plattform allein kann, geht über `PlatformUi` oder `expect/actual`.
 Vor jedem PR auch `gradle :shared:compileTestKotlinIosArm64` laufen lassen (geht unter Linux). Die iOS-Tests selbst laufen nur in der CI.
