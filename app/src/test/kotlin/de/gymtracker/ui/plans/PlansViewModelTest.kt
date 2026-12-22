@@ -112,7 +112,7 @@ class PlansViewModelTest {
 
     @Test
     fun planFileNameUsesStickpumpExtension() {
-        assertEquals("Push Pull.stickpump", PlanFiles.fileName("Push/Pull"))
+        assertEquals("PushPull.stickpump", PlanFiles.fileName("Push/Pull"))
         assertEquals("Plan.stickpump", PlanFiles.fileName("???"))
     }
 }
