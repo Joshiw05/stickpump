@@ -6,6 +6,7 @@ import de.gymtracker.core.model.Mechanic
 import de.gymtracker.core.model.SetType
 import de.gymtracker.core.program.WeekdaySchedule
 import de.gymtracker.core.progression.Suggestion
+import de.gymtracker.core.watch.WorkoutVitals
 import de.gymtracker.core.workout.DropSets
 import de.gymtracker.core.workout.WarmupCalculator
 import de.gymtracker.data.db.GymDatabase
@@ -24,6 +25,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /** Ergebnis von [WorkoutRepository.finish]. */
 enum class FinishResult { SAVED, DISCARDED_EMPTY }
@@ -39,6 +41,7 @@ class WorkoutRepository(
 
     fun observeRunning(): Flow<WorkoutSessionEntity?> = dao.observeRunning()
     fun observeFull(id: Long): Flow<SessionFull?> = dao.observeFull(id)
+    fun observeVitals(id: Long): Flow<WorkoutVitals?> = dao.observeVitals(id).map { it?.toVitals() }
     fun observeHistory(): Flow<List<WorkoutSessionEntity>> = dao.observeHistory()
     suspend fun getFull(id: Long): SessionFull? = dao.getFull(id)
 

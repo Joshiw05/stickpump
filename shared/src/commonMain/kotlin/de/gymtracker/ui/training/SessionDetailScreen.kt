@@ -52,6 +52,7 @@ fun SessionDetailScreen(
 ) {
     val full by viewModel.session.collectAsState()
     val appSettings by viewModel.appSettings.collectAsState()
+    val vitals by viewModel.vitals.collectAsState()
     val unit = LocalWeightUnit.current
     var confirmDelete by remember { mutableStateOf(false) }
 
@@ -82,6 +83,7 @@ fun SessionDetailScreen(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
+            vitals?.let { v -> item(key = "vitals") { VitalsCard(v) } }
             items(f.cardio.sortedBy { it.performedAt }, key = { "cardio-${it.id}" }) { log ->
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

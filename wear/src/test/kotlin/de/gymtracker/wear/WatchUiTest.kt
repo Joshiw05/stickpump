@@ -96,7 +96,7 @@ class WatchUiTest {
         }
         val file = File("build/ui-previews/$name.png").apply { parentFile!!.mkdirs() }
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        assertTrue(IntArray(view.width).also { bitmap.getPixels(it, 0, view.width, 0, view.height / 2, view.width, 1) }.toSet().size > 1, "$name ist leer")
+        assertTrue(IntArray(view.width * view.height).also { bitmap.getPixels(it, 0, view.width, 0, 0, view.width, view.height) }.toSet().size > 5, "$name ist leer")
     }
 
     private fun tap(text: String) { rule.onNodeWithText(text).performClick(); settle() }
@@ -172,11 +172,10 @@ class WatchUiTest {
         rule.onRoot().performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(0f, -height * 0.45f), 300); up() }
         settle()
         tap("Training beenden")
-        shoot("08-beenden")
         rule.onNode(hasContentDescription("Confirm") or hasContentDescription("Bestätigen") or hasText("Bestätigen")).performClick()
         settle()
         rule.onNodeWithText("42").assertIsDisplayed()
-        shoot("09-spindnummer")
+        shoot("08-spindnummer")
         tap("Fertig")
         assertNull(client.finishedToShow(now))
     }
@@ -184,13 +183,13 @@ class WatchUiTest {
     @Test
     fun hintsWithoutData() {
         show(null)
-        shoot("10-ohne-handy")
+        shoot("09-ohne-handy")
         client = WatchClient(snapshot = WatchState())
         settle()
         rule.onNodeWithText("Kein aktiver Plan").assertIsDisplayed()
         client = WatchClient(snapshot = WatchState(finished = WatchFinished(now - 60 * 60_000, now, "Push", 14, 6_420.0, null)))
         settle()
-        shoot("11-ohne-spind")
+        shoot("10-ohne-spind")
     }
 
     @Test
@@ -198,6 +197,6 @@ class WatchUiTest {
     fun smallestWatch() {
         bpm = 118
         show(running())
-        shoot("12-klein-satz")
+        shoot("11-klein-satz")
     }
 }

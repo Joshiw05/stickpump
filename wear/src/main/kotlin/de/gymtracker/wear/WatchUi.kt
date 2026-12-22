@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -62,6 +63,7 @@ import androidx.wear.compose.material3.HorizontalPagerScaffold
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.PagerScaffoldDefaults
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
@@ -188,7 +190,8 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, wa
         return
     }
     val exercise = WatchFlow.current(workout, selected)
-    HorizontalPagerScaffold(pager) {
+    // Die Seitenpunkte blenden sich aus, sonst liegen sie auf dem Knopf am unteren Rand.
+    HorizontalPagerScaffold(pager, pageIndicatorAnimationSpec = PagerScaffoldDefaults.FadeOutAnimationSpec) {
         HorizontalPager(pager) { page ->
             when (page) {
                 0 -> SetPage(
@@ -339,10 +342,11 @@ private fun Pulse(bpm: Int?) {
 /** Wert mit Minus und Plus links und rechts, weit genug auseinander zum blinden Treffen. */
 @Composable
 private fun Stepper(value: String, unit: String, name: String, modifier: Modifier, onStep: (Boolean) -> Unit) {
-    Row(modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    val tight = value.length > 5 || LocalConfiguration.current.screenWidthDp < 205
+    Row(modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         StepButton(Icons.Filled.Remove, "$name verringern") { onStep(false) }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center) {
-            Text(value, Modifier.alignByBaseline(), style = MaterialTheme.typography.numeralSmall, maxLines = 1)
+            Text(value, Modifier.alignByBaseline(), style = MaterialTheme.typography.run { if (tight) numeralExtraSmall else numeralSmall }, maxLines = 1)
             Spacer(Modifier.width(3.dp))
             Text(unit, Modifier.alignByBaseline(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
@@ -376,7 +380,7 @@ private val BUTTON: Dp = 48.dp
 private fun RirScreen(target: Int?, onBack: () -> Unit, onPick: (Int) -> Unit) {
     BackHandler(onBack = onBack)
     Column(Modifier.fillMaxSize().padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Wie viele gingen noch?", style = MaterialTheme.typography.labelMedium)
+        Text("Wie viele noch?", style = MaterialTheme.typography.labelMedium)
         listOf(0..1, 2..4, 5..6).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 row.forEach { rir ->

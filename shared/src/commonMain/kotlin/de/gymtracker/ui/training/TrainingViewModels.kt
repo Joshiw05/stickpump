@@ -134,6 +134,10 @@ class SessionDetailViewModel(
     val session: kotlinx.coroutines.flow.StateFlow<SessionFull?> = repo.observeFull(id)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Puls und Kalorien, falls das Training mit der Uhr aufgezeichnet wurde. */
+    val vitals: StateFlow<de.gymtracker.core.watch.WorkoutVitals?> = repo.observeVitals(id)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     fun delete(onDone: () -> Unit) {
         viewModelScope.launch {
             repo.discard(id)
