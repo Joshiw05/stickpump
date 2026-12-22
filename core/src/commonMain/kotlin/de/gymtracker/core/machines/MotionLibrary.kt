@@ -67,7 +67,13 @@ object MotionLibrary {
         elbowDir = elbowDir, shapes = seat(hip, torso, back) + extra,
     )
 
-    val all: Map<String, MotionSpec> by lazy { build().associateBy { it.id } }
+    /** Bizeps-Curls: der Oberarm steht still, nur der Unterarm bewegt sich. */
+    private val PIN_ELBOW = setOf(
+        "curl", "curl_seated", "incline_curl", "concentration_curl", "preacher_curl", "cable_curl_lying", "cable_curl_lying_high",
+        "biceps", "hoist_biceps_curl", "hammer_mts_biceps",
+    )
+
+    val all: Map<String, MotionSpec> by lazy { build().map { if (it.id in PIN_ELBOW) it.copy(pinElbow = true) else it }.associateBy { it.id } }
 
     fun forPattern(pattern: String?): MotionSpec? = pattern?.let { all[it] }
 

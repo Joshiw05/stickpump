@@ -145,6 +145,8 @@ data class MotionSpec(
     val lying: Boolean = false,
     /** SIDE: Die Schulter hebt sich bis Pose B um so viele Einheiten (Shrug); der Kopf bleibt, wo er ist. */
     val shoulderRise: Float = 0f,
+    /** SIDE: Der Ellbogen bleibt an seinem Platz von Pose A, nur der Unterarm bewegt sich (Bizeps-Curls: Oberarm steht still). */
+    val pinElbow: Boolean = false,
 ) {
     private val handsMove get() = handA != handB || handMid != null
     private val feetMove get() = footA != footB || footMid != null
@@ -256,6 +258,8 @@ object MotionEngine {
     /** Schaukelwinkel bei [t] in Bildschirmgrad. Zurücklehnen (positiv in [Rock]) dreht gegen den Uhrzeigersinn. */
     fun rockAngle(spec: MotionSpec, t: Float): Float = spec.rock?.let { -lerp(it.startDeg, it.endDeg, t) } ?: 0f
 
+    private fun rk0(spec: MotionSpec, p: Pt): Pt = spec.rock?.let { rotate(p, it.pivot, rockAngle(spec, 0f)) } ?: p
+
     private fun sidePose(spec: MotionSpec, t: Float): Pose {
         val rock = spec.rock
         val eb = if (spec.elbowOut) -ELBOW_BEND else ELBOW_BEND
@@ -270,7 +274,23 @@ object MotionEngine {
         val shoulderBase = Pt(hip.x + TORSO_LEN * ux, hip.y + TORSO_LEN * uy)
         val head = Pt(shoulderBase.x + ux * 7.2f, shoulderBase.y + uy * 7.2f)
         val shoulder = Pt(shoulderBase.x, shoulderBase.y - spec.shoulderRise * t)
-        val (elbow, hand) = ik(shoulder, handAt(t), UPPER_ARM, FOREARM, eb)
+        // Fester Ellbogen: Position in Pose A relativ zur Schulter, der Unterarm dreht um ihn.
+        val pinOffset: Pt? = if (spec.pinElbow) {
+            val deg0 = lerp(spec.torso, spec.torsoB ?: spec.torso, 0f) + rockAngle(spec, 0f)
+            val hip0 = rk0(spec, path(spec.hip, spec.hipB ?: spec.hip, spec.hipMid, 0f))
+            val s0 = Pt(hip0.x + TORSO_LEN * cos(rad(deg0)), hip0.y + TORSO_LEN * sin(rad(deg0)) - 0f)
+            val e0 = ik(s0, handAt(0f), UPPER_ARM, FOREARM, eb).first
+            Pt(e0.x - s0.x, e0.y - s0.y)
+        } else null
+        fun pinned(target: Pt): Pair<Pt, Pt> {
+            val e = Pt(shoulder.x + pinOffset!!.x, shoulder.y + pinOffset.y)
+            val dx = target.x - e.x
+            val dy = target.y - e.y
+            val d = hypot(dx, dy).coerceAtLeast(0.01f)
+            return e to Pt(e.x + dx / d * FOREARM, e.y + dy / d * FOREARM)
+        }
+        fun arm(target: Pt) = if (pinOffset != null) pinned(target) else ik(shoulder, target, UPPER_ARM, FOREARM, eb)
+        val (elbow, hand) = arm(handAt(t))
         val (knee, ankle) = ik(hip, footAt(t), THIGH, SHIN, KNEE_BEND)
 
         val limb = spec.limbForMode
@@ -285,7 +305,7 @@ object MotionEngine {
         val (farKnee, farAnkle) = farFootTarget?.let { ik(hip, it, THIGH, SHIN, KNEE_BEND) } ?: (knee to ankle)
         val (farElbow, farHand) = when (armMode) {
             LimbMode.BOTH -> elbow to hand
-            LimbMode.ALTERNATING -> ik(shoulder, handAt(1f - t), UPPER_ARM, FOREARM, eb)
+            LimbMode.ALTERNATING -> arm(handAt(1f - t))
             LimbMode.SINGLE -> {
                 // Ruhende Hand: vorgegeben (z. B. auf der Bank) oder locker auf dem Oberschenkel.
                 val rest = spec.restHand?.let { if (rock?.hands == true) rk(it) else it }
