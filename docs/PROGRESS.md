@@ -730,3 +730,7 @@ Entscheidungen:
 - Apple Health verrät nicht, ob Lesen erlaubt wurde. Nach der Nachfrage gilt es als erteilt.
 
 Nie ausgeführt: alles oben auf einem echten iPhone, der Release-Job für iOS und die AltStore-Quelle in AltStore. Ordnerzugriff, Apple Health, Videoauswahl und AltStore-Sprung sind nur kompiliert.
+
+## 4.1.0-beta – iPhone-Version (22.12.2026)
+- Merge und Release von Joshua freigegeben. Version 4.1.0-beta (versionCode 32), CHANGELOG, `Changelog.kt` und README angepasst.
+- Nach dem Release prüfen: APK und IPA am Release, `altstore.json` auf main. Danach fehlt der erste Test auf echten Geräten.

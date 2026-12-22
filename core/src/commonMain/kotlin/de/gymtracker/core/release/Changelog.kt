@@ -28,6 +28,12 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("4.1.0", listOf(
+            "Stickpump gibt es jetzt auch fürs iPhone, installiert wird über AltStore (Anleitung auf GitHub)",
+            "iPhone: Warnung, bevor die Signierung nach 7 Tagen abläuft",
+            "Doppelten Abschnitt \"Automatische Sicherung\" in den Einstellungen entfernt",
+            "Android und iPhone teilen sich jetzt denselben Code, deine Daten bleiben erhalten",
+        )),
         ReleaseNote("4.0.1", listOf(
             "Kalorienziel korrigiert: Alltag und Krafttraining zählen getrennt, das Ziel war vorher deutlich zu hoch",
             "Dein gespeichertes Ziel ändert sich erst, wenn du die Einrichtung der Ernährung einmal neu durchgehst",

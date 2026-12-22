@@ -15,3 +15,4 @@
 - Animationen: Listen gestaffelt einfahren (animateItem), Häkchen zeichnen, Zahlen hochzählen, Dashboard-Balken aufbauen, Kachel-Zoom für Übungs- und Plan-Listen
 
 - Ernährung: Taschenlampe beim Barcode-Scan, Rezepte/Mahlzeiten als Vorlage, Ballaststoffe/Zucker/Salz, Nährwerte nach Health Connect schreiben, Datenbank per App-Update unabhängig aktualisieren
+- Wackeliger Test (nur Robolectric): Der App-Start in Tests schreibt Einstellungen aus mehreren Threads, Robolectrics Ersatz für `SharedPreferences.apply()` verträgt das selten nicht (`QueuedWork`, NullPointerException). Der Fehler landet dann im nächsten Test.

@@ -27,7 +27,7 @@ Du brauchst Android 8 oder neuer.
 **Meldet Android einen Konflikt mit einer vorhandenen App?** Dann ist noch eine unsignierte Version (bis 2.2.0) installiert. Erst in der App eine Sicherung erstellen, dann deinstallieren und neu installieren.
 
 ## Installation auf dem iPhone
-> Die iPhone-App ist noch nicht veröffentlicht. Sie lief bisher nur im Simulator, noch nie auf einem echten iPhone. Bis zum ersten Release ist die Quelle in Schritt 3 noch nicht erreichbar.
+> Die iPhone-App lief bisher nur im Simulator, noch nie auf einem echten iPhone.
 
 Du brauchst iOS 16 oder neuer, einen Computer (Windows oder Mac) und eine kostenlose Apple-ID. Installiert wird über [AltStore](https://altstore.io), nicht über den App Store.
 
@@ -96,7 +96,7 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 - `core/`: reines Kotlin/JVM (Domain, Regeln, Progression, Plangenerator, Tests)
 - `shared/`: gemeinsame Bildschirme, Datenbank und Texte für Android und iOS (Compose Multiplatform, Room)
 - `app/`: Android-Hülle (Package `de.gymtracker`)
-- `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Bisher nur im Simulator gelaufen, noch nicht veröffentlicht. Installation: [oben](#installation-auf-dem-iphone)
+- `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Bisher nur im Simulator gelaufen. Installation: [oben](#installation-auf-dem-iphone)
 - `docs/`: Fortschritt, Backlog, Datenquellen und Lizenzen
 
 ## Datenschutz
