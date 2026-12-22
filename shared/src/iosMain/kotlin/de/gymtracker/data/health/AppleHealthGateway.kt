@@ -24,6 +24,7 @@ import platform.HealthKit.HKObjectType
 import platform.HealthKit.HKQuantitySample
 import platform.HealthKit.HKQuantityTypeIdentifierBodyFatPercentage
 import platform.HealthKit.HKQuantityTypeIdentifierBodyMass
+import platform.HealthKit.HKQuantityTypeIdentifierLeanBodyMass
 import platform.HealthKit.HKQuery
 import platform.HealthKit.HKQueryOptionStrictStartDate
 import platform.HealthKit.HKSampleQuery
@@ -45,6 +46,7 @@ internal object AppleHealthGateway : HealthGateway {
     private val store by lazy { HKHealthStore() }
     private val weight by lazy { checkNotNull(HKObjectType.quantityTypeForIdentifier(HKQuantityTypeIdentifierBodyMass)) }
     private val bodyFat by lazy { checkNotNull(HKObjectType.quantityTypeForIdentifier(HKQuantityTypeIdentifierBodyFatPercentage)) }
+    private val leanMass by lazy { checkNotNull(HKObjectType.quantityTypeForIdentifier(HKQuantityTypeIdentifierLeanBodyMass)) }
     private val workout by lazy { HKObjectType.workoutType() }
 
     /** Die Installation hat das Recht für HealthKit nicht (möglich, wenn ein Sideloading-Tool es beim Signieren entfernt). */
@@ -64,7 +66,7 @@ internal object AppleHealthGateway : HealthGateway {
     suspend fun request(wanted: Set<String>): Set<String> {
         try {
             await<Unit> { done ->
-                store.requestAuthorizationToShareTypes(if (WRITE in wanted) setOf(workout) else null, setOf(weight, bodyFat)) { _, error -> done(Unit, error) }
+                store.requestAuthorizationToShareTypes(if (WRITE in wanted) setOf(workout) else null, setOf(weight, bodyFat, leanMass)) { _, error -> done(Unit, error) }
             }
         } catch (e: HealthKitException) {
             notEntitled = true
@@ -75,7 +77,7 @@ internal object AppleHealthGateway : HealthGateway {
 
     override suspend fun grantedPermissions(): Set<String> = buildSet {
         val status = await<Long> { done ->
-            store.getRequestStatusForAuthorizationToShareTypes(emptySet<Any>(), setOf(weight, bodyFat)) { status, error -> done(status, error) }
+            store.getRequestStatusForAuthorizationToShareTypes(emptySet<Any>(), setOf(weight, bodyFat, leanMass)) { status, error -> done(status, error) }
         }
         if (status == HKAuthorizationRequestStatusUnnecessary) { add(READ); add(HISTORY) }
         if (store.authorizationStatusForType(workout) == HKAuthorizationStatusSharingAuthorized) add(WRITE)
@@ -85,7 +87,9 @@ internal object AppleHealthGateway : HealthGateway {
         val kg = HKUnit.gramUnitWithMetricPrefix(HKMetricPrefixKilo)
         return samples(weight, from, to).map { BodyMetricSample("w:${it.UUID.UUIDString}", it.timeMs, weightKg = it.quantity.doubleValueForUnit(kg)) } +
             // Apple Health speichert Anteile von 0 bis 1.
-            samples(bodyFat, from, to).map { BodyMetricSample("bf:${it.UUID.UUIDString}", it.timeMs, bodyFatPercent = it.quantity.doubleValueForUnit(HKUnit.percentUnit()) * 100) }
+            samples(bodyFat, from, to).map { BodyMetricSample("bf:${it.UUID.UUIDString}", it.timeMs, bodyFatPercent = it.quantity.doubleValueForUnit(HKUnit.percentUnit()) * 100) } +
+            // Knochenmasse, Körperwasser und Grundumsatz kennt Apple Health nicht als Messwert, nur die Magermasse.
+            samples(leanMass, from, to).map { BodyMetricSample("lm:${it.UUID.UUIDString}", it.timeMs, leanMassKg = it.quantity.doubleValueForUnit(kg)) }
     }
 
     /** Gleiche Kennung ersetzt den Eintrag, wenn die Version größer ist, sonst bleibt er unverändert. */

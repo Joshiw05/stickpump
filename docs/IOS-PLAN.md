@@ -19,6 +19,7 @@ Regel: Jede Funktion gibt es auf beiden Plattformen. Bildschirme und Logik liege
 |---|---|---|
 | Training, Pläne, Auswertung, Ernährung, Einrichtung | gemeinsamer Code | gemeinsamer Code |
 | Gewicht und Körperfett lesen, Trainings schreiben | Health Connect | Apple Health |
+| Körperzusammensetzung lesen (Magermasse, Knochenmasse, Körperwasser, Grundumsatz) | Health Connect, alle vier | Apple Health liefert nur die Magermasse. Knochenmasse, Körperwasser und Grundumsatz gibt es dort nicht als Messwert, die Karte zeigt dann nur, was da ist. |
 | Sicherung von Hand, Wiederherstellen, CSV, JSON | ja | ja, gleiches Dateiformat |
 | Automatische Sicherung in einen Ordner | WorkManager, auch bei geschlossener App | beim Öffnen der App, wenn fällig, und nach jedem Training |
 | Direkt mit Google Drive verbinden | ja | **fehlt**, braucht eine iOS-Client-ID von Google. Ersatz: Google Drive über die Ordnerauswahl |

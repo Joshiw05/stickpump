@@ -754,3 +754,14 @@ Das Release hängt die Uhr-App als ZIP an, nicht als `.apk`: Installierte Handy-
 - 4.1.0 läuft auf einem echten iPhone, installiert mit Sideloadly. Apple Health fehlt dort: Das Recht ist in der IPA enthalten, kommt nach dem Signieren aber nicht an.
 - README: Beim iPhone wählt man zwischen Sideloadly und AltStore, jede Anleitung ist einzeln aufklappbar.
 - Offen: Die Hinweise in der App (Ablauf der Signatur, Update) nennen nur AltStore. AltStore selbst ist noch ungetestet.
+
+## Körperzusammensetzung im Dashboard (22.12.2026, noch ohne Release)
+Erledigt:
+- `:core`: `BodyComposition` fasst die Einzelwerte der Waage (jeder Wert ist in Health Connect ein eigener Eintrag) zeitlich zu Messungen zusammen (Abstand höchstens 15 Minuten), rechnet Anteile aus der Masse und dem Gewicht der Messung, Muskelmasse = Magermasse minus Knochenmasse (geschätzt), Veränderung zur Messung davor, BMI mit WHO-Einstufung. Tests in `BodyCompositionTest`.
+- Datenbank 8: vier neue Spalten in `body_metric` (Migration 7 nach 8, Identity-Hash von 7 für die Wiederherstellung älterer Sicherungen). Health Connect liest zusätzlich Magermasse, Knochenmasse, Körperwasser und Grundumsatz (neue Berechtigungen im Manifest), Apple Health die Magermasse.
+- UI in `:shared`: Karte unter „Überblick“, Detailseite `body/composition` mit Kachel-Zoom, „Erlauben“-Karte, solange keine Werte da sind.
+Entscheidungen:
+- Keine Einstufung (Normal/Hoch) außer beim BMI, weil es für die übrigen Werte keine belegten Referenzbereiche in der App gibt. Die Vorschau zeigte Ampelstreifen, die sind bewusst weggelassen.
+- Viszeralfett fehlt, weil Health Connect dafür kein Feld hat.
+- Nutzer, die Health Connect schon verbunden haben, bekommen die neuen Werte erst nach erneuter Freigabe (Karte „Erlauben“) und neuem Sync.
+Offen: Ob die Waagen-App (vermutlich Withings) die Werte wirklich in Health Connect schreibt, ist ungeklärt. Screenshots in der README fehlen noch, weil die App hier nicht läuft. Version und Release macht der Uhren-Thread mit 4.3.0.

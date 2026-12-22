@@ -58,6 +58,7 @@ fun TrainingScreen(
     onBackfilled: (Long) -> Unit,
     onOpenCalendar: () -> Unit = {},
     onOpenBody: () -> Unit = {},
+    onOpenComposition: () -> Unit = {},
     onOpenHistory: () -> Unit = {},
     viewModel: TrainingViewModel = appViewModel(),
     dashboard: DashboardViewModel = appViewModel(),
@@ -196,6 +197,7 @@ fun TrainingScreen(
                 weightTrend = weightTrend,
             )
         }
+        item { de.gymtracker.ui.body.BodyCompositionCard(onOpen = onOpenComposition) }
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(Res.string.training_history), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))

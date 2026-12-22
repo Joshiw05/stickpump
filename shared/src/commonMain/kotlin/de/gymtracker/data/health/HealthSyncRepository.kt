@@ -82,7 +82,7 @@ class HealthSyncRepository(
 
     fun availability(): HcAvailability = gateway.availability()
     /** Angefragte Berechtigungen: Gewicht, Körperfett und (falls verfügbar) der gesamte Verlauf. */
-    val requiredPermissions: Set<String> get() = gateway.permissions + listOfNotNull(gateway.historyPermission)
+    val requiredPermissions: Set<String> get() = gateway.permissions + gateway.compositionPermissions + listOfNotNull(gateway.historyPermission)
 
     /** Alles, was die App nutzen kann: Lesen, Verlauf und Trainings schreiben (für Onboarding und den Schreib-Schalter). */
     val allPermissions: Set<String> get() = requiredPermissions + listOfNotNull(gateway.workoutWritePermission)
@@ -96,6 +96,11 @@ class HealthSyncRepository(
     /** Mindestens eine Berechtigung vorhanden (z. B. nur Gewicht freigegeben). */
     suspend fun hasAnyPermission(): Boolean =
         availability() == HcAvailability.AVAILABLE && runCatching { gateway.grantedPermissions().any { it in gateway.permissions } }.getOrDefault(false)
+
+    /** Fehlen Berechtigungen für die Körperzusammensetzung (Magermasse, Knochen, Wasser, Grundumsatz)? */
+    suspend fun compositionMissing(): Boolean =
+        availability() == HcAvailability.AVAILABLE && gateway.compositionPermissions.isNotEmpty() &&
+            runCatching { !gateway.grantedPermissions().containsAll(gateway.compositionPermissions) }.getOrDefault(false)
 
     /** Sync beim App-Start: nur, wenn schon eine Berechtigung erteilt wurde (kein Dialog). */
     suspend fun syncIfPermitted(now: Instant = Clock.System.now()): SyncResult? =
@@ -116,6 +121,7 @@ class HealthSyncRepository(
                 samples.map {
                     BodyMetricEntity(
                         timestampMs = it.timestampMs, weightKg = it.weightKg, bodyFatPercent = it.bodyFatPercent,
+                        leanMassKg = it.leanMassKg, boneMassKg = it.boneMassKg, bodyWaterKg = it.bodyWaterKg, bmrKcal = it.bmrKcal,
                         source = MetricSource.HEALTH_CONNECT, externalId = it.externalId,
                     )
                 },

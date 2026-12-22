@@ -6,6 +6,10 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## Unveröffentlicht
+
+Neue Karte „Körperzusammensetzung“ im Dashboard unter „Überblick“: Fettanteil und geschätzte Muskelmasse mit Veränderung zur Messung davor und ein Balken für Muskeln, Fett und Knochen. Ein Tipp öffnet die Detailseite mit Verlauf, BMI, Grundumsatz, Magermasse, Knochenmasse und Körperwasser. Die Werte kommen aus Health Connect, sofern deine Waagen-App sie dort ablegt. Beim ersten Mal fragt die App die zusätzlichen Berechtigungen an. Muskelmasse ist Magermasse minus Knochenmasse und als geschätzt markiert. Viszeralfett gibt es in Health Connect nicht. Apple Health liefert nur die Magermasse. Die Karte lief bisher noch nie auf einem Gerät
+
 ## 4.2.0 Beta (2026-12-22)
 
 Neue Uhr-App für Wear OS (Galaxy Watch, Pixel Watch und andere): Training starten und beenden, Sätze mit einem Tipp bestätigen, Gewicht und Wiederholungen mit Knöpfen anpassen, Pausen-Timer mit Vibration, Puls live und am Ende die Spindnummer. Die Uhr funktioniert auch ohne Verbindung und gleicht später mit dem Handy ab. Installiert wird sie getrennt von der Handy-App, die Anleitung steht in der README. Die Uhr-App lief bisher noch nie auf einer echten Uhr

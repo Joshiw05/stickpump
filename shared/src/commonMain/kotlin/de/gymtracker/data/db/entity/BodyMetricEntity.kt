@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 enum class MetricSource { MANUAL, HEALTH_CONNECT }
 
 /**
- * Körperdaten-Messung (Gewicht in kg, Körperfett in %). Messungen aus Health Connect tragen die
+ * Körperdaten-Messung (Gewicht, Magermasse, Knochenmasse, Körperwasser in kg, Körperfett in %, Grundumsatz in kcal). Messungen aus Health Connect tragen die
  * Record-ID (mit Präfix) als `externalId`; sie ist eindeutig, damit ein erneuter Sync keine Duplikate erzeugt.
  */
 @Entity(
@@ -20,6 +20,10 @@ data class BodyMetricEntity(
     val timestampMs: Long,
     val weightKg: Double? = null,
     val bodyFatPercent: Double? = null,
+    val leanMassKg: Double? = null,
+    val boneMassKg: Double? = null,
+    val bodyWaterKg: Double? = null,
+    val bmrKcal: Double? = null,
     val source: MetricSource,
     val externalId: String? = null,
 )

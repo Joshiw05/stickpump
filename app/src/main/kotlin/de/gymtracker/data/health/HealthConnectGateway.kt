@@ -4,7 +4,11 @@ import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.BasalMetabolicRateRecord
 import androidx.health.connect.client.records.BodyFatRecord
+import androidx.health.connect.client.records.BodyWaterMassRecord
+import androidx.health.connect.client.records.BoneMassRecord
+import androidx.health.connect.client.records.LeanBodyMassRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
@@ -25,6 +29,13 @@ class HealthConnectClientGateway(
     override val permissions: Set<String> = setOf(
         HealthPermission.getReadPermission(WeightRecord::class),
         HealthPermission.getReadPermission(BodyFatRecord::class),
+    )
+
+    override val compositionPermissions: Set<String> = setOf(
+        HealthPermission.getReadPermission(LeanBodyMassRecord::class),
+        HealthPermission.getReadPermission(BoneMassRecord::class),
+        HealthPermission.getReadPermission(BodyWaterMassRecord::class),
+        HealthPermission.getReadPermission(BasalMetabolicRateRecord::class),
     )
 
     override val historyPermission: String?
@@ -98,6 +109,28 @@ class HealthConnectClientGateway(
                 token = r.pageToken
             } while (token != null)
         }
+        out += readAll(LeanBodyMassRecord::class, granted, filter) { BodyMetricSample("lm:${it.metadata.id}", it.time.toEpochMilli(), leanMassKg = it.mass.inKilograms) }
+        out += readAll(BoneMassRecord::class, granted, filter) { BodyMetricSample("bm:${it.metadata.id}", it.time.toEpochMilli(), boneMassKg = it.mass.inKilograms) }
+        out += readAll(BodyWaterMassRecord::class, granted, filter) { BodyMetricSample("ww:${it.metadata.id}", it.time.toEpochMilli(), bodyWaterKg = it.mass.inKilograms) }
+        out += readAll(BasalMetabolicRateRecord::class, granted, filter) { BodyMetricSample("bmr:${it.metadata.id}", it.time.toEpochMilli(), bmrKcal = it.basalMetabolicRate.inKilocaloriesPerDay) }
+        return out
+    }
+
+    /** Liest einen Datentyp vollständig (mit Paginierung), sofern dafür gelesen werden darf. */
+    private suspend fun <T : androidx.health.connect.client.records.Record> readAll(
+        type: kotlin.reflect.KClass<T>,
+        granted: Set<String>,
+        filter: TimeRangeFilter,
+        map: (T) -> BodyMetricSample,
+    ): List<BodyMetricSample> {
+        if (HealthPermission.getReadPermission(type) !in granted) return emptyList()
+        val out = ArrayList<BodyMetricSample>()
+        var token: String? = null
+        do {
+            val r = client.readRecords(ReadRecordsRequest(type, filter, pageSize = PAGE_SIZE, pageToken = token))
+            r.records.forEach { out += map(it) }
+            token = r.pageToken
+        } while (token != null)
         return out
     }
 
