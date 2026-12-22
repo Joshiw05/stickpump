@@ -450,8 +450,8 @@ object MotionLibrary {
         list += MotionSpec(
             id = "cable_cross", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 38),
             elbowA = p(11, -4), elbowB = p(1, 10), handA = p(21, -10), handB = p(-7, 17),
-            kneeA = p(2, 15), footA = p(3, 30), footB = p(3, 30), stackX = null,
-            shapes = listOf(line(88, 6, 88, 68, 2.2, mirror = true), link(87, 8, Follow.HAND), dot(frontShoulder.x + 21, 38 - 20 - 10f, 1.8, Follow.HAND, mirror = true)),
+            kneeA = p(2, 15), footA = p(3, 30), footB = p(3, 30), stackX = 88f, twinStack = true,
+            shapes = listOf(link(87, 8, Follow.HAND).copy(mirror = true), dot(frontShoulder.x + 21, 38 - 20 - 10f, 1.8, Follow.HAND, mirror = true)),
         )
         list += MotionSpec(
             id = "rotary", view = MotionView.FRONT, focus = Focus.TORSO, hip = fHip, shoulderScaleB = 0.45f,

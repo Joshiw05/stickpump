@@ -146,8 +146,9 @@ object MotionResolver {
         }
         val noProp = spec.id in NO_PROP
         // Kabelzug in der Seitenansicht: Turm mit Gewichtsstapel (links, wenn der Anker links liegt, sonst rechts).
-        val tower = if (prop == Prop.CABLE && !noProp && spec.view == MotionView.SIDE) (if ((spec.cableAnchor?.x ?: 94f) < 50f) 9f else 92f) else null
-        return spec.copy(prop = if (noProp) Prop.NONE else prop, stackX = tower ?: spec.stackX)
+        val tower = if (prop == Prop.CABLE && !noProp && spec.view == MotionView.SIDE) (if ((spec.cableAnchor?.x ?: 94f) < 50f) 9f else 92f)
+            else if (prop == Prop.CABLE && !noProp) (if ((spec.cableAnchor?.x ?: 30f) < 50f) 9f else 91f) else null
+        return spec.copy(prop = if (noProp) Prop.NONE else prop, stackX = tower ?: spec.stackX, twinStack = prop == Prop.CABLE && !noProp && spec.view == MotionView.FRONT)
     }
 
     private val NO_PROP = setOf(

@@ -147,6 +147,8 @@ data class MotionSpec(
     val shoulderRise: Float = 0f,
     /** SIDE: Der Ellbogen bleibt an seinem Platz von Pose A, nur der Unterarm bewegt sich (Bizeps-Curls: Oberarm steht still). */
     val pinElbow: Boolean = false,
+    /** FRONT: zweiter, gespiegelter Turm mit Gewichtsstapel (Kabelzug mit beiden Armen). */
+    val twinStack: Boolean = false,
 ) {
     private val handsMove get() = handA != handB || handMid != null
     private val feetMove get() = footA != footB || footMid != null
@@ -407,7 +409,11 @@ object MotionEngine {
         out += DrawItem.Seg(3f, spec.floorY + 1.2f, 97f, spec.floorY + 1.2f, 1.0f, DrawRole.FLOOR)
 
         val sx = spec.stackX
-        if (withStack && sx != null) stack(out, sx, p)
+        if (withStack && sx != null) {
+            stack(out, sx, p)
+            // Frontansicht am Kabelzug mit beiden Armen: zweiter Turm spiegelbildlich
+            if (spec.twinStack && !singleArm(spec)) stack(out, 2 * spec.hip.x - sx, p)
+        }
 
         val rockDeg = if (spec.view == MotionView.SIDE) rockAngle(spec, p) else 0f
         for (s in spec.shapes) {
@@ -471,7 +477,7 @@ object MotionEngine {
         val a0 = spec.cableAnchor ?: if (spec.pinElbow) Pt(92f, 62f) else Pt(94f, spec.handA.y)
         val sx = spec.stackX
         // Seitenansicht mit Turm: das Kabel läuft aus dem Turm (Gewichtsstapel hebt sich mit), sonst bleibt der Ankerpunkt fest.
-        val a = if (spec.view == MotionView.SIDE && spec.prop == Prop.CABLE && sx != null) Pt(if (sx > 50f) sx - 6.6f else sx + 6.6f, a0.y) else a0
+        val a = if (spec.prop == Prop.CABLE && sx != null) Pt(if (sx > 50f) sx - 6.6f else sx + 6.6f, a0.y) else a0
         val w = if (spec.prop == Prop.BAND) 0.9f else 0.8f
         out += DrawItem.Seg(a.x, a.y, pose.hand.x, pose.hand.y, w, DrawRole.MACHINE_MOVING)
         if (spec.view == MotionView.FRONT && !singleArm(spec)) {
