@@ -129,10 +129,13 @@ fun AppNav() {
         }
     }
 
+    // Beim Kaltstart steht die Navigation erst nach dem ersten Layout, vorher würde navigate() abstürzen.
+    val navReady = backStackEntry != null
+
     // Onboarding "Selbst bauen": leeren Plan direkt im Editor öffnen.
     val openProgram by de.gymtracker.AppState.openProgramRequest.collectAsState()
-    LaunchedEffect(openProgram) {
-        openProgram?.let { id ->
+    LaunchedEffect(openProgram, navReady) {
+        openProgram?.takeIf { navReady }?.let { id ->
             de.gymtracker.AppState.openProgramRequest.value = null
             navController.navigate("plans/edit/$id")
         }
@@ -140,8 +143,8 @@ fun AppNav() {
 
     // Geöffnete .stickpump-Datei: zu "Pläne" wechseln, dort erscheint die Import-Vorschau.
     val incomingPlan by de.gymtracker.AppState.incomingPlan.collectAsState()
-    LaunchedEffect(incomingPlan) {
-        if (incomingPlan != null && navController.currentDestination?.route != "plans") {
+    LaunchedEffect(incomingPlan, navReady) {
+        if (navReady && incomingPlan != null && navController.currentDestination?.route != "plans") {
             navController.navigate("plans") { popUpTo(navController.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true }
         }
     }
