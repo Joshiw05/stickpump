@@ -6,7 +6,7 @@ import java.io.File
 
 /** Baut eine Datenbank im Stand einer älteren [version] aus dem exportierten Schema (für Migrations- und Backup-Tests). */
 class OldSchema(private val version: Int) {
-    private val schemaFile = File("schemas/de.gymtracker.data.db.GymDatabase/$version.json")
+    private val schemaFile = File("../shared/schemas/de.gymtracker.data.db.GymDatabase/$version.json")
 
     val identityHash: String get() = JSONObject(schemaFile.readText()).getJSONObject("database").getString("identityHash")
 

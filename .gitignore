@@ -8,3 +8,6 @@ captures/
 *.apk
 *.aab
 .kotlin/
+iosApp/*.xcodeproj
+iosApp/Info.plist
+iosApp/build/

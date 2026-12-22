@@ -2,17 +2,22 @@ package de.gymtracker.data.repo
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.Mechanic
 import de.gymtracker.core.model.ProgramGoal
 import de.gymtracker.core.model.ProgressionRule
 import de.gymtracker.core.model.SetType
-import de.gymtracker.core.progression.ProgressionAction
 import de.gymtracker.core.program.SetScheme
+import de.gymtracker.core.progression.ProgressionAction
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.MachineStackEntity
 import de.gymtracker.data.db.entity.PlannedSetEntity
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -20,10 +25,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -48,14 +49,14 @@ class ProgressionServiceTest {
     @After
     fun tearDown() = db.close()
 
-    private fun tick(): Instant { clock = clock.plusSeconds(86_400); return clock }
+    private fun tick(): Instant { clock = clock.plus(86_400.seconds); return clock }
 
     /** Trainiert den Tag einmal: alle offenen Sätze mit Gewicht/Wdh./RIR abhaken. */
     private suspend fun train(dayId: Long, weight: Double, reps: Int, rir: Int = 2) {
         val s = workouts.startFromDay(dayId, tick())
         workouts.getFull(s)!!.exercises.flatMap { it.sets }.filter { it.setType == SetType.WORKING }
             .forEach { workouts.updateSet(it.copy(weightKg = weight, reps = reps, rir = rir, isCompleted = true)) }
-        workouts.finish(s, clock.plusSeconds(3600))
+        workouts.finish(s, clock.plus(3600.seconds))
     }
 
     private suspend fun plan(equipment: Equipment, scheme: SetScheme): Triple<Long, Long, Long> {

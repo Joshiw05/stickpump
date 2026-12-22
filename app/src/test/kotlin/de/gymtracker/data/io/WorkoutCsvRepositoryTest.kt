@@ -2,30 +2,31 @@ package de.gymtracker.data.io
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.core.io.Csv
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.SetType
 import de.gymtracker.core.model.WeightUnit
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.ExerciseEntity
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.time.Duration
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.TimeZone
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.ZoneId
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class WorkoutCsvRepositoryTest {
     private lateinit var db: GymDatabase
     private lateinit var repo: WorkoutCsvRepository
-    private val zone = ZoneId.of("Europe/Berlin")
+    private val zone = TimeZone.of("Europe/Berlin")
 
     private val strong = """
         Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE
@@ -68,7 +69,7 @@ class WorkoutCsvRepositoryTest {
         assertEquals(SetType.DROP, benchSets[1].setType)
         assertEquals(benchSets[0].id, benchSets[1].parentSetId)
         assertNull(benchSets[1].rir)
-        assertEquals(65L, java.time.Duration.between(session.startedAt, session.endedAt).toMinutes())
+        assertEquals(65L, (session.endedAt!! - session.startedAt).inWholeMinutes)
 
         val again = repo.importCsv(strong, WeightUnit.KG, zone)
         assertEquals(0, again.workouts)

@@ -3,6 +3,7 @@ package de.gymtracker.data.seed
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import de.gymtracker.data.assetSource
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.ExerciseCategory
 import de.gymtracker.core.model.Muscle
@@ -136,7 +137,7 @@ class ExerciseSeederTest {
     @Test
     fun germanInstructionsCoverEverySeedExerciseWithSteps() {
         val seeds = ExerciseSeeder.parse(context.assets.open("exercises.json").bufferedReader().readText())
-        val de = GermanInstructions.load(context)
+        val de = GermanInstructions.load(context.assetSource())
         for (s in seeds.filter { e -> e.instructions.any { it.isNotBlank() } }) {
             val steps = de[s.id]
             assertNotNull(steps, "keine deutsche Anleitung für ${s.id}")

@@ -110,7 +110,7 @@ class BackupManagerTest {
         assertEquals(1, restarts)
 
         // Vorheriger Stand liegt als Sicherheitskopie bereit.
-        val safety = File(ctx.filesDir, BackupManager.SAFETY_COPY)
+        val safety = File(ctx.filesDir, BackupFormat.SAFETY_COPY)
         assertTrue(safety.exists())
         assertTrue(entries(safety.readBytes()).keys.containsAll(setOf("manifest.json", "gymtracker.db", "preferences.json")))
     }
@@ -224,7 +224,7 @@ class BackupManagerTest {
     @Test
     fun backupsOfAllOlderVersionsAreRestoredAndMigrated() {
         addExercise("Aktuell")
-        // Schlägt fehl, wenn nach einer Schemaänderung der Hash der Vorversion in BackupManager fehlt.
+        // Schlägt fehl, wenn nach einer Schemaänderung der Hash der Vorversion in BackupFormat fehlt.
         for (version in 1 until GymDatabase.VERSION) {
             restore(oldBackup(version))
             db = openDb() // Room migriert beim Öffnen nicht mehr, die Kopie wurde schon migriert

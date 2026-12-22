@@ -1,8 +1,8 @@
 package de.gymtracker.data.program
 
-import de.gymtracker.data.repo.ProgressionService
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.Mechanic
 import de.gymtracker.core.model.Muscle
@@ -17,22 +17,25 @@ import de.gymtracker.data.db.entity.ExerciseMuscleEntity
 import de.gymtracker.data.repo.FinishResult
 import de.gymtracker.data.repo.ImportException
 import de.gymtracker.data.repo.ProgramRepository
+import de.gymtracker.data.repo.ProgressionService
 import de.gymtracker.data.repo.WorkoutRepository
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DayOfWeek
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -220,7 +223,7 @@ class ProgramRepositoryTest {
         val json = ProgramJson.toJson(file)
         assertEquals(file, ProgramJson.fromJson(json))
 
-        val importedId = repo.import(ProgramJson.fromJson(json), t0.plusSeconds(10))
+        val importedId = repo.import(ProgramJson.fromJson(json), t0.plus(10.seconds))
         val a = repo.getFull(id)!!
         val b = repo.getFull(importedId)!!
         assertEquals(ProgramSource.IMPORTED, b.program.source)
@@ -270,16 +273,16 @@ class ProgramRepositoryTest {
         val d2 = repo.addDay(week.week.id, "Tag 2")
         repo.setActive(id)
         // Standard bei 2 Tagen: Mo, Do
-        val thu = assertNotNull(repo.nextDay(java.time.DayOfWeek.THURSDAY))
+        val thu = assertNotNull(repo.nextDay(DayOfWeek.THURSDAY))
         assertEquals(d2, thu.dayId)
         assertTrue(thu.scheduledToday)
-        val tue = assertNotNull(repo.nextDay(java.time.DayOfWeek.TUESDAY))
+        val tue = assertNotNull(repo.nextDay(DayOfWeek.TUESDAY))
         assertEquals(d2, tue.dayId, "Ruhetag: nächster geplanter Tag")
         assertTrue(!tue.scheduledToday)
         // Eigene Zuordnung: Tag 1 auf Dienstag
-        val custom = assertNotNull(repo.nextDay(java.time.DayOfWeek.TUESDAY) { mapOf(0 to java.time.DayOfWeek.TUESDAY) })
+        val custom = assertNotNull(repo.nextDay(DayOfWeek.TUESDAY) { mapOf(0 to DayOfWeek.TUESDAY) })
         assertEquals(d1.id, custom.dayId)
-        assertEquals(java.time.DayOfWeek.TUESDAY, custom.weekdays[d1.id])
+        assertEquals(DayOfWeek.TUESDAY, custom.weekdays[d1.id])
     }
 
     @Test
@@ -290,13 +293,13 @@ class ProgramRepositoryTest {
         repo.renameDay(d1, "Di · Brust Workout")
         val d2 = repo.addDay(week.week.id, "Sa · Beine Workout")
         repo.setActive(id)
-        val tue = assertNotNull(repo.nextDay(java.time.DayOfWeek.TUESDAY))
+        val tue = assertNotNull(repo.nextDay(DayOfWeek.TUESDAY))
         assertEquals(d1.id, tue.dayId)
         assertEquals("Brust Workout", tue.dayName)
         assertTrue(tue.scheduledToday)
         assertEquals(listOf(d1.id to "Brust Workout", d2 to "Beine Workout"), tue.weekDays)
         // Sonntag: kein Trainingstag, nächster geplanter ist der Dienstag der neuen Woche (Reihenfolge ab Sonntag: Di)
-        val sun = assertNotNull(repo.nextDay(java.time.DayOfWeek.SUNDAY))
+        val sun = assertNotNull(repo.nextDay(DayOfWeek.SUNDAY))
         assertEquals(d1.id, sun.dayId)
         assertTrue(!sun.scheduledToday)
     }
@@ -310,14 +313,14 @@ class ProgramRepositoryTest {
         val d2 = repo.addDay(week.week.id, "So · Beine")
         repo.addExercise(d2, bench(), ProgramGoal.HYPERTROPHY)
         repo.setActive(id)
-        val sun = assertNotNull(repo.nextDay(java.time.DayOfWeek.SUNDAY))
+        val sun = assertNotNull(repo.nextDay(DayOfWeek.SUNDAY))
         assertEquals(d2, sun.dayId)
         assertTrue(sun.scheduledToday)
         val s = workouts.startFromDay(d2, t0)
         workouts.getFull(s)!!.exercises.single().sets.forEach { workouts.updateSet(it.copy(weightKg = 60.0, reps = 8, isCompleted = true)) }
-        assertEquals(FinishResult.SAVED, workouts.finish(s, t0.plusSeconds(1800)))
+        assertEquals(FinishResult.SAVED, workouts.finish(s, t0.plus(1800.seconds)))
         // Sonntag-Training ist erledigt: Vorschlag ist das nächste der Reihenfolge, aber nicht "heute".
-        val after = assertNotNull(repo.nextDay(java.time.DayOfWeek.SUNDAY))
+        val after = assertNotNull(repo.nextDay(DayOfWeek.SUNDAY))
         assertEquals(d1.id, after.dayId)
         assertTrue(!after.scheduledToday)
     }
@@ -347,14 +350,14 @@ class ProgramRepositoryTest {
         assertTrue(ex.sets.all { !it.isCompleted && it.reps == 6 && it.rir == 2 })
         assertEquals(pe, ex.sessionExercise.plannedExerciseId)
         // Zweiter Start liefert dieselbe laufende Session
-        assertEquals(s, workouts.startFromDay(d2, t0.plusSeconds(1)))
+        assertEquals(s, workouts.startFromDay(d2, t0.plus(1.seconds)))
 
         ex.sets.forEach { workouts.updateSet(it.copy(weightKg = 80.0, reps = 9, isCompleted = true)) }
-        assertEquals(FinishResult.SAVED, workouts.finish(s, t0.plusSeconds(3000)))
+        assertEquals(FinishResult.SAVED, workouts.finish(s, t0.plus(3000.seconds)))
         assertEquals(d2, repo.nextDay()!!.dayId)
 
         // Nächstes Training: doppelte Progression, 3×9 bei 6–10 → gleiches Gewicht, eine Wdh. mehr
-        val s2 = workouts.startFromDay(d1.id, t0.plusSeconds(86_400))
+        val s2 = workouts.startFromDay(d1.id, t0.plus(86_400.seconds))
         val sets2 = workouts.getFull(s2)!!.exercises.single().sets
         assertTrue(sets2.all { it.weightKg == 80.0 && it.reps == 10 }, sets2.toString())
     }
@@ -370,9 +373,9 @@ class ProgramRepositoryTest {
         workouts.addExercise(s0, ex)
         val set = workouts.getFull(s0)!!.exercises.single().sets.single()
         workouts.updateSet(set.copy(weightKg = 50.0, reps = 15, isCompleted = true))
-        workouts.finish(s0, t0.plusSeconds(100))
+        workouts.finish(s0, t0.plus(100.seconds))
 
-        val s = workouts.startFromDay(day, t0.plusSeconds(1000))
+        val s = workouts.startFromDay(day, t0.plus(1000.seconds))
         val sets = workouts.getFull(s)!!.exercises.single().sets
         assertTrue(sets.all { it.reps == 12 && it.weightKg == 50.0 })
         assertNotNull(pe)
@@ -382,7 +385,7 @@ class ProgramRepositoryTest {
     fun duplicateAndArchiveViaRepository() = runTest {
         val id = repo.createProgram("P", ProgramGoal.HYPERTROPHY, t0)
         repo.setActive(id)
-        val copy = repo.duplicate(id, "P Kopie", t0.plusSeconds(5))
+        val copy = repo.duplicate(id, "P Kopie", t0.plus(5.seconds))
         assertFalse(repo.getFull(copy)!!.program.isActive)
         repo.setArchived(id, true)
         assertFalse(repo.getFull(id)!!.program.isActive)

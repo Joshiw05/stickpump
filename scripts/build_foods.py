@@ -115,7 +115,7 @@ def main():
     if os.path.exists(a.out):
         os.remove(a.out)
     db = sqlite3.connect(a.out)
-    # Muss exakt dem Schema von FoodDatabase entsprechen (app/schemas/...FoodDatabase), Room prüft es beim Öffnen.
+    # Muss exakt dem Schema von FoodDatabase entsprechen (shared/schemas/...FoodDatabase), Room prüft es beim Öffnen.
     db.execute(
         "CREATE TABLE food (`id` INTEGER NOT NULL, `name` TEXT NOT NULL, `brand` TEXT NOT NULL, `kcal` INTEGER NOT NULL, "
         "`proteinTenths` INTEGER NOT NULL, `carbsTenths` INTEGER NOT NULL, `fatTenths` INTEGER NOT NULL, "

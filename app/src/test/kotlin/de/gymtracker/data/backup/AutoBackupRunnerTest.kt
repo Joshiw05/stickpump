@@ -2,27 +2,27 @@ package de.gymtracker.data.backup
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.core.backup.BackupInterval
-import kotlinx.coroutines.runBlocking
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.io.OutputStream
-import java.time.ZoneId
-import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** Speicher-Ordner im Arbeitsspeicher als Ersatz für SAF. */
-private class FakeFolder : BackupFolder {
+private class FakeFolder : StreamFolder {
     val files = linkedMapOf<String, ByteArray>()
     var failCreate = false
     var failWriteAfterCreate = false
@@ -63,15 +63,19 @@ class AutoBackupRunnerTest {
         folder = FakeFolder()
         runner = AutoBackupRunner(
             store = store,
-            folderOf = { folder },
-            exporter = { out ->
-                if (exportFails) { out.write(1); throw BackupException("Export kaputt") }
-                out.write("zip-${now}".toByteArray())
-                BackupInfo("2026-12-19T10:00:00Z", "1", 12)
-            },
-            restorer = { input -> restored = input.readBytes(); BackupInfo("2026-12-19T10:00:00Z", "1", 1) },
             nowMs = { now },
-            zone = { ZoneId.of("UTC") },
+            zone = { TimeZone.of("UTC") },
+            folderOf = {
+                StreamBackupFolder(
+                    folder,
+                    exporter = { out ->
+                        if (exportFails) { out.write(1); throw BackupException("Export kaputt") }
+                        out.write("zip-${now}".toByteArray())
+                        BackupInfo("2026-12-19T10:00:00Z", "1", 12)
+                    },
+                    restorer = { input -> restored = input.readBytes(); BackupInfo("2026-12-19T10:00:00Z", "1", 1) },
+                )
+            },
         )
     }
 

@@ -1,8 +1,8 @@
 package de.gymtracker.ui.progress
 
-import de.gymtracker.data.settings.SettingsStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.Mechanic
 import de.gymtracker.core.model.Muscle
@@ -13,8 +13,12 @@ import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.ExerciseMuscleEntity
 import de.gymtracker.data.repo.ProgressionService
 import de.gymtracker.data.repo.WorkoutRepository
+import de.gymtracker.data.settings.SettingsStore
 import de.gymtracker.data.stats.ProfileStore
 import de.gymtracker.data.stats.StatsRepository
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -30,10 +34,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Duration
-import java.time.Instant
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -67,11 +67,11 @@ class ProgressViewModelTest {
             listOf(ExerciseMuscleEntity(0, Muscle.CHEST, MuscleRole.PRIMARY)),
         )
         // Zwei Trainings: gestern und vor 9 Tagen (Zeitzone des Geräts, deshalb großzügig gerundet)
-        val now = Instant.now()
+        val now = Clock.System.now()
         for (daysAgo in listOf(1L, 9L)) {
-            val id = workouts.createBackfilled("t", now.minus(Duration.ofDays(daysAgo)), 60, now)
+            val id = workouts.createBackfilled("t", now.minus(daysAgo.days), 60, now)
             val se = workouts.addEditableExercise(id, ex)
-            workouts.saveEditedSet(db.sessionDao().setsOf(se).single().copy(weightKg = 100.0, reps = 5), now.minus(Duration.ofDays(daysAgo)))
+            workouts.saveEditedSet(db.sessionDao().setsOf(se).single().copy(weightKg = 100.0, reps = 5), now.minus(daysAgo.days))
         }
 
         vm = ProgressViewModel(StatsRepository(db, ProfileStore(ctx), SettingsStore(ctx), ctx), workouts)

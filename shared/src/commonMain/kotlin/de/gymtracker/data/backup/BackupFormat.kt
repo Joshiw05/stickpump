@@ -1,0 +1,189 @@
+package de.gymtracker.data.backup
+
+import de.gymtracker.data.KeyValueStore
+import de.gymtracker.data.body.BodyAnalysisStore
+import de.gymtracker.data.db.GymDatabase
+import de.gymtracker.data.intOrNull
+import de.gymtracker.data.parseJson
+import de.gymtracker.data.settings.SettingsStore
+import de.gymtracker.data.stats.ProfileStore
+import de.gymtracker.data.stringOrNull
+import de.gymtracker.data.toPrettyString
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.floatOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
+
+/**
+ * Aufbau und Prüfung einer Sicherung, gleich für Android und iOS, damit sich Sicherungen übertragen lassen.
+ *
+ * Eine Sicherung ist eine ZIP-Datei mit `manifest.json`, `gymtracker.db` (Room-Datenbank ohne offenes WAL)
+ * und `preferences.json` (Einstellungen und Profil).
+ */
+object BackupFormat {
+    const val APP_ID = "de.gymtracker"
+    const val ENTRY_MANIFEST = "manifest.json"
+    const val ENTRY_DB = "gymtracker.db"
+    const val ENTRY_PREFS = "preferences.json"
+    const val SAFETY_COPY = "before-restore.zip"
+    const val MAX_DB_BYTES = 512L * 1024 * 1024
+    const val MAX_JSON_BYTES = 1L * 1024 * 1024
+    private const val FORMAT = 1
+    private const val MAX_PREF_STRING = 8_192
+    private val ENTRIES = setOf(ENTRY_MANIFEST, ENTRY_DB, ENTRY_PREFS)
+
+    /** Room-Identity-Hash je älterer Datenbankversion (aus app/schemas/<version>.json), erlaubt ein Wiederherstellen mit Migration. */
+    private val LEGACY_IDENTITY_HASHES = mapOf(
+        1 to "87c882c9e63777385124da06027a61a4",
+        2 to "023486d5d2f35868ac6b0311fc0684bc",
+        3 to "8126577b1580d77ffe066b277050cf46",
+        4 to "8126577b1580d77ffe066b277050cf46",
+        5 to "d278f6468fca95607e3f8ef7c7a0c68d",
+    )
+
+    /** Tabellen mit der Version, in der sie hinzukamen. In älteren Sicherungen dürfen sie fehlen. */
+    private val TABLE_ADDED_IN = mapOf("body_metric" to 2, "food_entry" to 6, "custom_food" to 6, "calorie_target" to 6)
+
+    private enum class PrefType { STRING, INT, FLOAT }
+
+    private val PREF_SCHEMA: Map<String, Map<String, PrefType>> = mapOf(
+        SettingsStore.PREFS to mapOf(
+            "unit" to PrefType.STRING,
+            "restSeconds" to PrefType.INT,
+            "warmupRestSeconds" to PrefType.INT,
+            "secondaryWeight" to PrefType.FLOAT,
+            "landmarks" to PrefType.STRING,
+            "startArea" to PrefType.STRING,
+        ),
+        ProfileStore.PREFS to mapOf(
+            "bodyWeightKg" to PrefType.FLOAT,
+            "sex" to PrefType.STRING,
+            "heightCm" to PrefType.FLOAT,
+            "birthYear" to PrefType.INT,
+            "activity" to PrefType.STRING,
+            "trainingsPerWeek" to PrefType.INT,
+        ),
+        BodyAnalysisStore.PREFS to mapOf(
+            BodyAnalysisStore.KEY_PHASES to PrefType.STRING,
+            BodyAnalysisStore.KEY_CENTER to PrefType.FLOAT,
+            BodyAnalysisStore.KEY_TOLERANCE to PrefType.FLOAT,
+        ),
+    )
+
+    fun manifest(appVersion: String, identityHash: String?, createdAt: String): String = buildJsonObject {
+        put("format", FORMAT)
+        put("app", APP_ID)
+        put("appVersion", appVersion)
+        put("dbVersion", GymDatabase.VERSION)
+        put("identityHash", identityHash)
+        put("createdAt", createdAt)
+    }.toPrettyString()
+
+    fun preferences(open: (name: String) -> KeyValueStore): String = buildJsonObject {
+        PREF_SCHEMA.forEach { (file, keys) ->
+            val prefs = open(file)
+            putJsonObject(file) {
+                keys.forEach { (key, type) ->
+                    if (prefs.contains(key)) when (type) {
+                        PrefType.STRING -> put(key, prefs.getString(key, null))
+                        PrefType.INT -> put(key, prefs.getInt(key, 0))
+                        PrefType.FLOAT -> put(key, prefs.getFloat(key, 0f))
+                    }
+                }
+            }
+        }
+    }.toPrettyString()
+
+    /** Merkt sich die gelesenen Einträge und lehnt fremde und doppelte ab. */
+    fun checkEntry(name: String, seen: MutableSet<String>) {
+        if (name !in ENTRIES) throw BackupException("Unerwarteter Eintrag in der Sicherung: $name")
+        if (!seen.add(name)) throw BackupException("Eintrag doppelt in der Sicherung: $name")
+    }
+
+    class Contents(val createdAt: String, val appVersion: String, val prefs: Map<String, Map<String, Any>>)
+
+    /** Prüft die JSON-Teile. Aus den Einstellungen kommen nur bekannte Schlüssel mit passendem Typ, alles andere wird ignoriert. */
+    fun read(manifest: String?, preferences: String?, hasDatabase: Boolean): Contents {
+        val m = json(manifest ?: throw BackupException("Die Datei ist keine Stickpump-Sicherung (manifest.json fehlt)."), ENTRY_MANIFEST)
+        if (!hasDatabase) throw BackupException("In der Sicherung fehlt die Datenbank.")
+        if (m.intOrNull("format") != FORMAT || m.stringOrNull("app") != APP_ID) {
+            throw BackupException("Die Datei stammt nicht aus dieser App oder hat ein unbekanntes Format.")
+        }
+        val dbVersion = m.intOrNull("dbVersion") ?: -1
+        if (dbVersion > GymDatabase.VERSION) throw BackupException("Die Sicherung stammt aus einer neueren App-Version. Bitte zuerst die App aktualisieren.")
+        if (!isKnown(dbVersion)) throw BackupException("Die Sicherung hat eine nicht unterstützte Datenbankversion ($dbVersion).")
+        val p = preferences?.let { json(it, ENTRY_PREFS) }
+        val prefs = PREF_SCHEMA.mapValues { (file, keys) ->
+            val values = p?.get(file) as? JsonObject
+            buildMap<String, Any> {
+                keys.forEach { (key, type) ->
+                    val v = values?.get(key) as? JsonPrimitive ?: return@forEach
+                    when (type) {
+                        PrefType.STRING -> v.content.takeIf { v.isString && it.length <= MAX_PREF_STRING }
+                        PrefType.INT -> if (v.isString) null else v.intOrNull
+                        PrefType.FLOAT -> if (v.isString) null else v.floatOrNull?.takeIf { it.isFinite() }
+                    }?.let { put(key, it) }
+                }
+            }
+        }
+        return Contents(m.stringOrNull("createdAt").orEmpty(), m.stringOrNull("appVersion").orEmpty(), prefs)
+    }
+
+    private fun json(text: String, name: String): JsonObject = try {
+        parseJson(text) as JsonObject
+    } catch (e: Exception) {
+        throw BackupException("$name in der Sicherung ist ungültig.", e)
+    }
+
+    /** Ersetzt die gesicherten Einstellungen vollständig. */
+    fun writePreferences(values: Map<String, Map<String, Any>>, open: (name: String) -> KeyValueStore) = PREF_SCHEMA.keys.forEach { file ->
+        val prefs = open(file)
+        prefs.edit {
+            prefs.keys.forEach { remove(it) }
+            values[file].orEmpty().forEach { (k, v) ->
+                when (v) {
+                    is String -> putString(k, v)
+                    is Int -> putInt(k, v)
+                    is Float -> putFloat(k, v)
+                }
+            }
+        }
+    }
+
+    /** Führt eine Abfrage aus und liefert die erste Spalte jeder Zeile. */
+    fun interface Query { operator fun invoke(sql: String): List<String?> }
+
+    fun version(query: Query): Int = query("PRAGMA user_version").firstOrNull()?.toIntOrNull() ?: -1
+
+    /** Null, wenn die Datei keine Room-Datenbank ist. */
+    fun identityHash(query: Query): String? =
+        if ("room_master_table" in query(TABLES)) query("SELECT identity_hash FROM room_master_table WHERE id = 42").firstOrNull() else null
+
+    private fun tables(query: Query): Set<String> =
+        query(TABLES).filterNotNull().filterNot { it.startsWith("sqlite_") || it.startsWith("android_") || it == "room_master_table" }.toSet()
+
+    fun checkHeader(header: ByteArray) {
+        if (header.size < 16) throw BackupException("Die Datenbank in der Sicherung ist leer oder beschädigt.")
+        if (header.decodeToString(0, 16) != "SQLite format 3\u0000") throw BackupException("Die Datenbank in der Sicherung ist keine SQLite-Datei.")
+    }
+
+    /** Vergleicht die Datenbank aus der Sicherung mit der [current] geöffneten. */
+    fun checkDatabase(backup: Query, current: Query) {
+        val check = backup("PRAGMA integrity_check").firstOrNull() ?: "leer"
+        if (check != "ok") throw BackupException("Die Datenbank in der Sicherung ist beschädigt ($check).")
+        val version = version(backup)
+        if (!isKnown(version)) throw BackupException("Die Datenbankversion der Sicherung ($version) passt nicht zu dieser App (${GymDatabase.VERSION}).")
+        // Ältere Sicherungen: Tabellen, die erst später dazukamen, dürfen fehlen; das Schema muss exakt dem
+        // bekannten Stand dieser Version entsprechen. Die Migration passiert danach auf der Kopie.
+        val missing = tables(current) - TABLE_ADDED_IN.filterValues { it > version }.keys - tables(backup)
+        if (missing.isNotEmpty()) throw BackupException("In der Sicherung fehlen Tabellen: ${missing.sorted().joinToString()}")
+        val expected = if (version == GymDatabase.VERSION) identityHash(current) else LEGACY_IDENTITY_HASHES[version]
+        if (identityHash(backup) != expected) throw BackupException("Das Datenbankschema der Sicherung passt nicht zu dieser App.")
+    }
+
+    private fun isKnown(version: Int) = version == GymDatabase.VERSION || version in LEGACY_IDENTITY_HASHES
+    private const val TABLES = "SELECT name FROM sqlite_master WHERE type = 'table'"
+}

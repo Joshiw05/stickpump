@@ -33,7 +33,7 @@ class ExercisesViewModelGymFilterTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), GymDatabase::class.java)
+        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<android.content.Context>(), GymDatabase::class.java)
             .allowMainThreadQueries().build()
     }
 
@@ -52,7 +52,7 @@ class ExercisesViewModelGymFilterTest {
         db.exerciseDao().insert(ExerciseEntity(name = "Kurzhantel-Rudern", equipment = Equipment.DUMBBELL, isCustom = true))
         db.exerciseDao().insert(ExerciseEntity(name = "Klimmzug", equipment = Equipment.BODYWEIGHT, isCustom = true))
 
-        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), gyms, de.gymtracker.data.machines.MachineCatalog(androidx.test.core.app.ApplicationProvider.getApplicationContext()))
+        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), gyms, de.gymtracker.data.machines.MachineCatalog(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()))
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.exercises.collect {} }
 
         assertEquals(3, vm.exercises.first { it.size == 3 }.size)
@@ -70,7 +70,7 @@ class ExercisesViewModelGymFilterTest {
         db.exerciseDao().insert(ExerciseEntity(name = "Bizepscurl mit Langhantel", equipment = Equipment.BARBELL, isCustom = true))
         db.exerciseDao().insert(ExerciseEntity(name = "Curl mit SZ-Stange", equipment = Equipment.EZ_BAR, isCustom = true))
         db.exerciseDao().insert(ExerciseEntity(name = "Bizepscurl liegend am Kabelzug mit SZ-Stange", equipment = Equipment.CABLE, isCustom = true))
-        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), gyms, de.gymtracker.data.machines.MachineCatalog(ApplicationProvider.getApplicationContext()))
+        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), gyms, de.gymtracker.data.machines.MachineCatalog(ApplicationProvider.getApplicationContext<android.content.Context>()))
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.groups.collect {} }
 
         val groups = vm.groups.first { it.size == 2 }
@@ -92,7 +92,7 @@ class ExercisesViewModelGymFilterTest {
     fun limbVariantsCanBeAddedForDumbbellCurl() = runTest {
         val repo = ExerciseRepository(db.exerciseDao())
         repo.save(ExerciseEntity(name = "Bizepscurl mit Kurzhanteln", equipment = Equipment.DUMBBELL), setOf(de.gymtracker.core.model.Muscle.BICEPS), emptySet())
-        val vm = ExercisesViewModel(repo, GymRepository(db), de.gymtracker.data.machines.MachineCatalog(ApplicationProvider.getApplicationContext()))
+        val vm = ExercisesViewModel(repo, GymRepository(db), de.gymtracker.data.machines.MachineCatalog(ApplicationProvider.getApplicationContext<android.content.Context>()))
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.groups.collect {} }
         val g = vm.groups.first { it.isNotEmpty() }.single()
         val addable = vm.addableVariants(g)
@@ -102,7 +102,7 @@ class ExercisesViewModelGymFilterTest {
         val id = done.await()
         val created = repo.get(id)!!
         assertEquals(Equipment.DUMBBELL, created.exercise.equipment)
-        val motion = de.gymtracker.data.machines.MachineCatalog(ApplicationProvider.getApplicationContext()).motionFor(created.exercise, created.primary)
+        val motion = de.gymtracker.data.machines.MachineCatalog(ApplicationProvider.getApplicationContext<android.content.Context>()).motionFor(created.exercise, created.primary)
         assertEquals(de.gymtracker.core.machines.LimbMode.SINGLE, motion.limbMode)
         assertTrue("Einarmig" !in vm.addableVariants(vm.groups.first { gs -> gs.single().variants.size == 2 }.single()))
         collector.cancel()

@@ -1,0 +1,44 @@
+# Das Xcode-Projekt entsteht daraus mit `xcodegen generate` (läuft in der CI). Die .xcodeproj wird nicht eingecheckt.
+name: Stickpump
+options:
+  bundleIdPrefix: de.gymtracker
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  Stickpump:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - path: ../app/src/main/assets
+        buildPhase: resources
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Stickpump
+        CFBundleDevelopmentRegion: de
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CADisableMinimumFrameDurationOnPhone: true
+        UILaunchScreen: {}
+        NSCameraUsageDescription: Stickpump liest damit Barcodes von Lebensmitteln. Bilder werden nicht gespeichert.
+        NSHealthShareUsageDescription: Stickpump liest Gewicht und Körperfett für Levels, Verlauf und Kalorienziel.
+        NSHealthUpdateUsageDescription: Stickpump trägt beendete Trainings als Krafttraining ein, wenn du das einschaltest.
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.gymtracker
+        MARKETING_VERSION: ${APP_VERSION} # aus app/build.gradle.kts, siehe ci.yml
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_ENTITLEMENTS: Stickpump.entitlements
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS: $(inherited) -framework Shared
+        ARCHS: arm64
+    preBuildScripts:
+      - name: Kotlin-Framework bauen
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          gradle --no-daemon :shared:embedAndSignAppleFrameworkForXcode

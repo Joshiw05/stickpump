@@ -3,9 +3,16 @@ package de.gymtracker.data.health
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.core.health.BodyMetricSample
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.stats.ProfileStore
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -13,18 +20,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertIs
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 private class FakeGateway(
     var availability: HcAvailability = HcAvailability.AVAILABLE,
     var granted: Set<String> = setOf("W", "F"),
     var data: List<BodyMetricSample> = emptyList(),
-) : HealthConnectGateway {
+) : HealthGateway {
+    override fun isDenied(e: Exception) = e is SecurityException
     var lastRange: Pair<Instant, Instant>? = null
     override var historyPermission: String? = null
     var fail: Exception? = null
@@ -34,7 +36,7 @@ private class FakeGateway(
     override suspend fun read(from: Instant, to: Instant): List<BodyMetricSample> {
         fail?.let { throw it }
         lastRange = from to to
-        return data.filter { it.timestampMs >= from.toEpochMilli() && it.timestampMs < to.toEpochMilli() }
+        return data.filter { it.timestampMs >= from.toEpochMilliseconds() && it.timestampMs < to.toEpochMilliseconds() }
     }
 }
 
@@ -64,7 +66,7 @@ class HealthSyncRepositoryTest {
     @After
     fun tearDown() = db.close()
 
-    private fun ms(daysAgo: Long) = now.toEpochMilli() - daysAgo * day
+    private fun ms(daysAgo: Long) = now.toEpochMilliseconds() - daysAgo * day
 
     @Test
     fun importsDedupesAndAdoptsNewestWeight() = runBlocking {
@@ -79,20 +81,20 @@ class HealthSyncRepositoryTest {
         assertTrue(r.adoptedWeight)
         assertEquals(81.0, profile.bodyWeightKg, 0.001)
         assertTrue(profile.weightFromHealth)
-        assertEquals(now.toEpochMilli(), settings.lastSyncMs.value)
+        assertEquals(now.toEpochMilliseconds(), settings.lastSyncMs.value)
 
         // zweiter Lauf mit überlappender Menge erzeugt keine Duplikate
-        repo.sync(now.plusSeconds(3600))
+        repo.sync(now.plus(3600.seconds))
         assertEquals(3, db.bodyMetricDao().count())
     }
 
     @Test
     fun firstSyncReadsOneYearThenIncremental() = runBlocking {
         repo.sync(now)
-        assertEquals(now.toEpochMilli() - 365 * day, gateway.lastRange!!.first.toEpochMilli())
-        val later = now.plusSeconds(10 * 24 * 3600)
+        assertEquals(now.toEpochMilliseconds() - 365 * day, gateway.lastRange!!.first.toEpochMilliseconds())
+        val later = now.plus((10 * 24 * 3600).seconds)
         repo.sync(later)
-        assertEquals(now.toEpochMilli() - 2 * day, gateway.lastRange!!.first.toEpochMilli())
+        assertEquals(now.toEpochMilliseconds() - 2 * day, gateway.lastRange!!.first.toEpochMilliseconds())
     }
 
     @Test
@@ -152,14 +154,14 @@ class HealthSyncRepositoryTest {
         assertTrue(repo.historyMissing())
         assertEquals(setOf("W", "F", "H"), repo.requiredPermissions)
         // Erster Sync mit erteilter Verlaufs-Freigabe: weit mehr als 365 Tage zurück.
-        settings.setLastSync(now.toEpochMilli() - 3 * day)
+        settings.setLastSync(now.toEpochMilliseconds() - 3 * day)
         gateway.granted = setOf("W", "F", "H")
         assertFalse(repo.historyMissing())
         repo.sync(now)
         val first = gateway.lastRange!!.first
-        assertTrue(now.toEpochMilli() - first.toEpochMilli() > 3650 * day)
+        assertTrue(now.toEpochMilliseconds() - first.toEpochMilliseconds() > 3650 * day)
         // Danach wieder inkrementell.
-        repo.sync(now.plusSeconds(3600))
-        assertTrue(now.toEpochMilli() - gateway.lastRange!!.first.toEpochMilli() < 5 * day)
+        repo.sync(now.plus(3600.seconds))
+        assertTrue(now.toEpochMilliseconds() - gateway.lastRange!!.first.toEpochMilliseconds() < 5 * day)
     }
 }

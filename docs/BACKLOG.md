@@ -5,6 +5,7 @@
 - 14 Seed-Übungen haben keine Bilder.
 - Optional: eigene Demo-Video-Bibliothek (lokale Dateien oder Links).
 - Optional: Health Connect für Körpergewicht.
+- iOS: Pausen-Countdown als Live Activity auf dem Sperrbildschirm (eigene Swift-Erweiterung), direkte Verbindung zu Google Drive (iOS-Client-ID nötig).
 
 - Echte Gerätefotos/-animationen je Hersteller (Bildrechte klären oder selbst fotografieren); aktuell generische Demos.
 - Weitere Gerätelinien (Hammer Strength Select/HD, Hoist Mi6, Gym80 Edition Line), Gerätesuche per Barcode/QR im Gym.
@@ -14,3 +15,4 @@
 - Animationen: Listen gestaffelt einfahren (animateItem), Häkchen zeichnen, Zahlen hochzählen, Dashboard-Balken aufbauen, Kachel-Zoom für Übungs- und Plan-Listen
 
 - Ernährung: Taschenlampe beim Barcode-Scan, Rezepte/Mahlzeiten als Vorlage, Ballaststoffe/Zucker/Salz, Nährwerte nach Health Connect schreiben, Datenbank per App-Update unabhängig aktualisieren
+- Wackeliger Test (nur Robolectric): Der App-Start in Tests schreibt Einstellungen aus mehreren Threads, Robolectrics Ersatz für `SharedPreferences.apply()` verträgt das selten nicht (`QueuedWork`, NullPointerException). Der Fehler landet dann im nächsten Test.

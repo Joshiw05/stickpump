@@ -612,7 +612,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - `:core` `SeedInstructions` (reine Logik, mit `SeedInstructionsTest`): Neuinstallation bekommt den deutschen Text; bei vorhandenen Übungen wird nur ein unverändert englischer (oder leerer) Text ersetzt, eigene Änderungen bleiben.
 - `ExerciseSeeder`: nutzt `SeedInstructions`, `SEED_VERSION` 8 auf 9, damit bestehende Installationen beim Start umgestellt werden. Eigene Geräte-Texte (MachineCatalog) bleiben unberührt.
 - Tests in `ExerciseSeederTest`: Abdeckung (jede Übung mit Anleitung hat gleich viele Schritte wie das Original), Neuinstallation auf Deutsch, Update ersetzt nur das englische Original.
-- Geprüft: Skript-Abgleich aller Übungs-IDs und Schrittzahlen gegen `exercises.json` (alle stimmen; Iron Cross und Side Jackknife haben im Original keinen Text und bekamen eigene Texte). Nicht möglich: Gradle-Build und Tests (Android-Plugin in der Sandbox nicht auflösbar), also weder `:core`- noch App-Tests gelaufen.
+- Geprüft: Skript-Abgleich aller Übungs-IDs und Schrittzahlen gegen `exercises.json` (alle stimmen; Iron Cross und Side Jackknife haben im Original keinen Text und bekamen eigene Texte). Nicht möglich: Gradle-Build und Tests (Android-Plugin der Sandbox nicht auflösbar), also weder `:core`- noch App-Tests gelaufen.
 - Kein Versions-Bump, kein CHANGELOG-Eintrag: kommt mit dem Release 3.0.1 (dort "Ausführungshinweise der 887 Übungen auf Deutsch" ergänzen).
 
 ## 3.1.0-beta – Kabelzug, Rudern, Latzug, Crunch (core-Tests grün, App-Tests und Build hier nicht möglich, nie auf Gerät)
@@ -693,3 +693,44 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Code: `SettingsScreen.kt` (Übersicht), `SettingsSubScreens.kt` (Unterseiten), Routen `settings/training|volume|general|data|health` in `AppNav`.
   Version und Changelog bewusst nicht angefasst (kommt mit 4.0.1).
 
+
+## iOS I0 und I1, erster Teil (Tests grün auf JVM, iOS kompiliert, nie auf Gerät)
+- Versionen: Kotlin 2.3.21, KSP 2.3.16, Hilt 2.58, Room 2.8.4, AGP 8.13.2.
+- `java.time` ist in `:core` und `:app` durch kotlinx-datetime ersetzt, Ausnahme ist nur die Übergabe an Health Connect. Datumstexte und Kalenderwochen
+  wurden über mehrere Jahrzehnte gegen `java.time` verglichen und sind gleich. Der CSV-Import liest dieselben Formate; unmögliche Tage wie der 31.02. werden jetzt abgelehnt statt verschoben.
+- `:core` ist ein Multiplatform-Modul (`commonMain`, `commonTest`, `jvmTest`). Der Testbefehl heißt jetzt `gradle :core:jvmTest`.
+- `.github/workflows/ci.yml` testet jeden Pull Request: Android/JVM unter Linux, `:core` im iOS-Simulator unter macOS.
+
+## iOS I2 und I3 (Android-Tests grün, App startet im iOS-Simulator, nie auf Gerät)
+- Neues Modul `:shared`: Datenbank mit Migrationen, Repositories, ViewModels, Navigation, alle Bildschirme und Texte. `:app` und `iosApp/` sind nur noch Hüllen.
+- Hilt ist raus. `AppGraph` baut alle gemeinsamen Klassen, `AndroidGraph` und `IosGraph` ergänzen die Plattform. Keine neue Bibliothek nötig (Koin war nur ein Vorschlag im Plan).
+- `PlatformUi` beschreibt, was nur eine Plattform kann: Health Connect, automatische Sicherung, Update, Kamera-Scan. Dateidialoge, Links und Bildschirm-anlassen über `expect/actual`.
+- JSON liest `kotlinx-serialization` statt `org.json`, Einstellungen laufen über `KeyValueStore` (Android weiter SharedPreferences mit denselben Dateien und Schlüsseln).
+- Compose wurde für die gemeinsame Oberfläche aktualisiert. `ui/common/Controls.kt` hält Rahmen, Chips und untere Leiste beim bisherigen Aussehen.
+  Der Umzug der Bildschirme hat die 21 gerenderten Ansichten nicht verändert (Pixelvergleich).
+- iOS: Übungen, Lebensmittel und Körperkarten kommen aus denselben Dateien wie unter Android. Das Pausenende wird als lokale Mitteilung geplant, weil iOS keinen Dauerdienst erlaubt.
+- Tests im iOS-Simulator: `GymDatabaseTest`, `BundledDataTest` (Import, Einstellungen, Lebensmittelsuche), `AppFlowTest` (bedient die Oberfläche).
+- Sicherung und Wiederherstellung unter iOS im selben ZIP-Format (`BackupFormat` in `:shared` prüft auf beiden Plattformen). `IosBackupTest` stellt auch eine unter Android
+  erzeugte Sicherung der Datenbankversion 5 wieder her. Nach der Wiederherstellung baut die App ihre Klassen neu auf, weil iOS keinen Neustart erlaubt.
+- Barcode-Scan unter iOS mit AVFoundation. Der Simulator hat keine Kamera, der Scan ist also nur kompiliert.
+- Fehlt unter iOS noch: automatische Sicherung, Apple Health, eigene Videos vom Gerät, Update-Hinweis. Die Dateidialoge (Sicherung, Plan, CSV) sind gebaut, aber nie bedient worden.
+
+## iOS I4 und I5: gleicher Funktionsumfang, Verteilung über AltStore (22.12.2026)
+Erledigt:
+- Sicherungsordner, Gesundheitsdienst, Einrichtung, Health-Nachfrage und Update-Suche liegen in `:shared`. Beide Apps zeigen dieselben Seiten, Schalter zum Ausblenden gibt es nicht mehr.
+- iOS neu: automatische Sicherung in einen Ordner, Apple Health, eigene Videos aus der Mediathek, Update-Hinweis mit Sprung zu AltStore, Tipp auf die Pausen-Mitteilung öffnet das Training.
+- Doppelter Abschnitt "Automatische Sicherung" in "Daten und Sicherung" entfernt.
+- Release-Workflow hängt die IPA an und schreibt die AltStore-Quelle `altstore.json`. Anleitung in der README, dort auch für Android.
+- Warnung vor Ablauf der Signierung (nur iOS, Vorschau von Joshua freigegeben): Mitteilung, Karte im Dashboard, Datum unter "Version und Patchnotes". Regeln getestet in `:core` (`SigningExpiryRules`).
+
+Entscheidungen:
+- Läuft die App noch nach dem bekannten Ablauf, hat AltStore im Hintergrund erneuert. Dann zeigt sie den spätestmöglichen Termin.
+- Verteilung über AltStore (Wahl von Joshua), TestFlight vorerst nicht.
+- iOS sichert beim Öffnen der App und nach dem Training, weil iOS keine Hintergrundarbeit zu festen Zeiten zusagt.
+- Apple Health verrät nicht, ob Lesen erlaubt wurde. Nach der Nachfrage gilt es als erteilt.
+
+Nie ausgeführt: alles oben auf einem echten iPhone, der Release-Job für iOS und die AltStore-Quelle in AltStore. Ordnerzugriff, Apple Health, Videoauswahl und AltStore-Sprung sind nur kompiliert.
+
+## 4.1.0-beta – iPhone-Version (22.12.2026)
+- Merge und Release von Joshua freigegeben. Version 4.1.0-beta (versionCode 32), CHANGELOG, `Changelog.kt` und README angepasst.
+- Nach dem Release prüfen: APK und IPA am Release, `altstore.json` auf main. Danach fehlt der erste Test auf echten Geräten.

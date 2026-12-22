@@ -21,6 +21,16 @@ import de.gymtracker.data.db.entity.ProgramFocusEntity
 import de.gymtracker.data.db.entity.ProgramWeekEntity
 import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -29,14 +39,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Duration
-import java.time.Instant
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertNotEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -140,7 +142,7 @@ class DatabaseTest {
         assertEquals(3, full.weeks.first().days.single().exercises.single().sets.size)
         assertEquals("Bankdrücken", full.weeks.first().days.single().exercises.single().exercise.name)
 
-        val copyId = db.programDao().duplicate(p, "PPL Kopie", t0.plusSeconds(60))
+        val copyId = db.programDao().duplicate(p, "PPL Kopie", t0.plus(60.seconds))
         assertNotEquals(p, copyId)
         val copy = assertNotNull(db.programDao().getFull(copyId))
         assertEquals("PPL Kopie", copy.program.name)
@@ -192,7 +194,7 @@ class DatabaseTest {
         // Laufende Session zählt noch nicht zur Historie
         assertTrue(dao.workingSetHistory(ex).isEmpty())
 
-        dao.finish(running, t0.plus(Duration.ofMinutes(70)))
+        dao.finish(running, t0.plus(70.minutes))
         assertNull(dao.observeRunning().first())
 
         val history = dao.workingSetHistory(ex)
@@ -204,7 +206,7 @@ class DatabaseTest {
         assertEquals(2, full.exercises.single().sets.single { it.position == 2 }.partialReps)
         assertEquals(1, full.cardio.size)
 
-        val volume = dao.volumeByMuscle(t0.minusSeconds(1), t0.plus(Duration.ofDays(7))).associate { it.muscle to it.sets }
+        val volume = dao.volumeByMuscle(t0.minus(1.seconds), t0.plus(7.days)).associate { it.muscle to it.sets }
         assertEquals(2.0, volume[Muscle.CHEST])
         assertEquals(1.0, volume[Muscle.TRICEPS])
         assertEquals(1.0, volume[Muscle.FRONT_DELTS])

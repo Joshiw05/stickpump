@@ -6,6 +6,14 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 4.1.0 Beta (2026-12-22)
+
+Stickpump gibt es jetzt auch fürs iPhone, mit Training und Ernährung wie unter Android. Installiert wird über AltStore, die Anleitung steht in der README. Die iPhone-Version lief bisher nur im Simulator, noch nie auf einem echten iPhone. Zwei Unterschiede bleiben: Google Drive geht dort nur über die Ordnerauswahl, und der Pausen-Countdown läuft nicht außerhalb der App weiter
+
+iPhone: Die App warnt rechtzeitig, bevor die Signierung nach 7 Tagen abläuft (Mitteilung am Tag vorher, Karte im Dashboard, Datum unter "Version und Patchnotes")
+
+Android: Doppelten Abschnitt "Automatische Sicherung" in den Einstellungen entfernt. Unter der Haube teilen sich beide Apps jetzt denselben Code, deine Daten bleiben erhalten
+
 ## 4.0.1 Beta (2026-12-21)
 
 Kalorienziel korrigiert: Alltag und Krafttraining werden getrennt abgefragt und berechnet. Vorher zählte ein Bürojob mit 5 Trainings wie ein Beruf im Stehen und Gehen, das Ziel war deutlich zu hoch. Der Ruheumsatz kommt jetzt immer aus Größe, Gewicht und Alter statt aus dem Körperfett der Waage, und beim Aufbauen plant die App 0,25 % statt 0,35 % Zunahme pro Woche. Ein gespeichertes Ziel ändert sich nicht von allein, dafür die Einrichtung der Ernährung einmal neu durchgehen

@@ -1,10 +1,5 @@
 package de.gymtracker.data.backup
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -14,7 +9,12 @@ import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
-import java.time.Instant
+import kotlin.time.Instant
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 
 /** Liefert ein gültiges OAuth-Token für den Drive-Bereich "appdata" oder wirft eine [BackupException] mit verständlichem Text. */
 fun interface DriveTokenProvider {
@@ -29,7 +29,7 @@ class DriveBackupFolder(
     private val tokens: DriveTokenProvider,
     private val apiBase: String = "https://www.googleapis.com",
     private val cacheDir: java.io.File,
-) : BackupFolder {
+) : StreamFolder {
 
     override suspend fun list(): List<FolderEntry> = withContext(Dispatchers.IO) {
         val out = mutableListOf<FolderEntry>()
@@ -48,7 +48,7 @@ class DriveBackupFolder(
                     name = f.optString("name"),
                     id = f.getString("id"),
                     size = f.optString("size", "0").toLongOrNull() ?: 0L,
-                    modifiedMs = f.optString("modifiedTime").takeIf { it.isNotBlank() }?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: 0L,
+                    modifiedMs = f.optString("modifiedTime").takeIf { it.isNotBlank() }?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() } ?: 0L,
                 )
             }
             page = json.optString("nextPageToken").takeIf { it.isNotBlank() }
@@ -168,9 +168,6 @@ class DriveBackupFolder(
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
     companion object {
-        /** Wert im Store statt einer Ordner-URI. */
-        const val STORE_ID = "drive:appdata"
-        const val LABEL = "Google Drive (App-Daten)"
         const val SCOPE = "https://www.googleapis.com/auth/drive.appdata"
     }
 }

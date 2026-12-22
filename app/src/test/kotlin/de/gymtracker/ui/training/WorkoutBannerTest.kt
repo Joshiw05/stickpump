@@ -10,10 +10,10 @@ import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.SessionExerciseWithSets
 import de.gymtracker.data.db.entity.SessionFull
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
+import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.time.Instant
 
 class WorkoutBannerTest {
     private val start = Instant.parse("2026-12-20T10:00:00Z")
@@ -41,17 +41,17 @@ class WorkoutBannerTest {
                 set(6, 20, 3, 80.0, 8, false), set(7, 20, 4, 80.0, 8, false),
             ),
         )
-        val b = WorkoutBanners.build(full, null, null, start.toEpochMilli(), WeightUnit.KG)
+        val b = WorkoutBanners.build(full, null, null, start.toEpochMilliseconds(), WeightUnit.KG)
         assertEquals("Bankdrücken", b.title)
         assertEquals("Satz 3/4 · 80 kg × 8", b.text)
-        assertEquals(start.toEpochMilli(), b.startedAtMs)
+        assertEquals(start.toEpochMilliseconds(), b.startedAtMs)
         assertNull(b.restEndAtMs)
     }
 
     @Test
     fun runningRestGivesCountdownEndFinishedRestDoesNot() {
         val full = session(ex(10, "Kniebeuge", 0, set(1, 10, 0, 100.0, 5, true), set(2, 10, 1, 0.0, 0, false)))
-        val now = start.toEpochMilli() + 60_000
+        val now = start.toEpochMilliseconds() + 60_000
         val rest = RestTimerState.start(90, now)
         val b = WorkoutBanners.build(full, 10, rest, now, WeightUnit.KG)
         assertEquals(rest.endAtMs, b.restEndAtMs)

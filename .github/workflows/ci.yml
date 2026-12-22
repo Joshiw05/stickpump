@@ -1,0 +1,94 @@
+# Prüft jeden Pull Request auf beiden Plattformen: Unit-Tests für Android/JVM und Tests im iOS-Simulator.
+name: CI
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      - run: gradle --no-daemon :core:jvmTest :app:testDebugUnitTest
+  # Tests und App-Start teilen sich einen Mac, weil GitHub oft zu wenige frei hat.
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      - run: gradle --no-daemon :core:iosSimulatorArm64Test :shared:iosSimulatorArm64Test
+        timeout-minutes: 30
+      - run: unzip -t shared/build/ios-backup.zip
+      # Das Linken des Kotlin-Frameworks braucht mehr Speicher als die 2 GB aus gradle.properties.
+      - run: mkdir -p ~/.gradle && echo "org.gradle.jvmargs=-Xmx4500m -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
+      - name: Xcode-Projekt mit der Version der Android-App erzeugen
+        run: |
+          set -euo pipefail
+          brew install xcodegen
+          export APP_VERSION=$(grep -m1 versionName app/build.gradle.kts | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          cd iosApp && xcodegen generate
+      - name: App für den Simulator bauen, starten und fotografieren
+        working-directory: iosApp
+        run: |
+          set -euo pipefail
+          xcodebuild -project Stickpump.xcodeproj -scheme Stickpump -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+          device=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/Stickpump.app
+          xcrun simctl launch "$device" de.gymtracker
+          sleep 15
+          xcrun simctl io "$device" screenshot start.png
+          # Die App muss nach dem Start noch laufen, sonst ist sie abgestürzt.
+          xcrun simctl spawn "$device" launchctl list | grep de.gymtracker
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-start
+          path: iosApp/start.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-backup
+          path: shared/build/ios-backup.zip
+
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      # Das Linken des Kotlin-Frameworks braucht mehr Speicher als die 2 GB aus gradle.properties.
+      - run: mkdir -p ~/.gradle && echo "org.gradle.jvmargs=-Xmx4500m -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
+      - run: brew install xcodegen
+      - name: Unsignierte IPA für AltStore bauen
+        run: scripts/build_ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: iosApp/Stickpump-unsigned.ipa
+          if-no-files-found: error

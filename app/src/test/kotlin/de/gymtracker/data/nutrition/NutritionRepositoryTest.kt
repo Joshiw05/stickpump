@@ -3,29 +3,32 @@ package de.gymtracker.data.nutrition
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.core.health.PhaseType
 import de.gymtracker.core.nutrition.CheckInStatus
 import de.gymtracker.core.nutrition.Meal
 import de.gymtracker.core.nutrition.Nutrients
+import de.gymtracker.core.time.plusDays
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.MetricSource
 import de.gymtracker.data.db.entity.TargetSource
 import de.gymtracker.data.stats.ProfileStore
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.ZoneId
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class)
@@ -34,8 +37,8 @@ class NutritionRepositoryTest {
     private lateinit var db: GymDatabase
     private lateinit var profile: ProfileStore
     private lateinit var repo: NutritionRepository
-    private val start = LocalDate.of(2026, 12, 1)
-    private val zone = ZoneId.systemDefault()
+    private val start = LocalDate(2026, 12, 1)
+    private val zone = TimeZone.currentSystemDefault()
     private val oats = FoodItem("Hafer Flocken", "", Nutrients(348.0, 13.2, 55.0, 6.7), 50.0, foodId = 1)
 
     @Before
@@ -82,7 +85,7 @@ class NutritionRepositoryTest {
         repo.setUp(setup(PhaseType.BULK), start.plusDays(2)) // gleiches Gewicht: keine zweite Messung
         assertEquals(1, db.bodyMetricDao().count())
         // Jeder Tag zeigt das Ziel, das damals galt, Tage davor das erste.
-        suspend fun goalOn(d: Long) = repo.observeTarget(start.plusDays(d)).first()!!.goal
+        suspend fun goalOn(d: Int) = repo.observeTarget(start.plusDays(d)).first()!!.goal
         assertEquals(listOf(PhaseType.CUT, PhaseType.CUT, PhaseType.BULK), listOf(goalOn(-3), goalOn(1), goalOn(5)))
         repo.setUp(setup(PhaseType.CUT), start)
         assertEquals(CheckInStatus.NOT_DUE, repo.checkIn(start.plusDays(3), zone)!!.status)
@@ -91,11 +94,11 @@ class NutritionRepositoryTest {
 
     private suspend fun liveOnPlan(days: Int, kcal: Double, kgPerDay: Double) {
         for (i in 0..days) {
-            val day = start.plusDays(i.toLong())
+            val day = start.plusDays(i)
             repo.add(day, Meal.LUNCH, FoodItem("Essen", "", Nutrients(100.0, 5.0, 10.0, 4.0), null, foodId = 2), kcal)
             db.bodyMetricDao().insert(
                 BodyMetricEntity(
-                    timestampMs = day.atTime(7, 0).atZone(zone).toInstant().toEpochMilli(),
+                    timestampMs = day.atTime(7, 0).toInstant(zone).toEpochMilliseconds(),
                     weightKg = 80.0 + kgPerDay * i, source = MetricSource.MANUAL,
                 ),
             )
@@ -120,7 +123,7 @@ class NutritionRepositoryTest {
         repo.finishCheckIn(next, accept = true, today.plusDays(7))
         val accepted = db.nutritionDao().latestTarget()!!
         assertEquals(next.proposal!!.kcal, accepted.kcal)
-        assertEquals(start.toEpochDay(), accepted.goalSinceDay)
+        assertEquals(start.toEpochDays(), accepted.goalSinceDay)
 
         // Zielwechsel: der gelernte Bedarf bleibt, die Eingewöhnung beginnt neu.
         val maintain = repo.setUp(setup(PhaseType.MAINTAIN), today.plusDays(8))

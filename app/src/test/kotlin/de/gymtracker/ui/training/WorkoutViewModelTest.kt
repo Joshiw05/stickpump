@@ -1,9 +1,9 @@
 package de.gymtracker.ui.training
 
-import de.gymtracker.data.settings.SettingsStore
-import de.gymtracker.data.repo.ProgressionService
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertEquals
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.SetType
 import de.gymtracker.data.Haptics
@@ -11,9 +11,17 @@ import de.gymtracker.data.RestNotifier
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.repo.FinishResult
+import de.gymtracker.data.repo.ProgressionService
 import de.gymtracker.data.repo.WorkoutRepository
+import de.gymtracker.data.settings.SettingsStore
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -26,13 +34,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.cancelAndJoin
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -66,7 +67,7 @@ class WorkoutViewModelTest {
 
     private suspend fun startWithExercise(restOn: Boolean = true): Long {
         val ex = db.exerciseDao().insert(ExerciseEntity(name = "Bankdrücken", equipment = Equipment.BARBELL))
-        val sessionId = repo.startSession("T", Instant.now())
+        val sessionId = repo.startSession("T", Clock.System.now())
         if (restOn) settings.setRestEnabled(sessionId, true) // Pausen sind standardmäßig aus
         vm.addExercise(ex)
         // Session wird asynchron aus Room geladen
@@ -162,7 +163,7 @@ class WorkoutViewModelTest {
         vm.finish { }
         vm.session.first { it == null }
 
-        repo.startSession("T2", Instant.now().plusSeconds(100))
+        repo.startSession("T2", Clock.System.now().plus(100.seconds))
         vm.addExercise(ex)
         val prev = vm.previous.first { it[ex]?.isNotEmpty() == true }
         assertTrue(prev.getValue(ex).any { it.weightKg == 70.0 && it.reps == 9 })
@@ -191,19 +192,20 @@ class WorkoutViewModelTest {
     fun heavierCompletedSetIsMarkedAsRecord() = runTest {
         val ex = db.exerciseDao().insert(ExerciseEntity(name = "Kniebeuge", equipment = Equipment.BARBELL))
         // Frühere Session: 100 kg × 5
-        val old = repo.startSession("alt", Instant.now().minusSeconds(86_400))
+        val old = repo.startSession("alt", Clock.System.now().minus(86_400.seconds))
         val oldSe = repo.addExercise(old, ex)
         db.sessionDao().setsOf(oldSe).forEach { db.sessionDao().deleteSet(it) }
         db.sessionDao().insertSet(de.gymtracker.data.db.entity.LoggedSetEntity(sessionExerciseId = oldSe, position = 0, weightKg = 100.0, reps = 5))
-        repo.finish(old, Instant.now().minusSeconds(80_000))
+        repo.finish(old, Clock.System.now().minus(80_000.seconds))
 
         // Erst jetzt beobachten: sonst sieht das ViewModel die alte Session noch laufen (Ursache der wackeligen Läufe).
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
-        repo.startSession("T", Instant.now())
+        val current = repo.startSession("T", Clock.System.now())
         vm.addExercise(ex)
         // Ergebnis von first() verwenden statt .value: die Session kann kurz danach neu laden (flaky NPE).
+        // Die alte Session kann noch kurz sichtbar sein, deshalb die ID prüfen.
         // Auf Übung UND Satz warten: Room kann die Session zwischen beiden Einfügungen melden.
-        val set = vm.session.first { it?.exercises?.singleOrNull()?.sets?.isNotEmpty() == true }!!.exercises.single().sets.single()
+        val set = vm.session.first { it?.session?.id == current && it.exercises.singleOrNull()?.sets?.isNotEmpty() == true }!!.exercises.single().sets.single()
         vm.setCompleted(set.copy(weightKg = 105.0, reps = 5), true)
         vm.session.first { s -> s?.exercises?.single()?.sets?.single()?.isCompleted == true }
         val marks = vm.records.first { it.isNotEmpty() }

@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "GymTracker"
-include(":app", ":core")
+include(":app", ":core", ":shared")

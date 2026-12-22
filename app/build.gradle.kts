@@ -4,13 +4,6 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.hilt)
-    alias(libs.plugins.room)
-}
-
-room {
-    schemaDirectory("$projectDir/schemas")
 }
 
 android {
@@ -21,8 +14,8 @@ android {
         applicationId = "de.gymtracker"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31
-        versionName = "4.0.1-beta"
+        versionCode = 32
+        versionName = "4.1.0-beta"
     }
 
     // Signaturschlüssel liegen bewusst NICHT im Repository. Pfad zur Datei mit storeFile, storePassword,
@@ -44,7 +37,7 @@ android {
 
     buildTypes {
         release {
-            // R8 entfernt ungenutzten Code und Ressourcen. Die Regeln für Hilt, Room, WorkManager usw. bringen die Bibliotheken mit.
+            // R8 entfernt ungenutzten Code und Ressourcen. Die Regeln für Room, WorkManager usw. bringen die Bibliotheken mit.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -86,11 +79,10 @@ kotlin {
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":shared"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.work.runtime)
 
     implementation(platform(libs.androidx.compose.bom))
@@ -100,13 +92,8 @@ dependencies {
     implementation(libs.androidx.compose.material.icons)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
-    implementation(libs.hilt.navigation.compose)
-
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
-    ksp(libs.room.compiler)
 
     implementation(libs.health.connect)
     implementation(libs.play.services.auth)
