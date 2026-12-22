@@ -740,3 +740,17 @@ Nie ausgeführt: alles oben auf einem echten iPhone, der Release-Job für iOS un
 - Android: Intent-Filter für `.stickpump` in `MainActivity`, FileProvider-Pfad `cache/shared`. iOS: Dokumenttyp `de.gymtracker.plan` in `project.yml`, `onOpenURL` in `StickpumpApp.swift`, Teilen-Blatt.
 - Nicht kompiliert und nicht getestet: Maven-Server lieferte in der Sandbox HTTP 429. Nie auf Gerät: ob Android bei Downloads wirklich "Öffnen mit Stickpump" anbietet (Pfad-Muster je Hersteller verschieden), iOS-Dokumenttyp, Teilen-Blatt auf iPad.
 - Version: noch nicht erhöht (4.2.0 mit Uhren-App läuft in anderem Thread).
+## Uhren-App für Wear OS, W0 bis W5 (Beta 4.2.0, 22.12.2026)
+Erledigt:
+- Protokoll, Rechenregeln und Aktionen der Uhr in `:core` (`core/watch`), Handy-Seite `WatchSync` in `:shared`, Übertragung in `:app`, neues Modul `:wear`. Aufbau und Regeln: `docs/UHR-PLAN.md`.
+- Datenbank 7: Tabelle `session_vitals` (Puls und Kalorien je Training) mit Migration, ältere Sicherungen bleiben wiederherstellbar.
+- Pausen-Regeln (Aufwärmen, Drop-Kette, Supersatz) liegen jetzt einmal in `:core` (`RestRules`) und gelten für Handy und Uhr.
+- Eine laufende Pause überlebt am Handy jetzt das Verlassen des Trainings-Bildschirms, weil auch die Uhr sie steuert (`LiveWorkout`).
+
+Getestet: Abgleich zwischen Uhr und Handy ohne Funkstrecke (ganzes Training ohne Handy, doppelte Übertragung, Konflikte), Uhr-Oberfläche in Robolectric in der Größe einer Galaxy Watch 6.
+Nur kompiliert: Wearable Data Layer, Health Services, Dienst und Vibration auf der Uhr.
+Nie ausgeführt: die Uhr-App auf einer echten Uhr oder im Emulator.
+
+Ansichten am 22.12.2026 von Joshua freigegeben. Installationsanleitung steht in der README.
+Offen: Gerätetest nach `docs/UHR-PLAN.md`.
+Das Release hängt die Uhr-App als ZIP an, nicht als `.apk`: Installierte Handy-Apps nehmen beim Update die erste `.apk`-Datei und würden sonst die Uhr-App laden.

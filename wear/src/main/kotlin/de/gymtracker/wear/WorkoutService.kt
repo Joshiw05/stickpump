@@ -1,0 +1,184 @@
+package de.gymtracker.wear
+
+import android.Manifest.permission.ACTIVITY_RECOGNITION
+import android.Manifest.permission.BODY_SENSORS
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.SystemClock
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import androidx.wear.ongoing.OngoingActivity
+import androidx.wear.ongoing.Status
+import de.gymtracker.core.watch.VitalsRecorder
+import de.gymtracker.core.watch.WatchRest
+import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+
+/**
+ * Läuft, solange trainiert wird: misst den Puls, meldet das Pausenende und hält die App über das Symbol auf dem
+ * Zifferblatt erreichbar. Endet von selbst mit dem Training, auch wenn es am Handy beendet wird.
+ */
+class WorkoutService : Service() {
+    private val store get() = (application as WearApp).store
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val sensor by lazy { VitalsSensor(this) }
+    private var measuring = false
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        scope.launch {
+            store.client.map { it.view()?.workout?.rest }.distinctUntilChanged().collect(::scheduleRestEnd)
+        }
+        scope.launch {
+            store.client.map { it.view()?.workout?.startedAtMs }.distinctUntilChanged().collectLatest { workout ->
+                if (workout == null) finish() else {
+                    // Ein neues Training ohne Lücke dazwischen: alte Messung beenden, sonst liefe sie weiter.
+                    if (measuring) stopMeasuring()
+                    measure(workout)
+                }
+            }
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        try {
+            val notification = notification()
+            val type = when {
+                Build.VERSION.SDK_INT < 34 -> 0
+                canMeasure() -> ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH
+                else -> ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            }
+            startForeground(NOTIFICATION, notification, type)
+        } catch (e: RuntimeException) {
+            // Neustart durch das System aus dem Hintergrund kann verboten sein. Beim nächsten Öffnen geht es weiter.
+            Log.w(TAG, "Kein Vordergrunddienst", e)
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        // Erlaubnis kam erst nach dem ersten Start.
+        if (!measuring) store.client.value.view()?.workout?.startedAtMs?.let { scope.launch { measure(it) } }
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        scheduleRestEnd(null)
+        store.saveRecording()
+        store.bpm.value = null
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private fun canMeasure() =
+        listOf(BODY_SENSORS, ACTIVITY_RECOGNITION).any { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }
+
+    private suspend fun measure(workout: Long) {
+        if (measuring || !canMeasure()) return
+        measuring = true
+        try {
+            measuring = sensor.start { resumed -> Listener(store.record(workout, sameMeasurement = resumed)) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Uhr ohne Health Services oder ohne Erlaubnis: Training geht ohne Puls weiter.
+            Log.w(TAG, "Keine Pulsmessung", e)
+            measuring = false
+        }
+        while (measuring) {
+            delay(SAVE_EVERY_MS)
+            store.saveRecording()
+        }
+    }
+
+    private suspend fun stopMeasuring() {
+        measuring = false
+        store.bpm.value = null
+        sensor.stop()
+    }
+
+    private suspend fun finish() {
+        stopMeasuring()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    private inner class Listener(private val recorder: VitalsRecorder) : VitalsSensor.Listener {
+        override fun onHeartRate(atMs: Long, bpm: Double) {
+            synchronized(store) { recorder.heartRate(atMs, bpm) }
+            store.bpm.value = bpm.roundToInt().takeIf { it > 0 }
+        }
+
+        override fun onCalories(total: Double) = synchronized(store) { recorder.calories(total) }
+        override fun onSignalLost() { store.bpm.value = null }
+    }
+
+    // Pausenende
+
+    private val restOver = AlarmManager.OnAlarmListener {
+        getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 300, 150, 300, 150, 500), -1))
+    }
+
+    /** Ein Wecker statt einer Verzögerung im Code, weil die Uhr bei dunklem Bildschirm schläft. */
+    private fun scheduleRestEnd(rest: WatchRest?) {
+        val alarms = getSystemService(AlarmManager::class.java) ?: return
+        alarms.cancel(restOver)
+        val wait = (rest ?: return).endAtMs - System.currentTimeMillis()
+        if (wait <= 0) return
+        alarms.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + wait, TAG, restOver, Handler(Looper.getMainLooper()))
+    }
+
+    private fun notification(): Notification {
+        getSystemService(NotificationManager::class.java)
+            ?.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.workout_channel), NotificationManager.IMPORTANCE_LOW))
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val text = getString(R.string.workout_running)
+        val builder = NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_workout)
+            .setContentTitle(text)
+            .setOngoing(true)
+            .setCategory(NotificationCompat.CATEGORY_WORKOUT)
+            .setContentIntent(open)
+        OngoingActivity.Builder(applicationContext, NOTIFICATION, builder)
+            .setStaticIcon(R.drawable.ic_workout)
+            .setTouchIntent(open)
+            .setStatus(Status.Builder().addTemplate(text).build())
+            .build()
+            .apply(applicationContext)
+        return builder.build()
+    }
+
+    companion object {
+        private const val TAG = "WorkoutService"
+        private const val CHANNEL = "workout"
+        private const val NOTIFICATION = 1
+        private const val SAVE_EVERY_MS = 60_000L
+
+        /** Nur bei sichtbarer App aufrufen, sonst verbietet Android den Start. */
+        fun start(context: Context) = context.startForegroundService(Intent(context, WorkoutService::class.java))
+    }
+}

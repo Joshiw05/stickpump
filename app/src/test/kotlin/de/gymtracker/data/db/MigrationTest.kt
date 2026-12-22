@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.MetricSource
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
@@ -67,6 +68,16 @@ class MigrationTest {
                 )
                 assertEquals(224.0, food.kcalPerDay(0).single().kcal, 0.001)
                 assertEquals(null, food.latestTarget())
+            }
+            // 6 -> 7: Puls je Training, verschwindet mit dem Training
+            runBlocking {
+                val sessions = db.sessionDao()
+                val id = sessions.insertSession(de.gymtracker.data.db.entity.WorkoutSessionEntity(startedAt = kotlin.time.Instant.fromEpochMilliseconds(5)))
+                val vitals = de.gymtracker.core.watch.WorkoutVitals(5, listOf(90, 0, 110), 42.0)
+                sessions.upsertVitals(de.gymtracker.data.db.entity.SessionVitalsEntity.of(id, vitals))
+                assertEquals(vitals, sessions.observeVitals(id).first()?.toVitals())
+                sessions.deleteSessionById(id)
+                assertEquals(null, sessions.observeVitals(id).first())
             }
             assertEquals(de.gymtracker.data.db.GymDatabase.VERSION, db.openHelper.readableDatabase.version)
         } finally {

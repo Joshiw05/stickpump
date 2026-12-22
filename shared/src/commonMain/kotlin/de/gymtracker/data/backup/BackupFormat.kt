@@ -42,10 +42,11 @@ object BackupFormat {
         3 to "8126577b1580d77ffe066b277050cf46",
         4 to "8126577b1580d77ffe066b277050cf46",
         5 to "d278f6468fca95607e3f8ef7c7a0c68d",
+        6 to "50277e5286b991c78d8300bc9bf36589",
     )
 
     /** Tabellen mit der Version, in der sie hinzukamen. In älteren Sicherungen dürfen sie fehlen. */
-    private val TABLE_ADDED_IN = mapOf("body_metric" to 2, "food_entry" to 6, "custom_food" to 6, "calorie_target" to 6)
+    private val TABLE_ADDED_IN = mapOf("body_metric" to 2, "food_entry" to 6, "custom_food" to 6, "calorie_target" to 6, "session_vitals" to 7)
 
     private enum class PrefType { STRING, INT, FLOAT }
 

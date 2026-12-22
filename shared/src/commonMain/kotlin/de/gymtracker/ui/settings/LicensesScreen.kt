@@ -62,6 +62,8 @@ val LICENSE_ENTRIES = listOf(
         "developer.android.com/jetpack",
     ),
     LicenseEntry("CameraX", "Apache License 2.0", "Kamerabild für den Barcode-Scan. Bilder werden nur im Speicher ausgewertet und nie gespeichert.", "developer.android.com/media/camera/camerax"),
+    LicenseEntry("AndroidX Wear Compose, Wear Ongoing und Health Services", "Apache License 2.0", "Uhr-App: Oberfläche, Symbol auf dem Zifferblatt, Puls und Kalorien im Training.", "developer.android.com/wear"),
+    LicenseEntry("Google Play services Wearable", "Android Software Development Kit License", "Abgleich zwischen Handy und Uhr-App.", "developer.android.com/training/wearables/data/overview"),
     LicenseEntry("kotlinx-datetime 0.8.0", "Apache License 2.0", "Datum und Zeit.", "github.com/Kotlin/kotlinx-datetime"),
     LicenseEntry("ZXing (core 3.5.3)", "Apache License 2.0", "Erkennt Barcodes im Kamerabild, vollständig auf dem Gerät.", "github.com/zxing/zxing"),
     LicenseEntry("Compose Multiplatform", "Apache License 2.0", "Gemeinsame Oberfläche für Android und iOS.", "jetbrains.com/compose-multiplatform"),
