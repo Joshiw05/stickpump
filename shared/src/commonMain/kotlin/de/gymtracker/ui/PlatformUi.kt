@@ -23,7 +23,9 @@ interface PlatformUi {
 
     /** Suche nach einer neuen Version auf der Seite "Version und Patchnotes". */
     @Composable fun UpdateSection()
-    @Composable fun BarcodeScanScreen(active: Boolean, onBack: () -> Unit, onCode: suspend (String) -> Unit)
+
+    /** Kamerabild mit [de.gymtracker.ui.nutrition.ScanFrame]. Ohne Erlaubnis erscheint [denied]. */
+    @Composable fun BarcodeCamera(active: Boolean, onCode: suspend (String) -> Unit, denied: @Composable (openSettings: () -> Unit) -> Unit)
 
     /** Inhalt eines Einrichtungsschritts: [OnboardingPage.RESTORE], [OnboardingPage.HEALTH] oder [OnboardingPage.BACKUP]. */
     @Composable fun OnboardingStep(page: OnboardingPage, viewModel: OnboardingViewModel)

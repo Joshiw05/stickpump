@@ -80,8 +80,8 @@ class AndroidGraph(private val context: Context) : AppGraph() {
         @Composable override fun HealthSection() = HealthConnectSection()
         @Composable override fun AutoBackupSection() = de.gymtracker.ui.settings.AutoBackupSection()
         @Composable override fun UpdateSection() = de.gymtracker.ui.settings.UpdateSection(appVersion)
-        @Composable override fun BarcodeScanScreen(active: Boolean, onBack: () -> Unit, onCode: suspend (String) -> Unit) =
-            de.gymtracker.ui.nutrition.BarcodeScanScreen(active, onBack, onCode)
+        @Composable override fun BarcodeCamera(active: Boolean, onCode: suspend (String) -> Unit, denied: @Composable (openSettings: () -> Unit) -> Unit) =
+            de.gymtracker.ui.nutrition.BarcodeCamera(active, onCode, denied)
 
         @Composable
         override fun OnboardingStep(page: OnboardingPage, viewModel: OnboardingViewModel) = when (page) {

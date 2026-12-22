@@ -13,6 +13,8 @@ import de.gymtracker.ui.onboarding.OnboardingPage
 import de.gymtracker.ui.onboarding.OnboardingViewModel
 import de.gymtracker.ui.training.WorkoutBanner
 import kotlin.time.Clock
+import platform.AVFoundation.AVCaptureDevice
+import platform.AVFoundation.AVMediaTypeVideo
 import platform.Foundation.NSBundle
 import platform.UIKit.UINotificationFeedbackGenerator
 import platform.UIKit.UINotificationFeedbackType
@@ -22,7 +24,7 @@ import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNTimeIntervalNotificationTrigger
 import platform.UserNotifications.UNUserNotificationCenter
 
-/** Ergänzt [AppGraph] um die iOS-Teile. Sicherung, Apple Health und Barcode-Scan fehlen noch, siehe `docs/IOS-PLAN.md`. */
+/** Ergänzt [AppGraph] um die iOS-Teile. Sicherung und Apple Health fehlen noch, siehe `docs/IOS-PLAN.md`. */
 class IosGraph : AppGraph() {
     override val db by lazy { openGymDatabase() }
     override val foodDb by lazy { openFoodDatabase() }
@@ -40,13 +42,14 @@ class IosGraph : AppGraph() {
 internal object IosUi : PlatformUi {
     override val appVersion = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: ""
     override val healthService: String? = null
-    override val canScan = false
+    override val canScan get() = AVCaptureDevice.defaultDeviceWithMediaType(AVMediaTypeVideo) != null
     override val hiddenOnboardingPages = setOf(OnboardingPage.RESTORE, OnboardingPage.HEALTH, OnboardingPage.BACKUP)
 
     @Composable override fun HealthSection() = Unit
     @Composable override fun AutoBackupSection() = Unit
     @Composable override fun UpdateSection() = Unit
-    @Composable override fun BarcodeScanScreen(active: Boolean, onBack: () -> Unit, onCode: suspend (String) -> Unit) = Unit
+    @Composable override fun BarcodeCamera(active: Boolean, onCode: suspend (String) -> Unit, denied: @Composable (openSettings: () -> Unit) -> Unit) =
+        de.gymtracker.ui.nutrition.BarcodeCamera(active, onCode, denied)
     @Composable override fun OnboardingStep(page: OnboardingPage, viewModel: OnboardingViewModel) = Unit
 }
 

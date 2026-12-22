@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import android.util.Size
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -16,21 +15,7 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.view.CameraController
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -40,18 +25,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -96,12 +71,9 @@ internal class BarcodeDecoder {
     }
 }
 
-/**
- * Vollbild-Kamera. [onCode] bekommt jeden erkannten Code, solange [active] ist und der vorige verarbeitet wurde.
- * Bilder werden nur im Speicher ausgewertet.
- */
+/** Kamera für den Scan. Ohne Erlaubnis erscheint [denied] mit einer Funktion, die die Einstellungen der App öffnet. */
 @Composable
-internal fun BarcodeScanScreen(active: Boolean, onBack: () -> Unit, onCode: suspend (String) -> Unit) {
+internal fun BarcodeCamera(active: Boolean, onCode: suspend (String) -> Unit, denied: @Composable (openSettings: () -> Unit) -> Unit) {
     val context = LocalContext.current
     fun allowed() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
     var granted by remember { mutableStateOf(allowed()) }
@@ -112,28 +84,10 @@ internal fun BarcodeScanScreen(active: Boolean, onBack: () -> Unit, onCode: susp
         granted = allowed()
         onPauseOrDispose { }
     }
-    BackHandler(onBack = onBack)
-
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
-        if (granted) {
-            CameraView(active, onCode)
-            ScanFrame()
-        } else {
-            Column(
-                Modifier.align(Alignment.Center).padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Text("Zum Scannen braucht Stickpump die Kamera. Bilder werden nicht gespeichert.", color = Color.White, textAlign = TextAlign.Center)
-                Button(onClick = {
-                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
-                }) { Text("Einstellungen öffnen") }
-            }
-        }
-        Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück", tint = Color.White) }
-            Text("Barcode scannen", style = MaterialTheme.typography.titleLarge, color = Color.White)
-        }
-    }
+    if (granted) {
+        CameraView(active, onCode)
+        ScanFrame()
+    } else denied { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) }
 }
 
 @Composable
@@ -177,19 +131,4 @@ private fun CameraView(active: Boolean, onCode: suspend (String) -> Unit) {
         factory = { PreviewView(it).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE; this.controller = controller } },
         modifier = Modifier.fillMaxSize(),
     )
-}
-
-/** Abgedunkelter Rand mit freiem Feld als Zielhilfe. */
-@Composable
-internal fun ScanFrame() {
-    Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-        val w = size.minDimension * 0.78f // im Querformat an der Höhe ausgerichtet
-        val h = w * 0.55f
-        val at = Offset((size.width - w) / 2, size.height * 0.2f)
-        val box = androidx.compose.ui.geometry.Size(w, h)
-        val corner = CornerRadius(18.dp.toPx())
-        drawRect(Color.Black.copy(alpha = 0.5f))
-        drawRoundRect(Color.Transparent, at, box, corner, blendMode = BlendMode.Clear)
-        drawRoundRect(Color.White, at, box, corner, style = Stroke(3.dp.toPx()))
-    }
 }

@@ -188,7 +188,7 @@ fun FoodAddScreen(onBack: () -> Unit, viewModel: FoodAddViewModel = appViewModel
     val platform = LocalAppGraph.current.platform
     Box(Modifier.fillMaxSize().imePadding()) {
         if (scanning) {
-            platform.BarcodeScanScreen(
+            BarcodeScanScreen(
                 active = picked == null && unknownCode == null,
                 onBack = { scanning = false },
                 onCode = { code ->
