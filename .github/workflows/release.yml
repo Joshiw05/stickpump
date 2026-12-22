@@ -204,6 +204,9 @@ jobs:
               if gh release view "$tag" --json assets --jq '.assets[].name' | grep -q '\.ipa$'; then
                 echo "- **iPhone:** IPA für AltStore, [Anleitung](https://github.com/Joshiw05/stickpump#installation-auf-dem-iphone)"
               fi
+              if gh release view "$tag" --json assets --jq '.assets[].name' | grep -q '^Stickpump-Uhr-'; then
+                echo "- **Uhr (Wear OS):** ZIP mit der Uhr-App, [Anleitung](https://github.com/Joshiw05/stickpump#installation-auf-der-uhr)"
+              fi
               if [ "$tag" = "$newest" ]; then
                 echo "- **Direktlink zur neuesten Beta:** https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk"
               fi

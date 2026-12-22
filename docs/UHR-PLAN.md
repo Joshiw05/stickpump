@@ -40,9 +40,9 @@ Reihenfolge: Ernährung (fertig), iPhone-Version (4.1.0, fertig), Wear OS (diese
 | W0 Protokoll und Datenmodell | fertig, getestet |
 | W1 Modul und Build | fertig |
 | W2 Abgleich | Logik getestet, Übertragung selbst nur kompiliert |
-| W3 Steuerung, W4 Satzeingabe | Entwurf, in Robolectric bedient und gerendert, Freigabe der Ansichten fehlt |
-| W5 Puls und Kalorien | Speicherung getestet, Messung nur kompiliert, Freigabe der Pulskarte fehlt |
-| W6 Gerätetest und Beta | offen |
+| W3 Steuerung, W4 Satzeingabe | fertig, in Robolectric bedient und gerendert, Ansichten von Joshua freigegeben |
+| W5 Puls und Kalorien | Speicherung getestet, Messung nur kompiliert, Pulskarte freigegeben |
+| W6 Gerätetest und Beta | Beta 4.2.0 veröffentlicht, Gerätetest offen |
 
 ## Erster Gerätetest (W6)
 1. Handy-App und Uhr-App aus demselben Build installieren (gleiche Signatur).

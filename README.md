@@ -1,6 +1,6 @@
 # Stickpump
 
-Private, offline-first App für Android (und bald iPhone) zum Tracken von Krafttraining (Kraft und Muskelaufbau) und Ernährung.
+Private, offline-first App für Android, iPhone und Wear-OS-Uhren zum Tracken von Krafttraining (Kraft und Muskelaufbau) und Ernährung.
 Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
 
 > **Mit Claude entwickelt:** Die komplette App (Code, Tests, Dokumentation, Build- und Release-Pipeline) wird vollständig mit [Claude](https://claude.ai) von Anthropic entwickelt.
@@ -12,7 +12,7 @@ Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
 
 Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases).
 
-**Installieren:** [Android](#installation-auf-android) · [iPhone](#installation-auf-dem-iphone)
+**Installieren:** [Android](#installation-auf-android) · [iPhone](#installation-auf-dem-iphone) · [Uhr (Wear OS)](#installation-auf-der-uhr)
 
 ## Installation auf Android
 Du brauchst Android 8 oder neuer.
@@ -50,6 +50,42 @@ Du brauchst iOS 16 oder neuer, einen Computer (Windows oder Mac) und eine kosten
 
 **Gut zu wissen:** Mit einer kostenlosen Apple-ID sind höchstens drei so installierte Apps gleichzeitig möglich. Ob Apple Health damit funktioniert, ist noch ungeprüft, der Rest der App läuft auch ohne.
 
+## Installation auf der Uhr
+> Die Uhr-App lief bisher noch nie auf einer echten Uhr.
+
+Du brauchst eine Uhr mit Wear OS 3 oder neuer (zum Beispiel Galaxy Watch 4 bis 8 oder Pixel Watch), gekoppelt mit deinem Android-Handy. Uhr und Handy müssen im selben WLAN sein. Die Menünamen gelten für Samsung.
+
+**1. Dateien holen**
+1. Stickpump auf dem Handy auf **4.2.0 oder neuer** aktualisieren.
+2. Auf dem Handy die [neueste Beta](https://github.com/Joshiw05/stickpump/releases/latest) öffnen und **Stickpump-Uhr-….zip** laden.
+3. Die ZIP in der Dateien-App entpacken. Darin liegt `Stickpump-Uhr.apk`. Diese Datei nicht auf dem Handy öffnen, sie gehört auf die Uhr.
+
+**2. Uhr vorbereiten**
+1. Einstellungen > Info zur Uhr > Softwareinformationen: fünfmal auf **Softwareversion** tippen. Danach gibt es in den Einstellungen die **Entwickleroptionen**.
+2. Dort **ADB-Debugging** und dann **Debugging über WLAN** einschalten und für dieses WLAN erlauben.
+3. In "Debugging über WLAN" auf **Neues Gerät koppeln** tippen. Die Uhr zeigt eine IP-Adresse, einen Port und einen Code.
+
+**3. Installieren**, entweder nur mit dem Handy:
+1. Die App **Wear Installer 2** (von Freepoc) aus dem Play Store installieren und öffnen.
+2. IP-Adresse, Port und Code von der Uhr eingeben und die Nachfrage auf der Uhr bestätigen.
+3. **Custom APK** wählen und `Stickpump-Uhr.apk` installieren.
+
+Oder mit einem Computer und den [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools):
+```
+adb pair IP:KOPPLUNGSPORT
+adb connect IP:PORT
+adb -s IP:PORT install -r Stickpump-Uhr.apk
+```
+Der Kopplungsport steht unter "Neues Gerät koppeln", der andere Port eine Seite davor unter "Debugging über WLAN".
+
+**4. Starten**
+1. Stickpump auf der Uhr öffnen und Puls und Mitteilungen erlauben. Dein Plan erscheint, sobald das Handy in der Nähe ist. Sonst Stickpump einmal auf dem Handy öffnen.
+2. Auf der Uhr **ADB-Debugging** wieder ausschalten. Das schont den Akku und niemand im WLAN kann darauf zugreifen.
+
+**Updates:** Das Update in der Handy-App aktualisiert die Uhr nicht mit. Dafür die neue ZIP laden und Schritt 2 und 3 wiederholen, ohne die alte Uhr-App zu löschen.
+
+**Klappt das Koppeln nicht?** Der Code gilt nur, solange die Seite auf der Uhr offen ist. Sonst "Debugging über WLAN" aus- und wieder einschalten. In Gast- oder Firmennetzen dürfen sich Geräte oft nicht sehen, dann hilft ein Hotspot.
+
 ## Screenshots
 <!-- screenshots-start -->
 | Dashboard | Training | Plan |
@@ -67,6 +103,10 @@ Aufgenommen mit Version 3.1.0, auf einem echten Android-Gerät.
 | <img src="docs/screenshots/nutrition-today.jpg" width="240" alt="Tagesbilanz mit Kalorien, Makros und Mahlzeiten"> | <img src="docs/screenshots/nutrition-search.jpg" width="240" alt="Lebensmittelsuche mit Barcode-Scan"> | <img src="docs/screenshots/nutrition-coach.jpg" width="240" alt="Wochen-Check-in mit begründetem Vorschlag"> |
 
 Ernährung (Version 4.0.0): aus der simulierten App mit Beispieldaten, noch nicht auf einem Gerät aufgenommen.
+
+<img src="docs/screenshots/watch.png" width="720" alt="Uhr-App: Satz eintragen, Pause mit Puls, Training starten, Spindnummer">
+
+Uhr-App (Version 4.2.0): simuliert mit Beispieldaten, noch nicht auf einer Uhr aufgenommen.
 <!-- screenshots-end -->
 
 ## Status
@@ -75,6 +115,7 @@ Ernährung (Version 4.0.0): aus der simulierten App mit Beispieldaten, noch nich
 ## Funktionen
 - **Pläne:** Smart-Generator (Kraft, Hypertrophie oder beides, wöchentliche Periodisierung, optionaler Deload, Fokus-Muskelgruppen), eigener Plan-Builder, Vorlagen, JSON-Import/Export, Onboarding mit Vorlage, eigenem Plan oder Generator
 - **Training:** nächstes Training nach Wochentag, Übungstausch (Ersatz nach Bewegung), Drop-Sets, Supersätze mit automatischem Wechsel, Smart Warm-ups, Scheibenrechner, Pausen- und Session-Timer, RIR 0 bis 6+, volle und Teilwiederholungen, einfaches Cardio-Tracking, am Ende jedes Trainings das bewegte Gesamtgewicht mit wechselndem lustigem Vergleich (z. B. "10.000 Döner gehoben")
+- **Uhr (Wear OS):** Training starten und beenden, Sätze mit einem Tipp bestätigen, Pausen-Timer mit Vibration, Puls live, Spindnummer am Ende, funktioniert auch ohne Verbindung zum Handy
 - **Geräte und Gyms:** mehrere Gym-Profile, Maschinen (Hoist, Hammer Strength, Gym80) nach Bewegung mit optionalem Hersteller, Gewichtsstapel, Hantelbank als Equipment, Spindnummer
 - **Übungen:** Übungsdatenbank mit Varianten (einarmig, beidarmig, abwechselnd) und eigenen 2D-Animationen, Suche auf Deutsch und Englisch
 - **Progression:** regelbasiert und erklärbar (Double Progression, linear, RIR-Autoregulation), Anfänger-Planlogik
@@ -96,7 +137,7 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 - `core/`: reines Kotlin/JVM (Domain, Regeln, Progression, Plangenerator, Tests)
 - `shared/`: gemeinsame Bildschirme, Datenbank und Texte für Android und iOS (Compose Multiplatform, Room)
 - `app/`: Android-Hülle (Package `de.gymtracker`)
-- `wear/`: Uhr-App für Wear OS, in Entwicklung und noch in keinem Release ([Plan](docs/UHR-PLAN.md))
+- `wear/`: Uhr-App für Wear OS, noch nie auf einer Uhr gelaufen ([Plan](docs/UHR-PLAN.md))
 - `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Bisher nur im Simulator gelaufen. Installation: [oben](#installation-auf-dem-iphone)
 - `docs/`: Fortschritt, Backlog, Datenquellen und Lizenzen
 

@@ -28,6 +28,11 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("4.2.0", listOf(
+            "Neue Uhr-App für Wear OS: Training starten, Sätze eintragen und beenden, ohne das Handy anzufassen (Anleitung auf GitHub)",
+            "Puls und Kalorien von der Uhr stehen danach im Trainingsverlauf",
+            "Eine laufende Pause bleibt erhalten, wenn du den Trainings-Bildschirm verlässt",
+        )),
         ReleaseNote("4.1.0", listOf(
             "Stickpump gibt es jetzt auch fürs iPhone, installiert wird über AltStore (Anleitung auf GitHub)",
             "iPhone: Warnung, bevor die Signierung nach 7 Tagen abläuft",
