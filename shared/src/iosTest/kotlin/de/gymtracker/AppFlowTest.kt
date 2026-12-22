@@ -1,9 +1,11 @@
 package de.gymtracker
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -12,7 +14,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.runComposeUiTest
@@ -192,9 +194,11 @@ class AppFlowTest {
         tap("Einstellungen")
         waitFor("Training und Timer")
         listOf("Gym-Profile", "Training und Timer", "Volumen", "Allgemein und Einheit", "Daten und Sicherung", "Apple Health").forEach {
-            // Die unteren Einträge liegen auf dem Simulator unter der Navigationsleiste.
-            onNodeWithText(it).performScrollTo()
-            settle()
+            // Die unteren Einträge liegen auf dem Simulator unter der Navigationsleiste. `performScrollTo` endet bei angehaltener Uhr nie.
+            if (it == "Daten und Sicherung" || it == "Apple Health") {
+                onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> scroll(0f, 1000f) }
+                settle()
+            }
             tap(it)
             back()
             waitFor("Training und Timer")
