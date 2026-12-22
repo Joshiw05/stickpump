@@ -187,7 +187,6 @@ object MotionResolver {
             else -> Unit
         }
         return when {
-            has(n, "smith") && has(n, "shoulder raise") -> "smith_shoulder_raise"
             has(n, "farmer", "carry", "yoke", "walk", "sled", "suitcase") -> "carry"
             has(n, "leg press") -> "leg_press"
             has(n, "hack squat") -> "hack"

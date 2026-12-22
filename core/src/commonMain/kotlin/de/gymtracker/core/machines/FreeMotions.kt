@@ -124,15 +124,6 @@ internal object FreeMotions {
                 cableAnchor = p(8, ss.y + 8), shapes = listOf(line(8, 8, 8, FLOOR, 2.0), line(8, ss.y + 8, 9, ss.y + 8, 2.4)),
             )
         }
-        // Smith Incline Shoulder Raise: auf der Schrägbank, gestreckte Arme, die Schultern heben sich von der Bank (Protraktion).
-        run {
-            val hip = p(60, 51); val t = -150f; val s = sh(hip, t)
-            l += spec(
-                "smith_shoulder_raise", hip, t, p(s.x + 8, s.y - 21.5f), p(s.x + 8.5f, s.y - 21.5f), footA = p(73, 67), torsoB = -143f,
-                bench = BenchType.INCLINE, focus = Focus.TORSO,
-                shapes = listOf(pad(s.x - 2, s.y + 5, hip.x + 2, hip.y + 4), line(hip.x - 4, hip.y + 4, hip.x - 4, FLOOR), line(s.x + 2, s.y + 7, s.x + 2, FLOOR)),
-            )
-        }
         run {
             val hip = p(60, 51); val t = -150f; val s = sh(hip, t)
             l += spec(
