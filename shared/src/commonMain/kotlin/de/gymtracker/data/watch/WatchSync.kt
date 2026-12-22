@@ -1,7 +1,6 @@
 package de.gymtracker.data.watch
 
 import de.gymtracker.core.program.WeekdaySchedule
-import de.gymtracker.core.progression.LoadGrid
 import de.gymtracker.core.time.today
 import de.gymtracker.core.watch.WatchCodec
 import de.gymtracker.core.watch.WatchDay
@@ -28,7 +27,6 @@ import de.gymtracker.data.db.entity.WorkoutSessionEntity
 import de.gymtracker.data.db.withTransaction
 import de.gymtracker.data.repo.GymRepository
 import de.gymtracker.data.repo.ProgramRepository
-import de.gymtracker.data.repo.ProgressionService
 import de.gymtracker.data.repo.WorkoutRepository
 import de.gymtracker.data.settings.SettingsStore
 import de.gymtracker.data.settings.WeekdayStore
@@ -40,8 +38,12 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -56,13 +58,13 @@ class WatchSync(
     private val db: GymDatabase,
     private val workouts: WorkoutRepository,
     private val programs: ProgramRepository,
-    private val progression: ProgressionService,
     private val gyms: GymRepository,
     private val weekdays: WeekdayStore,
     private val settings: SettingsStore,
     private val live: LiveWorkout,
     private val restNotifier: RestNotifier,
     private val prefs: KeyValueStore,
+    private val appVersion: String,
 ) {
     private val dao = db.sessionDao()
     private val mutex = Mutex()
@@ -77,31 +79,49 @@ class WatchSync(
     val state: Flow<WatchState>
         get() = seenAt.map { it > 0 }.distinctUntilChanged().flatMapLatest { if (it) buildState() else emptyFlow() }.distinctUntilChanged()
 
+    /** Trainings, die auf der Uhr gestartet wurden: Dort ist die App schon offen. */
+    private val startedOnWatch = mutableSetOf<Long>()
+
+    /** Meldet jedes am Handy gestartete Training, damit sich die Uhr-App öffnet. */
+    val phoneStarts: Flow<Unit>
+        get() = workouts.observeRunning().map { it?.startedAt?.toEpochMilliseconds() }.distinctUntilChanged()
+            .drop(1) // Stand beim App-Start, kein neues Training
+            .filter { it != null && it !in startedOnWatch && seenAt.value > 0 }.map { }
+
+    /** Jede Änderung löst nur aus. Gelesen wird danach neu und alles zusammen, siehe [current]. */
     private fun buildState(): Flow<WatchState> {
-        val content = workouts.observeRunning().map { it?.id }.distinctUntilChanged().flatMapLatest { id ->
-            if (id == null) idle().map { null to it } else workouts.observeFull(id).map { full -> id to WatchState(workout = full?.toWatch()) }
+        val content: Flow<Any?> = workouts.observeRunning().map { it?.id }.distinctUntilChanged().flatMapLatest { id ->
+            if (id != null) workouts.observeFull(id) else combine(
+                workouts.observeHistory(), programs.observePrograms(false), weekdays.version, gyms.observeAll(), seenAt,
+            ) { it.toList() }
         }
-        return combine(content, live.rest, settings.settings, applied) { (sessionId, c), rest, s, ids ->
-            c.copy(
-                unit = s.unit,
-                showRir = s.showRir,
-                restSeconds = s.restSeconds,
-                warmupRestSeconds = s.warmupRestSeconds,
-                workout = c.workout?.copy(
-                    restEnabled = s.restEnabledFor(sessionId),
-                    rest = rest?.let { WatchRest(it.totalSeconds, it.endAtMs) },
-                ),
-                applied = ids,
-            )
-        }
+        return combine(content, live.rest, settings.settings, applied) { _, _, _, _ -> }.conflate().map { current() }
+    }
+
+    /**
+     * Die Liste verarbeiteter Eingaben wird vor der Datenbank gelesen. Umgekehrt könnte eine Eingabe als erledigt gelten, deren
+     * Wirkung noch fehlt: Die Uhr spränge kurz zurück und wieder vor.
+     */
+    private suspend fun current(): WatchState {
+        val ids = applied.value
+        val running = workouts.runningSessionId()?.let { workouts.getFull(it) }
+        val s = settings.current
+        val content = if (running == null) idle() else WatchState(
+            workout = running.toWatch().copy(
+                restEnabled = s.restEnabledFor(running.session.id),
+                rest = live.rest.value?.let { WatchRest(it.totalSeconds, it.endAtMs) },
+            ),
+        )
+        return content.copy(
+            appVersion = appVersion, unit = s.unit, showRir = s.showRir, restSeconds = s.restSeconds, warmupRestSeconds = s.warmupRestSeconds,
+            applied = ids,
+        )
     }
 
     /** Ohne laufendes Training: Tage der aktuellen Planwoche und das zuletzt beendete Training. */
-    private fun idle(): Flow<WatchState> = combine(
-        workouts.observeHistory(), programs.observePrograms(false), weekdays.version, gyms.observeAll(), seenAt,
-    ) { history, _, _, _, _ -> history }.map { history ->
+    private suspend fun idle(): WatchState {
         val next = programs.nextDay(today().dayOfWeek, weekdays::overrides)
-        WatchState(
+        return WatchState(
             days = next?.weekDays.orEmpty().map { (dayId, name) ->
                 val suggested = dayId == next?.dayId
                 WatchDay(
@@ -115,13 +135,12 @@ class WatchSync(
                             exerciseId = p.exercise.id,
                             name = p.exercise.name,
                             supersetGroup = p.entry.supersetGroup,
-                            weights = weights(p.exercise.id, null, p.sets),
                             sets = p.sets.mapIndexed { i, s -> s.toWatch().copy(id = WatchIds.set(e, i)) },
                         )
                     },
                 )
             },
-            finished = history.firstOrNull { !it.isBackfilled }?.let { finished(it) },
+            finished = workouts.observeHistory().first().firstOrNull { !it.isBackfilled }?.let { finished(it) },
         )
     }
 
@@ -134,20 +153,18 @@ class WatchSync(
         )
     }
 
-    private suspend fun SessionFull.toWatch() =
+    private fun SessionFull.toWatch() =
         WatchWorkout(
             startedAtMs = session.startedAt.toEpochMilliseconds(),
             name = session.name,
             locker = session.lockerNumber,
             exercises = ordered().map { e ->
-                val sets = e.orderedSets()
                 WatchExercise(
                     id = e.sessionExercise.id,
                     exerciseId = e.exercise.id,
                     name = e.exercise.name,
                     supersetGroup = e.sessionExercise.supersetGroup,
-                    weights = weights(e.exercise.id, session.gymProfileId, sets),
-                    sets = sets.map { it.toWatch() },
+                    sets = e.orderedSets().map { it.toWatch() },
                 )
             },
         )
@@ -156,18 +173,6 @@ class WatchSync(
 
     private fun SessionFull.ordered() = exercises.sortedBy { it.sessionExercise.position }
     private fun SessionExerciseWithSets.orderedSets() = sets.sortedBy { it.position }
-
-    /** Einstellbare Gewichte rund um die Sätze. Ohne bekanntes Gewicht reicht die Liste vom leichtesten an weiter hinauf. */
-    private suspend fun weights(exerciseId: Long, gymId: Long?, sets: List<LoggedSetEntity>): List<Double> {
-        val grid: LoadGrid = progression.loadContext(exerciseId, gymId)?.grid ?: return emptyList()
-        val known = sets.map { it.weightKg }.filter { it > 0 }
-        val low = known.minOrNull() ?: 0.0
-        val below = generateSequence(low) { w -> grid.down(w).takeIf { it < w } }.drop(1).take(STEPS_DOWN).toList().reversed()
-        val above = generateSequence(low) { w -> grid.up(w).takeIf { it > w } }.take(STEPS_UP).toList()
-        val high = known.maxOrNull() ?: 0.0
-        val more = if (above.last() >= high) emptyList() else generateSequence(high) { w -> grid.up(w).takeIf { it > w } }.take(STEPS_DOWN).toList()
-        return (below + above + more).distinct()
-    }
 
     /** Verarbeitet die Liste der Uhr. Schon verarbeitete Eingaben werden übersprungen, unlesbarer Text wird ignoriert. */
     suspend fun receive(text: String) {
@@ -193,6 +198,7 @@ class WatchSync(
         val session = dao.startedAt(startedAt)
         if (event is WatchEvent.Start) {
             // Läuft am Handy schon ein anderes Training, entsteht dieses daneben. So geht kein Satz verloren.
+            startedOnWatch += event.workout
             if (session == null && db.programDao().getDay(event.dayId) != null) workouts.startFromDay(event.dayId, startedAt, parallel = true)
             return
         }
@@ -231,10 +237,10 @@ class WatchSync(
                 dao.insertSessionExercise(SessionExerciseEntity(sessionId = session.id, exerciseId = event.exerciseId, position = dao.maxExercisePosition(session.id) + 1))
             }
             val sets = exercise?.orderedSets().orEmpty()
-            if (sets.any { it.isCompleted && it.completedAt == doneAt }) return@withTransaction null
-            val set = findSet(session, sets, event.set)
+            // Derselbe Satz noch einmal (doppelt übertragen oder auf der Uhr geändert) ist an der Uhrzeit zu erkennen.
+            val set = sets.firstOrNull { it.isCompleted && it.completedAt == doneAt } ?: findSet(session, sets, event.set)
             if (set != null) {
-                dao.updateSet(set.copy(weightKg = event.weightKg, reps = event.reps, rir = event.rir, isCompleted = true, completedAt = doneAt))
+                dao.updateSet(set.copy(weightKg = event.weightKg, reps = event.reps, rir = event.rir, isCompleted = true, completedAt = set.completedAt.takeIf { set.isCompleted } ?: doneAt))
             } else {
                 dao.insertSet(
                     LoggedSetEntity(
@@ -275,7 +281,5 @@ class WatchSync(
         private const val KEY_APPLIED = "applied"
         private const val KEY_SEEN = "seenAt"
         private const val REMEMBERED = 300
-        private const val STEPS_DOWN = 15
-        private const val STEPS_UP = 40
     }
 }

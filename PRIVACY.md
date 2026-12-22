@@ -16,7 +16,7 @@ Die App speichert lokal auf deinem Gerät, was du selbst einträgst: Trainingspl
 
 Optional und nur nach deiner Freigabe liest die App über **Health Connect** (Android) oder **Apple Health** (iPhone) Körpergewicht und Körperfettanteil (unter Android zusätzlich die Schritte der letzten 7 Tage fürs Dashboard, ohne sie zu speichern) und kann absolvierte Trainings dorthin schreiben. Diese Daten verlassen dein Gerät dadurch nicht über die App.
 
-Mit der optionalen **Uhr-App** (Wear OS) misst deine Uhr nach deiner Freigabe während des Trainings Puls und Kalorien. Uhr und Handy tauschen Trainingsplan, Sätze, Spindnummer und diese Messwerte über die Google-Play-Dienste direkt miteinander aus. Gespeichert werden sie auf dem Handy, einen Server der App gibt es auch dafür nicht.
+Mit der optionalen **Uhr-App** (Wear OS) misst deine Uhr nach deiner Freigabe während des Trainings Puls und Kalorien. Uhr und Handy tauschen Trainingsplan, Sätze, Spindnummer und diese Messwerte über die Google-Play-Dienste direkt miteinander aus. Gespeichert werden sie auf dem Handy, einen Server der App gibt es auch dafür nicht. Tippst du auf der Uhr auf **Uhr-App aktualisieren**, lädt sie die neue Version direkt von GitHub.
 
 ## Sicherungen
 
