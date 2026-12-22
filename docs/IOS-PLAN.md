@@ -1,6 +1,18 @@
-# Stickpump iOS: Phasenplan (nur Planung, Stand 2026-12-21)
+# Stickpump iOS: Phasenplan
 
-Umsetzung beginnt erst, wenn das Ernährungstracking eingebaut und gründlich getestet ist.
+## Stand 2026-12-22
+| Phase | Stand |
+|---|---|
+| I0 Vorbereitung | fertig |
+| I1 KMP-Gerüst | fertig |
+| I2 Daten | fertig, eigene Klasse `AppGraph` statt Koin, `NSUserDefaults` statt DataStore |
+| I3 UI-Portierung | fertig, alle Bildschirme liegen in `:shared` |
+| I4 Plattformfunktionen | Mitteilung zum Pausenende, Haptik, Dateidialoge, Sicherung und Barcode-Scan gebaut. Offen: Apple Health, automatische Sicherung, eigene Videos vom Gerät |
+| I5 Verteilung | CI baut eine unsignierte IPA als Build-Artefakt. Offen: IPA an Releases hängen, iOS-Screenshots |
+| I6 Gerätetest | offen, braucht ein iPhone |
+| I7 App Store | offen, braucht ein Entwicklerkonto |
+
+Der Plan darunter ist der ursprüngliche Stand vom 21.12.2026.
 
 ## Entschieden (mit Joshua)
 1. Architektur: Compose Multiplatform komplett (Logik und UI geteilt, kein SwiftUI-Neubau).
@@ -71,4 +83,4 @@ Jede Phase: Android bleibt grün, Tests laufen, PROGRESS.md aktualisiert, eigene
 - Compose Multiplatform iOS ist stabil, aber einzelne Libs (Media, Picker) brauchen expect/actual.
 - Free-Apple-ID-Limits (7 Tage, kein HealthKit/iCloud).
 - Nichts davon läuft ohne iPhone-Test sicher; Simulator-Tests sind kein Gerätetest.
-- macOS-Runner kosten bei privatem Repo 10x Minuten.
+- macOS-Runner kosten bei privatem Repo 10x Minuten. Das Repo ist derzeit öffentlich, also kostenlos.
