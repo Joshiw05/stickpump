@@ -19,6 +19,27 @@ interface ExerciseDao {
     suspend fun videoUris(): List<String>
 
 
+    /**
+     * Seed-Übungen, die niemand angefasst hat: keine eigene oder archivierte Übung, keine Notiz, kein Video und
+     * nirgends benutzt (Verlauf, Pläne, Cardio-Log, Maschinen im Gym-Profil). Nur diese darf das Aufräumen löschen.
+     */
+    @Query(
+        """
+        SELECT id, externalId FROM exercise
+        WHERE isCustom = 0 AND isArchived = 0 AND externalId IS NOT NULL AND externalId NOT LIKE 'pattern:%'
+          AND notes = '' AND videoUri IS NULL
+          AND id NOT IN (SELECT exerciseId FROM session_exercise)
+          AND id NOT IN (SELECT replacedExerciseId FROM session_exercise WHERE replacedExerciseId IS NOT NULL)
+          AND id NOT IN (SELECT exerciseId FROM planned_exercise)
+          AND id NOT IN (SELECT exerciseId FROM cardio_log WHERE exerciseId IS NOT NULL)
+          AND id NOT IN (SELECT exerciseId FROM machine_stack WHERE exerciseId IS NOT NULL)
+        """,
+    )
+    suspend fun untouchedSeedExercises(): List<SeedRow>
+
+    @Query("DELETE FROM exercise WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>)
+
     @Insert
     suspend fun insert(exercise: ExerciseEntity): Long
 
@@ -99,3 +120,5 @@ interface ExerciseDao {
     @Query("UPDATE exercise SET isArchived = :archived WHERE id = :id")
     suspend fun setArchived(id: Long, archived: Boolean)
 }
+
+data class SeedRow(val id: Long, val externalId: String)
