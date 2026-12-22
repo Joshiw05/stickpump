@@ -13,6 +13,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
+    <!-- Update der Uhr-App aus den GitHub-Releases, nur auf Tastendruck. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
     <queries>
         <package android:name="com.google.android.wearable.healthservices" />
     </queries>
@@ -36,10 +41,18 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
+            android:turnScreenOn="true"
             android:taskAffinity="">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Das Handy öffnet die Uhr-App beim Trainingsstart. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="stickpump" android:host="watch" />
             </intent-filter>
         </activity>
 

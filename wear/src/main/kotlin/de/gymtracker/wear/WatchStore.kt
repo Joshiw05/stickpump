@@ -21,7 +21,7 @@ class WatchStore(private val prefs: SharedPreferences, private val push: (WatchO
     private val _client = MutableStateFlow(prefs.getString(KEY_CLIENT, null)?.let(WatchCodec::client) ?: WatchClient())
     val client: StateFlow<WatchClient> = _client.asStateFlow()
 
-    /** Aktueller Puls, null ohne Messung. */
+    /** Aktueller Puls. 0 = Messung läuft, gerade ohne Signal; null = keine Messung. */
     val bpm = MutableStateFlow<Int?>(null)
 
     private var openedAtMs = 0L

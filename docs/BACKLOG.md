@@ -16,5 +16,5 @@
 
 - Ernährung: Taschenlampe beim Barcode-Scan, Rezepte/Mahlzeiten als Vorlage, Ballaststoffe/Zucker/Salz, Nährwerte nach Health Connect schreiben, Datenbank per App-Update unabhängig aktualisieren
 - Wackeliger Test (nur Robolectric): Der App-Start in Tests schreibt Einstellungen aus mehreren Threads, Robolectrics Ersatz für `SharedPreferences.apply()` verträgt das selten nicht (`QueuedWork`, NullPointerException). Der Fehler landet dann im nächsten Test.
-- Uhr: Kachel und Zifferblatt-Komplikation zum schnellen Start, Hinweis auf der Uhr bei einem am Handy gestarteten Training, Anzeige bei abgesenktem Handgelenk, zusätzlichen Satz anhängen, Puls nach Health Connect schreiben
+- Uhr: Kachel und Zifferblatt-Komplikation zum schnellen Start, Anzeige bei abgesenktem Handgelenk, zusätzlichen Satz anhängen, Puls nach Health Connect schreiben
 - Tests: `WorkoutViewModelTest` und `WorkoutViewModelToolsTest` wackeln selten (Datenbank wird geschlossen, während das ViewModel noch arbeitet; `finishSaves…` sieht das Ergebnis zu spät). Auch auf `main`

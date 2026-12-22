@@ -17,6 +17,8 @@ import kotlinx.serialization.json.Json
 data class WatchState(
     /** Neuer als [WatchCodec.PROTOCOL] heißt: Die Uhr-App ist veraltet. */
     val protocol: Int = WatchCodec.PROTOCOL,
+    /** Version der Handy-App, "4.3.0". Ist sie neuer als die der Uhr, bietet die Uhr ihr Update an. */
+    val appVersion: String = "",
     val unit: WeightUnit = WeightUnit.KG,
     val showRir: Boolean = false,
     val restSeconds: Int = 120,
@@ -62,8 +64,6 @@ data class WatchExercise(
     val exerciseId: Long,
     val name: String,
     val supersetGroup: Int? = null,
-    /** Einstellbare Gewichte (kg, aufsteigend) rund um das Arbeitsgewicht, passend zum Gym. */
-    val weights: List<Double> = emptyList(),
     val sets: List<WatchSet> = emptyList(),
 )
 
@@ -99,7 +99,7 @@ sealed interface WatchEvent {
     @SerialName("start")
     data class Start(override val id: String, override val workout: Long, val dayId: Long) : WatchEvent
 
-    /** Satz erledigt. [exerciseId] und Werte stehen dabei, damit der Satz auch zählt, wenn das Handy die Zeile schon entfernt hat. */
+    /** Satz erledigt oder ein erledigter Satz geändert. [exerciseId] und Werte stehen dabei, damit der Satz auch zählt, wenn das Handy die Zeile schon entfernt hat. */
     @Serializable
     @SerialName("log")
     data class LogSet(
@@ -163,6 +163,9 @@ object WatchCodec {
     const val PATH_STATE = "/stickpump/state"
     const val PATH_OUTBOX = "/stickpump/outbox"
     const val KEY_JSON = "json"
+
+    /** Öffnet die Uhr-App vom Handy aus. */
+    const val URI_OPEN = "stickpump://watch"
 
     /** "event" statt des üblichen "type", weil [WatchEvent.LogSet] selbst ein Feld `type` hat. */
     private val json = Json {

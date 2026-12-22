@@ -766,3 +766,13 @@ Entscheidungen:
 - Nutzer, die Health Connect schon verbunden haben, bekommen die neuen Werte erst nach erneuter Freigabe (Karte „Erlauben“) und neuem Sync.
 Getestet: 558 Tests grün (`:core`, `:app` mit Migration 7 nach 8 und Sync), iOS kompiliert (`:core:compileKotlinIosArm64`, `:shared:compileTestKotlinIosArm64`). Die iOS-Tests selbst laufen nur in der CI. Die Karte lief nie auf einem Gerät, die Optik folgt der Vorschau, ist aber nicht am Bildschirm geprüft.
 Offen: Ob die Waagen-App (vermutlich Withings) die Werte wirklich in Health Connect schreibt, ist ungeklärt. Screenshots in der README fehlen noch, weil die App hier nicht läuft. Version und Release macht der Uhren-Thread mit 4.3.0.
+
+### Nach dem ersten Gerätetest (Galaxy Watch 6, 22.12.2026)
+- Flackern behoben: Das Handy bestätigte Eingaben, bevor ihre Wirkung im gesendeten Stand war. Test `confirmedInputIsAlwaysVisible` schlägt mit dem alten Verhalten an.
+- Gewicht auf der Uhr in 0,5-kg-Schritten, erledigte Sätze auf der Uhr änderbar.
+- Die Uhr-App öffnet sich, wenn am Handy ein Training startet. Nach der Spindnummer fragt sie nur noch bei einem Start auf der Uhr.
+- Uhr-App aktualisiert sich selbst (`WatchUpdater`).
+- Bildschirme für 203 dp Breite und große Schrift überarbeitet, Tests laufen jetzt in dieser Größe.
+- Handy: doppelter Abstand über der Kopfzeile von Unterseiten entfernt.
+
+Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf der Uhr.
