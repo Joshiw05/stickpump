@@ -17,6 +17,9 @@ import de.gymtracker.core.watch.WatchOutbox
 import de.gymtracker.core.watch.WatchRest
 import de.gymtracker.core.watch.WatchState
 import de.gymtracker.core.watch.WorkoutVitals
+import de.gymtracker.core.watch.edit
+import de.gymtracker.core.watch.log
+import de.gymtracker.core.watch.start
 import de.gymtracker.data.LiveWorkout
 import de.gymtracker.data.RestNotifier
 import de.gymtracker.data.db.GymDatabase
@@ -33,13 +36,17 @@ import de.gymtracker.data.repo.WorkoutRepository
 import de.gymtracker.data.settings.SettingsStore
 import de.gymtracker.data.settings.WeekdayStore
 import de.gymtracker.ui.training.WorkoutBanner
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
@@ -69,8 +76,8 @@ class WatchSyncTest {
     }
 
     private fun sync() = WatchSync(
-        db, workouts, ProgramRepository(db), ProgressionService(db), GymRepository(db), WeekdayStore(ctx.keyValueStore("weekdays")),
-        settings, live, notifier, ctx.keyValueStore(WatchSync.PREFS),
+        db, workouts, ProgramRepository(db), GymRepository(db), WeekdayStore(ctx.keyValueStore("weekdays")),
+        settings, live, notifier, ctx.keyValueStore(WatchSync.PREFS), "4.3.0",
     )
 
     @Before
@@ -122,9 +129,7 @@ class WatchSyncTest {
         assertTrue(day.suggested)
         assertEquals(listOf("Bankdrücken", "Rudern"), day.exercises.map { it.name })
         assertEquals(listOf(60.0, 60.0), day.exercises[0].sets.map { it.weightKg })
-        val weights = day.exercises[0].weights
-        assertEquals(weights.sorted().distinct(), weights)
-        assertTrue(60.0 in weights && weights.any { it > 60 } && weights.any { it < 60 }, "$weights")
+        assertEquals("4.3.0", sync.now().appVersion)
         // Nach einem Neustart der App ist die Uhr weiter bekannt.
         assertNotNull(sync().now())
     }
@@ -192,6 +197,65 @@ class WatchSyncTest {
 
         after.send(WatchEvent.ReopenSet("4", workout.startedAtMs, exercise.id, set.id)).exchange(sync)
         assertTrue(db.sessionDao().getFull(id)!!.exercises.flatMap { it.sets }.none { it.isCompleted })
+    }
+
+    /** Bestätigt das Handy eine Eingabe, muss ihre Wirkung im selben Stand stehen. Sonst springt die Uhr kurz zurück. */
+    @Test
+    fun confirmedInputIsAlwaysVisible(): Unit = runBlocking {
+        val sync = sync()
+        val id = workouts.startFromDay(dayId, Clock.System.now())
+        val first = WatchClient().exchange(sync)
+        val workout = first.view()!!.workout!!
+        val seen = CopyOnWriteArrayList<WatchState>()
+        val collector = launch(Dispatchers.Default) { sync.state.collect { seen += it } }
+        for (e in workout.exercises) for (set in e.sets) {
+            sync.receive(WatchCodec.encode(WatchOutbox(1, listOf(WatchEvent.LogSet("${set.id}", workout.startedAtMs, now, e.id, set.id, e.exerciseId, set.type, 65.0, 8, null)))))
+        }
+        sync.receive(WatchCodec.encode(WatchOutbox(1, listOf(WatchEvent.Finish("end", workout.startedAtMs, now)))))
+        withTimeout(5_000) { while (seen.none { "end" in it.applied }) delay(10) }
+        collector.cancel()
+        for (state in seen) {
+            if ("end" in state.applied) assertNull(state.workout)
+            val sets = state.workout?.exercises.orEmpty().flatMap { it.sets }
+            assertTrue(sets.none { "${it.id}" in state.applied && !it.done }, "Bestätigter Satz fehlt")
+        }
+        assertEquals(4, db.sessionDao().getFull(id)!!.exercises.sumOf { it.sets.size })
+    }
+
+    @Test
+    fun setsCanBeCorrectedOnTheWatch(): Unit = runBlocking {
+        val sync = sync()
+        val start = now - 60_000
+        // Handy hat den Satz schon, die Bestätigung kam aber noch nicht an.
+        val offline = WatchClient().exchange(sync).start(dayId, start)
+        val exercise = offline.view()!!.workout!!.exercises[0]
+        val logged = offline.log(exercise, exercise.sets[0], 60.0, 8, null, start + 5_000)
+        sync.receive(WatchCodec.encode(WatchOutbox(1, logged.outbox)))
+        val pending = logged.view()!!.workout!!.exercises[0]
+        val confirmed = logged.edit(pending, pending.sets[0], 57.5, 10, null, now).exchange(sync)
+        // Und noch einmal nach der Bestätigung.
+        val real = confirmed.view()!!.workout!!.exercises[0]
+        assertEquals(57.5 to 10, real.sets[0].let { it.weightKg to it.reps })
+        confirmed.edit(real, real.sets[0], 55.0, 11, null, now).exchange(sync)
+        val done = session(start)!!.exercises.flatMap { it.sets }.single { it.isCompleted }
+        assertEquals(Triple(55.0, 11, start + 5_000), Triple(done.weightKg, done.reps, done.completedAt?.toEpochMilliseconds()))
+    }
+
+    @Test
+    fun onlyPhoneStartsOpenTheWatch(): Unit = runBlocking {
+        val sync = sync()
+        WatchClient().exchange(sync)
+        var opened = 0
+        val collector = launch(Dispatchers.Default) { sync.phoneStarts.collect { opened++ } }
+        delay(300)
+        val phone = workouts.startFromDay(dayId, Clock.System.now())
+        withTimeout(5_000) { while (opened == 0) delay(10) }
+        workouts.discard(phone)
+        delay(300)
+        sync.receive(WatchCodec.encode(WatchOutbox(1, listOf(WatchEvent.Start("s", now, dayId)))))
+        delay(500)
+        collector.cancel()
+        assertEquals(1, opened)
     }
 
     /** Am Handy schon beendet: Offene Sätze sind dort gelöscht, der auf der Uhr gemachte Satz zählt trotzdem. */

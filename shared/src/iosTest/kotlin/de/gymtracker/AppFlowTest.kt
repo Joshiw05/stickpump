@@ -214,7 +214,7 @@ class AppFlowTest {
         waitFor("Training und Timer")
         listOf("Gym-Profile", "Training und Timer", "Volumen", "Allgemein und Einheit", "Daten und Sicherung", "Apple Health").forEach {
             // Die unteren Einträge liegen auf dem Simulator unter der Navigationsleiste. `performScrollTo` endet bei angehaltener Uhr nie.
-            if (it == "Daten und Sicherung" || it == "Apple Health") {
+            if (it == "Allgemein und Einheit" || it == "Daten und Sicherung" || it == "Apple Health") {
                 onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> scroll(0f, 1000f) }
                 settle()
             }

@@ -12,6 +12,7 @@ import de.gymtracker.ui.training.ZOOM_TRAININGS
 import de.gymtracker.ui.training.ZOOM_WEIGHT
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -219,7 +220,7 @@ fun AppNav() {
         },
     ) { innerPadding ->
         // SharedTransitionLayout: Basis für den Kachel-Zoom (Dashboard-Kachel -> Kalender / Körperdaten).
-        SharedTransitionLayout(Modifier.padding(innerPadding)) {
+        SharedTransitionLayout(Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
         CompositionLocalProvider(LocalSharedTransitionScope provides this) {
         NavHost(
             navController = navController,

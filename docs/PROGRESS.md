@@ -784,3 +784,13 @@ Das Release hängt die Uhr-App als ZIP an, nicht als `.apk`: Installierte Handy-
 - 4.1.0 läuft auf einem echten iPhone, installiert mit Sideloadly. Apple Health fehlt dort: Das Recht ist in der IPA enthalten, kommt nach dem Signieren aber nicht an.
 - README: Beim iPhone wählt man zwischen Sideloadly und AltStore, jede Anleitung ist einzeln aufklappbar.
 - Offen: Die Hinweise in der App (Ablauf der Signatur, Update) nennen nur AltStore. AltStore selbst ist noch ungetestet.
+
+### Nach dem ersten Gerätetest (Galaxy Watch 6, 22.12.2026)
+- Flackern behoben: Das Handy bestätigte Eingaben, bevor ihre Wirkung im gesendeten Stand war. Test `confirmedInputIsAlwaysVisible` schlägt mit dem alten Verhalten an.
+- Gewicht auf der Uhr in 0,5-kg-Schritten, erledigte Sätze auf der Uhr änderbar.
+- Die Uhr-App öffnet sich, wenn am Handy ein Training startet. Nach der Spindnummer fragt sie nur noch bei einem Start auf der Uhr.
+- Uhr-App aktualisiert sich selbst (`WatchUpdater`).
+- Bildschirme für 203 dp Breite und große Schrift überarbeitet, Tests laufen jetzt in dieser Größe.
+- Handy: doppelter Abstand über der Kopfzeile von Unterseiten entfernt.
+
+Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf der Uhr.

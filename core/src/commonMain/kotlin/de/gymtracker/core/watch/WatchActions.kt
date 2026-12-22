@@ -25,6 +25,20 @@ fun WatchClient.log(exercise: WatchExercise, set: WatchSet, weightKg: Double, re
     return if (rest == workout.rest) logged else logged.send(WatchEvent.Rest(newId(), start, rest))
 }
 
+/** Ändert einen schon erledigten Satz. Die Pause bleibt, wie sie ist. */
+fun WatchClient.edit(exercise: WatchExercise, set: WatchSet, weightKg: Double, reps: Int, rir: Int?, nowMs: Long): WatchClient {
+    val workout = running ?: return this
+    // Noch nicht bestätigt: Eingabe selbst ändern. So bleibt es ein Satz, auch wenn das Handy das Training schon beendet hat.
+    val pending = outbox.indexOfLast {
+        it is WatchEvent.LogSet && it.workout == workout.startedAtMs && workout.exercise(it.exercise)?.let { e -> e.id == exercise.id && e.set(it.set)?.id == set.id } == true
+    }
+    if (pending < 0) {
+        return send(WatchEvent.LogSet(newId(), workout.startedAtMs, nowMs, exercise.id, set.id, exercise.exerciseId, set.type, weightKg, reps, rir))
+    }
+    val old = outbox[pending] as WatchEvent.LogSet
+    return copy(outbox = outbox.toMutableList().also { it[pending] = old.copy(id = newId(), weightKg = weightKg, reps = reps, rir = rir) })
+}
+
 /** Ein auf der Uhr abgehakter Satz, der sich zurücknehmen lässt. */
 data class WatchUndo(val workout: Long, val exercise: Long, val set: Long)
 

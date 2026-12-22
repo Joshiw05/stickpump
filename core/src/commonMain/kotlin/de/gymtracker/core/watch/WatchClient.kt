@@ -1,10 +1,13 @@
 package de.gymtracker.core.watch
 
 import de.gymtracker.core.model.SetType
+import de.gymtracker.core.model.WeightUnit
 import de.gymtracker.core.workout.RestExercise
 import de.gymtracker.core.workout.RestRules
 import de.gymtracker.core.workout.RestSet
 import de.gymtracker.core.workout.RestStep
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlinx.serialization.Serializable
 
 /** Findet Übung und Satz über echte IDs oder, bei auf der Uhr gestarteten Trainings, über die Stelle ([WatchIds]). */
@@ -119,9 +122,13 @@ object WatchFlow {
         return After(seconds?.let { WatchRest(it, nowMs + it * 1000L) }, after.nextExerciseId)
     }
 
-    /** Nächstes einstellbares Gewicht. Am Rand der Liste und ohne Liste bleibt der Wert. */
-    fun step(weights: List<Double>, current: Double, up: Boolean): Double =
-        (if (up) weights.firstOrNull { it > current + EPS } else weights.lastOrNull { it < current - EPS }) ?: current
+    /** Nächstes Gewicht (kg) in festen Schritten von 0,5 kg oder 1 lb. Krumme Werte rasten auf den nächsten Schritt ein. */
+    fun step(current: Double, up: Boolean, unit: WeightUnit = WeightUnit.KG): Double {
+        val size = if (unit == WeightUnit.KG) 0.5 else 1.0
+        val steps = unit.fromKg(current) / size
+        val next = if (up) floor(steps + EPS) + 1 else ceil(steps - EPS) - 1
+        return unit.toKg(next.coerceAtLeast(0.0) * size)
+    }
 
     private const val EPS = 0.001
 }
