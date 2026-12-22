@@ -1,0 +1,44 @@
+{
+  "name": "Stickpump",
+  "subtitle": "Krafttraining und Ernährung, offline",
+  "iconURL": "https://raw.githubusercontent.com/Joshiw05/stickpump/main/iosApp/Sources/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
+  "website": "https://github.com/Joshiw05/stickpump",
+  "apps": [
+    {
+      "name": "Stickpump",
+      "bundleIdentifier": "de.gymtracker",
+      "developerName": "Stickpump",
+      "subtitle": "Krafttraining und Ernährung, offline",
+      "localizedDescription": "Privates Tagebuch für Krafttraining und Ernährung. Alles bleibt auf deinem Gerät, ohne Konto.",
+      "iconURL": "https://raw.githubusercontent.com/Joshiw05/stickpump/main/iosApp/Sources/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
+      "category": "lifestyle",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Joshiw05/stickpump/main/docs/screenshots/dashboard.jpg",
+        "https://raw.githubusercontent.com/Joshiw05/stickpump/main/docs/screenshots/workout.jpg",
+        "https://raw.githubusercontent.com/Joshiw05/stickpump/main/docs/screenshots/nutrition-today.jpg"
+      ],
+      "versions": [
+        {
+          "version": "4.1.0",
+          "buildVersion": "1",
+          "date": "2026-12-22T11:28:35Z",
+          "localizedDescription": "Stickpump gibt es jetzt auch fürs iPhone, mit Training und Ernährung wie unter Android. Installiert wird über AltStore, die Anleitung steht in der README. Die iPhone-Version lief bisher nur im Simulator, noch nie auf einem echten iPhone. Zwei Unterschiede bleiben: Google Drive geht dort nur über die Ordnerauswahl, und der Pausen-Countdown läuft nicht außerhalb der App weiter\n\niPhone: Die App warnt rechtzeitig, bevor die Signierung nach 7 Tagen abläuft (Mitteilung am Tag vorher, Karte im Dashboard, Datum unter \"Version und Patchnotes\")\n\nAndroid: Doppelten Abschnitt \"Automatische Sicherung\" in den Einstellungen entfernt. Unter der Haube teilen sich beide Apps jetzt denselben Code, deine Daten bleiben erhalten",
+          "downloadURL": "https://github.com/Joshiw05/stickpump/releases/download/v4.1.0/Stickpump-4.1.0.ipa",
+          "size": 31640234,
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [
+          "com.apple.developer.healthkit"
+        ],
+        "privacy": {
+          "NSCameraUsageDescription": "Stickpump liest damit Barcodes von Lebensmitteln. Bilder werden nicht gespeichert.",
+          "NSHealthShareUsageDescription": "Stickpump liest Gewicht und Körperfett für Levels, Verlauf und Kalorienziel.",
+          "NSHealthUpdateUsageDescription": "Stickpump trägt beendete Trainings als Krafttraining ein, wenn du das einschaltest."
+        }
+      }
+    }
+  ],
+  "news": []
+}
