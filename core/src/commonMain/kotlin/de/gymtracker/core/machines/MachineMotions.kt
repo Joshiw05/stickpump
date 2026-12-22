@@ -286,19 +286,23 @@ internal object MachineMotions {
                 ),
             )
         }
-        // 4317 Ab Swing: kniend auf dem Pendelsitz, Unterarme auf festen Polstern; die Knie schwingen nach vorn oben.
+        // 4317 Ab Swing (Gym80 Pure Kraft): Pendelsitz an starrem Schwenkarm vom Kopfbalken, Scheibe unter dem Sitz,
+        // Rückenrolle hinter dem Rücken, Griffe über dem Kopf. Beim Crunch kippt der Rumpf nach vorn, der Sitz schwingt mit.
         run {
-            val hA = p(44, 40); val hB = p(42, 37)
-            fun kneeOf(h: Pt, deg: Float) = p(h.x + 15 * sin(rad(deg)), h.y + 15 * cos(rad(deg)))
-            val kA = kneeOf(hA, -20f); val kB = kneeOf(hB, 60f)
-            val fA = p(kA.x - 14.8f, kA.y + 2.5f); val fB = p(kB.x - 14, kB.y + 5)
+            val pivot = p(50, 12)
+            fun seatAt(deg: Float) = p(pivot.x + 38 * sin(rad(deg)), pivot.y + 38 * cos(rad(deg)))
+            val hA = seatAt(-6f); val hB = seatAt(12f)
+            val grip = p(63, 10)
             l += MotionSpec(
-                id = "ab_swing", focus = Focus.TORSO, hip = hA, hipB = hB, torso = -60f, torsoB = -48f,
-                handA = p(66, 32), handB = p(66, 32), elbowDir = 1, footA = fA, footB = fB, kneeDir = -1, stackX = null,
+                id = "ab_swing", focus = Focus.TORSO, hip = hA, hipB = hB, torso = -88f, torsoB = -50f,
+                handA = grip, handB = grip, elbowDir = 1, footA = p(hA.x + 15, FLOOR), footB = p(hB.x + 15, FLOOR), kneeDir = -1, stackX = null,
                 shapes = listOf(
-                    pad(54, 34.6f, 68, 34.6f), line(66, 35, 70, FLOOR, 2.2),
-                    pad(kA.x - 4, kA.y + 2.6f, kA.x + 3, kA.y + 2.6f, Follow.KNEE), link(64, 20, Follow.KNEE, 1.8, 0, 2.6), dot(64, 20, 1.6),
-                    line(64, 20, 72, 14, 2.2), line(72, 14, 72, FLOOR, 2.2),
+                    // Rahmen: A-Form mit Kopfbalken, Griffbügel und Rückenrolle
+                    line(22, FLOOR, 50, 12, 2.4), line(78, FLOOR, 50, 12, 2.4), line(44, 12, 60, 12, 2.6), line(60, 12, 63, 10, 2.0),
+                    pad(hA.x - 7, 27, hA.x - 7, 36, w = 4.2f),
+                    // Pendelsitz: starrer Schwenkarm (dick), Sitzpolster, Hantelscheibe darunter
+                    link(50, 12, Follow.HIP, 2.6, 0, 4.5), pad(hA.x - 7, hA.y + 3.4f, hA.x + 7, hA.y + 3.4f, Follow.HIP),
+                    dot(hA.x, hA.y + 12, 4.8f, Follow.HIP), dot(50, 12, 1.8),
                 ),
             )
         }
