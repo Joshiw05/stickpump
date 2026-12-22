@@ -10,7 +10,8 @@ data class BackupInfo(val createdAt: String, val appVersion: String, val bytes: 
 
 /** Vollständige Sicherung in eine Datei und zurück. */
 interface BackupService {
-    suspend fun export(target: PickedFile): BackupInfo
+    /** Null, wenn der Nutzer den Speicherdialog abbricht (unter iOS erscheint er erst nach dem Schreiben). */
+    suspend fun export(target: PickedFile): BackupInfo?
     suspend fun restore(source: PickedFile): BackupInfo
 
     /** Nach [restore] nötig, damit alle Speicher frisch geladen werden. */

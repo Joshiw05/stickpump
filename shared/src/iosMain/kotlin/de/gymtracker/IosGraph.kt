@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import de.gymtracker.data.Haptics
 import de.gymtracker.data.RestNotifier
 import de.gymtracker.data.backup.BackupService
+import de.gymtracker.data.backup.IosBackup
 import de.gymtracker.data.bundledAssets
 import de.gymtracker.data.db.openGymDatabase
 import de.gymtracker.data.keyValueStore
@@ -24,8 +25,8 @@ import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNTimeIntervalNotificationTrigger
 import platform.UserNotifications.UNUserNotificationCenter
 
-/** Ergänzt [AppGraph] um die iOS-Teile. Sicherung und Apple Health fehlen noch, siehe `docs/IOS-PLAN.md`. */
-class IosGraph : AppGraph() {
+/** Ergänzt [AppGraph] um die iOS-Teile. Automatische Sicherung und Apple Health fehlen noch, siehe `docs/IOS-PLAN.md`. */
+class IosGraph(private val onRestart: () -> Unit) : AppGraph() {
     override val db by lazy { openGymDatabase() }
     override val foodDb by lazy { openFoodDatabase() }
     override val assets = bundledAssets()
@@ -33,7 +34,7 @@ class IosGraph : AppGraph() {
         UINotificationFeedbackGenerator().notificationOccurred(UINotificationFeedbackType.UINotificationFeedbackTypeSuccess)
     }
     override val restNotifier: RestNotifier = LocalNotificationRestNotifier()
-    override val backup: BackupService? = null
+    override val backup: BackupService by lazy { IosBackup(db, settings, ::prefs, platform.appVersion, onRestart = onRestart) }
     override fun prefs(name: String) = keyValueStore(name)
 
     override val platform: PlatformUi = IosUi
@@ -42,6 +43,7 @@ class IosGraph : AppGraph() {
 internal object IosUi : PlatformUi {
     override val appVersion = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: ""
     override val healthService: String? = null
+    override val hasAutoBackup = false
     override val canScan get() = AVCaptureDevice.defaultDeviceWithMediaType(AVMediaTypeVideo) != null
     override val hiddenOnboardingPages = setOf(OnboardingPage.RESTORE, OnboardingPage.HEALTH, OnboardingPage.BACKUP)
 

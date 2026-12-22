@@ -70,7 +70,7 @@ abstract class AppGraph {
     abstract val restNotifier: RestNotifier
     abstract val platform: PlatformUi
     /** Null, solange die Plattform noch keine Sicherung kann. */
-    abstract val backup: BackupService?
+    abstract val backup: BackupService
     abstract fun prefs(name: String): KeyValueStore
 
     val settings by lazy { SettingsStore(prefs(SettingsStore.PREFS)) }

@@ -56,7 +56,7 @@ class AppFlowTest {
             override fun show(banner: WorkoutBanner) = Unit
             override fun stop() = Unit
         }
-        override val backup = null
+        override val backup get() = error("Hier nicht nötig")
         override val platform = IosUi
         override fun prefs(name: String) = keyValueStore("$run-$name")
     }

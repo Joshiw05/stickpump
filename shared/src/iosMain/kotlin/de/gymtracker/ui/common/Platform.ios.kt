@@ -63,19 +63,24 @@ private fun topViewController(): UIViewController? {
 
 /** iOS will zuerst die fertige Datei und fragt dann nach dem Ziel, deshalb erscheint der Dialog erst beim Schreiben. */
 @OptIn(ExperimentalForeignApi::class)
-private class ExportFile(private val name: String) : PickedFile {
+internal class ExportFile(private val name: String) : PickedFile {
     override suspend fun readText() = error("Nur zum Schreiben")
 
-    override suspend fun writeText(text: String): Boolean {
-        val path = NSTemporaryDirectory() + name.replace('/', '-')
+    override suspend fun writeText(text: String): Boolean = save { path ->
         check(NSString.create(string = text).writeToFile(path, atomically = true, encoding = NSUTF8StringEncoding, error = null)) {
             "Datei konnte nicht geschrieben werden."
         }
+    }
+
+    /** [write] legt die fertige Datei am Pfad ab, danach fragt iOS nach dem Ziel. false bei Abbruch. */
+    suspend fun save(write: suspend (path: String) -> Unit): Boolean {
+        val path = NSTemporaryDirectory() + name.replace('/', '-')
+        write(path)
         return pick(UIDocumentPickerViewController(forExportingURLs = listOf(NSURL.fileURLWithPath(path)), asCopy = true)) != null
     }
 }
 
-private class ImportFile(private val url: NSURL) : PickedFile {
+internal class ImportFile(val url: NSURL) : PickedFile {
     override suspend fun readText(): String = readText(checkNotNull(url.path))
     override suspend fun writeText(text: String) = error("Nur zum Lesen")
 }

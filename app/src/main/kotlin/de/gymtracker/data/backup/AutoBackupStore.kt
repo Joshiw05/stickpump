@@ -19,7 +19,7 @@ data class AutoBackupConfig(
 )
 
 /**
- * Eigene SharedPreferences "autobackup". Bewusst NICHT Teil der Sicherung (BackupManager.PREF_SCHEMA):
+ * Eigene SharedPreferences "autobackup". Bewusst NICHT Teil der Sicherung (BackupFormat.PREF_SCHEMA):
  * Der Ordner gehört zu diesem Gerät und dieser Installation, eine wiederhergestellte alte URI wäre wertlos.
  */
 class AutoBackupStore(context: Context) {

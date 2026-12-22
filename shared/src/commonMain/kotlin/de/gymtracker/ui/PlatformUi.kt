@@ -15,6 +15,9 @@ interface PlatformUi {
     /** Gibt es eine Kamera für den Barcode-Scan? */
     val canScan: Boolean
 
+    /** Gibt es die automatische Sicherung in einen Ordner? */
+    val hasAutoBackup: Boolean
+
     /** Schritte der Einrichtung, die diese Plattform nicht kann. */
     val hiddenOnboardingPages: Set<OnboardingPage>
 

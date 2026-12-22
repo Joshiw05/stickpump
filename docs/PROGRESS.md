@@ -710,4 +710,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   Der Umzug der Bildschirme hat die 21 gerenderten Ansichten nicht verändert (Pixelvergleich).
 - iOS: Übungen, Lebensmittel und Körperkarten kommen aus denselben Dateien wie unter Android. Das Pausenende wird als lokale Mitteilung geplant, weil iOS keinen Dauerdienst erlaubt.
 - Tests im iOS-Simulator: `GymDatabaseTest`, `BundledDataTest` (Import, Einstellungen, Lebensmittelsuche), `AppFlowTest` (bedient die Oberfläche).
-- Fehlt unter iOS noch: Sicherung und Wiederherstellung, Barcode-Scan, Apple Health, eigene Videos vom Gerät. Plan-Export, Plan-Import und CSV sind gebaut, aber ungetestet.
+- Sicherung und Wiederherstellung unter iOS im selben ZIP-Format (`BackupFormat` in `:shared` prüft auf beiden Plattformen). `IosBackupTest` stellt auch eine unter Android
+  erzeugte Sicherung der Datenbankversion 5 wieder her. Nach der Wiederherstellung baut die App ihre Klassen neu auf, weil iOS keinen Neustart erlaubt.
+- Barcode-Scan unter iOS mit AVFoundation. Der Simulator hat keine Kamera, der Scan ist also nur kompiliert.
+- Fehlt unter iOS noch: automatische Sicherung, Apple Health, eigene Videos vom Gerät, Update-Hinweis. Die Dateidialoge (Sicherung, Plan, CSV) sind gebaut, aber nie bedient worden.

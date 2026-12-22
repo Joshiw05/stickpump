@@ -34,6 +34,7 @@ jobs:
         with:
           gradle-version: 8.14.3
       - run: gradle --no-daemon :core:iosSimulatorArm64Test :shared:iosSimulatorArm64Test
+      - run: unzip -t shared/build/ios-backup.zip
       - run: brew install xcodegen && xcodegen generate
         working-directory: iosApp
       - name: App für den Simulator bauen, starten und fotografieren
@@ -64,4 +65,5 @@ jobs:
           name: ios
           path: |
             iosApp/start.png
+            shared/build/ios-backup.zip
             iosApp/Stickpump-unsigned.ipa

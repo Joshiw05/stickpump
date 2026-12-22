@@ -15,9 +15,11 @@ internal fun supportDirectory(): String = checkNotNull(
     NSFileManager.defaultManager.URLForDirectory(NSApplicationSupportDirectory, NSUserDomainMask, null, create = true, error = null)?.path,
 ) { "Application Support ist nicht verfügbar." }
 
+internal fun gymDatabasePath(): String = "${supportDirectory()}/${GymDatabase.NAME}"
+
 /** Öffnet die Datenbank. Gleiches Schema und gleiche Migrationen wie unter Android. */
-fun openGymDatabase(): GymDatabase =
-    Room.databaseBuilder<GymDatabase>("${supportDirectory()}/${GymDatabase.NAME}")
+fun openGymDatabase(path: String = gymDatabasePath()): GymDatabase =
+    Room.databaseBuilder<GymDatabase>(path)
         .addMigrations(*ALL_MIGRATIONS)
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)

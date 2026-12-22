@@ -36,14 +36,13 @@ sealed interface BackupUi {
 
 class SettingsViewModel(
     private val store: SettingsStore,
-    private val backup: BackupService?,
+    private val backup: BackupService,
     private val csv: WorkoutCsvRepository,
     nutrition: de.gymtracker.data.nutrition.NutritionRepository,
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = store.settings
     val backupState = MutableStateFlow<BackupUi>(BackupUi.Idle)
-    val canBackup: Boolean get() = backup != null
 
     /** Angaben der Ernährung in einer Zeile, null = noch nicht eingerichtet. */
     val nutritionSummary: StateFlow<String?> = nutrition.observeTarget().map { t ->
@@ -74,12 +73,10 @@ class SettingsViewModel(
     fun resetAllLandmarks() = store.resetLandmarks()
 
     fun export(target: PickedFile) {
-        val backup = backup ?: return
         backupState.value = BackupUi.Working
         viewModelScope.launch {
             backupState.value = try {
-                val info = backup.export(target)
-                BackupUi.Done("Sicherung gespeichert (${info.bytes / 1024} KB).")
+                backup.export(target)?.let { BackupUi.Done("Sicherung gespeichert (${it.bytes / 1024} KB).") } ?: BackupUi.Idle
             } catch (e: BackupException) {
                 BackupUi.Failed(e.message.orEmpty())
             } catch (e: Exception) {
@@ -89,7 +86,6 @@ class SettingsViewModel(
     }
 
     fun restore(source: PickedFile) {
-        val backup = backup ?: return
         backupState.value = BackupUi.Working
         viewModelScope.launch {
             backupState.value = try {
@@ -110,7 +106,7 @@ class SettingsViewModel(
         if (backupState.value !is BackupUi.Restored && backupState.value !is BackupUi.Working) backupState.value = BackupUi.Idle
     }
 
-    fun restartApp() { backup?.restartApp() }
+    fun restartApp() { backup.restartApp() }
 
     // CSV-Export und Import (Strong, Hevy)
 

@@ -72,6 +72,7 @@ class AndroidGraph(private val context: Context) : AppGraph() {
             runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty().substringBefore('-')
         }
         override val healthService = "Health Connect"
+        override val hasAutoBackup = true
 
         // FEATURE_CAMERA heißt: Es gibt eine Kamera auf der Rückseite.
         override val canScan by lazy { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA) }

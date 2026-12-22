@@ -82,4 +82,6 @@ dependencies {
 // Die Tests im Simulator lesen die echten Dateien der App. simctl reicht nur Variablen mit diesem Präfix weiter.
 tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
     environment("SIMCTL_CHILD_ASSETS", rootDir.resolve("app/src/main/assets").path)
+    environment("SIMCTL_CHILD_FIXTURES", projectDir.resolve("src/iosTest/resources").path)
+    environment("SIMCTL_CHILD_BACKUP_OUT", layout.buildDirectory.file("ios-backup.zip").get().asFile.path)
 }
