@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.runComposeUiTest
@@ -191,6 +192,9 @@ class AppFlowTest {
         tap("Einstellungen")
         waitFor("Training und Timer")
         listOf("Gym-Profile", "Training und Timer", "Volumen", "Allgemein und Einheit", "Daten und Sicherung", "Apple Health").forEach {
+            // Die unteren Einträge liegen auf dem Simulator unter der Navigationsleiste.
+            onNodeWithText(it).performScrollTo()
+            settle()
             tap(it)
             back()
             waitFor("Training und Timer")
