@@ -1,6 +1,7 @@
 package de.gymtracker.ui.common
 
 import android.Manifest
+import android.content.ClipData
 import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -15,14 +16,30 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private const val MAX_TEXT_BYTES = 20 * 1024 * 1024
+
 private class ContentFile(val uri: Uri, private val resolver: ContentResolver) : PickedFile {
     override suspend fun readText() = withContext(Dispatchers.IO) {
         val input = resolver.openInputStream(uri) ?: throw IOException("Datei konnte nicht geöffnet werden.")
-        input.use { it.readBytes().decodeToString() }
+        input.use {
+            // "Öffnen mit" nimmt jede Datei an, ein Video darf den Speicher nicht füllen.
+            val out = ByteArrayOutputStream()
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val n = it.read(buffer)
+                if (n < 0) break
+                out.write(buffer, 0, n)
+                if (out.size() > MAX_TEXT_BYTES) throw IOException("Die Datei ist zu groß.")
+            }
+            out.toByteArray().decodeToString()
+        }
     }
 
     override suspend fun writeText(text: String) = withContext(Dispatchers.IO) {
@@ -48,18 +65,15 @@ actual fun rememberSaveFile(mimeType: String, onPicked: (PickedFile) -> Unit): (
 }
 
 @Composable
-actual fun rememberShareFile(): (fileName: String, text: String) -> Unit {
+actual fun rememberShareFile(mimeType: String): (fileName: String, text: String) -> Unit {
     val context = LocalContext.current
     return { fileName, text ->
-        // Die Datei liegt kurz im Cache und wird nur über den FileProvider (Ordner cache/shared) weitergegeben.
-        val dir = java.io.File(context.cacheDir, "shared").apply { mkdirs() }
-        val file = java.io.File(dir, fileName.replace('/', '-'))
-        file.writeText(text)
-        val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".updates", file)
-        val send = Intent(Intent.ACTION_SEND)
-            .setType("application/octet-stream")
-            .putExtra(Intent.EXTRA_STREAM, uri)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        // Nur die zuletzt geteilte Datei bleibt liegen.
+        val dir = File(context.cacheDir, "shared").apply { deleteRecursively(); mkdirs() }
+        val file = File(dir, fileName.replace('/', '-')).apply { writeText(text) }
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", file)
+        val send = Intent(Intent.ACTION_SEND).setType(mimeType).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        send.clipData = ClipData.newRawUri(fileName, uri) // damit auch das Teilen-Menü die Datei lesen darf
         context.startActivity(Intent.createChooser(send, null))
     }
 }

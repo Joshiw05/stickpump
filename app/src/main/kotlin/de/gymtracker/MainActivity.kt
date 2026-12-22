@@ -41,6 +41,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (intent?.action == Intent.ACTION_VIEW && !isTaskRoot) {
+            // Die Dateien-App startet uns in ihrem eigenen Fenster. Die Datei an das eigentliche Stickpump weitergeben,
+            // sonst liefe die App doppelt.
+            startActivity(
+                Intent(intent).setClass(this, MainActivity::class.java).setFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                ),
+            )
+            finish()
+            return
+        }
         if (savedInstanceState == null) {
             handleOpenWorkout(intent)
             handleOpenPlan(intent)

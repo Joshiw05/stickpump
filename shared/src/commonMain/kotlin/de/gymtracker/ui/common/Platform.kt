@@ -14,9 +14,9 @@ interface PickedFile {
 @Composable
 expect fun rememberSaveFile(mimeType: String, onPicked: (PickedFile) -> Unit): (suggestedName: String) -> Unit
 
-/** System-Teilen: übergibt [text] als Datei [fileName] an eine andere App (Nachricht, Mail, Cloud ...). */
+/** Teilen-Menü des Systems. Die zurückgegebene Funktion legt eine Textdatei mit diesem Namen an und bietet sie anderen Apps an. */
 @Composable
-expect fun rememberShareFile(): (fileName: String, text: String) -> Unit
+expect fun rememberShareFile(mimeType: String = "application/octet-stream"): (fileName: String, text: String) -> Unit
 
 /** Dialog "Datei öffnen". */
 @Composable

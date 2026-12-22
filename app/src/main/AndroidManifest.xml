@@ -55,12 +55,14 @@
                 <data android:pathPattern=".*\\..*\\.stickpump" />
                 <data android:pathPattern=".*\\..*\\..*\\.stickpump" />
             </intent-filter>
-            <!-- Manche Apps (Downloads, Mail) liefern keinen Pfad mit Endung, nur den Dateityp. -->
+            <!-- Downloads und viele Apps nennen weder Namen noch Endung, nur eine Nummer und "unbekannter Dateityp" (octet-stream).
+                 Ohne diesen Typ böte Android Stickpump dort nicht an. Fremde Dateien weist die Import-Prüfung ab. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="content" />
                 <data android:mimeType="application/x-stickpump" />
+                <data android:mimeType="application/octet-stream" />
             </intent-filter>
         </activity>
 

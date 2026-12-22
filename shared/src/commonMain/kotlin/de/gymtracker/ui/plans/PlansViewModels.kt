@@ -79,8 +79,7 @@ class PlansViewModel(
     /** Übergibt den Plan als .stickpump-Datei an das System-Teilen. */
     fun share(id: Long, send: (fileName: String, text: String) -> Unit) {
         viewModelScope.launch {
-            runCatching { repo.export(id) }
-                .onSuccess { send(PlanFiles.fileName(it.name), ProgramJson.toJson(it)) }
+            runCatching { repo.export(id).let { send(PlanFiles.fileName(it.name), ProgramJson.toJson(it)) } }
                 .onFailure { message.value = "Teilen fehlgeschlagen: ${it.message}" }
         }
     }

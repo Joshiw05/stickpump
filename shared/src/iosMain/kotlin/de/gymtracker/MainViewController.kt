@@ -40,6 +40,7 @@ private fun newGraph(): IosGraph = IosGraph(scope, onRestart = {
 private var graph by mutableStateOf(newGraph())
 
 /** Aufgerufen aus Swift, wenn iOS eine .stickpump-Datei an Stickpump übergibt ("Öffnen mit", Teilen-Blatt, Dateien). */
+@OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
 @Suppress("unused")
 fun handleOpenedFile(url: platform.Foundation.NSURL) {
     // Die Datei gehört dem Absender; Zugriff nur solange wir ihn anfordern und sofort in den eigenen Speicher kopieren.

@@ -202,7 +202,7 @@ jobs:
               echo "- **Kanal:** $ch (Vorabversion, kein voller Release)"
               echo "- **APK:** $apk"
               if gh release view "$tag" --json assets --jq '.assets[].name' | grep -q '\.ipa$'; then
-                echo "- **iPhone:** IPA für AltStore, [Anleitung](https://github.com/Joshiw05/stickpump#installation-auf-dem-iphone)"
+                echo "- **iPhone:** IPA für Sideloadly oder AltStore, [Anleitung](https://github.com/Joshiw05/stickpump#installation-auf-dem-iphone)"
               fi
               if gh release view "$tag" --json assets --jq '.assets[].name' | grep -q '^Stickpump-Uhr-'; then
                 echo "- **Uhr (Wear OS):** ZIP mit der Uhr-App, [Anleitung](https://github.com/Joshiw05/stickpump#installation-auf-der-uhr)"

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nur die Ordner cache/updates und cache/shared werden für den System-Installer freigegeben. -->
+<!-- cache/updates für den System-Installer, cache/shared für Dateien, die über das Teilen-Menü weitergegeben werden. -->
 <paths>
     <cache-path name="updates" path="updates/" />
-    <!-- Pläne, die gerade über das System-Teilen weitergegeben werden. -->
     <cache-path name="shared" path="shared/" />
 </paths>

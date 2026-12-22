@@ -6,7 +6,9 @@ import androidx.test.core.app.ApplicationProvider
 import de.gymtracker.core.nutrition.Nutrients
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.CustomFoodEntity
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -77,6 +79,22 @@ class FoodRepositoryTest {
         assertEquals("Omas Nusscreme", repo.search("nusscreme").first().name)
         repo.deleteCustom(id)
         assertEquals("Nutella", assertIs<BarcodeResult.Found>(repo.byBarcode("80177173")).item.name)
+    }
+
+    @Test
+    fun exportContainsOnlyFoodData() = runBlocking {
+        repo.saveCustom(CustomFoodEntity(name = "Riegel \"Kakao\"", per100 = Nutrients(362.0, 33.5, 31.0, 12.0), portionG = 45.0, barcode = "4001724819806"))
+        repo.saveCustom(CustomFoodEntity(name = "Linsensuppe", per100 = Nutrients(74.0, 4.8, 9.6, 1.7)))
+        val root = JSONObject(FoodJson.toJson(repo.observeCustom().first()))
+        assertEquals("custom-foods", root.getString("type"))
+        assertEquals(1, root.getInt("formatVersion"))
+        val (soup, bar) = List(2) { root.getJSONArray("foods").getJSONObject(it) }
+        assertEquals("Linsensuppe", soup.getString("name"))
+        assertTrue(soup.isNull("barcode") && soup.isNull("portionG"))
+        assertEquals("Riegel \"Kakao\"", bar.getString("name"))
+        assertEquals(33.5, bar.getDouble("proteinG"))
+        assertEquals("4001724819806", bar.getString("barcode"))
+        assertEquals(setOf("name", "kcal", "proteinG", "carbsG", "fatG", "portionG", "barcode"), bar.keys().asSequence().toSet())
     }
 
     @Test

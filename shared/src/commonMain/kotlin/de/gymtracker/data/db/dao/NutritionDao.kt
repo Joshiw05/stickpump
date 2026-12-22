@@ -34,6 +34,9 @@ interface NutritionDao {
     @Query("SELECT * FROM custom_food ORDER BY name COLLATE NOCASE")
     suspend fun customFoods(): List<CustomFoodEntity>
 
+    @Query("SELECT * FROM custom_food ORDER BY name COLLATE NOCASE")
+    fun observeCustomFoods(): Flow<List<CustomFoodEntity>>
+
     @Query("SELECT * FROM custom_food WHERE barcode = :barcode ORDER BY id DESC LIMIT 1")
     suspend fun customFoodByBarcode(barcode: String): CustomFoodEntity?
 

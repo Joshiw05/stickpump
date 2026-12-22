@@ -66,6 +66,7 @@ import de.gymtracker.ui.settings.GymsScreen
 import de.gymtracker.ui.settings.LandmarksScreen
 import de.gymtracker.ui.settings.LicensesScreen
 import de.gymtracker.ui.settings.SettingsScreen
+import de.gymtracker.ui.settings.CustomFoodsScreen
 import de.gymtracker.ui.settings.DataSettingsScreen
 import de.gymtracker.ui.settings.GeneralSettingsScreen
 import de.gymtracker.ui.settings.HealthSettingsScreen
@@ -365,6 +366,7 @@ fun AppNav() {
                     onOpenLicenses = { navController.navigate("settings/licenses") },
                     onOpenVersion = { navController.navigate("settings/version") },
                     onOpenNutrition = { navController.navigate("settings/nutrition") },
+                    onOpenCustomFoods = { navController.navigate("settings/foods") },
                 )
             }
             composable("settings/training") { TrainingSettingsScreen(onBack = { navController.popBackStack() }) }
@@ -378,6 +380,7 @@ fun AppNav() {
             composable("settings/nutrition") {
                 de.gymtracker.ui.nutrition.NutritionSetupScreen(onCancel = { navController.popBackStack() }, onDone = { navController.popBackStack() })
             }
+            composable("settings/foods") { CustomFoodsScreen(onBack = { navController.popBackStack() }) }
             composable("settings/version") { de.gymtracker.ui.settings.VersionScreen(onBack = { navController.popBackStack() }) }
             composable("settings/licenses") { LicensesScreen(onBack = { navController.popBackStack() }) }
             composable("settings/gyms") {
