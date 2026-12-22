@@ -2,6 +2,7 @@ package de.gymtracker
 
 import android.app.Application
 import androidx.work.Configuration
+import de.gymtracker.data.watch.openOnWear
 import de.gymtracker.data.watch.sendToWear
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,5 +23,6 @@ class GymTrackerApp : Application(), Configuration.Provider {
         graph.start(appScope)
         graph.refresh(appScope)
         appScope.launch { graph.watch.sendToWear(this@GymTrackerApp) }
+        appScope.launch { graph.watch.openOnWear(this@GymTrackerApp) }
     }
 }

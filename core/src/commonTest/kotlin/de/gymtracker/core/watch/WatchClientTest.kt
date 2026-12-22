@@ -1,8 +1,10 @@
 package de.gymtracker.core.watch
 
 import de.gymtracker.core.model.SetType
+import de.gymtracker.core.model.WeightUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -15,7 +17,6 @@ class WatchClientTest {
             id = if (preview) WatchIds.exercise(e) else 10L + e,
             exerciseId = 100L + e,
             name = "Übung $e",
-            weights = listOf(57.5, 60.0, 62.5),
             sets = List(2) { s -> WatchSet(if (preview) WatchIds.set(e, s) else 10L * (e + 1) + s, weightKg = 60.0, reps = 8) },
         )
     }
@@ -115,12 +116,40 @@ class WatchClientTest {
     }
 
     @Test
-    fun weightStepsFollowTheGym() {
-        val weights = listOf(57.5, 60.0, 65.0)
-        assertEquals(65.0, WatchFlow.step(weights, 60.0, up = true))
-        assertEquals(57.5, WatchFlow.step(weights, 60.0, up = false))
-        assertEquals(60.0, WatchFlow.step(weights, 58.0, up = true))
-        assertEquals(65.0, WatchFlow.step(weights, 65.0, up = true))
+    fun weightStepsAreHalfAKilo() {
+        assertEquals(60.5, WatchFlow.step(60.0, up = true))
+        assertEquals(59.5, WatchFlow.step(60.0, up = false))
+        assertEquals(61.5, WatchFlow.step(61.25, up = true))
+        assertEquals(61.0, WatchFlow.step(61.25, up = false))
+        assertEquals(0.0, WatchFlow.step(0.0, up = false))
+        val lb = WatchFlow.step(WeightUnit.LB.toKg(135.0), up = true, WeightUnit.LB)
+        assertEquals("136", WeightUnit.LB.format(lb))
+    }
+
+    @Test
+    fun editingAPendingSetKeepsOneEvent() {
+        // Ohne Handy gestartet: Der Satz läuft noch unter der Platzhalter-ID.
+        var client = WatchClient(snapshot = idle).start(7, start)
+        val exercise = client.view()!!.workout!!.exercises[0]
+        client = client.log(exercise, exercise.sets[0], 60.0, 8, 2, start + 1_000)
+        val done = client.view()!!.workout!!.exercises[0]
+        val edited = client.edit(done, done.sets[0], 57.5, 10, 1, start + 9_000)
+        assertEquals(client.outbox.size, edited.outbox.size)
+        val event = edited.outbox.filterIsInstance<WatchEvent.LogSet>().single()
+        assertEquals(start + 1_000, event.atMs)
+        assertNotEquals(client.outbox.filterIsInstance<WatchEvent.LogSet>().single().id, event.id)
+        assertEquals(WatchSet(done.sets[0].id, SetType.WORKING, 57.5, 10, 1, done = true), edited.view()!!.workout!!.exercises[0].sets[0])
+    }
+
+    @Test
+    fun editingAConfirmedSetSendsItAgain() {
+        val w = running.workout!!
+        val exercise = w.exercises[0].copy(sets = w.exercises[0].sets.map { it.copy(done = true) })
+        val state = running.copy(workout = w.copy(rest = WatchRest(60, start + 60_000), exercises = listOf(exercise, w.exercises[1])))
+        val edited = WatchClient(snapshot = state).edit(exercise, exercise.sets[0], 70.0, 5, null, start)
+        assertEquals(1, edited.outbox.size)
+        assertEquals(70.0, edited.view()!!.workout!!.exercises[0].sets[0].weightKg)
+        assertEquals(state.workout!!.rest, edited.view()!!.workout!!.rest)
     }
 
     @Test

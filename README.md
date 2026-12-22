@@ -82,8 +82,6 @@ Du brauchst iOS 16 oder neuer, einen Computer (Windows oder Mac), ein Kabel und 
 **Gut zu wissen:** Mit einer kostenlosen Apple-ID sind höchstens drei so installierte Apps gleichzeitig möglich.
 
 ## Installation auf der Uhr
-> Die Uhr-App lief bisher noch nie auf einer echten Uhr.
-
 Du brauchst eine Uhr mit Wear OS 3 oder neuer (zum Beispiel Galaxy Watch 4 bis 8 oder Pixel Watch), gekoppelt mit deinem Android-Handy. Uhr und Handy müssen im selben WLAN sein. Die Menünamen gelten für Samsung.
 
 **1. Dateien holen**
@@ -119,7 +117,13 @@ Der Kopplungsport steht unter "Neues Gerät koppeln", der andere Port eine Seite
 1. Stickpump auf der Uhr öffnen und Puls und Mitteilungen erlauben. Dein Plan erscheint, sobald das Handy in der Nähe ist. Sonst Stickpump einmal auf dem Handy öffnen.
 2. Auf der Uhr **ADB-Debugging** wieder ausschalten. Das schont den Akku und niemand im WLAN kann darauf zugreifen.
 
-**Updates:** Das Update in der Handy-App aktualisiert die Uhr nicht mit. Dafür die neue ZIP laden und Schritt 2 und 3 wiederholen, ohne die alte Uhr-App zu löschen.
+**Updates (Uhr-App ab 4.3.0):** Erst Stickpump auf dem Handy aktualisieren. Danach steht auf der Uhr über den Trainingstagen **Uhr-App aktualisieren**. Antippen, fertig. Beim ersten Mal fragt die Uhr, ob Stickpump Apps installieren darf.
+
+Zeigt die Uhr diese Erlaubnis nicht an, hilft einmalig dieser Befehl, am Computer mit `adb` davor oder in Wear Installer 2 über **Send**:
+```
+shell appops set de.gymtracker REQUEST_INSTALL_PACKAGES allow
+```
+Von 4.2.0 aus klappt das noch nicht: Installiere die neue ZIP einmal wie in Schritt 2 und 3, ohne die alte Uhr-App zu löschen.
 
 **Klappt das Koppeln nicht?** Der Code gilt nur, solange die Seite auf der Uhr offen ist. Sonst "Debugging über WLAN" aus- und wieder einschalten. In Gast- oder Firmennetzen dürfen sich Geräte oft nicht sehen, dann hilft ein Hotspot. Ein VPN auf dem Handy ausschalten. Hilft das nicht, Handy und Uhr neu starten.
 
@@ -152,7 +156,7 @@ Uhr-App (Version 4.2.0): simuliert mit Beispieldaten, noch nicht auf einer Uhr a
 ## Funktionen
 - **Pläne:** Smart-Generator (Kraft, Hypertrophie oder beides, wöchentliche Periodisierung, optionaler Deload, Fokus-Muskelgruppen), eigener Plan-Builder, Vorlagen, JSON-Import/Export, Onboarding mit Vorlage, eigenem Plan oder Generator
 - **Training:** nächstes Training nach Wochentag, Übungstausch (Ersatz nach Bewegung), Drop-Sets, Supersätze mit automatischem Wechsel, Smart Warm-ups, Scheibenrechner, Pausen- und Session-Timer, RIR 0 bis 6+, volle und Teilwiederholungen, einfaches Cardio-Tracking, am Ende jedes Trainings das bewegte Gesamtgewicht mit wechselndem lustigem Vergleich (z. B. "10.000 Döner gehoben")
-- **Uhr (Wear OS):** Training starten und beenden, Sätze mit einem Tipp bestätigen, Pausen-Timer mit Vibration, Puls live, Spindnummer am Ende, funktioniert auch ohne Verbindung zum Handy
+- **Uhr (Wear OS):** Training starten und beenden, Sätze mit einem Tipp bestätigen und nachträglich ändern, Pausen-Timer mit Vibration, Puls live, Spindnummer am Ende, funktioniert auch ohne Verbindung zum Handy
 - **Geräte und Gyms:** mehrere Gym-Profile, Maschinen (Hoist, Hammer Strength, Gym80) nach Bewegung mit optionalem Hersteller, Gewichtsstapel, Hantelbank als Equipment, Spindnummer
 - **Übungen:** Übungsdatenbank mit Varianten (einarmig, beidarmig, abwechselnd) und eigenen 2D-Animationen, Suche auf Deutsch und Englisch
 - **Progression:** regelbasiert und erklärbar (Double Progression, linear, RIR-Autoregulation), Anfänger-Planlogik
@@ -174,7 +178,7 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 - `core/`: reines Kotlin/JVM (Domain, Regeln, Progression, Plangenerator, Tests)
 - `shared/`: gemeinsame Bildschirme, Datenbank und Texte für Android und iOS (Compose Multiplatform, Room)
 - `app/`: Android-Hülle (Package `de.gymtracker`)
-- `wear/`: Uhr-App für Wear OS, noch nie auf einer Uhr gelaufen ([Plan](docs/UHR-PLAN.md))
+- `wear/`: Uhr-App für Wear OS, getestet auf einer Galaxy Watch 6 ([Plan](docs/UHR-PLAN.md))
 - `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Lief einmal auf einem echten iPhone, sonst nur im Simulator. Installation: [oben](#installation-auf-dem-iphone)
 - `docs/`: Fortschritt, Backlog, Datenquellen und Lizenzen
 

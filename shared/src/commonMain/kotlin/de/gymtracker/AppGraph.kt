@@ -121,7 +121,7 @@ abstract class AppGraph {
     val workouts by lazy { WorkoutRepository(db, db.sessionDao(), db.programDao(), progression) }
     private val liveWorkout = LiveWorkout()
     val watch by lazy {
-        WatchSync(db, workouts, programs, progression, gyms, weekdays, settings, liveWorkout, restNotifier, prefs(WatchSync.PREFS))
+        WatchSync(db, workouts, programs, gyms, weekdays, settings, liveWorkout, restNotifier, prefs(WatchSync.PREFS), platform.appVersion)
     }
     val csv by lazy { WorkoutCsvRepository(db) }
     val stats by lazy { StatsRepository(db, profile, settings, assets) }
