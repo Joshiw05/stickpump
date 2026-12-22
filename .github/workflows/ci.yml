@@ -33,4 +33,35 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.14.3
-      - run: gradle --no-daemon :core:iosSimulatorArm64Test
+      - run: gradle --no-daemon :core:iosSimulatorArm64Test :shared:iosSimulatorArm64Test
+      - run: brew install xcodegen && xcodegen generate
+        working-directory: iosApp
+      - name: App für den Simulator bauen, starten und fotografieren
+        working-directory: iosApp
+        run: |
+          set -euo pipefail
+          xcodebuild -project Stickpump.xcodeproj -scheme Stickpump -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+          device=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/Stickpump.app
+          xcrun simctl launch "$device" de.gymtracker
+          sleep 15
+          xcrun simctl io "$device" screenshot start.png
+          # Die App muss nach dem Start noch laufen, sonst ist sie abgestürzt.
+          xcrun simctl spawn "$device" launchctl list | grep de.gymtracker
+      - name: Unsignierte IPA für Sideloading bauen
+        working-directory: iosApp
+        run: |
+          set -euo pipefail
+          xcodebuild -project Stickpump.xcodeproj -scheme Stickpump -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+          mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/Stickpump.app Payload/
+          zip -qry Stickpump-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios
+          path: |
+            iosApp/start.png
+            iosApp/Stickpump-unsigned.ipa

@@ -36,7 +36,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -162,7 +162,7 @@ private val ZOOM_CORNER: Dp = 24.dp
 fun Modifier.zoomContainer(key: String): Modifier {
     val shared = LocalSharedTransitionScope.current ?: return this
     val visibility = LocalZoomVisibilityScope.current ?: return this
-    val screenWidthPx = with(androidx.compose.ui.platform.LocalDensity.current) { LocalConfiguration.current.screenWidthDp.dp.toPx() }
+    val screenWidthPx = LocalWindowInfo.current.containerSize.width.toFloat()
     val clip = remember(screenWidthPx) { ZoomClip(screenWidthPx) }
     return with(shared) {
         this@zoomContainer.sharedBounds(

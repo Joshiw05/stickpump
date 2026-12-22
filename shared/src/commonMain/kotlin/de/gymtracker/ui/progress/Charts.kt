@@ -22,6 +22,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 /**
  * Säulendiagramm einer Reihe. Eine Achse, Basislinie bei 0, die ausgewählte Säule (Standard: letzte)
@@ -158,7 +159,7 @@ fun LineChart(
     }
 }
 
-private fun fmt(v: Float): String = if (v >= 100 || v % 1f == 0f) "%.0f".format(v) else "%.1f".format(v)
+private fun fmt(v: Float): String = if (v >= 100 || v % 1f == 0f) v.roundToInt().toString() else ((v * 10).roundToInt() / 10f).toString().replace('.', ',')
 
 /** Gleichmäßiger Verlauf zwischen zwei Farben, t in 0..1. */
 fun lerpColor(a: Color, b: Color, t: Float): Color = androidx.compose.ui.graphics.lerp(a, b, t.coerceIn(0f, 1f))

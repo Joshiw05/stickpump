@@ -180,7 +180,7 @@ private fun DayCell(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                date.dayOfMonth.toString(),
+                date.day.toString(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = when {
                     trained && inMonth -> scheme.onPrimary

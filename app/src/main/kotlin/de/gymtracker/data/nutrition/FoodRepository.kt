@@ -50,7 +50,7 @@ class FoodRepository @Inject constructor(private val foods: FoodDatabase, privat
     suspend fun saveCustom(food: CustomFoodEntity): Long {
         require(food.name.isNotBlank()) { "Bitte gib einen Namen ein." }
         food.per100.problemPer100()?.let { throw IllegalArgumentException(it) }
-        require(food.portionG == null || food.portionG > 0) { "Die Portion muss größer als 0 sein." }
+        require(food.portionG.let { it == null || it > 0 }) { "Die Portion muss größer als 0 sein." }
         val code = food.barcode?.let { requireNotNull(Barcode.normalize(it)) { "Der Barcode ist ungültig." } }
         val clean = food.copy(name = food.name.trim(), barcode = code)
         if (clean.id == 0L) return dao.insertCustomFood(clean)

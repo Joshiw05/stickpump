@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -56,7 +57,7 @@ fun Floribaer(
         fun p(x: Float, y: Float) = Offset(x * u, y * u)
 
         // Jubel hüpft, die ruhigen Posen atmen nur leicht.
-        val hop = (if (pose == FloribaerPose.CHEER) -4f else -1f) * sin(phase * Math.PI.toFloat())
+        val hop = (if (pose == FloribaerPose.CHEER) -4f else -1f) * sin(phase * PI.toFloat())
         val cx = 50f
         val headY = 26f + hop
         val neckY = 36f + hop
@@ -79,7 +80,7 @@ fun Floribaer(
             FloribaerPose.THUMB -> arm(50f to 39f, 38f to 50f, 44f to 60f).also { arm(50f to 39f, 64f to 45f, 74f to 34f, 74f to 27f) }
             FloribaerPose.THINK -> arm(50f to 39f, 38f to 50f, 50f to 57f).also { arm(50f to 39f, 63f to 48f, 57f to 36f) }
             FloribaerPose.CHEER -> for (side in listOf(-1f, 1f)) {
-                val a = Math.toRadians((58.0 + side * wave * 1.6)).toFloat() // Winkel zur Senkrechten
+                val a = ((58.0 + side * wave * 1.6) * PI / 180).toFloat() // Winkel zur Senkrechten
                 val elbow = p(cx + side * 9f, neckY + 3f - 7f * cos(a))
                 val hand = p(cx + side * (18f + 4f * sin(a)), neckY - 14f - 3f * (phase - 0.5f) * side)
                 drawLine(line, p(cx, neckY + 3f), elbow, strokeWidth = stroke.width, cap = StrokeCap.Round)

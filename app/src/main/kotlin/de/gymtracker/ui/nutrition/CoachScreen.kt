@@ -238,7 +238,7 @@ private fun WeightCard(entries: List<BodyMetricEntity>, onAdd: () -> Unit) {
             Text("Noch keine Messung in diesem Zeitraum.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             LineChart(
-                values = days.map { unit.fromKg(it.second).toFloat() }, labels = days.map { "${it.first.dayOfMonth}." },
+                values = days.map { unit.fromKg(it.second).toFloat() }, labels = days.map { "${it.first.day}." },
                 selected = selected, onSelect = { selected = it },
                 valueText = { i -> "${unit.format(days[i].second).replace('.', ',')} ${unit.symbol} am ${days[i].first.format(GermanDate.dayMonthShort)}" },
                 description = "Gewichtsverlauf der letzten 4 Wochen",
@@ -253,7 +253,7 @@ private fun KcalCard(days: List<Pair<LocalDate, Int>>) {
     AppCard(Modifier.fillMaxWidth()) {
         Text("Kalorien, letzte 14 Tage", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
         BarChart(
-            values = days.map { it.second.toFloat() }, labels = days.map { "${it.first.dayOfMonth}." },
+            values = days.map { it.second.toFloat() }, labels = days.map { "${it.first.day}." },
             selected = selected, onSelect = { selected = it },
             valueText = { i -> days[i].let { (d, k) -> if (k == 0) "Nichts eingetragen am ${d.format(GermanDate.dayMonthShort)}" else "${k.grouped()} kcal am ${d.format(GermanDate.dayMonthShort)}" } },
             description = "Gegessene Kalorien der letzten 14 Tage",

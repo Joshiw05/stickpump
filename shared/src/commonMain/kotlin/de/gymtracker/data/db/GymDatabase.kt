@@ -1,7 +1,9 @@
 package de.gymtracker.data.db
 
+import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.RoomDatabaseConstructor
 import androidx.room.TypeConverters
 import de.gymtracker.data.db.dao.BodyMetricDao
 import de.gymtracker.data.db.dao.ExerciseDao
@@ -29,7 +31,7 @@ import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
 
 /**
- * Zentrale Datenbank. Schema wird nach app/schemas exportiert.
+ * Zentrale Datenbank. Schema wird nach shared/schemas exportiert.
  * Jede Schemaänderung: Version erhöhen und Migration (oder AutoMigration) ergänzen.
  */
 @Database(
@@ -57,6 +59,7 @@ import de.gymtracker.data.db.entity.WorkoutSessionEntity
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
+@ConstructedBy(GymDatabaseConstructor::class)
 abstract class GymDatabase : RoomDatabase() {
     abstract fun exerciseDao(): ExerciseDao
     abstract fun gymProfileDao(): GymProfileDao
@@ -69,4 +72,10 @@ abstract class GymDatabase : RoomDatabase() {
         const val NAME = "gymtracker.db"
         const val VERSION = 6
     }
+}
+
+/** Room erzeugt die `actual`-Objekte je Plattform. */
+@Suppress("KotlinNoActualForExpect")
+expect object GymDatabaseConstructor : RoomDatabaseConstructor<GymDatabase> {
+    override fun initialize(): GymDatabase
 }
