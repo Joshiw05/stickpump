@@ -780,6 +780,16 @@ Ansichten am 22.12.2026 von Joshua freigegeben. Installationsanleitung steht in 
 Offen: Gerätetest nach `docs/UHR-PLAN.md`.
 Das Release hängt die Uhr-App als ZIP an, nicht als `.apk`: Installierte Handy-Apps nehmen beim Update die erste `.apk`-Datei und würden sonst die Uhr-App laden.
 
+## Schritte im Dashboard (Android, noch nicht veröffentlicht)
+Erledigt:
+- `core/health/Steps.kt` (Zusammenfassung, Durchschnitt, Fortschritt zum Ziel 10.000) mit Tests.
+- `HealthGateway.stepsPermission` und `readDailySteps(days)`; Health Connect liest per `aggregateGroupByPeriod` (rechnet Uhr und Handy ohne Doppelzählung), Manifest `READ_STEPS`.
+- `StepsRepository` (nichts wird gespeichert), `DashboardViewModel.stepsState`, `StepsCard` im Dashboard: Daten, "Erlauben"-Karte oder unsichtbar (iPhone, nicht verfügbar, nichts verbunden).
+- Onboarding und "Verbinden" fragen die Schritte-Freigabe mit an.
+
+Entscheidungen: Android zuerst (Joshua), iPhone im Backlog und im Funktionsvergleich. Ziel fest 10.000. Vorschau am 22.12.2026 freigegeben.
+Nie ausgeführt: auf einem Gerät. Health-Connect-Aggregation nur kompiliert, nicht gegen echte Daten geprüft.
+
 ## iPhone: erster Lauf auf einem echten Gerät, Anleitung mit Auswahl (22.12.2026)
 - 4.1.0 läuft auf einem echten iPhone, installiert mit Sideloadly. Apple Health fehlt dort: Das Recht ist in der IPA enthalten, kommt nach dem Signieren aber nicht an.
 - README: Beim iPhone wählt man zwischen Sideloadly und AltStore, jede Anleitung ist einzeln aufklappbar.

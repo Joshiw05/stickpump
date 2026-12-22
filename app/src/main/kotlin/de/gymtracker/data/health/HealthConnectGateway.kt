@@ -6,12 +6,17 @@ import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import de.gymtracker.core.health.BodyMetricSample
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.Period
 import java.time.ZoneId
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
@@ -70,6 +75,21 @@ class HealthConnectClientGateway(
                 },
             )
         }
+    }
+
+    override val stepsPermission: String = HealthPermission.getReadPermission(StepsRecord::class)
+
+    /** Aggregation statt Einzelwerte: Health Connect rechnet doppelte Quellen (Uhr und Handy) heraus. */
+    override suspend fun readDailySteps(days: Int): List<Long> {
+        val firstDay = LocalDate.now().minusDays((days - 1).toLong())
+        val rows = client.aggregateGroupByPeriod(
+            AggregateGroupByPeriodRequest(
+                metrics = setOf(StepsRecord.COUNT_TOTAL),
+                timeRangeFilter = TimeRangeFilter.between(firstDay.atStartOfDay(), java.time.LocalDateTime.now().with(LocalTime.MAX)),
+                timeRangeSlicer = Period.ofDays(1),
+            ),
+        ).associate { it.startTime.toLocalDate() to (it.result[StepsRecord.COUNT_TOTAL] ?: 0L) }
+        return List(days) { rows[firstDay.plusDays(it.toLong())] ?: 0L }
     }
 
     override suspend fun grantedPermissions(): Set<String> = client.permissionController.getGrantedPermissions()
