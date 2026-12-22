@@ -150,7 +150,7 @@ object MotionResolver {
 
     private val NO_PROP = setOf(
         "run", "bike", "row_erg", "pushup", "plank", "pullup", "dip_bars", "bench_dip", "stretch", "leg_raise", "floor_crunch",
-        "leg_raise_bench", "decline_crunch",
+        "leg_raise_bench", "decline_crunch", "inverted_row",
     )
 
     /** Muster, die ihr Gerät selbst zeichnen (aus dem Gerätekatalog). */
@@ -224,7 +224,8 @@ object MotionResolver {
             has(n, "bench dip", "dips - bench", "bank-dip", "bankdip") -> "bench_dip"
             has(n, "dip") -> if (machine) "dip" else "dip_bars"
             has(n, "pullover") -> if (machine) "pullover" else "pullover_bench"
-            has(n, "pull-up", "pullup", "pull up", "chin-up", "chinup", "chin up", "muscle up") -> if (machine) "assist_dip_chin" else "pullup"
+            has(n, "inverted row", "bodyweight mid row", "suspended row") -> "inverted_row"
+            has(n, "pull-up", "pullup", "pull up", "chin-up", "chinup", "chin up", "muscle up", "mixed grip chin") -> if (machine) "assist_dip_chin" else "pullup"
             has(n, "pulldown", "pull-down", "pull down") -> "pulldown"
             has(n, "face pull") -> "face_pull"
             has(n, "upright row") -> "upright_row"

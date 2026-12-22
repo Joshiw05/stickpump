@@ -131,6 +131,12 @@ internal object FreeMotions {
                 shapes = listOf(pad(s.x - 2, s.y + 5, hip.x + 2, hip.y + 4), line(hip.x - 4, hip.y + 4, hip.x - 4, FLOOR), line(s.x + 2, s.y + 7, s.x + 2, FLOOR)),
             )
         }
+        // Umgekehrtes Rudern (Inverted/Suspended Row): Rückenlage unter der Stange, Fersen am Boden, Körper gestreckt;
+        // die Brust wird zur Stange gezogen.
+        l += spec(
+            "inverted_row", p(41.3f, 60.1f), -12.3f, p(60, 34), p(60, 34), footA = p(12, 66.5f), hipB = p(37.4f, 50.5f), torsoB = -32.2f,
+            kneeDir = 1, shapes = listOf(line(55, 34, 66, 34, 2.4), line(66, 34, 66, FLOOR, 2.2), line(55, 34, 55, 38, 1.6)),
+        ).copy(elbowOut = true)
         l += spec(
             "pushup", p(41, 54), -25.8f, p(61, 67), p(61, 67), footA = p(14, 67), hipB = p(43.1f, 60), torsoB = -13.5f, elbowDir = 1, kneeDir = 1,
         )
