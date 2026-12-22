@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,6 +80,10 @@ fun TrainingScreen(
     val trained = remember(history) { DashboardStats.trainedDates(history.map { it.session.startedAt }, zone) }
     val bodyWeightKg by dashboard.bodyWeightKg.collectAsState()
     val weightTrend by dashboard.weightTrend.collectAsState()
+    val stepsState by dashboard.stepsState.collectAsState()
+    val platform = LocalAppGraph.current.platform
+    val stepsLauncher = platform.rememberHealthPermissions { dashboard.refreshSteps() }
+    LaunchedEffect(Unit) { dashboard.refreshSteps() }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -198,6 +203,12 @@ fun TrainingScreen(
             )
         }
         item { de.gymtracker.ui.body.BodyCompositionCard(onOpen = onOpenComposition) }
+        item {
+            StepsCard(
+                state = stepsState, today = today, service = platform.healthService,
+                onAllow = { dashboard.stepsPermission?.let { stepsLauncher(setOf(it)) } },
+            )
+        }
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(Res.string.training_history), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))

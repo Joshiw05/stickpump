@@ -38,6 +38,12 @@ interface HealthGateway {
     /** Schreibt Trainings als Krafttraining-Einheiten. */
     suspend fun writeWorkouts(records: List<WorkoutRecord>) {}
 
+    /** Leserecht für Schritte; null, wenn der Gateway sie (noch) nicht liefert. */
+    val stepsPermission: String? get() = null
+
+    /** Schritte der letzten [days] Kalendertage (Ortszeit), ältester zuerst, der letzte Eintrag ist heute. */
+    suspend fun readDailySteps(days: Int): List<Long> = emptyList()
+
     /** Bedeutet dieser Fehler, dass die Erlaubnis fehlt? */
     fun isDenied(e: Exception): Boolean = false
 }

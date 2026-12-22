@@ -19,6 +19,7 @@ import de.gymtracker.data.body.BodyAnalysisStore
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.health.HealthGateway
 import de.gymtracker.data.health.HealthSettings
+import de.gymtracker.data.health.StepsRepository
 import de.gymtracker.data.health.HealthSyncRepository
 import de.gymtracker.data.health.HealthWorkoutExporter
 import de.gymtracker.data.io.WorkoutCsvRepository
@@ -180,7 +181,7 @@ abstract class AppGraph {
         initializer { GymEditViewModel(createSavedStateHandle(), gyms) }
 
         initializer { TrainingViewModel(workouts, programs, gyms, weekdays) }
-        initializer { DashboardViewModel(profile, db.bodyMetricDao()) }
+        initializer { DashboardViewModel(profile, db.bodyMetricDao(), StepsRepository(healthGateway)) }
         initializer { WorkoutViewModel(workouts, haptics, progression, restNotifier, settings, exercises, machines, liveWorkout) }
         initializer { MotionLookupViewModel(machines) }
         initializer { PlateCalcViewModel(gyms) }
