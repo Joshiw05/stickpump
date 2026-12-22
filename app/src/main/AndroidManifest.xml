@@ -83,6 +83,16 @@
                 android:value="rest_timer" />
         </service>
 
+        <!-- Eingaben der Uhr-App. Nur Google Play-Dienste liefern hier Daten ab, und nur von Apps mit gleicher Signatur. -->
+        <service
+            android:name=".data.watch.WatchListenerService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:path="/stickpump/outbox" />
+            </intent-filter>
+        </service>
+
         <!-- WorkManager wird in GymTrackerApp mit eigener WorkerFactory konfiguriert. -->
         <provider
             android:name="androidx.startup.InitializationProvider"

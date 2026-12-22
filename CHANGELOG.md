@@ -6,6 +6,14 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 4.2.0 Beta (2026-12-22)
+
+Neue Uhr-App für Wear OS (Galaxy Watch, Pixel Watch und andere): Training starten und beenden, Sätze mit einem Tipp bestätigen, Gewicht und Wiederholungen mit Knöpfen anpassen, Pausen-Timer mit Vibration, Puls live und am Ende die Spindnummer. Die Uhr funktioniert auch ohne Verbindung und gleicht später mit dem Handy ab. Installiert wird sie getrennt von der Handy-App, die Anleitung steht in der README. Die Uhr-App lief bisher noch nie auf einer echten Uhr
+
+Puls und Kalorien von der Uhr stehen danach im Trainingsverlauf. Die Kalorien enthalten den Grundumsatz und zählen nicht zum Ernährungsziel
+
+Eine laufende Pause bleibt erhalten, wenn du den Trainings-Bildschirm verlässt
+
 ## 4.1.0 Beta (2026-12-22)
 
 Stickpump gibt es jetzt auch fürs iPhone, mit Training und Ernährung wie unter Android. Installiert wird über AltStore, die Anleitung steht in der README. Die iPhone-Version lief bisher nur im Simulator, noch nie auf einem echten iPhone. Zwei Unterschiede bleiben: Google Drive geht dort nur über die Ordnerauswahl, und der Pausen-Countdown läuft nicht außerhalb der App weiter
