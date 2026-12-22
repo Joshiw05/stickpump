@@ -5,6 +5,7 @@ import de.gymtracker.core.nutrition.FoodSearch
 import de.gymtracker.core.nutrition.Nutrients
 import de.gymtracker.data.db.dao.NutritionDao
 import de.gymtracker.data.db.entity.CustomFoodEntity
+import kotlinx.coroutines.flow.Flow
 
 /** Ein Treffer aus Datenbank oder eigenen Lebensmitteln. Genau eine der beiden IDs ist gesetzt. */
 data class FoodItem(
@@ -54,6 +55,8 @@ class FoodRepository(private val foods: FoodDatabase, private val dao: Nutrition
         dao.updateCustomFood(clean)
         return clean.id
     }
+
+    fun observeCustom(): Flow<List<CustomFoodEntity>> = dao.observeCustomFoods()
 
     suspend fun deleteCustom(id: Long) = dao.deleteCustomFood(id)
 

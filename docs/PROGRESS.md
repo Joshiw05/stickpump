@@ -735,6 +735,26 @@ Nie ausgeführt: alles oben auf einem echten iPhone, der Release-Job für iOS un
 - Merge und Release von Joshua freigegeben. Version 4.1.0-beta (versionCode 32), CHANGELOG, `Changelog.kt` und README angepasst.
 - Nach dem Release prüfen: APK und IPA am Release, `altstore.json` auf main. Danach fehlt der erste Test auf echten Geräten.
 
+## Eigene Lebensmittel exportieren (22.12.2026)
+Erledigt:
+- Einstellungen > Ernährung > "Eigene Lebensmittel": alles vorausgewählt, Abwahl je Eintrag, Weitergabe über das Teilen-Menü oder "Als Datei speichern". Vorschau-Variante B, von Joshua gewählt.
+- Format `FoodJson` (Version 1): Name, Nährwerte je 100 g, Portion, Barcode. Keine IDs, nichts aus dem Tagebuch.
+- `rememberShareFile` in `:shared` für Android (FileProvider, `cache/shared`) und iOS (Teilen-Blatt), Aufruf passend zum Plan-Teilen.
+- Scan-Fenster quadratisch, von Joshua gewünscht und freigegeben (Codes werden waagerecht und senkrecht gelesen).
+
+Offen:
+- Übernahme in `foods.db`: sobald die erste Datei vorliegt. Werte und Doppelte prüfen, Einträge ohne Barcode bekommen eine ID, `FoodDatabase.VERSION` erhöhen.
+- Nie auf einem Gerät gelaufen. Das Teilen-Blatt unter iOS ist nur kompiliert.
+
+## Pläne teilen und aus Datei öffnen (22.12.2026)
+Erledigt:
+- Plan-Menü: "Teilen …" (Datei `.stickpump`, Inhalt weiter JSON v1) und "Speichern unter …". Import über die Dateiauswahl und über "Öffnen mit Stickpump" zeigt erst eine Vorschau und speichert nach Bestätigung.
+- Android: Intent-Filter in `MainActivity`. Die Downloads-App nennt keine Endung, nur `application/octet-stream`, deshalb nimmt der Filter auch diesen Typ an. Folge: Stickpump erscheint auch bei anderen unbekannten Dateitypen und meldet dort, dass die Datei kein Plan ist. Dateien über 20 MB werden abgelehnt.
+- iOS: Dokumenttyp `de.gymtracker.plan` in `project.yml`, `onOpenURL` in `StickpumpApp.swift`.
+- Eine geöffnete Datei führt auch aus der Ernährung zu "Pläne".
+
+Offen: Nie auf einem Gerät gelaufen, vor allem "Öffnen mit" aus den Downloads des Herstellers und der iOS-Dokumenttyp.
+
 ## Uhren-App für Wear OS, W0 bis W5 (Beta 4.2.0, 22.12.2026)
 Erledigt:
 - Protokoll, Rechenregeln und Aktionen der Uhr in `:core` (`core/watch`), Handy-Seite `WatchSync` in `:shared`, Übertragung in `:app`, neues Modul `:wear`. Aufbau und Regeln: `docs/UHR-PLAN.md`.
@@ -766,3 +786,13 @@ Das Release hängt die Uhr-App als ZIP an, nicht als `.apk`: Installierte Handy-
 - Bizeps-Curls geprüft: Oberarm steht still (`MotionSpec.pinElbow`, nur der Unterarm bewegt sich) für curl, curl_seated, incline_curl, concentration_curl, preacher_curl, cable_curl_lying(_high), biceps, hoist_biceps_curl, hammer_mts_biceps. Neu: `hammer_mts_biceps` (Hammer MTS Iso-Lateral Biceps Curl mit schrägen Oberarmpolstern; die neutrale Übung behält die Standardanimation, `MachineVariants.ensureNeutral` angepasst). Hoist RS-2102 freigegeben (unverändert). Gym80 Sygnum Biceps Machine: Armpolster, Hebelgriffe und Turm vorn; die Hammer Plate-Loaded Seated Biceps PL-BI wurde entfernt (Katalog 112 auf 111), ebenso die Übungen Machine Bicep Curl und Machine Preacher Curls und die vier Fahrrad-Cardio-Übungen (Bicycling, Bicycling Stationary, Fan Bike, Recumbent Bike; Seed jetzt 859); die neutrale Bizepsmaschine nutzt dieselbe Animation.
 - Kabelzug: alle Kabel-Animationen zeigen Turm mit Gewichtsstapel (Seitenansicht ein Turm, Frontansicht mit zwei Armen zwei Türme, `MotionSpec.twinStack`); feste Umlenkrolle, Seil zum Stapel. Cable Cross: beide Kabel am Turmkopf, einarmig hängt der freie Arm. Entfernt: Cross Over - With Bands, Iron Cross, Stride Jump Crossover (Seed jetzt 865).
 - Nur in der Sandbox gerendert und der Kern kompiliert; Tests nicht ausgeführt, nie auf einem Gerät gesehen.
+
+### Nach dem ersten Gerätetest (Galaxy Watch 6, 22.12.2026)
+- Flackern behoben: Das Handy bestätigte Eingaben, bevor ihre Wirkung im gesendeten Stand war. Test `confirmedInputIsAlwaysVisible` schlägt mit dem alten Verhalten an.
+- Gewicht auf der Uhr in 0,5-kg-Schritten, erledigte Sätze auf der Uhr änderbar.
+- Die Uhr-App öffnet sich, wenn am Handy ein Training startet. Nach der Spindnummer fragt sie nur noch bei einem Start auf der Uhr.
+- Uhr-App aktualisiert sich selbst (`WatchUpdater`).
+- Bildschirme für 203 dp Breite und große Schrift überarbeitet, Tests laufen jetzt in dieser Größe.
+- Handy: doppelter Abstand über der Kopfzeile von Unterseiten entfernt.
+
+Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf der Uhr.

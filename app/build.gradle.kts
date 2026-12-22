@@ -99,6 +99,8 @@ dependencies {
     implementation(libs.play.services.auth)
     // Abgleich mit der Uhr-App (:wear)
     implementation(libs.play.services.wearable)
+    implementation(libs.wear.remote)
+    implementation(libs.coroutines.guava)
 
     // Barcode-Scan: ZXing erkennt offline und ohne Google-Dienste.
     implementation(libs.camera.camera2)

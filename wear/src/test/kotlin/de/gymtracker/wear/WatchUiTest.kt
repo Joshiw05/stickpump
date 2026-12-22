@@ -45,24 +45,24 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], application = android.app.Application::class, qualifiers = "w216dp-h216dp-small-notlong-round-watch-xhdpi")
+@Config(sdk = [34], application = android.app.Application::class, qualifiers = "w203dp-h203dp-small-notlong-round-watch-340dpi")
 class WatchUiTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     private var client by mutableStateOf(WatchClient())
     private var bpm by mutableStateOf<Int?>(null)
+    private var offer by mutableStateOf<UpdateOffer?>(null)
 
-    private val weights = List(20) { 60.0 + it * 2.5 }
     private fun exercise(index: Int, name: String, kg: Double, sets: Int, done: Int = 0, preview: Boolean = false) = WatchExercise(
-        id = if (preview) WatchIds.exercise(index) else index + 1L, exerciseId = 100L + index, name = name, weights = weights,
+        id = if (preview) WatchIds.exercise(index) else index + 1L, exerciseId = 100L + index, name = name,
         sets = List(sets) { WatchSet(if (preview) WatchIds.set(index, it) else (index + 1) * 10L + it, SetType.WORKING, kg, 8, 2, done = it < done) },
     )
 
     private fun exercises(preview: Boolean, done: Int = 0) = listOf(
         exercise(0, "Bankdrücken", 82.5, 4, done, preview),
-        exercise(1, "Schrägbankdrücken mit Kurzhanteln", 60.0, 3, 0, preview),
-        exercise(2, "Trizepsdrücken am Kabel", 65.0, 3, 0, preview),
+        exercise(1, "Hoist · Brustpresse (RS-2301)", 60.0, 3, 0, preview),
+        exercise(2, "Gym80 · Brust-Crossover-Maschine (beidarmig, sitzend) (3014)", 65.0, 3, 0, preview),
     )
 
     private val idle = WatchState(
@@ -80,11 +80,16 @@ class WatchUiTest {
     private fun show(state: WatchState?) {
         rule.mainClock.autoAdvance = false
         client = WatchClient(snapshot = state)
-        rule.setContent { WatchTheme { WatchUi(client, bpm) { change -> client = change(client) } } }
+        rule.setContent { WatchTheme { WatchUi(client, bpm, offer) { change -> client = change(client) } } }
         settle()
     }
 
-    private fun settle(ms: Long = 1_500) = rule.mainClock.advanceTimeBy(ms)
+    /** waitForIdle reicht Eingaben an die Oberfläche weiter, die Uhr zeichnet sie dann. */
+    private fun settle(ms: Long = 1_500) {
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(ms)
+        rule.waitForIdle()
+    }
 
     private fun shoot(name: String) {
         val view = rule.activity.window.decorView
@@ -110,20 +115,21 @@ class WatchUiTest {
         tap("Push")
         shoot("02-spind")
         tap("4"); tap("2")
-        tap("OK")
+        shoot("02-spind-eingabe")
+        tapIcon("OK")
         assertEquals("42", client.view()?.workout?.locker)
         bpm = 118
         settle()
         shoot("03-satz")
         tapIcon("Gewicht erhöhen")
         tapIcon("Wiederholungen verringern")
-        rule.onNodeWithText("85").assertIsDisplayed()
+        rule.onNodeWithText("83").assertIsDisplayed()
         tapIcon("Satz erledigt")
         val event = client.outbox.last() as WatchEvent.LogSet
-        assertEquals(85.0 to 7, event.weightKg to event.reps)
+        assertEquals(83.0 to 7, event.weightKg to event.reps)
         // Das geänderte Gewicht gilt gleich für den nächsten Satz.
         rule.onNodeWithText("Satz 2/4").assertIsDisplayed()
-        rule.onNodeWithText("85").assertIsDisplayed()
+        rule.onNodeWithText("83").assertIsDisplayed()
     }
 
     @Test
@@ -154,7 +160,10 @@ class WatchUiTest {
         show(running(4))
         swipe()
         shoot("06-uebungen")
-        tap("Trizepsdrücken am Kabel")
+        rule.onRoot().performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(0f, -height * 0.35f), 300); up() }
+        settle()
+        shoot("06-uebungen-gescrollt")
+        tap("Gym80 · Brust-Crossover-Maschine (beidarmig, sitzend) (3014)")
         rule.onNodeWithText("Satz 1/3").assertIsDisplayed()
         tapIcon("Satz erledigt")
         tap("Weiter")
@@ -163,6 +172,65 @@ class WatchUiTest {
         tap("Letzten Satz zurücknehmen")
         assertTrue(client.view()!!.workout!!.exercises[2].sets.none { it.done })
     }
+
+    @Test
+    fun finishedSetsCanBeEdited() {
+        show(running(4, WatchRest(120, now + 90_000)))
+        swipe()
+        tap("Bankdrücken")
+        shoot("12-saetze")
+        rule.onNodeWithText("Satz 1/4").performClick()
+        settle()
+        shoot("13-satz-aendern")
+        tapIcon("Gewicht verringern")
+        tapIcon("Satz erledigt")
+        assertEquals(82.0, client.view()!!.workout!!.exercises[0].sets[0].weightKg)
+        assertEquals(90, client.view()!!.workout!!.rest?.let { it.totalSeconds - 30 }, "Die Pause läuft weiter")
+        rule.onNodeWithText("82 kg × 8").assertIsDisplayed()
+    }
+
+    /** Am Handy gestartet: Dort steht die Frage nach der Spindnummer schon. */
+    @Test
+    fun phoneStartGoesStraightToTheSet() {
+        val w = running(0).workout!!.copy(startedAtMs = now - 1_000, locker = null)
+        show(WatchState(workout = w))
+        rule.onNodeWithText("Satz 1/4").assertIsDisplayed()
+    }
+
+    @Test
+    fun updateIsOffered() {
+        var installs = 0
+        offer = UpdateOffer("4.4.0", UpdateStatus()) { installs++ }
+        show(idle)
+        shoot("14-update")
+        tap("Uhr-App aktualisieren")
+        assertEquals(1, installs)
+    }
+
+    /** Größte Schrift der Uhr: Nichts darf sich überdecken. */
+    @Test
+    @Config(fontScale = 1.3f)
+    fun largeFont() {
+        bpm = 118
+        show(idle)
+        tap("Push")
+        shoot("20-gross-spind")
+        listOf("0", "7", "Ohne").forEach { rule.onNodeWithText(it).assertIsDisplayed() }
+        assertTrue(bottom("9") <= top("0"), "Reihen überdecken sich")
+        tap("Ohne")
+        shoot("21-gross-satz")
+        client = WatchClient(snapshot = running(2, WatchRest(120, now + 84_000)))
+        settle()
+        shoot("22-gross-pause")
+        swipe()
+        shoot("23-gross-uebungen")
+        client = WatchClient(snapshot = WatchState(finished = WatchFinished(now - 60 * 60_000, now, "Push", 12, 3_560.0, "86")))
+        settle()
+        shoot("24-gross-ende")
+    }
+
+    private fun top(text: String) = rule.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.top
+    private fun bottom(text: String) = rule.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.bottom
 
     @Test
     fun finishShowsTheLocker() {

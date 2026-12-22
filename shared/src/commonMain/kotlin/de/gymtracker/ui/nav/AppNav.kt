@@ -12,6 +12,7 @@ import de.gymtracker.ui.training.ZOOM_TRAININGS
 import de.gymtracker.ui.training.ZOOM_WEIGHT
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -66,6 +67,7 @@ import de.gymtracker.ui.settings.GymsScreen
 import de.gymtracker.ui.settings.LandmarksScreen
 import de.gymtracker.ui.settings.LicensesScreen
 import de.gymtracker.ui.settings.SettingsScreen
+import de.gymtracker.ui.settings.CustomFoodsScreen
 import de.gymtracker.ui.settings.DataSettingsScreen
 import de.gymtracker.ui.settings.GeneralSettingsScreen
 import de.gymtracker.ui.settings.HealthSettingsScreen
@@ -128,12 +130,23 @@ fun AppNav() {
         }
     }
 
+    // Beim Kaltstart steht die Navigation erst nach dem ersten Layout, vorher würde navigate() abstürzen.
+    val navReady = backStackEntry != null
+
     // Onboarding "Selbst bauen": leeren Plan direkt im Editor öffnen.
     val openProgram by de.gymtracker.AppState.openProgramRequest.collectAsState()
-    LaunchedEffect(openProgram) {
-        openProgram?.let { id ->
+    LaunchedEffect(openProgram, navReady) {
+        openProgram?.takeIf { navReady }?.let { id ->
             de.gymtracker.AppState.openProgramRequest.value = null
             navController.navigate("plans/edit/$id")
+        }
+    }
+
+    // Geöffnete .stickpump-Datei: zu "Pläne" wechseln, dort erscheint die Import-Vorschau.
+    val incomingPlan by de.gymtracker.AppState.incomingPlan.collectAsState()
+    LaunchedEffect(incomingPlan, navReady) {
+        if (navReady && incomingPlan != null && navController.currentDestination?.route != "plans") {
+            navController.navigate("plans") { popUpTo(navController.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true }
         }
     }
 
@@ -207,7 +220,7 @@ fun AppNav() {
         },
     ) { innerPadding ->
         // SharedTransitionLayout: Basis für den Kachel-Zoom (Dashboard-Kachel -> Kalender / Körperdaten).
-        SharedTransitionLayout(Modifier.padding(innerPadding)) {
+        SharedTransitionLayout(Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
         CompositionLocalProvider(LocalSharedTransitionScope provides this) {
         NavHost(
             navController = navController,
@@ -357,6 +370,7 @@ fun AppNav() {
                     onOpenLicenses = { navController.navigate("settings/licenses") },
                     onOpenVersion = { navController.navigate("settings/version") },
                     onOpenNutrition = { navController.navigate("settings/nutrition") },
+                    onOpenCustomFoods = { navController.navigate("settings/foods") },
                 )
             }
             composable("settings/training") { TrainingSettingsScreen(onBack = { navController.popBackStack() }) }
@@ -370,6 +384,7 @@ fun AppNav() {
             composable("settings/nutrition") {
                 de.gymtracker.ui.nutrition.NutritionSetupScreen(onCancel = { navController.popBackStack() }, onDone = { navController.popBackStack() })
             }
+            composable("settings/foods") { CustomFoodsScreen(onBack = { navController.popBackStack() }) }
             composable("settings/version") { de.gymtracker.ui.settings.VersionScreen(onBack = { navController.popBackStack() }) }
             composable("settings/licenses") { LicensesScreen(onBack = { navController.popBackStack() }) }
             composable("settings/gyms") {
