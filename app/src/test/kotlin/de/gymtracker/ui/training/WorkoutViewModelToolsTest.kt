@@ -57,9 +57,11 @@ class WorkoutViewModelToolsTest {
         db = Room.inMemoryDatabaseBuilder(ctx, GymDatabase::class.java).allowMainThreadQueries().build()
         repo = WorkoutRepository(db, db.sessionDao(), db.programDao(), ProgressionService(db))
         settings = SettingsStore(ctx)
-        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), settings, de.gymtracker.data.repo.ExerciseRepository(db.exerciseDao()), de.gymtracker.data.machines.MachineCatalog(ctx))
+        // Vor dem ViewModel beobachten: Es lässt die Pause in virtueller Zeit sofort ablaufen, danach wäre sie schon wieder weg.
+        val live = de.gymtracker.data.LiveWorkout()
         seen.clear()
-        timerCollector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher()).launch { vm.restTimer.collect { seen += it } }
+        timerCollector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher()).launch { live.rest.collect { seen += it } }
+        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), settings, de.gymtracker.data.repo.ExerciseRepository(db.exerciseDao()), de.gymtracker.data.machines.MachineCatalog(ctx), live)
     }
 
     @After

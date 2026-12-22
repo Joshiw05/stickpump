@@ -90,6 +90,14 @@ jobs:
             || echo "::warning::Unit-Tests fehlgeschlagen, Details im Log und in build/reports"
           gradle --no-daemon :app:assembleRelease
           cp app/build/outputs/apk/release/*.apk "Stickpump-${{ matrix.version }}.apk"
+          # Uhr-App als ZIP: Das Update in der Handy-App nimmt die erste .apk-Datei des Releases und darf sie nicht finden.
+          # Ältere Commits haben das Modul noch nicht.
+          if [ -d wear ]; then
+            gradle --no-daemon :wear:assembleRelease
+            cp wear/build/outputs/apk/release/*.apk Stickpump-Uhr.apk
+            zip -j "Stickpump-Uhr-${{ matrix.version }}.zip" Stickpump-Uhr.apk
+            rm Stickpump-Uhr.apk
+          fi
       - name: Create release and upload APK
         env:
           GH_TOKEN: ${{ github.token }}
@@ -102,11 +110,18 @@ jobs:
           else
             if ! gh release create "$tag" "Stickpump-$v.apk" --target "${{ matrix.sha }}" --title "Stickpump $v Beta" --notes-file notes.md --prerelease; then
               # GitHub lehnt das Taggen mancher Commits per Token ab (403). Fallback: Tag auf main, aber nur wenn sich App-Code seitdem nicht geändert hat.
-              changed=$(gh api "repos/${{ github.repository }}/compare/${{ matrix.sha }}...main" --jq '[.files[].filename|select(startswith("app/") or startswith("core/") or startswith("shared/"))]|length')
+              changed=$(gh api "repos/${{ github.repository }}/compare/${{ matrix.sha }}...main" --jq '[.files[].filename|select(startswith("app/") or startswith("wear/") or startswith("core/") or startswith("shared/"))]|length')
               [ "$changed" = "0" ] || { echo "::error::Release für $tag nicht möglich (403) und App-Code hat sich seitdem geändert"; exit 1; }
               gh release create "$tag" "Stickpump-$v.apk" --target main --title "Stickpump $v Beta" --notes-file notes.md --prerelease
             fi
           fi
+      - name: Uhr-App an das Release hängen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          f="Stickpump-Uhr-${{ matrix.version }}.zip"
+          if [ -f "$f" ]; then gh release upload "v${{ matrix.version }}" "$f" --clobber; fi
   ios:
     needs: [plan, build]
     runs-on: macos-latest

@@ -734,3 +734,17 @@ Nie ausgeführt: alles oben auf einem echten iPhone, der Release-Job für iOS un
 ## 4.1.0-beta – iPhone-Version (22.12.2026)
 - Merge und Release von Joshua freigegeben. Version 4.1.0-beta (versionCode 32), CHANGELOG, `Changelog.kt` und README angepasst.
 - Nach dem Release prüfen: APK und IPA am Release, `altstore.json` auf main. Danach fehlt der erste Test auf echten Geräten.
+
+## Uhren-App für Wear OS, W0 bis W5 (Entwurf auf dem Branch, 22.12.2026)
+Erledigt:
+- Protokoll, Rechenregeln und Aktionen der Uhr in `:core` (`core/watch`), Handy-Seite `WatchSync` in `:shared`, Übertragung in `:app`, neues Modul `:wear`. Aufbau und Regeln: `docs/UHR-PLAN.md`.
+- Datenbank 7: Tabelle `session_vitals` (Puls und Kalorien je Training) mit Migration, ältere Sicherungen bleiben wiederherstellbar.
+- Pausen-Regeln (Aufwärmen, Drop-Kette, Supersatz) liegen jetzt einmal in `:core` (`RestRules`) und gelten für Handy und Uhr.
+- Eine laufende Pause überlebt am Handy jetzt das Verlassen des Trainings-Bildschirms, weil auch die Uhr sie steuert (`LiveWorkout`).
+
+Getestet: Abgleich zwischen Uhr und Handy ohne Funkstrecke (ganzes Training ohne Handy, doppelte Übertragung, Konflikte), Uhr-Oberfläche in Robolectric in der Größe einer Galaxy Watch 6.
+Nur kompiliert: Wearable Data Layer, Health Services, Dienst und Vibration auf der Uhr.
+Nie ausgeführt: die Uhr-App auf einer echten Uhr oder im Emulator.
+
+Offen: Freigabe der Ansichten durch Joshua, danach Gerätetest, Version, README mit Anleitung und Bildern, Beta-Release.
+Das Release hängt die Uhr-App als ZIP an, nicht als `.apk`: Installierte Handy-Apps nehmen beim Update die erste `.apk`-Datei und würden sonst die Uhr-App laden.

@@ -87,7 +87,7 @@ Nicht-Ziele: automatisches Conditioning, Mobility, Power-Training, Social.
 ## Bauen
 Voraussetzungen: JDK 21, Android SDK (`scripts/setup_android_sdk.sh`), Gradle 8.14.
 ```
-gradle :core:jvmTest :app:testDebugUnitTest
+gradle :core:jvmTest :app:testDebugUnitTest :wear:testDebugUnitTest
 gradle :app:assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
 ```
 Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhalb des Repos (`-PsigningProps=/pfad/keystore.properties`). Schlüssel gehören nie ins Repository. Die Beta-APKs baut der Workflow [Release APK](.github/workflows/release.yml) automatisch mit Secrets.
@@ -96,6 +96,7 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 - `core/`: reines Kotlin/JVM (Domain, Regeln, Progression, Plangenerator, Tests)
 - `shared/`: gemeinsame Bildschirme, Datenbank und Texte für Android und iOS (Compose Multiplatform, Room)
 - `app/`: Android-Hülle (Package `de.gymtracker`)
+- `wear/`: Uhr-App für Wear OS, in Entwicklung und noch in keinem Release ([Plan](docs/UHR-PLAN.md))
 - `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Bisher nur im Simulator gelaufen. Installation: [oben](#installation-auf-dem-iphone)
 - `docs/`: Fortschritt, Backlog, Datenquellen und Lizenzen
 

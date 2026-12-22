@@ -79,9 +79,6 @@ class WorkoutViewModel(
     val restSeconds = MutableStateFlow(settings.current.restSeconds)
     val appSettings: StateFlow<AppSettings> = settings.settings
 
-    /** Pausen laufen nur, wenn sie in diesem Training eingeschaltet wurden. */
-    private fun restEnabled(): Boolean = settings.current.restEnabledFor(session.value?.session?.id)
-
     fun setRestEnabled(enabled: Boolean) {
         val id = session.value?.session?.id ?: return
         settings.setRestEnabled(id, enabled)
@@ -387,6 +384,8 @@ class WorkoutViewModel(
             }
             val full = repo.runningSessionId()?.let { repo.getFull(it) }
             val exercises = full?.exercises.orEmpty().sortedBy { it.sessionExercise.position }
+            // Pausen laufen nur, wenn sie in diesem Training eingeschaltet wurden.
+            val restEnabled = settings.current.restEnabledFor(full?.session?.id)
             val after = RestRules.afterSet(
                 exercises.map { e ->
                     RestExercise(
@@ -397,7 +396,7 @@ class WorkoutViewModel(
                 set.id,
             )
             if (after.step == RestStep.WARMUP_REST) {
-                if (restEnabled()) startRest(settings.current.warmupRestSeconds)
+                if (restEnabled) startRest(settings.current.warmupRestSeconds)
                 return@launch
             }
             supersetHint.value = after.nextExerciseId
@@ -405,7 +404,7 @@ class WorkoutViewModel(
             // Im Supersatz automatisch zur nächsten Übung der Runde wechseln.
             after.nextExerciseId?.let { selectedId.value = it }
             when (after.step) {
-                RestStep.WORKING_REST -> if (restEnabled()) startRest(restSeconds.value)
+                RestStep.WORKING_REST -> if (restEnabled) startRest(restSeconds.value)
                 RestStep.SKIP -> stopRest()
                 else -> Unit
             }
