@@ -18,3 +18,6 @@
 - Wackeliger Test (nur Robolectric): Der App-Start in Tests schreibt Einstellungen aus mehreren Threads, Robolectrics Ersatz für `SharedPreferences.apply()` verträgt das selten nicht (`QueuedWork`, NullPointerException). Der Fehler landet dann im nächsten Test.
 - Uhr: Kachel und Zifferblatt-Komplikation zum schnellen Start, Hinweis auf der Uhr bei einem am Handy gestarteten Training, Anzeige bei abgesenktem Handgelenk, zusätzlichen Satz anhängen, Puls nach Health Connect schreiben
 - Tests: `WorkoutViewModelTest` und `WorkoutViewModelToolsTest` wackeln selten (Datenbank wird geschlossen, während das ViewModel noch arbeitet; `finishSaves…` sieht das Ergebnis zu spät). Auch auf `main`
+
+- Schritte auf dem iPhone: `AppleHealthGateway.readDailySteps` und `stepsPermission` (StepCount) ergänzen, Android hat die Karte seit der Schritte-Funktion. Erst sinnvoll, wenn Apple Health mit freier Apple-ID geprüft ist.
+- Schrittziel einstellbar machen (bisher fest 10.000).

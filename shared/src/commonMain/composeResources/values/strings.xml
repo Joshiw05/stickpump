@@ -136,5 +136,11 @@
     <string name="dash_habits">Gewohnheiten</string>
     <string name="dash_last_30_days">Letzte 5 Wochen</string>
     <string name="dash_this_week">%1$d diese Woche</string>
+    <string name="dash_steps">Schritte</string>
+    <string name="dash_steps_today">heute · Ziel %1$s</string>
+    <string name="dash_steps_today_label">Heute</string>
+    <string name="dash_steps_average">Ø 7 Tage: %1$s · Quelle: %2$s</string>
+    <string name="dash_steps_permission">Stickpump darf deine Schritte noch nicht aus %1$s lesen.</string>
+    <string name="dash_steps_allow">Erlauben</string>
     <string name="dash_no_workouts_yet">Noch keine Trainings</string>
 </resources>
