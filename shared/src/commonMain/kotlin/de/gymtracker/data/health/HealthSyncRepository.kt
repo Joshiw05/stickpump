@@ -81,8 +81,8 @@ class HealthSyncRepository(
     val syncing: StateFlow<Boolean> = _syncing.asStateFlow()
 
     fun availability(): HcAvailability = gateway.availability()
-    /** Angefragte Berechtigungen: Gewicht, Körperfett und (falls verfügbar) der gesamte Verlauf. */
-    val requiredPermissions: Set<String> get() = gateway.permissions + listOfNotNull(gateway.historyPermission)
+    /** Angefragte Berechtigungen: Gewicht, Körperfett, Schritte und (falls verfügbar) der gesamte Verlauf. */
+    val requiredPermissions: Set<String> get() = gateway.permissions + listOfNotNull(gateway.historyPermission, gateway.stepsPermission)
 
     /** Alles, was die App nutzen kann: Lesen, Verlauf und Trainings schreiben (für Onboarding und den Schreib-Schalter). */
     val allPermissions: Set<String> get() = requiredPermissions + listOfNotNull(gateway.workoutWritePermission)
