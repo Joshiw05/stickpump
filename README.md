@@ -94,12 +94,18 @@ Du brauchst eine Uhr mit Wear OS 3 oder neuer (zum Beispiel Galaxy Watch 4 bis 8
 **2. Uhr vorbereiten**
 1. Einstellungen > Info zur Uhr > Softwareinformationen: fünfmal auf **Softwareversion** tippen. Danach gibt es in den Einstellungen die **Entwickleroptionen**.
 2. Dort **ADB-Debugging** und dann **Debugging über WLAN** einschalten und für dieses WLAN erlauben.
-3. In "Debugging über WLAN" auf **Neues Gerät koppeln** tippen. Die Uhr zeigt eine IP-Adresse, einen Port und einen Code.
+3. Auf der Seite "Debugging über WLAN" steht jetzt eine IP-Adresse mit einem fünfstelligen Port, zum Beispiel `192.168.1.7:41234`.
 
 **3. Installieren**, entweder nur mit dem Handy:
-1. Die App **Wear Installer 2** (von Freepoc) aus dem Play Store installieren und öffnen.
-2. IP-Adresse, Port und Code von der Uhr eingeben und die Nachfrage auf der Uhr bestätigen.
-3. **Custom APK** wählen und `Stickpump-Uhr.apk` installieren.
+1. `Stickpump-Uhr.apk` in den Ordner **Download** legen, falls sie woanders entpackt wurde.
+2. Die App **Wear Installer 2** (von Freepoc) aus dem Play Store installieren und öffnen.
+3. Ganz unten bei **IP Address** nur die IP-Adresse eintragen, ohne Port, und auf **Done** tippen.
+4. Auf der Uhr **Neues Gerät koppeln** öffnen. Dort stehen ein sechsstelliger Code und ein Kopplungsport.
+5. In der App im Menü **Pair with watch** und dann **Enable** wählen. Code, Leerzeichen und Kopplungsport eingeben, zum Beispiel `123456 37099`, und auf **Done** tippen.
+6. Nach "Pairing successful" auf der Uhr eine Seite zurückgehen. Den Port hinter der IP-Adresse (nicht den Kopplungsport) auf der Startseite der App in das Feld nach der IP-Adresse eintragen.
+7. **Custom APK** wählen, `Stickpump-Uhr.apk` auswählen und auf **Install** tippen.
+
+Fragt die Uhr nach einer Erlaubnis, bestätigen. Mehr dazu: [Hilfe von Wear Installer 2](https://freepoc.org/wear-installer-2-help-page/) (Englisch).
 
 Oder mit einem Computer und den [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools):
 ```
@@ -115,7 +121,7 @@ Der Kopplungsport steht unter "Neues Gerät koppeln", der andere Port eine Seite
 
 **Updates:** Das Update in der Handy-App aktualisiert die Uhr nicht mit. Dafür die neue ZIP laden und Schritt 2 und 3 wiederholen, ohne die alte Uhr-App zu löschen.
 
-**Klappt das Koppeln nicht?** Der Code gilt nur, solange die Seite auf der Uhr offen ist. Sonst "Debugging über WLAN" aus- und wieder einschalten. In Gast- oder Firmennetzen dürfen sich Geräte oft nicht sehen, dann hilft ein Hotspot.
+**Klappt das Koppeln nicht?** Der Code gilt nur, solange die Seite auf der Uhr offen ist. Sonst "Debugging über WLAN" aus- und wieder einschalten. In Gast- oder Firmennetzen dürfen sich Geräte oft nicht sehen, dann hilft ein Hotspot. Ein VPN auf dem Handy ausschalten. Hilft das nicht, Handy und Uhr neu starten.
 
 ## Screenshots
 <!-- screenshots-start -->
