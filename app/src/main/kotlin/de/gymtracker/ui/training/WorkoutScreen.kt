@@ -58,7 +58,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import de.gymtracker.ui.common.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -627,13 +627,13 @@ private fun ExerciseCard(
                             // Gleiche Übung, anderes Gerät: wie ein Attachment als Zusatz wählbar.
                             Text("Gerät (optional)", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                androidx.compose.material3.FilterChip(
+                                de.gymtracker.ui.common.FilterChip(
                                     selected = d.neutral?.exercise?.id == ex.exercise.id,
                                     onClick = { showSwap = false; if (d.neutral?.exercise?.id != ex.exercise.id) viewModel.swapToNeutral(ex.sessionExercise.id, d) },
                                     label = { Text("Beliebige Maschine") },
                                 )
                                 d.brands.forEach { (label, b) ->
-                                    androidx.compose.material3.FilterChip(
+                                    de.gymtracker.ui.common.FilterChip(
                                         selected = b.exercise.id == ex.exercise.id,
                                         onClick = { showSwap = false; if (b.exercise.id != ex.exercise.id) viewModel.swap(ex.sessionExercise.id, b.exercise.id) },
                                         label = { Text(label, maxLines = 2) },
@@ -672,7 +672,7 @@ private fun ExerciseCard(
                                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     ) {
                                         o.brands.forEach { (label, b) ->
-                                            androidx.compose.material3.AssistChip(
+                                            de.gymtracker.ui.common.AssistChip(
                                                 onClick = { showSwap = false; viewModel.swap(ex.sessionExercise.id, b.exercise.id) },
                                                 label = { Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 2) },
                                             )
