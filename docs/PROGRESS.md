@@ -749,3 +749,8 @@ Nie ausgeführt: die Uhr-App auf einer echten Uhr oder im Emulator.
 Ansichten am 22.12.2026 von Joshua freigegeben. Installationsanleitung steht in der README.
 Offen: Gerätetest nach `docs/UHR-PLAN.md`.
 Das Release hängt die Uhr-App als ZIP an, nicht als `.apk`: Installierte Handy-Apps nehmen beim Update die erste `.apk`-Datei und würden sonst die Uhr-App laden.
+
+## iPhone: erster Lauf auf einem echten Gerät, Anleitung mit Auswahl (22.12.2026)
+- 4.1.0 läuft auf einem echten iPhone, installiert mit Sideloadly. Apple Health fehlt dort: Das Recht ist in der IPA enthalten, kommt nach dem Signieren aber nicht an.
+- README: Beim iPhone wählt man zwischen Sideloadly und AltStore, jede Anleitung ist einzeln aufklappbar.
+- Offen: Die Hinweise in der App (Ablauf der Signatur, Update) nennen nur AltStore. AltStore selbst ist noch ungetestet.

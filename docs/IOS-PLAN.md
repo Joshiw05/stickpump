@@ -53,7 +53,7 @@ Der Plan darunter ist der ursprüngliche Stand vom 21.12.2026.
 | Room | Room KMP (gleiches Schema, Migrationen bleiben) |
 | Hilt (KSP) | Koin |
 | DataStore | DataStore KMP |
-| Health Connect | HealthKit (expect/actual). HealthKit braucht ein Entitlement. Ob es mit kostenloser Apple-ID über AltStore ankommt, ist ungeklärt. |
+| Health Connect | HealthKit (expect/actual). HealthKit braucht ein Entitlement. Die IPA enthält es, mit Sideloadly und kostenloser Apple-ID fehlt es auf dem iPhone (22.12.2026). Laut Berichten schalten Sideloading-Tools HealthKit bei der App-ID nicht frei, das gilt wohl auch für AltStore. Offen: Installation mit Xcode oder bezahltes Entwicklerkonto. |
 | Google Drive Auto-Backup | iCloud Drive/Dateien-App (Dokumentenordner) oder manuelles Export/Import der Sicherungs-ZIP. iCloud-Container braucht ebenfalls Dev-Konto. |
 | Foreground-Service (Pausen-/Session-Timer) | iOS hat keinen Foreground-Service: Zeitstempel speichern + lokale Benachrichtigung zum Ablauf, optional Live Activity (Dev-Konto/Swift-Teil). |
 | Media3 (Videos) | AVPlayer via expect/actual |
