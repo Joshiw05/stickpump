@@ -408,13 +408,9 @@ object MotionLibrary {
         list += MotionSpec(
             id = "lateral_raise_cable", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 38),
             elbowA = p(-2f, 10.5f), elbowB = p(10.5f, -1.5f), handA = p(-8, 19), handB = p(20, -1),
-            kneeA = p(1.5f, 15), footA = p(2.5f, 30), footB = p(2.5f, 30), stackX = null,
-            limbMode = LimbMode.SINGLE, modeLimb = Limb.ARM, restHand = p(11, 3),
+            kneeA = p(1.5f, 15), footA = p(2.5f, 30), footB = p(2.5f, 30), stackX = 12f,
+            limbMode = LimbMode.SINGLE, modeLimb = Limb.ARM, restHand = p(8, 21),
             prop = Prop.CABLE, cableAnchor = p(30, 63),
-            shapes = listOf(
-                line(30, 8, 30, MotionEngine.FLOOR_Y, 2.2), line(23, MotionEngine.FLOOR_Y, 37, MotionEngine.FLOOR_Y, 2.2),
-                pad(25, 60, 35, 60, w = 2.0), pad(25, 56.4f, 35, 56.4f, w = 2.0), pad(25, 52.8f, 35, 52.8f, w = 2.0),
-            ),
         )
         list += MotionSpec(
             id = "fly", view = MotionView.FRONT, focus = Focus.ARM, hip = fHip,
