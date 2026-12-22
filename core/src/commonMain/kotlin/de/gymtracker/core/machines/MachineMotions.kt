@@ -513,19 +513,5 @@ internal object MachineMotions {
                 pad(39, 63.2f, 61, 63.2f, w = 2.6), line(50, 64.5f, 50, FLOOR, 2.2),
             ),
         )
-        // Chin/Dip Assist RS-2700: stehend auf der Fußplatte (kein Kniepolster), Beine fast gestreckt;
-        // die Platte schiebt beim Klimmzug mit nach oben. Boden tiefer, damit die gestreckte Lage ins Bild passt.
-        run {
-            val low = 5.5f
-            l += MotionSpec(
-                id = "assist_standing", focus = Focus.ARM, hip = p(46, 46), hipB = p(46, 38), torso = -88f,
-                handA = p(48, 4.5f), handB = p(48, 4.5f), footA = p(47, 67 + low - 0.6f), footB = p(47, 59 + low - 0.6f),
-                floorY = FLOOR + low,
-                shapes = listOf(
-                    line(40, 4.5f, 60, 4.5f, 2.4), line(60, 4.5f, 60, FLOOR + low, 2.4),
-                    pad(40, 67.8f + low - 0.6f, 56, 67.8f + low - 0.6f, Follow.FOOT, w = 2.4), link(60, 66, Follow.FOOT, 1.6, 8, 1.4),
-                ),
-            )
-        }
     }
 }

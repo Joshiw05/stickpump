@@ -754,3 +754,9 @@ Das Release hängt die Uhr-App als ZIP an, nicht als `.apk`: Installierte Handy-
 - 4.1.0 läuft auf einem echten iPhone, installiert mit Sideloadly. Apple Health fehlt dort: Das Recht ist in der IPA enthalten, kommt nach dem Signieren aber nicht an.
 - README: Beim iPhone wählt man zwischen Sideloadly und AltStore, jede Anleitung ist einzeln aufklappbar.
 - Offen: Die Hinweise in der App (Ablauf der Signatur, Update) nennen nur AltStore. AltStore selbst ist noch ungetestet.
+
+## Animationsprüfung Übung für Übung (22.12.2026, Branch claude/project-thread-4qgenw, nicht im Release 4.3.0)
+- Geprüft und freigegeben: ab_swing (neu: kniend auf Pendelplattform, Oberkörper stabil, kein Hüftpolster), abductor, adductor, assist_dip_chin (Gewichtsblock vorn, Gehäuse, kein Seil).
+- Entfernt: Hoist ROC-IT Chin/Dip Assist RS-2700 samt Übungsname, Gruppierung und Muster `assist_standing` (Katalog 113 auf 112 Geräte). Bereits installierte Apps behalten die Übung, falls sie schon angelegt wurde.
+- Anleitung des Ab Swing (machines.json) an den echten Ablauf angepasst.
+- Vorschau: GIFs aus den echten Motion-Daten, gerendert in der Sandbox, nie auf einem Gerät gesehen. Tests nicht ausgeführt (Gradle gesperrt), nur der Kern kompiliert mit dem Kotlin-Compiler.

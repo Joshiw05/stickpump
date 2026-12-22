@@ -554,36 +554,6 @@
   "pattern": "rotary_kneeling"
  },
  {
-  "id": "hoist-roc-it-selectorized-rs-2700-chin-dip-assist",
-  "brand": "Hoist",
-  "line": "ROC-IT Selectorized",
-  "type": "STACK",
-  "model": "RS-2700",
-  "name": "Chin/Dip Assist",
-  "primary": [
-   "LATS",
-   "TRICEPS"
-  ],
-  "secondary": [
-   "BICEPS",
-   "CHEST"
-  ],
-  "mechanic": "COMPOUND",
-  "force": "PULL",
-  "instructions": [
-   "Gegengewicht wählen (mehr Gewicht = leichter).",
-   "Auf die Fußplatte stellen, Griffe fassen.",
-   "Klimmzug oder Dip ausführen, die Platte schiebt mit.",
-   "Langsam zurück."
-  ],
-  "images": [
-   "Dip_Machine/0.webp",
-   "Dip_Machine/1.webp"
-  ],
-  "demoRef": "Dip_Machine",
-  "pattern": "assist_standing"
- },
- {
   "id": "hammer-strength-mts-select-mts-abdominal-crunch",
   "brand": "Hammer Strength",
   "line": "MTS (Select)",
