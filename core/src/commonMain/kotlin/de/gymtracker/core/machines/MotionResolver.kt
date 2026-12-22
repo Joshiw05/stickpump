@@ -41,23 +41,31 @@ object MotionResolver {
         val floor = spec.floorY
         fun line(x1: Float, y1: Float, x2: Float, y2: Float, w: Float) =
             MotionShape(ShapeKind.LINE, x1, y1, x2, y2, Follow.NONE, w)
+        val hands = listOfNotNull(spec.handA, spec.handB, spec.handMid)
+        val topHand = hands.minOf { it.y }
+        // Oben bleibt die Schiene immer über der Stange; reicht das Bild nicht, läuft sie über den Rand hinaus.
+        val railTop = topHand - 8f
+        val capped = railTop >= 3f
+        val top = if (capped) railTop else -6f
         if (spec.view == MotionView.FRONT) {
-            return spec.copy(shapes = spec.shapes + listOf(line(10f, 4f, 10f, floor, 2.2f), line(90f, 4f, 90f, floor, 2.2f), line(10f, 4f, 90f, 4f, 2.0f)))
+            val bar = listOf(line(10f, top, 10f, floor, 2.2f), line(90f, top, 90f, floor, 2.2f))
+            return spec.copy(shapes = spec.shapes + bar + if (capped) listOf(line(10f, top, 90f, top, 2.0f)) else emptyList())
         }
-        val straight = kotlin.math.abs(spec.handA.x - spec.handB.x) <= 8f
-        val bx = if (straight) spec.handA.x else (spec.handA.x + spec.handB.x) / 2f
+        // Die Stange läuft in der Smith-Maschine senkrecht.
+        val straight = kotlin.math.abs(spec.handA.x - spec.handB.x) <= 16f
+        val bx = spec.handA.x
         val base = if (straight) spec.copy(
-            handB = Pt(spec.handA.x, spec.handB.y),
-            handMid = spec.handMid?.let { Pt(spec.handA.x, it.y) },
+            handB = Pt(bx, spec.handB.y),
+            handMid = spec.handMid?.let { Pt(bx, it.y) },
         ) else spec
-        // Schienen hinter der Stange (leicht nach hinten versetzt, damit sie sich vom Körper abheben), Schlitten an der Stange.
-        val rx = (bx - 11f).coerceIn(8f, 90f)
-        val gear = listOf(
-            line(rx, 4f, rx, floor, 2.4f), line(rx + 3f, 4f, rx + 3f, floor, 1.2f),
-            line(rx - 5f, 4f, rx + 8f, 4f, 2.2f), line(rx - 7f, floor, rx + 10f, floor, 2.4f),
-            MotionShape(ShapeKind.PAD, rx, spec.handA.y, rx + 1.5f, spec.handA.y, Follow.HAND, 3.4f),
-            MotionShape(ShapeKind.LINE, rx, spec.handA.y, bx, spec.handA.y, Follow.HAND, 1.8f),
-        )
+        // Schienen hinter der Stange, Schlitten fährt senkrecht mit und reicht bis zur Stange.
+        val rx = (bx - 6f).coerceIn(8f, 88f)
+        val gear = buildList {
+            add(line(rx, top, rx, floor, 2.4f)); add(line(rx + 3f, top, rx + 3f, floor, 1.2f))
+            if (capped) add(line(rx - 5f, top, rx + 8f, top, 2.2f))
+            add(line(rx - 7f, floor, rx + 10f, floor, 2.4f))
+            add(MotionShape(ShapeKind.PAD, rx, spec.handA.y, bx + 0.5f, spec.handA.y, Follow.HAND_Y, 3.2f))
+        }
         return base.copy(shapes = base.shapes + gear)
     }
 
@@ -179,6 +187,7 @@ object MotionResolver {
             else -> Unit
         }
         return when {
+            has(n, "smith") && has(n, "shoulder raise") -> "smith_shoulder_raise"
             has(n, "farmer", "carry", "yoke", "walk", "sled", "suitcase") -> "carry"
             has(n, "leg press") -> "leg_press"
             has(n, "hack squat") -> "hack"

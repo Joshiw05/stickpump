@@ -26,7 +26,8 @@ data class Pt(val x: Float, val y: Float) {
 
 enum class MotionView { SIDE, FRONT }
 enum class Focus { ARM, LEG, TORSO }
-enum class Follow { NONE, HAND, FOOT, KNEE, ELBOW, HIP, SHOULDER }
+/** HAND_Y: folgt nur der senkrechten Bewegung der Hand (Schlitten auf einer Führungsschiene). */
+enum class Follow { NONE, HAND, FOOT, KNEE, ELBOW, HIP, SHOULDER, HAND_Y }
 enum class ShapeKind { LINE, PAD, DOT, LINK }
 
 /** Gerät in der Hand (freie Gewichte, Kabel, Band). */
@@ -142,6 +143,8 @@ data class MotionSpec(
     val floorY: Float = MotionEngine.FLOOR_Y,
     /** FRONT: Figur liegt auf dem Rücken, Blick vom Fußende (z. B. Flys auf der Bank). [hip] ist dann die Brustmitte. */
     val lying: Boolean = false,
+    /** SIDE: Die Schulter hebt sich bis Pose B um so viele Einheiten (Shrug); der Kopf bleibt, wo er ist. */
+    val shoulderRise: Float = 0f,
 ) {
     private val handsMove get() = handA != handB || handMid != null
     private val feetMove get() = footA != footB || footMid != null
@@ -264,8 +267,9 @@ object MotionEngine {
         val deg = lerp(spec.torso, spec.torsoB ?: spec.torso, t) + a
         val ux = cos(rad(deg))
         val uy = sin(rad(deg))
-        val shoulder = Pt(hip.x + TORSO_LEN * ux, hip.y + TORSO_LEN * uy)
-        val head = Pt(shoulder.x + ux * 7.2f, shoulder.y + uy * 7.2f)
+        val shoulderBase = Pt(hip.x + TORSO_LEN * ux, hip.y + TORSO_LEN * uy)
+        val head = Pt(shoulderBase.x + ux * 7.2f, shoulderBase.y + uy * 7.2f)
+        val shoulder = Pt(shoulderBase.x, shoulderBase.y - spec.shoulderRise * t)
         val (elbow, hand) = ik(shoulder, handAt(t), UPPER_ARM, FOREARM, eb)
         val (knee, ankle) = ik(hip, footAt(t), THIGH, SHIN, KNEE_BEND)
 
@@ -363,6 +367,7 @@ object MotionEngine {
     private fun joint(p: Pose, f: Follow, far: Boolean = false): Pt = when (f) {
         Follow.NONE -> Pt(0f, 0f)
         Follow.HAND -> if (far) p.farHand else p.hand
+        Follow.HAND_Y -> (if (far) p.farHand else p.hand).let { Pt(0f, it.y) }
         Follow.FOOT -> if (far) p.farAnkle else p.ankle
         Follow.KNEE -> if (far) p.farKnee else p.knee
         Follow.ELBOW -> if (far) p.farElbow else p.elbow

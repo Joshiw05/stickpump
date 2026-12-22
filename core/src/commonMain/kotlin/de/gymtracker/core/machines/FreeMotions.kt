@@ -87,7 +87,8 @@ internal object FreeMotions {
         l += spec("deadlift", p(36, 50), -35f, p(55, 58), p(47, 37.5f), footA = p(50, 67), hipB = STAND, torsoB = -90f, focus = Focus.LEG)
         l += spec("rdl", STAND, -90f, p(47, 37.5f), p(62, 53), footA = p(48, 67), hipB = p(40, 39), torsoB = -20f, focus = Focus.LEG)
         l += spec("kb_swing", p(38, 44), -35f, p(50, 57), p(68, 24), footA = p(49, 67), hipB = STAND, torsoB = -95f, focus = Focus.LEG)
-        l += spec("lunge", p(44, 38), -90f, p(45, 38), p(45, 51), footA = p(60, 67), hipB = p(44, 51), farFoot = p(26, 67), focus = Focus.LEG)
+        // Hüfte so tief, dass beide Füße in jeder Pose am Boden bleiben (die Beine reichen sonst nicht und der Fuß würde hüpfen).
+        l += spec("lunge", p(44, 43), -90f, p(45, 43), p(45, 54), footA = p(58, 67), hipB = p(44, 54), farFoot = p(30, 67), focus = Focus.LEG)
         l += spec(
             // Schultern auf der Bank, Hüfte aus der Tiefe bis in die Waagrechte.
             "hip_thrust", p(54, 62), -158f, p(53, 60), p(54, 50.5f), footA = p(70, 67), hipB = p(55, 53), torsoB = -185f,
@@ -121,6 +122,15 @@ internal object FreeMotions {
             l += spec(
                 "cable_press_standing", STAND, -90f, p(ss.x + 4, ss.y + 9), p(ss.x + 21, ss.y + 5), footA = p(48, 67),
                 cableAnchor = p(8, ss.y + 8), shapes = listOf(line(8, 8, 8, FLOOR, 2.0), line(8, ss.y + 8, 9, ss.y + 8, 2.4)),
+            )
+        }
+        // Smith Incline Shoulder Raise: auf der Schrägbank, gestreckte Arme, die Schultern heben sich von der Bank (Protraktion).
+        run {
+            val hip = p(60, 51); val t = -150f; val s = sh(hip, t)
+            l += spec(
+                "smith_shoulder_raise", hip, t, p(s.x + 8, s.y - 21.5f), p(s.x + 8.5f, s.y - 21.5f), footA = p(73, 67), torsoB = -143f,
+                bench = BenchType.INCLINE, focus = Focus.TORSO,
+                shapes = listOf(pad(s.x - 2, s.y + 5, hip.x + 2, hip.y + 4), line(hip.x - 4, hip.y + 4, hip.x - 4, FLOOR), line(s.x + 2, s.y + 7, s.x + 2, FLOOR)),
             )
         }
         run {

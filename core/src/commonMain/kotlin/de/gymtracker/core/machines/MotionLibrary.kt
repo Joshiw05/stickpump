@@ -263,7 +263,9 @@ object MotionLibrary {
         // Der Hebelarm schwenkt den Griff von Schulterhöhe neben dem Körper vor die Brust (horizontale Adduktion).
         list += MotionSpec(
             id = "shrug", focus = Focus.TORSO, hip = p(46, 37.6f), torso = -90f,
-            handA = p(47, 38), handB = p(47, 34.5f), footA = p(47, 67), footB = p(47, 67), stackX = null,
+            handA = p(47, 38), handB = p(47, 33.5f), footA = p(47, 67), footB = p(47, 67), stackX = null,
+            // Die Schultern heben sich deutlich zu den Ohren, der Kopf bleibt ruhig, die Arme hängen gestreckt.
+            shoulderRise = 5f,
             shapes = listOf(line(38, 38, 56, 38, 2.0, Follow.HAND), dot(38, 38, 4.5, Follow.HAND), dot(56, 38, 4.5, Follow.HAND)),
         )
         // --- Beine ---
