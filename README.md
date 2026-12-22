@@ -58,7 +58,9 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 
 ## Aufbau
 - `core/`: reines Kotlin/JVM (Domain, Regeln, Progression, Plangenerator, Tests)
-- `app/`: Jetpack Compose, Room, Hilt (Package `de.gymtracker`)
+- `shared/`: gemeinsame Bildschirme, Datenbank und Texte für Android und iOS (Compose Multiplatform, Room)
+- `app/`: Android-Hülle (Package `de.gymtracker`)
+- `iosApp/`: iOS-Hülle, im Aufbau, noch nie auf einem iPhone gelaufen und noch nicht veröffentlicht
 - `docs/`: Fortschritt, Backlog, Datenquellen und Lizenzen
 
 ## Datenschutz

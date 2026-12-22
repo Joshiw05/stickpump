@@ -34,18 +34,20 @@ class IosGraph : AppGraph() {
     override val backup: BackupService? = null
     override fun prefs(name: String) = keyValueStore(name)
 
-    override val platform = object : PlatformUi {
-        override val appVersion = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: ""
-        override val healthService: String? = null
-        override val canScan = false
-        override val hiddenOnboardingPages = setOf(OnboardingPage.RESTORE, OnboardingPage.HEALTH, OnboardingPage.BACKUP)
+    override val platform: PlatformUi = IosUi
+}
 
-        @Composable override fun HealthSection() = Unit
-        @Composable override fun AutoBackupSection() = Unit
-        @Composable override fun UpdateSection() = Unit
-        @Composable override fun BarcodeScanScreen(active: Boolean, onBack: () -> Unit, onCode: suspend (String) -> Unit) = Unit
-        @Composable override fun OnboardingStep(page: OnboardingPage, viewModel: OnboardingViewModel) = Unit
-    }
+internal object IosUi : PlatformUi {
+    override val appVersion = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: ""
+    override val healthService: String? = null
+    override val canScan = false
+    override val hiddenOnboardingPages = setOf(OnboardingPage.RESTORE, OnboardingPage.HEALTH, OnboardingPage.BACKUP)
+
+    @Composable override fun HealthSection() = Unit
+    @Composable override fun AutoBackupSection() = Unit
+    @Composable override fun UpdateSection() = Unit
+    @Composable override fun BarcodeScanScreen(active: Boolean, onBack: () -> Unit, onCode: suspend (String) -> Unit) = Unit
+    @Composable override fun OnboardingStep(page: OnboardingPage, viewModel: OnboardingViewModel) = Unit
 }
 
 /**

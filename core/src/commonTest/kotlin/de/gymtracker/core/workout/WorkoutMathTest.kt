@@ -93,4 +93,16 @@ class RestTimerStateTest {
         assertTrue(shorter.isFinished(10_000))
         assertEquals(1, shorter.totalSeconds)
     }
+
+    @Test
+    fun formatsDecimalsAndThousandsTheGermanWay() {
+        assertEquals("2,3", NumberInput.formatDecimals(2.25, 1))
+        assertEquals("0,35", NumberInput.formatDecimals(0.35, 2))
+        assertEquals("-1,0", NumberInput.formatDecimals(-0.96, 1))
+        assertEquals("20", NumberInput.formatDecimals(19.5, 0))
+        assertEquals("0,05", NumberInput.formatDecimals(0.05, 2))
+        assertEquals("950", NumberInput.formatGrouped(950))
+        assertEquals("2.840", NumberInput.formatGrouped(2840))
+        assertEquals("-1.234.567", NumberInput.formatGrouped(-1_234_567))
+    }
 }

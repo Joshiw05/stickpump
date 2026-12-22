@@ -1,0 +1,166 @@
+package de.gymtracker
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.printToString
+import androidx.compose.ui.test.runComposeUiTest
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.room.Room
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import de.gymtracker.data.AssetSource
+import de.gymtracker.data.Haptics
+import de.gymtracker.data.RestNotifier
+import de.gymtracker.data.db.GymDatabase
+import de.gymtracker.data.keyValueStore
+import de.gymtracker.data.nutrition.openFoodDatabase
+import de.gymtracker.data.readText
+import de.gymtracker.ui.AppRoot
+import de.gymtracker.ui.nutrition.AppPart
+import de.gymtracker.ui.nutrition.AppParts
+import de.gymtracker.ui.onboarding.OnboardingScreen
+import de.gymtracker.ui.training.WorkoutBanner
+import kotlinx.coroutines.runBlocking
+import platform.Foundation.NSProcessInfo
+import platform.Foundation.NSTemporaryDirectory
+import platform.Foundation.NSUUID
+import kotlin.test.Test
+
+/** Bedient die echte Oberfläche im iOS-Simulator, Gegenstück zum `NutritionFlowTest` unter Android. */
+@OptIn(ExperimentalTestApi::class)
+class AppFlowTest {
+    private class TestGraph : AppGraph() {
+        private val folder = NSProcessInfo.processInfo.environment["ASSETS"] as String
+        private val run = NSUUID().UUIDString
+        override val db = Room.inMemoryDatabaseBuilder<GymDatabase>().setDriver(BundledSQLiteDriver()).build()
+        override val foodDb by lazy { openFoodDatabase("$folder/foods.db", NSTemporaryDirectory()) }
+        override val assets = AssetSource { readText("$folder/$it") }
+        override val haptics = Haptics { }
+        override val restNotifier = object : RestNotifier {
+            override fun show(banner: WorkoutBanner) = Unit
+            override fun stop() = Unit
+        }
+        override val backup = null
+        override val platform = IosUi
+        override fun prefs(name: String) = keyValueStore("$run-$name")
+    }
+
+    private class Owner : LifecycleOwner, ViewModelStoreOwner {
+        private val registry = LifecycleRegistry.createUnsafe(this).apply { currentState = Lifecycle.State.RESUMED }
+        override val lifecycle: Lifecycle get() = registry
+        override val viewModelStore = ViewModelStore()
+    }
+
+    private fun ComposeUiTest.waitFor(text: String) = try {
+        waitUntil(timeoutMillis = 30_000) { onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    } catch (e: Throwable) {
+        throw AssertionError("\"$text\" erscheint nicht. Zu sehen ist:\n" + onAllNodes(isRoot()).printToString(30), e)
+    }
+
+    private fun ComposeUiTest.tap(text: String) { onNodeWithText(text).performClick() }
+    private fun ComposeUiTest.back() { onAllNodesWithContentDescription("Zurück").onFirst().performClick() }
+
+    private fun app(graph: AppGraph, content: @androidx.compose.runtime.Composable () -> Unit, steps: ComposeUiTest.() -> Unit) = runComposeUiTest {
+        val owner = Owner()
+        setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides owner, LocalViewModelStoreOwner provides owner) { AppRoot(graph, content) }
+        }
+        steps()
+    }
+
+    private fun graph() = TestGraph().also { g -> runBlocking { g.seeder.seedIfNeeded(); g.gyms.ensureDefault() } }
+
+    @Test
+    fun onboardingHidesWhatIosCannotDo() = app(graph(), { OnboardingScreen(onFinished = {}) }) {
+        waitFor("Willkommen bei Stickpump")
+        tap("Weiter")
+        waitFor("Was möchtest du einrichten?")
+        tap("Weiter")
+        waitFor("Über dich")
+        tap("Mann")
+        tap("Weiter")
+        waitFor("Dein Trainingsplan")
+        tap("Weiter")
+        waitFor("Was ist dein Ziel?")
+    }
+
+    @Test
+    fun workoutScreensOpen() = app(graph(), { AppParts() }) {
+        waitFor("Dashboard")
+        tap("Workout")
+        waitFor("Plan generieren")
+        tap("Levels")
+        waitFor("Levels")
+        tap("Mehr")
+        waitFor("Körperdaten")
+        tap("Körperdaten")
+        waitFor("Noch keine Körperdaten")
+        tap("Mehr")
+        tap("Kalender")
+        tap("Mehr")
+        tap("Übungen")
+        waitFor("Brust")
+        tap("Mehr")
+        tap("Einstellungen")
+        waitFor("Training und Timer")
+        listOf("Gym-Profile", "Training und Timer", "Volumen", "Allgemein und Einheit").forEach {
+            tap(it)
+            back()
+            waitFor("Training und Timer")
+        }
+    }
+
+    @Test
+    fun startsAWorkoutAndAddsAnExercise() = app(graph(), { AppParts() }) {
+        waitFor("Dashboard")
+        onNodeWithContentDescription("Training starten oder fortsetzen").performClick()
+        waitFor("Freies Training")
+        tap("Freies Training")
+        waitFor("Spindnummer")
+        tap("Überspringen")
+        waitFor("Übung hinzufügen")
+    }
+
+    @Test
+    fun setsUpNutritionAndLogsFood() = app(graph(), { AppParts() }) {
+        waitFor("Dashboard")
+        onNodeWithContentDescription(AppPart.NUTRITION.switchLabel).performClick()
+        waitFor("Was ist dein Ziel?")
+        tap("Abnehmen")
+        tap("Weiter")
+        waitFor("Über dich")
+        onNode(hasSetTextAction() and hasText("Größe (cm)")).performTextInput("181")
+        onNode(hasSetTextAction() and hasText("Gewicht (kg)")).performTextInput("80")
+        onNode(hasSetTextAction() and hasText("Geburtsjahr")).performTextInput("1996")
+        tap("Weiter")
+        waitFor("Wie aktiv ist dein Alltag?")
+        tap("Weiter")
+        waitFor("Dein Startziel")
+        tap("Los geht's")
+        waitFor("kcal übrig")
+        onNodeWithContentDescription("Frühstück: Lebensmittel eintragen").performClick()
+        waitFor("Suche nach einem Lebensmittel")
+        onNode(hasSetTextAction()).performTextInput("Haferfl")
+        waitFor("Kölln")
+        back()
+        waitFor("kcal übrig")
+        tap("Coach")
+        waitFor("Nächster Check-in")
+    }
+}

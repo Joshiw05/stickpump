@@ -6,14 +6,17 @@ Wir bauen eine private, offline-first Gym-Workout-Tracking-App. Fokus: Kraft und
 Muskelaufbau. Antworte auf Deutsch, Code und Bezeichner auf Englisch.
 
 ## Tech-Stack (Abweichungen kurz begründen)
-Kotlin, Jetpack Compose + Material 3, Navigation Compose, Room, Hilt (KSP), Coroutines/Flow,
-DataStore, Media3 (Videos). Diagramme zeichnet die App selbst (Compose Canvas). minSdk 26, Package `de.gymtracker`.
+Kotlin Multiplatform, Compose Multiplatform + Material 3, Navigation Compose, Room, Coroutines/Flow.
+Kein Hilt: `AppGraph` (in `:shared`) baut alle Klassen, `AndroidGraph` und `IosGraph` ergänzen die Plattform. Diagramme zeichnet die App selbst (Compose Canvas). minSdk 26, Package `de.gymtracker`.
 Kein Backend, kein Account. Reine Logik (Progression, Plan-Generator, Plate-Calculator,
 Volumenberechnung) liegt im Kotlin-Multiplatform-Modul `:core` (Android/JVM und iOS) mit Unit-Tests.
 `commonMain` von `:core` nutzt kein `java.*` und kein `android.*`; Datum und Zeit laufen überall über kotlinx-datetime und `kotlin.time`
 (deutsche Datumstexte: `core/time/GermanDate`). Vor jedem PR auch `gradle :core:compileKotlinIosArm64` laufen lassen (geht unter Linux).
 iOS-Plan: `docs/IOS-PLAN.md`.
-Module: `:app` (UI, Room, Hilt) und `:core` (Domain, reine Logik).
+Module: `:core` (Domain, reine Logik), `:shared` (Datenbank, Repositories, ViewModels, alle Bildschirme und Texte für Android und iOS),
+`:app` (Android-Hülle: Health Connect, automatische Sicherung, Update, Kamera-Scan, Trainings-Dienst) und `iosApp/` (iOS-Hülle, Xcode-Projekt per XcodeGen).
+Neue Funktionen kommen in `:shared`. Nur was eine Plattform allein kann, geht über `PlatformUi` oder `expect/actual`.
+Vor jedem PR auch `gradle :shared:compileTestKotlinIosArm64` laufen lassen (geht unter Linux). Die iOS-Tests selbst laufen nur in der CI.
 
 ## Funktionsumfang
 1. Plan-Erstellung und Import

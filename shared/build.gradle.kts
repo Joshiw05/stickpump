@@ -67,6 +67,9 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.coroutines.test)
         }
+        iosTest.dependencies {
+            implementation(libs.cmp.ui.test)
+        }
     }
 }
 

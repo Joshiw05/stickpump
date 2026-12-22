@@ -700,3 +700,14 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   wurden über mehrere Jahrzehnte gegen `java.time` verglichen und sind gleich. Der CSV-Import liest dieselben Formate; unmögliche Tage wie der 31.02. werden jetzt abgelehnt statt verschoben.
 - `:core` ist ein Multiplatform-Modul (`commonMain`, `commonTest`, `jvmTest`). Der Testbefehl heißt jetzt `gradle :core:jvmTest`.
 - `.github/workflows/ci.yml` testet jeden Pull Request: Android/JVM unter Linux, `:core` im iOS-Simulator unter macOS.
+
+## iOS I2 und I3 (Android-Tests grün, App startet im iOS-Simulator, nie auf Gerät)
+- Neues Modul `:shared`: Datenbank mit Migrationen, Repositories, ViewModels, Navigation, alle Bildschirme und Texte. `:app` und `iosApp/` sind nur noch Hüllen.
+- Hilt ist raus. `AppGraph` baut alle gemeinsamen Klassen, `AndroidGraph` und `IosGraph` ergänzen die Plattform. Keine neue Bibliothek nötig (Koin war nur ein Vorschlag im Plan).
+- `PlatformUi` beschreibt, was nur eine Plattform kann: Health Connect, automatische Sicherung, Update, Kamera-Scan. Dateidialoge, Links und Bildschirm-anlassen über `expect/actual`.
+- JSON liest `kotlinx-serialization` statt `org.json`, Einstellungen laufen über `KeyValueStore` (Android weiter SharedPreferences mit denselben Dateien und Schlüsseln).
+- Compose wurde für die gemeinsame Oberfläche aktualisiert. `ui/common/Controls.kt` hält Rahmen, Chips und untere Leiste beim bisherigen Aussehen.
+  Der Umzug der Bildschirme hat die 21 gerenderten Ansichten nicht verändert (Pixelvergleich).
+- iOS: Übungen, Lebensmittel und Körperkarten kommen aus denselben Dateien wie unter Android. Das Pausenende wird als lokale Mitteilung geplant, weil iOS keinen Dauerdienst erlaubt.
+- Tests im iOS-Simulator: `GymDatabaseTest`, `BundledDataTest` (Import, Einstellungen, Lebensmittelsuche), `AppFlowTest` (bedient die Oberfläche).
+- Fehlt unter iOS noch: Sicherung und Wiederherstellung, Barcode-Scan, Apple Health, eigene Videos vom Gerät. Plan-Export, Plan-Import und CSV sind gebaut, aber ungetestet.
