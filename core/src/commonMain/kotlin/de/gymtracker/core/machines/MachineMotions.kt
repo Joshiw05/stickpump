@@ -46,6 +46,8 @@ internal object MachineMotions {
         return out
     }
 
+    private const val UPPER = 11f
+    private const val FORE = 11f
     private val SEAT_HIP = p(46, 53)
     /** Drehpunkt des ROC-IT-Schlittens: unter dem Sitz. */
     private val SEAT_PIVOT = p(46, 61)
@@ -72,6 +74,27 @@ internal object MachineMotions {
     }
 
     private fun hammer(l: MutableList<MotionSpec>) {
+        // MTS Iso-Lateral Biceps Curl (MTSBC): aufrecht sitzend, die Oberarme liegen auf schrägen Polstern vor der Brust,
+        // die Griffe schwingen von gestreckten Armen (Hände vorn oben) zu den Schultern. Gewichtsblock seitlich vorn.
+        run {
+            val hip = SEAT_HIP; val sh = shoulderOf(hip, -90f)
+            val dir = rad(-38f)
+            val elbow = p(sh.x + UPPER * cos(dir), sh.y + UPPER * sin(dir))
+            val handA = p(sh.x + (UPPER + FORE) * cos(dir), sh.y + (UPPER + FORE) * sin(dir))
+            val handB = p(sh.x + 1.5f, sh.y - 12f)
+            l += MotionSpec(
+                id = "hammer_mts_biceps", focus = Focus.ARM, hip = hip, torso = -90f,
+                handA = handA, handB = handB, footA = p(60, 67), footB = p(60, 67), stackX = 86f,
+                shapes = seat(hip, -90f, back = false) + listOf(
+                    // schräges Oberarmpolster auf einer Säule, Hebelarm vom Drehpunkt am Ellbogen zum Griff
+                    pad(sh.x + 3, sh.y + 3.4f, sh.x + 19, sh.y - 8.4f), line(sh.x + 11, sh.y - 2.4f, sh.x + 11, FLOOR, 2.4),
+                    line(sh.x + 4, FLOOR, sh.x + 18, FLOOR, 2.4),
+                    link(elbow.x, elbow.y, Follow.HAND, 2.2), dot(elbow.x, elbow.y, 1.8), dot(handA.x, handA.y, 2.3, Follow.HAND),
+                    // Gehäuse des Gewichtsblocks
+                    pad(86, 10, 86, 33, w = 13f),
+                ),
+            )
+        }
         // MTS Abdominal Crunch: Oberkörper rollt ein, gleichzeitig heben sich die Oberschenkel (Doppelbewegung).
         run {
             val hip = SEAT_HIP

@@ -139,6 +139,8 @@ object ExerciseGrouping {
         "rotary_kneeling" to ("rotary" to "Rumpfrotation an der Maschine"),
         "hoist_triceps_press" to ("triceps" to "Trizeps an der Maschine"),
         "hoist_biceps_curl" to ("biceps" to "Bizepscurl an der Maschine"),
+        // Gerätespezifische Animation: das Gerät bleibt als Variante der Grundübung wählbar, nur seine eigene Übung zeigt die Animation.
+        "hammer_mts_biceps" to ("biceps" to "Bizepscurl an der Maschine"),
         "hoist_mid_row" to ("row" to "Rudern an der Maschine"),
         "hoist_prone_leg_curl" to ("leg_curl_lying" to "Beinbeuger liegend"),
         "hoist_rotary_calf" to ("calf_seated" to "Wadenheben sitzend"),
@@ -156,6 +158,7 @@ object ExerciseGrouping {
         "fly" to "fly_bent",
         "hoist_triceps_press" to "triceps",
         "hoist_biceps_curl" to "biceps",
+        "hammer_mts_biceps" to "biceps",
         "hoist_mid_row" to "row",
         "iso_row" to "row",
         "row_seated" to "row",

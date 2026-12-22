@@ -51,8 +51,14 @@ object MachineVariants {
      */
     suspend fun ensureNeutral(repo: ExerciseRepository, catalog: MachineCatalog, option: MovementOption): Long {
         option.neutral?.let { return it.exercise.id }
-        val src = option.brands.map { it.second }.firstOrNull { !patternOf(catalog, it).startsWith("hoist_") } ?: option.brands.first().second
-        val externalId = MachineCatalog.PATTERN_PREFIX + patternOf(catalog, src)
+        // Als Vorlage dient ein Gerät mit dem allgemeinen Muster; Geräte mit eigener Animation (Hoist, Hammer MTS Biceps)
+        // geben ihre Animation nicht an die herstellerneutrale Übung weiter.
+        val src = option.brands.map { it.second }.firstOrNull {
+            val p = patternOf(catalog, it)
+            !p.startsWith("hoist_") && ExerciseGrouping.motionOf(p) == p
+        } ?: option.brands.first().second
+        val srcPattern = patternOf(catalog, src)
+        val externalId = MachineCatalog.PATTERN_PREFIX + if (srcPattern.startsWith("hoist_")) srcPattern else ExerciseGrouping.motionOf(srcPattern)
         val existing = repo.getByExternalId(externalId)
         if (existing != null) {
             if (existing.isArchived) repo.setArchived(existing.id, false)
