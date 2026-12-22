@@ -58,11 +58,17 @@ class OpenPlanFileTest {
     }
 
     @Test
-    fun openedFileIsPreviewedAndImportedEvenFromNutrition() {
+    fun openedFileIsPreviewedAndImportedEvenFromNutrition() = opensAndImports(StartArea.NUTRITION)
+
+    /** Kaltstart direkt ins Workout: die Datei liegt schon bereit, bevor die Navigation steht. */
+    @Test
+    fun openedFileIsPreviewedAndImportedOnColdStart() = opensAndImports(StartArea.WORKOUT)
+
+    private fun opensAndImports(area: StartArea) {
         app.getSharedPreferences("install", 0).edit().putBoolean("known", true).commit()
         OnboardingStore(app).markDone()
         val programs = app.graph.programs
-        app.graph.settings.setStartArea(StartArea.NUTRITION)
+        app.graph.settings.setStartArea(area)
         val id = runBlocking { programs.createProgram("Geteilter Plan", ProgramGoal.STRENGTH, Clock.System.now()) }
         val json = runBlocking { ProgramJson.toJson(programs.export(id)) }
         shadowOf(app.contentResolver).registerInputStreamSupplier(Uri.parse(DOWNLOAD)) { ByteArrayInputStream(json.toByteArray()) }
