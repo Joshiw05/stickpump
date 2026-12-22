@@ -28,8 +28,37 @@ object MotionResolver {
             val spec = withProp(MotionLibrary.forPattern(id) ?: MotionLibrary.all.getValue("squat"), equipment)
             spec.copy(bench = benchFromName(spec.bench, name.lowercase()))
         }
-        val mode = limbMode ?: limbModeOf(name) ?: return base
-        return withLimbMode(base, mode, if (limbMode == null) limbOf(name) else null)
+        val smith = if (equipment == Equipment.SMITH_MACHINE && machine == null) withSmith(base) else base
+        val mode = limbMode ?: limbModeOf(name) ?: return smith
+        return withLimbMode(smith, mode, if (limbMode == null) limbOf(name) else null)
+    }
+
+    /**
+     * Smith-Maschine: Die Stange läuft in zwei senkrechten Führungsschienen. Gezeichnet werden Schienen, Kopfträger,
+     * Fuß und ein Schlitten, der mit der Stange mitfährt; bei Drückbewegungen ist die Stangenbahn senkrecht.
+     */
+    fun withSmith(spec: MotionSpec): MotionSpec {
+        val floor = spec.floorY
+        fun line(x1: Float, y1: Float, x2: Float, y2: Float, w: Float) =
+            MotionShape(ShapeKind.LINE, x1, y1, x2, y2, Follow.NONE, w)
+        if (spec.view == MotionView.FRONT) {
+            return spec.copy(shapes = spec.shapes + listOf(line(10f, 4f, 10f, floor, 2.2f), line(90f, 4f, 90f, floor, 2.2f), line(10f, 4f, 90f, 4f, 2.0f)))
+        }
+        val straight = kotlin.math.abs(spec.handA.x - spec.handB.x) <= 8f
+        val bx = if (straight) spec.handA.x else (spec.handA.x + spec.handB.x) / 2f
+        val base = if (straight) spec.copy(
+            handB = Pt(spec.handA.x, spec.handB.y),
+            handMid = spec.handMid?.let { Pt(spec.handA.x, it.y) },
+        ) else spec
+        // Schienen hinter der Stange (leicht nach hinten versetzt, damit sie sich vom Körper abheben), Schlitten an der Stange.
+        val rx = (bx - 11f).coerceIn(8f, 90f)
+        val gear = listOf(
+            line(rx, 4f, rx, floor, 2.4f), line(rx + 3f, 4f, rx + 3f, floor, 1.2f),
+            line(rx - 5f, 4f, rx + 8f, 4f, 2.2f), line(rx - 7f, floor, rx + 10f, floor, 2.4f),
+            MotionShape(ShapeKind.PAD, rx, spec.handA.y, rx + 1.5f, spec.handA.y, Follow.HAND, 3.4f),
+            MotionShape(ShapeKind.LINE, rx, spec.handA.y, bx, spec.handA.y, Follow.HAND, 1.8f),
+        )
+        return base.copy(shapes = base.shapes + gear)
     }
 
     /** Variante setzen; [limb] null = die arbeitenden Gliedmaßen des Musters. */
