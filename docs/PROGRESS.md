@@ -612,7 +612,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - `:core` `SeedInstructions` (reine Logik, mit `SeedInstructionsTest`): Neuinstallation bekommt den deutschen Text; bei vorhandenen Übungen wird nur ein unverändert englischer (oder leerer) Text ersetzt, eigene Änderungen bleiben.
 - `ExerciseSeeder`: nutzt `SeedInstructions`, `SEED_VERSION` 8 auf 9, damit bestehende Installationen beim Start umgestellt werden. Eigene Geräte-Texte (MachineCatalog) bleiben unberührt.
 - Tests in `ExerciseSeederTest`: Abdeckung (jede Übung mit Anleitung hat gleich viele Schritte wie das Original), Neuinstallation auf Deutsch, Update ersetzt nur das englische Original.
-- Geprüft: Skript-Abgleich aller Übungs-IDs und Schrittzahlen gegen `exercises.json` (alle stimmen; Iron Cross und Side Jackknife haben im Original keinen Text und bekamen eigene Texte). Nicht möglich: Gradle-Build und Tests (Android-Plugin in der Sandbox nicht auflösbar), also weder `:core`- noch App-Tests gelaufen.
+- Geprüft: Skript-Abgleich aller Übungs-IDs und Schrittzahlen gegen `exercises.json` (alle stimmen; Iron Cross und Side Jackknife haben im Original keinen Text und bekamen eigene Texte). Nicht möglich: Gradle-Build und Tests (Android-Plugin der Sandbox nicht auflösbar), also weder `:core`- noch App-Tests gelaufen.
 - Kein Versions-Bump, kein CHANGELOG-Eintrag: kommt mit dem Release 3.0.1 (dort "Ausführungshinweise der 887 Übungen auf Deutsch" ergänzen).
 
 ## 3.1.0-beta – Kabelzug, Rudern, Latzug, Crunch (core-Tests grün, App-Tests und Build hier nicht möglich, nie auf Gerät)
@@ -720,7 +720,7 @@ Erledigt:
 - Sicherungsordner, Gesundheitsdienst, Einrichtung, Health-Nachfrage und Update-Suche liegen in `:shared`. Beide Apps zeigen dieselben Seiten, Schalter zum Ausblenden gibt es nicht mehr.
 - iOS neu: automatische Sicherung in einen Ordner, Apple Health, eigene Videos aus der Mediathek, Update-Hinweis mit Sprung zu AltStore, Tipp auf die Pausen-Mitteilung öffnet das Training.
 - Doppelter Abschnitt "Automatische Sicherung" in "Daten und Sicherung" entfernt.
-- Release-Workflow hängt die IPA an und schreibt die AltStore-Quelle `altstore.json`. Anleitung in `docs/IOS-INSTALL.md`.
+- Release-Workflow hängt die IPA an und schreibt die AltStore-Quelle `altstore.json`. Anleitung in der README, dort auch für Android.
 - Warnung vor Ablauf der Signierung (nur iOS, Vorschau von Joshua freigegeben): Mitteilung, Karte im Dashboard, Datum unter "Version und Patchnotes". Regeln getestet in `:core` (`SigningExpiryRules`).
 
 Entscheidungen:

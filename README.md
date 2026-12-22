@@ -1,6 +1,6 @@
 # Stickpump
 
-Private, offline-first Android-App zum Tracken von Krafttraining (Kraft und Muskelaufbau) und Ernährung.
+Private, offline-first App für Android (und bald iPhone) zum Tracken von Krafttraining (Kraft und Muskelaufbau) und Ernährung.
 Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
 
 > **Mit Claude entwickelt:** Die komplette App (Code, Tests, Dokumentation, Build- und Release-Pipeline) wird vollständig mit [Claude](https://claude.ai) von Anthropic entwickelt.
@@ -11,6 +11,44 @@ Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
 <!-- latest-end -->
 
 Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases).
+
+**Installieren:** [Android](#installation-auf-android) · [iPhone](#installation-auf-dem-iphone)
+
+## Installation auf Android
+Du brauchst Android 8 oder neuer.
+
+1. Oben auf **Neueste Beta-APK herunterladen** tippen und die Datei nach dem Download öffnen.
+2. Android fragt beim ersten Mal, ob dein Browser Apps installieren darf. Auf **Einstellungen** tippen, die Erlaubnis einschalten und zurückgehen.
+3. **Installieren** tippen. Meldet Play Protect eine unbekannte App oder empfiehlt einen Scan: Das liegt daran, dass die App nicht aus dem Play Store kommt.
+4. Stickpump öffnen und der Einrichtung folgen.
+
+**Updates:** In der App unter Mehr > Einstellungen > Stickpump (oberster Eintrag) auf **Nach Update suchen** tippen. Deine Daten bleiben erhalten.
+
+**Meldet Android einen Konflikt mit einer vorhandenen App?** Dann ist noch eine unsignierte Version (bis 2.2.0) installiert. Erst in der App eine Sicherung erstellen, dann deinstallieren und neu installieren.
+
+## Installation auf dem iPhone
+> Die iPhone-App ist noch nicht veröffentlicht. Sie lief bisher nur im Simulator, noch nie auf einem echten iPhone. Bis zum ersten Release ist die Quelle in Schritt 3 noch nicht erreichbar.
+
+Du brauchst iOS 16 oder neuer, einen Computer (Windows oder Mac) und eine kostenlose Apple-ID. Installiert wird über [AltStore](https://altstore.io), nicht über den App Store.
+
+1. AltServer auf dem Computer und damit AltStore auf dem iPhone installieren: [Anleitung von AltStore](https://faq.altstore.io).
+2. Auf dem iPhone unter Einstellungen > Allgemein > VPN und Geräteverwaltung deiner Apple-ID vertrauen. Dann unter Einstellungen > Datenschutz und Sicherheit den **Entwicklermodus** einschalten.
+3. In AltStore unter **Sources** diese Quelle hinzufügen:
+   ```
+   https://raw.githubusercontent.com/Joshiw05/stickpump/main/altstore.json
+   ```
+4. Stickpump aus der Quelle installieren. AltStore signiert die App dabei mit deiner Apple-ID.
+5. In Stickpump unter Mehr > Einstellungen > Daten und Sicherung eine automatische Sicherung einrichten, am besten in iCloud Drive.
+
+**Alle 7 Tage erneuern:** So lange gilt die Signatur mit einer kostenlosen Apple-ID. AltStore erneuert sie selbst, wenn iPhone und Computer im selben WLAN sind und AltServer läuft. Sonst in AltStore auf **Refresh** tippen. Stickpump warnt dich vor dem Ablauf.
+
+**App startet nicht mehr?** Dann ist die Signatur abgelaufen. In AltStore erneuern und die App **nicht löschen**, sonst sind deine Daten weg.
+
+**Updates:** Neue Versionen erscheinen in AltStore.
+
+**Umzug von Android:** Unter Android eine Sicherung erstellen, die Datei auf das iPhone bringen und dort unter Daten und Sicherung wiederherstellen.
+
+**Gut zu wissen:** Mit einer kostenlosen Apple-ID sind höchstens drei so installierte Apps gleichzeitig möglich. Ob Apple Health damit funktioniert, ist noch ungeprüft, der Rest der App läuft auch ohne.
 
 ## Screenshots
 <!-- screenshots-start -->
@@ -34,15 +72,13 @@ Ernährung (Version 4.0.0): aus der simulierten App mit Beispieldaten, noch nich
 ## Status
 **Beta.** Aktuelle Version und Downloads: [Releases](https://github.com/Joshiw05/stickpump/releases). Ab 2.3.0 hängt an jedem Release eine mit dem Release-Schlüssel signierte APK (Beta). Versionen bis 2.2.0 sind **Alpha** (vor der Signierung, nur Quellcode). Es gibt noch keinen vollen Release: Die neueste Beta ist auf GitHub als "Latest" markiert, ältere sind Vorabversionen. Änderungen je Version: [CHANGELOG.md](CHANGELOG.md).
 
-Hinweis zur Installation: Die APK kommt nicht aus dem Play Store. Android kann beim Installieren nachfragen oder Play Protect meldet "App-Scan empfohlen". Updates funktionieren nur zwischen signierten Versionen (gleiche Signatur); wer eine unsignierte Alpha-/Debug-Version installiert hat, muss vorher in der App ein Backup machen und deinstallieren.
-
 ## Funktionen
 - **Pläne:** Smart-Generator (Kraft, Hypertrophie oder beides, wöchentliche Periodisierung, optionaler Deload, Fokus-Muskelgruppen), eigener Plan-Builder, Vorlagen, JSON-Import/Export, Onboarding mit Vorlage, eigenem Plan oder Generator
 - **Training:** nächstes Training nach Wochentag, Übungstausch (Ersatz nach Bewegung), Drop-Sets, Supersätze mit automatischem Wechsel, Smart Warm-ups, Scheibenrechner, Pausen- und Session-Timer, RIR 0 bis 6+, volle und Teilwiederholungen, einfaches Cardio-Tracking, am Ende jedes Trainings das bewegte Gesamtgewicht mit wechselndem lustigem Vergleich (z. B. "10.000 Döner gehoben")
 - **Geräte und Gyms:** mehrere Gym-Profile, Maschinen (Hoist, Hammer Strength, Gym80) nach Bewegung mit optionalem Hersteller, Gewichtsstapel, Hantelbank als Equipment, Spindnummer
 - **Übungen:** Übungsdatenbank mit Varianten (einarmig, beidarmig, abwechselnd) und eigenen 2D-Animationen, Suche auf Deutsch und Englisch
 - **Progression:** regelbasiert und erklärbar (Double Progression, linear, RIR-Autoregulation), Anfänger-Planlogik
-- **Auswertung:** Dashboard, Levels-Körperkarte (Mann und Frau), Volumen je Körperregion, Rekorde, Phasenvergleich, Körperdaten mit Health Connect, Historie nachträglich bearbeiten, CSV-Export
+- **Auswertung:** Dashboard, Levels-Körperkarte (Mann und Frau), Volumen je Körperregion, Rekorde, Phasenvergleich, Körperdaten mit Health Connect oder Apple Health, Historie nachträglich bearbeiten, CSV-Export
 - **Ernährung:** Tagebuch mit Kalorien und Makros, 245.000 Lebensmittel offline (BLS 4.0, Open Food Facts Deutschland), Barcode-Scan, eigene Lebensmittel, Kalorienziel für Abnehmen, Halten oder Aufbauen, Coach Floribär mit wöchentlichem, begründetem Vorschlag
 - **Daten:** In-App-Update (Suche nach neuerer Version in den GitHub-Releases, Installation der signierten APK), Backup/Restore, automatische Sicherung in einen Ordner oder optional direkt in Google Drive (versteckter App-Bereich), Wiederherstellen der letzten Sicherung direkt im Onboarding, Import-Dialog für die Google-Sicherung, kg/lb
 
@@ -60,7 +96,7 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 - `core/`: reines Kotlin/JVM (Domain, Regeln, Progression, Plangenerator, Tests)
 - `shared/`: gemeinsame Bildschirme, Datenbank und Texte für Android und iOS (Compose Multiplatform, Room)
 - `app/`: Android-Hülle (Package `de.gymtracker`)
-- `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Bisher nur im Simulator gelaufen, noch nicht veröffentlicht. Installation später über [AltStore](docs/IOS-INSTALL.md)
+- `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Bisher nur im Simulator gelaufen, noch nicht veröffentlicht. Installation: [oben](#installation-auf-dem-iphone)
 - `docs/`: Fortschritt, Backlog, Datenquellen und Lizenzen
 
 ## Datenschutz

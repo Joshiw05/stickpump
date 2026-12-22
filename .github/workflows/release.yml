@@ -187,7 +187,7 @@ jobs:
               echo "- **Kanal:** $ch (Vorabversion, kein voller Release)"
               echo "- **APK:** $apk"
               if gh release view "$tag" --json assets --jq '.assets[].name' | grep -q '\.ipa$'; then
-                echo "- **iPhone:** IPA für AltStore, [Anleitung](https://github.com/Joshiw05/stickpump/blob/main/docs/IOS-INSTALL.md)"
+                echo "- **iPhone:** IPA für AltStore, [Anleitung](https://github.com/Joshiw05/stickpump#installation-auf-dem-iphone)"
               fi
               if [ "$tag" = "$newest" ]; then
                 echo "- **Direktlink zur neuesten Beta:** https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk"
