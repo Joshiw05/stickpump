@@ -419,9 +419,9 @@ object MotionEngine {
         for (s in spec.shapes) {
             if (s.front) continue
             drawShape(out, s, pose, poseA, mirrored = false, rock = spec.rock?.pivot?.takeIf { s.rocks }, rockDeg = rockDeg)
-            if (s.mirror && spec.view == MotionView.FRONT) drawShape(out, s, pose, poseA, mirrored = true)
+            if (s.mirror && spec.view == MotionView.FRONT && !(singleArm(spec) && s.follow == Follow.HAND)) drawShape(out, s, pose, poseA, mirrored = true)
         }
-        drawCable(out, spec, pose)
+        drawCable(out, spec, pose, p)
         when (spec.view) {
             MotionView.SIDE -> drawSide(out, spec, pose)
             MotionView.FRONT -> drawFront(out, spec, pose)
@@ -471,7 +471,7 @@ object MotionEngine {
         out += DrawItem.Seg(x, top, x, FLOOR_Y - 1.6f - 6 * 2.6f - lift, 0.7f, DrawRole.MACHINE_MOVING)
     }
 
-    private fun drawCable(out: MutableList<DrawItem>, spec: MotionSpec, pose: Pose) {
+    private fun drawCable(out: MutableList<DrawItem>, spec: MotionSpec, pose: Pose, progress: Float) {
         if (spec.prop != Prop.CABLE && spec.prop != Prop.BAND) return
         // Feste Umlenkrolle: Kabel läuft immer vom selben Punkt am Turm zur Hand (bei Curls unten, sonst auf Starthöhe der Hand).
         val a0 = spec.cableAnchor ?: if (spec.pinElbow) Pt(92f, 62f) else Pt(94f, spec.handA.y)
@@ -484,6 +484,16 @@ object MotionEngine {
             out += DrawItem.Seg(2 * pose.hip.x - a.x, a.y, 2 * pose.hip.x - pose.farHand.x, pose.farHand.y, w, DrawRole.MACHINE_MOVING)
         } else if (spec.view == MotionView.SIDE && alternatingArms(spec)) {
             out += DrawItem.Seg(a.x, a.y, pose.farHand.x - 1.4f, pose.farHand.y, w, DrawRole.MACHINE_MOVING)
+        }
+        if (spec.prop == Prop.CABLE && sx != null) {
+            // Seil von der Umlenkrolle am Turmfuß hoch zu den Gewichten (bewegen sich mit dem Zug)
+            val wy = FLOOR_Y - 1.6f - 4 * 2.6f - 9f * progress
+            fun rope(ax: Float, tx: Float) {
+                out += DrawItem.Seg(ax, a.y, ax, wy, w, DrawRole.MACHINE_MOVING)
+                out += DrawItem.Seg(ax, wy, tx, wy, w, DrawRole.MACHINE_MOVING)
+            }
+            rope(a.x, sx)
+            if (spec.twinStack && !singleArm(spec)) rope(2 * spec.hip.x - a.x, 2 * spec.hip.x - sx)
         }
         if (spec.prop == Prop.CABLE) {
             out += DrawItem.Dot(a.x, a.y, 1.6f, DrawRole.MACHINE)
