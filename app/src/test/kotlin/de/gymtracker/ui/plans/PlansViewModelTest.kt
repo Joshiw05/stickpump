@@ -85,4 +85,34 @@ class PlansViewModelTest {
         assertEquals(60, upd.weeks.single().days.single().exercises.single().plannedExercise.restSeconds)
         collector.cancel()
     }
+
+    @Test
+    fun importShowsPreviewFirstAndSavesOnlyAfterConfirm() = runTest {
+        val src = repo.createProgram("Mein Plan", ProgramGoal.STRENGTH, Clock.System.now())
+        val json = de.gymtracker.data.program.ProgramJson.toJson(repo.export(src))
+        val vm = PlansViewModel(repo)
+        val file = object : de.gymtracker.ui.common.PickedFile {
+            override suspend fun readText() = json
+            override suspend fun writeText(text: String) = error("nur lesen")
+        }
+        vm.import(file)
+        assertEquals("Mein Plan", vm.incoming.value?.name)
+        assertEquals(1, repo.observePrograms(false).first().size) // noch nichts gespeichert
+        vm.confirmImport()
+        assertEquals(2, repo.observePrograms(false).first().size)
+        assertEquals(null, vm.incoming.value)
+
+        vm.import(object : de.gymtracker.ui.common.PickedFile {
+            override suspend fun readText() = "kein json"
+            override suspend fun writeText(text: String) = error("nur lesen")
+        })
+        assertEquals(null, vm.incoming.value)
+        assertEquals(true, vm.message.value != null)
+    }
+
+    @Test
+    fun planFileNameUsesStickpumpExtension() {
+        assertEquals("Push Pull.stickpump", PlanFiles.fileName("Push/Pull"))
+        assertEquals("Plan.stickpump", PlanFiles.fileName("???"))
+    }
 }

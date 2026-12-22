@@ -32,6 +32,9 @@ private class ContentFile(val uri: Uri, private val resolver: ContentResolver) :
     }
 }
 
+/** Macht eine von außen geöffnete Datei (Intent-Adresse) lesbar. */
+fun pickedFileOf(uri: Uri, resolver: ContentResolver): PickedFile = ContentFile(uri, resolver)
+
 /** Adresse der Datei für Android-Code, der mehr als Text braucht. */
 val PickedFile.uri: Uri get() = (this as ContentFile).uri
 
@@ -42,6 +45,23 @@ actual fun rememberSaveFile(mimeType: String, onPicked: (PickedFile) -> Unit): (
         if (uri != null) onPicked(ContentFile(uri, resolver))
     }
     return { launcher.launch(it) }
+}
+
+@Composable
+actual fun rememberShareFile(): (fileName: String, text: String) -> Unit {
+    val context = LocalContext.current
+    return { fileName, text ->
+        // Die Datei liegt kurz im Cache und wird nur über den FileProvider (Ordner cache/shared) weitergegeben.
+        val dir = java.io.File(context.cacheDir, "shared").apply { mkdirs() }
+        val file = java.io.File(dir, fileName.replace('/', '-'))
+        file.writeText(text)
+        val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".updates", file)
+        val send = Intent(Intent.ACTION_SEND)
+            .setType("application/octet-stream")
+            .putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        context.startActivity(Intent.createChooser(send, null))
+    }
 }
 
 @Composable

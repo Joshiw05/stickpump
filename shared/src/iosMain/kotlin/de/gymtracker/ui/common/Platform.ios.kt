@@ -22,6 +22,7 @@ import platform.Foundation.NSURL
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.create
 import platform.Foundation.writeToFile
+import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerViewController
@@ -90,6 +91,24 @@ internal class ImportFile(val url: NSURL) : PickedFile {
 
 @Composable
 actual fun rememberSaveFile(mimeType: String, onPicked: (PickedFile) -> Unit): (suggestedName: String) -> Unit = { onPicked(ExportFile(it)) }
+
+@OptIn(ExperimentalForeignApi::class)
+@Composable
+actual fun rememberShareFile(): (fileName: String, text: String) -> Unit = { fileName, text ->
+    val path = NSTemporaryDirectory() + fileName.replace('/', '-')
+    check(NSString.create(string = text).writeToFile(path, atomically = true, encoding = NSUTF8StringEncoding, error = null)) {
+        "Datei konnte nicht geschrieben werden."
+    }
+    val sheet = UIActivityViewController(activityItems = listOf(NSURL.fileURLWithPath(path)), applicationActivities = null)
+    // iPad braucht einen Ankerpunkt; ohne ihn bricht das Teilen-Blatt dort ab.
+    topViewController()?.let { top ->
+        sheet.popoverPresentationController?.apply {
+            sourceView = top.view
+            sourceRect = top.view.bounds
+        }
+        top.presentViewController(sheet, animated = true, completion = null)
+    }
+}
 
 @Composable
 actual fun rememberOpenFile(mimeTypes: List<String>, onPicked: (PickedFile) -> Unit): () -> Unit {

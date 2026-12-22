@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import de.gymtracker.ui.AppRoot
+import de.gymtracker.ui.common.pickedFileOf
 import de.gymtracker.ui.onboarding.AppContent
 
 class MainActivity : ComponentActivity() {
@@ -23,6 +24,13 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleOpenWorkout(intent)
+        handleOpenPlan(intent)
+    }
+
+    /** "Öffnen mit Stickpump" auf einer .stickpump-Datei: die Oberfläche zeigt die Import-Vorschau. */
+    private fun handleOpenPlan(intent: Intent?) {
+        val uri = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data ?: return
+        AppState.incomingPlan.value = pickedFileOf(uri, contentResolver)
     }
 
     private fun handleOpenWorkout(intent: Intent?) {
@@ -33,7 +41,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) handleOpenWorkout(intent)
+        if (savedInstanceState == null) {
+            handleOpenWorkout(intent)
+            handleOpenPlan(intent)
+        }
         enableEdgeToEdge()
         setContent {
             AppRoot((application as GymTrackerApp).graph) { AppContent() }

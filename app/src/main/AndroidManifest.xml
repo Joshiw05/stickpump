@@ -42,6 +42,26 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Geteilte Pläne (.stickpump): "Öffnen mit Stickpump" aus Downloads, Nachrichten, Mail. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="*/*" />
+                <data android:host="*" />
+                <data android:pathPattern=".*\\.stickpump" />
+                <data android:pathPattern=".*\\..*\\.stickpump" />
+                <data android:pathPattern=".*\\..*\\..*\\.stickpump" />
+            </intent-filter>
+            <!-- Manche Apps (Downloads, Mail) liefern keinen Pfad mit Endung, nur den Dateityp. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/x-stickpump" />
+            </intent-filter>
         </activity>
 
         <!-- Datenschutz-Erklärung, die Health Connect beim Freigeben der Berechtigungen anzeigt -->

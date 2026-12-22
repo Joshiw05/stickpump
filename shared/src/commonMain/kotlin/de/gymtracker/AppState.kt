@@ -11,4 +11,7 @@ object AppState {
 
     /** Nach dem Onboarding ("Selbst bauen"): die Navigation öffnet diesen Plan im Editor und setzt das zurück. */
     val openProgramRequest = kotlinx.coroutines.flow.MutableStateFlow<Long?>(null)
+
+    /** Eine von außen geöffnete Plandatei (.stickpump): die Navigation öffnet "Pläne", dort erscheint die Import-Vorschau. */
+    val incomingPlan = kotlinx.coroutines.flow.MutableStateFlow<de.gymtracker.ui.common.PickedFile?>(null)
 }

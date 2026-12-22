@@ -734,3 +734,9 @@ Nie ausgeführt: alles oben auf einem echten iPhone, der Release-Job für iOS un
 ## 4.1.0-beta – iPhone-Version (22.12.2026)
 - Merge und Release von Joshua freigegeben. Version 4.1.0-beta (versionCode 32), CHANGELOG, `Changelog.kt` und README angepasst.
 - Nach dem Release prüfen: APK und IPA am Release, `altstore.json` auf main. Danach fehlt der erste Test auf echten Geräten.
+
+## Pläne teilen und aus Datei öffnen (Entwurf, nicht kompiliert)
+- Plan-Menü: "Teilen …" (System-Teilen, Datei `.stickpump`, Inhalt weiter JSON v1) und "Speichern unter …". Import (Dateiauswahl und "Öffnen mit Stickpump") zeigt erst eine Vorschau und speichert nach Bestätigung.
+- Android: Intent-Filter für `.stickpump` in `MainActivity`, FileProvider-Pfad `cache/shared`. iOS: Dokumenttyp `de.gymtracker.plan` in `project.yml`, `onOpenURL` in `StickpumpApp.swift`, Teilen-Blatt.
+- Nicht kompiliert und nicht getestet: Maven-Server lieferte in der Sandbox HTTP 429. Nie auf Gerät: ob Android bei Downloads wirklich "Öffnen mit Stickpump" anbietet (Pfad-Muster je Hersteller verschieden), iOS-Dokumenttyp, Teilen-Blatt auf iPad.
+- Version: noch nicht erhöht (4.2.0 mit Uhren-App läuft in anderem Thread).

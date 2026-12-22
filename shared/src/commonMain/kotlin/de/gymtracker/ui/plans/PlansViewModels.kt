@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.gymtracker.core.model.ProgramGoal
 import de.gymtracker.core.model.ProgressionRule
+import de.gymtracker.core.program.ProgramFile
+import de.gymtracker.core.program.ProgramFileValidator
 import de.gymtracker.core.program.ProgramTemplate
 import de.gymtracker.core.program.SetScheme
 import de.gymtracker.data.db.entity.ProgramDayEntity
@@ -74,11 +76,42 @@ class PlansViewModel(
         }
     }
 
+    /** Übergibt den Plan als .stickpump-Datei an das System-Teilen. */
+    fun share(id: Long, send: (fileName: String, text: String) -> Unit) {
+        viewModelScope.launch {
+            runCatching { repo.export(id) }
+                .onSuccess { send(PlanFiles.fileName(it.name), ProgramJson.toJson(it)) }
+                .onFailure { message.value = "Teilen fehlgeschlagen: ${it.message}" }
+        }
+    }
+
+    /** Plan aus der gewählten oder von außen geöffneten Datei, wartet in der Vorschau auf die Bestätigung. */
+    val incoming = MutableStateFlow<ProgramFile?>(null)
+
+    /** Liest und prüft die Datei, ohne etwas zu speichern. Fehler erscheinen als Meldung. */
     fun import(file: PickedFile) {
         viewModelScope.launch {
+            try {
+                val parsed = ProgramJson.fromJson(file.readText())
+                val errors = ProgramFileValidator.validate(parsed)
+                if (errors.isEmpty()) incoming.value = parsed
+                else message.value = "Import nicht möglich:\n" + errors.take(5).joinToString("\n") { "• $it" }
+            } catch (e: ProgramJson.ParseException) {
+                message.value = e.message ?: "Ungültige Datei"
+            } catch (e: Exception) {
+                message.value = "Import fehlgeschlagen: ${e.message}"
+            }
+        }
+    }
+
+    fun dismissImport() { incoming.value = null }
+
+    fun confirmImport() {
+        val file = incoming.value ?: return
+        incoming.value = null
+        viewModelScope.launch {
             message.value = try {
-                val text = file.readText()
-                repo.import(ProgramJson.fromJson(text), Clock.System.now())
+                repo.import(file, Clock.System.now())
                 "Plan importiert"
             } catch (e: ImportException) {
                 "Import nicht möglich:\n" + e.errors.take(5).joinToString("\n") { "• $it" }
@@ -174,4 +207,20 @@ class ProgramBuilderViewModel(
 
     private fun currentWeek() = program.value?.weeks?.sortedBy { it.week.weekIndex }
         ?.let { it.getOrNull(selectedWeek.value.coerceIn(0, it.lastIndex)) }
+}
+
+/** Dateiname und Zusammenfassung für den Austausch von Plänen (.stickpump enthält JSON). */
+object PlanFiles {
+    const val EXTENSION = "stickpump"
+
+    fun fileName(planName: String): String =
+        planName.filter { it.isLetterOrDigit() || it in " ._-" }.trim().ifBlank { "Plan" } + ".$EXTENSION"
+
+    fun summary(file: ProgramFile): String {
+        val days = file.weeks.maxOfOrNull { it.days.size } ?: 0
+        val exercises = file.weeks.flatMap { it.days }.flatMap { it.exercises }.map { it.exercise.name }.distinct().size
+        val weeks = file.weeks.size
+        return "$weeks ${if (weeks == 1) "Woche" else "Wochen"} · bis zu $days ${if (days == 1) "Tag" else "Tage"} pro Woche · " +
+            "$exercises ${if (exercises == 1) "Übung" else "Übungen"}"
+    }
 }
