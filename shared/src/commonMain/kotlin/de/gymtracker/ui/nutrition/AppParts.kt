@@ -132,11 +132,12 @@ private fun AppParts(start: AppPart, viewModel: AppPartsViewModel) {
         val open = part == AppPart.NUTRITION
         reveal.animateTo(if (open) 1f else 0f, tween(REVEAL_MS, easing = FastOutSlowInEasing))
     }
-    // Benachrichtigung eines laufenden Trainings oder ein neuer Plan führen immer ins Workout.
+    // Benachrichtigung eines laufenden Trainings ein neuer oder ein geöffneter Plan führen immer ins Workout.
     val openWorkout by AppState.openWorkoutRequest.collectAsState()
     val openProgram by AppState.openProgramRequest.collectAsState()
-    LaunchedEffect(openWorkout, openProgram) {
-        if (openWorkout || openProgram != null) part = AppPart.WORKOUT
+    val incomingPlan by AppState.incomingPlan.collectAsState()
+    LaunchedEffect(openWorkout, openProgram, incomingPlan) {
+        if (openWorkout || openProgram != null || incomingPlan != null) part = AppPart.WORKOUT
     }
 
     CompositionLocalProvider(LocalPartSwitch provides { to, from -> origin = from; part = to }) {

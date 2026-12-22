@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LunchDining
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Save
@@ -55,10 +56,12 @@ fun SettingsScreen(
     onOpenLicenses: () -> Unit = {},
     onOpenVersion: () -> Unit = {},
     onOpenNutrition: () -> Unit = {},
+    onOpenCustomFoods: () -> Unit = {},
     viewModel: SettingsViewModel = appViewModel(),
 ) {
     val settings by viewModel.settings.collectAsState()
     val nutrition by viewModel.nutritionSummary.collectAsState()
+    val customFoods by viewModel.customFoodCount.collectAsState()
     val platform = LocalAppGraph.current.platform
     val current = platform.appVersion
     Column(
@@ -90,6 +93,16 @@ fun SettingsScreen(
 
         GroupTitle("Ernährung")
         SettingsEntry(Icons.Filled.Restaurant, "Angaben und Ziel", nutrition ?: "Noch nicht eingerichtet", onOpenNutrition)
+        SettingsEntry(
+            Icons.Filled.LunchDining,
+            "Eigene Lebensmittel",
+            when (customFoods) {
+                null -> "Exportieren"
+                0 -> "Noch keine angelegt"
+                else -> "$customFoods angelegt, exportieren"
+            },
+            onOpenCustomFoods,
+        )
 
         GroupTitle("App")
         SettingsEntry(

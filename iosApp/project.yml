@@ -21,6 +21,19 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CADisableMinimumFrameDurationOnPhone: true
         UILaunchScreen: {}
+        # Geteilte Pläne (.stickpump, Inhalt ist JSON): "Öffnen mit Stickpump" und das Teilen-Blatt.
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Stickpump-Plan
+            LSHandlerRank: Owner
+            LSItemContentTypes: [de.gymtracker.plan]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: de.gymtracker.plan
+            UTTypeDescription: Stickpump-Plan
+            UTTypeConformsTo: [public.json, public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [stickpump]
+              public.mime-type: [application/x-stickpump]
+        LSSupportsOpeningDocumentsInPlace: false
         NSCameraUsageDescription: Stickpump liest damit Barcodes von Lebensmitteln. Bilder werden nicht gespeichert.
         NSHealthShareUsageDescription: Stickpump liest Gewicht, Körperfett und Magermasse für Levels, Verlauf, Körperzusammensetzung und Kalorienziel.
         NSHealthUpdateUsageDescription: Stickpump trägt beendete Trainings als Krafttraining ein, wenn du das einschaltest.
