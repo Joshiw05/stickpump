@@ -130,11 +130,11 @@ class WorkoutService : Service() {
     private inner class Listener(private val recorder: VitalsRecorder) : VitalsSensor.Listener {
         override fun onHeartRate(atMs: Long, bpm: Double) {
             synchronized(store) { recorder.heartRate(atMs, bpm) }
-            store.bpm.value = bpm.roundToInt().takeIf { it > 0 }
+            store.bpm.value = bpm.roundToInt()
         }
 
         override fun onCalories(total: Double) = synchronized(store) { recorder.calories(total) }
-        override fun onSignalLost() { store.bpm.value = null }
+        override fun onSignalLost() { store.bpm.value = 0 }
     }
 
     // Pausenende

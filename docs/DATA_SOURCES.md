@@ -13,7 +13,7 @@
 | com.google.zxing:core 3.5.3 | Erkennt EAN- und UPC-Codes auf dem Gerät. Statt ML Kit, weil quelloffen, klein und ohne Google-Dienste | Apache License 2.0 | verwendet (Ernährung E5) |
 | com.google.android.gms:play-services-wearable 19.0.0 | Abgleich zwischen Handy und Uhr-App über Bluetooth (Wearable Data Layer) | Android Software Development Kit License | verwendet (Uhren-App) |
 | androidx.health:health-services-client 1.1.0 | Puls und Kalorien auf der Uhr | Apache License 2.0 | verwendet (Uhren-App) |
-| androidx.wear.compose 1.5.6, androidx.wear:wear-ongoing 1.1.0 | Oberfläche der Uhr-App und Symbol auf dem Zifferblatt | Apache License 2.0 | verwendet (Uhren-App) |
+| androidx.wear.compose 1.5.6, androidx.wear:wear-ongoing 1.1.0, androidx.wear:wear-remote-interactions 1.2.0 | Oberfläche der Uhr-App, Symbol auf dem Zifferblatt, Öffnen der Uhr-App vom Handy aus | Apache License 2.0 | verwendet (Uhren-App) |
 | org.jetbrains.kotlinx:kotlinx-datetime 0.8.0 | Datum und Zeit ohne java.time, damit der Code auch auf iOS läuft | Apache License 2.0 | verwendet |
 | org.jetbrains.kotlinx:kotlinx-serialization-json 1.9.0 | Liest und schreibt JSON auf Android und iOS (statt org.json) | Apache License 2.0 | verwendet |
 | JetBrains Compose Multiplatform 1.10.3 (mit Navigation, Lifecycle, Ressourcen) | Gemeinsame Oberfläche für Android und iOS | Apache License 2.0 | verwendet |

@@ -18,10 +18,19 @@ Reihenfolge: Ernährung (fertig), iPhone-Version (4.1.0, fertig), Wear OS (diese
 - Zwei Datensätze statt einzelner Nachrichten: `/stickpump/state` (Handy an Uhr) und `/stickpump/outbox` (alle unbestätigten Eingaben der Uhr). Geht etwas verloren oder kommt es
   doppelt, stimmt es nach der nächsten Übertragung wieder. Der Data Layer überträgt über Bluetooth und holt nach, sobald die Verbindung steht.
 - Ein Training wird über seinen Startzeitpunkt erkannt. Der steht auch fest, wenn die Uhr ohne Handy startet. Vor dem Start gelten Platzhalter-IDs nach der Stelle im Plan.
-- Jede Eingabe hat eine ID und wird nur einmal verarbeitet.
+- Jede Eingabe hat eine ID und wird nur einmal verarbeitet. Das Handy liest die Liste der verarbeiteten IDs immer vor der Datenbank. Umgekehrt spränge die Uhr kurz zurück (Flackern in 4.2.0).
+- Geänderte Sätze: Ist der Satz noch unbestätigt, ändert die Uhr ihre Eingabe selbst, sonst schickt sie ihn noch einmal. Das Handy erkennt ihn an ID oder Uhrzeit.
+- Startet ein Training am Handy, öffnet es die Uhr-App (`RemoteActivityHelper`). Das geht nur bei verbundener Uhr.
 - Konflikte: Ein auf der Uhr gemachter Satz geht nie verloren. Ist die Übung am Handy entfernt oder das Training dort schon beendet, wird der Satz angehängt. Läuft am Handy
   inzwischen ein anderes Training, entstehen zwei. Nur ein am Handy verworfenes Training nimmt keine Eingaben mehr an.
 - Ohne Uhr rechnet und sendet das Handy nichts. Es beginnt erst, wenn sich die Uhr-App das erste Mal meldet.
+
+## Updates der Uhr-App
+- Ohne Play Store darf das Handy nichts auf der Uhr installieren. Die Uhr kann sich aber selbst aktualisieren, wenn sie einmal die Erlaubnis dafür bekommen hat.
+- Das Handy schickt seine Version mit. Ist sie neuer, lädt die Uhr auf Tastendruck genau diese Version von GitHub. Android prüft die Signatur.
+
+## Schrittweite
+Plus und Minus ändern das Gewicht immer um 0,5 kg (lb: 1 lb), unabhängig vom Gym-Profil. Wunsch von Joshua nach dem ersten Gerätetest. Die Vorschläge der Progression folgen weiter dem Gym-Profil.
 
 ## Vitaldaten
 - Eine Zeile je Training in `session_vitals` (Datenbank 7): Pulswerte alle 5 Sekunden, 0 = Lücke, dazu Kalorien. In Sicherungen enthalten.
@@ -42,7 +51,7 @@ Reihenfolge: Ernährung (fertig), iPhone-Version (4.1.0, fertig), Wear OS (diese
 | W2 Abgleich | Logik getestet, Übertragung selbst nur kompiliert |
 | W3 Steuerung, W4 Satzeingabe | fertig, in Robolectric bedient und gerendert, Ansichten von Joshua freigegeben |
 | W5 Puls und Kalorien | Speicherung getestet, Messung nur kompiliert, Pulskarte freigegeben |
-| W6 Gerätetest und Beta | Beta 4.2.0 veröffentlicht, Gerätetest offen |
+| W6 Gerätetest und Beta | Beta 4.2.0 am 22.12.2026 auf der Galaxy Watch 6 getestet: ganzes Training samt Puls und Spindnummer kam am Handy an. Rückmeldungen umgesetzt, zweiter Test offen |
 
 ## Erster Gerätetest (W6)
 1. Handy-App und Uhr-App aus demselben Build installieren (gleiche Signatur).

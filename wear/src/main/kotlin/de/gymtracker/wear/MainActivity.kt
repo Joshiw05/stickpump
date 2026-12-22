@@ -3,6 +3,7 @@ package de.gymtracker.wear
 import android.Manifest.permission.ACTIVITY_RECOGNITION
 import android.Manifest.permission.BODY_SENSORS
 import android.Manifest.permission.POST_NOTIFICATIONS
+import android.content.BroadcastReceiver
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -13,13 +14,17 @@ import androidx.activity.result.contract.ActivityResultContracts.RequestMultiple
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private lateinit var updateResult: BroadcastReceiver
     private val app get() = application as WearApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        updateResult = app.updater.register(this)
         setContent {
             val client by app.store.client.collectAsState()
             val bpm by app.store.bpm.collectAsState()
@@ -31,8 +36,18 @@ class MainActivity : ComponentActivity() {
                 val missing = missingPermissions()
                 if (missing.isEmpty()) WorkoutService.start(this@MainActivity) else ask.launch(missing)
             }
-            WatchTheme { WatchUi(client, bpm, app.store::update) }
+            val update by app.updater.status.collectAsState()
+            val scope = rememberCoroutineScope()
+            val offer = client.snapshot?.appVersion?.let { WatchUpdater.offer(it, app.updater.installed) }?.let { version ->
+                UpdateOffer(version, update) { scope.launch { app.updater.install(this@MainActivity, version) } }
+            }
+            WatchTheme { WatchUi(client, bpm, offer, app.store::update) }
         }
+    }
+
+    override fun onDestroy() {
+        unregisterReceiver(updateResult)
+        super.onDestroy()
     }
 
     override fun onStart() {
