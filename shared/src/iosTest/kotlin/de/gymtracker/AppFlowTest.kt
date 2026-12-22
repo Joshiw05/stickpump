@@ -182,6 +182,11 @@ class AppFlowTest {
         tap("Mehr")
         tap("Übungen")
         waitFor("Brust")
+    }
+
+    @Test
+    fun settingsPagesOpen() = app(graph(), { AppParts() }) {
+        waitFor("Dashboard")
         tap("Mehr")
         tap("Einstellungen")
         waitFor("Training und Timer")
