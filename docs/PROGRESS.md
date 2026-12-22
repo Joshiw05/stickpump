@@ -740,6 +740,7 @@ Erledigt:
 - Einstellungen > Ernährung > "Eigene Lebensmittel": alles vorausgewählt, Abwahl je Eintrag, Weitergabe über das Teilen-Menü oder "Als Datei speichern". Vorschau-Variante B, von Joshua gewählt.
 - Format `FoodJson` (Version 1): Name, Nährwerte je 100 g, Portion, Barcode. Keine IDs, nichts aus dem Tagebuch.
 - `rememberShareFile` in `:shared` für Android (FileProvider, `cache/shared`) und iOS (Teilen-Blatt), Aufruf passend zum Plan-Teilen.
+- Scan-Fenster quadratisch, von Joshua gewünscht und freigegeben (Codes werden waagerecht und senkrecht gelesen).
 
 Offen:
 - Übernahme in `foods.db`: sobald die erste Datei vorliegt. Werte und Doppelte prüfen, Einträge ohne Barcode bekommen eine ID, `FoodDatabase.VERSION` erhöhen.

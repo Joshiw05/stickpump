@@ -61,10 +61,9 @@ internal fun BarcodeScanScreen(active: Boolean, onBack: () -> Unit, onCode: susp
 @Composable
 fun ScanFrame() {
     Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-        val w = size.minDimension * 0.78f // im Querformat an der Höhe ausgerichtet
-        val h = w * 0.55f
-        val at = Offset((size.width - w) / 2, size.height * 0.2f)
-        val box = androidx.compose.ui.geometry.Size(w, h)
+        val side = size.minDimension * 0.7f // quadratisch, weil Codes waagerecht und senkrecht gelesen werden
+        val at = Offset((size.width - side) / 2, size.height * 0.2f)
+        val box = androidx.compose.ui.geometry.Size(side, side)
         val corner = CornerRadius(18.dp.toPx())
         drawRect(Color.Black.copy(alpha = 0.5f))
         drawRoundRect(Color.Transparent, at, box, corner, blendMode = BlendMode.Clear)

@@ -7,6 +7,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -155,6 +158,9 @@ class NutritionRenderTest {
             NutritionSetupPage(NutritionStep.ACTIVITY, NutritionSetup(activity = ActivityLevel.LOW, trainingsPerWeek = 5), null, {})
         }
     }
+
+    @Test
+    fun scanFrame() = render("scan-rahmen") { Box(Modifier.background(Color(0xFF8A7F72))) { ScanFrame() } }
 
     @Test
     fun customFoods() = render("eigene-lebensmittel") {
