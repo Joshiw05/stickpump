@@ -22,11 +22,13 @@ import platform.Foundation.NSURL
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.create
 import platform.Foundation.writeToFile
+import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerViewController
 import platform.UIKit.UIViewController
 import platform.UIKit.UIWindow
+import platform.UIKit.popoverPresentationController
 import platform.UniformTypeIdentifiers.UTType
 import platform.UniformTypeIdentifiers.UTTypeFolder
 import platform.UniformTypeIdentifiers.UTTypeItem
@@ -64,16 +66,18 @@ internal fun topViewController(): UIViewController? {
     return top
 }
 
+@OptIn(ExperimentalForeignApi::class)
+private fun writeFile(path: String, text: String) =
+    check(NSString.create(string = text).writeToFile(path, atomically = true, encoding = NSUTF8StringEncoding, error = null)) {
+        "Datei konnte nicht geschrieben werden."
+    }
+
 /** iOS will zuerst die fertige Datei und fragt dann nach dem Ziel, deshalb erscheint der Dialog erst beim Schreiben. */
 @OptIn(ExperimentalForeignApi::class)
 internal class ExportFile(private val name: String) : PickedFile {
     override suspend fun readText() = error("Nur zum Schreiben")
 
-    override suspend fun writeText(text: String): Boolean = save { path ->
-        check(NSString.create(string = text).writeToFile(path, atomically = true, encoding = NSUTF8StringEncoding, error = null)) {
-            "Datei konnte nicht geschrieben werden."
-        }
-    }
+    override suspend fun writeText(text: String): Boolean = save { path -> writeFile(path, text) }
 
     /** [write] legt die fertige Datei am Pfad ab, danach fragt iOS nach dem Ziel. false bei Abbruch. */
     suspend fun save(write: suspend (path: String) -> Unit): Boolean {
@@ -90,6 +94,17 @@ internal class ImportFile(val url: NSURL) : PickedFile {
 
 @Composable
 actual fun rememberSaveFile(mimeType: String, onPicked: (PickedFile) -> Unit): (suggestedName: String) -> Unit = { onPicked(ExportFile(it)) }
+
+@Composable
+actual fun rememberShareFile(mimeType: String): (fileName: String, text: String) -> Unit = { fileName, text ->
+    val path = NSTemporaryDirectory() + fileName.replace('/', '-')
+    writeFile(path, text)
+    topViewController()?.let { top ->
+        val sheet = UIActivityViewController(activityItems = listOf(NSURL.fileURLWithPath(path)), applicationActivities = null)
+        sheet.popoverPresentationController?.sourceView = top.view // auf dem iPad Pflicht, sonst stürzt die App ab
+        top.presentViewController(sheet, animated = true, completion = null)
+    }
+}
 
 @Composable
 actual fun rememberOpenFile(mimeTypes: List<String>, onPicked: (PickedFile) -> Unit): () -> Unit {
