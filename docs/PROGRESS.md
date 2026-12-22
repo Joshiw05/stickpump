@@ -764,4 +764,5 @@ Entscheidungen:
 - Keine Einstufung (Normal/Hoch) außer beim BMI, weil es für die übrigen Werte keine belegten Referenzbereiche in der App gibt. Die Vorschau zeigte Ampelstreifen, die sind bewusst weggelassen.
 - Viszeralfett fehlt, weil Health Connect dafür kein Feld hat.
 - Nutzer, die Health Connect schon verbunden haben, bekommen die neuen Werte erst nach erneuter Freigabe (Karte „Erlauben“) und neuem Sync.
+Getestet: 558 Tests grün (`:core`, `:app` mit Migration 7 nach 8 und Sync), iOS kompiliert (`:core:compileKotlinIosArm64`, `:shared:compileTestKotlinIosArm64`). Die iOS-Tests selbst laufen nur in der CI. Die Karte lief nie auf einem Gerät, die Optik folgt der Vorschau, ist aber nicht am Bildschirm geprüft.
 Offen: Ob die Waagen-App (vermutlich Withings) die Werte wirklich in Health Connect schreibt, ist ungeklärt. Screenshots in der README fehlen noch, weil die App hier nicht läuft. Version und Release macht der Uhren-Thread mit 4.3.0.

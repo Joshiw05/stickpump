@@ -20,10 +20,10 @@ data class BodyMetricEntity(
     val timestampMs: Long,
     val weightKg: Double? = null,
     val bodyFatPercent: Double? = null,
+    val source: MetricSource,
+    val externalId: String? = null,
     val leanMassKg: Double? = null,
     val boneMassKg: Double? = null,
     val bodyWaterKg: Double? = null,
     val bmrKcal: Double? = null,
-    val source: MetricSource,
-    val externalId: String? = null,
 )
