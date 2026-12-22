@@ -20,7 +20,10 @@ import de.gymtracker.data.health.HealthGateway
 import de.gymtracker.data.keyValueStore
 import de.gymtracker.data.nutrition.openFoodDatabase
 import de.gymtracker.data.update.IosUpdater
+import de.gymtracker.data.update.SigningStore
 import de.gymtracker.data.update.Updater
+import de.gymtracker.data.update.scheduleSigningNotification
+import de.gymtracker.data.update.signingPeriod
 import de.gymtracker.ui.PlatformUi
 import de.gymtracker.ui.settings.AutoBackupViewModel
 import de.gymtracker.ui.training.WorkoutBanner
@@ -58,6 +61,7 @@ class IosGraph(private val scope: CoroutineScope, private val onRestart: () -> U
     override fun prefs(name: String) = keyValueStore(name)
 
     override val platform: PlatformUi = IosUi
+    override val signing by lazy { signingPeriod()?.let { SigningStore(prefs(SigningStore.PREFS), it, schedule = ::scheduleSigningNotification) } }
 }
 
 internal object IosUi : PlatformUi {
@@ -91,12 +95,12 @@ private class LocalNotificationRestNotifier : RestNotifier {
     private val center = UNUserNotificationCenter.currentNotificationCenter()
     private var plannedEndMs: Long? = null
 
-    /** Tipp auf die Mitteilung öffnet das laufende Training. Als Feld, weil iOS den Delegate nur schwach hält. */
+    /** Tipp auf die Mitteilung zum Pausenende öffnet das laufende Training. Als Feld, weil iOS den Delegate nur schwach hält. */
     private val tapHandler = object : NSObject(), UNUserNotificationCenterDelegateProtocol {
         override fun userNotificationCenter(
             center: UNUserNotificationCenter, didReceiveNotificationResponse: UNNotificationResponse, withCompletionHandler: () -> Unit,
         ) {
-            AppState.openWorkoutRequest.value = true
+            if (didReceiveNotificationResponse.notification.request.identifier == ID) AppState.openWorkoutRequest.value = true
             withCompletionHandler()
         }
     }

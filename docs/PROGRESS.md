@@ -721,8 +721,10 @@ Erledigt:
 - iOS neu: automatische Sicherung in einen Ordner, Apple Health, eigene Videos aus der Mediathek, Update-Hinweis mit Sprung zu AltStore, Tipp auf die Pausen-Mitteilung öffnet das Training.
 - Doppelter Abschnitt "Automatische Sicherung" in "Daten und Sicherung" entfernt.
 - Release-Workflow hängt die IPA an und schreibt die AltStore-Quelle `altstore.json`. Anleitung in `docs/IOS-INSTALL.md`.
+- Warnung vor Ablauf der Signierung (nur iOS, Vorschau von Joshua freigegeben): Mitteilung, Karte im Dashboard, Datum unter "Version und Patchnotes". Regeln getestet in `:core` (`SigningExpiryRules`).
 
 Entscheidungen:
+- Läuft die App noch nach dem bekannten Ablauf, hat AltStore im Hintergrund erneuert. Dann zeigt sie den spätestmöglichen Termin.
 - Verteilung über AltStore (Wahl von Joshua), TestFlight vorerst nicht.
 - iOS sichert beim Öffnen der App und nach dem Training, weil iOS keine Hintergrundarbeit zu festen Zeiten zusagt.
 - Apple Health verrät nicht, ob Lesen erlaubt wurde. Nach der Nachfrage gilt es als erteilt.

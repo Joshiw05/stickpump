@@ -37,6 +37,7 @@ import de.gymtracker.data.settings.SettingsStore
 import de.gymtracker.data.settings.WeekdayStore
 import de.gymtracker.data.stats.ProfileStore
 import de.gymtracker.data.stats.StatsRepository
+import de.gymtracker.data.update.SigningStore
 import de.gymtracker.ui.PlatformUi
 import de.gymtracker.ui.body.BodyAnalysisViewModel
 import de.gymtracker.ui.body.BodyDataViewModel
@@ -83,6 +84,9 @@ abstract class AppGraph {
     abstract val haptics: Haptics
     abstract val restNotifier: RestNotifier
     abstract val platform: PlatformUi
+
+    /** Ablauf der Signatur. Nur iOS nach Installation über AltStore, Android-Signaturen laufen nicht ab. */
+    open val signing: SigningStore? = null
     abstract val backup: BackupService
     abstract val backupScheduler: BackupScheduler
     abstract val healthGateway: HealthGateway
@@ -149,6 +153,7 @@ abstract class AppGraph {
      * schon erteilter Erlaubnis gefragt. Fehler bleiben still, der Status steht in den Einstellungen.
      */
     fun refresh(scope: CoroutineScope) {
+        signing?.refresh()
         scope.launch { runCatching { healthSync.syncIfPermitted() } }
         scope.launch { runCatching { healthWorkouts.exportPending() } }
         scope.launch { runCatching { backupScheduler.onAppOpened() } }

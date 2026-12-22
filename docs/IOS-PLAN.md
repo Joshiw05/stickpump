@@ -26,6 +26,7 @@ Regel: Jede Funktion gibt es auf beiden Plattformen. Bildschirme und Logik liege
 | Tipp auf die Mitteilung öffnet das Training | ja | ja |
 | Eigene Videos vom Gerät | Verweis auf die Datei | Kopie in der App, nicht Teil der Sicherung |
 | Barcode-Scan | ja | ja |
+| Warnung vor Ablauf der Signierung | unnötig, Android-Signaturen laufen nicht ab | Mitteilung einen Tag vorher, Karte im Dashboard ab zwei Tagen vorher, Datum unter "Version und Patchnotes" |
 | Update | lädt und installiert die APK | öffnet die Quelle in AltStore |
 
 Der Plan darunter ist der ursprüngliche Stand vom 21.12.2026.

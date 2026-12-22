@@ -35,7 +35,9 @@ import de.gymtracker.data.health.HealthGateway
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.keyValueStore
 import de.gymtracker.data.nutrition.openFoodDatabase
+import de.gymtracker.core.release.SigningPeriod
 import de.gymtracker.data.readText
+import de.gymtracker.data.update.SigningStore
 import de.gymtracker.ui.AppRoot
 import de.gymtracker.ui.common.PickedFile
 import de.gymtracker.ui.nutrition.AppPart
@@ -50,6 +52,9 @@ import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSUUID
 import kotlin.test.Test
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.time.TimeSource
@@ -57,7 +62,7 @@ import kotlin.time.TimeSource
 /** Bedient die echte Oberfläche im iOS-Simulator, Gegenstück zum `NutritionFlowTest` unter Android. */
 @OptIn(ExperimentalTestApi::class, ExperimentalForeignApi::class)
 class AppFlowTest {
-    private class TestGraph : AppGraph() {
+    private class TestGraph(signingEnds: Instant? = null) : AppGraph() {
         private val folder = NSProcessInfo.processInfo.environment["ASSETS"] as String
         private val run = NSUUID().UUIDString
         override val db = Room.inMemoryDatabaseBuilder<GymDatabase>().setDriver(BundledSQLiteDriver()).build()
@@ -85,6 +90,7 @@ class AppFlowTest {
             override suspend fun read(from: Instant, to: Instant) = emptyList<BodyMetricSample>()
         }
         override val platform = IosUi
+        override val signing = signingEnds?.let { SigningStore(prefs("signing"), SigningPeriod(it - 7.days, it)) { } }
         override fun prefs(name: String) = keyValueStore("$run-$name")
     }
 
@@ -140,7 +146,7 @@ class AppFlowTest {
         steps()
     }
 
-    private fun graph() = TestGraph().also { g -> runBlocking { g.seeder.seedIfNeeded(); g.gyms.ensureDefault() } }
+    private fun graph(signingEnds: Instant? = null) = TestGraph(signingEnds).also { g -> runBlocking { g.seeder.seedIfNeeded(); g.gyms.ensureDefault() } }
 
     @Test
     fun onboardingHasTheSameStepsAsAndroid() = app(graph(), { OnboardingScreen(onFinished = {}) }) {
@@ -184,6 +190,18 @@ class AppFlowTest {
             back()
             waitFor("Training und Timer")
         }
+    }
+
+    @Test
+    fun warnsBeforeTheSigningExpires() = app(graph(signingEnds = Clock.System.now() + 25.hours), { AppParts() }) {
+        waitFor("sonst startet die App danach nicht mehr")
+        tap("Schon erneuert")
+        check(onAllNodesWithText("Schon erneuert").fetchSemanticsNodes().isEmpty())
+        tap("Mehr")
+        tap("Einstellungen")
+        waitFor("Training und Timer")
+        tap("Versionsübersicht und Patchnotes")
+        waitFor("noch 6 Tage")
     }
 
     @Test

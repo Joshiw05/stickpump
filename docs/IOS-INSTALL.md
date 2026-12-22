@@ -13,6 +13,7 @@ Der erste Release mit iPhone-Datei steht noch aus. Vorher ist die Quelle unten n
 ## Updates und Erneuern
 - Neue Versionen erscheinen in AltStore. In Stickpump führt "Version und Patchnotes" > "Nach Update suchen" direkt dorthin.
 - Mit einer kostenlosen Apple-ID gilt die Signatur 7 Tage. AltStore erneuert sie im Hintergrund, wenn iPhone und Computer im selben WLAN sind und AltServer läuft. Sonst in AltStore "Refresh" antippen.
+- Stickpump warnt vorher: Mitteilung einen Tag vor dem Ablauf und Karte im Dashboard ab zwei Tagen vorher. Hat AltStore schon erneuert, "Schon erneuert" antippen.
 - Ist die Signatur abgelaufen, startet die App nicht mehr. Die Daten bleiben erhalten, solange die App nicht gelöscht wird.
 - Deshalb eine automatische Sicherung einrichten, am besten in iCloud Drive (Einstellungen > Daten und Sicherung).
 - Höchstens drei so installierte Apps sind gleichzeitig möglich.
@@ -21,4 +22,5 @@ Der erste Release mit iPhone-Datei steht noch aus. Vorher ist die Quelle unten n
 Unter Android eine Sicherung erstellen, die Datei auf das iPhone bringen und dort unter "Daten und Sicherung" wiederherstellen.
 
 ## Ungeprüft
+- Ob das Ablaufdatum in der App nach einer Erneuerung durch AltStore stimmt. Bleibt es alt, warnt Stickpump zu früh.
 - Ob Apple Health mit einer kostenlosen Apple-ID über AltStore funktioniert, zeigt erst ein Gerät. Fehlt das Recht, meldet die App Apple Health als nicht verfügbar und läuft sonst normal.

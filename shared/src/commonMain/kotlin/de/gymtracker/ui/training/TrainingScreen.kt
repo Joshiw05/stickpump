@@ -47,6 +47,8 @@ import kotlin.time.Duration.Companion.hours
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import de.gymtracker.LocalAppGraph
+import de.gymtracker.ui.settings.SigningCard
 import kotlinx.datetime.toLocalDateTime
 
 @Composable
@@ -61,6 +63,7 @@ fun TrainingScreen(
     dashboard: DashboardViewModel = appViewModel(),
 ) {
     val unit = LocalWeightUnit.current
+    val signing = LocalAppGraph.current.signing
     val running by viewModel.running.collectAsState()
     val history by viewModel.history.collectAsState()
     val nextDay by viewModel.nextDay.collectAsState()
@@ -91,6 +94,7 @@ fun TrainingScreen(
                 de.gymtracker.ui.nutrition.PartSwitchButton(de.gymtracker.ui.nutrition.AppPart.NUTRITION)
             }
         }
+        signing?.let { item { SigningCard(it) } }
         item {
             val r = running
             if (r != null) {

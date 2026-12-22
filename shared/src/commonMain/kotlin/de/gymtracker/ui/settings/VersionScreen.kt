@@ -50,6 +50,7 @@ fun VersionScreen(onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            LocalAppGraph.current.signing?.let { SigningSection(it) }
             UpdateSection()
             HorizontalDivider()
             Changelog.releases.forEach { r ->
