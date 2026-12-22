@@ -1,35 +1,39 @@
 package de.gymtracker.ui
 
 import androidx.compose.runtime.Composable
-import de.gymtracker.ui.onboarding.OnboardingPage
-import de.gymtracker.ui.onboarding.OnboardingViewModel
+import de.gymtracker.data.update.Updater
+import de.gymtracker.ui.settings.AutoBackupViewModel
 
-/** Bildschirme und Abschnitte, die es nur auf einer Plattform gibt oder die dort anders arbeiten. */
+/**
+ * Was auf jeder Plattform anders arbeitet oder heißt. Beide Apps haben denselben Funktionsumfang, deshalb gibt es hier
+ * bewusst keine Schalter zum Ausblenden. Ausnahme: [rememberDriveConnect].
+ */
 interface PlatformUi {
     /** Versionsname ohne Zusatz, z. B. "4.0.1". */
     val appVersion: String
 
-    /** Name des Gesundheitsdienstes, null = hier (noch) nicht angebunden. */
-    val healthService: String?
+    /** Name des Gesundheitsdienstes. */
+    val healthService: String
+
+    /** Wo man dem Dienst die Freigabe wieder entzieht. */
+    val healthRevokePath: String
+
+    /** Was man tun kann, wenn der Dienst auf dem Gerät fehlt. */
+    val healthMissingHint: String
+
+    /** Beispiele für Orte, die als Sicherungsordner taugen. */
+    val folderExamples: String
 
     /** Gibt es eine Kamera für den Barcode-Scan? */
     val canScan: Boolean
-
-    /** Gibt es die automatische Sicherung in einen Ordner? */
-    val hasAutoBackup: Boolean
-
-    /** Schritte der Einrichtung, die diese Plattform nicht kann. */
-    val hiddenOnboardingPages: Set<OnboardingPage>
-
-    @Composable fun HealthSection()
-    @Composable fun AutoBackupSection()
-
-    /** Suche nach einer neuen Version auf der Seite "Version und Patchnotes". */
-    @Composable fun UpdateSection()
+    val updater: Updater
 
     /** Kamerabild mit [de.gymtracker.ui.nutrition.ScanFrame]. Ohne Erlaubnis erscheint [denied]. */
     @Composable fun BarcodeCamera(active: Boolean, onCode: suspend (String) -> Unit, denied: @Composable (openSettings: () -> Unit) -> Unit)
 
-    /** Inhalt eines Einrichtungsschritts: [OnboardingPage.RESTORE], [OnboardingPage.HEALTH] oder [OnboardingPage.BACKUP]. */
-    @Composable fun OnboardingStep(page: OnboardingPage, viewModel: OnboardingViewModel)
+    /** Fragt die Berechtigungen des Gesundheitsdienstes an. [onResult] bekommt alle danach erteilten. */
+    @Composable fun rememberHealthPermissions(onResult: (Set<String>) -> Unit): (Set<String>) -> Unit
+
+    /** Verbindet direkt mit Google Drive und meldet das Ergebnis an [viewModel]. Null, wenn die Plattform dafür keine Anmeldung hat. */
+    @Composable fun rememberDriveConnect(viewModel: AutoBackupViewModel): ((forRestore: Boolean) -> Unit)?
 }

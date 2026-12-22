@@ -18,9 +18,13 @@ expect fun rememberSaveFile(mimeType: String, onPicked: (PickedFile) -> Unit): (
 @Composable
 expect fun rememberOpenFile(mimeTypes: List<String>, onPicked: (PickedFile) -> Unit): () -> Unit
 
-/** Auswahl eines Videos auf dem Gerät als dauerhafter Verweis. Null, wenn die Plattform das nicht kann. */
+/** Auswahl eines Ordners mit dauerhaftem Zugriff. [onPicked] bekommt die Kennung zum Speichern und den Namen für die Anzeige. */
 @Composable
-expect fun rememberPickVideo(onPicked: (uri: String) -> Unit): (() -> Unit)?
+expect fun rememberPickFolder(onDenied: () -> Unit, onPicked: (uri: String, label: String) -> Unit): () -> Unit
+
+/** Auswahl eines Videos auf dem Gerät als dauerhafter Verweis. */
+@Composable
+expect fun rememberPickVideo(onPicked: (uri: String) -> Unit): () -> Unit
 
 /** Öffnet einen Link oder ein lokales Video in der passenden App. */
 @Composable

@@ -1,9 +1,8 @@
 package de.gymtracker.data.backup
 
-import android.content.Context
-import android.content.SharedPreferences
 import de.gymtracker.core.backup.AutoBackupPlanner
 import de.gymtracker.core.backup.BackupInterval
+import de.gymtracker.data.KeyValueStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,11 +18,10 @@ data class AutoBackupConfig(
 )
 
 /**
- * Eigene SharedPreferences "autobackup". Bewusst NICHT Teil der Sicherung (BackupFormat.PREF_SCHEMA):
+ * Eigene Einstellungsdatei "autobackup". Bewusst NICHT Teil der Sicherung (BackupFormat.PREF_SCHEMA):
  * Der Ordner gehört zu diesem Gerät und dieser Installation, eine wiederhergestellte alte URI wäre wertlos.
  */
-class AutoBackupStore(context: Context) {
-    private val prefs: SharedPreferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+class AutoBackupStore(private val prefs: KeyValueStore) {
     private val state = MutableStateFlow(read())
     val config: StateFlow<AutoBackupConfig> = state.asStateFlow()
     val current: AutoBackupConfig get() = state.value
@@ -37,33 +35,24 @@ class AutoBackupStore(context: Context) {
         lastError = prefs.getString(KEY_ERROR, null),
     )
 
-    fun setFolder(uri: String?, label: String?) {
-        prefs.edit().apply {
-            if (uri == null) { remove(KEY_URI); remove(KEY_LABEL) } else { putString(KEY_URI, uri); putString(KEY_LABEL, label) }
-            remove(KEY_ERROR)
-        }.apply()
+    private fun change(block: KeyValueStore.Editor.() -> Unit) {
+        prefs.edit(block)
         state.value = read()
     }
 
-    fun setInterval(interval: BackupInterval) {
-        prefs.edit().putString(KEY_INTERVAL, interval.name).apply()
-        state.value = read()
+    fun setFolder(uri: String?, label: String?) = change {
+        if (uri == null) remove(KEY_URI) else putString(KEY_URI, uri)
+        if (uri == null || label == null) remove(KEY_LABEL) else putString(KEY_LABEL, label)
+        remove(KEY_ERROR)
     }
 
-    fun setKeep(keep: Int) {
-        prefs.edit().putInt(KEY_KEEP, keep.coerceIn(AutoBackupPlanner.KEEP_RANGE)).apply()
-        state.value = read()
-    }
+    fun setInterval(interval: BackupInterval) = change { putString(KEY_INTERVAL, interval.name) }
 
-    fun recordSuccess(nowMs: Long) {
-        prefs.edit().putLong(KEY_LAST_OK, nowMs).remove(KEY_ERROR).apply()
-        state.value = read()
-    }
+    fun setKeep(keep: Int) = change { putInt(KEY_KEEP, keep.coerceIn(AutoBackupPlanner.KEEP_RANGE)) }
 
-    fun recordError(message: String) {
-        prefs.edit().putString(KEY_ERROR, message).apply()
-        state.value = read()
-    }
+    fun recordSuccess(nowMs: Long) = change { putLong(KEY_LAST_OK, nowMs); remove(KEY_ERROR) }
+
+    fun recordError(message: String) = change { putString(KEY_ERROR, message) }
 
     companion object {
         const val PREFS = "autobackup"

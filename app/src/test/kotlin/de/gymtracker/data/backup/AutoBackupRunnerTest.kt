@@ -22,7 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** Speicher-Ordner im Arbeitsspeicher als Ersatz für SAF. */
-private class FakeFolder : BackupFolder {
+private class FakeFolder : StreamFolder {
     val files = linkedMapOf<String, ByteArray>()
     var failCreate = false
     var failWriteAfterCreate = false
@@ -63,15 +63,19 @@ class AutoBackupRunnerTest {
         folder = FakeFolder()
         runner = AutoBackupRunner(
             store = store,
-            folderOf = { folder },
-            exporter = { out ->
-                if (exportFails) { out.write(1); throw BackupException("Export kaputt") }
-                out.write("zip-${now}".toByteArray())
-                BackupInfo("2026-12-19T10:00:00Z", "1", 12)
-            },
-            restorer = { input -> restored = input.readBytes(); BackupInfo("2026-12-19T10:00:00Z", "1", 1) },
             nowMs = { now },
             zone = { TimeZone.of("UTC") },
+            folderOf = {
+                StreamBackupFolder(
+                    folder,
+                    exporter = { out ->
+                        if (exportFails) { out.write(1); throw BackupException("Export kaputt") }
+                        out.write("zip-${now}".toByteArray())
+                        BackupInfo("2026-12-19T10:00:00Z", "1", 12)
+                    },
+                    restorer = { input -> restored = input.readBytes(); BackupInfo("2026-12-19T10:00:00Z", "1", 1) },
+                )
+            },
         )
     }
 

@@ -1,43 +1,44 @@
 package de.gymtracker
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.viewmodel.InitializerViewModelFactoryBuilder
-import androidx.lifecycle.viewmodel.initializer
+import androidx.compose.runtime.remember
+import androidx.health.connect.client.PermissionController
 import androidx.room.Room
 import de.gymtracker.data.Haptics
 import de.gymtracker.data.RestNotifier
 import de.gymtracker.data.assetSource
 import de.gymtracker.data.backup.AndroidProcessRestarter
-import de.gymtracker.data.backup.AutoBackupRunner
 import de.gymtracker.data.backup.AutoBackupScheduler
-import de.gymtracker.data.backup.AutoBackupStore
 import de.gymtracker.data.backup.AutoBackupWorkerFactory
+import de.gymtracker.data.backup.BackupFolder
 import de.gymtracker.data.backup.BackupManager
+import de.gymtracker.data.backup.DRIVE_TARGET
 import de.gymtracker.data.backup.DriveAuth
+import de.gymtracker.data.backup.DriveBackupFolder
+import de.gymtracker.data.backup.SafBackupFolder
+import de.gymtracker.data.backup.StreamBackupFolder
 import de.gymtracker.data.db.ALL_MIGRATIONS
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.health.HealthConnectClientGateway
-import de.gymtracker.data.health.HealthSettings
-import de.gymtracker.data.health.HealthSyncRepository
-import de.gymtracker.data.health.HealthWorkoutExporter
 import de.gymtracker.data.keyValueStore
 import de.gymtracker.data.nutrition.FoodDatabase
 import de.gymtracker.data.nutrition.open
 import de.gymtracker.data.settings.InstallStore
+import de.gymtracker.data.update.UpdateManager
 import de.gymtracker.ui.PlatformUi
-import de.gymtracker.ui.onboarding.BackupPage
-import de.gymtracker.ui.onboarding.HealthPage
-import de.gymtracker.ui.onboarding.OnboardingGateViewModel
-import de.gymtracker.ui.onboarding.OnboardingPage
-import de.gymtracker.ui.onboarding.OnboardingViewModel
-import de.gymtracker.ui.onboarding.RestorePage
+import de.gymtracker.ui.health.HEALTH_CONNECT
+import de.gymtracker.ui.health.HEALTH_CONNECT_REVOKE
 import de.gymtracker.ui.settings.AutoBackupViewModel
-import de.gymtracker.ui.settings.HealthConnectSection
-import de.gymtracker.ui.settings.HealthConnectViewModel
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-/** Ergänzt [AppGraph] um alles, was es nur unter Android gibt: Health Connect, automatische Sicherung, Update. */
+/** Ergänzt [AppGraph] um alles, was unter Android anders arbeitet: Health Connect, WorkManager, Ordnerzugriff, Update. */
 class AndroidGraph(private val context: Context) : AppGraph() {
     override val db by lazy {
         Room.databaseBuilder(context, GymDatabase::class.java, GymDatabase.NAME).addMigrations(*ALL_MIGRATIONS).build()
@@ -50,46 +51,60 @@ class AndroidGraph(private val context: Context) : AppGraph() {
 
     override val backup by lazy { BackupManager(context, db, settings, AndroidProcessRestarter(context)) }
     private val drive by lazy { DriveAuth(context) }
-    private val backupStore by lazy { AutoBackupStore(context) }
-    private val backupRunner by lazy { AutoBackupRunner(backupStore, backup, drive, context) }
-    val backupScheduler by lazy { AutoBackupScheduler(context, backupStore, AutoBackupWorkerFactory { backupRunner }) }
+    override val backupScheduler by lazy { AutoBackupScheduler(context, backupStore, AutoBackupWorkerFactory { backupRunner }) }
 
-    private val healthGateway by lazy { HealthConnectClientGateway(context) }
-    private val healthSettings by lazy { HealthSettings(context) }
-    val healthSync by lazy { HealthSyncRepository(healthGateway, db.bodyMetricDao(), healthSettings, profile) }
-    val healthWorkouts by lazy { HealthWorkoutExporter(healthGateway, db.sessionDao(), healthSettings) }
+    override fun backupFolder(uri: String): BackupFolder = StreamBackupFolder(
+        if (uri == DRIVE_TARGET) DriveBackupFolder(drive, cacheDir = context.cacheDir) else SafBackupFolder(context, Uri.parse(uri)),
+        exporter = { backup.export(it) },
+        restorer = { backup.restore(it) },
+    )
 
-    private val install by lazy { InstallStore(context) }
+    override fun releaseFolder(uri: String) {
+        runCatching {
+            context.contentResolver.releasePersistableUriPermission(
+                Uri.parse(uri), Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+        }
+    }
 
-    override fun InitializerViewModelFactoryBuilder.registerPlatformViewModels() {
-        initializer { OnboardingGateViewModel(onboarding, install, db.sessionDao(), db.programDao(), db, context) }
-        initializer { AutoBackupViewModel(backupStore, backupRunner, backupScheduler, backup, drive, install, context) }
-        initializer { HealthConnectViewModel(healthSync, healthSettings, profile, healthWorkouts) }
+    override val healthGateway by lazy { HealthConnectClientGateway(context) }
+
+    /** Erste Installation = letzte Aktualisierung. */
+    override val freshInstall
+        get() = runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).let { it.firstInstallTime == it.lastUpdateTime }
+        }.getOrDefault(false)
+
+    override suspend fun wipe() = withContext(Dispatchers.IO) {
+        db.clearAllTables()
+        File(context.applicationInfo.dataDir, "shared_prefs").listFiles().orEmpty().map { it.name.removeSuffix(".xml") }
+            .filter { it != InstallStore.PREFS }
+            .forEach { context.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit() }
     }
 
     override val platform = object : PlatformUi {
         override val appVersion by lazy {
             runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty().substringBefore('-')
         }
-        override val healthService = "Health Connect"
-        override val hasAutoBackup = true
+        override val healthService = HEALTH_CONNECT
+        override val healthRevokePath = HEALTH_CONNECT_REVOKE
+        override val healthMissingHint = "Du kannst es später aus dem Play Store installieren und in den Einstellungen verbinden."
+        override val folderExamples = "Google Drive, Nextcloud, OneDrive oder ein Syncthing-Ordner"
+        override val updater by lazy { UpdateManager(context) }
 
         // FEATURE_CAMERA heißt: Es gibt eine Kamera auf der Rückseite.
         override val canScan by lazy { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA) }
-        override val hiddenOnboardingPages = emptySet<OnboardingPage>()
 
-        @Composable override fun HealthSection() = HealthConnectSection()
-        @Composable override fun AutoBackupSection() = de.gymtracker.ui.settings.AutoBackupSection()
-        @Composable override fun UpdateSection() = de.gymtracker.ui.settings.UpdateSection(appVersion)
         @Composable override fun BarcodeCamera(active: Boolean, onCode: suspend (String) -> Unit, denied: @Composable (openSettings: () -> Unit) -> Unit) =
             de.gymtracker.ui.nutrition.BarcodeCamera(active, onCode, denied)
 
         @Composable
-        override fun OnboardingStep(page: OnboardingPage, viewModel: OnboardingViewModel) = when (page) {
-            OnboardingPage.RESTORE -> RestorePage()
-            OnboardingPage.HEALTH -> HealthPage(viewModel)
-            OnboardingPage.BACKUP -> BackupPage()
-            else -> Unit
+        override fun rememberHealthPermissions(onResult: (Set<String>) -> Unit): (Set<String>) -> Unit {
+            val launcher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract(), onResult)
+            return remember(launcher) { { launcher.launch(it) } }
         }
+
+        @Composable
+        override fun rememberDriveConnect(viewModel: AutoBackupViewModel) = de.gymtracker.ui.settings.rememberDriveConnect(drive, viewModel)
     }
 }

@@ -122,14 +122,14 @@ fun BodyDataScreen(
                     AppCard(Modifier.fillMaxWidth()) {
                         Text("Noch keine Körperdaten", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Trag dein Gewicht selbst ein" + (health?.let { " oder verbinde $it" } ?: "") + ", dann erscheinen hier Verlauf und Messungen.",
+                            "Trag dein Gewicht selbst ein oder verbinde $health, dann erscheinen hier Verlauf und Messungen.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = { showAdd = true }) { Text("Gewicht eintragen") }
-                            health?.let { OutlinedButton(onClick = onOpenSettings) { Text(it) } }
+                            OutlinedButton(onClick = onOpenSettings) { Text(health) }
                         }
                     }
                 }
@@ -368,7 +368,7 @@ private fun EntryRow(e: BodyMetricEntity, unit: WeightUnit, onDelete: () -> Unit
                 )
                 Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    if (e.source == MetricSource.HEALTH_CONNECT) "Health Connect" else "Manuell",
+                    if (e.source == MetricSource.HEALTH_CONNECT) LocalAppGraph.current.platform.healthService else "Manuell",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

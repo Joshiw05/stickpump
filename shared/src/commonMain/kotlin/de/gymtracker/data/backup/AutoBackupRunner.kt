@@ -1,10 +1,7 @@
 package de.gymtracker.data.backup
 
-import android.content.Context
-import android.net.Uri
 import de.gymtracker.core.backup.AutoBackupPlanner
-import java.io.InputStream
-import java.io.OutputStream
+import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -20,27 +17,14 @@ sealed interface AutoBackupResult {
 
 /**
  * Führt die automatische Sicherung in den gewählten Ordner aus, räumt alte Sicherungen auf und stellt aus dem Ordner wieder her.
- * Die ZIP-Erzeugung und die strenge Prüfung beim Wiederherstellen liegen unverändert im [BackupManager].
+ * Die ZIP-Erzeugung und die strenge Prüfung beim Wiederherstellen liegen im [BackupService] der Plattform.
  */
-class AutoBackupRunner internal constructor(
+class AutoBackupRunner(
     private val store: AutoBackupStore,
+    private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
     private val folderOf: (String) -> BackupFolder,
-    private val exporter: suspend (OutputStream) -> BackupInfo,
-    private val restorer: suspend (InputStream) -> BackupInfo,
-    private val nowMs: () -> Long,
-    private val zone: () -> TimeZone,
 ) {
-    constructor(store: AutoBackupStore, backup: BackupManager, drive: DriveAuth, context: Context) : this(
-        store = store,
-        folderOf = {
-            if (it == DriveBackupFolder.STORE_ID) DriveBackupFolder(drive, cacheDir = context.cacheDir) else SafBackupFolder(context, Uri.parse(it))
-        },
-        exporter = { backup.export(it) },
-        restorer = { backup.restore(it) },
-        nowMs = { System.currentTimeMillis() },
-        zone = { TimeZone.currentSystemDefault() },
-    )
-
     private val lock = Mutex()
 
     /** [force] ignoriert das Intervall (Jetzt sichern, nach dem Training). */
@@ -54,14 +38,14 @@ class AutoBackupRunner internal constructor(
         try {
             val name = AutoBackupPlanner.fileName(Instant.fromEpochMilliseconds(now).toLocalDateTime(zone()))
             val entry = folder.create(name).also { created = it }
-            val info = folder.openForWrite(entry).use { exporter(it) }
+            val info = folder.export(entry)
             val deleted = rotate(folder, config.keep)
             store.recordSuccess(now)
             AutoBackupResult.Success(entry.name, info.bytes, deleted)
         } catch (e: Exception) {
             // Unvollständige Datei nicht liegen lassen, sonst könnte sie später als Sicherung erscheinen.
             created?.let { runCatching { folder.delete(it) } }
-            val message = (e as? BackupException)?.message ?: "Automatische Sicherung fehlgeschlagen: ${e.message ?: e.javaClass.simpleName}"
+            val message = (e as? BackupException)?.message ?: "Automatische Sicherung fehlgeschlagen: ${e.message ?: e::class.simpleName}"
             store.recordError(message)
             AutoBackupResult.Failed(message)
         }
@@ -86,11 +70,11 @@ class AutoBackupRunner internal constructor(
         return AutoBackupPlanner.newestFirst(byName.keys.toList()).mapNotNull { byName[it] }
     }
 
-    /** Stellt aus einer Sicherung im Ordner wieder her (strenge Prüfung und before-restore.zip im [BackupManager]). */
+    /** Stellt aus einer Sicherung im Ordner wieder her (strenge Prüfung und before-restore.zip im [BackupService]). */
     suspend fun restoreFrom(entry: FolderEntry): BackupInfo =
         restoreFrom(store.current.folderUri ?: throw BackupException("Kein Sicherungsordner gewählt."), entry)
 
     suspend fun restoreFrom(uri: String, entry: FolderEntry): BackupInfo = lock.withLock {
-        folderOf(uri).openForRead(entry).use { restorer(it) }
+        folderOf(uri).restore(entry)
     }
 }

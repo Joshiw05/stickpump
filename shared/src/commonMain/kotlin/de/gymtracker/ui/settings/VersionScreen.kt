@@ -50,7 +50,7 @@ fun VersionScreen(onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            platform.UpdateSection()
+            UpdateSection()
             HorizontalDivider()
             Changelog.releases.forEach { r ->
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

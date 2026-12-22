@@ -78,7 +78,7 @@ import de.gymtracker.ui.plans.label
 import kotlinx.datetime.format
 
 /**
- * Erststart: Begrüßung, Sicherung wiederherstellen, App-Teile, Mann/Frau, Trainingsplan, Health Connect, Ernährung, Sicherung, fertig.
+ * Erststart: Begrüßung, Sicherung wiederherstellen, App-Teile, Mann/Frau, Trainingsplan, Gesundheitsdienst, Ernährung, Sicherung, fertig.
  * "Überspringen" springt über den aktuellen Schritt; Mann/Frau und die Angaben zur gewählten Ernährung sind Pflicht (siehe [OnboardingFlow]).
  */
 @Composable
@@ -90,7 +90,7 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = ap
     val setup by nutrition.form.collectAsState()
     val preview by nutrition.preview.collectAsState()
     val platform = LocalAppGraph.current.platform
-    val pages = OnboardingFlow.pages(parts, platform.hiddenOnboardingPages)
+    val pages = OnboardingFlow.pages(parts)
     val current = pages[page.coerceIn(pages.indices)]
     fun go(to: Int) {
         forward = to > page
@@ -101,7 +101,7 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = ap
         if (AppPart.NUTRITION in parts) nutrition.finish(done) else done()
     }
     androidx.compose.runtime.LaunchedEffect(current) {
-        // Erst hier laden: Health Connect kann das Gewicht auf der Seite davor geliefert haben.
+        // Erst hier laden: Der Gesundheitsdienst kann das Gewicht auf der Seite davor geliefert haben.
         if (current == OnboardingPage.NUTRITION_GOAL) nutrition.load()
         if (current == OnboardingPage.NUTRITION_TARGET) nutrition.loadPreview()
     }
@@ -129,7 +129,9 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = ap
                     val shown = pages[p.coerceIn(pages.indices)]
                     when (shown) {
                         OnboardingPage.WELCOME -> WelcomePage(platform)
-                        OnboardingPage.RESTORE, OnboardingPage.HEALTH, OnboardingPage.BACKUP -> platform.OnboardingStep(shown, viewModel)
+                        OnboardingPage.RESTORE -> RestorePage()
+                        OnboardingPage.HEALTH -> HealthPage(viewModel)
+                        OnboardingPage.BACKUP -> BackupPage()
                         OnboardingPage.PARTS -> PartsPage(parts, viewModel::togglePart)
                         OnboardingPage.ABOUT -> AboutPage(viewModel, onSex = { viewModel.setSex(it); nutrition.setSex(it) })
                         OnboardingPage.PLAN -> PlanPage(viewModel)
@@ -178,10 +180,8 @@ private fun WelcomePage(platform: PlatformUi) {
         style = MaterialTheme.typography.bodyLarge,
     )
     Text(
-        "In wenigen kurzen Schritten richten wir ein: Training und Ernährung, wie du magst" +
-            (platform.healthService?.let { ", die Verbindung zu $it" } ?: "") +
-            (if (OnboardingPage.BACKUP in platform.hiddenOnboardingPages) "." else " und eine Sicherung deiner Daten.") +
-            (if (OnboardingPage.RESTORE in platform.hiddenOnboardingPages) "" else " Hast du Stickpump schon benutzt, holst du im nächsten Schritt deine letzte Sicherung zurück."),
+        "In wenigen kurzen Schritten richten wir ein: Training und Ernährung, wie du magst, die Verbindung zu ${platform.healthService} " +
+            "und eine Sicherung deiner Daten. Hast du Stickpump schon benutzt, holst du im nächsten Schritt deine letzte Sicherung zurück.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

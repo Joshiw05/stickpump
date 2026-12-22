@@ -7,39 +7,40 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import de.gymtracker.core.release.RemoteRelease
 import de.gymtracker.core.release.UpdateCheck
-import de.gymtracker.core.release.UpdateStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
-class UpdateException(message: String, cause: Throwable? = null) : Exception(message, cause)
-
 /**
- * Prüft die GitHub-Releases auf eine neuere Version, lädt die APK und startet den System-Installer.
- * Es wird nur auf ausdrücklichen Tastendruck im Versionsbildschirm Kontakt zu GitHub aufgenommen.
+ * Lädt die APK eines Releases und startet den System-Installer.
  * Die Installation selbst übernimmt Android; es akzeptiert nur Updates mit derselben Signatur.
  */
-class UpdateManager(private val context: Context) {
+class UpdateManager(private val context: Context) : Updater() {
+    override val suffix = ".apk"
+    override val installLabel = "Herunterladen und installieren"
+    override val installHint = "Die APK kommt aus den GitHub-Releases dieser App. Android prüft die Signatur und installiert nur Updates mit " +
+        "demselben Schlüssel. Deine Daten bleiben erhalten."
 
-    suspend fun check(current: String): UpdateStatus = withContext(Dispatchers.IO) {
-        val body = get("https://api.github.com/repos/Joshiw05/stickpump/releases?per_page=30")
-        UpdateCheck.evaluate(current, parse(body))
+    override suspend fun install(release: RemoteRelease, onProgress: (Float) -> Unit) {
+        if (!canInstall()) {
+            openInstallPermissionSettings()
+            throw UpdateException("Bitte erlaube Stickpump in den folgenden Einstellungen das Installieren von Apps und tippe danach erneut auf Installieren.")
+        }
+        install(download(release, onProgress))
     }
 
-    /** [onProgress] bekommt Werte von 0 bis 1 (oder -1, wenn die Größe unbekannt ist). */
-    suspend fun download(release: RemoteRelease, onProgress: (Float) -> Unit): File = withContext(Dispatchers.IO) {
-        val url = requireNotNull(release.apkUrl)
-        require(UpdateCheck.isTrustedApkUrl(url)) { "Unerwartete Download-Adresse" }
+    private suspend fun download(release: RemoteRelease, onProgress: (Float) -> Unit): File = withContext(Dispatchers.IO) {
+        val url = requireNotNull(release.fileUrl)
+        require(UpdateCheck.isTrustedUrl(url, suffix)) { "Unerwartete Download-Adresse" }
         val dir = File(context.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
         val target = File(dir, "Stickpump-${release.version}.apk")
         val conn = open(url)
         try {
             check(conn)
-            val total = conn.contentLengthLong.takeIf { it > 0 } ?: release.apkSize
+            val total = conn.contentLengthLong.takeIf { it > 0 } ?: release.fileSize
             var done = 0L
             conn.inputStream.use { input ->
                 target.outputStream().use { out ->
@@ -67,17 +68,17 @@ class UpdateManager(private val context: Context) {
     }
 
     /** Darf die App APKs installieren? Ab Android 8 ist das eine Freigabe pro App. */
-    fun canInstall(): Boolean = context.packageManager.canRequestPackageInstalls()
+    private fun canInstall(): Boolean = context.packageManager.canRequestPackageInstalls()
 
     /** Öffnet die Systemeinstellung, in der man dieser App das Installieren erlaubt. */
-    fun openInstallPermissionSettings() {
+    private fun openInstallPermissionSettings() {
         context.startActivity(
             Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
     }
 
-    fun install(apk: File) {
+    private fun install(apk: File) {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", apk)
         context.startActivity(
             Intent(Intent.ACTION_VIEW)
@@ -86,33 +87,12 @@ class UpdateManager(private val context: Context) {
         )
     }
 
-    private fun parse(body: String): List<RemoteRelease> {
-        val arr = JSONArray(body)
-        return (0 until arr.length()).map { i ->
-            val o = arr.getJSONObject(i)
-            val assets = o.optJSONArray("assets") ?: JSONArray()
-            val apk = (0 until assets.length()).map { assets.getJSONObject(it) }
-                .filter { it.optString("name").endsWith(".apk") }
-                // Bevorzugt die versionierte Datei, nicht den wandernden "Stickpump.apk"-Alias.
-                .sortedBy { if (it.optString("name") == "Stickpump.apk") 1 else 0 }
-                .firstOrNull()
-            RemoteRelease(
-                tag = o.optString("tag_name"),
-                draft = o.optBoolean("draft"),
-                prerelease = o.optBoolean("prerelease"),
-                apkUrl = apk?.optString("browser_download_url")?.takeIf { it.isNotBlank() },
-                apkSize = apk?.optLong("size") ?: 0L,
-                notes = o.optString("body"),
-            )
-        }
-    }
-
-    private fun get(url: String): String {
+    override suspend fun get(url: String): String = withContext(Dispatchers.IO) {
         val conn = open(url)
         try {
             conn.setRequestProperty("Accept", "application/vnd.github+json")
             check(conn)
-            return conn.inputStream.use { it.readBytes().decodeToString() }
+            conn.inputStream.use { it.readBytes().decodeToString() }
         } catch (e: IOException) {
             throw UpdateException("GitHub ist nicht erreichbar. Bitte Internetverbindung prüfen.", e)
         } finally {
@@ -140,12 +120,6 @@ class UpdateManager(private val context: Context) {
             throw UpdateException("GitHub ist nicht erreichbar. Bitte Internetverbindung prüfen.", e)
         }
         if (code in 200..299) return
-        throw UpdateException(
-            when (code) {
-                403, 429 -> "GitHub begrenzt gerade die Anfragen. Bitte später erneut versuchen."
-                404 -> "Release nicht gefunden."
-                else -> "GitHub hat mit Fehler $code geantwortet."
-            },
-        )
+        throw httpError(code)
     }
 }

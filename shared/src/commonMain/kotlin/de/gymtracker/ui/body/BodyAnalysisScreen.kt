@@ -127,7 +127,7 @@ fun BodyAnalysisScreen(onBack: () -> Unit, viewModel: BodyAnalysisViewModel = ap
                         Text("Noch zu wenige Daten", style = MaterialTheme.typography.titleMedium)
                         Text(
                             "Für die Analyse braucht es Gewichtsmessungen über mehrere Wochen. Trag dein Gewicht unter Körperdaten ein" +
-                                (health?.let { " oder verbinde $it." } ?: "."),
+                                " oder verbinde $health.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

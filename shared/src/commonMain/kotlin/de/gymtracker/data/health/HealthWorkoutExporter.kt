@@ -26,7 +26,7 @@ sealed interface WorkoutExportResult {
  * die seit dem letzten erfolgreichen Schreiben beendet wurden.
  */
 class HealthWorkoutExporter(
-    private val gateway: HealthConnectGateway,
+    private val gateway: HealthGateway,
     private val sessions: SessionDao,
     private val settings: HealthSettings,
 ) {
@@ -48,10 +48,8 @@ class HealthWorkoutExporter(
             gateway.writeWorkouts(records)
             settings.lastWorkoutExportMs = now.toEpochMilliseconds()
             WorkoutExportResult.Written(records.size)
-        } catch (e: SecurityException) {
-            WorkoutExportResult.NoPermission
         } catch (e: Exception) {
-            WorkoutExportResult.Failed(e.message ?: e.javaClass.simpleName)
+            if (gateway.isDenied(e)) WorkoutExportResult.NoPermission else WorkoutExportResult.Failed(e.message ?: e::class.simpleName.orEmpty())
         }
     }
 

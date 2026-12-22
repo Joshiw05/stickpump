@@ -16,43 +16,11 @@ import java.time.ZoneId
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 
-enum class HcAvailability { AVAILABLE, UPDATE_REQUIRED, UNAVAILABLE }
-
-/**
- * Ein beendetes Training für Health Connect. [clientRecordId] macht das Schreiben idempotent:
- * Health Connect ersetzt einen Eintrag mit gleicher ID, wenn [version] größer ist, sonst bleibt er unverändert.
- */
-data class WorkoutRecord(
-    val clientRecordId: String,
-    val version: Long,
-    val title: String,
-    val start: Instant,
-    val end: Instant,
-    /** Nachgetragen statt live aufgezeichnet. */
-    val manualEntry: Boolean,
-)
-
-/** Dünne Schicht über Health Connect, damit Repository und Tests ohne Health Connect laufen. */
-interface HealthConnectGateway {
-    fun availability(): HcAvailability
-    val permissions: Set<String>
-    /** Berechtigung für Daten älter als 30 Tage; null, wenn Health Connect sie auf dem Gerät nicht kennt. */
-    val historyPermission: String? get() = null
-    suspend fun grantedPermissions(): Set<String>
-
-    /** Liest Gewicht und Körperfett im Zeitraum [from, to) vollständig (mit Paginierung). */
-    suspend fun read(from: Instant, to: Instant): List<BodyMetricSample>
-
-    /** Schreibrecht für Trainings (ExerciseSessionRecord); null, wenn der Gateway nicht schreiben kann. */
-    val workoutWritePermission: String? get() = null
-
-    /** Schreibt Trainings als Krafttraining-Einheiten. */
-    suspend fun writeWorkouts(records: List<WorkoutRecord>) {}
-}
-
 class HealthConnectClientGateway(
     private val context: Context,
-) : HealthConnectGateway {
+) : HealthGateway {
+
+    override fun isDenied(e: Exception) = e is SecurityException
 
     override val permissions: Set<String> = setOf(
         HealthPermission.getReadPermission(WeightRecord::class),

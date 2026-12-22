@@ -28,18 +28,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.gymtracker.ui.settings.rememberHealthConnectSetup
+import de.gymtracker.LocalAppGraph
+import de.gymtracker.ui.settings.rememberHealthSetup
 
 /**
- * Nach einer Wiederherstellung (Google Drive, Ordner oder Android-Sicherung): Health-Connect-Berechtigungen gehören zum Gerät und
+ * Nach einer Wiederherstellung (Google Drive, Ordner oder Android-Sicherung): Health-Berechtigungen gehören zum Gerät und
  * kommen nicht mit der Sicherung. Dieser Schritt lässt sich nicht überspringen; "Weiter" geht erst, wenn der Dialog von
- * Health Connect gezeigt wurde (oder Health Connect fehlt). Was dort erlaubt wird, entscheidet der Nutzer.
+ * der Gesundheitsdienst gezeigt wurde (oder der Gesundheitsdienst fehlt). Was dort erlaubt wird, entscheidet der Nutzer.
  */
 @Composable
 fun HealthConsentScreen(onDone: () -> Unit) {
+    val platform = LocalAppGraph.current.platform
+    val name = platform.healthService
     var asked by rememberSaveable { mutableStateOf(false) }
     var result by androidx.compose.runtime.remember { mutableStateOf<HealthSetupResult?>(null) }
-    val setup = rememberHealthConnectSetup(onResult = { result = it; asked = true })
+    val setup = rememberHealthSetup(onResult = { result = it; asked = true })
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
             Column(
@@ -48,10 +51,10 @@ fun HealthConsentScreen(onDone: () -> Unit) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(Icons.Outlined.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
-                    Text("Health Connect erlauben", style = MaterialTheme.typography.headlineSmall)
+                    Text("$name erlauben", style = MaterialTheme.typography.headlineSmall)
                 }
                 Text(
-                    "Deine Daten sind wiederhergestellt. Die Erlaubnis für Health Connect gehört aber zu diesem Gerät und muss hier neu erteilt werden, " +
+                    "Deine Daten sind wiederhergestellt. Die Erlaubnis für $name gehört aber zu diesem Gerät und muss hier neu erteilt werden, " +
                         "damit Stickpump Körpergewicht und Körperfett übernehmen und Trainings eintragen darf.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -62,9 +65,9 @@ fun HealthConsentScreen(onDone: () -> Unit) {
                 )
                 val r = result
                 when {
-                    !asked -> Button(onClick = setup, modifier = Modifier.fillMaxWidth()) { Text("Mit Health Connect verbinden") }
+                    !asked -> Button(onClick = setup, modifier = Modifier.fillMaxWidth()) { Text("Mit $name verbinden") }
                     r?.available == false -> Text(
-                        "Health Connect ist auf diesem Gerät nicht verfügbar. Du kannst es später installieren und in den Einstellungen verbinden.",
+                        "$name ist auf diesem Gerät nicht verfügbar. ${platform.healthMissingHint}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -74,7 +77,7 @@ fun HealthConsentScreen(onDone: () -> Unit) {
                     }
                     r != null -> {
                         if (r.readGranted) Done("Körperdaten werden übernommen.")
-                        if (r.writeGranted) Done("Trainings werden in Health Connect eingetragen.")
+                        if (r.writeGranted) Done("Trainings werden in $name eingetragen.")
                     }
                     else -> OutlinedButton(onClick = setup) { Text("Erneut fragen") }
                 }

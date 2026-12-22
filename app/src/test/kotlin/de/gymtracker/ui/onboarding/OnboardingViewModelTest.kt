@@ -10,6 +10,8 @@ import de.gymtracker.core.stats.Sex
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.repo.ProgramRepository
 import de.gymtracker.data.seed.ExerciseSeeder
+import de.gymtracker.data.keyValueStore
+import de.gymtracker.data.settings.InstallStore
 import de.gymtracker.data.settings.OnboardingStore
 import de.gymtracker.data.settings.SettingsStore
 import de.gymtracker.data.settings.StartArea
@@ -137,8 +139,15 @@ class OnboardingGateTest {
     }
 
     private fun gate() = OnboardingGateViewModel(
-        OnboardingStore(ctx), de.gymtracker.data.settings.InstallStore(ctx), db.sessionDao(), db.programDao(), db, ctx,
+        OnboardingStore(ctx), install(), db.sessionDao(), db.programDao(), db, wipe = ::wipe,
     )
+
+    private fun install() = InstallStore(ctx.keyValueStore(InstallStore.PREFS), freshInstall = true)
+
+    private fun wipe() {
+        db.clearAllTables()
+        ctx.getSharedPreferences(OnboardingStore.PREFS, Context.MODE_PRIVATE).edit().clear().commit()
+    }
 
     @Test
     fun restoredDataOnFreshInstallAsksBeforeImport() = runTest {
@@ -164,9 +173,9 @@ class OnboardingGateTest {
     @Test
     fun restoreInOnboardingRequiresHealthConsentAfterRestart() = runTest {
         // Wie nach "Letzte Sicherung laden": Daten da, Merker gesetzt, App neu gestartet
-        de.gymtracker.data.settings.InstallStore(ctx).markKnown()
+        install().markKnown()
         ProgramRepository(db).createProgram("Alt", de.gymtracker.core.model.ProgramGoal.HYPERTROPHY, Instant.fromEpochMilliseconds(0))
-        de.gymtracker.data.settings.InstallStore(ctx).setHealthConsentPending(true)
+        install().setHealthConsentPending(true)
         val g = gate()
         g.needed.first { it != null }
         assertEquals(false, g.needed.value)
@@ -183,7 +192,7 @@ class OnboardingGateTest {
         wiped.await()
         assertEquals(0, db.programDao().programCount())
         assertFalse(OnboardingStore(ctx).done)
-        assertTrue(de.gymtracker.data.settings.InstallStore(ctx).known)
+        assertTrue(install().known)
     }
 
     @Test

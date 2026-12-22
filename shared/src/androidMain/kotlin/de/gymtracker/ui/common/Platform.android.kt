@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -53,7 +54,22 @@ actual fun rememberOpenFile(mimeTypes: List<String>, onPicked: (PickedFile) -> U
 }
 
 @Composable
-actual fun rememberPickVideo(onPicked: (uri: String) -> Unit): (() -> Unit)? {
+actual fun rememberPickFolder(onDenied: () -> Unit, onPicked: (uri: String, label: String) -> Unit): () -> Unit {
+    val resolver = LocalContext.current.contentResolver
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        try {
+            resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            onPicked(uri.toString(), DocumentsContract.getTreeDocumentId(uri).substringAfter(':').ifBlank { uri.authority.orEmpty() })
+        } catch (e: SecurityException) {
+            onDenied()
+        }
+    }
+    return { launcher.launch(null) }
+}
+
+@Composable
+actual fun rememberPickVideo(onPicked: (uri: String) -> Unit): () -> Unit {
     val resolver = LocalContext.current.contentResolver
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {

@@ -24,7 +24,8 @@ class OnboardingGateViewModel(
     private val sessions: SessionDao,
     private val programDao: ProgramDao,
     private val db: de.gymtracker.data.db.GymDatabase,
-    private val context: android.content.Context,
+    /** Löscht alle Daten und Einstellungen. */
+    private val wipe: suspend () -> Unit,
 ) : ViewModel() {
     private val _needed = MutableStateFlow<Boolean?>(null)
     val needed: StateFlow<Boolean?> = _needed.asStateFlow()
@@ -77,13 +78,7 @@ class OnboardingGateViewModel(
      */
     fun startFresh(onWiped: () -> Unit) {
         viewModelScope.launch {
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                db.clearAllTables()
-                val dir = java.io.File(context.applicationInfo.dataDir, "shared_prefs")
-                dir.listFiles()?.map { it.name.removeSuffix(".xml") }
-                    ?.filter { it != de.gymtracker.data.settings.InstallStore.PREFS }
-                    ?.forEach { context.getSharedPreferences(it, android.content.Context.MODE_PRIVATE).edit().clear().commit() }
-            }
+            wipe()
             _restored.value = null
             onWiped()
         }

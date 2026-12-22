@@ -29,7 +29,7 @@ class DriveBackupFolder(
     private val tokens: DriveTokenProvider,
     private val apiBase: String = "https://www.googleapis.com",
     private val cacheDir: java.io.File,
-) : BackupFolder {
+) : StreamFolder {
 
     override suspend fun list(): List<FolderEntry> = withContext(Dispatchers.IO) {
         val out = mutableListOf<FolderEntry>()
@@ -168,9 +168,6 @@ class DriveBackupFolder(
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
     companion object {
-        /** Wert im Store statt einer Ordner-URI. */
-        const val STORE_ID = "drive:appdata"
-        const val LABEL = "Google Drive (App-Daten)"
         const val SCOPE = "https://www.googleapis.com/auth/drive.appdata"
     }
 }

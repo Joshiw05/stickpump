@@ -1,10 +1,5 @@
 package de.gymtracker.ui.settings
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -32,10 +27,15 @@ import androidx.compose.ui.unit.dp
 import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.core.backup.AutoBackupPlanner
 import de.gymtracker.core.backup.BackupInterval
-import de.gymtracker.data.backup.DriveBackupFolder
+import de.gymtracker.core.time.GermanDate
+import de.gymtracker.data.backup.DRIVE_TARGET
 import de.gymtracker.data.backup.FolderEntry
-import java.text.DateFormat
-import java.util.Date
+import de.gymtracker.LocalAppGraph
+import de.gymtracker.ui.common.rememberPickFolder
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format
+import kotlinx.datetime.toLocalDateTime
 
 /**
  * Abschnitt "Automatische Sicherung" in den Einstellungen: Ordner (Google Drive, Nextcloud, lokaler Ordner),
@@ -49,18 +49,16 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = appViewModel()) {
     var confirmRestore by remember { mutableStateOf<FolderEntry?>(null) }
     val busy = ui is AutoBackupUi.Working
 
-    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
-        uri?.let(viewModel::setFolder)
-    }
-
-    DriveConsentLauncher(viewModel)
+    val pickFolder = rememberPickFolder(onDenied = viewModel::folderDenied, onPicked = viewModel::setFolder)
+    val connectDrive = LocalAppGraph.current.platform.rememberDriveConnect(viewModel)
 
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            "Sichert automatisch in einen Ordner deiner Wahl, z. B. in Google Drive, Nextcloud oder einen Syncthing-Ordner. " +
+            "Sichert automatisch in einen Ordner deiner Wahl, z. B. in ${LocalAppGraph.current.platform.folderExamples}. " +
                 "Es gibt keinen Server der App. Nach einer Neuinstallation denselben Ordner wählen und " +
-                "„Aus Ordner wiederherstellen“ antippen. Optional geht es auch direkt über dein Google-Konto: Die Sicherungen liegen dann " +
-                "in einem versteckten App-Bereich deines Google Drive, den nur diese App lesen kann. Ohne Verbindung bleibt die App offline.",
+                "„Aus Ordner wiederherstellen“ antippen." +
+                if (connectDrive == null) "" else " Optional geht es auch direkt über dein Google-Konto: Die Sicherungen liegen dann " +
+                    "in einem versteckten App-Bereich deines Google Drive, den nur diese App lesen kann. Ohne Verbindung bleibt die App offline.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -70,14 +68,14 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = appViewModel()) {
                 style = MaterialTheme.typography.bodyMedium,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(enabled = !busy, onClick = { pickFolder.launch(null) }) { Text("Ordner wählen") }
-                OutlinedButton(enabled = !busy, onClick = viewModel::connectDrive) { Text("Mit Google Drive verbinden") }
+                OutlinedButton(enabled = !busy, onClick = pickFolder) { Text("Ordner wählen") }
+                if (connectDrive != null) OutlinedButton(enabled = !busy, onClick = { connectDrive(false) }) { Text("Mit Google Drive verbinden") }
             }
         } else {
             ListItem(
-                headlineContent = { Text(if (config.folderUri == DriveBackupFolder.STORE_ID) "Sicherungsziel" else "Sicherungsordner") },
+                headlineContent = { Text(if (config.folderUri == DRIVE_TARGET) "Sicherungsziel" else "Sicherungsordner") },
                 supportingContent = { Text(config.folderLabel ?: config.folderUri.orEmpty()) },
-                modifier = Modifier.clickable(enabled = !busy) { if (config.folderUri == DriveBackupFolder.STORE_ID) viewModel.connectDrive() else pickFolder.launch(null) },
+                modifier = Modifier.clickable(enabled = !busy) { if (config.folderUri == DRIVE_TARGET) connectDrive?.invoke(false) else pickFolder() },
             )
             Text("Intervall", style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -99,7 +97,7 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = appViewModel()) {
                 ) { Text("+") }
             }
             Text(
-                config.lastSuccessMs?.let { "Letzte Sicherung: " + DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it)) }
+                config.lastSuccessMs?.let { "Letzte Sicherung: " + Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault()).format(GermanDate.dateTime) }
                     ?: "Noch keine Sicherung erstellt.",
                 style = MaterialTheme.typography.bodySmall,
             )
@@ -167,20 +165,5 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = appViewModel()) {
             confirmButton = { TextButton(onClick = { confirmRestore = null; viewModel.restore(e) }) { Text("Wiederherstellen") } },
             dismissButton = { TextButton(onClick = { confirmRestore = null }) { Text("Abbrechen") } },
         )
-    }
-}
-
-/** Startet den Google-Zustimmungsdialog, sobald das ViewModel ihn anfordert (Einstellungen und Onboarding). */
-@Composable
-fun DriveConsentLauncher(viewModel: AutoBackupViewModel) {
-    val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
-        viewModel.onDriveConsentResult(r.data)
-    }
-    val pendingConsent by viewModel.driveConsent.collectAsState()
-    LaunchedEffect(pendingConsent) {
-        pendingConsent?.let {
-            consent.launch(IntentSenderRequest.Builder(it).build())
-            viewModel.onDriveConsentLaunched()
-        }
     }
 }

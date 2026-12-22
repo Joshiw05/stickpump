@@ -25,7 +25,8 @@ private class FakeGateway(
     var availability: HcAvailability = HcAvailability.AVAILABLE,
     var granted: Set<String> = setOf("W", "F"),
     var data: List<BodyMetricSample> = emptyList(),
-) : HealthConnectGateway {
+) : HealthGateway {
+    override fun isDenied(e: Exception) = e is SecurityException
     var lastRange: Pair<Instant, Instant>? = null
     override var historyPermission: String? = null
     var fail: Exception? = null

@@ -237,15 +237,11 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
             }
         }
 
-        if (platform.hasAutoBackup) {
-            SectionTitle("Automatische Sicherung")
-            platform.AutoBackupSection()
-        }
+        SectionTitle("Automatische Sicherung")
+        AutoBackupSection()
 
-        platform.healthService?.let {
-            SectionTitle(it)
-            platform.HealthSection()
-        }
+        SectionTitle(platform.healthService)
+        HealthSection()
     }
 
     if (confirmRestore) {
@@ -299,11 +295,11 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
     }
 }
 
-/** Health Connect. */
+/** Health Connect oder Apple Health. */
 @Composable
 fun HealthSettingsScreen(onBack: () -> Unit) {
     val platform = LocalAppGraph.current.platform
-    SettingsPage(platform.healthService.orEmpty(), onBack) {
-        platform.HealthSection()
+    SettingsPage(platform.healthService, onBack) {
+        HealthSection()
     }
 }

@@ -40,9 +40,9 @@ class AutoBackupScheduler(
     private val context: Context,
     private val store: AutoBackupStore,
     private val factory: AutoBackupWorkerFactory,
-) {
+) : BackupScheduler {
     /** Aktualisiert die Planung passend zur Konfiguration (Ordner gesetzt: periodisch, sonst abbrechen). */
-    fun sync() {
+    override fun sync() {
         val wm = workManager()
         val config = store.current
         if (config.folderUri == null) {
@@ -56,7 +56,7 @@ class AutoBackupScheduler(
     }
 
     /** Sicherung kurz nach einem beendeten Training; mehrere Trainings hintereinander werden zusammengefasst. */
-    fun backupAfterWorkout() {
+    override fun backupAfterWorkout() {
         if (store.current.folderUri == null) return
         val request = OneTimeWorkRequestBuilder<AutoBackupWorker>()
             .setInitialDelay(AFTER_WORKOUT_DELAY_MIN, TimeUnit.MINUTES)

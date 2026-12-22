@@ -8,11 +8,8 @@ import kotlinx.coroutines.withContext
 import java.io.InputStream
 import java.io.OutputStream
 
-/** Eine Datei im Sicherungsordner. [id] ist bei SAF die Dokument-URI. */
-data class FolderEntry(val name: String, val id: String, val size: Long, val modifiedMs: Long)
-
-/** Zugriff auf den vom Nutzer gewählten Sicherungsordner. Abstrahiert, damit die Logik ohne SAF testbar ist. */
-interface BackupFolder {
+/** Ordner, dessen Dateien als Datenströme gelesen und geschrieben werden. */
+interface StreamFolder {
     suspend fun list(): List<FolderEntry>
     suspend fun create(name: String): FolderEntry
     suspend fun openForWrite(entry: FolderEntry): OutputStream
@@ -20,8 +17,21 @@ interface BackupFolder {
     suspend fun delete(entry: FolderEntry)
 }
 
+/** Verbindet einen [StreamFolder] mit dem [BackupManager]. */
+class StreamBackupFolder(
+    private val files: StreamFolder,
+    private val exporter: suspend (OutputStream) -> BackupInfo,
+    private val restorer: suspend (InputStream) -> BackupInfo,
+) : BackupFolder {
+    override suspend fun list() = files.list()
+    override suspend fun create(name: String) = files.create(name)
+    override suspend fun export(entry: FolderEntry) = files.openForWrite(entry).use { exporter(it) }
+    override suspend fun restore(entry: FolderEntry) = files.openForRead(entry).use { restorer(it) }
+    override suspend fun delete(entry: FolderEntry) = files.delete(entry)
+}
+
 /** SAF-Ordner (Tree-URI mit dauerhafter Berechtigung): Google Drive, Nextcloud, lokale Ordner usw. */
-class SafBackupFolder(private val context: Context, private val tree: Uri) : BackupFolder {
+class SafBackupFolder(private val context: Context, private val tree: Uri) : StreamFolder {
     private val resolver get() = context.contentResolver
 
     private val rootDoc: Uri

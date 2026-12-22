@@ -1,24 +1,19 @@
 package de.gymtracker.ui.settings
 
-import android.content.Context
-import android.content.Intent
-import android.content.IntentSender
-import com.google.android.gms.auth.api.identity.Identity
-import android.net.Uri
-import android.provider.DocumentsContract
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.gymtracker.core.backup.BackupInterval
 import de.gymtracker.data.backup.AutoBackupConfig
 import de.gymtracker.data.backup.AutoBackupResult
 import de.gymtracker.data.backup.AutoBackupRunner
-import de.gymtracker.data.backup.AutoBackupScheduler
 import de.gymtracker.data.backup.AutoBackupStore
 import de.gymtracker.data.backup.BackupException
-import de.gymtracker.data.backup.BackupManager
-import de.gymtracker.data.backup.DriveAuth
-import de.gymtracker.data.backup.DriveBackupFolder
+import de.gymtracker.data.backup.BackupScheduler
+import de.gymtracker.data.backup.BackupService
+import de.gymtracker.data.backup.DRIVE_LABEL
+import de.gymtracker.data.backup.DRIVE_TARGET
 import de.gymtracker.data.backup.FolderEntry
+import de.gymtracker.data.settings.InstallStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -36,74 +31,31 @@ sealed interface AutoBackupUi {
 class AutoBackupViewModel(
     private val store: AutoBackupStore,
     private val runner: AutoBackupRunner,
-    private val scheduler: AutoBackupScheduler,
-    private val backup: BackupManager,
-    private val drive: DriveAuth,
-    private val install: de.gymtracker.data.settings.InstallStore,
-    private val context: Context,
+    private val scheduler: BackupScheduler,
+    private val backup: BackupService,
+    private val install: InstallStore,
+    /** Gibt die dauerhafte Erlaubnis für einen nicht mehr genutzten Ordner zurück. */
+    private val releaseFolder: (uri: String) -> Unit,
 ) : ViewModel() {
 
     val config: StateFlow<AutoBackupConfig> = store.config
     val ui = MutableStateFlow<AutoBackupUi>(AutoBackupUi.Idle)
 
-    /** Zustimmungsdialog von Google, den die Oberfläche startet. */
-    val driveConsent = MutableStateFlow<IntentSender?>(null)
+    /** Die Anmeldung bei Google läuft ([busy]) oder wartet auf den Nutzer. */
+    fun driveWorking(busy: Boolean) { ui.value = if (busy) AutoBackupUi.Working else AutoBackupUi.Idle }
 
-    /** Optional: verbindet die App direkt mit Google Drive (versteckter App-Ordner). Ohne Aufruf bleibt die App komplett offline. */
-    fun connectDrive(forRestore: Boolean = false) {
-        driveForRestore = forRestore
-        ui.value = AutoBackupUi.Working
-        viewModelScope.launch {
-            try {
-                val result = drive.authorize()
-                val pending = result.pendingIntent
-                if (result.hasResolution() && pending != null) {
-                    ui.value = AutoBackupUi.Idle
-                    driveConsent.value = pending.intentSender
-                } else {
-                    finishDriveSetup()
-                }
-            } catch (e: Exception) {
-                ui.value = AutoBackupUi.Message("Hat nicht geklappt", e.message ?: "Anmeldung bei Google fehlgeschlagen.")
-            }
-        }
-    }
+    fun driveFailed(message: String) { ui.value = AutoBackupUi.Message("Hat nicht geklappt", message) }
 
-    fun onDriveConsentLaunched() { driveConsent.value = null }
-
-    fun onDriveConsentResult(data: Intent?) {
-        try {
-            val result = Identity.getAuthorizationClient(context).getAuthorizationResultFromIntent(data)
-            if (result.accessToken == null) throw BackupException("Zugriff auf Google Drive wurde nicht erteilt.")
-            finishDriveSetup()
-        } catch (e: Exception) {
-            ui.value = AutoBackupUi.Message("Hat nicht geklappt", e.message ?: "Zugriff auf Google Drive wurde nicht erteilt.")
-        }
-    }
-
-    private var driveForRestore = false
-
-    private fun finishDriveSetup() {
-        if (driveForRestore) {
-            findLatest(DriveBackupFolder.STORE_ID, DriveBackupFolder.LABEL)
-            return
-        }
-        releaseCurrent(except = DriveBackupFolder.STORE_ID)
-        store.setFolder(DriveBackupFolder.STORE_ID, DriveBackupFolder.LABEL)
-        scheduler.sync()
-        backupNow()
+    /** Google Drive ist verbunden: als Ziel einrichten oder im Onboarding nach der letzten Sicherung suchen. */
+    fun driveConnected(forRestore: Boolean) {
+        if (forRestore) findLatest(DRIVE_TARGET, DRIVE_LABEL) else setFolder(DRIVE_TARGET, DRIVE_LABEL)
     }
 
     /** Onboarding: Ordner mit vorhandenen Sicherungen gewählt. Er wird erst nach erfolgreicher Wiederherstellung als Ziel gespeichert. */
-    fun restoreFromFolder(uri: Uri) {
-        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-        try {
-            context.contentResolver.takePersistableUriPermission(uri, flags)
-        } catch (e: SecurityException) {
-            ui.value = AutoBackupUi.Message("Hat nicht geklappt", "Auf diesen Ordner kann nicht dauerhaft zugegriffen werden. Bitte einen anderen Ordner wählen.")
-            return
-        }
-        findLatest(uri.toString(), label(uri))
+    fun restoreFromFolder(uri: String, label: String) = findLatest(uri, label)
+
+    fun folderDenied() {
+        ui.value = AutoBackupUi.Message("Hat nicht geklappt", "Auf diesen Ordner kann nicht dauerhaft zugegriffen werden. Bitte einen anderen Ordner wählen.")
     }
 
     /** Sucht die neueste automatische Sicherung am Ziel, ohne dort zu sichern (sonst wäre die leere Neuinstallation die neueste). */
@@ -120,7 +72,7 @@ class AutoBackupViewModel(
             } catch (e: BackupException) {
                 AutoBackupUi.Message("Hat nicht geklappt", e.message.orEmpty())
             } catch (e: Exception) {
-                AutoBackupUi.Message("Hat nicht geklappt", "Die Sicherungen sind nicht erreichbar: ${e.message ?: e.javaClass.simpleName}")
+                AutoBackupUi.Message("Hat nicht geklappt", "Die Sicherungen sind nicht erreichbar: ${e.message ?: e::class.simpleName}")
             }
         }
     }
@@ -141,22 +93,14 @@ class AutoBackupViewModel(
             } catch (e: BackupException) {
                 AutoBackupUi.Message("Hat nicht geklappt", e.message.orEmpty())
             } catch (e: Exception) {
-                AutoBackupUi.Message("Hat nicht geklappt", "Wiederherstellung fehlgeschlagen: ${e.message ?: e.javaClass.simpleName}")
+                AutoBackupUi.Message("Hat nicht geklappt", "Wiederherstellung fehlgeschlagen: ${e.message ?: e::class.simpleName}")
             }
         }
     }
 
-    /** Ordner gewählt: dauerhafte Berechtigung sichern und Planung aktualisieren. */
-    fun setFolder(uri: Uri) {
-        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-        try {
-            context.contentResolver.takePersistableUriPermission(uri, flags)
-        } catch (e: SecurityException) {
-            ui.value = AutoBackupUi.Message("Hat nicht geklappt", "Für diesen Ordner kann keine dauerhafte Berechtigung vergeben werden. Bitte einen anderen Ordner wählen.")
-            return
-        }
-        releaseCurrent(except = uri.toString())
-        store.setFolder(uri.toString(), label(uri))
+    fun setFolder(uri: String, label: String) {
+        releaseCurrent(except = uri)
+        store.setFolder(uri, label)
         scheduler.sync()
         backupNow()
     }
@@ -195,7 +139,7 @@ class AutoBackupViewModel(
             } catch (e: BackupException) {
                 AutoBackupUi.Message("Hat nicht geklappt", e.message.orEmpty())
             } catch (e: Exception) {
-                AutoBackupUi.Message("Hat nicht geklappt", "Der Ordner ist nicht erreichbar: ${e.message ?: e.javaClass.simpleName}")
+                AutoBackupUi.Message("Hat nicht geklappt", "Der Ordner ist nicht erreichbar: ${e.message ?: e::class.simpleName}")
             }
         }
     }
@@ -212,7 +156,7 @@ class AutoBackupViewModel(
             } catch (e: BackupException) {
                 AutoBackupUi.Message("Hat nicht geklappt", e.message.orEmpty())
             } catch (e: Exception) {
-                AutoBackupUi.Message("Hat nicht geklappt", "Wiederherstellung fehlgeschlagen: ${e.message ?: e.javaClass.simpleName}")
+                AutoBackupUi.Message("Hat nicht geklappt", "Wiederherstellung fehlgeschlagen: ${e.message ?: e::class.simpleName}")
             }
         }
     }
@@ -225,13 +169,6 @@ class AutoBackupViewModel(
 
     private fun releaseCurrent(except: String?) {
         val old = store.current.folderUri ?: return
-        if (old == except || old == DriveBackupFolder.STORE_ID) return
-        runCatching {
-            context.contentResolver.releasePersistableUriPermission(Uri.parse(old), Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-        }
+        if (old != except && old != DRIVE_TARGET) releaseFolder(old)
     }
-
-    /** Lesbarer Ordnername, z. B. "Backups" oder "primary:Documents/GymTracker". */
-    private fun label(uri: Uri): String =
-        runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrNull()?.substringAfter(':')?.ifBlank { null } ?: uri.lastPathSegment.orEmpty()
 }

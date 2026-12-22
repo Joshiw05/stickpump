@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import de.gymtracker.LocalAppGraph
 import de.gymtracker.ui.common.appViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -30,15 +31,16 @@ class BodyDataViewModel(dao: BodyMetricDao) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
-/** Körperdaten aus Health Connect (Gewicht, Körperfett) mit Quelle und Datum. Erscheint nur, wenn Werte vorliegen. */
+/** Körperdaten (Gewicht, Körperfett) mit Quelle und Datum. Erscheint nur, wenn Werte vorliegen. */
 @Composable
 fun BodyDataCard(vm: BodyDataViewModel = appViewModel()) {
     val weight by vm.weight.collectAsState()
     val fat by vm.bodyFat.collectAsState()
     if (weight == null && fat == null) return
     val unit = LocalWeightUnit.current
+    val health = LocalAppGraph.current.platform.healthService
     fun source(e: BodyMetricEntity) =
-        (if (e.source == MetricSource.HEALTH_CONNECT) "Health Connect" else "manuell") + ", " + Instant.fromEpochMilliseconds(e.timestampMs).formatDate()
+        (if (e.source == MetricSource.HEALTH_CONNECT) health else "manuell") + ", " + Instant.fromEpochMilliseconds(e.timestampMs).formatDate()
     AppCard(Modifier.fillMaxWidth()) {
         Column {
             Text("Körperdaten", style = MaterialTheme.typography.titleMedium)

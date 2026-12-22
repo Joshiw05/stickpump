@@ -22,7 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private class WritingGateway(var granted: Set<String> = setOf("W", "EX")) : HealthConnectGateway {
+private class WritingGateway(var granted: Set<String> = setOf("W", "EX")) : HealthGateway {
     val written = mutableListOf<WorkoutRecord>()
     override fun availability() = HcAvailability.AVAILABLE
     override val permissions = setOf("W")

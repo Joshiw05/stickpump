@@ -99,9 +99,7 @@ fun SettingsScreen(
             onOpenGeneral,
         )
         SettingsEntry(Icons.Filled.Save, "Daten und Sicherung", "Sicherung, CSV, automatische Sicherung", onOpenData)
-        platform.healthService?.let {
-            SettingsEntry(Icons.Filled.FavoriteBorder, it, "Gewicht, Körperfett und Trainings abgleichen", onOpenHealth)
-        }
+        SettingsEntry(Icons.Filled.FavoriteBorder, platform.healthService, "Gewicht, Körperfett und Trainings abgleichen", onOpenHealth)
         SettingsEntry(Icons.Filled.Info, "Lizenzen und Quellen", "Übungsdaten, Körperkarte und verwendete Bibliotheken", onOpenLicenses)
 
         Text(

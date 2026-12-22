@@ -28,21 +28,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.fillMaxWidth
 import de.gymtracker.core.release.UpdateStatus
-import de.gymtracker.data.update.UpdateManager
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import de.gymtracker.LocalAppGraph
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.gymtracker.core.release.Changelog
 import de.gymtracker.core.release.ReleaseChannel
 
-/** Prüft auf Tastendruck bei GitHub nach einer neuen Version und installiert sie. */
+/** Prüft auf Tastendruck bei GitHub nach einer neuen Version. */
 @Composable
-fun UpdateSection(current: String) {
-    val context = LocalContext.current
-    val manager = remember { UpdateManager(context.applicationContext) }
+fun UpdateSection() {
+    val platform = LocalAppGraph.current.platform
+    val updater = platform.updater
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<UpdateStatus?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -52,22 +51,16 @@ fun UpdateSection(current: String) {
     fun checkNow() {
         scope.launch {
             busy = true; message = null
-            try { status = manager.check(current) } catch (e: Exception) { message = e.message ?: "Update-Prüfung fehlgeschlagen." }
+            try { status = updater.check(platform.appVersion) } catch (e: Exception) { message = e.message ?: "Update-Prüfung fehlgeschlagen." }
             busy = false
         }
     }
 
     fun installNow(available: UpdateStatus.Available) {
         scope.launch {
-            if (!manager.canInstall()) {
-                message = "Bitte erlaube Stickpump in den folgenden Einstellungen das Installieren von Apps und tippe danach erneut auf Installieren."
-                manager.openInstallPermissionSettings()
-                return@launch
-            }
             busy = true; message = null; progress = 0f
             try {
-                val apk = manager.download(available.release) { progress = it }
-                manager.install(apk)
+                updater.install(available.release) { progress = it }
             } catch (e: Exception) {
                 message = e.message ?: "Update fehlgeschlagen."
             }
@@ -82,14 +75,14 @@ fun UpdateSection(current: String) {
              Text("Neue Version ${st.release.version} verfügbar (installiert: ${st.current}).")
              if (st.release.notes.isNotBlank()) Text(st.release.notes.take(600), style = MaterialTheme.typography.bodySmall)
              Button(onClick = { installNow(st) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                 Text(if (progress != null) "Lade herunter …" else "Herunterladen und installieren")
+                 Text(if (progress != null) "Lade herunter …" else updater.installLabel)
              }
              progress?.let { p ->
                  if (p >= 0f) LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
                  else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
              }
              Text(
-                 "Die APK kommt aus den GitHub-Releases dieser App. Android prüft die Signatur und installiert nur Updates mit demselben Schlüssel. Deine Daten bleiben erhalten.",
+                 updater.installHint,
                  style = MaterialTheme.typography.bodySmall,
                  color = MaterialTheme.colorScheme.onSurfaceVariant,
              )

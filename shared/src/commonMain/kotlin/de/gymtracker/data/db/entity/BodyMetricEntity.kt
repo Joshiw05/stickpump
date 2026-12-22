@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+/** [HEALTH_CONNECT] steht für den Gesundheitsdienst der Plattform, unter iOS also Apple Health. Der Name liegt so in der Datenbank. */
 enum class MetricSource { MANUAL, HEALTH_CONNECT }
 
 /**

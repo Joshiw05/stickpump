@@ -93,7 +93,7 @@ fun ExerciseEditScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (pickVideo != null) OutlinedButton(onClick = pickVideo) {
+                OutlinedButton(onClick = pickVideo) {
                     Text(stringResource(Res.string.edit_video_pick))
                 }
                 if (form.videoUri.isNotEmpty()) {

@@ -34,6 +34,10 @@ class UpdateCheckTest {
         assertIs<UpdateStatus.UpToDate>(s)
     }
 
+    @Test fun releaseWithoutFileForThisPlatformIsIgnored() {
+        assertIs<UpdateStatus.UpToDate>(UpdateCheck.evaluate("3.1.0", listOf(rel("v3.2.0")), ".ipa"))
+    }
+
     @Test fun emptyListIsUpToDate() {
         assertIs<UpdateStatus.UpToDate>(UpdateCheck.evaluate("3.1.0", emptyList()))
     }

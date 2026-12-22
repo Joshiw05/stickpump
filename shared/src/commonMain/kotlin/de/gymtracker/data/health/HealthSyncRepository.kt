@@ -1,7 +1,7 @@
 package de.gymtracker.data.health
 
-import android.content.Context
 import de.gymtracker.core.health.BodyMetrics
+import de.gymtracker.data.KeyValueStore
 import de.gymtracker.data.db.dao.BodyMetricDao
 import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.MetricSource
@@ -21,9 +21,8 @@ sealed interface SyncResult {
     data class Failed(val message: String) : SyncResult
 }
 
-/** Persistierte Health-Connect-Einstellungen (SharedPreferences "health", bewusst nicht Teil der Sicherung). */
-class HealthSettings(context: Context) {
-    private val prefs = context.getSharedPreferences("health", Context.MODE_PRIVATE)
+/** Einstellungen zum Gesundheitsdienst (eigene Datei "health", bewusst nicht Teil der Sicherung). */
+class HealthSettings(private val prefs: KeyValueStore) {
     private val _adoptWeight = MutableStateFlow(prefs.getBoolean(KEY_ADOPT, true))
     val adoptWeight: StateFlow<Boolean> = _adoptWeight.asStateFlow()
     private val _lastSync = MutableStateFlow(prefs.getLong(KEY_LAST_SYNC, 0L).takeIf { it > 0 })
@@ -34,45 +33,46 @@ class HealthSettings(context: Context) {
     val writeWorkouts: StateFlow<Boolean> = _writeWorkouts.asStateFlow()
 
     fun setWriteWorkouts(on: Boolean) {
-        prefs.edit().putBoolean(KEY_WRITE_WORKOUTS, on).apply()
+        prefs.edit { putBoolean(KEY_WRITE_WORKOUTS, on) }
         _writeWorkouts.value = on
     }
 
     /** Zeitpunkt des letzten erfolgreichen Schreibens von Trainings; null = noch nie. */
     var lastWorkoutExportMs: Long?
         get() = prefs.getLong(KEY_LAST_WORKOUT_EXPORT, 0L).takeIf { it > 0 }
-        set(v) { prefs.edit().putLong(KEY_LAST_WORKOUT_EXPORT, v ?: 0L).apply() }
+        set(v) { prefs.edit { putLong(KEY_LAST_WORKOUT_EXPORT, v ?: 0L) } }
 
     fun setAdoptWeight(on: Boolean) {
-        prefs.edit().putBoolean(KEY_ADOPT, on).apply()
+        prefs.edit { putBoolean(KEY_ADOPT, on) }
         _adoptWeight.value = on
     }
 
     /** Gesamter Verlauf wurde mit Verlaufs-Berechtigung einmal gelesen. */
     var fullHistoryDone: Boolean
         get() = prefs.getBoolean(KEY_FULL_HISTORY, false)
-        set(v) { prefs.edit().putBoolean(KEY_FULL_HISTORY, v).apply() }
+        set(v) { prefs.edit { putBoolean(KEY_FULL_HISTORY, v) } }
 
     fun setLastSync(ms: Long?) {
-        prefs.edit().putLong(KEY_LAST_SYNC, ms ?: 0L).apply()
+        prefs.edit { putLong(KEY_LAST_SYNC, ms ?: 0L) }
         _lastSync.value = ms
     }
 
-    private companion object {
-        const val KEY_ADOPT = "adoptWeight"
-        const val KEY_LAST_SYNC = "lastSyncMs"
-        const val KEY_FULL_HISTORY = "fullHistoryDone"
-        const val KEY_WRITE_WORKOUTS = "writeWorkouts"
-        const val KEY_LAST_WORKOUT_EXPORT = "lastWorkoutExportMs"
+    companion object {
+        const val PREFS = "health"
+        private const val KEY_ADOPT = "adoptWeight"
+        private const val KEY_LAST_SYNC = "lastSyncMs"
+        private const val KEY_FULL_HISTORY = "fullHistoryDone"
+        private const val KEY_WRITE_WORKOUTS = "writeWorkouts"
+        private const val KEY_LAST_WORKOUT_EXPORT = "lastWorkoutExportMs"
     }
 }
 
 /**
- * Liest Gewicht und Körperfett aus Health Connect (nur lesen) in die lokale Tabelle `body_metric`.
+ * Liest Gewicht und Körperfett aus dem Gesundheitsdienst in die lokale Tabelle `body_metric`.
  * Inkrementell: beim ersten Mal 365 Tage, danach seit dem letzten Sync mit Überlappung; Duplikate verhindert die `externalId`.
  */
 class HealthSyncRepository(
-    private val gateway: HealthConnectGateway,
+    private val gateway: HealthGateway,
     private val dao: BodyMetricDao,
     private val settings: HealthSettings,
     private val profile: ProfileStore,
@@ -123,10 +123,8 @@ class HealthSyncRepository(
             settings.setLastSync(now.toEpochMilliseconds())
             if (full) settings.fullHistoryDone = true
             return SyncResult.Success(samples.size, adoptLatestWeight())
-        } catch (e: SecurityException) {
-            return SyncResult.NoPermission
         } catch (e: Exception) {
-            return SyncResult.Failed(e.message ?: e.javaClass.simpleName)
+            return if (gateway.isDenied(e)) SyncResult.NoPermission else SyncResult.Failed(e.message ?: e::class.simpleName.orEmpty())
         } finally {
             _syncing.value = false
         }
