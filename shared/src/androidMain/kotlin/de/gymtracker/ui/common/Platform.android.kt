@@ -1,6 +1,7 @@
 package de.gymtracker.ui.common
 
 import android.Manifest
+import android.content.ClipData
 import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -15,6 +16,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -42,6 +45,20 @@ actual fun rememberSaveFile(mimeType: String, onPicked: (PickedFile) -> Unit): (
         if (uri != null) onPicked(ContentFile(uri, resolver))
     }
     return { launcher.launch(it) }
+}
+
+@Composable
+actual fun rememberShareFile(mimeType: String): (fileName: String, text: String) -> Unit {
+    val context = LocalContext.current
+    return { fileName, text ->
+        // Nur die zuletzt geteilte Datei bleibt liegen.
+        val dir = File(context.cacheDir, "shared").apply { deleteRecursively(); mkdirs() }
+        val file = File(dir, fileName.replace('/', '-')).apply { writeText(text) }
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", file)
+        val send = Intent(Intent.ACTION_SEND).setType(mimeType).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        send.clipData = ClipData.newRawUri(fileName, uri) // damit auch das Teilen-Menü die Datei lesen darf
+        context.startActivity(Intent.createChooser(send, null))
+    }
 }
 
 @Composable

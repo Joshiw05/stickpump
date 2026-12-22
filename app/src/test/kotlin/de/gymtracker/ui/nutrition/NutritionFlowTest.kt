@@ -19,10 +19,17 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import android.content.Intent
+import android.net.Uri
+import de.gymtracker.GymTrackerApp
 import de.gymtracker.MainActivity
+import de.gymtracker.core.nutrition.Nutrients
+import de.gymtracker.data.db.entity.CustomFoodEntity
 import de.gymtracker.data.settings.OnboardingStore
 import java.io.File
+import kotlin.test.assertTrue
 import kotlin.time.Duration
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -136,6 +143,32 @@ class NutritionFlowTest {
             tap("Allgemein und Einheit")
             waitFor("Beim Öffnen zeigen")
             scenario.shot("einstellungen-allgemein")
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+
+            // Eigene Lebensmittel: eins abwählen, den Rest über das Teilen-Menü weitergeben.
+            waitFor("Noch keine angelegt")
+            val app = ctx as GymTrackerApp
+            runBlocking {
+                app.graph.foods.saveCustom(CustomFoodEntity(name = "Proteinriegel", per100 = Nutrients(362.0, 33.0, 31.0, 12.0)))
+                app.graph.foods.saveCustom(CustomFoodEntity(name = "Privates Rezept", per100 = Nutrients(74.0, 4.8, 9.6, 1.7)))
+            }
+            waitFor("2 angelegt, exportieren")
+            tap("Eigene Lebensmittel")
+            waitFor("2 Lebensmittel exportieren")
+            tap("Privates Rezept")
+            waitFor("1 Lebensmittel exportieren")
+            tap("1 Lebensmittel exportieren")
+            var chooser: Intent? = null
+            rule.waitUntil(10_000) {
+                shadowOf(Looper.getMainLooper()).idle()
+                chooser = shadowOf(app).nextStartedActivity ?: chooser
+                chooser != null
+            }
+            val send = chooser!!.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
+            val uri = send.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)!!
+            val text = ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() }
+            assertTrue("Proteinriegel" in text && "Privates Rezept" !in text, text)
+            assertTrue(uri.lastPathSegment!!.startsWith("Stickpump-Lebensmittel-"), uri.toString())
         }
     }
 }

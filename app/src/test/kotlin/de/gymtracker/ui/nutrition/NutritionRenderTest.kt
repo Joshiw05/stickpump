@@ -30,12 +30,15 @@ import de.gymtracker.core.time.minusDays
 import de.gymtracker.core.time.today as currentDay
 import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.CalorieTargetEntity
+import de.gymtracker.data.db.entity.CustomFoodEntity
 import de.gymtracker.data.db.entity.FoodEntryEntity
 import de.gymtracker.data.db.entity.MetricSource
 import de.gymtracker.data.db.entity.TargetSource
 import de.gymtracker.data.nutrition.FoodItem
 import de.gymtracker.data.nutrition.NutritionSetup
 import de.gymtracker.ui.onboarding.PartsPage
+import de.gymtracker.ui.settings.CustomFoodsContent
+import de.gymtracker.ui.settings.CustomFoodsState
 import de.gymtracker.ui.theme.GymTrackerTheme
 import java.io.File
 import kotlin.test.assertTrue
@@ -151,6 +154,16 @@ class NutritionRenderTest {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             NutritionSetupPage(NutritionStep.ACTIVITY, NutritionSetup(activity = ActivityLevel.LOW, trainingsPerWeek = 5), null, {})
         }
+    }
+
+    @Test
+    fun customFoods() = render("eigene-lebensmittel") {
+        val foods = listOf(
+            CustomFoodEntity(1, "Erdnussmus grob", Nutrients(618.0, 27.0, 12.0, 50.0), barcode = "96385074"),
+            CustomFoodEntity(2, "Omas Linsensuppe", Nutrients(74.0, 4.8, 9.6, 1.7), portionG = 400.0),
+            CustomFoodEntity(3, "Proteinriegel Kakao", Nutrients(362.0, 33.0, 31.0, 12.0), barcode = "4001724819806"),
+        )
+        CustomFoodsContent(CustomFoodsState(foods, setOf(2)), {}, {}, {}, {}, {})
     }
 
     @Test

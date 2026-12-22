@@ -734,3 +734,13 @@ Nie ausgeführt: alles oben auf einem echten iPhone, der Release-Job für iOS un
 ## 4.1.0-beta – iPhone-Version (22.12.2026)
 - Merge und Release von Joshua freigegeben. Version 4.1.0-beta (versionCode 32), CHANGELOG, `Changelog.kt` und README angepasst.
 - Nach dem Release prüfen: APK und IPA am Release, `altstore.json` auf main. Danach fehlt der erste Test auf echten Geräten.
+
+## Eigene Lebensmittel exportieren (22.12.2026)
+Erledigt:
+- Einstellungen > Ernährung > "Eigene Lebensmittel": alles vorausgewählt, Abwahl je Eintrag, Weitergabe über das Teilen-Menü oder "Als Datei speichern". Vorschau-Variante B, von Joshua gewählt.
+- Format `FoodJson` (Version 1): Name, Nährwerte je 100 g, Portion, Barcode. Keine IDs, nichts aus dem Tagebuch.
+- `rememberShareFile` in `:shared` für Android (FileProvider, `cache/shared`) und iOS (Teilen-Blatt), Aufruf passend zum Plan-Teilen.
+
+Offen:
+- Übernahme in `foods.db`: sobald die erste Datei vorliegt. Werte und Doppelte prüfen, Einträge ohne Barcode bekommen eine ID, `FoodDatabase.VERSION` erhöhen.
+- Nie auf einem Gerät gelaufen. Das Teilen-Blatt unter iOS ist nur kompiliert.
