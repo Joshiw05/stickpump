@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.ui.onboarding.HealthSetupResult
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -27,10 +28,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
-import androidx.hilt.navigation.compose.hiltViewModel
+import de.gymtracker.ui.common.appViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import de.gymtracker.core.time.GermanDate
 import de.gymtracker.data.health.HcAvailability
 import de.gymtracker.data.health.HealthSettings
@@ -40,7 +40,6 @@ import de.gymtracker.data.health.SyncResult
 import de.gymtracker.data.health.WorkoutExportResult
 import de.gymtracker.data.stats.ProfileStore
 import de.gymtracker.ui.health.HEALTH_PRIVACY_TEXT
-import javax.inject.Inject
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -58,18 +57,7 @@ data class HealthUi(
     val message: String? = null,
 )
 
-/** Ergebnis von [rememberHealthConnectSetup] für das Onboarding. */
-data class HealthSetupResult(
-    /** Health Connect ist installiert und nutzbar. */
-    val available: Boolean,
-    /** Körperdaten dürfen gelesen werden (Sync wurde gestartet). */
-    val readGranted: Boolean,
-    /** Trainings dürfen geschrieben werden (Schalter wurde eingeschaltet). */
-    val writeGranted: Boolean,
-)
-
-@HiltViewModel
-class HealthConnectViewModel @Inject constructor(
+class HealthConnectViewModel(
     private val repo: HealthSyncRepository,
     private val settings: HealthSettings,
     private val profile: ProfileStore,
@@ -191,7 +179,7 @@ class HealthConnectViewModel @Inject constructor(
  */
 @Composable
 fun rememberHealthConnectSetup(
-    vm: HealthConnectViewModel = hiltViewModel(),
+    vm: HealthConnectViewModel = appViewModel(),
     onResult: (HealthSetupResult) -> Unit = {},
 ): () -> Unit {
     val callback by androidx.compose.runtime.rememberUpdatedState(onResult)
@@ -208,7 +196,7 @@ fun rememberHealthConnectSetup(
 
 /** Abschnitt "Health Connect" in den Einstellungen: Status, Verbinden, Sync, Gewicht übernehmen. */
 @Composable
-fun HealthConnectSection(vm: HealthConnectViewModel = hiltViewModel()) {
+fun HealthConnectSection(vm: HealthConnectViewModel = appViewModel()) {
     val ui by vm.ui.collectAsState()
     val syncing by vm.syncing.collectAsState()
     val adopt by vm.adoptWeight.collectAsState()

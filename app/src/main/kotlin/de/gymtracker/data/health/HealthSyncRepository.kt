@@ -1,14 +1,11 @@
 package de.gymtracker.data.health
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import de.gymtracker.core.health.BodyMetrics
 import de.gymtracker.data.db.dao.BodyMetricDao
 import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.MetricSource
 import de.gymtracker.data.stats.ProfileStore
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -25,8 +22,7 @@ sealed interface SyncResult {
 }
 
 /** Persistierte Health-Connect-Einstellungen (SharedPreferences "health", bewusst nicht Teil der Sicherung). */
-@Singleton
-class HealthSettings @Inject constructor(@ApplicationContext context: Context) {
+class HealthSettings(context: Context) {
     private val prefs = context.getSharedPreferences("health", Context.MODE_PRIVATE)
     private val _adoptWeight = MutableStateFlow(prefs.getBoolean(KEY_ADOPT, true))
     val adoptWeight: StateFlow<Boolean> = _adoptWeight.asStateFlow()
@@ -75,8 +71,7 @@ class HealthSettings @Inject constructor(@ApplicationContext context: Context) {
  * Liest Gewicht und Körperfett aus Health Connect (nur lesen) in die lokale Tabelle `body_metric`.
  * Inkrementell: beim ersten Mal 365 Tage, danach seit dem letzten Sync mit Überlappung; Duplikate verhindert die `externalId`.
  */
-@Singleton
-class HealthSyncRepository @Inject constructor(
+class HealthSyncRepository(
     private val gateway: HealthConnectGateway,
     private val dao: BodyMetricDao,
     private val settings: HealthSettings,

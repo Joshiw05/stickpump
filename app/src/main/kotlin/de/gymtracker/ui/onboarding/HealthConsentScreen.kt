@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.gymtracker.ui.settings.HealthSetupResult
 import de.gymtracker.ui.settings.rememberHealthConnectSetup
 
 /**
@@ -83,13 +82,5 @@ fun HealthConsentScreen(onDone: () -> Unit) {
             }
             Button(onClick = onDone, enabled = asked, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Weiter") }
         }
-    }
-}
-
-@Composable
-private fun Done(text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium)
     }
 }

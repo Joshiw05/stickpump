@@ -2,14 +2,11 @@ package de.gymtracker.data.backup
 
 import android.content.Context
 import android.content.SharedPreferences
-import dagger.hilt.android.qualifiers.ApplicationContext
 import de.gymtracker.core.backup.AutoBackupPlanner
 import de.gymtracker.core.backup.BackupInterval
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Einstellungen und Status der automatischen Sicherung. */
 data class AutoBackupConfig(
@@ -25,8 +22,7 @@ data class AutoBackupConfig(
  * Eigene SharedPreferences "autobackup". Bewusst NICHT Teil der Sicherung (BackupManager.PREF_SCHEMA):
  * Der Ordner gehört zu diesem Gerät und dieser Installation, eine wiederhergestellte alte URI wäre wertlos.
  */
-@Singleton
-class AutoBackupStore @Inject constructor(@ApplicationContext context: Context) {
+class AutoBackupStore(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val state = MutableStateFlow(read())
     val config: StateFlow<AutoBackupConfig> = state.asStateFlow()

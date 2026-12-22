@@ -1,8 +1,9 @@
 package de.gymtracker.data.backup
 
+import de.gymtracker.ui.common.PickedFile
+import de.gymtracker.ui.common.uri
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
-import dagger.hilt.android.qualifiers.ApplicationContext
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.settings.SettingsStore
 import java.io.File
@@ -11,18 +12,10 @@ import java.io.OutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-
-/** Fehler mit einer Meldung, die direkt in der Oberfläche angezeigt werden kann. */
-class BackupException(message: String, cause: Throwable? = null) : Exception(message, cause)
-
-/** Kurzinfo über eine Sicherung, z. B. für die Erfolgsmeldung. */
-data class BackupInfo(val createdAt: String, val appVersion: String, val bytes: Long)
 
 /** Startet den Prozess neu, nachdem die Datenbank ersetzt wurde. In Tests ersetzbar. */
 fun interface ProcessRestarter {
@@ -36,13 +29,18 @@ fun interface ProcessRestarter {
  * und `preferences.json` (Einstellungen und Profil). Übungsbilder und -videos stammen aus den App-Assets oder
  * sind Links bzw. Content-URIs; die verlinkten Dateien selbst sind nicht Teil der Sicherung.
  */
-@Singleton
-class BackupManager @Inject constructor(
-    @ApplicationContext private val context: Context,
+class BackupManager(
+    private val context: Context,
     private val db: GymDatabase,
     private val settings: SettingsStore,
     private val restarter: ProcessRestarter,
-) {
+) : BackupService {
+    override suspend fun export(target: PickedFile): BackupInfo =
+        export(context.contentResolver.openOutputStream(target.uri, "wt") ?: throw BackupException("Zieldatei konnte nicht geöffnet werden."))
+
+    override suspend fun restore(source: PickedFile): BackupInfo =
+        restore(context.contentResolver.openInputStream(source.uri) ?: throw BackupException("Datei konnte nicht geöffnet werden."))
+
     suspend fun export(out: OutputStream): BackupInfo = withContext(Dispatchers.IO) {
         val stamp = Clock.System.now().toString()
         val dbFile = context.getDatabasePath(GymDatabase.NAME)
@@ -118,7 +116,7 @@ class BackupManager @Inject constructor(
         }
     }
 
-    fun restartApp() = restarter.restart()
+    override fun restartApp() = restarter.restart()
 
     // Lesen und Prüfen
 

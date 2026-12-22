@@ -11,11 +11,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.TimeUnit
-import javax.inject.Inject
-import javax.inject.Provider
-import javax.inject.Singleton
 
 /** Worker der automatischen Sicherung. Fehler landen im Store (Anzeige in den Einstellungen), kein Retry-Sturm. */
 class AutoBackupWorker(
@@ -33,17 +29,15 @@ class AutoBackupWorker(
     }
 }
 
-/** Baut den Worker ohne hilt-work (zusätzliche Bibliothek) über einen Provider des Runners. */
-@Singleton
-class AutoBackupWorkerFactory @Inject constructor(private val runner: Provider<AutoBackupRunner>) : WorkerFactory() {
+/** Baut den Worker mit dem [AutoBackupRunner] der App. */
+class AutoBackupWorkerFactory(private val runner: () -> AutoBackupRunner) : WorkerFactory() {
     override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
-        if (workerClassName == AutoBackupWorker::class.java.name) AutoBackupWorker(appContext, workerParameters, runner.get()) else null
+        if (workerClassName == AutoBackupWorker::class.java.name) AutoBackupWorker(appContext, workerParameters, runner()) else null
 }
 
 /** Plant die periodische Sicherung und die entprellte Sicherung nach einem Training. */
-@Singleton
-class AutoBackupScheduler @Inject constructor(
-    @ApplicationContext private val context: Context,
+class AutoBackupScheduler(
+    private val context: Context,
     private val store: AutoBackupStore,
     private val factory: AutoBackupWorkerFactory,
 ) {

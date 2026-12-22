@@ -11,11 +11,8 @@ import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
-import dagger.hilt.android.qualifiers.ApplicationContext
 import de.gymtracker.core.health.BodyMetricSample
 import java.time.ZoneId
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 
@@ -53,9 +50,8 @@ interface HealthConnectGateway {
     suspend fun writeWorkouts(records: List<WorkoutRecord>) {}
 }
 
-@Singleton
-class HealthConnectClientGateway @Inject constructor(
-    @ApplicationContext private val context: Context,
+class HealthConnectClientGateway(
+    private val context: Context,
 ) : HealthConnectGateway {
 
     override val permissions: Set<String> = setOf(

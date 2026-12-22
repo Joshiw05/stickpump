@@ -1,0 +1,31 @@
+package de.gymtracker.ui.common
+
+import androidx.compose.runtime.Composable
+
+/** Eine Datei, die der Nutzer im Dateidialog gewählt hat. */
+interface PickedFile {
+    suspend fun readText(): String
+
+    /** False, wenn der Nutzer das Speichern abgebrochen hat. */
+    suspend fun writeText(text: String): Boolean
+}
+
+/** Dialog "Speichern unter". Die zurückgegebene Funktion öffnet ihn mit einem Namensvorschlag. */
+@Composable
+expect fun rememberSaveFile(mimeType: String, onPicked: (PickedFile) -> Unit): (suggestedName: String) -> Unit
+
+/** Dialog "Datei öffnen". */
+@Composable
+expect fun rememberOpenFile(mimeTypes: List<String>, onPicked: (PickedFile) -> Unit): () -> Unit
+
+/** Auswahl eines Videos auf dem Gerät als dauerhafter Verweis. Null, wenn die Plattform das nicht kann. */
+@Composable
+expect fun rememberPickVideo(onPicked: (uri: String) -> Unit): (() -> Unit)?
+
+/** Öffnet einen Link oder ein lokales Video in der passenden App. */
+@Composable
+expect fun rememberOpenLink(): (uri: String) -> Unit
+
+/** Während eines Trainings: Bildschirm anlassen und einmal nach der Erlaubnis für Benachrichtigungen fragen. */
+@Composable
+expect fun WorkoutScreenEffects()

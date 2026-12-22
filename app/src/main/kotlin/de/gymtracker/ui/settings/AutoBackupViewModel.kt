@@ -8,8 +8,6 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import de.gymtracker.core.backup.BackupInterval
 import de.gymtracker.data.backup.AutoBackupConfig
 import de.gymtracker.data.backup.AutoBackupResult
@@ -24,7 +22,6 @@ import de.gymtracker.data.backup.FolderEntry
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 sealed interface AutoBackupUi {
     data object Idle : AutoBackupUi
@@ -36,15 +33,14 @@ sealed interface AutoBackupUi {
     data class LatestFound(val target: String, val label: String, val entry: FolderEntry) : AutoBackupUi
 }
 
-@HiltViewModel
-class AutoBackupViewModel @Inject constructor(
+class AutoBackupViewModel(
     private val store: AutoBackupStore,
     private val runner: AutoBackupRunner,
     private val scheduler: AutoBackupScheduler,
     private val backup: BackupManager,
     private val drive: DriveAuth,
     private val install: de.gymtracker.data.settings.InstallStore,
-    @ApplicationContext private val context: Context,
+    private val context: Context,
 ) : ViewModel() {
 
     val config: StateFlow<AutoBackupConfig> = store.config

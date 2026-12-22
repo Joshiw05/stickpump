@@ -2,8 +2,6 @@ package de.gymtracker.data.health
 
 import de.gymtracker.data.db.dao.SessionDao
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -27,8 +25,7 @@ sealed interface WorkoutExportResult {
  * Beim ersten Einschalten werden die Trainings der letzten [BACKFILL_DAYS] Tage übertragen, danach alle,
  * die seit dem letzten erfolgreichen Schreiben beendet wurden.
  */
-@Singleton
-class HealthWorkoutExporter @Inject constructor(
+class HealthWorkoutExporter(
     private val gateway: HealthConnectGateway,
     private val sessions: SessionDao,
     private val settings: HealthSettings,

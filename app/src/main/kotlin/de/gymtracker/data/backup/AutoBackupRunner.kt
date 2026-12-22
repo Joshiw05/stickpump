@@ -2,12 +2,9 @@ package de.gymtracker.data.backup
 
 import android.content.Context
 import android.net.Uri
-import dagger.hilt.android.qualifiers.ApplicationContext
 import de.gymtracker.core.backup.AutoBackupPlanner
 import java.io.InputStream
 import java.io.OutputStream
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.time.Instant
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -25,7 +22,6 @@ sealed interface AutoBackupResult {
  * Führt die automatische Sicherung in den gewählten Ordner aus, räumt alte Sicherungen auf und stellt aus dem Ordner wieder her.
  * Die ZIP-Erzeugung und die strenge Prüfung beim Wiederherstellen liegen unverändert im [BackupManager].
  */
-@Singleton
 class AutoBackupRunner internal constructor(
     private val store: AutoBackupStore,
     private val folderOf: (String) -> BackupFolder,
@@ -34,8 +30,7 @@ class AutoBackupRunner internal constructor(
     private val nowMs: () -> Long,
     private val zone: () -> TimeZone,
 ) {
-    @Inject
-    constructor(store: AutoBackupStore, backup: BackupManager, drive: DriveAuth, @ApplicationContext context: Context) : this(
+    constructor(store: AutoBackupStore, backup: BackupManager, drive: DriveAuth, context: Context) : this(
         store = store,
         folderOf = {
             if (it == DriveBackupFolder.STORE_ID) DriveBackupFolder(drive, cacheDir = context.cacheDir) else SafBackupFolder(context, Uri.parse(it))

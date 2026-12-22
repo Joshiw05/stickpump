@@ -1,6 +1,5 @@
 package de.gymtracker.ui.nutrition
 
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
@@ -49,7 +48,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -73,7 +71,6 @@ class NutritionRenderTest {
 
     /** Rendert [content] und prüft, dass wirklich etwas gezeichnet wurde. */
     private fun render(name: String, content: @Composable () -> Unit) {
-        shadowOf(RuntimeEnvironment.getApplication().packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA, true)
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         activity.setContent {
             GymTrackerTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() } }
@@ -105,7 +102,7 @@ class NutritionRenderTest {
         FoodAddContent(
             Meal.BREAKFAST, "Haferfl",
             FoodAddState(results = listOf("Hafer Flocken" to "", "Köllnflocken Blütenzart" to "Kölln", "Zarte Haferflocken" to "Golden Bridge").map { FoodChoice(FoodItem(it.first, it.second, oats, 50.0)) }),
-            {}, {}, {}, {}, {},
+            {}, {}, {}, {}, {}, canScan = true,
         )
     }
 

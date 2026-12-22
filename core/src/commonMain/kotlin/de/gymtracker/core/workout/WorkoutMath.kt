@@ -1,6 +1,8 @@
 package de.gymtracker.core.workout
 
 import de.gymtracker.core.model.SetType
+import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /** Minimale Sicht auf einen Satz für Berechnungen. */
@@ -44,6 +46,19 @@ object NumberInput {
         val rounded = (kg * 100).roundToInt() / 100.0
         return if (rounded % 1.0 == 0.0) rounded.toLong().toString() else rounded.toString()
     }
+
+    /** Feste Zahl an Nachkommastellen mit Komma, kaufmännisch gerundet: 2.25 mit einer Stelle wird "2,3". */
+    fun formatDecimals(value: Double, digits: Int): String {
+        var factor = 1L
+        repeat(digits) { factor *= 10 }
+        val scaled = floor(abs(value) * factor + 0.5).toLong()
+        val fraction = if (digits == 0) "" else "," + (scaled % factor).toString().padStart(digits, '0')
+        return (if (value < 0) "-" else "") + scaled / factor + fraction
+    }
+
+    /** Ganze Zahl mit Tausenderpunkten: 2840 wird "2.840". */
+    fun formatGrouped(value: Int): String =
+        (if (value < 0) "-" else "") + abs(value.toLong()).toString().reversed().chunked(3).joinToString(".").reversed()
 }
 
 object TimeFormat {

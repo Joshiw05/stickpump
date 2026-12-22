@@ -29,7 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.core.backup.AutoBackupPlanner
 import de.gymtracker.core.backup.BackupInterval
 import de.gymtracker.data.backup.DriveBackupFolder
@@ -42,7 +42,7 @@ import java.util.Date
  * Intervall, Aufbewahrung, Status und Wiederherstellen aus dem Ordner.
  */
 @Composable
-fun AutoBackupSection(viewModel: AutoBackupViewModel = hiltViewModel()) {
+fun AutoBackupSection(viewModel: AutoBackupViewModel = appViewModel()) {
     val config by viewModel.config.collectAsState()
     val ui by viewModel.ui.collectAsState()
     var confirmRemove by remember { mutableStateOf(false) }

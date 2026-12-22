@@ -11,6 +11,11 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+compose.resources {
+    packageOfResClass = "de.gymtracker.shared.resources"
+    publicResClass = true
+}
+
 // Noch das klassische Android-Plugin: Mit com.android.kotlin.multiplatform.library fehlt dem Kompilat der von KSP erzeugte Room-Code.
 android {
     namespace = "de.gymtracker.shared"
@@ -45,9 +50,15 @@ kotlin {
             api(libs.cmp.ui)
             api(libs.cmp.material3)
             api(libs.cmp.material.icons)
+            api(libs.cmp.resources)
+            api(libs.lifecycle.runtime.compose)
+            api(libs.lifecycle.viewmodel.compose)
+            api(libs.navigation.compose)
+            implementation(libs.cmp.backhandler)
         }
         androidMain.dependencies {
             implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.activity.compose)
         }
         iosMain.dependencies {
             implementation(libs.sqlite.bundled)
