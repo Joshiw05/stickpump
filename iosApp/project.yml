@@ -8,7 +8,10 @@ targets:
   Stickpump:
     type: application
     platform: iOS
-    sources: [Sources]
+    sources:
+      - Sources
+      - path: ../app/src/main/assets
+        buildPhase: resources
     info:
       path: Info.plist
       properties:

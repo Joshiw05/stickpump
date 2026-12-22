@@ -9,6 +9,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.nutrition.FoodDatabase
+import de.gymtracker.data.nutrition.open
 import javax.inject.Singleton
 
 @Module

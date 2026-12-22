@@ -38,7 +38,7 @@ class PlansViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), GymDatabase::class.java)
+        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<android.content.Context>(), GymDatabase::class.java)
             .allowMainThreadQueries().build()
         repo = ProgramRepository(db)
     }
@@ -53,7 +53,7 @@ class PlansViewModelTest {
     fun builderAddsPickedExerciseToPendingDayAndManagesWeeks() = runTest {
         val id = repo.createProgram("P", ProgramGoal.STRENGTH, Clock.System.now())
         val ex = db.exerciseDao().insert(ExerciseEntity(name = "Kreuzheben", equipment = Equipment.BARBELL, mechanic = Mechanic.COMPOUND))
-        val vm = ProgramBuilderViewModel(SavedStateHandle(mapOf("id" to id)), repo, de.gymtracker.data.settings.WeekdayStore(ApplicationProvider.getApplicationContext()))
+        val vm = ProgramBuilderViewModel(SavedStateHandle(mapOf("id" to id)), repo, de.gymtracker.data.settings.WeekdayStore(ApplicationProvider.getApplicationContext<android.content.Context>()))
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.program.collect {} }
 
         val dayId = vm.program.first { it != null }!!.weeks.single().days.single().day.id

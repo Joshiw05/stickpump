@@ -9,15 +9,16 @@ import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
-/** Öffnet die Datenbank im Ordner "Application Support" der App. Gleiches Schema und gleiche Migrationen wie unter Android. */
+/** Der Ordner "Application Support" der App. */
 @OptIn(ExperimentalForeignApi::class)
-fun openGymDatabase(): GymDatabase {
-    val dir = checkNotNull(
-        NSFileManager.defaultManager.URLForDirectory(NSApplicationSupportDirectory, NSUserDomainMask, null, create = true, error = null)?.path,
-    ) { "Application Support ist nicht verfügbar." }
-    return Room.databaseBuilder<GymDatabase>("$dir/${GymDatabase.NAME}")
+internal fun supportDirectory(): String = checkNotNull(
+    NSFileManager.defaultManager.URLForDirectory(NSApplicationSupportDirectory, NSUserDomainMask, null, create = true, error = null)?.path,
+) { "Application Support ist nicht verfügbar." }
+
+/** Öffnet die Datenbank. Gleiches Schema und gleiche Migrationen wie unter Android. */
+fun openGymDatabase(): GymDatabase =
+    Room.databaseBuilder<GymDatabase>("${supportDirectory()}/${GymDatabase.NAME}")
         .addMigrations(*ALL_MIGRATIONS)
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()
-}

@@ -53,8 +53,9 @@ class SettingsViewModel @Inject constructor(
     /** Angaben der Ernährung in einer Zeile, null = noch nicht eingerichtet. */
     val nutritionSummary: StateFlow<String?> = nutrition.observeTarget().map { t ->
         val d = nutrition.setupDraft()
-        if (t == null || d.heightCm == null) null
-        else "${t.goal.nutritionLabel} · ${NumberInput.formatWeight(d.heightCm).replace('.', ',')} cm · ${d.activity.label}"
+        val height = d.heightCm
+        if (t == null || height == null) null
+        else "${t.goal.nutritionLabel} · ${NumberInput.formatWeight(height).replace('.', ',')} cm · ${d.activity.label}"
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setStartArea(area: StartArea) = store.setStartArea(area)

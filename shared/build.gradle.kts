@@ -39,11 +39,15 @@ kotlin {
         commonMain.dependencies {
             api(project(":core"))
             api(libs.room.runtime)
+            implementation(libs.serialization.json)
             api(libs.cmp.runtime)
             api(libs.cmp.foundation)
             api(libs.cmp.ui)
             api(libs.cmp.material3)
             api(libs.cmp.material.icons)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.core.ktx)
         }
         iosMain.dependencies {
             implementation(libs.sqlite.bundled)
@@ -59,4 +63,9 @@ dependencies {
     add("kspAndroid", libs.room.compiler)
     add("kspIosArm64", libs.room.compiler)
     add("kspIosSimulatorArm64", libs.room.compiler)
+}
+
+// Die Tests im Simulator lesen die echten Dateien der App. simctl reicht nur Variablen mit diesem Präfix weiter.
+tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
+    environment("SIMCTL_CHILD_ASSETS", rootDir.resolve("app/src/main/assets").path)
 }
