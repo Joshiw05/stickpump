@@ -129,11 +129,11 @@ Der Kopplungsport steht unter "Neues Gerät koppeln", der andere Port eine Seite
 
 Aufgenommen mit Version 3.1.0, auf einem echten Android-Gerät.
 
-| Ernährung: Heute | Lebensmittel suchen | Coach Floribär |
-|---|---|---|
-| <img src="docs/screenshots/nutrition-today.jpg" width="240" alt="Tagesbilanz mit Kalorien, Makros und Mahlzeiten"> | <img src="docs/screenshots/nutrition-search.jpg" width="240" alt="Lebensmittelsuche mit Barcode-Scan"> | <img src="docs/screenshots/nutrition-coach.jpg" width="240" alt="Wochen-Check-in mit begründetem Vorschlag"> |
+| Ernährung: Heute | Lebensmittel suchen | Nährwert-Ampel | Coach Floribär |
+|---|---|---|---|
+| <img src="docs/screenshots/nutrition-today.jpg" width="240" alt="Tagesbilanz mit Kalorien, Makros und Mahlzeiten"> | <img src="docs/screenshots/nutrition-search.jpg" width="240" alt="Lebensmittelsuche mit Barcode-Scan"> | <img src="docs/screenshots/nutrition-quality.jpg" width="240" alt="Menge eintragen mit Nährwert-Ampel, Begründung und allen Nährwerten"> | <img src="docs/screenshots/nutrition-coach.jpg" width="240" alt="Wochen-Check-in mit begründetem Vorschlag"> |
 
-Ernährung (Version 4.0.0): aus der simulierten App mit Beispieldaten, noch nicht auf einem Gerät aufgenommen.
+Ernährung: aus der simulierten App mit Beispieldaten, noch nicht auf einem Gerät aufgenommen.
 
 <img src="docs/screenshots/watch.png" width="720" alt="Uhr-App: Satz eintragen, Pause mit Puls, Training starten, Spindnummer">
 
@@ -151,7 +151,7 @@ Uhr-App (Version 4.2.0): simuliert mit Beispieldaten, noch nicht auf einer Uhr a
 - **Übungen:** Übungsdatenbank mit Varianten (einarmig, beidarmig, abwechselnd) und eigenen 2D-Animationen, Suche auf Deutsch und Englisch
 - **Progression:** regelbasiert und erklärbar (Double Progression, linear, RIR-Autoregulation), Anfänger-Planlogik
 - **Auswertung:** Dashboard, Levels-Körperkarte (Mann und Frau), Volumen je Körperregion, Rekorde, Phasenvergleich, Körperdaten mit Health Connect oder Apple Health, Historie nachträglich bearbeiten, CSV-Export
-- **Ernährung:** Tagebuch mit Kalorien und Makros, 245.000 Lebensmittel offline (BLS 4.0, Open Food Facts Deutschland), Barcode-Scan, eigene Lebensmittel (exportierbar als Datei, um sie in die mitgelieferte Datenbank aufzunehmen), Kalorienziel für Abnehmen, Halten oder Aufbauen, Coach Floribär mit wöchentlichem, begründetem Vorschlag
+- **Ernährung:** Tagebuch mit Kalorien und Makros, 245.000 Lebensmittel offline (BLS 4.0, Open Food Facts Deutschland), Barcode-Scan, Nährwert-Ampel mit Begründung und alle Nährwerte (Zucker, gesättigtes Fett, Ballaststoffe, Salz) beim Eintragen, eigene Lebensmittel (exportierbar als Datei, um sie in die mitgelieferte Datenbank aufzunehmen), Kalorienziel für Abnehmen, Halten oder Aufbauen, Coach Floribär mit wöchentlichem, begründetem Vorschlag
 - **Daten:** In-App-Update (Suche nach neuerer Version in den GitHub-Releases, Installation der signierten APK), Backup/Restore, automatische Sicherung in einen Ordner oder optional direkt in Google Drive (versteckter App-Bereich), Wiederherstellen der letzten Sicherung direkt im Onboarding, Import-Dialog für die Google-Sicherung, kg/lb
 
 Nicht-Ziele: automatisches Conditioning, Mobility, Power-Training, Social.

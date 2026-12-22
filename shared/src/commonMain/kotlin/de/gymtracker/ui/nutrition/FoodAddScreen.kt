@@ -1,6 +1,5 @@
 package de.gymtracker.ui.nutrition
 
-import de.gymtracker.LocalAppGraph
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +25,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
@@ -42,6 +43,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -55,17 +57,27 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import de.gymtracker.ui.common.appViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import de.gymtracker.LocalAppGraph
+import de.gymtracker.core.nutrition.FoodQuality
+import de.gymtracker.core.nutrition.FoodQualityRater
 import de.gymtracker.core.nutrition.Meal
+import de.gymtracker.core.nutrition.NutrientDetails
 import de.gymtracker.core.nutrition.Nutrients
+import de.gymtracker.core.nutrition.QualityLevel
 import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.data.db.entity.CustomFoodEntity
 import de.gymtracker.data.db.entity.FoodEntryEntity
@@ -74,6 +86,8 @@ import de.gymtracker.data.nutrition.FoodItem
 import de.gymtracker.data.nutrition.FoodRepository
 import de.gymtracker.data.nutrition.NutritionRepository
 import de.gymtracker.ui.common.StickFilterChip
+import de.gymtracker.ui.common.appViewModel
+import de.gymtracker.ui.theme.appColors
 import kotlin.math.roundToInt
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -107,6 +121,7 @@ class FoodAddViewModel(
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
     private val recent = MutableStateFlow<List<FoodEntryEntity>>(emptyList())
+    private val recentDetails = MutableStateFlow<Map<Long, NutrientDetails>>(emptyMap())
 
     /** Kurze Meldung nach dem Eintragen, wird nach dem Anzeigen geleert. */
     val message = MutableStateFlow<String?>(null)
@@ -117,9 +132,9 @@ class FoodAddViewModel(
         foods.search(q)
     }
 
-    val state: StateFlow<FoodAddState> = combine(recent, found) { r, f ->
+    val state: StateFlow<FoodAddState> = combine(recent, recentDetails, found) { r, d, f ->
         FoodAddState(
-            recent = r.take(RECENT_SHOWN).map { FoodChoice(FoodItem(it.name, "", it.per100, null, it.foodId, it.customFoodId), it.amountG) },
+            recent = r.take(RECENT_SHOWN).map { FoodChoice(FoodItem(it.name, "", it.per100, null, it.foodId, it.customFoodId, it.foodId?.let(d::get)), it.amountG) },
             results = f?.map(::choice),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FoodAddState())
@@ -128,7 +143,11 @@ class FoodAddViewModel(
         loadRecent()
     }
 
-    private fun loadRecent() = viewModelScope.launch { recent.value = repo.recent(RECENT_KNOWN) }
+    private fun loadRecent() = viewModelScope.launch {
+        val entries = repo.recent(RECENT_KNOWN)
+        recentDetails.value = foods.details(entries.take(RECENT_SHOWN).mapNotNull { it.foodId })
+        recent.value = entries
+    }
 
     fun setMeal(meal: Meal) { _meal.value = meal }
     fun search(text: String) { _query.value = text }
@@ -213,6 +232,7 @@ fun FoodAddScreen(onBack: () -> Unit, viewModel: FoodAddViewModel = appViewModel
             confirm = "Eintragen",
             onDismiss = { picked = null },
             onConfirm = { g -> viewModel.add(c.item, g); picked = null; scanning = false },
+            details = c.item.details,
         )
     }
     unknownCode?.takeIf { !creating }?.let { code ->
@@ -342,12 +362,13 @@ internal fun AmountSheet(
     onDismiss: () -> Unit,
     onConfirm: (Double) -> Unit,
     onDelete: (() -> Unit)? = null,
+    details: NutrientDetails? = null,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) { AmountContent(name, brand, per100, initialG, choices, confirm, onConfirm, onDelete) }
+    ) { AmountContent(name, brand, per100, initialG, choices, confirm, onConfirm, onDelete, details) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -361,19 +382,28 @@ fun AmountContent(
     confirm: String,
     onConfirm: (Double) -> Unit,
     onDelete: (() -> Unit)? = null,
+    /** Weitere Nährwerte pro 100 g. Ohne sie fehlen Ampel und "Alle Nährwerte". */
+    details: NutrientDetails? = null,
 ) {
     fun text(g: Double) = NumberInput.formatWeight(g).replace('.', ',')
     var input by rememberSaveable { mutableStateOf(text(initialG)) }
     val amount = NumberInput.parseWeight(input)?.takeIf { it > 0 && it <= MAX_G }
     val sum = per100.forAmount(amount ?: 0.0)
+    val quality = remember(per100, details) { details?.let { FoodQualityRater.rate(per100, it) } }
+    var showAll by rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Gezeichnet statt als eigenes Element: Die Mindesthöhe einer FlowRow würde umbrochene Gründe abschneiden.
+        val stripe = quality?.level?.color?.let { c ->
+            Modifier.drawBehind { drawRoundRect(c, size = Size(6.dp.toPx(), size.height), cornerRadius = CornerRadius(3.dp.toPx())) }.padding(start = 18.dp)
+        } ?: Modifier
+        Row(Modifier.fillMaxWidth().then(stripe), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (brand.isNotEmpty()) Text(brand, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                quality?.let { QualityLine(it) }
             }
             Text("${sum.kcal.roundToInt().grouped()} kcal", style = MaterialTheme.typography.headlineSmall)
         }
@@ -406,7 +436,68 @@ fun AmountContent(
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
         )
         Button(onClick = { amount?.let(onConfirm) }, enabled = amount != null, modifier = Modifier.fillMaxWidth()) { Text(confirm) }
+        details?.let { d ->
+            TextButton(onClick = { showAll = !showAll }) {
+                Text("Alle Nährwerte")
+                Icon(if (showAll) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = if (showAll) "einklappen" else "ausklappen")
+            }
+            if (showAll) AllNutrients(sum, d.forAmount(amount ?: 0.0))
+        }
         onDelete?.let { TextButton(onClick = it) { Text("Eintrag löschen", color = MaterialTheme.colorScheme.error) } }
+    }
+}
+
+private val QualityLevel.color: Color
+    @Composable get() = when (this) {
+        QualityLevel.GOOD -> MaterialTheme.appColors.rirGreen
+        QualityLevel.MEDIUM -> MaterialTheme.appColors.rirYellow
+        QualityLevel.POOR -> MaterialTheme.appColors.rirRed
+    }
+
+/** Etikett der Ampel mit Begründung. Der Text trägt die Aussage, die Farbe allein reicht nicht für alle. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun QualityLine(q: FoodQuality) {
+    FlowRow(
+        Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Surface(shape = CircleShape, color = q.level.color, contentColor = if (q.level == QualityLevel.POOR) Color.White else Color.Black) {
+            Text(
+                q.level.label, style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp).semantics { contentDescription = "Nährwert-Ampel: ${q.level.label}" },
+            )
+        }
+        val reasons = q.positives.map { "+ $it" } + q.negatives.map { "− $it" }
+        reasons.ifEmpty { listOf("nichts Ungünstiges") }.forEach {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** Nährwerttabelle in der Reihenfolge der Packung, für die gewählte Menge. */
+@Composable
+private fun AllNutrients(sum: Nutrients, d: NutrientDetails) {
+    fun grams(v: Double?, perGram: Int = 10) =
+        v?.let { NumberInput.formatWeight((it * perGram).roundToInt() / perGram.toDouble()).replace('.', ',') + " g" } ?: "unbekannt"
+
+    @Composable
+    fun line(label: String, value: String, part: Boolean = false) {
+        Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(start = if (part) 16.dp else 0.dp, top = 8.dp, bottom = 8.dp)) {
+            val color = if (part) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = color, modifier = Modifier.weight(1f))
+            Text(value, style = MaterialTheme.typography.bodyMedium, color = color)
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
+    Column(Modifier.fillMaxWidth()) {
+        line("Fett", grams(sum.fatG))
+        line("davon gesättigt", grams(d.saturatedFatG), part = true)
+        line("Kohlenhydrate", grams(sum.carbsG))
+        line("davon Zucker", grams(d.sugarG), part = true)
+        line("Ballaststoffe", grams(d.fiberG))
+        line("Eiweiß", grams(sum.proteinG))
+        line("Salz", grams(d.saltG, perGram = 100))
     }
 }
 

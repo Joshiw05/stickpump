@@ -84,14 +84,14 @@ val LICENSE_ENTRIES = listOf(
     LicenseEntry(
         "Bundeslebensmittelschlüssel (BLS) 4.0",
         "CC BY 4.0, Max Rubner-Institut",
-        "Nährwerte von 7.137 Grundlebensmitteln und Gerichten, gerundet und auf Kalorien und Makros gekürzt. Max Rubner-Institut (2025): " +
+        "Nährwerte von 7.137 Grundlebensmitteln und Gerichten, gerundet und auf wenige Nährwerte gekürzt. Max Rubner-Institut (2025): " +
             "Bundeslebensmittelschlüssel (BLS), Version 4.0 – Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0.",
         "blsdb.de",
     ),
     LicenseEntry(
         "Open Food Facts",
         "Open Database License (ODbL) 1.0, Inhalte Database Contents License 1.0",
-        "Rund 238.000 in Deutschland verkaufte Produkte mit Barcode und Nährwerten, © Open Food Facts contributors. Auszug vom 21.12.2026; " +
+        "Rund 238.000 in Deutschland verkaufte Produkte mit Barcode und Nährwerten, © Open Food Facts contributors. Auszug vom 22.12.2026; " +
             "die daraus erzeugte Datenbank steht ebenfalls unter ODbL und liegt mit dem Skript im Quellcode der App. Angaben ohne Gewähr.",
         "openfoodfacts.org",
     ),
