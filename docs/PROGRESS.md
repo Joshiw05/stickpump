@@ -796,3 +796,4 @@ Das Release hängt die Uhr-App als ZIP an, nicht als `.apk`: Installierte Handy-
 - Handy: doppelter Abstand über der Kopfzeile von Unterseiten entfernt.
 
 Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf der Uhr.
+- Übungsliste auf Krafttraining beschränkt (Entscheidung Joshua): zusätzlich alle 123 Dehn- und 45 Plyometrik-Übungen aus dem Seed entfernt (Seed jetzt 670). Bereits installierte Apps behalten angelegte Übungen. Idee fürs Backlog: Aufräumen beim Start, das entfernte Seed-Übungen ohne Historie löscht.
