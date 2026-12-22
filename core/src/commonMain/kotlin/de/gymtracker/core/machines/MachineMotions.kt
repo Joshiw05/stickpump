@@ -287,14 +287,14 @@ internal object MachineMotions {
             )
         }
         // 4317 Ab Swing (Gym80 Pure Kraft): kniend auf der schrägen Pendelplattform (Drehpunkt hinten oben), Hüfte an der
-        // Rolle, Unterarme auf den Polstern. Beim Crunch rollt der Rumpf nach vorn, die Plattform schwingt mit den Knien hoch.
+        // Rolle, Griffe vor der Brust. Beim Crunch rollt der Rumpf nach vorn, die Plattform schwingt mit den Knien hoch.
         run {
             val pivot = p(26, 40)
             fun onArm(deg: Float, s: Float) = p(pivot.x + s * cos(rad(deg)), pivot.y + s * sin(rad(deg)))
             val hip = p(42, 41)
-            val grip = p(58, 24)
+            val grip = p(60, 29)
             l += MotionSpec(
-                id = "ab_swing", focus = Focus.TORSO, hip = hip, torso = -80f, torsoB = -52f,
+                id = "ab_swing", focus = Focus.TORSO, hip = hip, hipB = p(46, 40), torso = -80f, torsoB = -64f,
                 handA = grip, handB = grip, elbowDir = 1,
                 footA = onArm(38f, 12f), footB = onArm(8f, 12f), footMid = onArm(23f, 12f), kneeDir = -1, stackX = null,
                 shapes = listOf(
@@ -303,7 +303,7 @@ internal object MachineMotions {
                     line(26, 40, 26, 30, 2.4), line(26, 30, 72, 30, 2.6), line(72, 30, 79, FLOOR, 2.4),
                     // Hüftrolle hinter dem Becken, Unterarmpolster vorn oben
                     pad(hip.x - 8, hip.y - 3, hip.x - 8, hip.y + 5, w = 4.2f),
-                    pad(52, 27, 63, 27, w = 3.4f), line(57, 27, 57, 30, 1.8),
+                    line(60, 25, 60, 31, 2.2), line(60, 31, 60, 34, 1.6), pad(57, 28.5f, 63, 28.5f, w = 2.6f),
                     // Pendelplattform: starrer Arm vom Drehpunkt zu den Knien, Scheibe am Ende
                     link(26, 40, Follow.KNEE, 2.8, 4, 3.6f), dot(26, 40, 1.8),
                     dot(0, 0, 4.8f, Follow.KNEE).copy(x1 = 52f, y1 = 63f),
