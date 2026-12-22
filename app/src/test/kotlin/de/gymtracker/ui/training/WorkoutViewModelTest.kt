@@ -200,11 +200,12 @@ class WorkoutViewModelTest {
 
         // Erst jetzt beobachten: sonst sieht das ViewModel die alte Session noch laufen (Ursache der wackeligen Läufe).
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
-        repo.startSession("T", Clock.System.now())
+        val current = repo.startSession("T", Clock.System.now())
         vm.addExercise(ex)
         // Ergebnis von first() verwenden statt .value: die Session kann kurz danach neu laden (flaky NPE).
+        // Die alte Session kann noch kurz sichtbar sein, deshalb die ID prüfen.
         // Auf Übung UND Satz warten: Room kann die Session zwischen beiden Einfügungen melden.
-        val set = vm.session.first { it?.exercises?.singleOrNull()?.sets?.isNotEmpty() == true }!!.exercises.single().sets.single()
+        val set = vm.session.first { it?.session?.id == current && it.exercises.singleOrNull()?.sets?.isNotEmpty() == true }!!.exercises.single().sets.single()
         vm.setCompleted(set.copy(weightKg = 105.0, reps = 5), true)
         vm.session.first { s -> s?.exercises?.single()?.sets?.single()?.isCompleted == true }
         val marks = vm.records.first { it.isNotEmpty() }
