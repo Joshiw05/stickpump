@@ -39,6 +39,7 @@ class SettingsViewModel(
     private val backup: BackupService,
     private val csv: WorkoutCsvRepository,
     nutrition: de.gymtracker.data.nutrition.NutritionRepository,
+    foods: de.gymtracker.data.nutrition.FoodRepository,
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = store.settings
@@ -51,6 +52,9 @@ class SettingsViewModel(
         if (t == null || height == null) null
         else "${t.goal.nutritionLabel} · ${NumberInput.formatWeight(height).replace('.', ',')} cm · ${d.activity.label}"
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Anzahl eigener Lebensmittel, null = noch nicht geladen. */
+    val customFoodCount: StateFlow<Int?> = foods.observeCustom().map { it.size }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setStartArea(area: StartArea) = store.setStartArea(area)
     fun setUnit(unit: WeightUnit) = store.setUnit(unit)

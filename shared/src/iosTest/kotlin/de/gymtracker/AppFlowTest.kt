@@ -5,9 +5,11 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -39,6 +41,8 @@ import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.keyValueStore
 import de.gymtracker.data.nutrition.openFoodDatabase
 import de.gymtracker.core.release.SigningPeriod
+import de.gymtracker.core.model.ProgramGoal
+import de.gymtracker.data.program.ProgramJson
 import de.gymtracker.data.readText
 import de.gymtracker.data.update.SigningStore
 import de.gymtracker.ui.AppRoot
@@ -188,6 +192,21 @@ class AppFlowTest {
     }
 
     @Test
+    fun openedPlanFileShowsThePreviewAndImports() {
+        val graph = graph()
+        val json = runBlocking { ProgramJson.toJson(graph.programs.export(graph.programs.createProgram("Geteilter Plan", ProgramGoal.STRENGTH, Clock.System.now()))) }
+        AppState.incomingPlan.value = object : PickedFile {
+            override suspend fun readText() = json
+            override suspend fun writeText(text: String) = error("Nur zum Lesen")
+        }
+        app(graph, { AppParts() }) {
+            waitFor("Plan importieren?")
+            onNode(hasText("Importieren") and hasAnyAncestor(isDialog())).performClick()
+            waitFor("Plan importiert")
+        }
+    }
+
+    @Test
     fun settingsPagesOpen() = app(graph(), { AppParts() }) {
         waitFor("Dashboard")
         tap("Mehr")
@@ -195,7 +214,7 @@ class AppFlowTest {
         waitFor("Training und Timer")
         listOf("Gym-Profile", "Training und Timer", "Volumen", "Allgemein und Einheit", "Daten und Sicherung", "Apple Health").forEach {
             // Die unteren Einträge liegen auf dem Simulator unter der Navigationsleiste. `performScrollTo` endet bei angehaltener Uhr nie.
-            if (it == "Daten und Sicherung" || it == "Apple Health") {
+            if (it == "Allgemein und Einheit" || it == "Daten und Sicherung" || it == "Apple Health") {
                 onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> scroll(0f, 1000f) }
                 settle()
             }

@@ -735,6 +735,26 @@ Nie ausgeführt: alles oben auf einem echten iPhone, der Release-Job für iOS un
 - Merge und Release von Joshua freigegeben. Version 4.1.0-beta (versionCode 32), CHANGELOG, `Changelog.kt` und README angepasst.
 - Nach dem Release prüfen: APK und IPA am Release, `altstore.json` auf main. Danach fehlt der erste Test auf echten Geräten.
 
+## Eigene Lebensmittel exportieren (22.12.2026)
+Erledigt:
+- Einstellungen > Ernährung > "Eigene Lebensmittel": alles vorausgewählt, Abwahl je Eintrag, Weitergabe über das Teilen-Menü oder "Als Datei speichern". Vorschau-Variante B, von Joshua gewählt.
+- Format `FoodJson` (Version 1): Name, Nährwerte je 100 g, Portion, Barcode. Keine IDs, nichts aus dem Tagebuch.
+- `rememberShareFile` in `:shared` für Android (FileProvider, `cache/shared`) und iOS (Teilen-Blatt), Aufruf passend zum Plan-Teilen.
+- Scan-Fenster quadratisch, von Joshua gewünscht und freigegeben (Codes werden waagerecht und senkrecht gelesen).
+
+Offen:
+- Übernahme in `foods.db`: sobald die erste Datei vorliegt. Werte und Doppelte prüfen, Einträge ohne Barcode bekommen eine ID, `FoodDatabase.VERSION` erhöhen.
+- Nie auf einem Gerät gelaufen. Das Teilen-Blatt unter iOS ist nur kompiliert.
+
+## Pläne teilen und aus Datei öffnen (22.12.2026)
+Erledigt:
+- Plan-Menü: "Teilen …" (Datei `.stickpump`, Inhalt weiter JSON v1) und "Speichern unter …". Import über die Dateiauswahl und über "Öffnen mit Stickpump" zeigt erst eine Vorschau und speichert nach Bestätigung.
+- Android: Intent-Filter in `MainActivity`. Die Downloads-App nennt keine Endung, nur `application/octet-stream`, deshalb nimmt der Filter auch diesen Typ an. Folge: Stickpump erscheint auch bei anderen unbekannten Dateitypen und meldet dort, dass die Datei kein Plan ist. Dateien über 20 MB werden abgelehnt.
+- iOS: Dokumenttyp `de.gymtracker.plan` in `project.yml`, `onOpenURL` in `StickpumpApp.swift`.
+- Eine geöffnete Datei führt auch aus der Ernährung zu "Pläne".
+
+Offen: Nie auf einem Gerät gelaufen, vor allem "Öffnen mit" aus den Downloads des Herstellers und der iOS-Dokumenttyp.
+
 ## Uhren-App für Wear OS, W0 bis W5 (Beta 4.2.0, 22.12.2026)
 Erledigt:
 - Protokoll, Rechenregeln und Aktionen der Uhr in `:core` (`core/watch`), Handy-Seite `WatchSync` in `:shared`, Übertragung in `:app`, neues Modul `:wear`. Aufbau und Regeln: `docs/UHR-PLAN.md`.

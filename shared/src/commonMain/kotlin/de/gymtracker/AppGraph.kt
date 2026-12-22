@@ -62,6 +62,7 @@ import de.gymtracker.ui.plans.PlansViewModel
 import de.gymtracker.ui.plans.ProgramBuilderViewModel
 import de.gymtracker.ui.progress.ProgressViewModel
 import de.gymtracker.ui.settings.AutoBackupViewModel
+import de.gymtracker.ui.settings.CustomFoodsViewModel
 import de.gymtracker.ui.settings.GymEditViewModel
 import de.gymtracker.ui.settings.GymsViewModel
 import de.gymtracker.ui.settings.HealthViewModel
@@ -174,7 +175,8 @@ abstract class AppGraph {
         initializer { OnboardingGateViewModel(onboarding, install, db.sessionDao(), db.programDao(), db, ::wipe) }
         initializer { AutoBackupViewModel(backupStore, backupRunner, backupScheduler, backup, install, ::releaseFolder) }
         initializer { HealthViewModel(healthSync, healthSettings, profile, healthWorkouts, platform.healthService) }
-        initializer { SettingsViewModel(settings, backup, csv, nutrition) }
+        initializer { SettingsViewModel(settings, backup, csv, nutrition, foods) }
+        initializer { CustomFoodsViewModel(foods) }
         initializer { GymsViewModel(gyms) }
         initializer { GymEditViewModel(createSavedStateHandle(), gyms) }
 
