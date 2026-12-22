@@ -8,6 +8,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Relation
 import de.gymtracker.core.model.RepType
 import de.gymtracker.core.model.SetType
+import de.gymtracker.core.watch.WorkoutVitals
 import kotlin.time.Instant
 
 /**
@@ -85,6 +86,25 @@ data class LoggedSetEntity(
     val completedAt: Instant? = null,
     val notes: String = "",
 )
+
+/** Puls und Kalorien eines Trainings von der Uhr, siehe [WorkoutVitals]. */
+@Entity(
+    tableName = "session_vitals",
+    foreignKeys = [ForeignKey(WorkoutSessionEntity::class, ["id"], ["sessionId"], onDelete = ForeignKey.CASCADE)],
+)
+data class SessionVitalsEntity(
+    @PrimaryKey val sessionId: Long,
+    val stepSeconds: Int,
+    /** Pulswerte mit Komma getrennt, 0 = Lücke. Eine Zeile je Training statt Hunderter je Messwert. */
+    val bpm: String,
+    val kcal: Double? = null,
+) {
+    fun toVitals() = WorkoutVitals(stepSeconds, bpm.split(',').mapNotNull { it.toIntOrNull() }, kcal)
+
+    companion object {
+        fun of(sessionId: Long, v: WorkoutVitals) = SessionVitalsEntity(sessionId, v.stepSeconds, v.bpm.joinToString(","), v.kcal)
+    }
+}
 
 /** Einfaches Cardio-Log: nur Dauer und Distanz. */
 @Entity(

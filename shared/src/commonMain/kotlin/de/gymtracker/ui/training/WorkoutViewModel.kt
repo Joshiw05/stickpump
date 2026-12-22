@@ -9,10 +9,13 @@ import de.gymtracker.core.stats.RecordSet
 import de.gymtracker.core.stats.RecordType
 import de.gymtracker.core.stats.Records
 import de.gymtracker.core.workout.CardioMath
+import de.gymtracker.core.workout.RestExercise
+import de.gymtracker.core.workout.RestRules
+import de.gymtracker.core.workout.RestSet
+import de.gymtracker.core.workout.RestStep
 import de.gymtracker.core.workout.RestTimerState
-import de.gymtracker.core.workout.Superset
-import de.gymtracker.core.workout.SupersetMember
 import de.gymtracker.data.Haptics
+import de.gymtracker.data.LiveWorkout
 import de.gymtracker.data.RestNotifier
 import de.gymtracker.data.db.entity.CardioLogEntity
 import de.gymtracker.data.db.entity.ExerciseEntity
@@ -27,11 +30,11 @@ import de.gymtracker.data.settings.AppSettings
 import de.gymtracker.data.settings.SettingsStore
 import kotlin.time.Clock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -58,6 +61,7 @@ class WorkoutViewModel(
     private val settings: SettingsStore,
     private val exercises: de.gymtracker.data.repo.ExerciseRepository,
     private val catalog: de.gymtracker.data.machines.MachineCatalog,
+    private val live: LiveWorkout = LiveWorkout(),
 ) : ViewModel() {
 
     val session: StateFlow<SessionFull?> = repo.observeRunning()
@@ -83,8 +87,9 @@ class WorkoutViewModel(
         settings.setRestEnabled(id, enabled)
         if (!enabled) stopRest()
     }
-    val restTimer = MutableStateFlow<RestTimerState?>(null)
-    private var restJob: Job? = null
+
+    /** Laufende Pause. Auch die Uhr kann sie starten und beenden. */
+    val restTimer: MutableStateFlow<RestTimerState?> = live.rest
 
     /** Letzte Leistung je Übung (für "Letztes Mal"). */
     val previous = MutableStateFlow<Map<Long, List<SetHistoryRow>>>(emptyMap())
@@ -174,6 +179,12 @@ class WorkoutViewModel(
                 }
             }
         }
+    }
+
+    init {
+        viewModelScope.launch { restTimer.collectLatest { if (it != null) awaitRestEnd(it) } }
+        // Auf der Uhr abgehakte Sätze: Eingabefelder neu starten, sonst zeigen sie die alten Werte.
+        viewModelScope.launch { live.changed.collect { bump(it) } }
     }
 
     fun select(sessionExerciseId: Long) {
@@ -376,46 +387,29 @@ class WorkoutViewModel(
             }
             val full = repo.runningSessionId()?.let { repo.getFull(it) }
             val exercises = full?.exercises.orEmpty().sortedBy { it.sessionExercise.position }
-            val own = exercises.firstOrNull { it.sessionExercise.id == set.sessionExerciseId }
-            val sets = own?.sets.orEmpty()
-            when {
-                set.setType == SetType.WARMUP -> if (restEnabled()) startRest(settings.current.warmupRestSeconds)
-                else -> {
-                    val chainRoot = if (set.setType == SetType.DROP) set.parentSetId else set.id
-                    val dropStillOpen = sets.any { it.setType == SetType.DROP && it.parentSetId == chainRoot && !it.isCompleted }
-                    if (dropStillOpen) {
-                        supersetHint.value = null // direkt weiter mit dem nächsten Drop
-                    } else {
-                        restAfterRound(exercises, set.sessionExerciseId, own)
-                    }
-                }
+            val after = RestRules.afterSet(
+                exercises.map { e ->
+                    RestExercise(
+                        e.sessionExercise.id, e.sessionExercise.supersetGroup,
+                        e.sets.map { RestSet(it.id, it.setType, it.parentSetId, it.isCompleted) },
+                    )
+                },
+                set.id,
+            )
+            if (after.step == RestStep.WARMUP_REST) {
+                if (restEnabled()) startRest(settings.current.warmupRestSeconds)
+                return@launch
+            }
+            supersetHint.value = after.nextExerciseId
+                ?.let { id -> exercises.firstOrNull { it.sessionExercise.id == id }?.exercise?.name }?.let { "Weiter mit: $it" }
+            // Im Supersatz automatisch zur nächsten Übung der Runde wechseln.
+            after.nextExerciseId?.let { selectedId.value = it }
+            when (after.step) {
+                RestStep.WORKING_REST -> if (restEnabled()) startRest(restSeconds.value)
+                RestStep.SKIP -> stopRest()
+                else -> Unit
             }
         }
-    }
-
-    private fun restAfterRound(
-        exercises: List<de.gymtracker.data.db.entity.SessionExerciseWithSets>,
-        justCompletedId: Long,
-        own: de.gymtracker.data.db.entity.SessionExerciseWithSets?,
-    ) {
-        val group = own?.sessionExercise?.supersetGroup
-        if (group == null) {
-            supersetHint.value = null
-            if (restEnabled()) startRest(restSeconds.value)
-            return
-        }
-        val members = exercises.filter { it.sessionExercise.supersetGroup == group }
-        val step = Superset.afterSet(
-            members.map { m ->
-                val working = m.sets.filter { it.setType == SetType.WORKING }
-                SupersetMember(m.sessionExercise.id, working.count { it.isCompleted }, working.size)
-            },
-            justCompletedId,
-        )
-        supersetHint.value = step.nextId?.let { id -> members.firstOrNull { it.sessionExercise.id == id }?.exercise?.name?.let { "Weiter mit: $it" } }
-        // Im Supersatz automatisch zur nächsten Übung der Runde wechseln.
-        step.nextId?.let { selectedId.value = it }
-        if (step.startRest && restEnabled()) startRest(restSeconds.value) else stopRest()
     }
 
     fun deleteSet(set: LoggedSetEntity) {
@@ -465,21 +459,16 @@ class WorkoutViewModel(
     // Pausentimer
 
     fun startRest(seconds: Int) {
-        val state = RestTimerState.start(seconds, Clock.System.now().toEpochMilliseconds())
-        restTimer.value = state
-        scheduleRestEnd(state)
+        restTimer.value = RestTimerState.start(seconds, Clock.System.now().toEpochMilliseconds())
     }
 
     fun adjustRest(deltaSeconds: Int) {
         val current = restTimer.value ?: return
-        val state = current.adjust(deltaSeconds, Clock.System.now().toEpochMilliseconds())
-        restTimer.value = state
-        scheduleRestEnd(state)
+        restTimer.value = current.adjust(deltaSeconds, Clock.System.now().toEpochMilliseconds())
     }
 
     /** Beendet nur die Pause; die Trainings-Benachrichtigung bleibt (ohne Countdown). */
     fun stopRest() {
-        restJob?.cancel()
         restTimer.value = null
     }
 
@@ -489,22 +478,18 @@ class WorkoutViewModel(
         restSeconds.value = settings.current.restSeconds
     }
 
-    private fun scheduleRestEnd(state: RestTimerState) {
-        restJob?.cancel()
-        restJob = viewModelScope.launch {
-            delay(state.remainingMs(Clock.System.now().toEpochMilliseconds()))
-            if (restTimer.value == state) {
-                // Im Hintergrund meldet der Service das Pausenende, sonst vibriert es doppelt.
-                if (AppState.inForeground) haptics.restFinished()
-                // Kurz sichtbar lassen, dann ausblenden.
-                delay(3_000)
-                if (restTimer.value == state) restTimer.value = null
-            }
+    private suspend fun awaitRestEnd(state: RestTimerState) {
+        // Endete schon, während der Bildschirm zu war: nicht nachträglich vibrieren.
+        if (state.isFinished(Clock.System.now().toEpochMilliseconds())) {
+            restTimer.compareAndSet(state, null)
+            return
         }
-    }
-
-    override fun onCleared() {
-        restJob?.cancel()
+        delay(state.remainingMs(Clock.System.now().toEpochMilliseconds()))
+        // Im Hintergrund meldet der Service das Pausenende, sonst vibriert es doppelt.
+        if (AppState.inForeground) haptics.restFinished()
+        // Kurz sichtbar lassen, dann ausblenden.
+        delay(3_000)
+        restTimer.compareAndSet(state, null)
     }
 }
 

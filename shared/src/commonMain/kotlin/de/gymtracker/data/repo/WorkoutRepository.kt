@@ -12,7 +12,9 @@ import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.dao.ProgramDao
 import de.gymtracker.data.db.dao.SessionDao
 import de.gymtracker.data.db.entity.CardioLogEntity
+import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.LoggedSetEntity
+import de.gymtracker.data.db.entity.ProgramDayWithExercises
 import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.SessionFull
 import de.gymtracker.data.db.entity.SetHistoryRow
@@ -48,14 +50,61 @@ class WorkoutRepository(
             )
         }
 
+    /** Eine Übung eines Plantags mit fertig berechneten Sätzen, noch ohne Session (IDs sind 0). */
+    data class PreparedExercise(val exercise: ExerciseEntity, val entry: SessionExerciseEntity, val sets: List<LoggedSetEntity>)
+
     /**
-     * Startet eine Session aus einem Plantag. Übungen und Sätze kommen aus dem Plan, Gewicht und
+     * Übungen und Sätze eines Plantags, wie sie beim Start entstehen: Sätze aus dem Plan, Gewicht und
      * Wiederholungen der Arbeitssätze aus der Progressionsengine (Deload-Woche halbiert die Sätze).
      * Ein festes Zielgewicht im Plan hat Vorrang. Alle Sätze sind offen (nicht abgehakt).
-     * Läuft bereits eine Session, wird deren ID zurückgegeben.
      */
-    suspend fun startFromDay(dayId: Long, now: Instant, gymProfileId: Long? = null): Long = db.withTransaction {
-        dao.getRunning()?.let { return@withTransaction it.id }
+    private suspend fun prepare(day: ProgramDayWithExercises, gymId: Long?): List<PreparedExercise> =
+        day.exercises.sortedBy { it.plannedExercise.position }.map { pe ->
+            val suggestion = progression.suggest(pe.plannedExercise.id, gymId)
+            val planned = pe.sets.sortedBy { it.position }
+            val warmups = planned.filter { it.setType != SetType.WORKING }.map { p ->
+                LoggedSetEntity(
+                    sessionExerciseId = 0, position = 0, setType = p.setType,
+                    weightKg = p.targetWeightKg ?: 0.0, reps = p.repsMin, rir = p.targetRir, isCompleted = false,
+                )
+            }
+            val working = planned.filter { it.setType == SetType.WORKING }
+                .let { w -> if (suggestion != null && suggestion.sets < w.size) w.take(suggestion.sets) else w }
+                .mapIndexed { i, p ->
+                    LoggedSetEntity(
+                        sessionExerciseId = 0,
+                        position = 0,
+                        setType = SetType.WORKING,
+                        weightKg = p.targetWeightKg ?: suggestion?.weightKg ?: 0.0,
+                        reps = suggestion?.reps?.getOrNull(i) ?: suggestion?.reps?.lastOrNull() ?: p.repsMin,
+                        rir = suggestion?.targetRir ?: p.targetRir,
+                        isCompleted = false,
+                    )
+                }
+            PreparedExercise(
+                pe.exercise,
+                SessionExerciseEntity(
+                    sessionId = 0,
+                    exerciseId = pe.exercise.id,
+                    plannedExerciseId = pe.plannedExercise.id,
+                    position = pe.plannedExercise.position,
+                    supersetGroup = pe.plannedExercise.supersetGroup,
+                    notes = pe.plannedExercise.notes,
+                ),
+                (warmups + working).mapIndexed { i, s -> s.copy(position = i) },
+            )
+        }
+
+    /** Vorschau eines Plantags im Standard-Gym, ohne etwas anzulegen. */
+    suspend fun previewDay(dayId: Long): List<PreparedExercise> =
+        programDao.getDay(dayId)?.let { prepare(it, db.gymProfileDao().getDefault()?.id) }.orEmpty()
+
+    /**
+     * Startet eine Session aus einem Plantag, Inhalt siehe [prepare]. Läuft bereits eine Session, wird deren ID
+     * zurückgegeben. Mit [parallel] entsteht trotzdem eine neue: für ein Training, das auf der Uhr ohne Handy begann.
+     */
+    suspend fun startFromDay(dayId: Long, now: Instant, gymProfileId: Long? = null, parallel: Boolean = false): Long = db.withTransaction {
+        if (!parallel) dao.getRunning()?.let { return@withTransaction it.id }
         val day = programDao.getDay(dayId) ?: error("Plan day $dayId not found")
         val gymId = gymProfileId ?: db.gymProfileDao().getDefault()?.id
         val sessionId = dao.insertSession(
@@ -66,44 +115,9 @@ class WorkoutRepository(
                 gymProfileId = gymId,
             ),
         )
-        for (pe in day.exercises.sortedBy { it.plannedExercise.position }) {
-            val seId = dao.insertSessionExercise(
-                SessionExerciseEntity(
-                    sessionId = sessionId,
-                    exerciseId = pe.exercise.id,
-                    plannedExerciseId = pe.plannedExercise.id,
-                    position = pe.plannedExercise.position,
-                    supersetGroup = pe.plannedExercise.supersetGroup,
-                    notes = pe.plannedExercise.notes,
-                ),
-            )
-            val suggestion = progression.suggest(pe.plannedExercise.id, gymId)
-            val planned = pe.sets.sortedBy { it.position }
-            val warmups = planned.filter { it.setType != SetType.WORKING }
-            val working = planned.filter { it.setType == SetType.WORKING }
-                .let { w -> if (suggestion != null && suggestion.sets < w.size) w.take(suggestion.sets) else w }
-            var position = 0
-            for (p in warmups) {
-                dao.insertSet(
-                    LoggedSetEntity(
-                        sessionExerciseId = seId, position = position++, setType = p.setType,
-                        weightKg = p.targetWeightKg ?: 0.0, reps = p.repsMin, rir = p.targetRir, isCompleted = false,
-                    ),
-                )
-            }
-            working.forEachIndexed { i, p ->
-                dao.insertSet(
-                    LoggedSetEntity(
-                        sessionExerciseId = seId,
-                        position = position++,
-                        setType = SetType.WORKING,
-                        weightKg = p.targetWeightKg ?: suggestion?.weightKg ?: 0.0,
-                        reps = suggestion?.reps?.getOrNull(i) ?: suggestion?.reps?.lastOrNull() ?: p.repsMin,
-                        rir = suggestion?.targetRir ?: p.targetRir,
-                        isCompleted = false,
-                    ),
-                )
-            }
+        for (p in prepare(day, gymId)) {
+            val seId = dao.insertSessionExercise(p.entry.copy(sessionId = sessionId))
+            p.sets.forEach { dao.insertSet(it.copy(sessionExerciseId = seId)) }
         }
         sessionId
     }

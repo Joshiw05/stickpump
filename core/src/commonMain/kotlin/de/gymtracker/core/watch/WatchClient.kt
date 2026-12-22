@@ -1,0 +1,127 @@
+package de.gymtracker.core.watch
+
+import de.gymtracker.core.model.SetType
+import de.gymtracker.core.workout.RestExercise
+import de.gymtracker.core.workout.RestRules
+import de.gymtracker.core.workout.RestSet
+import de.gymtracker.core.workout.RestStep
+import kotlinx.serialization.Serializable
+
+/** Findet Übung und Satz über echte IDs oder, bei auf der Uhr gestarteten Trainings, über die Stelle ([WatchIds]). */
+fun WatchWorkout.exercise(id: Long): WatchExercise? =
+    if (id < 0) exercises.getOrNull(WatchIds.exerciseIndex(id)) else exercises.firstOrNull { it.id == id }
+
+fun WatchExercise.set(id: Long): WatchSet? =
+    if (id < 0) sets.getOrNull(WatchIds.setIndex(id)) else sets.firstOrNull { it.id == id }
+
+/** Rechnet Eingaben der Uhr auf den Stand des Handys, damit die Uhr ohne Verbindung sofort richtig anzeigt. */
+object WatchReducer {
+    fun apply(state: WatchState, event: WatchEvent): WatchState {
+        if (event is WatchEvent.Start) {
+            val day = state.days.firstOrNull { it.dayId == event.dayId }
+            if (state.workout != null || day == null) return state
+            return state.copy(workout = WatchWorkout(event.workout, day.name, exercises = day.exercises), days = emptyList(), finished = null)
+        }
+        val w = state.workout?.takeIf { it.startedAtMs == event.workout } ?: return state
+        val changed = when (event) {
+            is WatchEvent.LogSet -> w.updateSet(event.exercise, event.set) {
+                it.copy(weightKg = event.weightKg, reps = event.reps, rir = event.rir, done = true)
+            }
+            is WatchEvent.ReopenSet -> w.updateSet(event.exercise, event.set) { it.copy(done = false) }
+            is WatchEvent.Rest -> w.copy(rest = event.rest)
+            is WatchEvent.RestEnabled -> w.copy(restEnabled = event.enabled, rest = w.rest.takeIf { event.enabled })
+            is WatchEvent.Locker -> w.copy(locker = event.number)
+            is WatchEvent.Finish -> return state.copy(workout = null, finished = w.finished(event.atMs))
+            is WatchEvent.Vitals, is WatchEvent.Start -> w
+        }
+        return state.copy(workout = changed)
+    }
+
+    private fun WatchWorkout.updateSet(exerciseId: Long, setId: Long, change: (WatchSet) -> WatchSet): WatchWorkout {
+        val exercise = exercise(exerciseId) ?: return this
+        val set = exercise.set(setId) ?: return this
+        return copy(
+            exercises = exercises.map { e ->
+                if (e.id != exercise.id) e else e.copy(sets = e.sets.map { if (it.id == set.id) change(it) else it })
+            },
+        )
+    }
+
+    /** Ohne erledigten Satz verwirft das Handy das Training, dann gibt es auch keinen Überblick. */
+    private fun WatchWorkout.finished(atMs: Long): WatchFinished? {
+        val done = exercises.flatMap { it.sets }.filter { it.done }
+        if (done.isEmpty()) return null
+        return WatchFinished(
+            startedAtMs, atMs, name,
+            workingSets = done.count { it.type == SetType.WORKING },
+            tonnageKg = done.filter { it.type != SetType.WARMUP }.sumOf { it.weightKg * it.reps },
+            locker = locker,
+        )
+    }
+}
+
+/** Alles, was sich die Uhr merkt: letzter Stand des Handys und noch nicht bestätigte Eingaben. */
+@Serializable
+data class WatchClient(
+    val snapshot: WatchState? = null,
+    val outbox: List<WatchEvent> = emptyList(),
+    /** Start des Trainings, dessen Abschluss schon weggetippt wurde. */
+    val dismissed: Long = 0,
+) {
+    /** Was die Uhr anzeigt. */
+    fun view(): WatchState? = snapshot?.let { outbox.fold(it, WatchReducer::apply) }
+
+    fun received(state: WatchState): WatchClient {
+        val applied = state.applied.toSet()
+        return copy(snapshot = state, outbox = outbox.filter { it.id !in applied })
+    }
+
+    fun send(vararg events: WatchEvent): WatchClient = copy(outbox = outbox + events)
+
+    /** Abschluss mit Spindnummer: bis zum Wegtippen, höchstens [FINISHED_VISIBLE_MS] nach dem Ende. */
+    fun finishedToShow(nowMs: Long): WatchFinished? =
+        view()?.takeIf { it.workout == null }?.finished
+            ?.takeIf { it.startedAtMs != dismissed && nowMs - it.endedAtMs < FINISHED_VISIBLE_MS }
+
+    companion object {
+        const val FINISHED_VISIBLE_MS = 60 * 60 * 1000L
+    }
+}
+
+/** Nächster offener Satz und Navigation im Training. */
+object WatchFlow {
+    fun nextSet(exercise: WatchExercise): WatchSet? = exercise.sets.firstOrNull { !it.done }
+
+    /** Gewählte Übung, solange sie offen ist; sonst die nächste offene danach, sonst die erste offene, sonst die letzte. */
+    fun current(workout: WatchWorkout, selected: Long?): WatchExercise? {
+        val picked = selected?.let(workout::exercise)
+        if (picked != null && nextSet(picked) != null) return picked
+        val after = workout.exercises.drop(workout.exercises.indexOf(picked) + 1)
+        return after.firstOrNull { nextSet(it) != null }
+            ?: workout.exercises.firstOrNull { nextSet(it) != null }
+            ?: workout.exercises.lastOrNull()
+    }
+
+    /** Pause und nächste Übung nach dem Abhaken. [workout] enthält den Satz schon als erledigt. */
+    data class After(val rest: WatchRest?, val nextExercise: Long?)
+
+    fun afterSet(state: WatchState, workout: WatchWorkout, setId: Long, nowMs: Long): After {
+        val after = RestRules.afterSet(
+            workout.exercises.map { e -> RestExercise(e.id, e.supersetGroup, e.sets.map { RestSet(it.id, it.type, it.parentId, it.done) }) },
+            setId,
+        )
+        val seconds = when (after.step) {
+            RestStep.CONTINUE -> return After(workout.rest, null)
+            RestStep.SKIP -> null
+            RestStep.WARMUP_REST -> state.warmupRestSeconds
+            RestStep.WORKING_REST -> state.restSeconds
+        }?.takeIf { workout.restEnabled }
+        return After(seconds?.let { WatchRest(it, nowMs + it * 1000L) }, after.nextExerciseId)
+    }
+
+    /** Nächstes einstellbares Gewicht. Am Rand der Liste und ohne Liste bleibt der Wert. */
+    fun step(weights: List<Double>, current: Double, up: Boolean): Double =
+        (if (up) weights.firstOrNull { it > current + EPS } else weights.lastOrNull { it < current - EPS }) ?: current
+
+    private const val EPS = 0.001
+}

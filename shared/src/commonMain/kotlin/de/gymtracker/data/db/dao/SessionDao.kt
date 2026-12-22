@@ -6,11 +6,13 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import androidx.room.Upsert
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.data.db.entity.CardioLogEntity
 import de.gymtracker.data.db.entity.LoggedSetEntity
 import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.SessionFull
+import de.gymtracker.data.db.entity.SessionVitalsEntity
 import de.gymtracker.data.db.entity.SetHistoryRow
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
 import kotlin.time.Instant
@@ -31,6 +33,14 @@ interface SessionDao {
     @Insert suspend fun insertSet(set: LoggedSetEntity): Long
     @Update suspend fun updateSet(set: LoggedSetEntity)
     @Delete suspend fun deleteSet(set: LoggedSetEntity)
+
+    @Upsert suspend fun upsertVitals(vitals: SessionVitalsEntity)
+
+    @Query("SELECT * FROM session_vitals WHERE sessionId = :sessionId")
+    fun observeVitals(sessionId: Long): Flow<SessionVitalsEntity?>
+
+    @Query("SELECT * FROM workout_session WHERE startedAt = :startedAt ORDER BY id DESC LIMIT 1")
+    suspend fun startedAt(startedAt: Instant): WorkoutSessionEntity?
 
     @Insert suspend fun insertCardio(log: CardioLogEntity): Long
     @Delete suspend fun deleteCardio(log: CardioLogEntity)

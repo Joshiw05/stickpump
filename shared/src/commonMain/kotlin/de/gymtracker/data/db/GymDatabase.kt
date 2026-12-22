@@ -28,6 +28,7 @@ import de.gymtracker.data.db.entity.ProgramEntity
 import de.gymtracker.data.db.entity.ProgramFocusEntity
 import de.gymtracker.data.db.entity.ProgramWeekEntity
 import de.gymtracker.data.db.entity.SessionExerciseEntity
+import de.gymtracker.data.db.entity.SessionVitalsEntity
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
 
 /**
@@ -54,6 +55,7 @@ import de.gymtracker.data.db.entity.WorkoutSessionEntity
         FoodEntryEntity::class,
         CustomFoodEntity::class,
         CalorieTargetEntity::class,
+        SessionVitalsEntity::class,
     ],
     version = GymDatabase.VERSION,
     exportSchema = true,
@@ -70,7 +72,7 @@ abstract class GymDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "gymtracker.db"
-        const val VERSION = 6
+        const val VERSION = 7
     }
 }
 
