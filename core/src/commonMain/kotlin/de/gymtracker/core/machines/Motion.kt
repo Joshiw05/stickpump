@@ -77,6 +77,8 @@ data class MotionShape(
     val rocks: Boolean = false,
     /** LINK als Kette zeichnen (kurze Glieder statt durchgehender Linie). */
     val chain: Boolean = false,
+    /** Wird vor dem Körper gezeichnet (Gürtel, Riemen), sonst dahinter. */
+    val front: Boolean = false,
 )
 
 data class MotionSpec(
@@ -384,6 +386,7 @@ object MotionEngine {
 
         val rockDeg = if (spec.view == MotionView.SIDE) rockAngle(spec, p) else 0f
         for (s in spec.shapes) {
+            if (s.front) continue
             drawShape(out, s, pose, poseA, mirrored = false, rock = spec.rock?.pivot?.takeIf { s.rocks }, rockDeg = rockDeg)
             if (s.mirror && spec.view == MotionView.FRONT) drawShape(out, s, pose, poseA, mirrored = true)
         }
@@ -392,6 +395,7 @@ object MotionEngine {
             MotionView.SIDE -> drawSide(out, spec, pose)
             MotionView.FRONT -> drawFront(out, spec, pose)
         }
+        for (s in spec.shapes) if (s.front) drawShape(out, s, pose, poseA, mirrored = false, rock = spec.rock?.pivot?.takeIf { s.rocks }, rockDeg = rockDeg)
         drawProp(out, spec, pose)
         shadow(out, spec.floorY)?.let { out.add(1, it) }
         return out
@@ -523,13 +527,14 @@ object MotionEngine {
     private fun chainLinks(out: MutableList<DrawItem>, x1: Float, y1: Float, x2: Float, y2: Float, w: Float) {
         val len = hypot(x2 - x1, y2 - y1)
         if (len < 0.5f) return
-        val step = 2.4f
-        val n = (len / step).toInt().coerceAtLeast(1)
+        // Glieder gleichmäßig über die ganze Strecke verteilt: das erste und das letzte reichen bis zu den Enden.
+        val n = (len / 2.4f + 0.5f).toInt().coerceAtLeast(1)
+        val step = len / n
         val dx = (x2 - x1) / len
         val dy = (y2 - y1) / len
         for (i in 0 until n) {
             val a = i * step
-            val b = a + if (i % 2 == 0) 1.9f else 0.9f
+            val b = if (i == n - 1) len else a + step * (if (i % 2 == 0) 0.8f else 0.45f)
             out += DrawItem.Seg(x1 + dx * a, y1 + dy * a, x1 + dx * b, y1 + dy * b, w, DrawRole.MACHINE_MOVING)
         }
     }
