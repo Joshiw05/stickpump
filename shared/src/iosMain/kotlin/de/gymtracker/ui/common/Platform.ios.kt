@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import platform.Foundation.NSBundle
 import platform.Foundation.NSString
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
@@ -111,6 +112,8 @@ actual fun rememberOpenLink(): (uri: String) -> Unit = remember {
 @Composable
 actual fun WorkoutScreenEffects() {
     DisposableEffect(Unit) {
+        // Ohne App-Paket (Tests) gibt es weder Mitteilungen noch UIApplication, der Zugriff bricht den Prozess ab.
+        if (NSBundle.mainBundle.bundleIdentifier == null) return@DisposableEffect onDispose { }
         UNUserNotificationCenter.currentNotificationCenter()
             .requestAuthorizationWithOptions(UNAuthorizationOptionAlert or UNAuthorizationOptionSound) { _, _ -> }
         UIApplication.sharedApplication.idleTimerDisabled = true

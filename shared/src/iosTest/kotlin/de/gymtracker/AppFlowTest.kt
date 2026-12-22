@@ -27,11 +27,13 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import de.gymtracker.data.AssetSource
 import de.gymtracker.data.Haptics
 import de.gymtracker.data.RestNotifier
+import de.gymtracker.data.backup.BackupService
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.keyValueStore
 import de.gymtracker.data.nutrition.openFoodDatabase
 import de.gymtracker.data.readText
 import de.gymtracker.ui.AppRoot
+import de.gymtracker.ui.common.PickedFile
 import de.gymtracker.ui.nutrition.AppPart
 import de.gymtracker.ui.nutrition.AppParts
 import de.gymtracker.ui.onboarding.OnboardingScreen
@@ -61,7 +63,11 @@ class AppFlowTest {
             override fun show(banner: WorkoutBanner) = Unit
             override fun stop() = Unit
         }
-        override val backup get() = error("Hier nicht nötig")
+        override val backup = object : BackupService {
+            override suspend fun export(target: PickedFile) = null
+            override suspend fun restore(source: PickedFile) = error("Hier nicht nötig")
+            override fun restartApp() = Unit
+        }
         override val platform = IosUi
         override fun prefs(name: String) = keyValueStore("$run-$name")
     }
