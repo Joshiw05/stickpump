@@ -286,27 +286,30 @@ internal object MachineMotions {
                 ),
             )
         }
-        // 4317 Ab Swing (Gym80 Pure Kraft): kniend auf der schrägen Pendelplattform (Drehpunkt hinten oben), Hüfte an der
-        // Rolle, Griffe vor der Brust. Beim Crunch rollt der Rumpf nach vorn, die Plattform schwingt mit den Knien hoch.
+        // 4317 Ab Swing (Gym80 Pure Kraft): kniend mit den Knien auf dem Polster der Pendelplattform, Hüfte an der Rolle,
+        // Griffe vor der Brust, die Unterschenkel hängen frei. Beim Crunch schwingen Oberschenkel und Plattform von
+        // senkrecht auf waagrecht nach vorn, der Rumpf rundet sich.
         run {
-            val pivot = p(26, 40)
-            fun onArm(deg: Float, s: Float) = p(pivot.x + s * cos(rad(deg)), pivot.y + s * sin(rad(deg)))
-            val hip = p(42, 41)
-            val grip = p(60, 29)
+            val hip = p(40, 36)
+            val pivot = p(37, 36)
+            fun kneeOf(deg: Float) = p(hip.x + 15 * cos(rad(deg)), hip.y + 15 * sin(rad(deg)))
+            fun ankleOf(deg: Float) = kneeOf(deg).let { p(it.x - 9, it.y + 12f) }
+            val kA = kneeOf(80f)
+            val grip = p(54, 22)
             l += MotionSpec(
-                id = "ab_swing", focus = Focus.TORSO, hip = hip, hipB = p(46, 40), torso = -80f, torsoB = -64f,
+                id = "ab_swing", focus = Focus.TORSO, hip = hip, hipB = p(41, 37), torso = -88f, torsoB = -52f,
                 handA = grip, handB = grip, elbowDir = 1,
-                footA = onArm(38f, 12f), footB = onArm(8f, 12f), footMid = onArm(23f, 12f), kneeDir = -1, stackX = null,
+                footA = ankleOf(80f), footB = ankleOf(8f), footMid = ankleOf(44f), kneeDir = -1, stackX = null,
                 shapes = listOf(
-                    // Rahmen: Standfuß, Pendelachse, Kopfbalken, Vorderstrebe
-                    line(18, FLOOR, 84, FLOOR, 2.4), line(22, FLOOR, 26, 40, 2.4), line(34, FLOOR, 26, 40, 2.4),
-                    line(26, 40, 26, 30, 2.4), line(26, 30, 72, 30, 2.6), line(72, 30, 79, FLOOR, 2.4),
-                    // Hüftrolle hinter dem Becken, Unterarmpolster vorn oben
+                    // Rahmen: Standfuß, Pendelachse, Kopfbalken, Vorderstrebe, Griffbügel vor der Brust
+                    line(18, FLOOR, 84, FLOOR, 2.4), line(20, FLOOR, 28, 40, 2.4), line(38, FLOOR, 28, 40, 2.4),
+                    line(28, 40, 28, 28, 2.4), line(28, 28, 72, 28, 2.6), line(72, 28, 79, FLOOR, 2.4),
+                    line(54, 18, 54, 28, 2.0), pad(51, 18, 57, 18, w = 2.6f),
+                    // Hüftrolle hinter dem Becken
                     pad(hip.x - 8, hip.y - 3, hip.x - 8, hip.y + 5, w = 4.2f),
-                    line(60, 25, 60, 31, 2.2), line(60, 31, 60, 34, 1.6), pad(57, 28.5f, 63, 28.5f, w = 2.6f),
-                    // Pendelplattform: starrer Arm vom Drehpunkt zu den Knien, Scheibe am Ende
-                    link(26, 40, Follow.KNEE, 2.8, 4, 3.6f), dot(26, 40, 1.8),
-                    dot(0, 0, 4.8f, Follow.KNEE).copy(x1 = 52f, y1 = 63f),
+                    // Pendelplattform: Arm vom Drehpunkt, Polster unter den Knien, Scheibe am freien Ende
+                    link(37, 36, Follow.KNEE, 2.8, 4, 6), pad(kA.x - 4, kA.y + 2.8f, kA.x + 4, kA.y + 2.8f, Follow.KNEE),
+                    dot(kA.x + 4, kA.y + 6, 4.8f, Follow.KNEE), dot(37, 36, 1.8),
                 ),
             )
         }
