@@ -107,8 +107,38 @@ jobs:
               gh release create "$tag" "Stickpump-$v.apk" --target main --title "Stickpump $v Beta" --notes-file notes.md --prerelease
             fi
           fi
-  label:
+  ios:
     needs: [plan, build]
+    runs-on: macos-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      # Das Linken des Kotlin-Frameworks braucht mehr Speicher als die 2 GB aus gradle.properties.
+      - run: mkdir -p ~/.gradle && echo "org.gradle.jvmargs=-Xmx4500m -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
+      - run: brew install xcodegen
+      - run: scripts/build_ipa.sh
+      - name: IPA an das Release hängen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mv iosApp/Stickpump-unsigned.ipa "Stickpump-${{ matrix.version }}.ipa"
+          gh release upload "v${{ matrix.version }}" "Stickpump-${{ matrix.version }}.ipa" --clobber
+  label:
+    needs: [plan, build, ios]
     if: always() && needs.plan.result == 'success'
     runs-on: ubuntu-latest
     steps:
@@ -156,6 +186,9 @@ jobs:
               echo
               echo "- **Kanal:** $ch (Vorabversion, kein voller Release)"
               echo "- **APK:** $apk"
+              if gh release view "$tag" --json assets --jq '.assets[].name' | grep -q '\.ipa$'; then
+                echo "- **iPhone:** IPA für AltStore, [Anleitung](https://github.com/Joshiw05/stickpump/blob/main/docs/IOS-INSTALL.md)"
+              fi
               if [ "$tag" = "$newest" ]; then
                 echo "- **Direktlink zur neuesten Beta:** https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk"
               fi
@@ -169,7 +202,7 @@ jobs:
             # feste Direktlink-Datei nur an der neuesten Beta behalten
             if [ "$tag" != "$newest" ]; then gh release delete-asset "$tag" Stickpump.apk -y 2>/dev/null || true; fi
           done
-      - name: README mit neuester Version abgleichen
+      - name: README und AltStore-Quelle mit neuester Version abgleichen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -189,11 +222,13 @@ jobs:
           r2=re.sub(r"<!-- latest-start -->.*?<!-- latest-end -->",lambda m:new,r,flags=re.S)
           open('README.md','w').write(r2)
           PY
-          if ! git diff --quiet README.md; then
+          gh api "repos/${{ github.repository }}/releases?per_page=100" | python3 scripts/altstore_source.py
+          git add README.md
+          if [ -f altstore.json ]; then git add altstore.json; fi
+          if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add README.md
-            git commit -m "README: Download-Link auf Version $v aktualisiert"
+            git commit -m "README und AltStore-Quelle auf Version $v aktualisiert"
             for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break || sleep 5; done
           fi
 

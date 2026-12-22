@@ -714,3 +714,17 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   erzeugte Sicherung der Datenbankversion 5 wieder her. Nach der Wiederherstellung baut die App ihre Klassen neu auf, weil iOS keinen Neustart erlaubt.
 - Barcode-Scan unter iOS mit AVFoundation. Der Simulator hat keine Kamera, der Scan ist also nur kompiliert.
 - Fehlt unter iOS noch: automatische Sicherung, Apple Health, eigene Videos vom Gerät, Update-Hinweis. Die Dateidialoge (Sicherung, Plan, CSV) sind gebaut, aber nie bedient worden.
+
+## iOS I4 und I5: gleicher Funktionsumfang, Verteilung über AltStore (22.12.2026)
+Erledigt:
+- Sicherungsordner, Gesundheitsdienst, Einrichtung, Health-Nachfrage und Update-Suche liegen in `:shared`. Beide Apps zeigen dieselben Seiten, Schalter zum Ausblenden gibt es nicht mehr.
+- iOS neu: automatische Sicherung in einen Ordner, Apple Health, eigene Videos aus der Mediathek, Update-Hinweis mit Sprung zu AltStore, Tipp auf die Pausen-Mitteilung öffnet das Training.
+- Doppelter Abschnitt "Automatische Sicherung" in "Daten und Sicherung" entfernt.
+- Release-Workflow hängt die IPA an und schreibt die AltStore-Quelle `altstore.json`. Anleitung in `docs/IOS-INSTALL.md`.
+
+Entscheidungen:
+- Verteilung über AltStore (Wahl von Joshua), TestFlight vorerst nicht.
+- iOS sichert beim Öffnen der App und nach dem Training, weil iOS keine Hintergrundarbeit zu festen Zeiten zusagt.
+- Apple Health verrät nicht, ob Lesen erlaubt wurde. Nach der Nachfrage gilt es als erteilt.
+
+Nie ausgeführt: alles oben auf einem echten iPhone, der Release-Job für iOS und die AltStore-Quelle in AltStore. Ordnerzugriff, Apple Health, Videoauswahl und AltStore-Sprung sind nur kompiliert.

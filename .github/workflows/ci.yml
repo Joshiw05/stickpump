@@ -95,20 +95,9 @@ jobs:
           gradle-version: 8.14.3
       # Das Linken des Kotlin-Frameworks braucht mehr Speicher als die 2 GB aus gradle.properties.
       - run: mkdir -p ~/.gradle && echo "org.gradle.jvmargs=-Xmx4500m -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
-      - name: Xcode-Projekt mit der Version der Android-App erzeugen
-        run: |
-          set -euo pipefail
-          brew install xcodegen
-          export APP_VERSION=$(grep -m1 versionName app/build.gradle.kts | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
-          cd iosApp && xcodegen generate
-      - name: Unsignierte IPA für Sideloading bauen
-        working-directory: iosApp
-        run: |
-          set -euo pipefail
-          xcodebuild -project Stickpump.xcodeproj -scheme Stickpump -configuration Release -sdk iphoneos \
-            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
-          mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/Stickpump.app Payload/
-          zip -qry Stickpump-unsigned.ipa Payload
+      - run: brew install xcodegen
+      - name: Unsignierte IPA für AltStore bauen
+        run: scripts/build_ipa.sh
       - uses: actions/upload-artifact@v4
         with:
           name: ios

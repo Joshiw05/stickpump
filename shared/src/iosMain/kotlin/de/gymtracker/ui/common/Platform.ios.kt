@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import de.gymtracker.data.backup.folderBookmark
 import de.gymtracker.data.readText
 import kotlin.coroutines.resume
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -27,6 +28,7 @@ import platform.UIKit.UIDocumentPickerViewController
 import platform.UIKit.UIViewController
 import platform.UIKit.UIWindow
 import platform.UniformTypeIdentifiers.UTType
+import platform.UniformTypeIdentifiers.UTTypeFolder
 import platform.UniformTypeIdentifiers.UTTypeItem
 import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionSound
@@ -56,7 +58,7 @@ private suspend fun pick(picker: UIDocumentPickerViewController): NSURL? = withC
     }
 }
 
-private fun topViewController(): UIViewController? {
+internal fun topViewController(): UIViewController? {
     var top = UIApplication.sharedApplication.windows.filterIsInstance<UIWindow>().firstOrNull { it.isKeyWindow() }?.rootViewController
     while (top?.presentedViewController != null) top = top.presentedViewController
     return top
@@ -100,13 +102,31 @@ actual fun rememberOpenFile(mimeTypes: List<String>, onPicked: (PickedFile) -> U
     }
 }
 
-/** Verweise auf Dateien überleben unter iOS keinen Neustart, eigene Videos gehen deshalb nur als Link. */
 @Composable
-actual fun rememberPickVideo(onPicked: (uri: String) -> Unit): (() -> Unit)? = null
+actual fun rememberPickFolder(onDenied: () -> Unit, onPicked: (uri: String, label: String) -> Unit): () -> Unit {
+    val scope = rememberCoroutineScope()
+    val picked by rememberUpdatedState(onPicked)
+    val denied by rememberUpdatedState(onDenied)
+    return {
+        scope.launch {
+            pick(UIDocumentPickerViewController(forOpeningContentTypes = listOf(UTTypeFolder), asCopy = false))?.let { url ->
+                val bookmark = folderBookmark(url)
+                if (bookmark == null) denied() else picked(bookmark, url.lastPathComponent.orEmpty())
+            }
+        }
+    }
+}
+
+@Composable
+actual fun rememberPickVideo(onPicked: (uri: String) -> Unit): () -> Unit {
+    val scope = rememberCoroutineScope()
+    val picked by rememberUpdatedState(onPicked)
+    return { scope.launch { Videos.pick()?.let { picked(it) } } }
+}
 
 @Composable
 actual fun rememberOpenLink(): (uri: String) -> Unit = remember {
-    { uri -> NSURL.URLWithString(uri)?.let { UIApplication.sharedApplication.openURL(it, emptyMap<Any?, Any>(), null) } }
+    { uri -> if (Videos.isVideo(uri)) Videos.play(uri) else NSURL.URLWithString(uri)?.let { UIApplication.sharedApplication.openURL(it, emptyMap<Any?, Any>(), null) } }
 }
 
 @Composable

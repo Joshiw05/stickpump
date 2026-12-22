@@ -13,20 +13,27 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import de.gymtracker.ui.AppRoot
-import de.gymtracker.ui.nutrition.AppParts
-import de.gymtracker.ui.onboarding.OnboardingScreen
+import de.gymtracker.ui.common.Videos
+import de.gymtracker.ui.onboarding.AppContent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
-private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+private var scope = newScope()
 
-private fun newGraph(): IosGraph = IosGraph(onRestart = { graph = newGraph() }).also { g ->
-    // Erster Start: Übungen importieren, die Oberfläche beobachtet die Datenbank.
-    scope.launch { g.seeder.seedIfNeeded() }
-    scope.launch { g.gyms.ensureDefault() }
+private fun newScope() = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+private fun newGraph(): IosGraph = IosGraph(scope, onRestart = {
+    // Der alte Graph hat keine Datenbank mehr, seine Arbeit endet hier.
+    scope.cancel()
+    scope = newScope()
+    graph = newGraph()
+}).also { g ->
+    g.start(scope)
+    scope.launch { Videos.deleteUnused(g.db.exerciseDao().videoUris()) }
 }
 
 /** Nach einer Wiederherstellung ersetzt ein neuer Graph den alten, weil iOS keinen Neustart der App erlaubt. */
@@ -35,20 +42,18 @@ private var graph by mutableStateOf(newGraph())
 /** Einstieg der iOS-App, aufgerufen aus `iosApp/Sources/StickpumpApp.swift`. */
 @Suppress("unused", "FunctionName")
 fun MainViewController() = ComposeUIViewController {
-    LifecycleStartEffect(Unit) {
+    val current = graph
+    LifecycleStartEffect(current) {
         AppState.inForeground = true
+        current.refresh(scope)
         onStopOrDispose { AppState.inForeground = false }
     }
-    val current = graph
     key(current) {
         // Eigene ViewModels je Graph, sonst hielten sie nach einer Wiederherstellung die geschlossene Datenbank.
         val owner = remember { object : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() } }
         DisposableEffect(owner) { onDispose { owner.viewModelStore.clear() } }
         CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
-            AppRoot(current) {
-                var ready by remember { mutableStateOf(current.onboarding.done) }
-                if (ready) AppParts() else OnboardingScreen(onFinished = { ready = true })
-            }
+            AppRoot(current) { AppContent() }
         }
     }
 }

@@ -1,11 +1,24 @@
-# Stickpump auf dem iPhone installieren (Sideloading)
+# Stickpump auf dem iPhone installieren (AltStore)
 
-Noch nie auf einem echten iPhone ausprobiert. Vorher im Android-Teil eine Sicherung erstellen, sie lässt sich unter iOS wiederherstellen.
+Die iOS-App lief bisher nur im Simulator, noch nie auf einem echten iPhone.
+Der erste Release mit iPhone-Datei steht noch aus. Vorher ist die Quelle unten noch leer.
 
-1. SideStore oder AltStore nach deren Anleitung auf dem iPhone einrichten (sidestore.io, altstore.io). Dafür braucht es einmalig einen Computer und eine Apple-ID.
-2. Auf GitHub unter "Actions" den letzten grünen Lauf von "CI" öffnen, das Artefakt `ios` laden und entpacken.
-3. `Stickpump-unsigned.ipa` auf das iPhone bringen und in SideStore oder AltStore über das Plus öffnen. Die App wird dabei mit deiner Apple-ID signiert.
-4. Falls iOS nachfragt: Einstellungen > Allgemein > VPN und Geräteverwaltung > der Apple-ID vertrauen. Unter Einstellungen > Datenschutz und Sicherheit den Entwicklermodus einschalten.
+## Einmal einrichten
+1. AltServer auf dem Computer (Windows oder Mac) und damit AltStore auf dem iPhone installieren: [Anleitung von AltStore](https://faq.altstore.io). Dafür reicht eine kostenlose Apple-ID.
+2. Auf dem iPhone unter Einstellungen > Allgemein > VPN und Geräteverwaltung der eigenen Apple-ID vertrauen und unter Einstellungen > Datenschutz und Sicherheit den Entwicklermodus einschalten.
+3. In AltStore unter "Sources" diese Quelle hinzufügen:
+   `https://raw.githubusercontent.com/Joshiw05/stickpump/main/altstore.json`
+4. Stickpump aus der Quelle installieren. AltStore signiert die App dabei mit deiner Apple-ID.
 
-Mit einer kostenlosen Apple-ID gilt die Signatur 7 Tage und muss danach in SideStore oder AltStore erneuert werden. Die Daten bleiben dabei erhalten.
-Höchstens drei so installierte Apps sind gleichzeitig möglich. Apple Health geht mit einer kostenlosen Apple-ID nicht.
+## Updates und Erneuern
+- Neue Versionen erscheinen in AltStore. In Stickpump führt "Version und Patchnotes" > "Nach Update suchen" direkt dorthin.
+- Mit einer kostenlosen Apple-ID gilt die Signatur 7 Tage. AltStore erneuert sie im Hintergrund, wenn iPhone und Computer im selben WLAN sind und AltServer läuft. Sonst in AltStore "Refresh" antippen.
+- Ist die Signatur abgelaufen, startet die App nicht mehr. Die Daten bleiben erhalten, solange die App nicht gelöscht wird.
+- Deshalb eine automatische Sicherung einrichten, am besten in iCloud Drive (Einstellungen > Daten und Sicherung).
+- Höchstens drei so installierte Apps sind gleichzeitig möglich.
+
+## Umzug von Android
+Unter Android eine Sicherung erstellen, die Datei auf das iPhone bringen und dort unter "Daten und Sicherung" wiederherstellen.
+
+## Ungeprüft
+- Ob Apple Health mit einer kostenlosen Apple-ID über AltStore funktioniert, zeigt erst ein Gerät. Fehlt das Recht, meldet die App Apple Health als nicht verfügbar und läuft sonst normal.

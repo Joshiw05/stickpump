@@ -5,6 +5,7 @@
 - 14 Seed-Übungen haben keine Bilder.
 - Optional: eigene Demo-Video-Bibliothek (lokale Dateien oder Links).
 - Optional: Health Connect für Körpergewicht.
+- iOS: Pausen-Countdown als Live Activity auf dem Sperrbildschirm (eigene Swift-Erweiterung), direkte Verbindung zu Google Drive (iOS-Client-ID nötig).
 
 - Echte Gerätefotos/-animationen je Hersteller (Bildrechte klären oder selbst fotografieren); aktuell generische Demos.
 - Weitere Gerätelinien (Hammer Strength Select/HD, Hoist Mi6, Gym80 Edition Line), Gerätesuche per Barcode/QR im Gym.

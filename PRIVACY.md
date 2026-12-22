@@ -14,7 +14,7 @@ Stickpump ist eine private Android-App zum Tracken von Krafttraining und Ernähr
 
 Die App speichert lokal auf deinem Gerät, was du selbst einträgst: Trainingspläne, Übungen, Sätze (Gewicht, Wiederholungen, RIR), Notizen, gegessene Lebensmittel, Körpergewicht, Größe, Geburtsjahr und Einstellungen. Die Lebensmitteldatenbank ist Teil der App, Suche und Barcode-Abfrage laufen ohne Internet.
 
-Optional und nur nach deiner Freigabe liest die App über **Health Connect** Körpergewicht und Körperfettanteil und kann absolvierte Trainings dorthin schreiben. Diese Daten verlassen dein Gerät dadurch nicht über die App.
+Optional und nur nach deiner Freigabe liest die App über **Health Connect** (Android) oder **Apple Health** (iPhone) Körpergewicht und Körperfettanteil und kann absolvierte Trainings dorthin schreiben. Diese Daten verlassen dein Gerät dadurch nicht über die App.
 
 ## Sicherungen
 
@@ -32,7 +32,7 @@ Die Nutzung von Daten aus Google-APIs entspricht der [Google API Services User D
 - **Apps installieren:** nur, um ein von dir ausgelöstes Update aus den GitHub-Releases dieser App zu installieren. Android fragt dafür einmal nach.
 - **Kamera:** nur für den Barcode-Scan und erst nach deiner Freigabe. Die Bilder werden auf dem Gerät ausgewertet und nicht gespeichert.
 - **Benachrichtigungen, Vordergrunddienst, Vibration:** für Pausen- und Trainings-Timer.
-- **Health Connect:** nur nach deiner Freigabe, siehe oben.
+- **Health Connect, Apple Health:** nur nach deiner Freigabe, siehe oben.
 
 ## Löschen
 

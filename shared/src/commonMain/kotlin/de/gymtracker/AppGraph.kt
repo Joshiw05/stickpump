@@ -151,7 +151,7 @@ abstract class AppGraph {
     fun refresh(scope: CoroutineScope) {
         scope.launch { runCatching { healthSync.syncIfPermitted() } }
         scope.launch { runCatching { healthWorkouts.exportPending() } }
-        scope.launch { runCatching { backupScheduler.sync() } }
+        scope.launch { runCatching { backupScheduler.onAppOpened() } }
     }
 
     val viewModels by lazy { viewModelFactory { registerViewModels() } }

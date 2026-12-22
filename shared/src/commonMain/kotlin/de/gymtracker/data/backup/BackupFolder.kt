@@ -21,6 +21,9 @@ interface BackupScheduler {
     /** Aktualisiert die Planung passend zur Konfiguration. */
     fun sync()
 
+    /** Die App wurde geöffnet. */
+    fun onAppOpened() = sync()
+
     /** Sicherung kurz nach einem beendeten Training. */
     fun backupAfterWorkout()
 }

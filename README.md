@@ -60,7 +60,7 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 - `core/`: reines Kotlin/JVM (Domain, Regeln, Progression, Plangenerator, Tests)
 - `shared/`: gemeinsame Bildschirme, Datenbank und Texte für Android und iOS (Compose Multiplatform, Room)
 - `app/`: Android-Hülle (Package `de.gymtracker`)
-- `iosApp/`: iOS-Hülle, im Aufbau, noch nie auf einem iPhone gelaufen und noch nicht veröffentlicht
+- `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Bisher nur im Simulator gelaufen, noch nicht veröffentlicht. Installation später über [AltStore](docs/IOS-INSTALL.md)
 - `docs/`: Fortschritt, Backlog, Datenquellen und Lizenzen
 
 ## Datenschutz

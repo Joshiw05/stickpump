@@ -1,19 +1,32 @@
 package de.gymtracker
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import de.gymtracker.data.Haptics
 import de.gymtracker.data.RestNotifier
+import de.gymtracker.data.backup.BackupFolder
+import de.gymtracker.data.backup.BackupScheduler
 import de.gymtracker.data.backup.BackupService
 import de.gymtracker.data.backup.IosBackup
+import de.gymtracker.data.backup.IosBackupFolder
+import de.gymtracker.data.backup.IosBackupScheduler
 import de.gymtracker.data.bundledAssets
 import de.gymtracker.data.db.openGymDatabase
+import de.gymtracker.data.health.AppleHealthGateway
+import de.gymtracker.data.health.HealthGateway
 import de.gymtracker.data.keyValueStore
 import de.gymtracker.data.nutrition.openFoodDatabase
+import de.gymtracker.data.update.IosUpdater
+import de.gymtracker.data.update.Updater
 import de.gymtracker.ui.PlatformUi
-import de.gymtracker.ui.onboarding.OnboardingPage
-import de.gymtracker.ui.onboarding.OnboardingViewModel
+import de.gymtracker.ui.settings.AutoBackupViewModel
 import de.gymtracker.ui.training.WorkoutBanner
 import kotlin.time.Clock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import platform.AVFoundation.AVCaptureDevice
 import platform.AVFoundation.AVMediaTypeVideo
 import platform.Foundation.NSBundle
@@ -21,12 +34,15 @@ import platform.UIKit.UINotificationFeedbackGenerator
 import platform.UIKit.UINotificationFeedbackType
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
+import platform.UserNotifications.UNNotificationResponse
 import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNTimeIntervalNotificationTrigger
 import platform.UserNotifications.UNUserNotificationCenter
+import platform.UserNotifications.UNUserNotificationCenterDelegateProtocol
+import platform.darwin.NSObject
 
-/** Ergänzt [AppGraph] um die iOS-Teile. Automatische Sicherung und Apple Health fehlen noch, siehe `docs/IOS-PLAN.md`. */
-class IosGraph(private val onRestart: () -> Unit) : AppGraph() {
+/** Ergänzt [AppGraph] um die iOS-Teile. */
+class IosGraph(private val scope: CoroutineScope, private val onRestart: () -> Unit) : AppGraph() {
     override val db by lazy { openGymDatabase() }
     override val foodDb by lazy { openFoodDatabase() }
     override val assets = bundledAssets()
@@ -34,7 +50,11 @@ class IosGraph(private val onRestart: () -> Unit) : AppGraph() {
         UINotificationFeedbackGenerator().notificationOccurred(UINotificationFeedbackType.UINotificationFeedbackTypeSuccess)
     }
     override val restNotifier: RestNotifier = LocalNotificationRestNotifier()
-    override val backup: BackupService by lazy { IosBackup(db, settings, ::prefs, platform.appVersion, onRestart = onRestart) }
+    private val iosBackup by lazy { IosBackup(db, settings, ::prefs, platform.appVersion, onRestart = onRestart) }
+    override val backup: BackupService get() = iosBackup
+    override val backupScheduler: BackupScheduler by lazy { IosBackupScheduler(scope) { backupRunner } }
+    override fun backupFolder(uri: String): BackupFolder = IosBackupFolder(uri, iosBackup)
+    override val healthGateway: HealthGateway = AppleHealthGateway
     override fun prefs(name: String) = keyValueStore(name)
 
     override val platform: PlatformUi = IosUi
@@ -42,17 +62,25 @@ class IosGraph(private val onRestart: () -> Unit) : AppGraph() {
 
 internal object IosUi : PlatformUi {
     override val appVersion = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: ""
-    override val healthService: String? = null
-    override val hasAutoBackup = false
+    override val healthService = "Apple Health"
+    override val healthRevokePath = "Health > Profilbild > Apps > Stickpump"
+    override val healthMissingHint = "Manche Sideloading-Tools entfernen beim Signieren das Recht dafür."
+    override val folderExamples = "iCloud Drive, Google Drive, Nextcloud oder auf dem iPhone selbst"
+    override val updater: Updater = IosUpdater
     override val canScan get() = AVCaptureDevice.defaultDeviceWithMediaType(AVMediaTypeVideo) != null
-    override val hiddenOnboardingPages = setOf(OnboardingPage.RESTORE, OnboardingPage.HEALTH, OnboardingPage.BACKUP)
 
-    @Composable override fun HealthSection() = Unit
-    @Composable override fun AutoBackupSection() = Unit
-    @Composable override fun UpdateSection() = Unit
     @Composable override fun BarcodeCamera(active: Boolean, onCode: suspend (String) -> Unit, denied: @Composable (openSettings: () -> Unit) -> Unit) =
         de.gymtracker.ui.nutrition.BarcodeCamera(active, onCode, denied)
-    @Composable override fun OnboardingStep(page: OnboardingPage, viewModel: OnboardingViewModel) = Unit
+
+    @Composable
+    override fun rememberHealthPermissions(onResult: (Set<String>) -> Unit): (Set<String>) -> Unit {
+        val scope = rememberCoroutineScope()
+        val result by rememberUpdatedState(onResult)
+        return remember(scope) { { wanted -> scope.launch { result(AppleHealthGateway.request(wanted)) } } }
+    }
+
+    /** Google verlangt für iOS eine eigene Anmeldung. Bis dahin geht Google Drive über die Ordnerauswahl. */
+    @Composable override fun rememberDriveConnect(viewModel: AutoBackupViewModel): ((forRestore: Boolean) -> Unit)? = null
 }
 
 /**
@@ -62,6 +90,18 @@ internal object IosUi : PlatformUi {
 private class LocalNotificationRestNotifier : RestNotifier {
     private val center = UNUserNotificationCenter.currentNotificationCenter()
     private var plannedEndMs: Long? = null
+
+    /** Tipp auf die Mitteilung öffnet das laufende Training. Als Feld, weil iOS den Delegate nur schwach hält. */
+    private val tapHandler = object : NSObject(), UNUserNotificationCenterDelegateProtocol {
+        override fun userNotificationCenter(
+            center: UNUserNotificationCenter, didReceiveNotificationResponse: UNNotificationResponse, withCompletionHandler: () -> Unit,
+        ) {
+            AppState.openWorkoutRequest.value = true
+            withCompletionHandler()
+        }
+    }
+
+    init { center.delegate = tapHandler }
 
     override fun show(banner: WorkoutBanner) {
         if (banner.restEndAtMs == plannedEndMs) return

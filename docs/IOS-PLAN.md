@@ -7,10 +7,26 @@
 | I1 KMP-Gerüst | fertig |
 | I2 Daten | fertig, eigene Klasse `AppGraph` statt Koin, `NSUserDefaults` statt DataStore |
 | I3 UI-Portierung | fertig, alle Bildschirme liegen in `:shared` |
-| I4 Plattformfunktionen | Mitteilung zum Pausenende, Haptik, Dateidialoge, Sicherung und Barcode-Scan gebaut. Offen: Apple Health, automatische Sicherung, eigene Videos vom Gerät |
-| I5 Verteilung | CI baut eine unsignierte IPA als Build-Artefakt. Offen: IPA an Releases hängen, iOS-Screenshots |
+| I4 Plattformfunktionen | fertig, siehe Vergleich unten |
+| I5 Verteilung | über AltStore: Der Release-Workflow hängt die IPA an und schreibt die Quelle `altstore.json`. Lief noch nie. Offen: iOS-Screenshots |
 | I6 Gerätetest | offen, braucht ein iPhone |
 | I7 App Store | offen, braucht ein Entwicklerkonto |
+
+## Funktionsvergleich
+Regel: Jede Funktion gibt es auf beiden Plattformen. Bildschirme und Logik liegen in `:shared`, nur der Zugriff aufs System unterscheidet sich.
+
+| Funktion | Android | iOS |
+|---|---|---|
+| Training, Pläne, Auswertung, Ernährung, Einrichtung | gemeinsamer Code | gemeinsamer Code |
+| Gewicht und Körperfett lesen, Trainings schreiben | Health Connect | Apple Health |
+| Sicherung von Hand, Wiederherstellen, CSV, JSON | ja | ja, gleiches Dateiformat |
+| Automatische Sicherung in einen Ordner | WorkManager, auch bei geschlossener App | beim Öffnen der App, wenn fällig, und nach jedem Training |
+| Direkt mit Google Drive verbinden | ja | **fehlt**, braucht eine iOS-Client-ID von Google. Ersatz: Google Drive über die Ordnerauswahl |
+| Pausen-Timer | laufende Mitteilung mit Countdown | Mitteilung zum Pausenende. **Ohne** laufenden Countdown, das bräuchte eine Live Activity (Swift-Erweiterung) |
+| Tipp auf die Mitteilung öffnet das Training | ja | ja |
+| Eigene Videos vom Gerät | Verweis auf die Datei | Kopie in der App, nicht Teil der Sicherung |
+| Barcode-Scan | ja | ja |
+| Update | lädt und installiert die APK | öffnet die Quelle in AltStore |
 
 Der Plan darunter ist der ursprüngliche Stand vom 21.12.2026.
 
@@ -36,7 +52,7 @@ Der Plan darunter ist der ursprüngliche Stand vom 21.12.2026.
 | Room | Room KMP (gleiches Schema, Migrationen bleiben) |
 | Hilt (KSP) | Koin |
 | DataStore | DataStore KMP |
-| Health Connect | HealthKit (expect/actual). Achtung: HealthKit braucht ein Entitlement, das kostenlose Apple-IDs nicht bekommen. Mit Sideloading ohne Dev-Konto erst mal ohne Health-Sync. |
+| Health Connect | HealthKit (expect/actual). HealthKit braucht ein Entitlement. Ob es mit kostenloser Apple-ID über AltStore ankommt, ist ungeklärt. |
 | Google Drive Auto-Backup | iCloud Drive/Dateien-App (Dokumentenordner) oder manuelles Export/Import der Sicherungs-ZIP. iCloud-Container braucht ebenfalls Dev-Konto. |
 | Foreground-Service (Pausen-/Session-Timer) | iOS hat keinen Foreground-Service: Zeitstempel speichern + lokale Benachrichtigung zum Ablauf, optional Live Activity (Dev-Konto/Swift-Teil). |
 | Media3 (Videos) | AVPlayer via expect/actual |
@@ -81,6 +97,6 @@ Jede Phase: Android bleibt grün, Tests laufen, PROGRESS.md aktualisiert, eigene
 
 ## Risiken
 - Compose Multiplatform iOS ist stabil, aber einzelne Libs (Media, Picker) brauchen expect/actual.
-- Free-Apple-ID-Limits (7 Tage, kein HealthKit/iCloud).
+- Free-Apple-ID-Limits (7 Tage, kein eigener iCloud-Container, HealthKit ungeklärt).
 - Nichts davon läuft ohne iPhone-Test sicher; Simulator-Tests sind kein Gerätetest.
 - macOS-Runner kosten bei privatem Repo 10x Minuten. Das Repo ist derzeit öffentlich, also kostenlos.

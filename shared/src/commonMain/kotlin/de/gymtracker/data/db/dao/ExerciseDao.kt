@@ -15,6 +15,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ExerciseDao {
+    @Query("SELECT videoUri FROM exercise WHERE videoUri IS NOT NULL")
+    suspend fun videoUris(): List<String>
+
 
     @Insert
     suspend fun insert(exercise: ExerciseEntity): Long

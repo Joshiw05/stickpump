@@ -27,7 +27,11 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import de.gymtracker.data.AssetSource
 import de.gymtracker.data.Haptics
 import de.gymtracker.data.RestNotifier
+import de.gymtracker.core.health.BodyMetricSample
+import de.gymtracker.data.backup.BackupScheduler
 import de.gymtracker.data.backup.BackupService
+import de.gymtracker.data.health.HcAvailability
+import de.gymtracker.data.health.HealthGateway
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.keyValueStore
 import de.gymtracker.data.nutrition.openFoodDatabase
@@ -47,6 +51,7 @@ import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSUUID
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlin.time.TimeSource
 
 /** Bedient die echte Oberfläche im iOS-Simulator, Gegenstück zum `NutritionFlowTest` unter Android. */
@@ -67,6 +72,17 @@ class AppFlowTest {
             override suspend fun export(target: PickedFile) = null
             override suspend fun restore(source: PickedFile) = error("Hier nicht nötig")
             override fun restartApp() = Unit
+        }
+        override val backupScheduler = object : BackupScheduler {
+            override fun sync() = Unit
+            override fun backupAfterWorkout() = Unit
+        }
+        override fun backupFolder(uri: String) = error("Hier nicht nötig")
+        override val healthGateway = object : HealthGateway {
+            override fun availability() = HcAvailability.UNAVAILABLE
+            override val permissions = emptySet<String>()
+            override suspend fun grantedPermissions() = emptySet<String>()
+            override suspend fun read(from: Instant, to: Instant) = emptyList<BodyMetricSample>()
         }
         override val platform = IosUi
         override fun prefs(name: String) = keyValueStore("$run-$name")
@@ -127,8 +143,10 @@ class AppFlowTest {
     private fun graph() = TestGraph().also { g -> runBlocking { g.seeder.seedIfNeeded(); g.gyms.ensureDefault() } }
 
     @Test
-    fun onboardingHidesWhatIosCannotDo() = app(graph(), { OnboardingScreen(onFinished = {}) }) {
+    fun onboardingHasTheSameStepsAsAndroid() = app(graph(), { OnboardingScreen(onFinished = {}) }) {
         waitFor("Willkommen bei Stickpump")
+        tap("Weiter")
+        waitFor("Ordner")
         tap("Weiter")
         waitFor("Was möchtest du einrichten?")
         tap("Weiter")
@@ -136,6 +154,8 @@ class AppFlowTest {
         tap("Mann")
         tap("Weiter")
         waitFor("Dein Trainingsplan")
+        tap("Weiter")
+        waitFor("Apple Health")
         tap("Weiter")
         waitFor("Was ist dein Ziel?")
     }
@@ -159,7 +179,7 @@ class AppFlowTest {
         tap("Mehr")
         tap("Einstellungen")
         waitFor("Training und Timer")
-        listOf("Gym-Profile", "Training und Timer", "Volumen", "Allgemein und Einheit").forEach {
+        listOf("Gym-Profile", "Training und Timer", "Volumen", "Allgemein und Einheit", "Daten und Sicherung", "Apple Health").forEach {
             tap(it)
             back()
             waitFor("Training und Timer")
