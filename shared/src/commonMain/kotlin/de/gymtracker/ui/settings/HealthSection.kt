@@ -326,9 +326,11 @@ private const val HEALTH_CONNECT_LINK = "market://details?id=com.google.android.
 
 /** Datenschutztext, auch für die Nachfrage von $service selbst. */
 fun healthPrivacyText(service: String, revokePath: String): String =
-    "Stickpump liest aus $service nur dein Körpergewicht und deinen Körperfettanteil. " +
+    "Stickpump liest aus $service dein Körpergewicht und deinen Körperfettanteil. " +
         "Die Werte erscheinen im Dashboard (Gewichtstrend), im Bereich Levels (Körpergewicht für die Stärke-Level) " +
         "und im Fortschritt.\n\n" +
+        "Auf Android liest Stickpump außerdem deine Schritte der letzten 7 Tage und zeigt sie im Dashboard. " +
+        "Sie werden nur angezeigt und nicht gespeichert.\n\n" +
         "Nur wenn du \"Trainings nach $service schreiben\" einschaltest, legt Stickpump für jedes beendete Training " +
         "eine Krafttraining-Einheit an (Name, Start und Ende, keine Sätze oder Gewichte). Andere Apps mit Zugriff darauf " +
         "können diese Einheiten sehen.\n\n" +

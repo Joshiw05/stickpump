@@ -1,0 +1,27 @@
+package de.gymtracker.core.health
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class StepsTest {
+    @Test fun emptyInputGivesNothing() = assertNull(Steps.summarize(emptyList()))
+
+    @Test fun todayIsLastAndAverageCoversAllDays() {
+        val s = Steps.summarize(listOf(7000, 7000, 7000, 7000, 7000, 7000, 8000))!!
+        assertEquals(8000, s.today)
+        assertEquals(7142, s.average)
+    }
+
+    @Test fun progressIsCappedAtOne() {
+        assertEquals(1f, Steps.summarize(listOf(25_000))!!.progress)
+        assertEquals(0.5f, Steps.summarize(listOf(5_000))!!.progress)
+    }
+
+    @Test fun shortListIsPaddedAndLongListTrimmed() {
+        assertEquals(listOf(0L, 0, 0, 0, 0, 100, 200), Steps.summarize(listOf(100, 200))!!.days)
+        assertEquals(7, Steps.summarize(List(10) { 1L })!!.days.size)
+    }
+
+    @Test fun negativeValuesAreClamped() = assertEquals(0, Steps.summarize(listOf(-5))!!.today)
+}
