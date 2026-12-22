@@ -246,11 +246,6 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
             SectionTitle(it)
             platform.HealthSection()
         }
-
-        if (platform.hasAutoBackup) {
-            SectionTitle("Automatische Sicherung")
-            platform.AutoBackupSection()
-        }
     }
 
     if (confirmRestore) {
