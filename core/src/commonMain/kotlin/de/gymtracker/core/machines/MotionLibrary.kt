@@ -193,9 +193,11 @@ object MotionLibrary {
                 hip = p(46, 50), hipB = p(46, 42), torso = -88f,
                 handA = p(48, 6.5), handB = p(48, 6.5),
                 footA = p(33, 62), footB = p(33, 54), kneeDir = 1,
+                // Gewichtsblock vorn (Blickrichtung), Säule mit Griffbügel; das Kniepolster sitzt an einem starren Arm der Säule.
+                stackX = 87f,
                 shapes = listOf(
-                    line(40, 6.5, 58, 6.5, 2.4), line(58, 6.5, 58, 68, 2.4),
-                    pad(30, 65.5, 46, 65.5, Follow.FOOT), line(38, 67, 38, 68, 1.6, Follow.FOOT),
+                    line(40, 6.5, 72, 6.5, 2.4), pad(72, 8, 72, 66, w = 3.6f), pad(87, 10, 87, 33, w = 13f),
+                    pad(30, 65.5, 46, 65.5, Follow.FOOT), line(46, 66.5f, 72, 66.5f, 2.2, Follow.FOOT), line(38, 67, 38, 68, 1.6, Follow.FOOT),
                 ),
             )
         }
