@@ -226,13 +226,19 @@ internal object MachineMotions {
         // Belt Squat (PL-BSQ): stehend auf der Plattform, Hüftgurt an Kette und Hebel unter der Plattform,
         // Hände am Haltebügel; keine Schulter- oder Rückenpolster.
         l += MotionSpec(
-            id = "belt_squat", focus = Focus.LEG, hip = p(46, 30.5f), hipB = p(43, 45), torso = -90f, torsoB = -78f,
-            handA = p(60, 27), handB = p(60, 27), footA = p(47, 59.5f), footB = p(47, 59.5f), elbowDir = 1, stackX = null,
+            id = "belt_squat", focus = Focus.LEG, hip = p(46, 35.5f), hipB = p(43, 50), torso = -90f, torsoB = -78f,
+            handA = p(60, 32), handB = p(60, 32), footA = p(47, 64.5f), footB = p(47, 64.5f), elbowDir = 1, stackX = null,
+            // Einbeinig: das freie Bein steht auf der hinteren Stufe der Plattform statt in der Luft.
+            restFoot = p(39, 64.5f),
             shapes = listOf(
-                pad(28, 60.8f, 66, 60.8f, w = 2.6), line(30, 62, 30, FLOOR, 1.8), line(64, 62, 64, FLOOR, 1.8),
-                line(62, 27, 66, 27, 2.0), line(66, 27, 66, 60, 2.0),
-                link(46, 65, Follow.HIP, 1.0, 0, 2.5), line(46, 65, 84, 66, 2.2), dot(84, 66, 1.6),
-                pad(42, 31.5f, 50, 31.5f, Follow.HIP, w = 2.2),
+                // flache Doppelstufe (vorn tiefer, hinten höher) auf Füßen
+                pad(28, 65.8f, 52, 65.8f, w = 2.6), pad(34, 63.3f, 44, 63.3f, w = 2.2), line(30, 66.5f, 30, FLOOR, 1.8), line(50, 66.5f, 50, FLOOR, 1.8),
+                // Säule mit senkrechtem Haltegriff auf Brusthöhe
+                line(68, 12, 68, FLOOR, 3.0), line(62, 12, 68, 12, 2.4), line(60, 26, 60, 38, 2.0), line(60, 32, 68, 32, 1.8),
+                // Hebel unter der Plattform, Gurtkette zum Becken, Scheiben auf den Dornen rechts
+                line(46, 67, 80, 66, 2.4), link(46, 67, Follow.HIP, 1.0, 0, 2.5),
+                dot(80, 66, 2.0), dot(86, 54, 7.2f), dot(86, 54, 1.2f), dot(88, 64, 6.4f), dot(88, 64, 1.2f), line(80, 66, 86, 54, 2.2),
+                pad(42, 36.5f, 50, 36.5f, Follow.HIP, w = 2.2),
             ),
         )
     }
