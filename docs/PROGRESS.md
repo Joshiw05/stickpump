@@ -759,3 +759,8 @@ Erledigt:
 
 Entscheidungen: Android zuerst (Joshua), iPhone im Backlog und im Funktionsvergleich. Ziel fest 10.000. Vorschau am 22.12.2026 freigegeben.
 Nie ausgeführt: auf einem Gerät. Health-Connect-Aggregation nur kompiliert, nicht gegen echte Daten geprüft.
+
+## iPhone: erster Lauf auf einem echten Gerät, Anleitung mit Auswahl (22.12.2026)
+- 4.1.0 läuft auf einem echten iPhone, installiert mit Sideloadly. Apple Health fehlt dort: Das Recht ist in der IPA enthalten, kommt nach dem Signieren aber nicht an.
+- README: Beim iPhone wählt man zwischen Sideloadly und AltStore, jede Anleitung ist einzeln aufklappbar.
+- Offen: Die Hinweise in der App (Ablauf der Signatur, Update) nennen nur AltStore. AltStore selbst ist noch ungetestet.
