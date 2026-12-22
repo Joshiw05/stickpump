@@ -65,8 +65,19 @@ fun PlansScreen(
     var confirmDelete by remember { mutableStateOf<ProgramEntity?>(null) }
     val snackbar = remember { SnackbarHostState() }
 
-    val saveFile = rememberSaveFile("application/json", viewModel::export)
+    val incoming by viewModel.incoming.collectAsState()
+    val shareFile = de.gymtracker.ui.common.rememberShareFile()
+    val saveFile = rememberSaveFile("application/octet-stream", viewModel::export)
     val openFile = rememberOpenFile(listOf("application/json", "text/plain", "application/octet-stream"), viewModel::import)
+
+    // Von außen geöffnete Plandatei (Öffnen mit Stickpump): Vorschau zeigen.
+    val external by de.gymtracker.AppState.incomingPlan.collectAsState()
+    LaunchedEffect(external) {
+        external?.let {
+            de.gymtracker.AppState.incomingPlan.value = null
+            viewModel.import(it)
+        }
+    }
 
     LaunchedEffect(message) {
         message?.let {
@@ -118,15 +129,36 @@ Box(Modifier.animateItem()) {
                     onActivate = { viewModel.activate(p.id) },
                     onDuplicate = { viewModel.duplicate(p) },
                     onArchive = { viewModel.setArchived(p.id, !p.isArchived) },
+                    onShare = { viewModel.share(p.id, shareFile) },
                     onExport = {
                         viewModel.pendingExportId = p.id
-                        saveFile(p.name.filter { it.isLetterOrDigit() || it in " ._-" }.trim().ifBlank { "Plan" } + ".json")
+                        saveFile(PlanFiles.fileName(p.name))
                     },
                     onDelete = { confirmDelete = p },
                 )
             }
 }
         }
+    }
+
+    incoming?.let { file ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissImport,
+            title = { Text("Plan importieren?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(file.name, style = MaterialTheme.typography.titleMedium)
+                    Text(PlanFiles.summary(file), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "Übungen, die es hier nicht gibt, werden als eigene Übungen angelegt. Der Plan wird als neuer, inaktiver Plan gespeichert.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = viewModel::confirmImport) { Text("Importieren") } },
+            dismissButton = { TextButton(onClick = viewModel::dismissImport) { Text("Abbrechen") } },
+        )
     }
 
     if (showTemplates) {
@@ -166,6 +198,7 @@ private fun ProgramCard(
     onActivate: () -> Unit,
     onDuplicate: () -> Unit,
     onArchive: () -> Unit,
+    onShare: () -> Unit,
     onExport: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -191,7 +224,8 @@ private fun ProgramCard(
                         DropdownMenuItem(text = { Text("Als aktiven Plan setzen") }, onClick = { menu = false; onActivate() })
                     }
                     DropdownMenuItem(text = { Text("Duplizieren") }, onClick = { menu = false; onDuplicate() })
-                    DropdownMenuItem(text = { Text("Exportieren") }, onClick = { menu = false; onExport() })
+                    DropdownMenuItem(text = { Text("Teilen …") }, onClick = { menu = false; onShare() })
+                    DropdownMenuItem(text = { Text("Speichern unter …") }, onClick = { menu = false; onExport() })
                     DropdownMenuItem(
                         text = { Text(if (program.isArchived) "Wiederherstellen" else "Archivieren") },
                         onClick = { menu = false; onArchive() },

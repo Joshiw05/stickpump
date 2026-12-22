@@ -138,6 +138,14 @@ fun AppNav() {
         }
     }
 
+    // Geöffnete .stickpump-Datei: zu "Pläne" wechseln, dort erscheint die Import-Vorschau.
+    val incomingPlan by de.gymtracker.AppState.incomingPlan.collectAsState()
+    LaunchedEffect(incomingPlan) {
+        if (incomingPlan != null && navController.currentDestination?.route != "plans") {
+            navController.navigate("plans") { popUpTo(navController.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true }
+        }
+    }
+
     if (showStart) {
         val r = running
         StartWorkoutSheet(

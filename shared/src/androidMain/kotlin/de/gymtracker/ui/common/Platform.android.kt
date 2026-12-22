@@ -17,15 +17,29 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private const val MAX_TEXT_BYTES = 20 * 1024 * 1024
+
 private class ContentFile(val uri: Uri, private val resolver: ContentResolver) : PickedFile {
     override suspend fun readText() = withContext(Dispatchers.IO) {
         val input = resolver.openInputStream(uri) ?: throw IOException("Datei konnte nicht geöffnet werden.")
-        input.use { it.readBytes().decodeToString() }
+        input.use {
+            // "Öffnen mit" nimmt jede Datei an, ein Video darf den Speicher nicht füllen.
+            val out = ByteArrayOutputStream()
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val n = it.read(buffer)
+                if (n < 0) break
+                out.write(buffer, 0, n)
+                if (out.size() > MAX_TEXT_BYTES) throw IOException("Die Datei ist zu groß.")
+            }
+            out.toByteArray().decodeToString()
+        }
     }
 
     override suspend fun writeText(text: String) = withContext(Dispatchers.IO) {
@@ -34,6 +48,9 @@ private class ContentFile(val uri: Uri, private val resolver: ContentResolver) :
         true
     }
 }
+
+/** Macht eine von außen geöffnete Datei (Intent-Adresse) lesbar. */
+fun pickedFileOf(uri: Uri, resolver: ContentResolver): PickedFile = ContentFile(uri, resolver)
 
 /** Adresse der Datei für Android-Code, der mehr als Text braucht. */
 val PickedFile.uri: Uri get() = (this as ContentFile).uri

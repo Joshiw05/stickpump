@@ -6,6 +6,7 @@ struct StickpumpApp: App {
     var body: some Scene {
         WindowGroup {
             ComposeView().ignoresSafeArea()
+                .onOpenURL { MainViewControllerKt.handleOpenedFile(url: $0) }
         }
     }
 }
