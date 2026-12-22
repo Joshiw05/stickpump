@@ -3,13 +3,13 @@ package de.gymtracker
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -36,14 +36,19 @@ import de.gymtracker.ui.nutrition.AppPart
 import de.gymtracker.ui.nutrition.AppParts
 import de.gymtracker.ui.onboarding.OnboardingScreen
 import de.gymtracker.ui.training.WorkoutBanner
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.runBlocking
+import platform.CoreFoundation.CFRunLoopRunInMode
+import platform.CoreFoundation.kCFRunLoopDefaultMode
 import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSUUID
 import kotlin.test.Test
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 /** Bedient die echte Oberfläche im iOS-Simulator, Gegenstück zum `NutritionFlowTest` unter Android. */
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalForeignApi::class)
 class AppFlowTest {
     private class TestGraph : AppGraph() {
         private val folder = NSProcessInfo.processInfo.environment["ASSETS"] as String
@@ -67,20 +72,49 @@ class AppFlowTest {
         override val viewModelStore = ViewModelStore()
     }
 
-    private fun ComposeUiTest.waitFor(text: String) = try {
-        waitUntil(timeoutMillis = 30_000) { onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
-    } catch (e: Throwable) {
-        throw AssertionError("\"$text\" erscheint nicht. Zu sehen ist:\n" + onAllNodes(isRoot()).printToString(30), e)
+    /**
+     * Ein Bild weiter. Die ViewModels arbeiten auf dem Haupt-Thread, den der Test besetzt, deshalb muss er dessen Aufgaben
+     * selbst abarbeiten. Die Uhr läuft nur hier weiter: `waitForIdle` würde sonst ohne Ende auf diese Aufgaben warten.
+     */
+    private fun ComposeUiTest.step() {
+        CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.005, false)
+        mainClock.advanceTimeByFrame()
     }
 
-    private fun ComposeUiTest.tap(text: String) { onNodeWithText(text).performClick() }
-    private fun ComposeUiTest.back() { onAllNodesWithContentDescription("Zurück").onFirst().performClick() }
+    private fun ComposeUiTest.waitFor(text: String) = waitFor(text) { onAllNodesWithText(text, substring = true) }
+
+    private fun ComposeUiTest.waitFor(what: String, nodes: () -> SemanticsNodeInteractionCollection) {
+        val start = TimeSource.Monotonic.markNow()
+        while (nodes().fetchSemanticsNodes().isEmpty()) {
+            if (start.elapsedNow() > 30.seconds) throw AssertionError("\"$what\" erscheint nicht. Zu sehen ist:\n" + onAllNodes(isRoot()).printToString(30))
+            step()
+        }
+    }
+
+    /** Lässt Übergänge zu Ende laufen, damit kein Text doppelt zu sehen ist. */
+    private fun ComposeUiTest.settle() = repeat(60) { step() }
+
+    private fun ComposeUiTest.tap(text: String) {
+        waitFor(text) { onAllNodesWithText(text) }
+        onNodeWithText(text).performClick()
+        settle()
+    }
+
+    private fun ComposeUiTest.tapIcon(description: String) {
+        waitFor(description) { onAllNodesWithContentDescription(description) }
+        onAllNodesWithContentDescription(description).onFirst().performClick()
+        settle()
+    }
+
+    private fun ComposeUiTest.back() = tapIcon("Zurück")
 
     private fun app(graph: AppGraph, content: @androidx.compose.runtime.Composable () -> Unit, steps: ComposeUiTest.() -> Unit) = runComposeUiTest {
+        mainClock.autoAdvance = false
         val owner = Owner()
         setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides owner, LocalViewModelStoreOwner provides owner) { AppRoot(graph, content) }
         }
+        step()
         steps()
     }
 
@@ -129,7 +163,7 @@ class AppFlowTest {
     @Test
     fun startsAWorkoutAndAddsAnExercise() = app(graph(), { AppParts() }) {
         waitFor("Dashboard")
-        onNodeWithContentDescription("Training starten oder fortsetzen").performClick()
+        tapIcon("Training starten oder fortsetzen")
         waitFor("Freies Training")
         tap("Freies Training")
         waitFor("Spindnummer")
@@ -140,7 +174,7 @@ class AppFlowTest {
     @Test
     fun setsUpNutritionAndLogsFood() = app(graph(), { AppParts() }) {
         waitFor("Dashboard")
-        onNodeWithContentDescription(AppPart.NUTRITION.switchLabel).performClick()
+        tapIcon(AppPart.NUTRITION.switchLabel)
         waitFor("Was ist dein Ziel?")
         tap("Abnehmen")
         tap("Weiter")
@@ -154,7 +188,7 @@ class AppFlowTest {
         waitFor("Dein Startziel")
         tap("Los geht's")
         waitFor("kcal übrig")
-        onNodeWithContentDescription("Frühstück: Lebensmittel eintragen").performClick()
+        tapIcon("Frühstück: Lebensmittel eintragen")
         waitFor("Suche nach einem Lebensmittel")
         onNode(hasSetTextAction()).performTextInput("Haferfl")
         waitFor("Kölln")
