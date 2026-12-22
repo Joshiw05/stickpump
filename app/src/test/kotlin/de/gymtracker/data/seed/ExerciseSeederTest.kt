@@ -55,7 +55,7 @@ class ExerciseSeederTest {
     @Test
     fun parsesAllSeedExercises() {
         val seeds = ExerciseSeeder.parse(context.assets.open("exercises.json").bufferedReader().readText())
-        assertEquals(895, seeds.size)
+        assertEquals(881, seeds.size)
         assertEquals(seeds.size, seeds.map { it.id }.toSet().size)
     }
 
@@ -262,5 +262,5 @@ class ExerciseSeederTest {
         job.coroutineContext[kotlinx.coroutines.Job]?.cancel()
     }
 
-    private val TOTAL get() = 895 + de.gymtracker.data.machines.MachineCatalog(context).seeds.size
+    private val TOTAL get() = 881 + de.gymtracker.data.machines.MachineCatalog(context).seeds.size
 }

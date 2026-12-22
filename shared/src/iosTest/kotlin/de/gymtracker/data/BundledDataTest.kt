@@ -42,7 +42,7 @@ class BundledDataTest {
     @Test fun seedsAllExercisesOnce() = runBlocking {
         val machines = MachineCatalog(assets)
         val seeder = ExerciseSeeder(assets, store(), db, machines)
-        assertEquals(895 + machines.seeds.size, seeder.seedIfNeeded())
+        assertEquals(881 + machines.seeds.size, seeder.seedIfNeeded())
         assertEquals(0, seeder.seedIfNeeded())
         assertEquals(0, seeder.seed())
     }

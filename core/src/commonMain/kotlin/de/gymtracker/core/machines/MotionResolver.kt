@@ -231,6 +231,8 @@ object MotionResolver {
             has(n, "curl") && has(n, "incline") && !has(n, "prone", "over incline") -> "incline_curl"
             has(n, "curl") && has(n, "seated") && !cable -> "curl_seated"
             has(n, "curl") -> if (machine) "biceps" else "curl"
+            has(n, "chain") && has(n, "bench press") && !machine && !cable -> "bench_chains"
+            has(n, "standing") && cable && has(n, "chest press", "press") && !has(n, "shoulder", "overhead") -> "cable_press_standing"
             has(n, "incline") && has(n, "press", "bench") -> if (machine) "incline_press" else "incline_bench"
             has(n, "decline") && has(n, "press", "bench") -> if (machine) "decline_press" else "bench_decline"
             has(n, "floor press") -> "floor_press"

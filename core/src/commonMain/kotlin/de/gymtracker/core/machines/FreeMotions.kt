@@ -105,6 +105,24 @@ internal object FreeMotions {
         // --- Brust/Schulter/Trizeps ---
         // Bankdrücken: Stange startet über der unteren Brust (Ellbogen Richtung Hüfte, unter Brusthöhe), endet senkrecht über der Schulter.
         l += spec("bench", p(60, 47), 180f, p(45, 37.5f), p(38.5f, 25), footA = p(71, 67), elbowDir = BENCH_ELBOW, shapes = bench, bench = BenchType.FLAT)
+        // Bankdrücken mit Ketten: wie die Langhantel-Bank, die Ketten hängen an der Stange und liegen am Boden; je höher die Stange,
+        // desto mehr Kettenglieder heben vom Boden ab (Widerstand steigt nach oben).
+        l += spec(
+            "bench_chains", p(60, 47), 180f, p(45, 37.5f), p(38.5f, 25), footA = p(71, 67), elbowDir = BENCH_ELBOW,
+            shapes = bench + listOf(
+                MotionShape(ShapeKind.LINK, 42f, FLOOR - 0.8f, 0f, 0f, Follow.HAND, 1.7f, chain = true),
+                dot(42, FLOOR - 1.2f, 1.7), dot(39.5f, FLOOR - 0.9f, 1.3),
+            ),
+            bench = BenchType.FLAT,
+        )
+        // Stehendes Kabeldrücken (Brustdrücken): Kabel von hinten, Hände drücken vor der Brust nach vorn.
+        run {
+            val ss = sh(STAND, -90f)
+            l += spec(
+                "cable_press_standing", STAND, -90f, p(ss.x + 4, ss.y + 9), p(ss.x + 21, ss.y + 5), footA = p(48, 67),
+                cableAnchor = p(8, ss.y + 8), shapes = listOf(line(8, 8, 8, FLOOR, 2.0), line(8, ss.y + 8, 9, ss.y + 8, 2.4)),
+            )
+        }
         run {
             val hip = p(60, 51); val t = -150f; val s = sh(hip, t)
             l += spec(
