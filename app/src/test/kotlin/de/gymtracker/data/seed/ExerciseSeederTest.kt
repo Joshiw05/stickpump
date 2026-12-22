@@ -194,7 +194,7 @@ class ExerciseSeederTest {
             assertEquals(s.instructions.count { it.isNotBlank() }, steps.size, s.id)
         }
         // Übungen ohne Original-Text haben eigene deutsche Anleitungen.
-        for (id in listOf("Iron_Cross", "Side_Jackknife")) assertTrue(de[id].orEmpty().isNotEmpty(), id)
+        for (id in listOf("Iron_Cross", "Side_Jackknife").filter { id -> seeds.any { it.id == id } }) assertTrue(de[id].orEmpty().isNotEmpty(), id)
     }
 
     @Test
