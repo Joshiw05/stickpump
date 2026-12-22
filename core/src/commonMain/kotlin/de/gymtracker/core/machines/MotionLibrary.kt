@@ -257,8 +257,15 @@ object MotionLibrary {
             list += seated(
                 "biceps", torso = t, back = false,
                 handA = p(s.x + 18, s.y + 13), handB = p(s.x + 6, s.y - 4),
-                extra = listOf(pad(s.x + 4, s.y + 5, s.x + 13, s.y + 11), line(s.x + 9, s.y + 10, s.x + 9, 68, 1.8), dot(s.x + 18, s.y + 13, 2.0, Follow.HAND)),
-            )
+                // Gym80 Sygnum: schräges, gepolstertes Armpolster auf Säule, Hebelgriffe zum Turm vorn (Stapel mit Gehäuse)
+                extra = listOf(
+                    pad(s.x + 3, s.y + 4, s.x + 15, s.y + 12.5f, w = 4.6f), line(s.x + 9, s.y + 10, s.x + 9, 68, 2.4),
+                    line(s.x + 3, 68, s.x + 16, 68, 2.4),
+                    line(s.x + 27, s.y + 16, s.x + 27, 68, 2.4),
+                    link(s.x + 27, s.y + 16, Follow.HAND, 2.0), dot(s.x + 27, s.y + 16, 2.0), dot(s.x + 18, s.y + 13, 2.3, Follow.HAND),
+                    pad(86, 10, 86, 33, w = 13f),
+                ),
+            ).copy(stackX = 86f)
             list += seated(
                 "triceps", torso = -86f, back = true,
                 handA = p(s.x + 6, s.y - 4), handB = p(s.x + 18, s.y + 13),

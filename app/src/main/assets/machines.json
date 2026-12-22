@@ -1442,34 +1442,6 @@
   "pattern": "pullover"
  },
  {
-  "id": "hammer-strength-plate-loaded-seated-biceps",
-  "brand": "Hammer Strength",
-  "line": "Plate-Loaded",
-  "type": "PLATE",
-  "model": "PL-BI",
-  "name": "Seated Biceps",
-  "primary": [
-   "BICEPS"
-  ],
-  "secondary": [
-   "FOREARMS"
-  ],
-  "mechanic": "ISOLATION",
-  "force": "PULL",
-  "instructions": [
-   "Sitzhöhe so einstellen, dass die Oberarme flach auf dem Polster liegen.",
-   "Griffe greifen.",
-   "Curlen, Ellbogen bleiben am Polster.",
-   "Langsam strecken."
-  ],
-  "images": [
-   "Machine_Bicep_Curl/0.webp",
-   "Machine_Bicep_Curl/1.webp"
-  ],
-  "demoRef": "Machine_Bicep_Curl",
-  "pattern": "biceps"
- },
- {
   "id": "hammer-strength-plate-loaded-seated-dip",
   "brand": "Hammer Strength",
   "line": "Plate-Loaded",
