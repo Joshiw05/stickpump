@@ -467,7 +467,12 @@ object MotionEngine {
 
     private fun drawCable(out: MutableList<DrawItem>, spec: MotionSpec, pose: Pose) {
         if (spec.prop != Prop.CABLE && spec.prop != Prop.BAND) return
-        val a = spec.cableAnchor ?: Pt(94f, pose.hand.y)
+        // Feste Umlenkrolle: Kabel läuft immer vom selben Punkt am Turm zur Hand (bei Curls unten, sonst auf Starthöhe der Hand).
+        val a = spec.cableAnchor ?: if (spec.pinElbow) Pt(92f, 62f) else Pt(94f, spec.handA.y)
+        if (spec.view == MotionView.SIDE && spec.prop == Prop.CABLE) {
+            val px = if (a.x > 50f) a.x + 2.2f else a.x - 2.2f
+            out += DrawItem.Seg(px, 12f, px, FLOOR_Y, 2.4f, DrawRole.MACHINE)
+        }
         val w = if (spec.prop == Prop.BAND) 0.9f else 0.8f
         out += DrawItem.Seg(a.x, a.y, pose.hand.x, pose.hand.y, w, DrawRole.MACHINE_MOVING)
         if (spec.view == MotionView.FRONT && !singleArm(spec)) {

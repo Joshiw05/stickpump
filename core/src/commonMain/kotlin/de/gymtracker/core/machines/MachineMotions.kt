@@ -87,7 +87,7 @@ internal object MachineMotions {
                 handA = handA, handB = handB, footA = p(60, 67), footB = p(60, 67), stackX = 86f,
                 shapes = seat(hip, -90f, back = false) + listOf(
                     // schräges Oberarmpolster auf einer Säule, Hebelarm vom Drehpunkt am Ellbogen zum Griff
-                    pad(sh.x + 3, sh.y + 3.4f, sh.x + 19, sh.y - 8.4f), line(sh.x + 11, sh.y - 2.4f, sh.x + 11, FLOOR, 2.4),
+                    pad(sh.x + 0.7f, sh.y + 3.3f, sh.x + 17.2f, sh.y - 9.6f), line(sh.x + 10, sh.y - 4f, sh.x + 10, FLOOR, 2.4),
                     line(sh.x + 4, FLOOR, sh.x + 18, FLOOR, 2.4),
                     link(elbow.x, elbow.y, Follow.HAND, 2.2), dot(elbow.x, elbow.y, 1.8), dot(handA.x, handA.y, 2.3, Follow.HAND),
                     // Gehäuse des Gewichtsblocks
