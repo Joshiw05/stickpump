@@ -145,13 +145,29 @@ object MotionLibrary {
             run {
                 val hip = p(32, 53)
                 val foot = p(58, 60)
+                val rowBench = listOf(
+                    pad(14, 56.4f, 40, 56.4f), line(18, 57.5f, 18, MotionEngine.FLOOR_Y, 2.0), line(36, 57.5f, 36, MotionEngine.FLOOR_Y, 2.0),
+                    pad(61, 51, 61, 65), line(61, 65, 71, MotionEngine.FLOOR_Y, 1.8), line(14, MotionEngine.FLOOR_Y, 72, MotionEngine.FLOOR_Y, 1.8),
+                )
                 list += MotionSpec(
                     id = "cable_row", focus = Focus.ARM, hip = hip, torso = -70f, torsoB = -96f,
                     handA = p(58, 42), handB = p(37, 45), footA = foot, footB = foot, stackX = 88f, stackRope = p(82, 44),
+                    shapes = rowBench + listOf(link(82, 44, Follow.HAND, 1.0), dot(58, 42, 1.9, Follow.HAND)),
+                )
+                // Seil zum Gesicht (Rear-Delt Row, Row to Neck): aufrecht sitzend, Kabel auf Schulterhöhe, Ellbogen weit außen.
+                list += MotionSpec(
+                    id = "cable_row_rear_delt", focus = Focus.ARM, hip = hip, torso = -85f, torsoB = -92f,
+                    handA = p(56, 31), handB = p(46, 27.5f), footA = foot, footB = foot, stackX = 88f, stackRope = p(82, 31), elbowOut = true,
+                    shapes = rowBench + listOf(link(82, 31, Follow.HAND, 1.0), dot(56, 31, 1.9, Follow.HAND)),
+                )
+                // Kniend am hohen Kabel: beide Knie auf der Matte, Zug von oben vorn zur Brust, Ellbogen nach hinten.
+                val kHip = p(44, 51.5f)
+                list += MotionSpec(
+                    id = "cable_row_high_kneeling", focus = Focus.ARM, hip = kHip, torso = -90f,
+                    handA = p(61, 21), handB = p(48, 38), footA = p(31.5f, 66.5f), footB = p(31.5f, 66.5f), stackX = 88f, stackRope = p(82, 14),
                     shapes = listOf(
-                        pad(14, 56.4f, 40, 56.4f), line(18, 57.5f, 18, MotionEngine.FLOOR_Y, 2.0), line(36, 57.5f, 36, MotionEngine.FLOOR_Y, 2.0),
-                        pad(61, 51, 61, 65), line(61, 65, 71, MotionEngine.FLOOR_Y, 1.8), line(14, MotionEngine.FLOOR_Y, 72, MotionEngine.FLOOR_Y, 1.8),
-                        link(82, 44, Follow.HAND, 1.0), dot(58, 42, 1.9, Follow.HAND),
+                        pad(26, 68.2f, 52, 68.2f, w = 2.4f),
+                        link(82, 14, Follow.HAND, 1.0), dot(61, 21, 1.9, Follow.HAND),
                     ),
                 )
             }

@@ -244,8 +244,11 @@ object MotionResolver {
             has(n, "row") && has(n, "incline", "chest supported", "chest-supported", "prone", "lying") && !cable && !machine -> "row_incline_bench"
             has(n, "row") && (equipment == Equipment.DUMBBELL || equipment == Equipment.KETTLEBELL) && has(n, "one-arm", "one arm", "single-arm", "single arm") &&
                 !has(n, "renegade", "long bar") -> "row_bench"
+            has(n, "upright cable row") -> "upright_row"
             has(n, "row") -> when {
                 machine -> "row_seated"
+                has(n, "kneeling") && has(n, "high pulley") -> "cable_row_high_kneeling"
+                has(n, "rear-delt", "rear delt", "to neck") && !has(n, "dumbbell", "barbell") -> "cable_row_rear_delt"
                 has(n, "seated", "cable", "low pulley", "elevated") || cable -> "cable_row"
                 has(n, "high") -> "high_row"
                 else -> "bent_row"
