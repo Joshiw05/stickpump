@@ -90,7 +90,7 @@ class AndroidGraph(private val context: Context) : AppGraph() {
         override val healthRevokePath = HEALTH_CONNECT_REVOKE
         override val healthMissingHint = "Du kannst es später aus dem Play Store installieren und in den Einstellungen verbinden."
         override val folderExamples = "Google Drive, Nextcloud, OneDrive oder ein Syncthing-Ordner"
-        override val updater by lazy { UpdateManager(context) }
+        override val updater by lazy { if (BuildConfig.SELF_UPDATE) UpdateManager(context) else null }
 
         // FEATURE_CAMERA heißt: Es gibt eine Kamera auf der Rückseite.
         override val canScan by lazy { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA) }

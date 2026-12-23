@@ -41,7 +41,7 @@ import de.gymtracker.core.release.ReleaseChannel
 @Composable
 fun UpdateSection() {
     val platform = LocalAppGraph.current.platform
-    val updater = platform.updater
+    val updater = platform.updater ?: return
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<UpdateStatus?>(null) }
     var busy by remember { mutableStateOf(false) }

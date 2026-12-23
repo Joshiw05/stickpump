@@ -839,3 +839,6 @@ Nährwert-Ampel (PR 22), Körperzusammensetzung (PR 23) und überarbeitete Anima
 ## Beta 4.3.0 (23.12.2026)
 Gemeinsame Version: Uhr-Verbesserungen (PR 20), Lebensmittel-Export, Plan-Teilen und Scan-Fenster (PR 18), Schritte-Karte (PR 21), Animationen und Übungsliste (PR 24).
 Ab jetzt wird Android sofort veröffentlicht. iOS wird getrennt im eigenen Repo "Stickpump iOS" veröffentlicht (noch einzurichten).
+
+## Play Store (in Arbeit)
+- Build-Typ `play` (`:app:bundlePlay`) ohne Selbst-Update, targetSdk 36, Texte und Ablauf in `docs/PLAY-STORE.md`. Nicht kompiliert (kein SDK).

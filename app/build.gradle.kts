@@ -13,7 +13,7 @@ android {
     defaultConfig {
         applicationId = "de.gymtracker"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 35
         versionName = "4.4.0-beta"
     }
@@ -36,13 +36,24 @@ android {
     }
 
     buildTypes {
+        debug { buildConfigField("boolean", "SELF_UPDATE", "true") }
         release {
             // R8 entfernt ungenutzten Code und Ressourcen. Die Regeln für Room, WorkManager usw. bringen die Bibliotheken mit.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             isDebuggable = false
+            buildConfigField("boolean", "SELF_UPDATE", "true")
             signingConfigs.findByName("release")?.let { signingConfig = it }
+        }
+        // Google-Play-Variante (`gradle :app:bundlePlay`): wie Release, aber ohne Selbst-Update aus GitHub.
+        // Play verbietet Updates außerhalb von Google Play; src/play/AndroidManifest.xml entfernt REQUEST_INSTALL_PACKAGES,
+        // SELF_UPDATE=false lässt R8 den Download-Installer entfernen. Signiert mit dem Upload-Schlüssel.
+        create("play") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+            buildConfigField("boolean", "SELF_UPDATE", "false")
         }
         // Schneller Testbuild: wie Release (nicht debugbar, Compose ohne Debug-Overhead, Baseline-Profile der
         // Bibliotheken werden installiert), aber mit dem Debug-Schlüssel signiert. Gleiche App-ID wie Debug,
@@ -68,6 +79,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

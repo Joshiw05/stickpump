@@ -1,0 +1,58 @@
+# Veröffentlichung im Google Play Store
+
+Stand: 23. Dezember 2026. Die Android-App erscheint zusätzlich zu den GitHub-Releases. Beide Wege bleiben bestehen.
+
+## Build
+
+- `gradle --no-daemon :app:bundlePlay` erzeugt das signierte AAB (`app/build/outputs/bundle/play/app-play.aab`).
+  Schlüssel wie beim Release: `../signing/keystore.properties` (das ist der **Upload-Schlüssel**).
+- Die Variante `play` ist ein eigener Build-Typ (wie `release`, ohne Selbst-Update):
+  `src/play/AndroidManifest.xml` entfernt `REQUEST_INSTALL_PACKAGES`, `BuildConfig.SELF_UPDATE` ist `false`,
+  die Einstellungen zeigen keine Update-Suche. Die GitHub-Variante (`:app:assembleRelease`) ist unverändert.
+- targetSdk 36 (Pflicht für neue Apps seit 31.08.2026). Die Uhr-App (`:wear`) ist im ersten Play-Release nicht dabei,
+  ihr Updater (`WatchUpdater`) muss vorher ebenfalls in eine Play-Variante.
+- versionCode steigt mit jedem Upload; Play lehnt doppelte Codes ab.
+
+## Signatur
+Play App Signing ist Pflicht. Entscheidung offen (Stand dieses Dokuments): bisherigen Release-Schlüssel importieren
+(GitHub-Nutzer können dann auf Play wechseln) oder neuen von Google erzeugen lassen. Der Import geht nur beim ersten Upload.
+**Google-Drive-Sicherung:** Die OAuth-Client-ID (`docs/DRIVE_SETUP.md`) gilt für Paketname plus SHA-1. Bei einem von Google
+erzeugten Schlüssel muss der SHA-1 des *App-Signaturschlüssels* (Play Console > Setup > App-Signatur) als zweite Android-Client-ID
+hinterlegt werden, sonst schlägt die Anmeldung in der Play-Version fehl.
+
+## Konto und Freigabe (Joshua)
+1. Entwicklerkonto (25 USD, Ausweis, Adresse). Händlerstatus (DSA) angeben.
+2. App anlegen, Paketname `de.gymtracker` (nach dem ersten Upload nicht mehr änderbar).
+3. Geschlossener Test: mindestens 12 Tester, 14 Tage am Stück eingetragen, danach „Produktion beantragen“.
+4. App-Inhalte ausfüllen (Texte unten), Datenschutz-URL eintragen (dieselbe wie in Health Connect).
+
+## Texte für die Play Console
+
+**Kurzbeschreibung (80 Zeichen):** Offline-Trainingstagebuch für Kraft und Muskelaufbau, mit Ernährung. Ohne Konto.
+
+**Datensicherheit:**
+- Erhobene Daten: keine werden an den Entwickler oder Dritte gesendet. „Keine Daten gesammelt“ ist nur richtig, solange die
+  optionale Google-Drive-Sicherung (Datei geht in den privaten App-Ordner des eigenen Kontos, kein Server des Entwicklers)
+  als Nutzeraktion gilt; im Zweifel „Dateien/Dokumente, Gesundheits- und Fitnessdaten: werden geteilt = nein, optional, verschlüsselt bei Übertragung“ angeben.
+- Daten löschbar: ja (App deinstallieren oder Daten löschen). Verschlüsselung bei Übertragung: ja (HTTPS).
+
+**Health-Connect-Formular (je Typ: Zweck für den Nutzer):**
+- Körpergewicht, Körperfett, Magermasse, Knochenmasse, Körperwasser: Verlauf der Körperzusammensetzung anzeigen und den Kalorienbedarf
+  der Ernährung daraus anpassen (Coach). Lesen nur nach Freigabe.
+- Grundumsatz: Kalorienbedarf mit gemessenem Wert abgleichen.
+- Schritte: Alltagsaktivität im Dashboard (letzte 7 Tage), nicht gespeichert.
+- Verlauf lesen (`READ_HEALTH_DATA_HISTORY`): ältere Gewichtsmessungen für den Gewichtsverlauf übernehmen (Importvorgang).
+- Training schreiben (`WRITE_EXERCISE`): beendete Trainings optional in Health Connect eintragen (Schalter in den Einstellungen).
+
+**Vordergrunddienst `specialUse` (Subtyp `rest_timer`):** Zeigt während des Trainings den laufenden Pausen- und Sitzungs-Timer
+als dauerhafte Benachrichtigung, damit er mit gesperrtem Bildschirm weiterläuft und der Nutzer nach der Pause erinnert wird.
+Der Nutzer startet ihn mit dem Trainingsbeginn und beendet ihn mit dem Training. Es gibt keine passende Standardkategorie.
+
+**Kamera:** nur für den Barcode-Scan, Bild bleibt im Speicher.
+
+**Zielgruppe:** ab 18 (Ernährungscoach mit Kalorienzielen; Coach schlägt unter 18 Jahren kein Defizit vor).
+
+## Store-Eintrag: Marken
+Gerätenamen (Hammer Strength, Gym80, Hoist) nicht im Titel, in der Beschreibung oder in Screenshots nennen; dort nur
+„Gerätebewegungen als Animation“. In der App stehen sie als reine Gerätebezeichnung (siehe `docs/DATA_SOURCES.md`).
+Attribution in der App: Einstellungen > Lizenzen und Quellen (Open Food Facts ODbL, BLS CC BY 4.0).
