@@ -10,7 +10,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  actions: write # startet release-ios.yml
 concurrency:
   group: release
   cancel-in-progress: false
@@ -123,11 +122,6 @@ jobs:
           set -euo pipefail
           f="Stickpump-Uhr-${{ matrix.version }}.zip"
           if [ -f "$f" ]; then gh release upload "v${{ matrix.version }}" "$f" --clobber; fi
-      # Die iPhone-Datei baut ein eigener Workflow, damit Android nicht auf einen Mac wartet (auch nicht beim nächsten Release).
-      - name: iPhone-Build anstoßen
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run release-ios.yml --repo "$GITHUB_REPOSITORY" --ref main -f version="${{ matrix.version }}" -f sha="${{ matrix.sha }}"
   label:
     needs: [plan, build]
     if: always() && needs.plan.result == 'success'
@@ -179,8 +173,6 @@ jobs:
               echo "- **APK:** $apk"
               if gh release view "$tag" --json assets --jq '.assets[].name' | grep -q '\.ipa$'; then
                 echo "- **iPhone:** IPA für Sideloadly oder AltStore, [Anleitung](https://github.com/Joshiw05/stickpump#installation-auf-dem-iphone)"
-              elif [ "$tag" = "$newest" ]; then
-                echo "- **iPhone:** IPA folgt, sobald die iOS-Prüfung durch ist"
               fi
               if gh release view "$tag" --json assets --jq '.assets[].name' | grep -q '^Stickpump-Uhr-'; then
                 echo "- **Uhr (Wear OS):** ZIP mit der Uhr-App, [Anleitung](https://github.com/Joshiw05/stickpump#installation-auf-der-uhr)"
