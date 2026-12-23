@@ -67,18 +67,18 @@ Gerätenamen (Hammer Strength, Gym80, Hoist) nicht im Titel, in der Beschreibung
 „Gerätebewegungen als Animation“. In der App stehen sie als reine Gerätebezeichnung (siehe `docs/DATA_SOURCES.md`).
 Attribution in der App: Einstellungen > Lizenzen und Quellen (Open Food Facts ODbL, BLS CC BY 4.0).
 
-## Trinkgeld „Entwickler unterstützen“ und Händlerstatus
-- Play: Ein Trinkgeld braucht kein Play Billing, wenn 100 % beim Entwickler ankommen und nichts freigeschaltet wird (kein Abzeichen, keine Funktion).
-  Ob ein Link auf eine externe Zahlungsseite *innerhalb* der App erlaubt ist, nennt die Seite nicht; vor dem Einbau in der Play-Version klären
-  (Play-Support oder Play Billing als Einmalkauf ohne Gegenleistung). Der Link außerhalb der App (README, Store-Seite) ist unkritisch.
-- Händlerstatus (EU-Händler/Trader): Wer wiederkehrend Geld verlangt oder annimmt, kann als Händler gelten. Dann zeigt Play bei privaten Konten
-  Anschrift und Telefonnummer öffentlich an (EWR/UK ab 1.3.2027, zusätzlich Name unter „Angeboten von“). Falsche Angabe „kein Händler“ kann zur
-  Kontosperre führen. Die Einstufung ist rechtlich und gehört vor dem Einbau geklärt.
-
-## Entscheidung: Trinkgeld gehört fest zur Play-Version
-Zahlungsweg: **Play Billing**, ein verbrauchbarer In-App-Artikel (mehrere Beträge, z. B. 1/3/5 €), der nichts freischaltet, Gegenleistung nur „Danke“.
-Damit entfällt die offene Frage nach dem externen Link. Folgen:
-- Google behält Gebühren: In der EWR laut Hilfeseite für einmalige Artikel 20–25 % plus 5 % Abrechnungsgebühr (Stand 21.12.2026, vor Umsetzung neu prüfen).
-- Google-Zahlungsprofil (Händlerkonto) mit Steuerangaben ist nötig. Das spricht stark für Händlerstatus (siehe oben): Anschrift und Telefonnummer wären öffentlich.
-- Umsetzung später in `:app` (Play Billing Library) hinter derselben Schnittstelle wie auf iOS (`PlatformUi`), Texte und Oberfläche in `:shared` nach Freigabe der Vorschau im Thread „Entwickler unterstützen“. Die GitHub-Variante zeigt keinen Kauf (kein Billing, nur Hinweis/Link), sofern Joshua nichts anderes will.
-- Neue Berechtigung `com.android.vending.BILLING` und Eintrag in Datensicherheit (Kaufdaten verarbeitet Google).
+## Entscheidung: kostenpflichtige App (23.12.2026, ersetzt Trinkgeld/Play Billing)
+Die Play-Version wird als **bezahlte App** angelegt. Das Trinkgeld über Play Billing entfällt.
+- **Unumkehrbar:** Eine als kostenlos angelegte App lässt sich nie auf bezahlt umstellen (umgekehrt schon). Beim Anlegen in der Play Console deshalb
+  „Bezahlt“ wählen, nie „Kostenlos“. Der Paketname `de.stickpump.app` ist ebenfalls nach dem ersten Upload fest. (Quelle: Drittbericht, vor dem Anlegen in der Console gegenprüfen.)
+- **Gebühr:** Paid Apps in der EWR, UK, USA, Australien, Japan: 20 % (Neuinstallation) bzw. 25 % plus 5 % Abrechnungsgebühr. Übrige Märkte: 15 % bis 1 Mio. USD Jahresumsatz, danach 30 %. Stand Hilfeseite 21.12.2026.
+- **Zahlungsprofil:** Verkauf braucht ein Google-Zahlungsprofil mit Steuerangaben (USt-Id/Steuernummer). Bei Verkauf mit Gewinnabsicht gilt man als **Händler**:
+  Play zeigt bei privaten Konten Anschrift und Telefonnummer öffentlich (EWR/UK ab 1.3.2027, Name unter „Angeboten von“). Für Händler Pflicht: Impressum-Angaben,
+  Widerrufsbelehrung/Verbraucherrecht, Gewerbeanmeldung und Steuer klären (Steuerberatung). Eine Adresse, die nicht die Privatadresse ist (Geschäftsadresse), vor der Kontoanlage klären.
+- **Geschlossener Test:** Laut Google müssen Tester eine bezahlte App auch im offenen/geschlossenen Test kaufen; nur der interne Test (zählt nicht zu den 12) ist frei.
+  Mögliche Wege (alle vor Beginn der 14 Tage selbst probieren): (a) Sonderpreis 0 € (Aktionen dauern 1–14 Tage, 30 Tage Pause, daher für 14 Tage Test knapp);
+  (b) Promo-Codes (bis 500 pro Quartal und App; ob sie im reinen Closed Test wirken, ist nicht dokumentiert); (c) Tester zahlen den Preis (Rückerstattung innerhalb 2 Std. möglich, danach nur über dich).
+  Alternative: ein zweiter, kostenloser Test-Eintrag mit eigenem Paketnamen ist sinnlos, weil die 12-Tester-Pflicht für die echte App gilt.
+- **Preis:** offen (Joshua). Preis je Land setzt Play automatisch um; Preis lässt sich später ändern.
+- **Datenschutz/Support:** Webseite stickpump.de statt GitHub Pages (eigener Thread); die URL kommt ins Store-Listing und in Health Connect. Dieselbe Seite für beide Stores.
+- Das Trinkgeld (Play Billing, Berechtigung `BILLING`) wird nicht gebaut.
