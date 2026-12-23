@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,12 +49,12 @@ fun GymsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Gym-Profile") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück") } },
+                title = { Text(tr("Gym-Profile", "Gym profiles")) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Zurück", "Back")) } },
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showCreate = true }) { Icon(Icons.Filled.Add, contentDescription = "Neues Gym") }
+            FloatingActionButton(onClick = { showCreate = true }) { Icon(Icons.Filled.Add, contentDescription = tr("Neues Gym", "New gym")) }
         },
     ) { padding ->
         LazyColumn(
@@ -63,7 +64,7 @@ fun GymsScreen(
         ) {
             item {
                 Text(
-                    "Das Standard-Gym bestimmt Equipment-Filter, Scheiben und Gewichtsstufen für neue Trainings.",
+                    tr("Das Standard-Gym bestimmt Equipment-Filter, Scheiben und Gewichtsstufen für neue Trainings.", "The default gym sets the equipment filter, plates and weight steps for new workouts."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -74,14 +75,14 @@ Box(Modifier.animateItem()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(g.profile.name, style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "${g.profile.equipment.size} Equipment-Arten · ${g.stacks.size} Gewichtsstapel",
+                            tr("${g.profile.equipment.size} Equipment-Arten · ${g.stacks.size} Gewichtsstapel", "${g.profile.equipment.size} equipment types · ${g.stacks.size} weight stacks"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         if (g.profile.isDefault) {
-                            AssistChip(onClick = {}, label = { Text("Standard") })
+                            AssistChip(onClick = {}, label = { Text(tr("Standard", "Default")) })
                         } else {
-                            TextButton(onClick = { viewModel.setDefault(g.profile.id) }) { Text("Als Standard setzen") }
+                            TextButton(onClick = { viewModel.setDefault(g.profile.id) }) { Text(tr("Als Standard setzen", "Set as default")) }
                         }
                     }
                 }
@@ -93,12 +94,12 @@ Box(Modifier.animateItem()) {
         var name by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showCreate = false },
-            title = { Text("Neues Gym") },
-            text = { OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
+            title = { Text(tr("Neues Gym", "New gym")) },
+            text = { OutlinedTextField(name, { name = it }, label = { Text(tr("Name", "Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
             confirmButton = {
-                TextButton(enabled = name.isNotBlank(), onClick = { showCreate = false; viewModel.create(name, onOpen) }) { Text("Anlegen") }
+                TextButton(enabled = name.isNotBlank(), onClick = { showCreate = false; viewModel.create(name, onOpen) }) { Text(tr("Anlegen", "Create")) }
             },
-            dismissButton = { TextButton(onClick = { showCreate = false }) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = { showCreate = false }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
 }

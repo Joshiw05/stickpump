@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text

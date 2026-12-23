@@ -1,5 +1,6 @@
 package de.gymtracker.ui.onboarding
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -36,30 +37,30 @@ internal fun HealthPage(viewModel: OnboardingViewModel) {
     val setup = rememberHealthSetup(onResult = viewModel::onHealthResult)
     IconHeader(Icons.Outlined.Favorite, name)
     Text(
-        "Mit $name übernimmt Stickpump dein Körpergewicht und deinen Körperfettanteil aus anderen Apps (z. B. Waage) " +
-            "und trägt deine Trainings als Krafttraining ein.",
+        tr("Mit $name übernimmt Stickpump dein Körpergewicht und deinen Körperfettanteil aus anderen Apps (z. B. Waage) ", "With $name, Stickpump takes your body weight and body fat from other apps (e.g. a scale) ") +
+            tr("und trägt deine Trainings als Krafttraining ein.", "and records your workouts as strength training."),
         style = MaterialTheme.typography.bodyMedium,
     )
     Text(
-        "Du entscheidest im nächsten Dialog, was erlaubt ist. Die Daten bleiben auf deinem Gerät.",
+        tr("Du entscheidest im nächsten Dialog, was erlaubt ist. Die Daten bleiben auf deinem Gerät.", "You decide in the next dialog what is allowed. The data stays on your device."),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     when {
-        result == null -> Button(onClick = setup, modifier = Modifier.fillMaxWidth()) { Text("Mit $name verbinden") }
+        result == null -> Button(onClick = setup, modifier = Modifier.fillMaxWidth()) { Text(tr("Mit $name verbinden", "Connect to $name")) }
         result?.available == false -> Text(
-            "$name ist auf diesem Gerät nicht verfügbar. ${platform.healthMissingHint}",
+            tr("$name ist auf diesem Gerät nicht verfügbar. ${platform.healthMissingHint}", "$name is not available on this device. ${platform.healthMissingHint}"),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.error,
         )
         else -> {
             val r = result!!
             if (!r.readGranted && !r.writeGranted) {
-                Text("Keine Berechtigung erteilt. Du kannst das später in den Einstellungen nachholen.", style = MaterialTheme.typography.bodyMedium)
-                OutlinedButton(onClick = setup) { Text("Erneut fragen") }
+                Text(tr("Keine Berechtigung erteilt. Du kannst das später in den Einstellungen nachholen.", "No permission granted. You can do this later in Settings."), style = MaterialTheme.typography.bodyMedium)
+                OutlinedButton(onClick = setup) { Text(tr("Erneut fragen", "Ask again")) }
             } else {
-                if (r.readGranted) Done("Körperdaten werden übernommen.")
-                if (r.writeGranted) Done("Trainings werden in $name eingetragen.")
+                if (r.readGranted) Done(tr("Körperdaten werden übernommen.", "Body data will be imported."))
+                if (r.writeGranted) Done(tr("Trainings werden in $name eingetragen.", "Workouts will be recorded in $name."))
             }
         }
     }
@@ -73,29 +74,29 @@ internal fun BackupPage(backup: AutoBackupViewModel = appViewModel()) {
     val platform = LocalAppGraph.current.platform
     val connectDrive = platform.rememberDriveConnect(backup)
     val onDrive = config.folderUri == DRIVE_TARGET
-    IconHeader(Icons.Outlined.CloudUpload, "Sicherung")
+    IconHeader(Icons.Outlined.CloudUpload, tr("Sicherung", "Backup"))
     Text(
-        "Damit beim Handywechsel oder Verlust nichts verloren geht, sichert Stickpump deine Daten automatisch (täglich und nach jedem Training). " +
-            if (connectDrive == null) "" else "Wähle einen der beiden Wege.",
+        tr("Damit beim Handywechsel oder Verlust nichts verloren geht, sichert Stickpump deine Daten automatisch (täglich und nach jedem Training). ", "So nothing is lost when you switch or lose your phone, Stickpump backs up your data automatically (daily and after every workout). ") +
+            if (connectDrive == null) "" else tr("Wähle einen der beiden Wege.", "Choose one of the two options."),
         style = MaterialTheme.typography.bodyMedium,
     )
     if (connectDrive != null) OptionCard(
         icon = Icons.Outlined.CloudUpload,
-        title = "Google Drive",
-        text = "Direkt in einen versteckten App-Bereich deines Google Drive, den nur Stickpump lesen kann. Auf einem neuen Handy holst du die letzte " +
-            "Sicherung im Onboarding mit einem Tipp zurück. Optional, die App funktioniert auch ohne.",
-        action = if (onDrive) "Erneut verbinden" else "Mit Google Drive verbinden",
+        title = tr("Google Drive", "Google Drive"),
+        text = tr("Direkt in einen versteckten App-Bereich deines Google Drive, den nur Stickpump lesen kann. Auf einem neuen Handy holst du die letzte ", "Straight into a hidden app area of your Google Drive that only Stickpump can read. On a new phone you bring back the latest ") +
+            tr("Sicherung im Onboarding mit einem Tipp zurück. Optional, die App funktioniert auch ohne.", "backup with one tap during onboarding. Optional, the app works without it too."),
+        action = if (onDrive) tr("Erneut verbinden", "Reconnect") else tr("Mit Google Drive verbinden", "Connect to Google Drive"),
         onAction = { connectDrive(false) },
-        done = if (onDrive) "Sicherung täglich nach Google Drive." else null,
+        done = if (onDrive) tr("Sicherung täglich nach Google Drive.", "Daily backup to Google Drive.") else null,
     )
     OptionCard(
         icon = Icons.Outlined.Folder,
-        title = "Eigener Speicherort",
-        text = "Regelmäßige Sicherungsdatei in einem Ordner deiner Wahl, z. B. ${platform.folderExamples}. " +
-            "Welche Anbieter erscheinen, hängt von den installierten Apps ab.",
-        action = if (config.folderUri == null || onDrive) "Ordner wählen" else "Anderen Ordner wählen",
+        title = tr("Eigener Speicherort", "Your own location"),
+        text = tr("Regelmäßige Sicherungsdatei in einem Ordner deiner Wahl, z. B. ${platform.folderExamples}. ", "A regular backup file in a folder of your choice, e.g. ${platform.folderExamples}. ") +
+            tr("Welche Anbieter erscheinen, hängt von den installierten Apps ab.", "Which providers appear depends on the apps installed."),
+        action = if (config.folderUri == null || onDrive) tr("Ordner wählen", "Choose folder") else tr("Anderen Ordner wählen", "Choose another folder"),
         onAction = pickFolder,
-        done = config.folderLabel?.takeIf { !onDrive }?.let { "Sicherung täglich nach „$it“." },
+        done = config.folderLabel?.takeIf { !onDrive }?.let { tr("Sicherung täglich nach „$it“.", "Daily backup to “$it”.") },
     )
     if (ui is AutoBackupUi.Working) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     (ui as? AutoBackupUi.Message)?.let { m ->
@@ -115,28 +116,28 @@ internal fun RestorePage(backup: AutoBackupViewModel = appViewModel()) {
     val pickFolder = rememberPickFolder(onDenied = backup::folderDenied, onPicked = backup::restoreFromFolder)
     val connectDrive = LocalAppGraph.current.platform.rememberDriveConnect(backup)
     val busy = ui is AutoBackupUi.Working
-    IconHeader(Icons.Outlined.CloudDownload, "Schon mal benutzt?")
+    IconHeader(Icons.Outlined.CloudDownload, tr("Schon mal benutzt?", "Used it before?"))
     Text(
-        "Hast du Stickpump vorher gesichert, holst du hier deine letzte Sicherung zurück: Pläne, Trainings und Einstellungen. " +
-            "Die übrigen Schritte entfallen dann.",
+        tr("Hast du Stickpump vorher gesichert, holst du hier deine letzte Sicherung zurück: Pläne, Trainings und Einstellungen. ", "If you backed up Stickpump before, bring back your latest backup here: plans, workouts and settings. ") +
+            tr("Die übrigen Schritte entfallen dann.", "The remaining steps are then skipped."),
         style = MaterialTheme.typography.bodyMedium,
     )
     if (connectDrive != null) OptionCard(
         icon = Icons.Outlined.CloudDownload,
-        title = "Aus Google Drive",
-        text = "Mit deinem Google-Konto verbinden und die neueste Sicherung laden.",
-        action = "Letzte Sicherung laden",
+        title = tr("Aus Google Drive", "From Google Drive"),
+        text = tr("Mit deinem Google-Konto verbinden und die neueste Sicherung laden.", "Connect with your Google account and load the latest backup."),
+        action = tr("Letzte Sicherung laden", "Load latest backup"),
         onAction = { if (!busy) connectDrive(true) },
     )
     OptionCard(
         icon = Icons.Outlined.Folder,
-        title = "Aus einem Ordner",
-        text = "Den Ordner wählen, in den Stickpump bisher automatisch gesichert hat.",
-        action = "Ordner wählen",
+        title = tr("Aus einem Ordner", "From a folder"),
+        text = tr("Den Ordner wählen, in den Stickpump bisher automatisch gesichert hat.", "Choose the folder Stickpump has been backing up to."),
+        action = tr("Ordner wählen", "Choose folder"),
         onAction = { if (!busy) pickFolder() },
     )
     Text(
-        "Neu hier? Einfach auf „Weiter“ tippen.",
+        tr("Neu hier? Einfach auf „Weiter“ tippen.", "New here? Just tap “Continue”."),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -144,15 +145,15 @@ internal fun RestorePage(backup: AutoBackupViewModel = appViewModel()) {
     when (val s = ui) {
         is AutoBackupUi.LatestFound -> androidx.compose.material3.AlertDialog(
             onDismissRequest = backup::dismiss,
-            title = { Text("Sicherung gefunden") },
+            title = { Text(tr("Sicherung gefunden", "Backup found")) },
             text = {
                 val time = de.gymtracker.core.backup.AutoBackupPlanner.parseTimestamp(s.entry.name)?.let {
                     it.format(LocalizedDate.dateTime)
                 } ?: s.entry.name
-                Text("Neueste Sicherung in „${s.label}“ vom $time (${s.entry.size / 1024} KB). Jetzt wiederherstellen? Die App startet danach neu.")
+                Text(tr("Neueste Sicherung in „${s.label}“ vom $time (${s.entry.size / 1024} KB). Jetzt wiederherstellen? Die App startet danach neu.", "Latest backup in “${s.label}” from $time (${s.entry.size / 1024} KB). Restore it now? The app restarts afterwards."))
             },
-            confirmButton = { TextButton(onClick = { backup.restoreLatest(s) }) { Text("Wiederherstellen") } },
-            dismissButton = { TextButton(onClick = backup::dismiss) { Text("Abbrechen") } },
+            confirmButton = { TextButton(onClick = { backup.restoreLatest(s) }) { Text(tr("Wiederherstellen", "Restore")) } },
+            dismissButton = { TextButton(onClick = backup::dismiss) { Text(tr("Abbrechen", "Cancel")) } },
         )
         is AutoBackupUi.Message -> androidx.compose.material3.AlertDialog(
             onDismissRequest = backup::dismiss,
@@ -162,9 +163,9 @@ internal fun RestorePage(backup: AutoBackupViewModel = appViewModel()) {
         )
         is AutoBackupUi.Restored -> androidx.compose.material3.AlertDialog(
             onDismissRequest = backup::restartApp,
-            title = { Text("Wiederhergestellt") },
+            title = { Text(tr("Wiederhergestellt", "Restored")) },
             text = { Text(s.text) },
-            confirmButton = { TextButton(onClick = backup::restartApp) { Text("Neu starten") } },
+            confirmButton = { TextButton(onClick = backup::restartApp) { Text(tr("Neu starten", "Restart")) } },
         )
         else -> Unit
     }

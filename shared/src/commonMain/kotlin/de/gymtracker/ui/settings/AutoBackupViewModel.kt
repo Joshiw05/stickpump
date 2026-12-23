@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.tr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.gymtracker.core.backup.BackupInterval
@@ -44,7 +45,7 @@ class AutoBackupViewModel(
     /** Die Anmeldung bei Google läuft ([busy]) oder wartet auf den Nutzer. */
     fun driveWorking(busy: Boolean) { ui.value = if (busy) AutoBackupUi.Working else AutoBackupUi.Idle }
 
-    fun driveFailed(message: String) { ui.value = AutoBackupUi.Message("Hat nicht geklappt", message) }
+    fun driveFailed(message: String) { ui.value = AutoBackupUi.Message(tr("Hat nicht geklappt", "That did not work"), message) }
 
     /** Google Drive ist verbunden: als Ziel einrichten oder im Onboarding nach der letzten Sicherung suchen. */
     fun driveConnected(forRestore: Boolean) {
@@ -55,7 +56,7 @@ class AutoBackupViewModel(
     fun restoreFromFolder(uri: String, label: String) = findLatest(uri, label)
 
     fun folderDenied() {
-        ui.value = AutoBackupUi.Message("Hat nicht geklappt", "Auf diesen Ordner kann nicht dauerhaft zugegriffen werden. Bitte einen anderen Ordner wählen.")
+        ui.value = AutoBackupUi.Message(tr("Hat nicht geklappt", "That did not work"), tr("Auf diesen Ordner kann nicht dauerhaft zugegriffen werden. Bitte einen anderen Ordner wählen.", "This folder cannot be accessed permanently. Please choose another folder."))
     }
 
     /** Sucht die neueste automatische Sicherung am Ziel, ohne dort zu sichern (sonst wäre die leere Neuinstallation die neueste). */
@@ -65,14 +66,14 @@ class AutoBackupViewModel(
             ui.value = try {
                 val newest = runner.listBackups(target).firstOrNull()
                 if (newest == null) {
-                    AutoBackupUi.Message("Keine Sicherung gefunden", "In „$label“ liegt keine automatische Sicherung von Stickpump. Du kannst die Einrichtung normal fortsetzen.")
+                    AutoBackupUi.Message(tr("Keine Sicherung gefunden", "No backup found"), tr("In „$label“ liegt keine automatische Sicherung von Stickpump. Du kannst die Einrichtung normal fortsetzen.", "“$label” contains no automatic Stickpump backup. You can continue the setup as usual."))
                 } else {
                     AutoBackupUi.LatestFound(target, label, newest)
                 }
             } catch (e: BackupException) {
-                AutoBackupUi.Message("Hat nicht geklappt", e.message.orEmpty())
+                AutoBackupUi.Message(tr("Hat nicht geklappt", "That did not work"), e.message.orEmpty())
             } catch (e: Exception) {
-                AutoBackupUi.Message("Hat nicht geklappt", "Die Sicherungen sind nicht erreichbar: ${e.message ?: e::class.simpleName}")
+                AutoBackupUi.Message(tr("Hat nicht geklappt", "That did not work"), tr("Die Sicherungen sind nicht erreichbar: ${e.message ?: e::class.simpleName}", "The backups cannot be reached: ${e.message ?: e::class.simpleName}"))
             }
         }
     }
@@ -87,13 +88,13 @@ class AutoBackupViewModel(
                 store.setFolder(found.target, found.label)
                 install.setHealthConsentPending(true)
                 AutoBackupUi.Restored(
-                    "Daten aus „${found.label}“ wiederhergestellt" + info.createdAt.takeIf { it.isNotBlank() }?.let { " (Sicherung vom ${it.take(10)})" }.orEmpty() +
-                        ". Die automatische Sicherung läuft dorthin weiter. Die App startet jetzt neu.",
+                    tr("Daten aus „${found.label}“ wiederhergestellt", "Data restored from “${found.label}”") + info.createdAt.takeIf { it.isNotBlank() }?.let { tr(" (Sicherung vom ${it.take(10)})", " (backup from ${it.take(10)})") }.orEmpty() +
+                        tr(". Die automatische Sicherung läuft dorthin weiter. Die App startet jetzt neu.", ". Automatic backup continues there. The app restarts now."),
                 )
             } catch (e: BackupException) {
-                AutoBackupUi.Message("Hat nicht geklappt", e.message.orEmpty())
+                AutoBackupUi.Message(tr("Hat nicht geklappt", "That did not work"), e.message.orEmpty())
             } catch (e: Exception) {
-                AutoBackupUi.Message("Hat nicht geklappt", "Wiederherstellung fehlgeschlagen: ${e.message ?: e::class.simpleName}")
+                AutoBackupUi.Message(tr("Hat nicht geklappt", "That did not work"), tr("Wiederherstellung fehlgeschlagen: ${e.message ?: e::class.simpleName}", "Restore failed: ${e.message ?: e::class.simpleName}"))
             }
         }
     }
@@ -122,9 +123,9 @@ class AutoBackupViewModel(
         ui.value = AutoBackupUi.Working
         viewModelScope.launch {
             ui.value = when (val r = runner.run(force = true)) {
-                is AutoBackupResult.Success -> AutoBackupUi.Message("Sicherung", "Gesichert als ${r.fileName} (${r.bytes / 1024} KB)." + if (r.deleted > 0) " ${r.deleted} alte Sicherung(en) entfernt." else "")
-                is AutoBackupResult.Failed -> AutoBackupUi.Message("Hat nicht geklappt", r.message)
-                AutoBackupResult.NoFolder -> AutoBackupUi.Message("Kein Ordner", "Bitte zuerst einen Sicherungsordner wählen.")
+                is AutoBackupResult.Success -> AutoBackupUi.Message(tr("Sicherung", "Backup"), tr("Gesichert als ${r.fileName} (${r.bytes / 1024} KB).", "Saved as ${r.fileName} (${r.bytes / 1024} KB).") + if (r.deleted > 0) tr(" ${r.deleted} alte Sicherung(en) entfernt.", " ${r.deleted} old backup(s) removed.") else "")
+                is AutoBackupResult.Failed -> AutoBackupUi.Message(tr("Hat nicht geklappt", "That did not work"), r.message)
+                AutoBackupResult.NoFolder -> AutoBackupUi.Message(tr("Kein Ordner", "No folder"), tr("Bitte zuerst einen Sicherungsordner wählen.", "Please choose a backup folder first."))
                 AutoBackupResult.NotDue -> AutoBackupUi.Idle
             }
         }
@@ -135,11 +136,11 @@ class AutoBackupViewModel(
         viewModelScope.launch {
             ui.value = try {
                 val entries = runner.listBackups()
-                if (entries.isEmpty()) AutoBackupUi.Message("Keine Sicherungen", "Im Ordner liegen noch keine automatischen Sicherungen (gymtracker-auto-…).") else AutoBackupUi.Choose(entries)
+                if (entries.isEmpty()) AutoBackupUi.Message(tr("Keine Sicherungen", "No backups"), tr("Im Ordner liegen noch keine automatischen Sicherungen (gymtracker-auto-…).", "The folder contains no automatic backups yet (gymtracker-auto-…).")) else AutoBackupUi.Choose(entries)
             } catch (e: BackupException) {
-                AutoBackupUi.Message("Hat nicht geklappt", e.message.orEmpty())
+                AutoBackupUi.Message(tr("Hat nicht geklappt", "That did not work"), e.message.orEmpty())
             } catch (e: Exception) {
-                AutoBackupUi.Message("Hat nicht geklappt", "Der Ordner ist nicht erreichbar: ${e.message ?: e::class.simpleName}")
+                AutoBackupUi.Message(tr("Hat nicht geklappt", "That did not work"), tr("Der Ordner ist nicht erreichbar: ${e.message ?: e::class.simpleName}", "The folder cannot be reached: ${e.message ?: e::class.simpleName}"))
             }
         }
     }
@@ -150,13 +151,13 @@ class AutoBackupViewModel(
             ui.value = try {
                 val info = runner.restoreFrom(entry)
                 AutoBackupUi.Restored(
-                    "Daten wiederhergestellt" + info.createdAt.takeIf { it.isNotBlank() }?.let { " (Sicherung vom ${it.take(10)})" }.orEmpty() +
-                        ". Der vorherige Stand liegt als before-restore.zip im App-Speicher. Die App startet jetzt neu.",
+                    tr("Daten wiederhergestellt", "Data restored") + info.createdAt.takeIf { it.isNotBlank() }?.let { tr(" (Sicherung vom ${it.take(10)})", " (backup from ${it.take(10)})") }.orEmpty() +
+                        tr(". Der vorherige Stand liegt als before-restore.zip im App-Speicher. Die App startet jetzt neu.", ". The previous state is saved as before-restore.zip in the app storage. The app restarts now."),
                 )
             } catch (e: BackupException) {
-                AutoBackupUi.Message("Hat nicht geklappt", e.message.orEmpty())
+                AutoBackupUi.Message(tr("Hat nicht geklappt", "That did not work"), e.message.orEmpty())
             } catch (e: Exception) {
-                AutoBackupUi.Message("Hat nicht geklappt", "Wiederherstellung fehlgeschlagen: ${e.message ?: e::class.simpleName}")
+                AutoBackupUi.Message(tr("Hat nicht geklappt", "That did not work"), tr("Wiederherstellung fehlgeschlagen: ${e.message ?: e::class.simpleName}", "Restore failed: ${e.message ?: e::class.simpleName}"))
             }
         }
     }

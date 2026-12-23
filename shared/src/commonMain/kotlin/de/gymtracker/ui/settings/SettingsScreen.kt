@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
 import de.gymtracker.LocalAppGraph
 import androidx.compose.foundation.layout.Arrangement
@@ -69,55 +70,55 @@ fun SettingsScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Einstellungen", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+        Text(tr("Einstellungen", "Settings"), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
         SettingsEntry(
             Icons.Filled.NewReleases,
-            "Stickpump $current (${de.gymtracker.core.release.Changelog.channelOf(current).label})",
-            "Versionsübersicht und Patchnotes",
+            tr("Stickpump $current (${de.gymtracker.core.release.Changelog.channelOf(current).label})", "Stickpump $current (${de.gymtracker.core.release.Changelog.channelOf(current).label})"),
+            tr("Versionsübersicht und Patchnotes", "Version overview and patch notes"),
             onOpenVersion,
         )
 
-        GroupTitle("Training")
-        SettingsEntry(Icons.Filled.FitnessCenter, "Gym-Profile", "Equipment, Scheiben, Hanteln, Gewichtsstapel", onOpenGyms)
+        GroupTitle(tr("Training", tr("Workout", "Workout")))
+        SettingsEntry(Icons.Filled.FitnessCenter, tr("Gym-Profile", "Gym profiles"), tr("Equipment, Scheiben, Hanteln, Gewichtsstapel", "Equipment, plates, dumbbells, weight stacks"), onOpenGyms)
         SettingsEntry(
             Icons.Filled.Timer,
-            "Training und Timer",
-            "RIR ${if (settings.showRir) "an" else "aus"}, Standardpause ${formatSeconds(settings.restSeconds)}",
+            tr("Training und Timer", "Workout and timer"),
+            tr("RIR ${if (settings.showRir) "an" else "aus"}, Standardpause ${formatSeconds(settings.restSeconds)}", "RIR ${if (settings.showRir) "on" else "off"}, default rest ${formatSeconds(settings.restSeconds)}"),
             onOpenTraining,
         )
         SettingsEntry(
             Icons.Filled.BarChart,
-            "Volumen",
-            "Nebenmuskel-Faktor ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}, Richtwerte",
+            tr("Volumen", "Volume"),
+            tr("Nebenmuskel-Faktor ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}, Richtwerte", "Secondary muscle factor ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}, guidelines"),
             onOpenVolume,
         )
 
-        GroupTitle("Ernährung")
-        SettingsEntry(Icons.Filled.Restaurant, "Angaben und Ziel", nutrition ?: "Noch nicht eingerichtet", onOpenNutrition)
+        GroupTitle(tr("Ernährung", "Nutrition"))
+        SettingsEntry(Icons.Filled.Restaurant, tr("Angaben und Ziel", "Details and goal"), nutrition ?: tr("Noch nicht eingerichtet", "Not set up yet"), onOpenNutrition)
         SettingsEntry(
             Icons.Filled.LunchDining,
-            "Eigene Lebensmittel",
+            tr("Eigene Lebensmittel", "Custom foods"),
             when (customFoods) {
-                null -> "Exportieren"
-                0 -> "Noch keine angelegt"
-                else -> "$customFoods angelegt, exportieren"
+                null -> tr("Exportieren", "Export")
+                0 -> tr("Noch keine angelegt", "None created yet")
+                else -> tr("$customFoods angelegt, exportieren", "$customFoods created, export")
             },
             onOpenCustomFoods,
         )
 
-        GroupTitle("App")
+        GroupTitle(tr("App", "App"))
         SettingsEntry(
             Icons.Filled.Settings,
-            "Allgemein und Einheit",
-            "Start: ${settings.startArea.label}, ${settings.unit.symbol}",
+            tr("Allgemein und Einheit", "General and unit"),
+            tr("Start: ${settings.startArea.label}, ${settings.unit.symbol}", "Start: ${settings.startArea.label}, ${settings.unit.symbol}"),
             onOpenGeneral,
         )
-        SettingsEntry(Icons.Filled.Save, "Daten und Sicherung", "Sicherung, CSV, automatische Sicherung", onOpenData)
-        SettingsEntry(Icons.Filled.FavoriteBorder, platform.healthService, "Gewicht, Körperfett und Trainings abgleichen", onOpenHealth)
-        SettingsEntry(Icons.Filled.Info, "Lizenzen und Quellen", "Übungsdaten, Körperkarte und verwendete Bibliotheken", onOpenLicenses)
+        SettingsEntry(Icons.Filled.Save, tr("Daten und Sicherung", "Data and backup"), tr("Sicherung, CSV, automatische Sicherung", "Backup, CSV, automatic backup"), onOpenData)
+        SettingsEntry(Icons.Filled.FavoriteBorder, platform.healthService, tr("Gewicht, Körperfett und Trainings abgleichen", "Sync weight, body fat and workouts"), onOpenHealth)
+        SettingsEntry(Icons.Filled.Info, tr("Lizenzen und Quellen", "Licenses and sources"), tr("Übungsdaten, Körperkarte und verwendete Bibliotheken", "Exercise data, body map and libraries used"), onOpenLicenses)
 
         Text(
-            "Eigene Lizenz: privates Projekt. Die Anzeige der Level und Volumen-Bereiche sind grobe Richtwerte, keine Trainingsberatung.",
+            tr("Eigene Lizenz: privates Projekt. Die Anzeige der Level und Volumen-Bereiche sind grobe Richtwerte, keine Trainingsberatung.", "Own license: private project. The displayed levels and volume ranges are rough guidelines, not training advice."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -186,11 +187,11 @@ internal fun Stepper(
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         IconButton(onClick = onMinus, enabled = minusEnabled) {
-            Icon(Icons.Filled.Remove, "$label verringern")
+            Icon(Icons.Filled.Remove, tr("$label verringern", "Decrease $label"))
         }
         Text(value, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 8.dp))
         IconButton(onClick = onPlus, enabled = plusEnabled) {
-            Icon(Icons.Filled.Add, "$label erhöhen")
+            Icon(Icons.Filled.Add, tr("$label erhöhen", "Increase $label"))
         }
     }
 }

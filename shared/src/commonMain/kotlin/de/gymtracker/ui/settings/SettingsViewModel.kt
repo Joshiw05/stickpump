@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,7 +29,7 @@ import kotlinx.coroutines.launch
 sealed interface BackupUi {
     data object Idle : BackupUi
     data object Working : BackupUi
-    data class Done(val message: String, val title: String = "Sicherung") : BackupUi
+    data class Done(val message: String, val title: String = tr("Sicherung", "Backup")) : BackupUi
     data class Failed(val message: String) : BackupUi
 
     /** Datenbank wurde ersetzt; die App muss neu starten. */
@@ -51,7 +52,7 @@ class SettingsViewModel(
         val d = nutrition.setupDraft()
         val height = d.heightCm
         if (t == null || height == null) null
-        else "${t.goal.nutritionLabel} · ${NumberInput.formatWeight(height).localDecimal()} cm · ${d.activity.label}"
+        else tr("${t.goal.nutritionLabel} · ${NumberInput.formatWeight(height).localDecimal()} cm · ${d.activity.label}", "${t.goal.nutritionLabel} · ${NumberInput.formatWeight(height).localDecimal()} cm · ${d.activity.label}")
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Anzahl eigener Lebensmittel, null = noch nicht geladen. */
@@ -69,9 +70,9 @@ class SettingsViewModel(
 
     /** Gibt null bei Erfolg zurück, sonst die Fehlermeldung für das Eingabefeld. */
     fun setLandmarks(muscle: Muscle, mv: Double?, mev: Double?, mav: Double?, mrv: Double?): String? {
-        if (mv == null || mev == null || mav == null || mrv == null) return "Bitte alle vier Werte als Zahl eingeben."
-        if (listOf(mv, mev, mav, mrv).any { it < 0.0 || it > VolumeLandmarks.MAX_SETS }) return "Werte zwischen 0 und ${VolumeLandmarks.MAX_SETS.toInt()} Sätzen."
-        if (!(mv <= mev && mev <= mav && mav <= mrv)) return "Die Werte müssen aufsteigend sein: MV ≤ MEV ≤ MAV ≤ MRV."
+        if (mv == null || mev == null || mav == null || mrv == null) return tr("Bitte alle vier Werte als Zahl eingeben.", "Please enter all four values as numbers.")
+        if (listOf(mv, mev, mav, mrv).any { it < 0.0 || it > VolumeLandmarks.MAX_SETS }) return tr("Werte zwischen 0 und ${VolumeLandmarks.MAX_SETS.toInt()} Sätzen.", "Values between 0 and ${VolumeLandmarks.MAX_SETS.toInt()} sets.")
+        if (!(mv <= mev && mev <= mav && mav <= mrv)) return tr("Die Werte müssen aufsteigend sein: MV ≤ MEV ≤ MAV ≤ MRV.", "The values must be ascending: MV ≤ MEV ≤ MAV ≤ MRV.")
         store.setLandmarks(muscle, VolumeLandmarks(mv, mev, mav, mrv))
         return null
     }
@@ -83,11 +84,11 @@ class SettingsViewModel(
         backupState.value = BackupUi.Working
         viewModelScope.launch {
             backupState.value = try {
-                backup.export(target)?.let { BackupUi.Done("Sicherung gespeichert (${it.bytes / 1024} KB).") } ?: BackupUi.Idle
+                backup.export(target)?.let { BackupUi.Done(tr("Sicherung gespeichert (${it.bytes / 1024} KB).", "Backup saved (${it.bytes / 1024} KB).")) } ?: BackupUi.Idle
             } catch (e: BackupException) {
                 BackupUi.Failed(e.message.orEmpty())
             } catch (e: Exception) {
-                BackupUi.Failed("Sicherung fehlgeschlagen: ${e.message ?: e::class.simpleName}")
+                BackupUi.Failed(tr("Sicherung fehlgeschlagen: ${e.message ?: e::class.simpleName}", "Backup failed: ${e.message ?: e::class.simpleName}"))
             }
         }
     }
@@ -98,13 +99,13 @@ class SettingsViewModel(
             backupState.value = try {
                 val info = backup.restore(source)
                 BackupUi.Restored(
-                    "Daten wiederhergestellt" + info.createdAt.takeIf { it.isNotBlank() }?.let { " (Sicherung vom ${it.take(10)})" }.orEmpty() +
-                        ". Der vorherige Stand liegt als before-restore.zip im App-Speicher. Die App startet jetzt neu.",
+                    tr("Daten wiederhergestellt", "Data restored") + info.createdAt.takeIf { it.isNotBlank() }?.let { tr(" (Sicherung vom ${it.take(10)})", " (backup from ${it.take(10)})") }.orEmpty() +
+                        tr(". Der vorherige Stand liegt als before-restore.zip im App-Speicher. Die App startet jetzt neu.", ". The previous state is saved as before-restore.zip in the app storage. The app restarts now."),
                 )
             } catch (e: BackupException) {
                 BackupUi.Failed(e.message.orEmpty())
             } catch (e: Exception) {
-                BackupUi.Failed("Wiederherstellung fehlgeschlagen: ${e.message ?: e::class.simpleName}")
+                BackupUi.Failed(tr("Wiederherstellung fehlgeschlagen: ${e.message ?: e::class.simpleName}", "Restore failed: ${e.message ?: e::class.simpleName}"))
             }
         }
     }
@@ -123,11 +124,11 @@ class SettingsViewModel(
             backupState.value = try {
                 val export = csv.exportCsv()
                 if (!target.writeText(export.text)) BackupUi.Idle
-                else BackupUi.Done("Verlauf als CSV gespeichert (${export.sets} Sätze).", title = "CSV-Export")
+                else BackupUi.Done(tr("Verlauf als CSV gespeichert (${export.sets} Sätze).", "History saved as CSV (${export.sets} sets)."), title = tr("CSV-Export", "CSV export"))
             } catch (e: BackupException) {
                 BackupUi.Failed(e.message.orEmpty())
             } catch (e: Exception) {
-                BackupUi.Failed("CSV-Export fehlgeschlagen: ${e.message ?: e::class.simpleName}")
+                BackupUi.Failed(tr("CSV-Export fehlgeschlagen: ${e.message ?: e::class.simpleName}", "CSV export failed: ${e.message ?: e::class.simpleName}"))
             }
         }
     }
@@ -137,13 +138,13 @@ class SettingsViewModel(
         viewModelScope.launch {
             backupState.value = try {
                 val text = source.readText()
-                BackupUi.Done(csvSummaryText(csv.importCsv(text, store.current.unit)), title = "CSV-Import")
+                BackupUi.Done(csvSummaryText(csv.importCsv(text, store.current.unit)), title = tr("CSV-Import", "CSV import"))
             } catch (e: CsvFormatException) {
                 BackupUi.Failed(e.message.orEmpty())
             } catch (e: BackupException) {
                 BackupUi.Failed(e.message.orEmpty())
             } catch (e: Exception) {
-                BackupUi.Failed("CSV-Import fehlgeschlagen: ${e.message ?: e::class.simpleName}")
+                BackupUi.Failed(tr("CSV-Import fehlgeschlagen: ${e.message ?: e::class.simpleName}", "CSV import failed: ${e.message ?: e::class.simpleName}"))
             }
         }
     }
@@ -151,18 +152,18 @@ class SettingsViewModel(
 
 /** Zusammenfassung nach dem CSV-Import (Trainings, Sätze, neue Übungen). */
 fun csvSummaryText(r: CsvImportSummary): String = buildString {
-    append("Aus ${r.source} importiert: ${r.workouts} Trainings, ${r.sets} Sätze.")
+    append(tr("Aus ${r.source} importiert: ${r.workouts} Trainings, ${r.sets} Sätze.", "Imported from ${r.source}: ${r.workouts} workouts, ${r.sets} sets."))
     if (r.newExercises.isNotEmpty()) {
-        append("\n\n${r.newExercises.size} neue eigene Übungen: ")
+        append(tr("\n\n${r.newExercises.size} neue eigene Übungen: ", "\n\n${r.newExercises.size} new custom exercises: "))
         append(r.newExercises.take(MAX_LISTED).joinToString(", "))
-        if (r.newExercises.size > MAX_LISTED) append(" und ${r.newExercises.size - MAX_LISTED} weitere")
-        append(". Muskeln kannst du in den Übungsdetails ergänzen.")
+        if (r.newExercises.size > MAX_LISTED) append(tr(" und ${r.newExercises.size - MAX_LISTED} weitere", " and ${r.newExercises.size - MAX_LISTED} more"))
+        append(tr(". Muskeln kannst du in den Übungsdetails ergänzen.", ". You can add muscles in the exercise details."))
     } else {
-        append("\n\nAlle Übungen wurden vorhandenen Übungen zugeordnet.")
+        append(tr("\n\nAlle Übungen wurden vorhandenen Übungen zugeordnet.", "\n\nAll exercises were matched to existing exercises."))
     }
-    if (r.duplicates > 0) append("\n\n${r.duplicates} Trainings waren schon vorhanden und wurden übersprungen.")
-    if (r.skippedRows > 0) append("\n\n${r.skippedRows} Zeilen ohne Kraftsatz (Cardio, Zeit, Pausen) wurden ausgelassen.")
-    r.assumedUnit?.let { append("\n\nDie Datei enthält keine Einheit; Gewichte wurden als ${it.symbol} gelesen (Einstellung \"Einheit\").") }
+    if (r.duplicates > 0) append(tr("\n\n${r.duplicates} Trainings waren schon vorhanden und wurden übersprungen.", "\n\n${r.duplicates} workouts already existed and were skipped."))
+    if (r.skippedRows > 0) append(tr("\n\n${r.skippedRows} Zeilen ohne Kraftsatz (Cardio, Zeit, Pausen) wurden ausgelassen.", "\n\n${r.skippedRows} rows without a strength set (cardio, time, rests) were left out."))
+    r.assumedUnit?.let { append(tr("\n\nDie Datei enthält keine Einheit; Gewichte wurden als ${it.symbol} gelesen (Einstellung \"Einheit\").", "\n\nThe file contains no unit; weights were read as ${it.symbol} (setting \"Unit\").")) }
 }
 
 private const val MAX_LISTED = 8

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -54,72 +55,72 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = appViewModel()) {
 
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            "Sichert automatisch in einen Ordner deiner Wahl, z. B. in ${LocalAppGraph.current.platform.folderExamples}. " +
-                "Es gibt keinen Server der App. Nach einer Neuinstallation denselben Ordner wählen und " +
-                "„Aus Ordner wiederherstellen“ antippen." +
-                if (connectDrive == null) "" else " Optional geht es auch direkt über dein Google-Konto: Die Sicherungen liegen dann " +
-                    "in einem versteckten App-Bereich deines Google Drive, den nur diese App lesen kann. Ohne Verbindung bleibt die App offline.",
+            tr("Sichert automatisch in einen Ordner deiner Wahl, z. B. in ${LocalAppGraph.current.platform.folderExamples}. ", "Backs up automatically to a folder of your choice, e.g. in ${LocalAppGraph.current.platform.folderExamples}. ") +
+                tr("Es gibt keinen Server der App. Nach einer Neuinstallation denselben Ordner wählen und ", "The app has no server. After a reinstall, choose the same folder and ") +
+                tr("„Aus Ordner wiederherstellen“ antippen.", "tap “Restore from folder”.") +
+                if (connectDrive == null) "" else tr(" Optional geht es auch direkt über dein Google-Konto: Die Sicherungen liegen dann ", " Optionally it also works directly through your Google account: the backups are then stored ") +
+                    tr("in einem versteckten App-Bereich deines Google Drive, den nur diese App lesen kann. Ohne Verbindung bleibt die App offline.", "in a hidden app area of your Google Drive that only this app can read. Without a connection the app stays offline."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (config.folderUri == null) {
             Text(
-                "Noch keine automatische Sicherung eingerichtet. Ohne Sicherung gehen die Daten bei einer Deinstallation verloren.",
+                tr("Noch keine automatische Sicherung eingerichtet. Ohne Sicherung gehen die Daten bei einer Deinstallation verloren.", "No automatic backup set up yet. Without a backup your data is lost when you uninstall."),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(enabled = !busy, onClick = pickFolder) { Text("Ordner wählen") }
-                if (connectDrive != null) OutlinedButton(enabled = !busy, onClick = { connectDrive(false) }) { Text("Mit Google Drive verbinden") }
+                OutlinedButton(enabled = !busy, onClick = pickFolder) { Text(tr("Ordner wählen", "Choose folder")) }
+                if (connectDrive != null) OutlinedButton(enabled = !busy, onClick = { connectDrive(false) }) { Text(tr("Mit Google Drive verbinden", "Connect to Google Drive")) }
             }
         } else {
             ListItem(
-                headlineContent = { Text(if (config.folderUri == DRIVE_TARGET) "Sicherungsziel" else "Sicherungsordner") },
+                headlineContent = { Text(if (config.folderUri == DRIVE_TARGET) tr("Sicherungsziel", "Backup destination") else tr("Sicherungsordner", "Backup folder")) },
                 supportingContent = { Text(config.folderLabel ?: config.folderUri.orEmpty()) },
                 modifier = Modifier.clickable(enabled = !busy) { if (config.folderUri == DRIVE_TARGET) connectDrive?.invoke(false) else pickFolder() },
             )
-            Text("Intervall", style = MaterialTheme.typography.labelLarge)
+            Text(tr("Intervall", "Interval"), style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BackupInterval.entries.forEach { i ->
                     de.gymtracker.ui.common.StickFilterChip(selected = config.interval == i, onClick = { viewModel.setInterval(i) }, label = { Text(i.label) })
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Aufbewahren: ${config.keep} Sicherungen", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                Text(tr("Aufbewahren: ${config.keep} Sicherungen", "Keep: ${config.keep} backups"), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 OutlinedButton(
                     enabled = config.keep > AutoBackupPlanner.KEEP_RANGE.first,
                     onClick = { viewModel.setKeep(config.keep - 1) },
-                    modifier = Modifier.semantics { contentDescription = "Eine Sicherung weniger aufbewahren" },
+                    modifier = Modifier.semantics { contentDescription = tr("Eine Sicherung weniger aufbewahren", "Keep one backup fewer") },
                 ) { Text("−") }
                 OutlinedButton(
                     enabled = config.keep < AutoBackupPlanner.KEEP_RANGE.last,
                     onClick = { viewModel.setKeep(config.keep + 1) },
-                    modifier = Modifier.semantics { contentDescription = "Eine Sicherung mehr aufbewahren" },
+                    modifier = Modifier.semantics { contentDescription = tr("Eine Sicherung mehr aufbewahren", "Keep one backup more") },
                 ) { Text("+") }
             }
             Text(
-                config.lastSuccessMs?.let { "Letzte Sicherung: " + Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault()).format(LocalizedDate.dateTime) }
-                    ?: "Noch keine Sicherung erstellt.",
+                config.lastSuccessMs?.let { tr("Letzte Sicherung: ", "Last backup: ") + Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault()).format(LocalizedDate.dateTime) }
+                    ?: tr("Noch keine Sicherung erstellt.", "No backup created yet."),
                 style = MaterialTheme.typography.bodySmall,
             )
             config.lastError?.let {
-                Text("Letzter Fehler: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                Text(tr("Letzter Fehler: $it", "Last error: $it"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(enabled = !busy, onClick = viewModel::backupNow) { Text("Jetzt sichern") }
-                OutlinedButton(enabled = !busy, onClick = viewModel::loadBackups) { Text("Aus Ordner wiederherstellen") }
-                if (busy) CircularProgressIndicator(Modifier.padding(start = 4.dp).semantics { contentDescription = "Läuft" })
+                OutlinedButton(enabled = !busy, onClick = viewModel::backupNow) { Text(tr("Jetzt sichern", "Back up now")) }
+                OutlinedButton(enabled = !busy, onClick = viewModel::loadBackups) { Text(tr("Aus Ordner wiederherstellen", "Restore from folder")) }
+                if (busy) CircularProgressIndicator(Modifier.padding(start = 4.dp).semantics { contentDescription = tr("Läuft", "Running") })
             }
-            TextButton(enabled = !busy, onClick = { confirmRemove = true }) { Text("Ordner entfernen") }
+            TextButton(enabled = !busy, onClick = { confirmRemove = true }) { Text(tr("Ordner entfernen", "Remove folder")) }
         }
     }
 
     if (confirmRemove) {
         AlertDialog(
             onDismissRequest = { confirmRemove = false },
-            title = { Text("Automatische Sicherung beenden?") },
-            text = { Text("Die bisherigen Sicherungsdateien bleiben im Ordner liegen. Es wird nur nichts Neues mehr gesichert.") },
-            confirmButton = { TextButton(onClick = { confirmRemove = false; viewModel.removeFolder() }) { Text("Beenden") } },
-            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text("Abbrechen") } },
+            title = { Text(tr("Automatische Sicherung beenden?", "Stop automatic backup?")) },
+            text = { Text(tr("Die bisherigen Sicherungsdateien bleiben im Ordner liegen. Es wird nur nichts Neues mehr gesichert.", "The existing backup files stay in the folder. Nothing new is backed up anymore.")) },
+            confirmButton = { TextButton(onClick = { confirmRemove = false; viewModel.removeFolder() }) { Text(tr("Beenden", "Stop")) } },
+            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
 
@@ -127,13 +128,13 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = appViewModel()) {
         is AutoBackupUi.Message -> MessageDialog(s.title, s.text, viewModel::dismiss)
         is AutoBackupUi.Choose -> AlertDialog(
             onDismissRequest = viewModel::dismiss,
-            title = { Text("Sicherung wählen") },
+            title = { Text(tr("Sicherung wählen", "Choose backup")) },
             text = {
                 Column {
                     s.entries.forEach { e ->
                         ListItem(
                             headlineContent = { Text(AutoBackupPlanner.parseTimestamp(e.name)?.toString()?.replace('T', ' ') ?: e.name) },
-                            supportingContent = { Text("${e.size / 1024} KB") },
+                            supportingContent = { Text(tr("${e.size / 1024} KB", "${e.size / 1024} KB")) },
                             modifier = Modifier.clickable { confirmRestore = e; viewModel.dismiss() },
                         )
                         HorizontalDivider()
@@ -141,13 +142,13 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = appViewModel()) {
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = viewModel::dismiss) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = viewModel::dismiss) { Text(tr("Abbrechen", "Cancel")) } },
         )
         is AutoBackupUi.Restored -> AlertDialog(
             onDismissRequest = viewModel::restartApp,
-            title = { Text("Wiederhergestellt") },
+            title = { Text(tr("Wiederhergestellt", "Restored")) },
             text = { Text(s.text) },
-            confirmButton = { TextButton(onClick = viewModel::restartApp) { Text("Neu starten") } },
+            confirmButton = { TextButton(onClick = viewModel::restartApp) { Text(tr("Neu starten", "Restart")) } },
         )
         else -> Unit
     }
@@ -155,15 +156,15 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = appViewModel()) {
     confirmRestore?.let { e ->
         AlertDialog(
             onDismissRequest = { confirmRestore = null },
-            title = { Text("Daten wiederherstellen?") },
+            title = { Text(tr("Daten wiederherstellen?", "Restore data?")) },
             text = {
                 Text(
-                    "Alle aktuellen Daten werden durch diese Sicherung ersetzt. Der jetzige Stand wird vorher als before-restore.zip " +
-                        "im App-Speicher abgelegt. Danach startet die App neu.",
+                    tr("Alle aktuellen Daten werden durch diese Sicherung ersetzt. Der jetzige Stand wird vorher als before-restore.zip ", "All current data is replaced by this backup. The current state is first saved as before-restore.zip ") +
+                        tr("im App-Speicher abgelegt. Danach startet die App neu.", "in the app storage. The app then restarts."),
                 )
             },
-            confirmButton = { TextButton(onClick = { confirmRestore = null; viewModel.restore(e) }) { Text("Wiederherstellen") } },
-            dismissButton = { TextButton(onClick = { confirmRestore = null }) { Text("Abbrechen") } },
+            confirmButton = { TextButton(onClick = { confirmRestore = null; viewModel.restore(e) }) { Text(tr("Wiederherstellen", "Restore")) } },
+            dismissButton = { TextButton(onClick = { confirmRestore = null }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
 }

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.onboarding
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.nutrition.AppPart
 import de.gymtracker.ui.nutrition.NutritionStep
 
