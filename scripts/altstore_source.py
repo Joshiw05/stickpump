@@ -39,7 +39,7 @@ def build(releases):
         "website": REPO,
         "apps": [{
             "name": "Stickpump",
-            "bundleIdentifier": "de.gymtracker",
+            "bundleIdentifier": "de.stickpump.app",
             "developerName": "Stickpump",
             "subtitle": "Krafttraining und Ernährung, offline",
             "localizedDescription": "Privates Tagebuch für Krafttraining und Ernährung. Alles bleibt auf deinem Gerät, ohne Konto.",

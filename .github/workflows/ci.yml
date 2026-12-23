@@ -54,11 +54,11 @@ jobs:
           device=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/Stickpump.app
-          xcrun simctl launch "$device" de.gymtracker
+          xcrun simctl launch "$device" de.stickpump.app
           sleep 15
           xcrun simctl io "$device" screenshot start.png
           # Die App muss nach dem Start noch laufen, sonst ist sie abgestürzt.
-          xcrun simctl spawn "$device" launchctl list | grep de.gymtracker
+          xcrun simctl spawn "$device" launchctl list | grep de.stickpump.app
       - uses: actions/upload-artifact@v4
         if: always()
         with:
