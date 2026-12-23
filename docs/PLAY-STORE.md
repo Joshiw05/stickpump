@@ -66,3 +66,11 @@ Der Nutzer startet ihn mit dem Trainingsbeginn und beendet ihn mit dem Training.
 Gerätenamen (Hammer Strength, Gym80, Hoist) nicht im Titel, in der Beschreibung oder in Screenshots nennen; dort nur
 „Gerätebewegungen als Animation“. In der App stehen sie als reine Gerätebezeichnung (siehe `docs/DATA_SOURCES.md`).
 Attribution in der App: Einstellungen > Lizenzen und Quellen (Open Food Facts ODbL, BLS CC BY 4.0).
+
+## Trinkgeld „Entwickler unterstützen“ und Händlerstatus
+- Play: Ein Trinkgeld braucht kein Play Billing, wenn 100 % beim Entwickler ankommen und nichts freigeschaltet wird (kein Abzeichen, keine Funktion).
+  Ob ein Link auf eine externe Zahlungsseite *innerhalb* der App erlaubt ist, nennt die Seite nicht; vor dem Einbau in der Play-Version klären
+  (Play-Support oder Play Billing als Einmalkauf ohne Gegenleistung). Der Link außerhalb der App (README, Store-Seite) ist unkritisch.
+- Händlerstatus (EU-Händler/Trader): Wer wiederkehrend Geld verlangt oder annimmt, kann als Händler gelten. Dann zeigt Play bei privaten Konten
+  Anschrift und Telefonnummer öffentlich an (EWR/UK ab 1.3.2027, zusätzlich Name unter „Angeboten von“). Falsche Angabe „kein Händler“ kann zur
+  Kontosperre führen. Die Einstufung ist rechtlich und gehört vor dem Einbau geklärt.
