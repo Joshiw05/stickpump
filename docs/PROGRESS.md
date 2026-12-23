@@ -807,3 +807,7 @@ Nie ausgeführt: auf einem Gerät. Health-Connect-Aggregation nur kompiliert, ni
 
 Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf der Uhr.
 - Übungsliste auf Krafttraining beschränkt (Entscheidung Joshua): zusätzlich alle 123 Dehn- und 45 Plyometrik-Übungen aus dem Seed entfernt (Seed jetzt 670). Bereits installierte Apps behalten angelegte Übungen. Neu: Der Seeder (SEED_VERSION 11) löscht entfernte Seed-Übungen beim Start, aber nur unberührte: nicht eigen, nicht archiviert, ohne Notiz und Video und nirgends benutzt (Verlauf, Tausch, Pläne, Cardio-Log, Maschinen im Gym-Profil). Beim Import alter Sicherungen und geteilter Pläne entstehen fehlende Übungen als eigene Übung und bleiben damit erhalten. Test `cleanupRemovesOnlyUntouchedDroppedSeedExercises` (nicht gelaufen, CI).
+
+## Beta 4.3.0 (23.12.2026)
+Gemeinsame Version: Uhr-Verbesserungen (PR 20), Lebensmittel-Export, Plan-Teilen und Scan-Fenster (PR 18), Schritte-Karte (PR 21), Animationen und Übungsliste (PR 24).
+Ab jetzt wird Android sofort veröffentlicht, die IPA baut `release-ios.yml` getrennt.
