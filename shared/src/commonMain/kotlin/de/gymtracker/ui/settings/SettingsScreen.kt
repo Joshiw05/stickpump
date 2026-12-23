@@ -78,7 +78,7 @@ fun SettingsScreen(
             onOpenVersion,
         )
 
-        GroupTitle(tr("Training", tr("Workout", "Workout")))
+        GroupTitle(tr("Training", "Workout"))
         SettingsEntry(Icons.Filled.FitnessCenter, tr("Gym-Profile", "Gym profiles"), tr("Equipment, Scheiben, Hanteln, Gewichtsstapel", "Equipment, plates, dumbbells, weight stacks"), onOpenGyms)
         SettingsEntry(
             Icons.Filled.Timer,

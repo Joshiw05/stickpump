@@ -208,7 +208,7 @@ fun PartsPage(parts: Set<AppPart>, onToggle: (AppPart) -> Unit) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    ChoiceCard(tr("Workout", tr("Workout", "Workout")), tr("Pläne, Training und Kraft-Levels", "Plans, workouts and strength levels"), AppPart.WORKOUT in parts, { onToggle(AppPart.WORKOUT) }, icon = AppPart.WORKOUT.icon)
+    ChoiceCard("Workout", tr("Pläne, Training und Kraft-Levels", "Plans, workouts and strength levels"), AppPart.WORKOUT in parts, { onToggle(AppPart.WORKOUT) }, icon = AppPart.WORKOUT.icon)
     ChoiceCard(tr("Ernährung", "Nutrition"), tr("Kalorien, Makros und Coach Floribär", "Calories, macros and Coach Floribär"), AppPart.NUTRITION in parts, { onToggle(AppPart.NUTRITION) }, icon = AppPart.NUTRITION.icon)
 }
 

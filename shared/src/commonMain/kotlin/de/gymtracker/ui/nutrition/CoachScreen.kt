@@ -1,5 +1,6 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -148,7 +149,7 @@ fun CoachContent(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Coach", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-                    Text("Wochen-Check-in", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("Wochen-Check-in", "Weekly check-in"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 PartSwitchButton(AppPart.WORKOUT)
             }
@@ -170,7 +171,7 @@ private fun Speech(c: CheckIn, animate: Boolean) {
         CheckInStatus.CHANGE, CheckInStatus.NOT_DUE -> FloribaerPose.THUMB
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Floribaer(size = 130.dp, animate = animate, pose = pose, description = if (pose == FloribaerPose.CHEER) "Floribär jubelt" else pose.description)
+        Floribaer(size = 130.dp, animate = animate, pose = pose, description = if (pose == FloribaerPose.CHEER) tr("Floribär jubelt", "Floribär cheers") else pose.description)
         Surface(
             color = MaterialTheme.colorScheme.primary,
             shape = RoundedCornerShape(20.dp, 20.dp, 20.dp, 4.dp),
@@ -184,15 +185,15 @@ private fun Reasons(s: CoachState, busy: Boolean, onAnswer: (Boolean) -> Unit) {
     val c = s.checkIn
     AppCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Warum?", style = MaterialTheme.typography.titleMedium)
+            Text(tr("Warum?", "Why?"), style = MaterialTheme.typography.titleMedium)
             c.reasons.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
             val proposal = c.proposal
             if (c.status == CheckInStatus.CHANGE && proposal != null) {
-                Text("Neu: ${proposal.macroText()}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Button(onClick = { onAnswer(true) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("${proposal.kcal.grouped()} kcal übernehmen") }
-                OutlinedButton(onClick = { onAnswer(false) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Bei ${s.target.kcal.grouped()} bleiben") }
+                Text(tr("Neu: ${proposal.macroText()}", "New: ${proposal.macroText()}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Button(onClick = { onAnswer(true) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(tr("${proposal.kcal.grouped()} kcal übernehmen", "Apply ${proposal.kcal.grouped()} kcal")) }
+                OutlinedButton(onClick = { onAnswer(false) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(tr("Bei ${s.target.kcal.grouped()} bleiben", "Stay at ${s.target.kcal.grouped()}")) }
             } else if (c.status == CheckInStatus.KEEP) {
-                Button(onClick = { onAnswer(false) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Alles klar") }
+                Button(onClick = { onAnswer(false) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(tr("Alles klar", "Got it")) }
             }
         }
     }
@@ -202,13 +203,13 @@ private fun Reasons(s: CoachState, busy: Boolean, onAnswer: (Boolean) -> Unit) {
 private fun GoalCard(t: CalorieTargetEntity, onEdit: () -> Unit) {
     AppCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Dein Tagesziel: ${t.goal.nutritionLabel}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            TextButton(onClick = onEdit) { Text("Ändern") }
+            Text(tr("Dein Tagesziel: ${t.goal.nutritionLabel}", "Your daily target: ${t.goal.nutritionLabel}"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            TextButton(onClick = onEdit) { Text(tr("Ändern", "Change")) }
         }
         Text("${t.kcal.grouped()} kcal", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(vertical = 4.dp))
-        Text("${t.proteinG} g Eiweiß · ${t.carbsG} g Kohlenhydrate · ${t.fatG} g Fett", style = MaterialTheme.typography.bodyMedium)
+        Text(tr("${t.proteinG} g Eiweiß · ${t.carbsG} g Kohlenhydrate · ${t.fatG} g Fett", "${t.proteinG} g protein · ${t.carbsG} g carbohydrates · ${t.fatG} g fat"), style = MaterialTheme.typography.bodyMedium)
         Text(
-            "Geschätzter Bedarf: ${t.maintenanceKcal.grouped()} kcal",
+            tr("Geschätzter Bedarf: ${t.maintenanceKcal.grouped()} kcal", "Estimated need: ${t.maintenanceKcal.grouped()} kcal"),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -227,17 +228,17 @@ private fun WeightCard(entries: List<BodyMetricEntity>, onAdd: () -> Unit) {
     var selected by remember(days) { mutableIntStateOf(days.lastIndex.coerceAtLeast(0)) }
     AppCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Gewicht, letzte 4 Wochen", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            TextButton(onClick = onAdd) { Text("Eintragen") }
+            Text(tr("Gewicht, letzte 4 Wochen", "Weight, last 4 weeks"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            TextButton(onClick = onAdd) { Text(tr("Eintragen", "Log")) }
         }
         if (days.isEmpty()) {
-            Text("Noch keine Messung in diesem Zeitraum.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Noch keine Messung in diesem Zeitraum.", "No measurement in this period yet."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             LineChart(
                 values = days.map { unit.fromKg(it.second).toFloat() }, labels = days.map { "${it.first.day}." },
                 selected = selected, onSelect = { selected = it },
-                valueText = { i -> "${unit.display(days[i].second)} ${unit.symbol} am ${days[i].first.format(LocalizedDate.dayMonthShort)}" },
-                description = "Gewichtsverlauf der letzten 4 Wochen",
+                valueText = { i -> tr("${unit.display(days[i].second)} ${unit.symbol} am ${days[i].first.format(LocalizedDate.dayMonthShort)}", "${unit.display(days[i].second)} ${unit.symbol} on ${days[i].first.format(LocalizedDate.dayMonthShort)}") },
+                description = tr("Gewichtsverlauf der letzten 4 Wochen", "Weight over the last 4 weeks"),
             )
         }
     }
@@ -247,12 +248,12 @@ private fun WeightCard(entries: List<BodyMetricEntity>, onAdd: () -> Unit) {
 private fun KcalCard(days: List<Pair<LocalDate, Int>>) {
     var selected by remember(days) { mutableIntStateOf(days.lastIndex) }
     AppCard(Modifier.fillMaxWidth()) {
-        Text("Kalorien, letzte 14 Tage", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
+        Text(tr("Kalorien, letzte 14 Tage", "Calories, last 14 days"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
         BarChart(
             values = days.map { it.second.toFloat() }, labels = days.map { "${it.first.day}." },
             selected = selected, onSelect = { selected = it },
-            valueText = { i -> days[i].let { (d, k) -> if (k == 0) "Nichts eingetragen am ${d.format(LocalizedDate.dayMonthShort)}" else "${k.grouped()} kcal am ${d.format(LocalizedDate.dayMonthShort)}" } },
-            description = "Gegessene Kalorien der letzten 14 Tage",
+            valueText = { i -> days[i].let { (d, k) -> if (k == 0) tr("Nichts eingetragen am ${d.format(LocalizedDate.dayMonthShort)}", "Nothing logged on ${d.format(LocalizedDate.dayMonthShort)}") else tr("${k.grouped()} kcal am ${d.format(LocalizedDate.dayMonthShort)}", "${k.grouped()} kcal on ${d.format(LocalizedDate.dayMonthShort)}") } },
+            description = tr("Gegessene Kalorien der letzten 14 Tage", "Calories eaten over the last 14 days"),
         )
     }
 }

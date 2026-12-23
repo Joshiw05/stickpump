@@ -1,5 +1,6 @@
 package de.gymtracker.ui.calendar
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -156,7 +157,7 @@ private fun DayCell(
 ) {
     val scheme = MaterialTheme.colorScheme
     val description = date.format(LocalizedDate.dayMonthLong) +
-        if (trained) ", Training" else ""
+        if (trained) tr(", Training", ", workout") else ""
     Box(modifier.padding(2.dp).aspectRatio(1f), contentAlignment = Alignment.Center) {
         Box(
             Modifier

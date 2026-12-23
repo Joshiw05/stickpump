@@ -1,5 +1,6 @@
 package de.gymtracker.data.repo
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.data.db.withTransaction
 import de.gymtracker.core.generator.CandidateExercise
 import de.gymtracker.core.generator.GeneratedPlan
@@ -72,7 +73,7 @@ class ProgramRepository(
     suspend fun createProgram(name: String, goal: ProgramGoal, now: Instant): Long = db.withTransaction {
         val id = dao.insertProgram(ProgramEntity(name = name.trim(), goal = goal, createdAt = now))
         val week = dao.insertWeek(ProgramWeekEntity(programId = id, weekIndex = 0))
-        dao.insertDay(ProgramDayEntity(weekId = week, dayIndex = 0, name = "Tag 1"))
+        dao.insertDay(ProgramDayEntity(weekId = week, dayIndex = 0, name = tr("Tag 1", "Day 1")))
         id
     }
 
@@ -101,7 +102,7 @@ class ProgramRepository(
                 copyExercises(day.exercises, d)
             }
         } else {
-            dao.insertDay(ProgramDayEntity(weekId = newWeek, dayIndex = 0, name = "Tag 1"))
+            dao.insertDay(ProgramDayEntity(weekId = newWeek, dayIndex = 0, name = tr("Tag 1", "Day 1")))
         }
         newWeek
     }
@@ -392,7 +393,7 @@ class ProgramRepository(
             }
             if (skipped.isNotEmpty()) {
                 val program = dao.getFull(id)!!.program
-                dao.updateProgram(program.copy(notes = program.notes + "\n• Nicht gefunden und ausgelassen: " + skipped.joinToString(", ")))
+                dao.updateProgram(program.copy(notes = program.notes + tr("\n• Nicht gefunden und ausgelassen: ", "\n• Not found and left out: ") + skipped.joinToString(", ")))
             }
             id to skipped
         }

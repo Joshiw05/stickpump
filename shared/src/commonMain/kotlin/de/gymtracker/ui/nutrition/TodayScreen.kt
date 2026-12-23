@@ -1,5 +1,6 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -119,7 +120,7 @@ fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, viewModel: TodayViewModel = ap
     TodayContent(state, onMove = viewModel::move, onAdd = { onAdd(state.day, it) }, onEdit = { editing = it })
     editing?.let { e ->
         AmountSheet(
-            name = e.name, brand = "", per100 = e.per100, initialG = e.amountG, choices = emptyList(), confirm = "Speichern",
+            name = e.name, brand = "", per100 = e.per100, initialG = e.amountG, choices = emptyList(), confirm = tr("Speichern", "Save"),
             onDismiss = { editing = null },
             onConfirm = { g -> viewModel.update(e.copy(amountG = g)); editing = null },
             onDelete = { viewModel.delete(e.id); editing = null },
@@ -139,19 +140,19 @@ fun TodayContent(state: TodayState, onMove: (Int) -> Unit, onAdd: (Meal) -> Unit
                 Column(Modifier.weight(1f)) {
                     Text(
                         when (state.day) {
-                            state.today -> "Heute"
-                            state.today.minusDays(1) -> "Gestern"
-                            else -> "Tagebuch"
+                            state.today -> tr("Heute", "Today")
+                            state.today.minusDays(1) -> tr("Gestern", "Yesterday")
+                            else -> tr("Tagebuch", "Diary")
                         },
                         style = MaterialTheme.typography.headlineMedium,
                         modifier = Modifier.semantics { heading() },
                     )
                     // Der Pfeil sitzt mittig in seiner 48-dp-Fläche, so schließt er optisch mit dem Titel ab.
                     Row(Modifier.offset(x = (-12).dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { onMove(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Vorheriger Tag") }
+                        IconButton(onClick = { onMove(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = tr("Vorheriger Tag", "Previous day")) }
                         Text(state.day.format(LocalizedDate.weekdayShort), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         IconButton(onClick = { onMove(1) }, enabled = state.day < state.today) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Nächster Tag")
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = tr("Nächster Tag", "Next day"))
                         }
                     }
                 }
@@ -170,7 +171,7 @@ private fun BalanceCard(entries: List<FoodEntryEntity>, t: CalorieTargetEntity) 
     val sum = entries.total()
     val eaten = sum.kcal.roundToInt()
     val left = t.kcal - eaten
-    val leftText = if (left >= 0) "kcal übrig" else "kcal über dem Ziel"
+    val leftText = if (left >= 0) tr("kcal übrig", "kcal left") else tr("kcal über dem Ziel", "kcal over the target")
     AppCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(abs(left).grouped(), style = MaterialTheme.typography.displaySmall, modifier = Modifier.alignByBaseline())
@@ -178,14 +179,14 @@ private fun BalanceCard(entries: List<FoodEntryEntity>, t: CalorieTargetEntity) 
             Text(
                 "${eaten.grouped()} / ${t.kcal.grouped()}",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.alignByBaseline().semantics { contentDescription = "$eaten von ${t.kcal} Kilokalorien gegessen" },
+                modifier = Modifier.alignByBaseline().semantics { contentDescription = tr("$eaten von ${t.kcal} Kilokalorien gegessen", "$eaten of ${t.kcal} kilocalories eaten") },
             )
         }
         Bar(eaten.toFloat() / t.kcal, MaterialTheme.colorScheme.primary, 14.dp, Modifier.padding(top = 10.dp, bottom = 14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Macro("Eiweiß", sum.proteinG, t.proteinG, MaterialTheme.appColors.coral, Modifier.weight(1f))
-            Macro("Kohlenh.", sum.carbsG, t.carbsG, MaterialTheme.appColors.rirBlue, Modifier.weight(1f))
-            Macro("Fett", sum.fatG, t.fatG, MaterialTheme.appColors.violet, Modifier.weight(1f))
+            Macro(tr("Eiweiß", "Protein"), sum.proteinG, t.proteinG, MaterialTheme.appColors.coral, Modifier.weight(1f))
+            Macro(tr("Kohlenh.", "Carbs"), sum.carbsG, t.carbsG, MaterialTheme.appColors.rirBlue, Modifier.weight(1f))
+            Macro(tr("Fett", "Fat"), sum.fatG, t.fatG, MaterialTheme.appColors.violet, Modifier.weight(1f))
         }
     }
 }
@@ -194,7 +195,7 @@ private fun BalanceCard(entries: List<FoodEntryEntity>, t: CalorieTargetEntity) 
 private fun Macro(label: String, grams: Double, target: Int, color: Color, modifier: Modifier) {
     val g = grams.roundToInt()
     Column(
-        modifier.clearAndSetSemantics { contentDescription = "$label: $g von $target Gramm" },
+        modifier.clearAndSetSemantics { contentDescription = tr("$label: $g von $target Gramm", "$label: $g of $target grams") },
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(label, style = MaterialTheme.typography.bodyMedium)
@@ -220,17 +221,17 @@ private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Un
             Column(Modifier.weight(1f)) {
                 Text(meal.label, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    if (entries.isEmpty()) "Noch nichts eingetragen" else entries.joinToString { it.name },
+                    if (entries.isEmpty()) tr("Noch nichts eingetragen", "Nothing logged yet") else entries.joinToString { it.name },
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             if (entries.isNotEmpty()) Text("${entries.total().kcal.roundToInt().grouped()} kcal")
-            FilledTonalIconButton(onClick = onAdd) { Icon(Icons.Filled.Add, contentDescription = "${meal.label}: Lebensmittel eintragen") }
+            FilledTonalIconButton(onClick = onAdd) { Icon(Icons.Filled.Add, contentDescription = tr("${meal.label}: Lebensmittel eintragen", "${meal.label}: log food")) }
         }
         if (open) entries.forEach { e ->
             Row(
-                Modifier.fillMaxWidth().clickable(onClickLabel = "Menge ändern") { onEdit(e) }.heightIn(min = 48.dp).padding(vertical = 6.dp),
+                Modifier.fillMaxWidth().clickable(onClickLabel = tr("Menge ändern", "Change amount")) { onEdit(e) }.heightIn(min = 48.dp).padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {

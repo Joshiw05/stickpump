@@ -1,5 +1,6 @@
 package de.gymtracker.ui.exercises
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.common.rememberOpenLink
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -100,9 +101,9 @@ fun ExerciseDetailScreen(
                 )
                 Text(
                     if (machine != null) {
-                        "Eigene 2D-Animation des Bewegungsablaufs (vereinfachte Darstellung, nicht das Original-Gerät von ${machine.brand}). Orange: arbeitende Körperpartie."
+                        tr("Eigene 2D-Animation des Bewegungsablaufs (vereinfachte Darstellung, nicht das Original-Gerät von ${machine.brand}). Orange: arbeitende Körperpartie.", "Own 2D animation of the movement (simplified, not the original ${machine.brand} machine). Orange: working body part.")
                     } else {
-                        "Eigene 2D-Animation des Bewegungsablaufs (vereinfachte Darstellung). Orange: arbeitende Körperpartie."
+                        tr("Eigene 2D-Animation des Bewegungsablaufs (vereinfachte Darstellung). Orange: arbeitende Körperpartie.", "Own 2D animation of the movement (simplified). Orange: working body part.")
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -113,11 +114,11 @@ fun ExerciseDetailScreen(
                     SuggestionChip(onClick = {}, label = { Text(machine.brand) })
                     SuggestionChip(onClick = {}, label = { Text(machine.line) })
                     SuggestionChip(onClick = {}, label = { Text(machine.type.label) })
-                    machine.model?.let { SuggestionChip(onClick = {}, label = { Text("Modell $it") }) }
+                    machine.model?.let { SuggestionChip(onClick = {}, label = { Text(tr("Modell $it", "Model $it")) }) }
                 }
             }
             if (ex.nameEn.isNotBlank() && ex.nameEn != ex.name) {
-                Text("Englisch: ${ex.nameEn}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("Englisch: ${ex.nameEn}", "English: ${ex.nameEn}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SuggestionChip(onClick = {}, label = { Text(ex.equipment.label) })
@@ -126,7 +127,7 @@ fun ExerciseDetailScreen(
             val history by viewModel.history.collectAsState()
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Verlauf · letzte Trainingstage", style = MaterialTheme.typography.titleSmall)
+                    Text(tr("Verlauf · letzte Trainingstage", "History · latest training days"), style = MaterialTheme.typography.titleSmall)
                     de.gymtracker.ui.training.ExerciseHistoryList(history)
                 }
             }
@@ -135,9 +136,9 @@ fun ExerciseDetailScreen(
                 val stack = g.stacks.firstOrNull { it.exerciseId == ex.id }
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Gewichtsstapel · ${g.profile.name}", style = MaterialTheme.typography.titleSmall)
+                        Text(tr("Gewichtsstapel · ${g.profile.name}", "Weight stack · ${g.profile.name}"), style = MaterialTheme.typography.titleSmall)
                         Text(
-                            stack?.let { de.gymtracker.ui.settings.stackSummary(it, de.gymtracker.ui.common.LocalWeightUnit.current) } ?: "Noch nicht festgelegt",
+                            stack?.let { de.gymtracker.ui.settings.stackSummary(it, de.gymtracker.ui.common.LocalWeightUnit.current) } ?: tr("Noch nicht festgelegt", "Not set yet"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -145,7 +146,7 @@ fun ExerciseDetailScreen(
                             stackDialog = stack ?: de.gymtracker.data.db.entity.MachineStackEntity(
                                 gymProfileId = g.profile.id, exerciseId = ex.id, name = ex.name, minKg = 0.0, maxKg = 0.0, stepKg = 0.0,
                             )
-                        }) { Text(if (stack == null) "Stapel festlegen" else "Stapel bearbeiten") }
+                        }) { Text(if (stack == null) tr("Stapel festlegen", "Set stack") else tr("Stapel bearbeiten", "Edit stack")) }
                     }
                 }
             }

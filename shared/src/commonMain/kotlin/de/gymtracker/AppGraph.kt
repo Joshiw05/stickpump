@@ -1,5 +1,6 @@
 package de.gymtracker
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.InitializerViewModelFactoryBuilder
@@ -212,4 +213,4 @@ abstract class AppGraph {
     }
 }
 
-val LocalAppGraph = staticCompositionLocalOf<AppGraph> { error("AppGraph fehlt") }
+val LocalAppGraph = staticCompositionLocalOf<AppGraph> { error(tr("AppGraph fehlt", "AppGraph is missing")) }

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.plans
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -109,10 +110,10 @@ fun ProgramBuilderScreen(
         topBar = {
             TopAppBar(
                 title = { Text(program?.program?.name ?: "") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Zurück", "Back")) } },
                 actions = {
-                    IconButton(onClick = { bulkEdit = true }) { Icon(Icons.Filled.Tune, contentDescription = "Werte für alle Übungen") }
-                    IconButton(onClick = { editHeader = true }) { Icon(Icons.Filled.Edit, contentDescription = "Plan bearbeiten") }
+                    IconButton(onClick = { bulkEdit = true }) { Icon(Icons.Filled.Tune, contentDescription = tr("Werte für alle Übungen", "Values for all exercises")) }
+                    IconButton(onClick = { editHeader = true }) { Icon(Icons.Filled.Edit, contentDescription = tr("Plan bearbeiten", "Edit plan")) }
                 },
             )
         },
@@ -128,7 +129,7 @@ fun ProgramBuilderScreen(
         ) {
             item {
                 Text(
-                    program.program.goal.label() + if (program.focus.isNotEmpty()) " · Fokus: " + program.focus.joinToString { it.muscle.name.lowercase().replace('_', ' ') } else "",
+                    program.program.goal.label() + if (program.focus.isNotEmpty()) tr(" · Fokus: ", " · Focus: ") + program.focus.joinToString { it.muscle.name.lowercase().replace('_', ' ') } else "",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -139,7 +140,7 @@ fun ProgramBuilderScreen(
                     Card(Modifier.fillMaxWidth().clickable { open = !open }) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                if (program.program.source == de.gymtracker.core.model.ProgramSource.GENERATED) "Warum dieser Plan" else "Notizen",
+                                if (program.program.source == de.gymtracker.core.model.ProgramSource.GENERATED) tr("Warum dieser Plan", "Why this plan") else tr("Notizen", "Notes"),
                                 style = MaterialTheme.typography.titleSmall,
                             )
                             Text(
@@ -159,21 +160,21 @@ fun ProgramBuilderScreen(
                             de.gymtracker.ui.common.StickFilterChip(
                                 selected = i == weekIdx,
                                 onClick = { viewModel.selectedWeek.value = i },
-                                label = { Text("W${i + 1}" + if (weeks[i].week.isDeload) " (Deload)" else "") },
+                                label = { Text("W${i + 1}" + if (weeks[i].week.isDeload) tr(" (Deload)", " (deload)") else "") },
                             )
                         }
                     }
                     Box {
-                        IconButton(onClick = { weekMenu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Wochenmenü") }
+                        IconButton(onClick = { weekMenu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Wochenmenü", "Week menu")) }
                         DropdownMenu(expanded = weekMenu, onDismissRequest = { weekMenu = false }) {
-                            DropdownMenuItem(text = { Text("Woche kopieren und anhängen") }, onClick = { weekMenu = false; viewModel.addWeek(true) })
-                            DropdownMenuItem(text = { Text("Leere Woche anhängen") }, onClick = { weekMenu = false; viewModel.addWeek(false) })
+                            DropdownMenuItem(text = { Text(tr("Woche kopieren und anhängen", "Copy week and append")) }, onClick = { weekMenu = false; viewModel.addWeek(true) })
+                            DropdownMenuItem(text = { Text(tr("Leere Woche anhängen", "Append empty week")) }, onClick = { weekMenu = false; viewModel.addWeek(false) })
                             DropdownMenuItem(
-                                text = { Text(if (week.week.isDeload) "Deload-Markierung entfernen" else "Als Deload-Woche markieren") },
+                                text = { Text(if (week.week.isDeload) tr("Deload-Markierung entfernen", "Remove deload mark") else tr("Als Deload-Woche markieren", "Mark as deload week")) },
                                 onClick = { weekMenu = false; viewModel.toggleDeload() },
                             )
                             if (weeks.size > 1) {
-                                DropdownMenuItem(text = { Text("Diese Woche löschen") }, onClick = { weekMenu = false; deleteWeek = true })
+                                DropdownMenuItem(text = { Text(tr("Diese Woche löschen", "Delete this week")) }, onClick = { weekMenu = false; deleteWeek = true })
                             }
                         }
                     }
@@ -221,12 +222,12 @@ Box(Modifier.animateItem()) {
                             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
                         ) {
                             Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Text("Übung hinzufügen", modifier = Modifier.padding(start = 6.dp))
+                            Text(tr("Übung hinzufügen", "Add exercise"), modifier = Modifier.padding(start = 6.dp))
                         }
                     }
                 }
             }
-            item { OutlinedButton(onClick = viewModel::addDay, modifier = Modifier.fillMaxWidth()) { Text("Trainingstag hinzufügen") } }
+            item { OutlinedButton(onClick = viewModel::addDay, modifier = Modifier.fillMaxWidth()) { Text(tr("Trainingstag hinzufügen", "Add training day")) } }
         }
 
         if (editHeader) {
@@ -260,7 +261,7 @@ Box(Modifier.animateItem()) {
         val current = de.gymtracker.core.program.WeekdaySchedule.assignNamed(List(count) { i -> weekdayDayNames.getOrElse(i) { "" } }, weekdayOverrides)[pos]
         AlertDialog(
             onDismissRequest = { weekdayFor = null },
-            title = { Text("Wochentag festlegen") },
+            title = { Text(tr("Wochentag festlegen", "Set weekday")) },
             text = {
                 Column {
                     DayOfWeek.entries.forEach { d ->
@@ -271,36 +272,36 @@ Box(Modifier.animateItem()) {
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { viewModel.setWeekday(pos, null); weekdayFor = null }) { Text("Standard") } },
-            dismissButton = { TextButton(onClick = { weekdayFor = null }) { Text("Abbrechen") } },
+            confirmButton = { TextButton(onClick = { viewModel.setWeekday(pos, null); weekdayFor = null }) { Text(tr("Standard", "Default")) } },
+            dismissButton = { TextButton(onClick = { weekdayFor = null }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
     renameDay?.let { d ->
         var name by remember(d.id) { mutableStateOf(d.name) }
         AlertDialog(
             onDismissRequest = { renameDay = null },
-            title = { Text("Tag umbenennen") },
+            title = { Text(tr("Tag umbenennen", "Rename day")) },
             text = { OutlinedTextField(name, { name = it }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
-            confirmButton = { TextButton(onClick = { viewModel.renameDay(d, name); renameDay = null }, enabled = name.isNotBlank()) { Text("Speichern") } },
-            dismissButton = { TextButton(onClick = { renameDay = null }) { Text("Abbrechen") } },
+            confirmButton = { TextButton(onClick = { viewModel.renameDay(d, name); renameDay = null }, enabled = name.isNotBlank()) { Text(tr("Speichern", "Save")) } },
+            dismissButton = { TextButton(onClick = { renameDay = null }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
     deleteDay?.let { d ->
         AlertDialog(
             onDismissRequest = { deleteDay = null },
-            title = { Text("Tag löschen?") },
-            text = { Text("\"${d.name}\" mit allen geplanten Übungen wird aus dieser Woche entfernt.") },
-            confirmButton = { TextButton(onClick = { viewModel.deleteDay(d); deleteDay = null }) { Text("Löschen") } },
-            dismissButton = { TextButton(onClick = { deleteDay = null }) { Text("Abbrechen") } },
+            title = { Text(tr("Tag löschen?", "Delete day?")) },
+            text = { Text(tr("\"${d.name}\" mit allen geplanten Übungen wird aus dieser Woche entfernt.", "\"${d.name}\" with all planned exercises is removed from this week.")) },
+            confirmButton = { TextButton(onClick = { viewModel.deleteDay(d); deleteDay = null }) { Text(tr("Löschen", "Delete")) } },
+            dismissButton = { TextButton(onClick = { deleteDay = null }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
     if (deleteWeek) {
         AlertDialog(
             onDismissRequest = { deleteWeek = false },
-            title = { Text("Woche löschen?") },
-            text = { Text("Die Woche und alle ihre Tage werden entfernt.") },
-            confirmButton = { TextButton(onClick = { viewModel.deleteWeek(); deleteWeek = false }) { Text("Löschen") } },
-            dismissButton = { TextButton(onClick = { deleteWeek = false }) { Text("Abbrechen") } },
+            title = { Text(tr("Woche löschen?", "Delete week?")) },
+            text = { Text(tr("Die Woche und alle ihre Tage werden entfernt.", "The week and all its days are removed.")) },
+            confirmButton = { TextButton(onClick = { viewModel.deleteWeek(); deleteWeek = false }) { Text(tr("Löschen", "Delete")) } },
+            dismissButton = { TextButton(onClick = { deleteWeek = false }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
 }
@@ -344,21 +345,21 @@ private fun DayHeader(
             Column(Modifier.weight(1f)) {
                 Text(de.gymtracker.core.program.WeekdaySchedule.cleanName(day.day.name), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "$weekday · " + if (count == 1) "1 Übung" else "$count Übungen",
+                    "$weekday · " + if (count == 1) tr("1 Übung", "1 exercise") else tr("$count Übungen", "$count exercises"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Icon(
                 if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                contentDescription = if (open) "Einklappen" else "Ausklappen",
+                contentDescription = if (open) tr("Einklappen", "Collapse") else tr("Ausklappen", "Expand"),
             )
             Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Tagesmenü") }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Tagesmenü", "Day menu")) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text("Umbenennen") }, onClick = { menu = false; onRename() })
-                    DropdownMenuItem(text = { Text("Wochentag festlegen") }, onClick = { menu = false; onWeekday() })
-                    DropdownMenuItem(text = { Text("Tag löschen") }, onClick = { menu = false; onDelete() })
+                    DropdownMenuItem(text = { Text(tr("Umbenennen", "Rename")) }, onClick = { menu = false; onRename() })
+                    DropdownMenuItem(text = { Text(tr("Wochentag festlegen", "Set weekday")) }, onClick = { menu = false; onWeekday() })
+                    DropdownMenuItem(text = { Text(tr("Tag löschen", "Delete day")) }, onClick = { menu = false; onDelete() })
                 }
             }
         }
@@ -418,27 +419,27 @@ private fun PlannedExerciseRow(
             )
         }
         Box {
-            IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Übungsmenü") }
+            IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Übungsmenü", "Exercise menu")) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
-                    text = { Text("Sätze bearbeiten") },
+                    text = { Text(tr("Sätze bearbeiten", "Edit sets")) },
                     leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
                     onClick = { menu = false; onEdit() },
                 )
                 DropdownMenuItem(
-                    text = { Text("Nach oben") },
+                    text = { Text(tr("Nach oben", "Move up")) },
                     leadingIcon = { Icon(Icons.Filled.ArrowUpward, contentDescription = null) },
                     enabled = canMoveUp,
                     onClick = { menu = false; onMove(-1) },
                 )
                 DropdownMenuItem(
-                    text = { Text("Nach unten") },
+                    text = { Text(tr("Nach unten", "Move down")) },
                     leadingIcon = { Icon(Icons.Filled.ArrowDownward, contentDescription = null) },
                     enabled = canMoveDown,
                     onClick = { menu = false; onMove(1) },
                 )
                 DropdownMenuItem(
-                    text = { Text("Entfernen") },
+                    text = { Text(tr("Entfernen", "Remove")) },
                     leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
                     onClick = { menu = false; onRemove() },
                 )
@@ -450,12 +451,12 @@ private fun PlannedExerciseRow(
 /** Kurze Zeile für den Plan-Editor: "2×8 · SS A", RIR und Pause nur, wenn in den Einstellungen aktiviert. */
 internal fun compactSummary(pe: PlannedExerciseWithSets, showRir: Boolean, showRest: Boolean): String {
     val working = pe.sets.sortedBy { it.position }
-    val first = working.firstOrNull() ?: return "keine Sätze"
+    val first = working.firstOrNull() ?: return tr("keine Sätze", "no sets")
     val reps = if (first.repsMin == first.repsMax) "${first.repsMin}" else "${first.repsMin}–${first.repsMax}"
     val parts = mutableListOf("${working.size}×$reps")
     if (showRir) first.targetRir?.let { parts += "RIR $it" }
-    if (showRest) parts += "${pe.plannedExercise.restSeconds} s Pause"
-    pe.plannedExercise.supersetGroup?.let { parts += "Supersatz ${de.gymtracker.ui.training.WorkoutMarks.supersetLetter(it)}" }
+    if (showRest) parts += tr("${pe.plannedExercise.restSeconds} s Pause", "${pe.plannedExercise.restSeconds} s rest")
+    pe.plannedExercise.supersetGroup?.let { parts += tr("Supersatz ${de.gymtracker.ui.training.WorkoutMarks.supersetLetter(it)}", "Superset ${de.gymtracker.ui.training.WorkoutMarks.supersetLetter(it)}") }
     return parts.joinToString(" · ")
 }
 
@@ -466,18 +467,18 @@ private fun HeaderDialog(name: String, goal: ProgramGoal, notes: String, onDismi
     var no by remember { mutableStateOf(notes) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Plan bearbeiten") },
+        title = { Text(tr("Plan bearbeiten", "Edit plan")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(n, { n = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ProgramGoal.entries.forEach { de.gymtracker.ui.common.StickFilterChip(selected = g == it, onClick = { g = it }, label = { Text(it.label()) }) }
                 }
-                OutlinedTextField(no, { no = it }, label = { Text("Notizen") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(no, { no = it }, label = { Text(tr("Notizen", "Notes")) }, modifier = Modifier.fillMaxWidth())
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(n, g, no) }, enabled = n.isNotBlank()) { Text("Speichern") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        confirmButton = { TextButton(onClick = { onSave(n, g, no) }, enabled = n.isNotBlank()) { Text(tr("Speichern", "Save")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Abbrechen", "Cancel")) } },
     )
 }
 
@@ -518,29 +519,29 @@ private fun SchemeDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(setCount, { setCount = it.filter(Char::isDigit) }, label = { Text("Sätze") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
-                    OutlinedTextField(rir, { rir = it.filter(Char::isDigit).take(1) }, label = { Text("RIR (0–6)") }, trailingIcon = { InfoButton(GlossaryTerm.RIR) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(setCount, { setCount = it.filter(Char::isDigit) }, label = { Text(tr("Sätze", "Sets")) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(rir, { rir = it.filter(Char::isDigit).take(1) }, label = { Text(tr("RIR (0–6)", "RIR (0–6)")) }, trailingIcon = { InfoButton(GlossaryTerm.RIR) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(repsMin, { repsMin = it.filter(Char::isDigit) }, label = { Text("Wdh. von") }, trailingIcon = { InfoButton(GlossaryTerm.REP_RANGE) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(repsMin, { repsMin = it.filter(Char::isDigit) }, label = { Text(tr("Wdh. von", "Reps from")) }, trailingIcon = { InfoButton(GlossaryTerm.REP_RANGE) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                     OutlinedTextField(repsMax, { repsMax = it.filter(Char::isDigit) }, label = { Text("bis") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(rest, { rest = it.filter(Char::isDigit) }, label = { Text("Pause (s)") }, trailingIcon = { InfoButton(GlossaryTerm.REST) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
-                    OutlinedTextField(superset, { superset = it.filter(Char::isDigit).take(2) }, label = { Text("Supersatz-Nr.") }, trailingIcon = { InfoButton(GlossaryTerm.SUPERSET) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(rest, { rest = it.filter(Char::isDigit) }, label = { Text(tr("Pause (s)", "Rest (s)")) }, trailingIcon = { InfoButton(GlossaryTerm.REST) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(superset, { superset = it.filter(Char::isDigit).take(2) }, label = { Text(tr("Supersatz-Nr.", "Superset no.")) }, trailingIcon = { InfoButton(GlossaryTerm.SUPERSET) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                 }
-                LabelWithInfo("Progression", rule.glossary(), MaterialTheme.typography.labelLarge)
+                LabelWithInfo(tr("Progression", "Progression"), rule.glossary(), MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ProgressionRule.entries.forEach { de.gymtracker.ui.common.StickFilterChip(selected = rule == it, onClick = { rule = it }, label = { Text(it.label()) }) }
                 }
-                OutlinedTextField(notes, { notes = it }, label = { Text("Notiz") }, modifier = Modifier.fillMaxWidth())
-                if (scheme == null) Text("Bitte gültige Werte eingeben (Wdh. von ≤ bis, RIR 0–6).", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(notes, { notes = it }, label = { Text(tr("Notiz", "Note")) }, modifier = Modifier.fillMaxWidth())
+                if (scheme == null) Text(tr("Bitte gültige Werte eingeben (Wdh. von ≤ bis, RIR 0–6).", "Please enter valid values (reps from ≤ to, RIR 0–6)."), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = {
-            TextButton(onClick = { scheme?.let { onSave(it, superset.toIntOrNull(), notes) } }, enabled = scheme != null) { Text("Speichern") }
+            TextButton(onClick = { scheme?.let { onSave(it, superset.toIntOrNull(), notes) } }, enabled = scheme != null) { Text(tr("Speichern", "Save")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Abbrechen", "Cancel")) } },
     )
 }
 
@@ -562,35 +563,35 @@ private fun BulkSchemeDialog(onDismiss: () -> Unit, onSave: (SetScheme, Boolean)
     val num = KeyboardOptions(keyboardType = KeyboardType.Number)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Werte für alle Übungen") },
+        title = { Text(tr("Werte für alle Übungen", "Values for all exercises")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    "Überschreibt Sätze, Wiederholungen, RIR, Pause und Progression. Supersätze und Notizen bleiben.",
+                    tr("Überschreibt Sätze, Wiederholungen, RIR, Pause und Progression. Supersätze und Notizen bleiben.", "Overwrites sets, reps, RIR, rest and progression. Supersets and notes are kept."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    de.gymtracker.ui.common.StickFilterChip(selected = !onlyWeek, onClick = { onlyWeek = false }, label = { Text("Ganzer Plan") })
-                    de.gymtracker.ui.common.StickFilterChip(selected = onlyWeek, onClick = { onlyWeek = true }, label = { Text("Nur diese Woche") })
+                    de.gymtracker.ui.common.StickFilterChip(selected = !onlyWeek, onClick = { onlyWeek = false }, label = { Text(tr("Ganzer Plan", "Whole plan")) })
+                    de.gymtracker.ui.common.StickFilterChip(selected = onlyWeek, onClick = { onlyWeek = true }, label = { Text(tr("Nur diese Woche", "This week only")) })
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(setCount, { setCount = it.filter(Char::isDigit) }, label = { Text("Sätze") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
-                    OutlinedTextField(rir, { rir = it.filter(Char::isDigit).take(1) }, label = { Text("RIR (0–6)") }, trailingIcon = { InfoButton(GlossaryTerm.RIR) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(setCount, { setCount = it.filter(Char::isDigit) }, label = { Text(tr("Sätze", "Sets")) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(rir, { rir = it.filter(Char::isDigit).take(1) }, label = { Text(tr("RIR (0–6)", "RIR (0–6)")) }, trailingIcon = { InfoButton(GlossaryTerm.RIR) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(repsMin, { repsMin = it.filter(Char::isDigit) }, label = { Text("Wdh. von") }, trailingIcon = { InfoButton(GlossaryTerm.REP_RANGE) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(repsMin, { repsMin = it.filter(Char::isDigit) }, label = { Text(tr("Wdh. von", "Reps from")) }, trailingIcon = { InfoButton(GlossaryTerm.REP_RANGE) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                     OutlinedTextField(repsMax, { repsMax = it.filter(Char::isDigit) }, label = { Text("bis") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                 }
-                OutlinedTextField(rest, { rest = it.filter(Char::isDigit) }, label = { Text("Pause (s)") }, trailingIcon = { InfoButton(GlossaryTerm.REST) }, singleLine = true, keyboardOptions = num, modifier = Modifier.fillMaxWidth())
-                LabelWithInfo("Progression", rule.glossary(), MaterialTheme.typography.labelLarge)
+                OutlinedTextField(rest, { rest = it.filter(Char::isDigit) }, label = { Text(tr("Pause (s)", "Rest (s)")) }, trailingIcon = { InfoButton(GlossaryTerm.REST) }, singleLine = true, keyboardOptions = num, modifier = Modifier.fillMaxWidth())
+                LabelWithInfo(tr("Progression", "Progression"), rule.glossary(), MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ProgressionRule.entries.forEach { de.gymtracker.ui.common.StickFilterChip(selected = rule == it, onClick = { rule = it }, label = { Text(it.label()) }) }
                 }
-                if (scheme == null) Text("Bitte gültige Werte eingeben (Wdh. von ≤ bis, RIR 0–6).", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                if (scheme == null) Text(tr("Bitte gültige Werte eingeben (Wdh. von ≤ bis, RIR 0–6).", "Please enter valid values (reps from ≤ to, RIR 0–6)."), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = { TextButton(onClick = { scheme?.let { onSave(it, onlyWeek) } }, enabled = scheme != null) { Text("Auf alle anwenden") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        confirmButton = { TextButton(onClick = { scheme?.let { onSave(it, onlyWeek) } }, enabled = scheme != null) { Text(tr("Auf alle anwenden", "Apply to all")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Abbrechen", "Cancel")) } },
     )
 }

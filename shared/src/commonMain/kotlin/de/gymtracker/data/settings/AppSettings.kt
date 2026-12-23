@@ -6,7 +6,7 @@ import de.gymtracker.core.model.WeightUnit
 import de.gymtracker.core.stats.VolumeLandmarks
 
 /** Welcher App-Teil beim Öffnen erscheint. */
-enum class StartArea(val label: String) { WORKOUT(tr("Workout", "Workout")), NUTRITION(tr("Ernährung", "Nutrition")), LAST("Zuletzt benutzt") }
+enum class StartArea(val label: String) { WORKOUT("Workout"), NUTRITION(tr("Ernährung", "Nutrition")), LAST(tr("Zuletzt benutzt", "Last used")) }
 
 /** Alle App-Einstellungen. Gewichte werden intern immer in kg gespeichert, [unit] betrifft nur Anzeige und Eingabe. */
 data class AppSettings(

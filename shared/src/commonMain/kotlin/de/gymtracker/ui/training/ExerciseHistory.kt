@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,7 +27,7 @@ fun ExerciseHistoryList(days: List<ExerciseDay>, modifier: Modifier = Modifier) 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (days.isEmpty()) {
             Text(
-                "Noch kein abgeschlossenes Training mit dieser Übung.",
+                tr("Noch kein abgeschlossenes Training mit dieser Übung.", "No completed workout with this exercise yet."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -43,7 +44,7 @@ fun ExerciseHistoryList(days: List<ExerciseDay>, modifier: Modifier = Modifier) 
                     )
                     d.topSet?.let {
                         Text(
-                            "Top: ${unit.display(it.weightKg)} ${unit.symbol} × ${it.reps}",
+                            tr("Top: ${unit.display(it.weightKg)} ${unit.symbol} × ${it.reps}", "Top: ${unit.display(it.weightKg)} ${unit.symbol} × ${it.reps}"),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )

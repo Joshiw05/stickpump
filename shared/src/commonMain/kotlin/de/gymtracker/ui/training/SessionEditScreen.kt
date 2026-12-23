@@ -2,6 +2,7 @@
 
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.BackHandler
 import de.gymtracker.ui.common.LocalWeightUnit
@@ -225,7 +226,7 @@ private fun EditSetRow(set: LoggedSetEntity, label: String, onChange: (LoggedSet
         OutlinedTextField(
             value = reps,
             onValueChange = { reps = it.filter(Char::isDigit); onChange(current()) },
-            label = { Text("Wdh.") },
+            label = { Text(tr("Wdh.", "Reps")) },
             modifier = Modifier.weight(1f),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

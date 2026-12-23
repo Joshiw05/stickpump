@@ -1,5 +1,6 @@
 package de.gymtracker.ui.progress
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -40,7 +41,7 @@ fun BarChart(
     modifier: Modifier = Modifier,
     description: String = "",
 ) {
-    require(values.size == labels.size) { "values und labels müssen gleich lang sein" }
+    require(values.size == labels.size) { tr("values und labels müssen gleich lang sein", "values and labels must have the same length") }
     val bar = MaterialTheme.colorScheme.primary
     val muted = bar.copy(alpha = 0.35f)
     val axis = MaterialTheme.colorScheme.outlineVariant
@@ -102,7 +103,7 @@ fun LineChart(
     modifier: Modifier = Modifier,
     description: String = "",
 ) {
-    require(values.size == labels.size) { "values und labels müssen gleich lang sein" }
+    require(values.size == labels.size) { tr("values und labels müssen gleich lang sein", "values and labels must have the same length") }
     val line = MaterialTheme.colorScheme.primary
     val surface = MaterialTheme.colorScheme.surface
     val grid = MaterialTheme.colorScheme.outlineVariant

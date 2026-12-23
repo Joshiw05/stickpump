@@ -1,5 +1,6 @@
 package de.gymtracker.ui.body
 
+import de.gymtracker.core.i18n.tr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.gymtracker.core.health.BandStats
@@ -149,11 +150,11 @@ class BodyAnalysisViewModel(
             if (sel.size == 2) {
                 val (a, b) = sel.sorted().map { rows[it] }
                 when {
-                    a.band == null || b.band == null -> hint = "Mindestens eine der gewählten Phasen erreicht das Gewichtsband nicht. Wähle ein anderes Gewicht oder ein breiteres Band."
+                    a.band == null || b.band == null -> hint = tr("Mindestens eine der gewählten Phasen erreicht das Gewichtsband nicht. Wähle ein anderes Gewicht oder ein breiteres Band.", "At least one of the chosen phases does not reach the weight band. Choose another weight or a wider band.")
                     else -> comparison = BodyComparisons.compare(a.band, b.band, sets)
                 }
             } else if (sel.size == 1) {
-                hint = "Wähle eine zweite Phase zum Vergleichen."
+                hint = tr("Wähle eine zweite Phase zum Vergleichen.", "Choose a second phase to compare.")
             }
             return BodyAnalysisState(
                 loaded = true,

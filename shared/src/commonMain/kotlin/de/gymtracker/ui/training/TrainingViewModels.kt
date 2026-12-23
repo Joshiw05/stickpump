@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -116,7 +117,7 @@ class TrainingViewModel(
     fun start(onStarted: (Long) -> Unit) {
         viewModelScope.launch {
             val now = Clock.System.now()
-            onStarted(repo.startSession("Training ${now.formatDate()}", now))
+            onStarted(repo.startSession(tr("Training ${now.formatDate()}", "Workout ${now.formatDate()}"), now))
         }
     }
 }

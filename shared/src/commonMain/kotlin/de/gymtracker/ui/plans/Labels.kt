@@ -1,26 +1,27 @@
 package de.gymtracker.ui.plans
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.model.ProgramGoal
 import de.gymtracker.core.model.ProgramSource
 import de.gymtracker.core.model.ProgressionRule
 
 fun ProgramGoal.label() = when (this) {
-    ProgramGoal.STRENGTH -> "Kraft"
-    ProgramGoal.HYPERTROPHY -> "Muskelaufbau"
-    ProgramGoal.POWERBUILDING -> "Kraft + Aufbau"
+    ProgramGoal.STRENGTH -> tr("Kraft", "Strength")
+    ProgramGoal.HYPERTROPHY -> tr("Muskelaufbau", "Muscle building")
+    ProgramGoal.POWERBUILDING -> tr("Kraft + Aufbau", "Strength + hypertrophy")
 }
 
 fun ProgramSource.label() = when (this) {
-    ProgramSource.GENERATED -> "Generiert"
-    ProgramSource.CUSTOM -> "Eigener Plan"
-    ProgramSource.IMPORTED -> "Importiert"
+    ProgramSource.GENERATED -> tr("Generiert", "Generated")
+    ProgramSource.CUSTOM -> tr("Eigener Plan", "Custom plan")
+    ProgramSource.IMPORTED -> tr("Importiert", "Imported")
 }
 
 fun ProgressionRule.label() = when (this) {
-    ProgressionRule.NONE -> "Keine Steigerung"
-    ProgressionRule.LINEAR -> "Linear (+Gewicht)"
-    ProgressionRule.DOUBLE_PROGRESSION -> "Doppelte Progression"
-    ProgressionRule.RIR_AUTOREGULATED -> "RIR-geregelt"
+    ProgressionRule.NONE -> tr("Keine Steigerung", "No progression")
+    ProgressionRule.LINEAR -> tr("Linear (+Gewicht)", "Linear (+weight)")
+    ProgressionRule.DOUBLE_PROGRESSION -> tr("Doppelte Progression", "Double progression")
+    ProgressionRule.RIR_AUTOREGULATED -> tr("RIR-geregelt", "RIR-regulated")
 }
 
 fun ProgressionRule.glossary() = when (this) {

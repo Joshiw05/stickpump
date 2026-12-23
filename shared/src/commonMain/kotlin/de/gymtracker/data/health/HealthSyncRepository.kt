@@ -1,5 +1,6 @@
 package de.gymtracker.data.health
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.health.BodyMetrics
 import de.gymtracker.data.KeyValueStore
 import de.gymtracker.data.db.dao.BodyMetricDao
@@ -110,7 +111,7 @@ class HealthSyncRepository(
         val a = gateway.availability()
         if (a != HcAvailability.AVAILABLE) return SyncResult.NotAvailable(a)
         if (!hasAnyPermission()) return SyncResult.NoPermission
-        if (!_syncing.compareAndSet(expect = false, update = true)) return SyncResult.Failed("Ein Sync läuft bereits.")
+        if (!_syncing.compareAndSet(expect = false, update = true)) return SyncResult.Failed(tr("Ein Sync läuft bereits.", "A sync is already running."))
         try {
             val h = gateway.historyPermission
             val historyGranted = h != null && h in gateway.grantedPermissions()
