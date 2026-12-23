@@ -74,3 +74,11 @@ Attribution in der App: Einstellungen > Lizenzen und Quellen (Open Food Facts OD
 - Händlerstatus (EU-Händler/Trader): Wer wiederkehrend Geld verlangt oder annimmt, kann als Händler gelten. Dann zeigt Play bei privaten Konten
   Anschrift und Telefonnummer öffentlich an (EWR/UK ab 1.3.2027, zusätzlich Name unter „Angeboten von“). Falsche Angabe „kein Händler“ kann zur
   Kontosperre führen. Die Einstufung ist rechtlich und gehört vor dem Einbau geklärt.
+
+## Entscheidung: Trinkgeld gehört fest zur Play-Version
+Zahlungsweg: **Play Billing**, ein verbrauchbarer In-App-Artikel (mehrere Beträge, z. B. 1/3/5 €), der nichts freischaltet, Gegenleistung nur „Danke“.
+Damit entfällt die offene Frage nach dem externen Link. Folgen:
+- Google behält Gebühren: In der EWR laut Hilfeseite für einmalige Artikel 20–25 % plus 5 % Abrechnungsgebühr (Stand 21.12.2026, vor Umsetzung neu prüfen).
+- Google-Zahlungsprofil (Händlerkonto) mit Steuerangaben ist nötig. Das spricht stark für Händlerstatus (siehe oben): Anschrift und Telefonnummer wären öffentlich.
+- Umsetzung später in `:app` (Play Billing Library) hinter derselben Schnittstelle wie auf iOS (`PlatformUi`), Texte und Oberfläche in `:shared` nach Freigabe der Vorschau im Thread „Entwickler unterstützen“. Die GitHub-Variante zeigt keinen Kauf (kein Billing, nur Hinweis/Link), sofern Joshua nichts anderes will.
+- Neue Berechtigung `com.android.vending.BILLING` und Eintrag in Datensicherheit (Kaufdaten verarbeitet Google).
