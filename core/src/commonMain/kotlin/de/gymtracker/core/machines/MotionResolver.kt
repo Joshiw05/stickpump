@@ -154,7 +154,7 @@ object MotionResolver {
 
     private val NO_PROP = setOf(
         "run", "bike", "row_erg", "pushup", "plank", "pullup", "dip_bars", "bench_dip", "stretch", "leg_raise", "floor_crunch",
-        "leg_raise_bench", "decline_crunch", "inverted_row",
+        "leg_raise_bench", "decline_crunch", "inverted_row", "bench_squat_goblet",
     )
 
     /** Muster, die ihr Gerät selbst zeichnen (aus dem Gerätekatalog). */
@@ -194,7 +194,14 @@ object MotionResolver {
             has(n, "farmer", "carry", "yoke", "walk", "sled", "suitcase") -> "carry"
             has(n, "leg press") -> "leg_press"
             has(n, "hack squat") -> "hack"
-            has(n, "box squat", "squat to a bench", "squat to bench") -> "box_squat"
+            has(n, "box squat") -> if (has(n, "chain")) "box_squat_chains" else "box_squat"
+            has(n, "squat to a bench", "squat to bench") -> when {
+                has(n, "goblet") -> "bench_squat_goblet"
+                has(n, "front") -> "bench_squat_front"
+                has(n, "dumbbell") -> "bench_squat_db"
+                else -> "bench_squat"
+            }
+            has(n, "goblet") && has(n, "bench", "box") -> "bench_squat_goblet"
             has(n, "step-up", "step up", "stepup") -> "step_up"
             has(n, "bulgarian", "rear foot elevated", "rear-foot elevated") -> "split_squat_bench"
             has(n, "front squat", "goblet", "zercher") -> "front_squat"

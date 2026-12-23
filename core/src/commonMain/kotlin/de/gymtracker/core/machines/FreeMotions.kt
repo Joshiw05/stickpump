@@ -339,14 +339,40 @@ internal object FreeMotions {
                 farFoot = p(24, 51), focus = Focus.LEG, bench = BenchType.FLAT, shapes = flat(8, 30, 52f),
             )
         }
-        // Box Squat: Kniebeuge bis auf den Kasten.
+        // Box Squat (Kasten) und Kniebeuge zur Bank (Flachbank mit Beinen). Der Kasten ist ein Kasten, die Bank eine Bank.
         run {
             val hipB = p(36, 53); val tB = -58f
             val sA = sh(STAND, -90f); val sB = sh(hipB, tB)
-            l += spec(
-                "box_squat", STAND, -90f, p(sA.x - 1, sA.y + 3), p(sB.x - 1, sB.y + 3), footA = p(48, 67), hipB = hipB, torsoB = tB,
-                focus = Focus.LEG, bench = BenchType.BOX, shapes = box(24, 40, 56.5f),
+            val back = p(sA.x - 1, sA.y + 3) to p(sB.x - 1, sB.y + 3)
+            val boxShapes = box(24, 40, 56.5f)
+            val benchShapes = flat(14, 42, 56.5f)
+            l += spec("box_squat", STAND, -90f, back.first, back.second, footA = p(48, 67), hipB = hipB, torsoB = tB,
+                focus = Focus.LEG, bench = BenchType.BOX, shapes = boxShapes)
+            // Mit Ketten: die Ketten hängen an der Stange und liegen am Boden, je tiefer die Stange, desto mehr liegt auf dem Boden.
+            l += spec("box_squat_chains", STAND, -90f, back.first, back.second, footA = p(48, 67), hipB = hipB, torsoB = tB,
+                focus = Focus.LEG, bench = BenchType.BOX,
+                shapes = boxShapes + listOf(
+                    MotionShape(ShapeKind.LINK, back.first.x + 2f, FLOOR - 0.8f, 0f, 0f, Follow.HAND, 1.7f, chain = true),
+                    dot(back.first.x + 2f, FLOOR - 1.2f, 1.7), dot(back.first.x - 0.5f, FLOOR - 0.9f, 1.3),
+                ))
+            l += spec("bench_squat", STAND, -90f, back.first, back.second, footA = p(48, 67), hipB = hipB, torsoB = tB,
+                focus = Focus.LEG, bench = BenchType.FLAT, shapes = benchShapes)
+            // Vorne (Frontkniebeuge zur Bank): Stange auf den Schultern vor dem Hals.
+            val tF = -72f; val hipF = p(38, 53); val sF = sh(hipF, tF)
+            l += spec("bench_squat_front", STAND, -90f, p(sA.x + 5, sA.y + 4), p(sF.x + 5, sF.y + 4), footA = p(48, 67), hipB = hipF, torsoB = tF,
+                focus = Focus.LEG, bench = BenchType.FLAT, shapes = benchShapes)
+            // Kurzhanteln: die Arme hängen gestreckt nach unten, die Hanteln neben den Beinen.
+            l += spec("bench_squat_db", STAND, -90f, p(sA.x + 1, sA.y + 21.3f), p(sB.x + 1, sB.y + 21.3f), footA = p(48, 67), hipB = hipB, torsoB = tB,
+                focus = Focus.LEG, bench = BenchType.FLAT, shapes = benchShapes)
+            // Goblet: eine Kurzhantel senkrecht vor der Brust.
+            val gA = p(sA.x + 6, sA.y + 8); val gB = p(sB.x + 6, sB.y + 8)
+            fun gobletBell(c: Pt) = listOf(
+                MotionShape(ShapeKind.LINE, c.x, c.y - 3.6f, c.x, c.y + 3.6f, Follow.HAND, 1.1f, front = true),
+                MotionShape(ShapeKind.DOT, c.x, c.y - 3.6f, 0f, 0f, Follow.HAND, 1.9f, front = true),
+                MotionShape(ShapeKind.DOT, c.x, c.y + 3.6f, 0f, 0f, Follow.HAND, 1.9f, front = true),
             )
+            l += spec("bench_squat_goblet", STAND, -90f, gA, gB, footA = p(48, 67), hipB = hipB, torsoB = tB, elbowDir = 1,
+                focus = Focus.LEG, bench = BenchType.FLAT, shapes = benchShapes + gobletBell(gA))
         }
         // Glute Bridge am Boden (ohne Bank).
         l += spec(

@@ -807,3 +807,6 @@ Nie ausgeführt: auf einem Gerät. Health-Connect-Aggregation nur kompiliert, ni
 
 Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf der Uhr.
 - Übungsliste auf Krafttraining beschränkt (Entscheidung Joshua): zusätzlich alle 123 Dehn- und 45 Plyometrik-Übungen aus dem Seed entfernt (Seed jetzt 670). Bereits installierte Apps behalten angelegte Übungen. Neu: Der Seeder (SEED_VERSION 11) löscht entfernte Seed-Übungen beim Start, aber nur unberührte: nicht eigen, nicht archiviert, ohne Notiz und Video und nirgends benutzt (Verlauf, Tausch, Pläne, Cardio-Log, Maschinen im Gym-Profil). Beim Import alter Sicherungen und geteilter Pläne entstehen fehlende Übungen als eigene Übung und bleiben damit erhalten. Test `cleanupRemovesOnlyUntouchedDroppedSeedExercises` (nicht gelaufen, CI).
+
+## Animationsprüfung, Fortsetzung (23.12.2026, nach Release 4.3.0)
+- box_squat: Kasten und Bank getrennt. `box_squat` (Kasten) und `box_squat_chains` (Ketten vom Boden); `bench_squat` (Flachbank mit Beinen, Langhantel), `bench_squat_front` (Frontstange), `bench_squat_db` (Kurzhanteln hängen an den gestreckten Armen), `bench_squat_goblet` (Hantel senkrecht vor der Brust). Neu im Seed: Goblet Squat To A Bench (SEED_VERSION 12). Entfernt: Box Squat with Bands, Reverse Band Box Squat (Seed jetzt 669).
