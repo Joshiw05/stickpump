@@ -162,7 +162,7 @@ class BackupManagerTest {
         val good = entries(exportBytes())
         val manifest = org.json.JSONObject(String(good.getValue("manifest.json")))
         assertRejected(zipOf(good + ("manifest.json" to manifest.put("app", "other.app").toString().toByteArray())), "nicht aus dieser App")
-        assertRejected(zipOf(good + ("manifest.json" to manifest.put("app", ctx.packageName).put("dbVersion", 99).toString().toByteArray())), "neueren App-Version")
+        assertRejected(zipOf(good + ("manifest.json" to manifest.put("app", de.gymtracker.data.backup.BackupFormat.APP_ID).put("dbVersion", 99).toString().toByteArray())), "neueren App-Version")
     }
 
     @Test
