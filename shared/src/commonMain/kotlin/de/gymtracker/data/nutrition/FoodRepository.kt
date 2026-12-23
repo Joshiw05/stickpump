@@ -2,6 +2,7 @@ package de.gymtracker.data.nutrition
 
 import de.gymtracker.core.nutrition.Barcode
 import de.gymtracker.core.nutrition.FoodSearch
+import de.gymtracker.core.nutrition.NutrientDetails
 import de.gymtracker.core.nutrition.Nutrients
 import de.gymtracker.data.db.dao.NutritionDao
 import de.gymtracker.data.db.entity.CustomFoodEntity
@@ -15,6 +16,8 @@ data class FoodItem(
     val portionG: Double?,
     val foodId: Long? = null,
     val customFoodId: Long? = null,
+    /** Zucker, Salz usw. pro 100 g, null bei eigenen Lebensmitteln. */
+    val details: NutrientDetails? = null,
 )
 
 sealed interface BarcodeResult {
@@ -44,6 +47,10 @@ class FoodRepository(private val foods: FoodDatabase, private val dao: Nutrition
         return item?.let { BarcodeResult.Found(it) } ?: BarcodeResult.Unknown(code)
     }
 
+    /** Weitere Nährwerte zu Datenbankeinträgen, z. B. für die zuletzt gegessenen Lebensmittel. */
+    suspend fun details(foodIds: Collection<Long>): Map<Long, NutrientDetails> =
+        foods.foodDao().byIds(foodIds.distinct()).associate { it.id to it.details }
+
     /** Legt ein eigenes Lebensmittel an oder ändert es (id != 0). Ungültige Angaben werfen mit anzeigbarer Meldung. */
     suspend fun saveCustom(food: CustomFoodEntity): Long {
         require(food.name.isNotBlank()) { "Bitte gib einen Namen ein." }
@@ -60,6 +67,6 @@ class FoodRepository(private val foods: FoodDatabase, private val dao: Nutrition
 
     suspend fun deleteCustom(id: Long) = dao.deleteCustomFood(id)
 
-    private fun FoodEntity.toItem() = FoodItem(name, brand, per100, portionG?.toDouble(), foodId = id)
+    private fun FoodEntity.toItem() = FoodItem(name, brand, per100, portionG?.toDouble(), foodId = id, details = details)
     private fun CustomFoodEntity.toItem() = FoodItem(name, "", per100, portionG, customFoodId = id)
 }

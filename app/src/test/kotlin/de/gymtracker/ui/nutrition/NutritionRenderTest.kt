@@ -28,6 +28,7 @@ import de.gymtracker.core.nutrition.CalorieTarget
 import de.gymtracker.core.nutrition.CheckIn
 import de.gymtracker.core.nutrition.CheckInStatus
 import de.gymtracker.core.nutrition.Meal
+import de.gymtracker.core.nutrition.NutrientDetails
 import de.gymtracker.core.nutrition.Nutrients
 import de.gymtracker.core.time.minusDays
 import de.gymtracker.core.time.today as currentDay
@@ -114,6 +115,17 @@ class NutritionRenderTest {
 
     @Test
     fun amount() = render("menge") { AmountContent("Hafer Flocken", "", oats, 60.0, listOf("1 Portion" to 50.0, "100 g" to 100.0, "Zuletzt" to 60.0), "Eintragen", {}) }
+
+    @Test
+    fun amountWithQuality() = render("menge-ampel") {
+        Column {
+            listOf(
+                Triple("Hafer Flocken", oats, NutrientDetails(0.7, 1.2, 10.0, 0.02)),
+                Triple("Hühnerei roh", Nutrients(135.0, 13.2, 0.3, 9.0), NutrientDetails(0.3, 2.4, 0.0, 0.36)),
+                Triple("Nutella", Nutrients(539.0, 6.3, 57.5, 30.9), NutrientDetails(56.3, 10.6, null, 0.11)),
+            ).forEach { (name, n, d) -> AmountContent(name, "", n, 60.0, emptyList(), "Eintragen", {}, details = d) }
+        }
+    }
 
     private fun coach(status: CheckInStatus, headline: String, reasons: List<String>, proposal: CalorieTarget?) = @Composable {
         val now = currentDay()

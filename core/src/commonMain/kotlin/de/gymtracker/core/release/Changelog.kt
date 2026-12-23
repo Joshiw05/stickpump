@@ -28,6 +28,12 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("4.4.0", listOf(
+            "Nährwert-Ampel beim Eintragen von Lebensmitteln, nach dem Scan und in der Suche, immer mit Begründung",
+            "\"Alle Nährwerte\" zeigt auch Zucker, gesättigtes Fett, Ballaststoffe und Salz für die gewählte Menge",
+            "Dashboard: Karte \"Körperzusammensetzung\" mit Fettanteil, geschätzter Muskelmasse und Detailseite (Freigabe der neuen Werte nötig)",
+            "Animationen überarbeitet: Kniebeugen zu Kasten und Bank, Kabelrudern, hintere Schulter, Aufrechtrudern",
+        )),
         ReleaseNote("4.3.0", listOf(
             "Dashboard: Schritte-Karte aus Health Connect mit Tagesziel und den letzten 7 Tagen (nur Android)",
             "Trainingspläne als .stickpump-Datei teilen und nach einer Vorschau importieren",

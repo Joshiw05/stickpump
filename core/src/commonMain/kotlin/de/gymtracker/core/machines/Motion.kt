@@ -149,6 +149,8 @@ data class MotionSpec(
     val pinElbow: Boolean = false,
     /** FRONT: zweiter, gespiegelter Turm mit Gewichtsstapel (Kabelzug mit beiden Armen). */
     val twinStack: Boolean = false,
+    /** Maschinenseil: Kabelende am Turm; von dort läuft das Seil senkrecht zu den beweglichen Gewichten, damit das Kabel am Stapel hängt. */
+    val stackRope: Pt? = null,
 ) {
     private val handsMove get() = handA != handB || handMid != null
     private val feetMove get() = footA != footB || footMid != null
@@ -422,6 +424,13 @@ object MotionEngine {
             if (s.mirror && spec.view == MotionView.FRONT && !(singleArm(spec) && s.follow == Follow.HAND)) drawShape(out, s, pose, poseA, mirrored = true)
         }
         drawCable(out, spec, pose, p)
+        val rope = spec.stackRope
+        if (rope != null && sx != null) {
+            val ix = if (rope.x < sx) sx - 2.8f else sx + 2.8f
+            val topY = FLOOR_Y - 1.6f - 6 * 2.6f - 9f * p
+            out += DrawItem.Seg(rope.x, rope.y, ix, rope.y, 0.8f, DrawRole.MACHINE_MOVING)
+            out += DrawItem.Seg(ix, rope.y, ix, topY, 0.8f, DrawRole.MACHINE_MOVING)
+        }
         when (spec.view) {
             MotionView.SIDE -> drawSide(out, spec, pose)
             MotionView.FRONT -> drawFront(out, spec, pose)

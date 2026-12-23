@@ -10,6 +10,8 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
+import de.gymtracker.core.nutrition.FoodKind
+import de.gymtracker.core.nutrition.NutrientDetails
 import de.gymtracker.core.nutrition.Nutrients
 
 /**
@@ -26,10 +28,20 @@ data class FoodEntity(
     val proteinTenths: Int,
     val carbsTenths: Int,
     val fatTenths: Int,
+    val sugarTenths: Int?,
+    val saturatedFatTenths: Int?,
+    val fiberTenths: Int?,
+    val saltHundredths: Int?,
+    /** Position in [FoodKind]. */
+    val kind: Int,
     val portionG: Int?,
     val rank: Int,
 ) {
     val per100: Nutrients get() = Nutrients(kcal.toDouble(), proteinTenths / 10.0, carbsTenths / 10.0, fatTenths / 10.0)
+    val details: NutrientDetails
+        get() = NutrientDetails(
+            sugarTenths?.div(10.0), saturatedFatTenths?.div(10.0), fiberTenths?.div(10.0), saltHundredths?.div(100.0), FoodKind.entries[kind],
+        )
 
     companion object { const val BLS_BASE = 100_000_000_000_000L }
 }
@@ -59,6 +71,9 @@ interface FoodDao {
 
     @Query("SELECT * FROM food WHERE id = :id")
     suspend fun byId(id: Long): FoodEntity?
+
+    @Query("SELECT * FROM food WHERE id IN (:ids)")
+    suspend fun byIds(ids: List<Long>): List<FoodEntity>
 }
 
 /** Nur lesend und getrennt von den Nutzerdaten, damit Sicherungen klein bleiben. */
@@ -69,7 +84,7 @@ abstract class FoodDatabase : RoomDatabase() {
 
     companion object {
         /** Bei neuen Daten zusammen mit `--version` von `build_foods.py` erhöhen, dann wird die alte Kopie ersetzt. */
-        const val VERSION = 1
+        const val VERSION = 2
     }
 }
 

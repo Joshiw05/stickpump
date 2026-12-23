@@ -735,6 +735,16 @@ Nie ausgeführt: alles oben auf einem echten iPhone, der Release-Job für iOS un
 - Merge und Release von Joshua freigegeben. Version 4.1.0-beta (versionCode 32), CHANGELOG, `Changelog.kt` und README angepasst.
 - Nach dem Release prüfen: APK und IPA am Release, `altstore.json` auf main. Danach fehlt der erste Test auf echten Geräten.
 
+## Nährwert-Ampel und alle Nährwerte (22.12.2026)
+Erledigt:
+- `FoodQualityRater` in `:core`: Pluspunkte für Eiweiß (je 100 kcal, ab 6 und 9,9 g) und Ballaststoffe, Minuspunkte für Zucker, gesättigtes Fett und Salz. Kohlenhydrate und wenig Eiweiß zählen nie negativ. Grenzen und Quellen in `docs/DATA_SOURCES.md`.
+- `foods.db` Version 2 (26 statt 24 MB) mit Zucker, gesättigtem Fett, Ballaststoffen, Salz und Lebensmittelart. Die App ersetzt ihre alte Kopie beim Update von selbst, das Tagebuch ist nicht betroffen.
+- Mengen-Dialog nach Scan, Suche und "Zuletzt gegessen": farbiger Streifen mit Etikett und Begründung, "Alle Nährwerte" für die gewählte Menge. Vorschau von Joshua freigegeben.
+- Keine Ampel, wenn Zucker, gesättigtes Fett oder Salz fehlen, bei Alkohol, Wasser, Kaffee und Light-Getränken und bei eigenen Lebensmitteln.
+
+Geprüft: Prototyp der Regeln gegen den Nutri-Score von 131.302 deutschen Produkten, 1,4 % grob falsch (A/B rot oder D/E grün). Nur mit Kalorien und Makros waren es 16,3 %.
+Offen: Tagessumme der weiteren Nährwerte und Eingabe bei eigenen Lebensmitteln (Backlog). Nie auf einem Gerät gelaufen.
+
 ## Eigene Lebensmittel exportieren (22.12.2026)
 Erledigt:
 - Einstellungen > Ernährung > "Eigene Lebensmittel": alles vorausgewählt, Abwahl je Eintrag, Weitergabe über das Teilen-Menü oder "Als Datei speichern". Vorschau-Variante B, von Joshua gewählt.
@@ -819,6 +829,12 @@ Offen: Ob die Waagen-App (vermutlich Withings) die Werte wirklich in Health Conn
 
 Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf der Uhr.
 - Übungsliste auf Krafttraining beschränkt (Entscheidung Joshua): zusätzlich alle 123 Dehn- und 45 Plyometrik-Übungen aus dem Seed entfernt (Seed jetzt 670). Bereits installierte Apps behalten angelegte Übungen. Neu: Der Seeder (SEED_VERSION 11) löscht entfernte Seed-Übungen beim Start, aber nur unberührte: nicht eigen, nicht archiviert, ohne Notiz und Video und nirgends benutzt (Verlauf, Tausch, Pläne, Cardio-Log, Maschinen im Gym-Profil). Beim Import alter Sicherungen und geteilter Pläne entstehen fehlende Übungen als eigene Übung und bleiben damit erhalten. Test `cleanupRemovesOnlyUntouchedDroppedSeedExercises` (nicht gelaufen, CI).
+
+## Animationsprüfung, Fortsetzung (23.12.2026, nach Release 4.3.0)
+- box_squat: Kasten und Bank getrennt. `box_squat` (Kasten) und `box_squat_chains` (Ketten vom Boden); `bench_squat` (Flachbank mit Beinen, Langhantel), `bench_squat_front` (Frontstange), `bench_squat_db` (Kurzhanteln hängen an den gestreckten Armen), `bench_squat_goblet` (Hantel senkrecht vor der Brust). Neu im Seed: Goblet Squat To A Bench (SEED_VERSION 12). Entfernt: Box Squat with Bands, Reverse Band Box Squat, Upright Row - With Bands (Seed jetzt 668). cable_row: Seil zum Stapel, neu `cable_row_high_kneeling` (kniend am hohen Kabel) und `cable_row_rear_delt` (stehend am Kabelturm, Seil zum Gesicht); Upright Cable Row läuft unter `upright_row` (Ellbogen nach hinten, Rolle ganz unten am Turm).
+
+## Beta 4.4.0 (23.12.2026)
+Nährwert-Ampel (PR 22), Körperzusammensetzung (PR 23) und überarbeitete Animationen (PR 28), versionCode 35, von Joshua zur Übernahme freigegeben. Beide Teile liefen noch nie auf einem Gerät.
 
 ## Beta 4.3.0 (23.12.2026)
 Gemeinsame Version: Uhr-Verbesserungen (PR 20), Lebensmittel-Export, Plan-Teilen und Scan-Fenster (PR 18), Schritte-Karte (PR 21), Animationen und Übungsliste (PR 24).

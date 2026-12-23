@@ -2,6 +2,7 @@ package de.gymtracker.ui.nutrition
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Handler
 import android.os.Looper
 import android.view.PixelCopy
@@ -37,6 +38,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 
 /** Bedient die ganze App: wechseln, abbrechen, einrichten, suchen, eintragen, Coach, zurück. */
 @RunWith(RobolectricTestRunner::class)
@@ -104,7 +106,15 @@ class NutritionFlowTest {
             waitFor("Kölln")
             scenario.shot("suche")
             rule.onAllNodesWithText("Hafer", substring = true)[1].performClick()
-            waitFor("Eintragen")
+            waitFor("Hochwertig")
+            waitFor("Alle Nährwerte")
+            tap("Alle Nährwerte")
+            waitFor("davon Zucker")
+            // Das Blatt liegt in einem eigenen Fenster, scenario.shot sieht es nicht.
+            val sheet = ShadowDialog.getLatestDialog().window!!.decorView
+            val bitmap = Bitmap.createBitmap(sheet.width, sheet.height, Bitmap.Config.ARGB_8888)
+            rule.runOnUiThread { sheet.draw(Canvas(bitmap)) }
+            File("build/ui-previews/app-menge-alle-naehrwerte.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
             tap("Eintragen")
             waitFor("Zuletzt gegessen")
             rule.onNodeWithContentDescription("Zurück").performClick()
