@@ -19,11 +19,11 @@ sealed interface UpdateStatus {
 }
 
 object UpdateCheck {
-    /** Nur der Host der eigenen Releases ist als Download erlaubt (Schutz vor manipulierten Antworten). */
-    private val ALLOWED_PREFIX = "https://github.com/Joshiw05/stickpump/releases/download/"
+    /** Nur die eigenen Releases sind als Download erlaubt (Schutz vor manipulierten Antworten). Android und iPhone haben je ein Repo. */
+    fun repoFor(suffix: String): String = if (suffix == ".ipa") "Joshiw05/stickpump-ios" else "Joshiw05/stickpump"
 
     /** [suffix] ist die Dateiendung der Plattform, z. B. ".apk". */
-    fun isTrustedUrl(url: String, suffix: String): Boolean = url.startsWith(ALLOWED_PREFIX) && url.endsWith(suffix)
+    fun isTrustedUrl(url: String, suffix: String): Boolean = url.startsWith("https://github.com/${repoFor(suffix)}/releases/download/") && url.endsWith(suffix)
 
     /** Neuestes installierbares Release (kein Entwurf, vertrauenswürdige Datei) im Vergleich zur installierten Version. */
     fun evaluate(current: String, releases: List<RemoteRelease>, suffix: String = ".apk"): UpdateStatus {
