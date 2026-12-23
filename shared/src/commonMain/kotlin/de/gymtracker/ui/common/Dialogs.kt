@@ -2,7 +2,8 @@ package de.gymtracker.ui.common
 
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.AlertDialog as Material3AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
@@ -35,7 +36,7 @@ fun AlertDialog(
     tonalElevation: androidx.compose.ui.unit.Dp = AlertDialogDefaults.TonalElevation,
     properties: DialogProperties = DialogProperties(),
 ) {
-    val imeVisible = WindowInsets.isImeVisible
+    val imeVisible = isImeVisible()
     val focus = LocalFocusManager.current
     Material3AlertDialog(
         onDismissRequest = { if (imeVisible) focus.clearFocus() else onDismissRequest() },
@@ -62,7 +63,7 @@ fun AlertDialog(
 @OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun rememberKeyboardAwareSheetState(skipPartiallyExpanded: Boolean = false): androidx.compose.material3.SheetState {
-    val imeVisible = androidx.compose.runtime.rememberUpdatedState(WindowInsets.isImeVisible)
+    val imeVisible = androidx.compose.runtime.rememberUpdatedState(isImeVisible())
     val focus = LocalFocusManager.current
     return androidx.compose.material3.rememberModalBottomSheetState(
         skipPartiallyExpanded = skipPartiallyExpanded,
@@ -74,3 +75,7 @@ fun rememberKeyboardAwareSheetState(skipPartiallyExpanded: Boolean = false): and
         },
     )
 }
+
+/** Ist die Tastatur offen? Läuft auf Android und iOS, anders als `WindowInsets.isImeVisible`. */
+@Composable
+private fun isImeVisible(): Boolean = WindowInsets.ime.getBottom(LocalDensity.current) > 0
