@@ -110,7 +110,7 @@ class ExerciseSeeder(
         const val PREFS = "seed"
         const val ASSET_FILE = "exercises.json"
         /** Bei neuen Seed-Daten erhöhen. Der Import ergänzt fehlende Übungen und räumt unberührte, entfernte Seed-Übungen auf. */
-        const val SEED_VERSION = 11
+        const val SEED_VERSION = 12
         private const val KEY_VERSION = "exercise_seed_version"
 
         fun parse(json: String): List<SeedExercise> =
