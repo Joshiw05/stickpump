@@ -28,6 +28,13 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("4.5.0", listOf(
+            "Nährwerte direkt eintragen: Kalorien und Makros der Portion ohne ein Lebensmittel anzulegen",
+            "Körperdaten: Messungen mit nur Magermasse, Wasser, Knochen oder Grundumsatz zeigen jetzt ihre Werte",
+            "Der Coach zeigt im Gewichtsdiagramm die letzte Messung des Tages wie das Dashboard",
+            "Zahlen mit Dezimalkomma statt Punkt, Übungsnamen in den Levels auf Deutsch, Wochenbeschriftung unter den Säulen nicht mehr abgeschnitten",
+            "Ein Tipp neben ein Fenster schließt bei offener Tastatur zuerst die Tastatur",
+        )),
         ReleaseNote("4.4.0", listOf(
             "Nährwert-Ampel beim Eintragen von Lebensmitteln, nach dem Scan und in der Suche, immer mit Begründung",
             "\"Alle Nährwerte\" zeigt auch Zucker, gesättigtes Fett, Ballaststoffe und Salz für die gewählte Menge",

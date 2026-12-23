@@ -7,7 +7,7 @@ Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
 
 ## Download
 <!-- latest-start -->
-**[Neueste Beta-APK 4.4.0 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 4.4.0 Beta vom 2026-12-23, signiert, Android 8 oder neuer)
+**[Neueste Beta-APK 4.5.0 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 4.5.0 Beta vom 2026-12-23, signiert, Android 8 oder neuer)
 <!-- latest-end -->
 
 Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases).

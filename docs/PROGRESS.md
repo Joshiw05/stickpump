@@ -834,6 +834,9 @@ Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf 
 ## Animationsprüfung, Fortsetzung (23.12.2026, nach Release 4.3.0)
 - box_squat: Kasten und Bank getrennt. `box_squat` (Kasten) und `box_squat_chains` (Ketten vom Boden); `bench_squat` (Flachbank mit Beinen, Langhantel), `bench_squat_front` (Frontstange), `bench_squat_db` (Kurzhanteln hängen an den gestreckten Armen), `bench_squat_goblet` (Hantel senkrecht vor der Brust). Neu im Seed: Goblet Squat To A Bench (SEED_VERSION 12). Entfernt: Box Squat with Bands, Reverse Band Box Squat, Upright Row - With Bands (Seed jetzt 668). cable_row: Seil zum Stapel, neu `cable_row_high_kneeling` (kniend am hohen Kabel) und `cable_row_rear_delt` (stehend am Kabelturm, Seil zum Gesicht); Upright Cable Row läuft unter `upright_row` (Ellbogen nach hinten, Rolle ganz unten am Turm).
 
+## Beta 4.5.0 (23.12.2026)
+Fehlerbehebungen und „Nährwerte direkt eintragen“ (PR 35), versionCode 36, von Joshua freigegeben (Variante A). Android-Prüfung auf GitHub grün (baut und testet); nie auf Gerät gelaufen. Coach: Anzeige zeigt letzte Tagesmessung, Berechnung bleibt beim Tagesmittel. README-Screenshots nicht aktualisiert, hier lässt sich die App nicht starten.
+
 ## Beta 4.4.0 (23.12.2026)
 Nährwert-Ampel (PR 22), Körperzusammensetzung (PR 23) und überarbeitete Animationen (PR 28), versionCode 35, von Joshua zur Übernahme freigegeben.
 
