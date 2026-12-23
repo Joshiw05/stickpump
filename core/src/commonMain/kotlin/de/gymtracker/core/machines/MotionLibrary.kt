@@ -154,12 +154,6 @@ object MotionLibrary {
                     handA = p(58, 42), handB = p(37, 45), footA = foot, footB = foot, stackX = 88f, stackRope = p(82, 44),
                     shapes = rowBench + listOf(link(82, 44, Follow.HAND, 1.0), dot(58, 42, 1.9, Follow.HAND)),
                 )
-                // Seil zum Gesicht (Rear-Delt Row, Row to Neck): aufrecht sitzend, Kabel auf Schulterhöhe, Ellbogen weit außen.
-                list += MotionSpec(
-                    id = "cable_row_rear_delt", focus = Focus.ARM, hip = hip, torso = -85f, torsoB = -92f,
-                    handA = p(56, 31), handB = p(46, 27.5f), footA = foot, footB = foot, stackX = 88f, stackRope = p(82, 31), elbowOut = true,
-                    shapes = rowBench + listOf(link(82, 31, Follow.HAND, 1.0), dot(56, 31, 1.9, Follow.HAND)),
-                )
                 // Kniend am hohen Kabel: beide Knie auf der Matte, Zug von oben vorn zur Brust, Ellbogen nach hinten.
                 val kHip = p(44, 51.5f)
                 list += MotionSpec(

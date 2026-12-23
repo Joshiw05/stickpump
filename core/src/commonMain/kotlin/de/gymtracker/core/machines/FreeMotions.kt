@@ -186,7 +186,10 @@ internal object FreeMotions {
         }
         // Frontheben: Arm fast gestreckt, Hand auf einem Kreisbogen um die Schulter bis auf Schulterhöhe.
         l += spec("front_raise", STAND, -90f, p(47.5f, 38.2f), p(68.3f, 15.5f), handMid = p(65.7f, 36.75f))
-        l += spec("upright_row", STAND, -90f, p(48, 37), p(50, 19)).copy(elbowOut = true)
+        // Aufrechtrudern: die Ellbogen führen nach oben und zeigen dabei nach hinten außen; am Kabelturm läuft die Rolle ganz unten.
+        l += spec("upright_row", STAND, -90f, p(48, 37), p(50, 19), cableAnchor = p(92, 62))
+        // Rear-Delt-Row mit Seil / Row to Neck: stehend am Kabelturm auf Schulterhöhe, Seil zum Gesicht, Ellbogen hoch und außen.
+        l += spec("cable_row_rear_delt", STAND, -90f, p(67, 19), p(55, 17.5f), cableAnchor = p(92, 19)).copy(elbowOut = true)
         // Trizepsdrücken am Kabel: Ellbogen bleibt seitlich am Körper, nur der Unterarm bewegt sich.
         l += spec(
             "pushdown", STAND, -90f, p(53.1f, 18.6f), p(47.5f, 37.8f), handMid = p(63.3f, 29.8f), elbowDir = 1,
