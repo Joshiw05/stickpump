@@ -6,7 +6,9 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
-## Unveröffentlicht
+## 4.4.0 Beta (2026-12-23)
+
+Neue Nährwert-Ampel beim Eintragen von Lebensmitteln, nach dem Barcode-Scan und in der Suche: Grün, Gelb oder Rot mit Begründung. Eiweiß und Ballaststoffe zählen positiv, Zucker, gesättigtes Fett und Salz negativ, viele Kohlenhydrate allein nicht. "Alle Nährwerte" zeigt zusätzlich Zucker, gesättigtes Fett, Ballaststoffe und Salz für die gewählte Menge. Eigene Lebensmittel, Alkohol und Getränke ohne Kalorien bekommen keine Ampel. Die Lebensmitteldatenbank ist dafür rund 2 MB größer, dein Tagebuch bleibt unverändert
 
 Neue Karte „Körperzusammensetzung“ im Dashboard unter „Überblick“: Fettanteil und geschätzte Muskelmasse mit Veränderung zur Messung davor und ein Balken für Muskeln, Fett und Knochen. Ein Tipp öffnet die Detailseite mit Verlauf, BMI, Grundumsatz, Magermasse, Knochenmasse und Körperwasser. Die Werte kommen aus Health Connect, sofern deine Waagen-App sie dort ablegt. Beim ersten Mal fragt die App die zusätzlichen Berechtigungen an. Muskelmasse ist Magermasse minus Knochenmasse und als geschätzt markiert. Viszeralfett gibt es in Health Connect nicht. Apple Health liefert nur die Magermasse. Die Karte lief bisher noch nie auf einem Gerät
 
