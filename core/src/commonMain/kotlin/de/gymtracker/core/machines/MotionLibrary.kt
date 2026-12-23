@@ -147,7 +147,7 @@ object MotionLibrary {
                 val foot = p(58, 60)
                 list += MotionSpec(
                     id = "cable_row", focus = Focus.ARM, hip = hip, torso = -70f, torsoB = -96f,
-                    handA = p(58, 42), handB = p(37, 45), footA = foot, footB = foot, stackX = 88f,
+                    handA = p(58, 42), handB = p(37, 45), footA = foot, footB = foot, stackX = 88f, stackRope = p(82, 44),
                     shapes = listOf(
                         pad(14, 56.4f, 40, 56.4f), line(18, 57.5f, 18, MotionEngine.FLOOR_Y, 2.0), line(36, 57.5f, 36, MotionEngine.FLOOR_Y, 2.0),
                         pad(61, 51, 61, 65), line(61, 65, 71, MotionEngine.FLOOR_Y, 1.8), line(14, MotionEngine.FLOOR_Y, 72, MotionEngine.FLOOR_Y, 1.8),
