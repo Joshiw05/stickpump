@@ -79,7 +79,7 @@ Die Play-Version wird als **bezahlte App** angelegt. Das Trinkgeld über Play Bi
   Mögliche Wege (alle vor Beginn der 14 Tage selbst probieren): (a) Sonderpreis 0 € (Aktionen dauern 1–14 Tage, 30 Tage Pause, daher für 14 Tage Test knapp);
   (b) Promo-Codes (bis 500 pro Quartal und App; ob sie im reinen Closed Test wirken, ist nicht dokumentiert); (c) Tester zahlen den Preis (Rückerstattung innerhalb 2 Std. möglich, danach nur über dich).
   Alternative: ein zweiter, kostenloser Test-Eintrag mit eigenem Paketnamen ist sinnlos, weil die 12-Tester-Pflicht für die echte App gilt.
-- **Preis:** offen (Joshua). Preis je Land setzt Play automatisch um; Preis lässt sich später ändern.
+- **Preis:** einmalig 6,99 € (Entscheidung Joshua, 23.12.2026, gleich in beiden Stores). Play rechnet den Preis je Land um; er lässt sich später ändern.
 - **Datenschutz/Support:** Webseite stickpump.de statt GitHub Pages (eigener Thread); die URL kommt ins Store-Listing und in Health Connect. Dieselbe Seite für beide Stores.
 - Das Trinkgeld (Play Billing, Berechtigung `BILLING`) wird nicht gebaut.
 
