@@ -844,3 +844,5 @@ Ab jetzt wird Android sofort veröffentlicht. iOS wird getrennt im eigenen Repo 
 - `AppleHealthGateway`: `stepsPermission`, `readDailySteps` per `HKStatisticsCollectionQuery`; Schritte haben eine eigene Anfrage-Abfrage, die Freigabe für Gewicht und Körperfett bleibt unverändert.
 - Der Gradle-Build lief in der Sandbox nicht (Kotlin-Build-Tools 2.3.21 nicht ladbar), `:shared:compileKotlinIosArm64` und die iOS-CI sind offen.
 - Offen: `NSHealthShareUsageDescription` in `iosApp/project.yml` um "Schritte" ergänzen (wartet auf den Umzug nach stickpump-ios).
+## Lizenz: Alle Rechte vorbehalten (2026-12-23)
+- LICENSE, README, Lizenzseite und DATA_SOURCES.md auf „Alle Rechte vorbehalten“ umgestellt (Joshua). Bis 4.4.0 veröffentlichte Stände bleiben MIT (`docs/LICENSE-MIT-bis-4.4.0.txt`), Git-Verlauf unverändert. Drittlizenzen unberührt. Nicht kompiliert (nur eine Textzeile in `LicensesScreen.kt`).
