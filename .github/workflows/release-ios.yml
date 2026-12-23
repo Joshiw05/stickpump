@@ -1,5 +1,6 @@
-# Baut nach grünen iOS-Tests die unsignierte IPA und legt sie als Artefakt am Lauf ab. Von Hand: Actions > Release IPA > Run workflow.
-# iPhone-Releases kommen in ein eigenes Repo (Stickpump iOS). Bis der Weg dorthin steht, veröffentlicht dieser Ablauf nichts.
+# Baut nach grünen iOS-Tests die unsignierte IPA, legt sie als Artefakt ab und veröffentlicht sie im Repo Joshiw05/stickpump-ios.
+# Von Hand: Actions > Release IPA > Run workflow. Secret IOS_REPO_TOKEN: Fine-grained Token nur für stickpump-ios, Contents: Read and write.
+# Ohne das Secret bleibt es beim Artefakt.
 name: Release IPA
 on:
   workflow_dispatch:
@@ -11,7 +12,7 @@ on:
         description: Commit der Version
         required: true
 permissions:
-  contents: read
+  contents: write # schreibt altstore.json auf main
 concurrency:
   group: release-ios-${{ inputs.version }}
   cancel-in-progress: false
@@ -40,3 +41,57 @@ jobs:
           name: Stickpump-${{ inputs.version }}-ipa
           path: iosApp/Stickpump-unsigned.ipa
           if-no-files-found: error
+      - name: Release im iOS-Repo anlegen
+        env:
+          IOS_REPO_TOKEN: ${{ secrets.IOS_REPO_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -z "${IOS_REPO_TOKEN:-}" ]; then echo "::warning::IOS_REPO_TOKEN fehlt, IPA bleibt nur Artefakt"; exit 0; fi
+          export GH_TOKEN="$IOS_REPO_TOKEN"
+          repo=Joshiw05/stickpump-ios
+          mv iosApp/Stickpump-unsigned.ipa "Stickpump-$VERSION.ipa"
+          awk -v v="$VERSION" '$0 ~ "^## "v" " {f=1; next} /^## / {f=0} f' CHANGELOG.md | sed '/./,$!d' > notes.md
+          {
+            echo
+            echo "---"
+            echo
+            echo "- **iPhone:** unsignierte IPA für Sideloadly oder AltStore, [Anleitung](https://github.com/$repo#installation)"
+            echo "- **Android:** [Stickpump $VERSION](https://github.com/Joshiw05/stickpump/releases/tag/v$VERSION)"
+            echo "- **Alle Änderungen:** [CHANGELOG.md](https://github.com/Joshiw05/stickpump/blob/main/CHANGELOG.md)"
+          } >> notes.md
+          if gh release view "v$VERSION" --repo "$repo" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" "Stickpump-$VERSION.ipa" --repo "$repo" --clobber
+          else
+            gh release create "v$VERSION" "Stickpump-$VERSION.ipa" --repo "$repo" --title "Stickpump iOS $VERSION Beta" --notes-file notes.md --prerelease
+          fi
+          # Neueste Version als Latest und Download-Block der iOS-README aktualisieren.
+          newest=$(gh release list --repo "$repo" --limit 100 --json tagName --jq '.[].tagName' | sed 's/^v//' | sort -V | tail -1)
+          gh release edit "v$newest" --repo "$repo" --prerelease=false --latest
+          date=$(gh release view "v$newest" --repo "$repo" --json publishedAt --jq '.publishedAt[0:10]')
+          gh api "repos/$repo/contents/README.md" --jq '.content' | base64 -d > ios-readme.md
+          python3 - "$newest" "$date" <<'PY'
+          import re,sys
+          v,d=sys.argv[1:3]
+          r=open('ios-readme.md',encoding='utf-8').read()
+          new=("<!-- latest-start -->\n"
+               f"**[Neueste Version {v} herunterladen](https://github.com/Joshiw05/stickpump-ios/releases/latest)** "
+               f"(Version {v} Beta vom {d}, unsigniert, iOS 16 oder neuer)\n"
+               "<!-- latest-end -->")
+          open('ios-readme.md','w',encoding='utf-8').write(re.sub(r"<!-- latest-start -->.*?<!-- latest-end -->",lambda m:new,r,flags=re.S))
+          PY
+          sha=$(gh api "repos/$repo/contents/README.md" --jq .sha)
+          gh api -X PUT "repos/$repo/contents/README.md" -f message="README auf Version $newest aktualisiert" -f content="$(base64 -w0 ios-readme.md)" -f sha="$sha" >/dev/null
+          # AltStore-Quelle (bleibt im Hauptrepo, damit sie in AltStore nicht neu hinzugefügt werden muss).
+          gh api "repos/$repo/releases?per_page=100" | python3 scripts/altstore_source.py
+      - name: AltStore-Quelle auf main schreiben
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add altstore.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "AltStore-Quelle auf Version ${{ inputs.version }} aktualisiert"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break || sleep 5; done

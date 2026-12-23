@@ -1,4 +1,6 @@
-"""Schreibt die AltStore-Quelle altstore.json aus den GitHub-Releases (JSON von `gh api repos/…/releases` auf stdin).
+"""Schreibt die AltStore-Quelle altstore.json aus den GitHub-Releases von Joshiw05/stickpump-ios (JSON von `gh api repos/Joshiw05/stickpump-ios/releases` auf stdin).
+
+Die Datei bleibt im Hauptrepo, damit die einmal hinzugefügte Quelle in AltStore weiter gilt. Nur die Downloads liegen im iOS-Repo.
 
 Rechte und Begründungen kommen aus dem iOS-Projekt, denn AltStore verweigert die Installation, wenn sie nicht zur IPA passen.
 Format: https://faq.altstore.io/developers/make-a-source
@@ -7,7 +9,7 @@ import json, plistlib, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = "https://github.com/Joshiw05/stickpump"
+REPO = "https://github.com/Joshiw05/stickpump-ios"
 RAW = "https://raw.githubusercontent.com/Joshiw05/stickpump/main"
 ICON = f"{RAW}/iosApp/Sources/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
 

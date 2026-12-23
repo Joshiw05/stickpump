@@ -31,7 +31,7 @@ abstract class Updater {
     /** Installiert das Release oder öffnet den Download. [onProgress] bekommt 0 bis 1 oder -1, wenn die Größe unbekannt ist. */
     abstract suspend fun install(release: RemoteRelease, onProgress: (Float) -> Unit)
 
-    suspend fun check(current: String): UpdateStatus = UpdateCheck.evaluate(current, parseReleases(get(RELEASES_URL), suffix), suffix)
+    suspend fun check(current: String): UpdateStatus = UpdateCheck.evaluate(current, parseReleases(get("https://api.github.com/repos/${UpdateCheck.repoFor(suffix)}/releases?per_page=30"), suffix), suffix)
 
     protected fun httpError(code: Int) = UpdateException(
         when (code) {
@@ -40,8 +40,6 @@ abstract class Updater {
             else -> "GitHub hat mit Fehler $code geantwortet."
         },
     )
-
-    private companion object { const val RELEASES_URL = "https://api.github.com/repos/Joshiw05/stickpump/releases?per_page=30" }
 }
 
 /** Liest die Antwort von GitHub und nimmt je Release die Datei mit der Endung [suffix]. */
