@@ -1,5 +1,6 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -50,7 +51,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
 import de.gymtracker.core.nutrition.Meal
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.core.time.minusDays
 import de.gymtracker.core.time.plusDays
 import de.gymtracker.core.time.today
@@ -148,7 +149,7 @@ fun TodayContent(state: TodayState, onMove: (Int) -> Unit, onAdd: (Meal) -> Unit
                     // Der Pfeil sitzt mittig in seiner 48-dp-Fläche, so schließt er optisch mit dem Titel ab.
                     Row(Modifier.offset(x = (-12).dp), verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { onMove(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Vorheriger Tag") }
-                        Text(state.day.format(GermanDate.weekdayShort), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(state.day.format(LocalizedDate.weekdayShort), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         IconButton(onClick = { onMove(1) }, enabled = state.day < state.today) {
                             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Nächster Tag")
                         }
@@ -234,7 +235,7 @@ private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Un
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(e.name, style = MaterialTheme.typography.bodyMedium)
-                    Text("${NumberInput.formatWeight(e.amountG).replace('.', ',')} g", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${NumberInput.formatWeight(e.amountG).localDecimal()} g", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text("${e.per100.forAmount(e.amountG).kcal.roundToInt()} kcal", style = MaterialTheme.typography.bodyMedium)
             }

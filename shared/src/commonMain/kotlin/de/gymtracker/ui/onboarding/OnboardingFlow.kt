@@ -8,6 +8,8 @@ enum class OnboardingPage(
     /** "Überspringen" springt nur über diesen einen Schritt. */
     val skippable: Boolean,
 ) {
+    /** Sprache der App, vorbelegt mit der Gerätesprache. */
+    LANGUAGE(skippable = false),
     WELCOME(skippable = true),
     /** Direkt nach der Begrüßung: Wer eine Sicherung zurückholt, braucht die übrigen Schritte nicht. */
     RESTORE(skippable = true),

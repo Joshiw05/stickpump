@@ -74,7 +74,7 @@ import de.gymtracker.core.health.MetricChange
 import de.gymtracker.core.health.PhaseDetector
 import de.gymtracker.core.health.PhaseType
 import de.gymtracker.core.model.WeightUnit
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.LocalWeightUnit
 import de.gymtracker.ui.theme.appColors
@@ -83,7 +83,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format
 import kotlinx.datetime.format.DateTimeFormat
 
-private fun day(d: Long, f: DateTimeFormat<LocalDate> = GermanDate.compact) = LocalDate.fromEpochDays(d).format(f)
+private fun day(d: Long, f: DateTimeFormat<LocalDate> = LocalizedDate.compact) = LocalDate.fromEpochDays(d).format(f)
 private fun num(v: Double, digits: Int = 1) = NumberInput.formatDecimals(v, digits)
 private fun signed(v: Double, digits: Int = 1) = (if (v > 0) "+" else if (v < 0) "−" else "±") + num(abs(v), digits)
 
@@ -223,7 +223,7 @@ private fun PhaseChartCard(state: BodyAnalysisState, unit: WeightUnit) {
                 }
                 xTicks.forEachIndexed { i, t ->
                     val d = t / DAY_MS
-                    val layout = measurer.measure(day(d, if (d1 - d0 > 300) GermanDate.monthYear else GermanDate.dayMonth), labelStyle)
+                    val layout = measurer.measure(day(d, if (d1 - d0 > 300) LocalizedDate.monthYear else LocalizedDate.dayMonth), labelStyle)
                     val cx = x(d)
                     val lx = when (i) {
                         0 -> cx
@@ -485,8 +485,8 @@ private fun ComparisonCard(c: BodyComparison, unit: WeightUnit, state: BodyAnaly
         Text("Vergleich bei ${unit.display(center)} ${unit.symbol}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(6.dp))
         CompareHeader(
-            "${a.stats.span.type.label}\n${day(c.before.firstDay, GermanDate.dayMonth)}–${day(c.before.lastDay)}",
-            "${b.stats.span.type.label}\n${day(c.after.firstDay, GermanDate.dayMonth)}–${day(c.after.lastDay)}",
+            "${a.stats.span.type.label}\n${day(c.before.firstDay, LocalizedDate.dayMonth)}–${day(c.before.lastDay)}",
+            "${b.stats.span.type.label}\n${day(c.after.firstDay, LocalizedDate.dayMonth)}–${day(c.after.lastDay)}",
         )
         CompareRow("Gewicht im Band", "${unit.display(c.before.weightMeanKg)} ${unit.symbol}", "${unit.display(c.after.weightMeanKg)} ${unit.symbol}", null)
         CompareRow("Körperfett", c.bodyFat.before?.let { num(it) + " %" }, c.bodyFat.after?.let { num(it) + " %" }) {

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.progress
 
+import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
@@ -163,7 +164,7 @@ fun LineChart(
     }
 }
 
-private fun fmt(v: Float): String = if (v >= 100 || v % 1f == 0f) v.roundToInt().toString() else ((v * 10).roundToInt() / 10f).toString().replace('.', ',')
+private fun fmt(v: Float): String = if (v >= 100 || v % 1f == 0f) v.roundToInt().toString() else ((v * 10).roundToInt() / 10f).toString().localDecimal()
 
 /** Gleichmäßiger Verlauf zwischen zwei Farben, t in 0..1. */
 fun lerpColor(a: Color, b: Color, t: Float): Color = androidx.compose.ui.graphics.lerp(a, b, t.coerceIn(0f, 1f))

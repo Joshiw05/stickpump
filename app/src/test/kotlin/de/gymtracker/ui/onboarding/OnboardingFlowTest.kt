@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 
 class OnboardingFlowTest {
     private val both = AppPart.entries.toSet()
-    private val start = listOf(OnboardingPage.WELCOME, OnboardingPage.RESTORE, OnboardingPage.PARTS)
+    private val start = listOf(OnboardingPage.LANGUAGE, OnboardingPage.WELCOME, OnboardingPage.RESTORE, OnboardingPage.PARTS)
 
     @Test
     fun partsDecideWhichPagesFollow() {

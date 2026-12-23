@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import de.gymtracker.ui.common.appViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.data.health.HcAvailability
 import de.gymtracker.data.health.HealthSettings
 import de.gymtracker.data.health.HealthSyncRepository
@@ -164,7 +164,7 @@ class HealthViewModel(
     fun dismissMessage() { _ui.value = _ui.value.copy(message = null) }
 
     fun format(ms: Long): String =
-        Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault()).format(GermanDate.dateTime)
+        Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault()).format(LocalizedDate.dateTime)
 }
 
 /**

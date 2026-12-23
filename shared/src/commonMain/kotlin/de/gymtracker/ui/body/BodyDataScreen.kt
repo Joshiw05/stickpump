@@ -63,7 +63,7 @@ import de.gymtracker.core.health.ChartAxis
 import de.gymtracker.core.health.TrendChange
 import de.gymtracker.core.health.TrendPoint
 import de.gymtracker.core.model.WeightUnit
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.MetricSource
 import de.gymtracker.data.stats.ProfileStore
@@ -78,7 +78,7 @@ import kotlinx.datetime.format
 import kotlinx.datetime.format.DateTimeFormat
 import kotlinx.datetime.toLocalDateTime
 
-private fun fmtDate(ms: Long, f: DateTimeFormat<LocalDate> = GermanDate.full) = Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault()).date.format(f)
+private fun fmtDate(ms: Long, f: DateTimeFormat<LocalDate> = LocalizedDate.full) = Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault()).date.format(f)
 private fun fmtPercent(v: Double) = NumberInput.formatDecimals(v, 1)
 
 /** Körperdaten: Gewichts- und Körperfettverlauf, Messungen, manuelle Eingabe. */
@@ -270,7 +270,7 @@ internal fun TrendCard(
         val t1 = points.last().timeMs
         val yTicks = remember(min, max) { ChartAxis.niceTicks(min, max, 4) }
         val xTicks = remember(t0, t1) { ChartAxis.timeTicks(t0, t1, 4) }
-        val xFmt = if (t1 - t0 > 300L * 24 * 3600 * 1000) GermanDate.monthYear else GermanDate.dayMonth
+        val xFmt = if (t1 - t0 > 300L * 24 * 3600 * 1000) LocalizedDate.monthYear else LocalizedDate.dayMonth
         Box(
             Modifier
                 .fillMaxWidth()

@@ -39,7 +39,7 @@ import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.shared.resources.*
 import de.gymtracker.core.calendar.MonthGrid
 import de.gymtracker.core.program.WeekdaySchedule
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.core.time.today
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.LocalWeightUnit
@@ -77,7 +77,7 @@ fun CalendarScreen(
                 }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        "${GermanDate.monthName(month.month.number)} ${month.year}",
+                        "${LocalizedDate.monthName(month.month.number)} ${month.year}",
                         style = MaterialTheme.typography.titleLarge,
                     )
                     Text(
@@ -126,7 +126,7 @@ fun CalendarScreen(
         }
         selected?.let { day ->
             item {
-                Text(day.format(GermanDate.weekdayLong), style = MaterialTheme.typography.titleMedium)
+                Text(day.format(LocalizedDate.weekdayLong), style = MaterialTheme.typography.titleMedium)
             }
             if (items.isEmpty()) {
                 item {
@@ -155,7 +155,7 @@ private fun DayCell(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val description = date.format(GermanDate.dayMonthLong) +
+    val description = date.format(LocalizedDate.dayMonthLong) +
         if (trained) ", Training" else ""
     Box(modifier.padding(2.dp).aspectRatio(1f), contentAlignment = Alignment.Center) {
         Box(

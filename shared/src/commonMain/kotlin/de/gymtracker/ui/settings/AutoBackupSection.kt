@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.core.backup.AutoBackupPlanner
 import de.gymtracker.core.backup.BackupInterval
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.data.backup.DRIVE_TARGET
 import de.gymtracker.data.backup.FolderEntry
 import de.gymtracker.LocalAppGraph
@@ -97,7 +97,7 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = appViewModel()) {
                 ) { Text("+") }
             }
             Text(
-                config.lastSuccessMs?.let { "Letzte Sicherung: " + Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault()).format(GermanDate.dateTime) }
+                config.lastSuccessMs?.let { "Letzte Sicherung: " + Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault()).format(LocalizedDate.dateTime) }
                     ?: "Noch keine Sicherung erstellt.",
                 style = MaterialTheme.typography.bodySmall,
             )

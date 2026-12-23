@@ -2,6 +2,7 @@
 
 package de.gymtracker.ui.onboarding
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.LocalAppGraph
 import de.gymtracker.ui.PlatformUi
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -68,7 +69,7 @@ import de.gymtracker.core.glossary.GlossaryTerm
 import de.gymtracker.core.machines.MotionLibrary
 import de.gymtracker.core.machines.Prop
 import de.gymtracker.core.model.ProgramGoal
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.ui.common.LabelWithInfo
 import de.gymtracker.ui.common.MotionAnimation
 import de.gymtracker.ui.nutrition.AppPart
@@ -128,6 +129,7 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = ap
                 ) {
                     val shown = pages[p.coerceIn(pages.indices)]
                     when (shown) {
+                        OnboardingPage.LANGUAGE -> LanguagePage()
                         OnboardingPage.WELCOME -> WelcomePage(platform)
                         OnboardingPage.RESTORE -> RestorePage()
                         OnboardingPage.HEALTH -> HealthPage(viewModel)
@@ -166,6 +168,17 @@ internal fun PageDots(page: Int, count: Int, modifier: Modifier = Modifier) {
             Box(Modifier.height(8.dp).width(width).background(color, CircleShape))
         }
     }
+}
+
+@Composable
+private fun LanguagePage() {
+    Text("Sprache / Language", style = MaterialTheme.typography.headlineMedium)
+    Text(
+        tr("Vorausgewählt nach der Sprache deines Geräts. Du kannst sie später in den Einstellungen ändern.", "Preselected from your device language. You can change it later in Settings."),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    de.gymtracker.ui.settings.LanguageChoice()
 }
 
 @Composable

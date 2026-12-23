@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.localDecimal
 import de.gymtracker.LocalAppGraph
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -87,7 +88,7 @@ fun SettingsScreen(
         SettingsEntry(
             Icons.Filled.BarChart,
             "Volumen",
-            "Nebenmuskel-Faktor ${NumberInput.formatWeight(settings.secondaryWeight).replace('.', ',')}, Richtwerte",
+            "Nebenmuskel-Faktor ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}, Richtwerte",
             onOpenVolume,
         )
 

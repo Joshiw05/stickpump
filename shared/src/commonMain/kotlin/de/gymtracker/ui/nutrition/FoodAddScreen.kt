@@ -1,5 +1,6 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -403,7 +404,7 @@ fun AmountContent(
     /** Weitere Nährwerte pro 100 g. Ohne sie fehlen Ampel und "Alle Nährwerte". */
     details: NutrientDetails? = null,
 ) {
-    fun text(g: Double) = NumberInput.formatWeight(g).replace('.', ',')
+    fun text(g: Double) = NumberInput.formatWeight(g).localDecimal()
     var input by rememberSaveable { mutableStateOf(text(initialG)) }
     val amount = NumberInput.parseWeight(input)?.takeIf { it > 0 && it <= MAX_G }
     val sum = per100.forAmount(amount ?: 0.0)
@@ -497,7 +498,7 @@ private fun QualityLine(q: FoodQuality) {
 @Composable
 private fun AllNutrients(sum: Nutrients, d: NutrientDetails) {
     fun grams(v: Double?, perGram: Int = 10) =
-        v?.let { NumberInput.formatWeight((it * perGram).roundToInt() / perGram.toDouble()).replace('.', ',') + " g" } ?: "unbekannt"
+        v?.let { NumberInput.formatWeight((it * perGram).roundToInt() / perGram.toDouble()).localDecimal() + " g" } ?: "unbekannt"
 
     @Composable
     fun line(label: String, value: String, part: Boolean = false) {

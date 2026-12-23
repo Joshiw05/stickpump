@@ -34,7 +34,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
 import de.gymtracker.core.nutrition.CheckIn
 import de.gymtracker.core.nutrition.CheckInStatus
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.core.time.minusDays
 import de.gymtracker.core.time.plusDays
 import de.gymtracker.core.time.today
@@ -236,7 +236,7 @@ private fun WeightCard(entries: List<BodyMetricEntity>, onAdd: () -> Unit) {
             LineChart(
                 values = days.map { unit.fromKg(it.second).toFloat() }, labels = days.map { "${it.first.day}." },
                 selected = selected, onSelect = { selected = it },
-                valueText = { i -> "${unit.display(days[i].second)} ${unit.symbol} am ${days[i].first.format(GermanDate.dayMonthShort)}" },
+                valueText = { i -> "${unit.display(days[i].second)} ${unit.symbol} am ${days[i].first.format(LocalizedDate.dayMonthShort)}" },
                 description = "Gewichtsverlauf der letzten 4 Wochen",
             )
         }
@@ -251,7 +251,7 @@ private fun KcalCard(days: List<Pair<LocalDate, Int>>) {
         BarChart(
             values = days.map { it.second.toFloat() }, labels = days.map { "${it.first.day}." },
             selected = selected, onSelect = { selected = it },
-            valueText = { i -> days[i].let { (d, k) -> if (k == 0) "Nichts eingetragen am ${d.format(GermanDate.dayMonthShort)}" else "${k.grouped()} kcal am ${d.format(GermanDate.dayMonthShort)}" } },
+            valueText = { i -> days[i].let { (d, k) -> if (k == 0) "Nichts eingetragen am ${d.format(LocalizedDate.dayMonthShort)}" else "${k.grouped()} kcal am ${d.format(LocalizedDate.dayMonthShort)}" } },
             description = "Gegessene Kalorien der letzten 14 Tage",
         )
     }

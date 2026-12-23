@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.localDecimal
 import de.gymtracker.ui.common.LocalWeightUnit
 import kotlin.math.roundToInt
 import androidx.compose.foundation.background
@@ -112,14 +113,14 @@ fun PlateCalculatorDialog(
                     Text("Zielgewicht eingeben.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     val load = PlateCalculator.load(target, bar, plates)
-                    Text("Stange ${NumberInput.formatWeight(bar).replace('.', ',')} ${unit.symbol}", style = MaterialTheme.typography.bodyMedium)
+                    Text("Stange ${NumberInput.formatWeight(bar).localDecimal()} ${unit.symbol}", style = MaterialTheme.typography.bodyMedium)
                     if (load.perSide.isEmpty()) {
                         Text(
                             if (target < bar) "Ziel liegt unter der Stange." else "Keine Scheiben nötig.",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     } else {
-                        Text("Pro Seite: " + load.perSide.joinToString(" + ") { NumberInput.formatWeight(it).replace('.', ',') }, style = MaterialTheme.typography.titleMedium)
+                        Text("Pro Seite: " + load.perSide.joinToString(" + ") { NumberInput.formatWeight(it).localDecimal() }, style = MaterialTheme.typography.titleMedium)
                         Row(
                             Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(3.dp),
@@ -134,10 +135,10 @@ fun PlateCalculatorDialog(
                             }
                         }
                     }
-                    Text("Geladen: ${NumberInput.formatWeight(load.loadedKg).replace('.', ',')} ${unit.symbol}", style = MaterialTheme.typography.bodyMedium)
+                    Text("Geladen: ${NumberInput.formatWeight(load.loadedKg).localDecimal()} ${unit.symbol}", style = MaterialTheme.typography.bodyMedium)
                     if (!load.isExact) {
                         Text(
-                            "Mit deinen Scheiben nicht exakt ladbar, es fehlen ${NumberInput.formatWeight(load.shortfallKg).replace('.', ',')} ${unit.symbol}. " +
+                            "Mit deinen Scheiben nicht exakt ladbar, es fehlen ${NumberInput.formatWeight(load.shortfallKg).localDecimal()} ${unit.symbol}. " +
                                 "Nächster ladbarer Wert darüber: ${step(load.loadedKg, up = true)} ${unit.symbol}.",
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,

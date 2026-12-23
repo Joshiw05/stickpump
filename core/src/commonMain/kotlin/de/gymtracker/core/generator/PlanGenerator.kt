@@ -1,5 +1,6 @@
 package de.gymtracker.core.generator
 
+import de.gymtracker.core.i18n.localDecimal
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.model.ProgramGoal
 import de.gymtracker.core.model.ProgressionRule
@@ -498,5 +499,5 @@ object PlanGenerator {
     }
 
     private fun Double?.orZero() = this ?: 0.0
-    private fun fmt(v: Double) = NumberInput.formatWeight(v).replace('.', ',')
+    private fun fmt(v: Double) = NumberInput.formatWeight(v).localDecimal()
 }

@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.data.repo.ExerciseDay
 import de.gymtracker.ui.common.LocalWeightUnit
 import kotlinx.datetime.TimeZone
@@ -36,7 +36,7 @@ fun ExerciseHistoryList(days: List<ExerciseDay>, modifier: Modifier = Modifier) 
             Column(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row {
                     Text(
-                        d.startedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date.format(GermanDate.weekdayShortYear),
+                        d.startedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date.format(LocalizedDate.weekdayShortYear),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f),

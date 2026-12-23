@@ -47,7 +47,7 @@ import de.gymtracker.ui.common.StickFilterChip
 import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.ui.common.zoomContainer
 import de.gymtracker.ui.theme.appColors
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import kotlin.math.abs
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
@@ -59,7 +59,7 @@ import kotlin.math.roundToInt
 const val ZOOM_COMPOSITION = "zoom-composition"
 
 private fun fmtDay(ms: Long) =
-    Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault()).date.format(GermanDate.full)
+    Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault()).date.format(LocalizedDate.full)
 
 private fun pct(v: Double?) = v?.let { NumberInput.formatDecimals(it, 1) + " %" } ?: "–"
 

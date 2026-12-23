@@ -1,5 +1,7 @@
 package de.gymtracker.data.settings
 
+import de.gymtracker.core.i18n.AppLanguage
+import de.gymtracker.core.i18n.AppLocale
 import de.gymtracker.data.KeyValueStore
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.model.WeightUnit
@@ -26,6 +28,15 @@ class SettingsStore(private val prefs: KeyValueStore) {
         restEnabledSessionId = prefs.getLong(KEY_REST_SESSION, -1L).takeIf { it >= 0 },
         startArea = StartArea.entries.firstOrNull { it.name == prefs.getString(KEY_START_AREA, null) } ?: StartArea.WORKOUT,
     )
+
+    /** Die gewählte Sprache, null solange nie gewählt wurde (dann gilt die Gerätesprache). */
+    val chosenLanguage: AppLanguage? get() = storedLanguage(prefs)
+
+    /**
+     * Speichert die Sprache. Die laufende App behält ihre Sprache ([AppLocale]) bis zum Neustart,
+     * damit nicht die Hälfte der Texte schon umgestellt ist.
+     */
+    fun setLanguage(language: AppLanguage) = prefs.edit { putString(KEY_LANGUAGE, language.name) }
 
     fun setStartArea(area: StartArea) {
         prefs.edit { putString(KEY_START_AREA, area.name) }
@@ -98,6 +109,21 @@ class SettingsStore(private val prefs: KeyValueStore) {
 
     companion object {
         const val PREFS = "settings"
+        private const val KEY_LANGUAGE = "language"
+
+        /** Die gespeicherte Wahl, null solange nie gewählt. */
+        fun storedLanguage(prefs: KeyValueStore): AppLanguage? = AppLanguage.fromName(prefs.getString(KEY_LANGUAGE, null))
+
+        /**
+         * Setzt [AppLocale] für diesen Start: die gewählte Sprache, sonst die des Geräts ([deviceTag] wie "en-US"),
+         * sonst Deutsch. Muss laufen, bevor die erste Oberfläche entsteht.
+         */
+        fun applyStartupLanguage(prefs: KeyValueStore, deviceTag: String?): AppLanguage {
+            val language = storedLanguage(prefs) ?: AppLanguage.fromTag(deviceTag)
+            AppLocale.language = language
+            return language
+        }
+
         private const val KEY_START_AREA = "startArea"
         private const val KEY_LAST_NUTRITION = "lastWasNutrition"
         private const val KEY_UNIT = "unit"

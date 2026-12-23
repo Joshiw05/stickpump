@@ -1,5 +1,6 @@
 package de.gymtracker.core.progression
 
+import de.gymtracker.core.i18n.localDecimal
 import de.gymtracker.core.gym.GymLoad
 import de.gymtracker.core.gym.GymLoadSpec
 import de.gymtracker.core.gym.StackSpec
@@ -301,5 +302,5 @@ object ProgressionEngine {
 
     private fun range(t: ProgressionTarget) = if (t.repsMin == t.repsMax) "${t.repsMin}" else "${t.repsMin}–${t.repsMax}"
     private fun rirText(rir: Int?) = rir?.let { " (RIR $it)" } ?: ""
-    internal fun kg(v: Double) = NumberInput.formatWeight(v).replace('.', ',') + " kg"
+    internal fun kg(v: Double) = NumberInput.formatWeight(v).localDecimal() + " kg"
 }

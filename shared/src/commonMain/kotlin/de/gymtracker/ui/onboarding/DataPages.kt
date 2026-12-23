@@ -17,7 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.ui.common.OutlinedButton
 import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.ui.settings.AutoBackupViewModel
@@ -147,7 +147,7 @@ internal fun RestorePage(backup: AutoBackupViewModel = appViewModel()) {
             title = { Text("Sicherung gefunden") },
             text = {
                 val time = de.gymtracker.core.backup.AutoBackupPlanner.parseTimestamp(s.entry.name)?.let {
-                    it.format(GermanDate.dateTime)
+                    it.format(LocalizedDate.dateTime)
                 } ?: s.entry.name
                 Text("Neueste Sicherung in „${s.label}“ vom $time (${s.entry.size / 1024} KB). Jetzt wiederherstellen? Die App startet danach neu.")
             },

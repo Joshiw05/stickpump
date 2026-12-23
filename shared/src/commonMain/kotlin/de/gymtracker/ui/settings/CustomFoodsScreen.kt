@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -175,6 +176,6 @@ fun CustomFoodsContent(
 }
 
 private fun CustomFoodEntity.valuesText(): String {
-    fun n(v: Double) = NumberInput.formatWeight(v).replace('.', ',')
+    fun n(v: Double) = NumberInput.formatWeight(v).localDecimal()
     return "${n(per100.kcal)} kcal · ${n(per100.proteinG)} g E · ${n(per100.carbsG)} g K · ${n(per100.fatG)} g F je 100 g"
 }

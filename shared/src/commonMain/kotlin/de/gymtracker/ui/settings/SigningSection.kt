@@ -16,7 +16,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.gymtracker.core.release.SigningExpiry
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.data.update.SigningStore
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.OutlinedButton
@@ -37,9 +37,9 @@ fun expiryText(at: Instant, now: Instant, zone: TimeZone): String {
     val day = when (now.toLocalDateTime(zone).date.daysUntil(end.date)) {
         0 -> "heute"
         1 -> "morgen"
-        else -> "am ${end.date.format(GermanDate.weekdayLong)},"
+        else -> "am ${end.date.format(LocalizedDate.weekdayLong)},"
     }
-    return "$day um ${end.format(GermanDate.time)} Uhr"
+    return "$day um ${end.format(LocalizedDate.time)} Uhr"
 }
 
 /** Karte im Dashboard, ab zwei Tagen vor dem Ablauf. */
@@ -90,5 +90,5 @@ fun validityText(expiry: SigningExpiry, now: Instant, zone: TimeZone): String {
         1L -> "noch 1 Tag"
         else -> "noch $days Tage"
     }
-    return "Gültig bis ${if (expiry.estimated) "spätestens " else ""}${end.date.format(GermanDate.weekdayLong)}, ${end.format(GermanDate.time)} Uhr ($left)"
+    return "Gültig bis ${if (expiry.estimated) "spätestens " else ""}${end.date.format(LocalizedDate.weekdayLong)}, ${end.format(LocalizedDate.time)} Uhr ($left)"
 }

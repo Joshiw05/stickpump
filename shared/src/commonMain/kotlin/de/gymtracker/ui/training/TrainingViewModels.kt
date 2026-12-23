@@ -3,7 +3,7 @@ package de.gymtracker.ui.training
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.core.time.today
 import de.gymtracker.core.workout.CardioMath
 import de.gymtracker.core.workout.SetLite
@@ -46,8 +46,8 @@ data class HistoryItem(
     val cardio: List<String> = emptyList(),
 )
 
-fun Instant.formatDate(): String = toLocalDateTime(TimeZone.currentSystemDefault()).date.format(GermanDate.full)
-fun Instant.formatTime(): String = toLocalDateTime(TimeZone.currentSystemDefault()).format(GermanDate.time)
+fun Instant.formatDate(): String = toLocalDateTime(TimeZone.currentSystemDefault()).date.format(LocalizedDate.full)
+fun Instant.formatTime(): String = toLocalDateTime(TimeZone.currentSystemDefault()).format(LocalizedDate.time)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrainingViewModel(

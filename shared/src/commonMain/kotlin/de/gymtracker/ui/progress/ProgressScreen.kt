@@ -1,5 +1,6 @@
 package de.gymtracker.ui.progress
 
+import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -56,7 +57,7 @@ import de.gymtracker.core.stats.Sex
 import de.gymtracker.core.stats.VolumeLandmarks
 import de.gymtracker.core.stats.VolumeZone
 import de.gymtracker.core.stats.WeekSummary
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.core.time.isoWeek
 import de.gymtracker.core.time.plusDays
 import de.gymtracker.core.workout.NumberInput
@@ -177,7 +178,7 @@ private fun OverviewTab(vm: ProgressViewModel) {
                         Metric.TONNAGE -> unit.formatTonnage(w.tonnageKg) + " Volumen"
                         Metric.SESSIONS -> "${w.sessions} Trainings"
                     }
-                    "KW ${weekNumber(w.weekStart)} (ab ${w.weekStart.localDate().format(GermanDate.dayMonth)}): $v"
+                    "KW ${weekNumber(w.weekStart)} (ab ${w.weekStart.localDate().format(LocalizedDate.dayMonth)}): $v"
                 },
                 description = "Säulendiagramm ${metric.label} pro Woche der letzten ${weekly.size} Wochen",
             )
@@ -239,7 +240,7 @@ private fun VolumeTab(vm: ProgressViewModel) {
         }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(if (ago == 0) "Diese Woche" else "KW ${weekNumber(week.weekStart)}", style = MaterialTheme.typography.titleMedium)
-            Text("${start.format(GermanDate.dayMonth)}–${end.format(GermanDate.dayMonth)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("${start.format(LocalizedDate.dayMonth)}–${end.format(LocalizedDate.dayMonth)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         IconButton(onClick = { vm.shiftVolumeWeek(-1) }, enabled = ago > 0) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Nächste Woche")
@@ -282,7 +283,7 @@ private fun VolumeTab(vm: ProgressViewModel) {
 
     Text("Nach Muskel", style = MaterialTheme.typography.titleMedium)
     Text(
-        "Gewichtete Arbeitssätze: Hauptmuskel 1, Nebenmuskel ${NumberInput.formatWeight(settings.secondaryWeight).replace('.', ',')}. Aufwärmsätze zählen nicht. Die Bereiche sind grobe Richtwerte, in den Einstellungen änderbar.",
+        "Gewichtete Arbeitssätze: Hauptmuskel 1, Nebenmuskel ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}. Aufwärmsätze zählen nicht. Die Bereiche sind grobe Richtwerte, in den Einstellungen änderbar.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -561,7 +562,7 @@ private fun ExercisesTab(vm: ProgressViewModel) {
                 val idx = if (selected in points.indices) selected else points.lastIndex
                 LineChart(
                     values = points.map { it.second },
-                    labels = points.map { it.first.time.localDate().format(GermanDate.dayMonth) },
+                    labels = points.map { it.first.time.localDate().format(LocalizedDate.dayMonth) },
                     selected = idx,
                     onSelect = { selected = it },
                     valueText = { i -> "${dateText(points[i].first.time)} · ${formatPoint(points[i].first, metric, unit)}" },

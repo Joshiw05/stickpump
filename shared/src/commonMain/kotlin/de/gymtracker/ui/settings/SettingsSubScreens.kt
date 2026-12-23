@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.localDecimal
 import de.gymtracker.LocalAppGraph
 import de.gymtracker.ui.common.rememberSaveFile
 import de.gymtracker.ui.common.rememberOpenFile
@@ -90,6 +91,15 @@ fun GeneralSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = app
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        SectionTitle("Sprache / Language")
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LanguageChoice()
+            Text(
+                "Gilt für die ganze App. Beim Wechsel startet Stickpump neu. / Applies to the whole app. Stickpump restarts when you switch.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         SectionTitle("Einheit")
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -160,7 +170,7 @@ fun VolumeSettingsScreen(onBack: () -> Unit, onOpenLandmarks: () -> Unit, viewMo
     SettingsPage("Volumen", onBack) {
         Stepper(
             label = "Gewicht von Nebenmuskeln",
-            value = NumberInput.formatWeight(settings.secondaryWeight).replace('.', ','),
+            value = NumberInput.formatWeight(settings.secondaryWeight).localDecimal(),
             onMinus = { viewModel.setSecondaryWeight(settings.secondaryWeight - SECONDARY_STEP) },
             onPlus = { viewModel.setSecondaryWeight(settings.secondaryWeight + SECONDARY_STEP) },
             minusEnabled = settings.secondaryWeight > AppSettings.SECONDARY_RANGE.start,

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.localDecimal
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.gymtracker.core.model.Muscle
@@ -50,12 +51,14 @@ class SettingsViewModel(
         val d = nutrition.setupDraft()
         val height = d.heightCm
         if (t == null || height == null) null
-        else "${t.goal.nutritionLabel} · ${NumberInput.formatWeight(height).replace('.', ',')} cm · ${d.activity.label}"
+        else "${t.goal.nutritionLabel} · ${NumberInput.formatWeight(height).localDecimal()} cm · ${d.activity.label}"
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Anzahl eigener Lebensmittel, null = noch nicht geladen. */
     val customFoodCount: StateFlow<Int?> = foods.observeCustom().map { it.size }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    val chosenLanguage: de.gymtracker.core.i18n.AppLanguage? get() = store.chosenLanguage
+    fun setLanguage(language: de.gymtracker.core.i18n.AppLanguage) = store.setLanguage(language)
     fun setStartArea(area: StartArea) = store.setStartArea(area)
     fun setUnit(unit: WeightUnit) = store.setUnit(unit)
     fun setRestSeconds(seconds: Int) = store.setRestSeconds(seconds)
