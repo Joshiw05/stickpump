@@ -147,14 +147,14 @@ Ernährung (Version 4.0.0): aus der simulierten App mit Beispieldaten, noch nich
 
 <img src="docs/screenshots/watch.png" width="720" alt="Uhr-App: Satz eintragen, Pause mit Puls, Training starten, Spindnummer">
 
-Uhr-App (Version 4.2.0): simuliert mit Beispieldaten, noch nicht auf einer Uhr aufgenommen.
+Uhr-App (Version 4.3.0): simuliert mit Beispieldaten, nicht auf einer Uhr aufgenommen.
 <!-- screenshots-end -->
 
 ## Status
 **Beta.** Aktuelle Version und Downloads: [Releases](https://github.com/Joshiw05/stickpump/releases). Ab 2.3.0 hängt an jedem Release eine mit dem Release-Schlüssel signierte APK (Beta). Versionen bis 2.2.0 sind **Alpha** (vor der Signierung, nur Quellcode). Es gibt noch keinen vollen Release: Die neueste Beta ist auf GitHub als "Latest" markiert, ältere sind Vorabversionen. Änderungen je Version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Funktionen
-- **Pläne:** Smart-Generator (Kraft, Hypertrophie oder beides, wöchentliche Periodisierung, optionaler Deload, Fokus-Muskelgruppen), eigener Plan-Builder, Vorlagen, JSON-Import/Export, Onboarding mit Vorlage, eigenem Plan oder Generator
+- **Pläne:** Smart-Generator (Kraft, Hypertrophie oder beides, wöchentliche Periodisierung, optionaler Deload, Fokus-Muskelgruppen), eigener Plan-Builder, Vorlagen, Pläne als .stickpump-Datei teilen und importieren, JSON-Import/Export, Onboarding mit Vorlage, eigenem Plan oder Generator
 - **Training:** nächstes Training nach Wochentag, Übungstausch (Ersatz nach Bewegung), Drop-Sets, Supersätze mit automatischem Wechsel, Smart Warm-ups, Scheibenrechner, Pausen- und Session-Timer, RIR 0 bis 6+, volle und Teilwiederholungen, einfaches Cardio-Tracking, am Ende jedes Trainings das bewegte Gesamtgewicht mit wechselndem lustigem Vergleich (z. B. "10.000 Döner gehoben")
 - **Uhr (Wear OS):** Training starten und beenden, Sätze mit einem Tipp bestätigen und nachträglich ändern, Pausen-Timer mit Vibration, Puls live, Spindnummer am Ende, funktioniert auch ohne Verbindung zum Handy
 - **Geräte und Gyms:** mehrere Gym-Profile, Maschinen (Hoist, Hammer Strength, Gym80) nach Bewegung mit optionalem Hersteller, Gewichtsstapel, Hantelbank als Equipment, Spindnummer

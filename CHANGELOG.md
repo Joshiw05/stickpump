@@ -10,6 +10,18 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 
 Neue Karte „Körperzusammensetzung“ im Dashboard unter „Überblick“: Fettanteil und geschätzte Muskelmasse mit Veränderung zur Messung davor und ein Balken für Muskeln, Fett und Knochen. Ein Tipp öffnet die Detailseite mit Verlauf, BMI, Grundumsatz, Magermasse, Knochenmasse und Körperwasser. Die Werte kommen aus Health Connect, sofern deine Waagen-App sie dort ablegt. Beim ersten Mal fragt die App die zusätzlichen Berechtigungen an. Muskelmasse ist Magermasse minus Knochenmasse und als geschätzt markiert. Viszeralfett gibt es in Health Connect nicht. Apple Health liefert nur die Magermasse. Die Karte lief bisher noch nie auf einem Gerät
 
+## 4.3.0 Beta (2026-12-23)
+
+Neu im Dashboard: deine Schritte aus Health Connect mit Fortschritt zum Tagesziel von 10.000 und den letzten 7 Tagen (nur Android, Freigabe für Schritte nötig)
+
+Trainingspläne lassen sich als .stickpump-Datei teilen und mit "Öffnen mit Stickpump" nach einer Vorschau importieren. Eigene Lebensmittel lassen sich in den Einstellungen auswählen und als Datei exportieren
+
+Uhr-App: erledigte Sätze nachträglich ändern, Gewicht in 0,5-kg-Schritten, das Flackern ist behoben, die Bildschirme passen besser auf kleine Uhren und große Schrift. Startest du ein Training am Handy, öffnet sich die App auf der Uhr. Ab dieser Version aktualisiert sich die Uhr-App selbst. Von 4.2.0 aus muss sie noch einmal wie bei der ersten Installation aufgespielt werden
+
+Die Übungsliste enthält nur noch Krafttraining: Cardio-, Dehn- und Plyometrik-Übungen sowie einige Maschinen sind entfernt. Benutzte oder selbst bearbeitete Übungen bleiben erhalten, Cardio lässt sich weiter mit eigenem Namen eintragen. Viele Animationen sind überarbeitet
+
+Das Fenster beim Barcode-Scan ist quadratisch, und über der Kopfzeile von Unterseiten ist kein doppelter Abstand mehr
+
 ## 4.2.0 Beta (2026-12-22)
 
 Neue Uhr-App für Wear OS (Galaxy Watch, Pixel Watch und andere): Training starten und beenden, Sätze mit einem Tipp bestätigen, Gewicht und Wiederholungen mit Knöpfen anpassen, Pausen-Timer mit Vibration, Puls live und am Ende die Spindnummer. Die Uhr funktioniert auch ohne Verbindung und gleicht später mit dem Handy ab. Installiert wird sie getrennt von der Handy-App, die Anleitung steht in der README. Die Uhr-App lief bisher noch nie auf einer echten Uhr
