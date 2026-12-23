@@ -5,6 +5,7 @@ import kotlin.concurrent.Volatile
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.time.Instant
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.datetime.toNSDate
 import platform.Foundation.NSCalendar
@@ -38,6 +39,7 @@ import platform.HealthKit.HKSampleQuery
 import platform.HealthKit.HKUnit
 import platform.HealthKit.HKWorkout
 import platform.HealthKit.HKWorkoutActivityTypeTraditionalStrengthTraining
+import platform.HealthKit.countUnit
 import platform.HealthKit.gramUnitWithMetricPrefix
 import platform.HealthKit.percentUnit
 import platform.HealthKit.predicateForSamplesWithStartDate
@@ -108,6 +110,7 @@ internal object AppleHealthGateway : HealthGateway {
     }
 
     /** Statistik statt Einzelwerte: Apple Health rechnet doppelte Quellen (Uhr und iPhone) heraus. Ohne Freigabe kommen nur Nullen. */
+    @OptIn(ExperimentalForeignApi::class)
     override suspend fun readDailySteps(days: Int): List<Long> {
         val calendar = NSCalendar.currentCalendar
         val today = calendar.startOfDayForDate(NSDate())
