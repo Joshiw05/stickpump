@@ -20,7 +20,7 @@ Regel: Jede Funktion gibt es auf beiden Plattformen. Bildschirme und Logik liege
 | Training, Pläne, Auswertung, Ernährung, Einrichtung | gemeinsamer Code | gemeinsamer Code |
 | Gewicht und Körperfett lesen, Trainings schreiben | Health Connect | Apple Health |
 | Körperzusammensetzung lesen (Magermasse, Knochenmasse, Körperwasser, Grundumsatz) | Health Connect, alle vier | Apple Health liefert nur die Magermasse. Knochenmasse, Körperwasser und Grundumsatz gibt es dort nicht als Messwert, die Karte zeigt dann nur, was da ist. |
-| Schritte im Dashboard lesen | Health Connect (Karte "Schritte") | **fehlt**, `AppleHealthGateway` liefert noch keine Schritte (`stepsPermission` ist null, die Karte bleibt unsichtbar). Offen: HKQuantityTypeIdentifierStepCount mit HKStatisticsCollectionQuery; ob Apple Health per Sideloadly/AltStore läuft, klärt der iOS-Thread |
+| Schritte im Dashboard lesen | Health Connect (Karte "Schritte") | Apple Health (`HKStatisticsCollectionQuery`, rechnet Uhr und iPhone ohne Doppelzählung), gleiche Karte. Apple verrät nicht, ob das Lesen erlaubt wurde: Ohne Freigabe zeigt die Karte Nullen statt der "Erlauben"-Karte. Nie auf einem iPhone getestet. |
 | Sicherung von Hand, Wiederherstellen, CSV, JSON | ja | ja, gleiches Dateiformat |
 | Automatische Sicherung in einen Ordner | WorkManager, auch bei geschlossener App | beim Öffnen der App, wenn fällig, und nach jedem Training |
 | Direkt mit Google Drive verbinden | ja | **fehlt**, braucht eine iOS-Client-ID von Google. Ersatz: Google Drive über die Ordnerauswahl |

@@ -7,6 +7,10 @@ import kotlin.coroutines.resumeWithException
 import kotlin.time.Instant
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.datetime.toNSDate
+import platform.Foundation.NSCalendar
+import platform.Foundation.NSCalendarUnitDay
+import platform.Foundation.NSDate
+import platform.Foundation.NSDateComponents
 import platform.Foundation.NSError
 import platform.Foundation.timeIntervalSince1970
 import platform.HealthKit.HKAuthorizationRequestStatusUnnecessary
@@ -25,6 +29,9 @@ import platform.HealthKit.HKQuantitySample
 import platform.HealthKit.HKQuantityTypeIdentifierBodyFatPercentage
 import platform.HealthKit.HKQuantityTypeIdentifierBodyMass
 import platform.HealthKit.HKQuantityTypeIdentifierLeanBodyMass
+import platform.HealthKit.HKQuantityTypeIdentifierStepCount
+import platform.HealthKit.HKStatisticsCollectionQuery
+import platform.HealthKit.HKStatisticsOptionCumulativeSum
 import platform.HealthKit.HKQuery
 import platform.HealthKit.HKQueryOptionStrictStartDate
 import platform.HealthKit.HKSampleQuery
@@ -42,11 +49,13 @@ internal object AppleHealthGateway : HealthGateway {
     private const val READ = "read"
     private const val HISTORY = "history"
     private const val WRITE = "write"
+    private const val STEPS = "steps"
 
     private val store by lazy { HKHealthStore() }
     private val weight by lazy { checkNotNull(HKObjectType.quantityTypeForIdentifier(HKQuantityTypeIdentifierBodyMass)) }
     private val bodyFat by lazy { checkNotNull(HKObjectType.quantityTypeForIdentifier(HKQuantityTypeIdentifierBodyFatPercentage)) }
     private val leanMass by lazy { checkNotNull(HKObjectType.quantityTypeForIdentifier(HKQuantityTypeIdentifierLeanBodyMass)) }
+    private val stepCount by lazy { checkNotNull(HKObjectType.quantityTypeForIdentifier(HKQuantityTypeIdentifierStepCount)) }
     private val workout by lazy { HKObjectType.workoutType() }
 
     /** Die Installation hat das Recht für HealthKit nicht (möglich, wenn ein Sideloading-Tool es beim Signieren entfernt). */
@@ -60,13 +69,14 @@ internal object AppleHealthGateway : HealthGateway {
     /** Apple Health trennt den älteren Verlauf nicht ab, er ist mit dem Lesen immer dabei. */
     override val historyPermission = HISTORY
     override val workoutWritePermission = WRITE
+    override val stepsPermission = STEPS
     override fun isDenied(e: Exception) = (e as? HealthKitException)?.denied == true
 
     /** Zeigt den Dialog von Apple Health und liefert danach die erteilten Berechtigungen. */
     suspend fun request(wanted: Set<String>): Set<String> {
         try {
             await<Unit> { done ->
-                store.requestAuthorizationToShareTypes(if (WRITE in wanted) setOf(workout) else null, setOf(weight, bodyFat, leanMass)) { _, error -> done(Unit, error) }
+                store.requestAuthorizationToShareTypes(if (WRITE in wanted) setOf(workout) else null, setOf(weight, bodyFat, leanMass) + (if (STEPS in wanted) setOf(stepCount) else emptySet())) { _, error -> done(Unit, error) }
             }
         } catch (e: HealthKitException) {
             notEntitled = true
@@ -80,6 +90,11 @@ internal object AppleHealthGateway : HealthGateway {
             store.getRequestStatusForAuthorizationToShareTypes(emptySet<Any>(), setOf(weight, bodyFat, leanMass)) { status, error -> done(status, error) }
         }
         if (status == HKAuthorizationRequestStatusUnnecessary) { add(READ); add(HISTORY) }
+        // Schritte haben eine eigene Abfrage, damit die Freigabe für Gewicht und Körperfett unverändert bleibt.
+        val stepsStatus = await<Long> { done ->
+            store.getRequestStatusForAuthorizationToShareTypes(emptySet<Any>(), setOf(stepCount)) { status, error -> done(status, error) }
+        }
+        if (stepsStatus == HKAuthorizationRequestStatusUnnecessary) add(STEPS)
         if (store.authorizationStatusForType(workout) == HKAuthorizationStatusSharingAuthorized) add(WRITE)
     }
 
@@ -90,6 +105,26 @@ internal object AppleHealthGateway : HealthGateway {
             samples(bodyFat, from, to).map { BodyMetricSample("bf:${it.UUID.UUIDString}", it.timeMs, bodyFatPercent = it.quantity.doubleValueForUnit(HKUnit.percentUnit()) * 100) } +
             // Knochenmasse, Körperwasser und Grundumsatz kennt Apple Health nicht als Messwert, nur die Magermasse.
             samples(leanMass, from, to).map { BodyMetricSample("lm:${it.UUID.UUIDString}", it.timeMs, leanMassKg = it.quantity.doubleValueForUnit(kg)) }
+    }
+
+    /** Statistik statt Einzelwerte: Apple Health rechnet doppelte Quellen (Uhr und iPhone) heraus. Ohne Freigabe kommen nur Nullen. */
+    override suspend fun readDailySteps(days: Int): List<Long> {
+        val calendar = NSCalendar.currentCalendar
+        val today = calendar.startOfDayForDate(NSDate())
+        val first = calendar.dateByAddingUnit(NSCalendarUnitDay, value = -(days - 1).toLong(), toDate = today, options = 0u) ?: today
+        val step = NSDateComponents().apply { day = 1 }
+        val totals = await<List<Long>> { done ->
+            val query = HKStatisticsCollectionQuery(stepCount, null, HKStatisticsOptionCumulativeSum, first, step)
+            query.initialResultsHandler = { _, collection, error ->
+                val sums = ArrayList<Long>()
+                collection?.enumerateStatisticsFromDate(first, toDate = NSDate()) { stats, _ ->
+                    sums += stats?.sumQuantity()?.doubleValueForUnit(HKUnit.countUnit())?.toLong() ?: 0L
+                }
+                done(sums, error)
+            }
+            store.executeQuery(query)
+        }
+        return List(days) { totals.getOrElse(it) { 0L } }
     }
 
     /** Gleiche Kennung ersetzt den Eintrag, wenn die Version größer ist, sonst bleibt er unverändert. */

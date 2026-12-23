@@ -839,3 +839,8 @@ Nährwert-Ampel (PR 22), Körperzusammensetzung (PR 23) und überarbeitete Anima
 ## Beta 4.3.0 (23.12.2026)
 Gemeinsame Version: Uhr-Verbesserungen (PR 20), Lebensmittel-Export, Plan-Teilen und Scan-Fenster (PR 18), Schritte-Karte (PR 21), Animationen und Übungsliste (PR 24).
 Ab jetzt wird Android sofort veröffentlicht. iOS wird getrennt im eigenen Repo "Stickpump iOS" veröffentlicht (noch einzurichten).
+
+## Schritte-Karte auf iOS (nicht kompiliert, nie auf Gerät)
+- `AppleHealthGateway`: `stepsPermission`, `readDailySteps` per `HKStatisticsCollectionQuery`; Schritte haben eine eigene Anfrage-Abfrage, die Freigabe für Gewicht und Körperfett bleibt unverändert.
+- Der Gradle-Build lief in der Sandbox nicht (Kotlin-Build-Tools 2.3.21 nicht ladbar), `:shared:compileKotlinIosArm64` und die iOS-CI sind offen.
+- Offen: `NSHealthShareUsageDescription` in `iosApp/project.yml` um "Schritte" ergänzen (wartet auf den Umzug nach stickpump-ios).
