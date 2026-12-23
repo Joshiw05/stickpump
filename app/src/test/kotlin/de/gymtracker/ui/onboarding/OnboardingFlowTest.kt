@@ -18,7 +18,7 @@ class OnboardingFlowTest {
             OnboardingFlow.pages(setOf(AppPart.WORKOUT)),
         )
         val nutrition = OnboardingFlow.pages(setOf(AppPart.NUTRITION))
-        assertEquals(start, nutrition.take(3))
+        assertEquals(start, nutrition.take(start.size))
         assertFalse(OnboardingPage.PLAN in nutrition)
         assertEquals(4, nutrition.count { it.nutrition != null })
     }

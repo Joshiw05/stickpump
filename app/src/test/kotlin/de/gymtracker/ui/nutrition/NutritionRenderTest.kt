@@ -62,7 +62,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Zeichnet die Ansichten der Ernährung mit Beispieldaten. Bilder landen in `app/build/ui-previews`. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], application = android.app.Application::class, qualifiers = "w390dp-h844dp-night-xhdpi")
+@Config(sdk = [34], application = android.app.Application::class, qualifiers = "de-w390dp-h844dp-night-xhdpi")
 class NutritionRenderTest {
     private val today = LocalDate(2026, 12, 21)
     private val target = CalorieTargetEntity(1, today.toEpochDays(), PhaseType.CUT, today.toEpochDays() - 30, 2230, 176, 242, 62, 2840, TargetSource.SETUP)
