@@ -1,5 +1,7 @@
 # Datenquellen und Lizenzen
 
+Der eigene Code, die Texte, Strichfiguren und Animationen von Stickpump stehen seit Dezember 2026 unter „Alle Rechte vorbehalten“ (siehe `LICENSE`). Versionen bis einschließlich 4.4.0 wurden unter MIT veröffentlicht (Text: `docs/LICENSE-MIT-bis-4.4.0.txt`). Die Lizenzen der unten genannten Quellen bleiben unverändert, ihre Hinweise und Pflichten (MIT-Hinweis der Körperkarte, ODbL für `assets/foods.db` samt `scripts/build_foods.py`, CC BY 4.0 für BLS, Apache-2.0-Bibliotheken) gelten weiter.
+
 | Quelle | Verwendung | Lizenz | Status |
 |---|---|---|---|
 | yuhonas/free-exercise-db | Seed-Übungen (Namen, Muskeln, Anleitungen); Bilder seit 1.1.1 nicht mehr verwendet | Unlicense (Public Domain) | verwendet |

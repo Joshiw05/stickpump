@@ -839,3 +839,6 @@ Nährwert-Ampel (PR 22), Körperzusammensetzung (PR 23) und überarbeitete Anima
 ## Beta 4.3.0 (23.12.2026)
 Gemeinsame Version: Uhr-Verbesserungen (PR 20), Lebensmittel-Export, Plan-Teilen und Scan-Fenster (PR 18), Schritte-Karte (PR 21), Animationen und Übungsliste (PR 24).
 Ab jetzt wird Android sofort veröffentlicht. iOS wird getrennt im eigenen Repo "Stickpump iOS" veröffentlicht (noch einzurichten).
+
+## Lizenz: Alle Rechte vorbehalten (2026-12-23)
+- LICENSE, README, Lizenzseite und DATA_SOURCES.md auf „Alle Rechte vorbehalten“ umgestellt (Joshua). Bis 4.4.0 veröffentlichte Stände bleiben MIT (`docs/LICENSE-MIT-bis-4.4.0.txt`), Git-Verlauf unverändert. Drittlizenzen unberührt. Nicht kompiliert (nur eine Textzeile in `LicensesScreen.kt`).
