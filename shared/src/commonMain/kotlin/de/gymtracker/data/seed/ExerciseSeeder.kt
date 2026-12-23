@@ -28,6 +28,8 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import de.gymtracker.core.seed.SeedInstructions
 import de.gymtracker.core.seed.SeedNames
+import de.gymtracker.core.i18n.AppLanguage
+import de.gymtracker.core.i18n.AppLocale
 
 /**
  * Importiert die gebündelten Seed-Übungen (free-exercise-db, Unlicense).
@@ -42,10 +44,52 @@ class ExerciseSeeder(
 ) {
     /** Gibt die Anzahl neu eingefügter Übungen zurück. */
     suspend fun seedIfNeeded(): Int {
-        if (prefs.getInt(KEY_VERSION, 0) >= SEED_VERSION) return 0
-        val inserted = seed()
-        prefs.edit { putInt(KEY_VERSION, SEED_VERSION) }
+        var inserted = 0
+        if (prefs.getInt(KEY_VERSION, 0) < SEED_VERSION) {
+            inserted = seed()
+            prefs.edit { putInt(KEY_VERSION, SEED_VERSION) }
+        }
+        applyLanguage(AppLocale.language)
         return inserted
+    }
+
+    /**
+     * Stellt Namen und Anleitungen der mitgelieferten Übungen auf die App-Sprache um. Nur Einträge, die noch
+     * den Text der anderen Sprache tragen, werden geändert; selbst umbenannte Übungen und eigene Texte bleiben.
+     * Läuft nur, wenn sich Sprache oder Seed-Version seit dem letzten Mal geändert haben.
+     */
+    suspend fun applyLanguage(language: AppLanguage) {
+        val marker = "${language.name}:$SEED_VERSION"
+        if (prefs.getString(KEY_LANGUAGE, null) == marker) return
+        val english = language == AppLanguage.EN
+        val mapped = parse(assets.text(ASSET_FILE)).map(SeedMapping::map)
+        val de = GermanNames.load(assets)
+        val deText = GermanInstructions.load(assets)
+        val dao = db.exerciseDao()
+        db.withTransaction {
+            for (m in mapped) {
+                val existing = dao.getByExternalId(m.externalId) ?: continue
+                val german = de.exercises[m.externalId]
+                var updated = existing
+                val germanName = german ?: m.name
+                if (english && existing.name == germanName) updated = updated.copy(name = m.name)
+                if (!english && german != null && existing.name == m.name) updated = updated.copy(name = german)
+                val germanSteps = SeedInstructions.forInsert("", deText[m.externalId])
+                if (english && germanSteps.isNotBlank() && existing.instructions == germanSteps) updated = updated.copy(instructions = m.instructions)
+                if (!english && germanSteps.isNotBlank() && existing.instructions.trim() == m.instructions.trim()) updated = updated.copy(instructions = germanSteps)
+                if (updated != existing) dao.update(updated)
+            }
+            for (seed in machines.seeds) {
+                val mc = seed.machine
+                val existing = dao.getByExternalId(mc.externalId) ?: continue
+                val german = de.machines[mc.name]?.let { SeedNames.machineName(mc.brand, it, mc.model) } ?: continue
+                var updated = existing
+                if (english && existing.name == german) updated = updated.copy(name = mc.exerciseName)
+                if (!english && existing.name == mc.exerciseName) updated = updated.copy(name = german)
+                if (updated != existing) dao.update(updated)
+            }
+        }
+        prefs.edit { putString(KEY_LANGUAGE, marker) }
     }
 
     suspend fun seed(): Int {
@@ -112,6 +156,7 @@ class ExerciseSeeder(
         /** Bei neuen Seed-Daten erhöhen. Der Import ergänzt fehlende Übungen und räumt unberührte, entfernte Seed-Übungen auf. */
         const val SEED_VERSION = 12
         private const val KEY_VERSION = "exercise_seed_version"
+        private const val KEY_LANGUAGE = "exercise_language"
 
         fun parse(json: String): List<SeedExercise> =
             parseJson(json).jsonArray.objects().map { o ->

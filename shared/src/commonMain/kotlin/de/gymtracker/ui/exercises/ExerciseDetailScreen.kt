@@ -97,7 +97,7 @@ fun ExerciseDetailScreen(
                 de.gymtracker.ui.common.ExerciseDemo(
                     motion = motion,
                     modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)),
-                    contentDescription = "Bewegungsablauf: ${ex.name}",
+                    contentDescription = tr("Bewegungsablauf: ${ex.name}", "Movement: ${ex.name}"),
                 )
                 Text(
                     if (machine != null) {
