@@ -43,8 +43,8 @@ object WorkoutBanners {
                         SetType.DROP -> "Drop-Satz"
                     }
                     val load = when {
-                        next.weightKg > 0 && next.reps > 0 -> "${unit.format(next.weightKg)} ${unit.symbol} × ${next.reps}"
-                        next.weightKg > 0 -> "${unit.format(next.weightKg)} ${unit.symbol}"
+                        next.weightKg > 0 && next.reps > 0 -> "${unit.display(next.weightKg)} ${unit.symbol} × ${next.reps}"
+                        next.weightKg > 0 -> "${unit.display(next.weightKg)} ${unit.symbol}"
                         next.reps > 0 -> "${next.reps} Wdh."
                         else -> null
                     }

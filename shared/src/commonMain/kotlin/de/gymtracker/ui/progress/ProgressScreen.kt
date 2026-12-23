@@ -359,7 +359,7 @@ private fun LevelsTab(vm: ProgressViewModel) {
             onValueChange = { weightText = it; unit.parse(it)?.takeIf { w -> w in 30.0..300.0 }?.let(vm::setBodyWeight) },
             label = { Text("Körpergewicht (${unit.symbol})") },
             isError = invalid,
-            supportingText = if (invalid) ({ Text("${unit.format(30.0)}–${unit.format(300.0)} ${unit.symbol}") }) else null,
+            supportingText = if (invalid) ({ Text("${unit.display(30.0)}–${unit.display(300.0)} ${unit.symbol}") }) else null,
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.width(170.dp),
@@ -416,8 +416,8 @@ private fun LevelsTab(vm: ProgressViewModel) {
             }
             androidx.compose.material3.LinearProgressIndicator(progress = { r.progress }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
             Text(
-                "${humanize(ml.viaKey)} · geschätztes 1RM ${unit.format(ml.e1rmKg)} ${unit.symbol}" +
-                    (r.nextKg?.let { " · nächstes Level ab ${unit.format(it)} ${unit.symbol}" } ?: " · höchstes Level erreicht") +
+                "${res.exerciseNames[ml.viaKey] ?: humanize(ml.viaKey)} · geschätztes 1RM ${unit.display(ml.e1rmKg)} ${unit.symbol}" +
+                    (r.nextKg?.let { " · nächstes Level ab ${unit.display(it)} ${unit.symbol}" } ?: " · höchstes Level erreicht") +
                     (if (r.unconfirmed) " · höheres Level noch unbestätigt: Schwelle in einem zweiten Training erreichen" else ""),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -574,7 +574,7 @@ private fun ExercisesTab(vm: ProgressViewModel) {
         val first = points.first().second
         val last = points.last().second
         val best = points.maxOf { it.second }
-        fun kg(v: Float) = unit.format(v.toDouble()) + " " + unit.symbol
+        fun kg(v: Float) = unit.display(v.toDouble()) + " " + unit.symbol
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatCard("Aktuell", kg(last), Modifier.weight(1f))
             StatCard("Bestwert", kg(best), Modifier.weight(1f))
@@ -587,7 +587,7 @@ private fun ExercisesTab(vm: ProgressViewModel) {
     }
 
     if (pickExercise) {
-        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { pickExercise = false }) {
+        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { pickExercise = false }, sheetState = de.gymtracker.ui.common.rememberKeyboardAwareSheetState()) {
             var q by remember { mutableStateOf("") }
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Übung wählen", style = MaterialTheme.typography.titleLarge)
@@ -638,4 +638,4 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
 private fun dateText(time: Instant) = time.formatDate()
 
 private fun formatPoint(p: ExercisePoint, m: ExMetric, unit: WeightUnit): String =
-    unit.format((p.value(m) ?: 0f).toDouble()) + " " + unit.symbol
+    unit.display((p.value(m) ?: 0f).toDouble()) + " " + unit.symbol

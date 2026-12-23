@@ -6,6 +6,12 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 4.5.0 Beta (2026-12-23)
+
+Neu: „Nährwerte direkt eintragen“ in der Lebensmittelsuche. Kalorien (Pflicht) und Eiweiß, Kohlenhydrate, Fett (optional) der ganzen Portion, mit optionalem Namen. Es entsteht kein Lebensmittel, der Eintrag lässt sich wie jeder andere bearbeiten und löschen.
+
+Fehlerbehebungen: Messungen in den Körperdaten ohne Gewicht und Körperfett zeigen jetzt Magermasse, Wasser, Knochenmasse oder Grundumsatz statt nichts. Das Gewichtsdiagramm des Coaches zeigt die letzte Messung des Tages, wie Dashboard und Körperdaten (Trend und Kalorienziel rechnen weiter mit dem Tagesmittel). Gewichte und Tonnen erscheinen überall mit Dezimalkomma. Die Level-Liste zeigt deutsche Übungsnamen. Die Wochenbeschriftung unter den Diagrammen ist nicht mehr abgeschnitten. Ein Tipp neben ein Fenster oder Blatt mit Eingabefeld schließt bei offener Tastatur zuerst die Tastatur, nicht das Fenster
+
 ## 4.4.0 Beta (2026-12-23)
 
 Neue Nährwert-Ampel beim Eintragen von Lebensmitteln, nach dem Barcode-Scan und in der Suche: Grün, Gelb oder Rot mit Begründung. Eiweiß und Ballaststoffe zählen positiv, Zucker, gesättigtes Fett und Salz negativ, viele Kohlenhydrate allein nicht. "Alle Nährwerte" zeigt zusätzlich Zucker, gesättigtes Fett, Ballaststoffe und Salz für die gewählte Menge. Eigene Lebensmittel, Alkohol und Getränke ohne Kalorien bekommen keine Ampel. Die Lebensmitteldatenbank ist dafür rund 2 MB größer, dein Tagebuch bleibt unverändert

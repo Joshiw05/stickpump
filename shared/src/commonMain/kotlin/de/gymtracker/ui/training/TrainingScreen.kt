@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -185,7 +185,7 @@ fun TrainingScreen(
                 lastSets = lastSets,
                 habitDays = DashboardStats.weekGrid(trained, today),
                 daysThisWeek = DashboardStats.daysThisWeek(trained, today),
-                bodyWeightText = unit.format(bodyWeightKg),
+                bodyWeightText = unit.display(bodyWeightKg),
                 weightUnit = unit.symbol,
                 insightsTitle = stringResource(Res.string.dash_insights),
                 workoutsTitle = stringResource(Res.string.dash_workouts),
