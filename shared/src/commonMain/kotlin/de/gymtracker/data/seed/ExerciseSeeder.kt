@@ -92,15 +92,25 @@ class ExerciseSeeder(
                 dao.insertWithMuscles(seed.toEntity().copy(name = names.name, nameEn = names.nameEn), seed.toMuscleEntities())
                 inserted++
             }
+            removeDroppedSeedExercises(dao, mapped.map { it.externalId }.toSet() + machines.seeds.map { it.machine.externalId })
             inserted
         }
+    }
+
+    /**
+     * Seed-Übungen, die es im Bundle nicht mehr gibt, verschwinden aus der Liste, aber nur wenn sie unberührt sind
+     * (siehe `untouchedSeedExercises`). Im Zweifel bleibt eine Übung erhalten.
+     */
+    private suspend fun removeDroppedSeedExercises(dao: de.gymtracker.data.db.dao.ExerciseDao, keep: Set<String>) {
+        val drop = dao.untouchedSeedExercises().filter { it.externalId !in keep }.map { it.id }
+        drop.chunked(500).forEach { dao.deleteByIds(it) }
     }
 
     companion object {
         const val PREFS = "seed"
         const val ASSET_FILE = "exercises.json"
-        /** Bei neuen Seed-Daten erhöhen. Der Import ergänzt nur fehlende Übungen. */
-        const val SEED_VERSION = 10
+        /** Bei neuen Seed-Daten erhöhen. Der Import ergänzt fehlende Übungen und räumt unberührte, entfernte Seed-Übungen auf. */
+        const val SEED_VERSION = 11
         private const val KEY_VERSION = "exercise_seed_version"
 
         fun parse(json: String): List<SeedExercise> =

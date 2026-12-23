@@ -87,7 +87,8 @@ internal object FreeMotions {
         l += spec("deadlift", p(36, 50), -35f, p(55, 58), p(47, 37.5f), footA = p(50, 67), hipB = STAND, torsoB = -90f, focus = Focus.LEG)
         l += spec("rdl", STAND, -90f, p(47, 37.5f), p(62, 53), footA = p(48, 67), hipB = p(40, 39), torsoB = -20f, focus = Focus.LEG)
         l += spec("kb_swing", p(38, 44), -35f, p(50, 57), p(68, 24), footA = p(49, 67), hipB = STAND, torsoB = -95f, focus = Focus.LEG)
-        l += spec("lunge", p(44, 38), -90f, p(45, 38), p(45, 51), footA = p(60, 67), hipB = p(44, 51), farFoot = p(26, 67), focus = Focus.LEG)
+        // Hüfte so tief, dass beide Füße in jeder Pose am Boden bleiben (die Beine reichen sonst nicht und der Fuß würde hüpfen).
+        l += spec("lunge", p(44, 43), -90f, p(45, 43), p(45, 54), footA = p(58, 67), hipB = p(44, 54), farFoot = p(30, 67), focus = Focus.LEG)
         l += spec(
             // Schultern auf der Bank, Hüfte aus der Tiefe bis in die Waagrechte.
             "hip_thrust", p(54, 62), -158f, p(53, 60), p(54, 50.5f), footA = p(70, 67), hipB = p(55, 53), torsoB = -185f,
@@ -105,6 +106,24 @@ internal object FreeMotions {
         // --- Brust/Schulter/Trizeps ---
         // Bankdrücken: Stange startet über der unteren Brust (Ellbogen Richtung Hüfte, unter Brusthöhe), endet senkrecht über der Schulter.
         l += spec("bench", p(60, 47), 180f, p(45, 37.5f), p(38.5f, 25), footA = p(71, 67), elbowDir = BENCH_ELBOW, shapes = bench, bench = BenchType.FLAT)
+        // Bankdrücken mit Ketten: wie die Langhantel-Bank, die Ketten hängen an der Stange und liegen am Boden; je höher die Stange,
+        // desto mehr Kettenglieder heben vom Boden ab (Widerstand steigt nach oben).
+        l += spec(
+            "bench_chains", p(60, 47), 180f, p(45, 37.5f), p(38.5f, 25), footA = p(71, 67), elbowDir = BENCH_ELBOW,
+            shapes = bench + listOf(
+                MotionShape(ShapeKind.LINK, 42f, FLOOR - 0.8f, 0f, 0f, Follow.HAND, 1.7f, chain = true),
+                dot(42, FLOOR - 1.2f, 1.7), dot(39.5f, FLOOR - 0.9f, 1.3),
+            ),
+            bench = BenchType.FLAT,
+        )
+        // Stehendes Kabeldrücken (Brustdrücken): Kabel von hinten, Hände drücken vor der Brust nach vorn.
+        run {
+            val ss = sh(STAND, -90f)
+            l += spec(
+                "cable_press_standing", STAND, -90f, p(ss.x + 4, ss.y + 9), p(ss.x + 21, ss.y + 5), footA = p(48, 67),
+                cableAnchor = p(8, ss.y + 8), shapes = listOf(line(8, 8, 8, FLOOR, 2.0), line(8, ss.y + 8, 9, ss.y + 8, 2.4)),
+            )
+        }
         run {
             val hip = p(60, 51); val t = -150f; val s = sh(hip, t)
             l += spec(
@@ -112,6 +131,12 @@ internal object FreeMotions {
                 shapes = listOf(pad(s.x - 2, s.y + 5, hip.x + 2, hip.y + 4), line(hip.x - 4, hip.y + 4, hip.x - 4, FLOOR), line(s.x + 2, s.y + 7, s.x + 2, FLOOR)),
             )
         }
+        // Umgekehrtes Rudern (Inverted/Suspended Row): Rückenlage unter der Stange, Fersen am Boden, Körper gestreckt;
+        // die Brust wird zur Stange gezogen.
+        l += spec(
+            "inverted_row", p(41.3f, 60.1f), -12.3f, p(60, 34), p(60, 34), footA = p(12, 66.5f), hipB = p(37.4f, 50.5f), torsoB = -32.2f,
+            kneeDir = 1, shapes = listOf(line(55, 34, 66, 34, 2.4), line(66, 34, 66, FLOOR, 2.2), line(55, 34, 55, 38, 1.6)),
+        ).copy(elbowOut = true)
         l += spec(
             "pushup", p(41, 54), -25.8f, p(61, 67), p(61, 67), footA = p(14, 67), hipB = p(43.1f, 60), torsoB = -13.5f, elbowDir = 1, kneeDir = 1,
         )
