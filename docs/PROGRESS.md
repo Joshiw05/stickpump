@@ -834,7 +834,7 @@ Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf 
 - box_squat: Kasten und Bank getrennt. `box_squat` (Kasten) und `box_squat_chains` (Ketten vom Boden); `bench_squat` (Flachbank mit Beinen, Langhantel), `bench_squat_front` (Frontstange), `bench_squat_db` (Kurzhanteln hängen an den gestreckten Armen), `bench_squat_goblet` (Hantel senkrecht vor der Brust). Neu im Seed: Goblet Squat To A Bench (SEED_VERSION 12). Entfernt: Box Squat with Bands, Reverse Band Box Squat, Upright Row - With Bands (Seed jetzt 668). cable_row: Seil zum Stapel, neu `cable_row_high_kneeling` (kniend am hohen Kabel) und `cable_row_rear_delt` (stehend am Kabelturm, Seil zum Gesicht); Upright Cable Row läuft unter `upright_row` (Ellbogen nach hinten, Rolle ganz unten am Turm).
 
 ## Beta 4.4.0 (23.12.2026)
-Nährwert-Ampel (PR 22) und Körperzusammensetzung (PR 23), versionCode 35, von Joshua zur Übernahme freigegeben. Beide Teile liefen noch nie auf einem Gerät.
+Nährwert-Ampel (PR 22), Körperzusammensetzung (PR 23) und überarbeitete Animationen (PR 28), versionCode 35, von Joshua zur Übernahme freigegeben. Beide Teile liefen noch nie auf einem Gerät.
 
 ## Beta 4.3.0 (23.12.2026)
 Gemeinsame Version: Uhr-Verbesserungen (PR 20), Lebensmittel-Export, Plan-Teilen und Scan-Fenster (PR 18), Schritte-Karte (PR 21), Animationen und Übungsliste (PR 24).

@@ -12,6 +12,8 @@ Neue Nährwert-Ampel beim Eintragen von Lebensmitteln, nach dem Barcode-Scan und
 
 Neue Karte „Körperzusammensetzung“ im Dashboard unter „Überblick“: Fettanteil und geschätzte Muskelmasse mit Veränderung zur Messung davor und ein Balken für Muskeln, Fett und Knochen. Ein Tipp öffnet die Detailseite mit Verlauf, BMI, Grundumsatz, Magermasse, Knochenmasse und Körperwasser. Die Werte kommen aus Health Connect, sofern deine Waagen-App sie dort ablegt. Beim ersten Mal fragt die App die zusätzlichen Berechtigungen an. Muskelmasse ist Magermasse minus Knochenmasse und als geschätzt markiert. Viszeralfett gibt es in Health Connect nicht. Apple Health liefert nur die Magermasse. Die Karte lief bisher noch nie auf einem Gerät
 
+Übungsanimationen überarbeitet: Box Squat und Kniebeuge zur Bank sind getrennt (mit Kasten, Bank, hängenden Kurzhanteln, Goblet oder Ketten), Kabelrudern mit Seil zieht zum Gewichtsstapel, dazu Rudern kniend am hohen Kabel, hintere Schulter stehend am Kabelturm und Aufrechtrudern mit den Ellbogen nach hinten. Neu ist "Goblet Squat To A Bench", entfernt sind "Box Squat with Bands", "Reverse Band Box Squat" und "Upright Row - With Bands"
+
 ## 4.3.0 Beta (2026-12-23)
 
 Neu im Dashboard: deine Schritte aus Health Connect mit Fortschritt zum Tagesziel von 10.000 und den letzten 7 Tagen (nur Android, Freigabe für Schritte nötig)
