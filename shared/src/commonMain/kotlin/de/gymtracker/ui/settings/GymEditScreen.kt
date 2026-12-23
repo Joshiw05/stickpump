@@ -15,7 +15,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -220,6 +220,6 @@ private fun StacksSection(g: GymProfileWithStacks, onEdit: (MachineStackEntity) 
 }
 
 fun stackSummary(s: MachineStackEntity, unit: WeightUnit = WeightUnit.KG): String {
-    val base = "${unit.format(s.minKg)}–${unit.format(s.maxKg)} ${unit.symbol}, Schritt ${unit.format(s.stepKg)}"
+    val base = "${unit.display(s.minKg)}–${unit.display(s.maxKg)} ${unit.symbol}, Schritt ${unit.display(s.stepKg)}"
     return if (s.addOnWeightsKg.isEmpty()) base else "$base, Zusatz ${formatNumberList(s.addOnWeightsKg, unit)}"
 }

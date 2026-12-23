@@ -7,7 +7,7 @@ Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
 
 ## Download
 <!-- latest-start -->
-**[Neueste Beta-APK 4.4.0 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 4.4.0 Beta vom 2026-12-23, signiert, Android 8 oder neuer)
+**[Neueste Beta-APK 4.5.0 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 4.5.0 Beta vom 2026-12-23, signiert, Android 8 oder neuer)
 <!-- latest-end -->
 
 Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases).
@@ -79,13 +79,13 @@ Von 4.2.0 aus klappt das noch nicht: Installiere die neue ZIP einmal wie in Schr
 <!-- screenshots-start -->
 | Dashboard | Training | Plan |
 |---|---|---|
-| <img src="docs/screenshots/dashboard.jpg" width="240" alt="Dashboard mit nächstem Training und Überblick"> | <img src="docs/screenshots/workout.jpg" width="240" alt="Workout-Screen mit Smart Progression"> | <img src="docs/screenshots/plan.jpg" width="240" alt="Trainingsplan mit Übungen"> |
+| <img src="docs/screenshots/dashboard.jpg" width="240" alt="Dashboard mit nächstem Training und Überblick"> | <img src="docs/screenshots/workout.jpg" width="240" alt="Workout-Screen mit Smart Progression"> | <img src="docs/screenshots/plan.jpg" width="240" alt="Plan-Generator: Erfahrung, Ziel, Trainingstage"> |
 
-| Übungen | Rekorde | Körperanalyse |
+| Übungen | Training geschafft | Einstellungen |
 |---|---|---|
-| <img src="docs/screenshots/exercises.jpg" width="240" alt="Übungsdatenbank nach Muskelgruppen"> | <img src="docs/screenshots/records.jpg" width="240" alt="Persönliche Rekorde"> | <img src="docs/screenshots/body-analysis.jpg" width="240" alt="Körperanalyse mit Gewicht und Phasen"> |
+| <img src="docs/screenshots/exercises.jpg" width="240" alt="Übungsdatenbank nach Muskelgruppen"> | <img src="docs/screenshots/finished.jpg" width="240" alt="Training geschafft mit Zusammenfassung"> | <img src="docs/screenshots/settings.jpg" width="240" alt="Einstellungen"> |
 
-Aufgenommen mit Version 3.1.0, auf einem echten Android-Gerät.
+Aufgenommen mit Version 4.4.0 auf einem echten Android-Gerät. Statusleiste und persönliche Werte (Gewicht, Größe, Daten, Marken) sind durch Beispieldaten ersetzt.
 
 | Ernährung: Heute | Lebensmittel suchen | Nährwert-Ampel | Coach Floribär |
 |---|---|---|---|
@@ -127,7 +127,7 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 - `shared/`: gemeinsame Bildschirme, Datenbank und Texte für Android und iOS (Compose Multiplatform, Room)
 - `app/`: Android-Hülle (Package `de.gymtracker`)
 - `wear/`: Uhr-App für Wear OS, getestet auf einer Galaxy Watch 6 ([Plan](docs/UHR-PLAN.md))
-- `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Lief einmal auf einem echten iPhone, sonst nur im Simulator. Downloads: [Stickpump iOS](https://github.com/Joshiw05/stickpump-ios)
+- `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Downloads: [Stickpump iOS](https://github.com/Joshiw05/stickpump-ios)
 - `docs/`: Fortschritt, Backlog, Datenquellen und Lizenzen
 
 ## Datenschutz

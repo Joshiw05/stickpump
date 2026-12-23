@@ -6,11 +6,17 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 4.5.0 Beta (2026-12-23)
+
+Neu: „Nährwerte direkt eintragen“ in der Lebensmittelsuche. Kalorien (Pflicht) und Eiweiß, Kohlenhydrate, Fett (optional) der ganzen Portion, mit optionalem Namen. Es entsteht kein Lebensmittel, der Eintrag lässt sich wie jeder andere bearbeiten und löschen.
+
+Fehlerbehebungen: Messungen in den Körperdaten ohne Gewicht und Körperfett zeigen jetzt Magermasse, Wasser, Knochenmasse oder Grundumsatz statt nichts. Das Gewichtsdiagramm des Coaches zeigt die letzte Messung des Tages, wie Dashboard und Körperdaten (Trend und Kalorienziel rechnen weiter mit dem Tagesmittel). Gewichte und Tonnen erscheinen überall mit Dezimalkomma. Die Level-Liste zeigt deutsche Übungsnamen. Die Wochenbeschriftung unter den Diagrammen ist nicht mehr abgeschnitten. Ein Tipp neben ein Fenster oder Blatt mit Eingabefeld schließt bei offener Tastatur zuerst die Tastatur, nicht das Fenster
+
 ## 4.4.0 Beta (2026-12-23)
 
 Neue Nährwert-Ampel beim Eintragen von Lebensmitteln, nach dem Barcode-Scan und in der Suche: Grün, Gelb oder Rot mit Begründung. Eiweiß und Ballaststoffe zählen positiv, Zucker, gesättigtes Fett und Salz negativ, viele Kohlenhydrate allein nicht. "Alle Nährwerte" zeigt zusätzlich Zucker, gesättigtes Fett, Ballaststoffe und Salz für die gewählte Menge. Eigene Lebensmittel, Alkohol und Getränke ohne Kalorien bekommen keine Ampel. Die Lebensmitteldatenbank ist dafür rund 2 MB größer, dein Tagebuch bleibt unverändert
 
-Neue Karte „Körperzusammensetzung“ im Dashboard unter „Überblick“: Fettanteil und geschätzte Muskelmasse mit Veränderung zur Messung davor und ein Balken für Muskeln, Fett und Knochen. Ein Tipp öffnet die Detailseite mit Verlauf, BMI, Grundumsatz, Magermasse, Knochenmasse und Körperwasser. Die Werte kommen aus Health Connect, sofern deine Waagen-App sie dort ablegt. Beim ersten Mal fragt die App die zusätzlichen Berechtigungen an. Muskelmasse ist Magermasse minus Knochenmasse und als geschätzt markiert. Viszeralfett gibt es in Health Connect nicht. Apple Health liefert nur die Magermasse. Die Karte lief bisher noch nie auf einem Gerät
+Neue Karte „Körperzusammensetzung“ im Dashboard unter „Überblick“: Fettanteil und geschätzte Muskelmasse mit Veränderung zur Messung davor und ein Balken für Muskeln, Fett und Knochen. Ein Tipp öffnet die Detailseite mit Verlauf, BMI, Grundumsatz, Magermasse, Knochenmasse und Körperwasser. Die Werte kommen aus Health Connect, sofern deine Waagen-App sie dort ablegt. Beim ersten Mal fragt die App die zusätzlichen Berechtigungen an. Muskelmasse ist Magermasse minus Knochenmasse und als geschätzt markiert. Viszeralfett gibt es in Health Connect nicht. Apple Health liefert nur die Magermasse.
 
 Übungsanimationen überarbeitet: Box Squat und Kniebeuge zur Bank sind getrennt (mit Kasten, Bank, hängenden Kurzhanteln, Goblet oder Ketten), Kabelrudern mit Seil zieht zum Gewichtsstapel, dazu Rudern kniend am hohen Kabel, hintere Schulter stehend am Kabelturm und Aufrechtrudern mit den Ellbogen nach hinten. Neu ist "Goblet Squat To A Bench", entfernt sind "Box Squat with Bands", "Reverse Band Box Squat" und "Upright Row - With Bands"
 
@@ -28,7 +34,7 @@ Das Fenster beim Barcode-Scan ist quadratisch, und über der Kopfzeile von Unter
 
 ## 4.2.0 Beta (2026-12-22)
 
-Neue Uhr-App für Wear OS (Galaxy Watch, Pixel Watch und andere): Training starten und beenden, Sätze mit einem Tipp bestätigen, Gewicht und Wiederholungen mit Knöpfen anpassen, Pausen-Timer mit Vibration, Puls live und am Ende die Spindnummer. Die Uhr funktioniert auch ohne Verbindung und gleicht später mit dem Handy ab. Installiert wird sie getrennt von der Handy-App, die Anleitung steht in der README. Die Uhr-App lief bisher noch nie auf einer echten Uhr
+Neue Uhr-App für Wear OS (Galaxy Watch, Pixel Watch und andere): Training starten und beenden, Sätze mit einem Tipp bestätigen, Gewicht und Wiederholungen mit Knöpfen anpassen, Pausen-Timer mit Vibration, Puls live und am Ende die Spindnummer. Die Uhr funktioniert auch ohne Verbindung und gleicht später mit dem Handy ab. Installiert wird sie getrennt von der Handy-App, die Anleitung steht in der README.
 
 Puls und Kalorien von der Uhr stehen danach im Trainingsverlauf. Die Kalorien enthalten den Grundumsatz und zählen nicht zum Ernährungsziel
 
@@ -36,7 +42,7 @@ Eine laufende Pause bleibt erhalten, wenn du den Trainings-Bildschirm verlässt
 
 ## 4.1.0 Beta (2026-12-22)
 
-Stickpump gibt es jetzt auch fürs iPhone, mit Training und Ernährung wie unter Android. Installiert wird über AltStore, die Anleitung steht in der README. Die iPhone-Version lief bisher nur im Simulator, noch nie auf einem echten iPhone. Zwei Unterschiede bleiben: Google Drive geht dort nur über die Ordnerauswahl, und der Pausen-Countdown läuft nicht außerhalb der App weiter
+Stickpump gibt es jetzt auch fürs iPhone, mit Training und Ernährung wie unter Android. Installiert wird über AltStore, die Anleitung steht in der README. Zwei Unterschiede bleiben: Google Drive geht dort nur über die Ordnerauswahl, und der Pausen-Countdown läuft nicht außerhalb der App weiter
 
 iPhone: Die App warnt rechtzeitig, bevor die Signierung nach 7 Tagen abläuft (Mitteilung am Tag vorher, Karte im Dashboard, Datum unter "Version und Patchnotes")
 

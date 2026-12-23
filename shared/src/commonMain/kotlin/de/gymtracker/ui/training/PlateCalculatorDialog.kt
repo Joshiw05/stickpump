@@ -15,7 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import de.gymtracker.ui.common.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -112,14 +112,14 @@ fun PlateCalculatorDialog(
                     Text("Zielgewicht eingeben.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     val load = PlateCalculator.load(target, bar, plates)
-                    Text("Stange ${NumberInput.formatWeight(bar)} ${unit.symbol}", style = MaterialTheme.typography.bodyMedium)
+                    Text("Stange ${NumberInput.formatWeight(bar).replace('.', ',')} ${unit.symbol}", style = MaterialTheme.typography.bodyMedium)
                     if (load.perSide.isEmpty()) {
                         Text(
                             if (target < bar) "Ziel liegt unter der Stange." else "Keine Scheiben nötig.",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     } else {
-                        Text("Pro Seite: " + load.perSide.joinToString(" + ") { NumberInput.formatWeight(it) }, style = MaterialTheme.typography.titleMedium)
+                        Text("Pro Seite: " + load.perSide.joinToString(" + ") { NumberInput.formatWeight(it).replace('.', ',') }, style = MaterialTheme.typography.titleMedium)
                         Row(
                             Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(3.dp),
@@ -134,10 +134,10 @@ fun PlateCalculatorDialog(
                             }
                         }
                     }
-                    Text("Geladen: ${NumberInput.formatWeight(load.loadedKg)} ${unit.symbol}", style = MaterialTheme.typography.bodyMedium)
+                    Text("Geladen: ${NumberInput.formatWeight(load.loadedKg).replace('.', ',')} ${unit.symbol}", style = MaterialTheme.typography.bodyMedium)
                     if (!load.isExact) {
                         Text(
-                            "Mit deinen Scheiben nicht exakt ladbar, es fehlen ${NumberInput.formatWeight(load.shortfallKg)} ${unit.symbol}. " +
+                            "Mit deinen Scheiben nicht exakt ladbar, es fehlen ${NumberInput.formatWeight(load.shortfallKg).replace('.', ',')} ${unit.symbol}. " +
                                 "Nächster ladbarer Wert darüber: ${step(load.loadedKg, up = true)} ${unit.symbol}.",
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,

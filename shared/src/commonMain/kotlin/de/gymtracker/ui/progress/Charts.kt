@@ -78,6 +78,8 @@ fun BarChart(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     softWrap = false,
+                    // Sichtbar statt "KW4…": Nur jede dritte Säule hat ein Label, der Platz daneben ist frei.
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -152,6 +154,8 @@ fun LineChart(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     softWrap = false,
+                    // Sichtbar statt "KW4…": Nur jede dritte Säule hat ein Label, der Platz daneben ist frei.
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
                     modifier = Modifier.weight(1f),
                 )
             }

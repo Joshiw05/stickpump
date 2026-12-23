@@ -446,7 +446,7 @@ private fun VariantSheet(
     onAdd: (String) -> Unit,
     onPickNeutral: (MachineChoice) -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = de.gymtracker.ui.common.rememberKeyboardAwareSheetState()) {
         LazyColumn(Modifier.fillMaxWidth().navigationBarsPadding(), contentPadding = PaddingValues(bottom = 16.dp)) {
             item {
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {

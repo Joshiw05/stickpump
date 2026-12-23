@@ -24,7 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -70,6 +70,7 @@ import de.gymtracker.data.stats.ProfileStore
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.LocalWeightUnit
 import de.gymtracker.ui.theme.appColors
+import kotlin.math.roundToInt
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -148,8 +149,8 @@ fun BodyDataScreen(
                 item {
                     TrendCard(
                         title = "Gewicht",
-                        current = state.latestWeight?.weightKg?.let { unit.format(it) + " " + unit.symbol },
-                        change = state.weightChange?.let { changeText(it) { d -> unit.format(kotlin.math.abs(d)) + " " + unit.symbol } },
+                        current = state.latestWeight?.weightKg?.let { unit.display(it) + " " + unit.symbol },
+                        change = state.weightChange?.let { changeText(it) { d -> unit.display(kotlin.math.abs(d)) + " " + unit.symbol } },
                         points = state.weights.map { TrendPoint(it.timeMs, unit.fromKg(it.value)) },
                         average = state.weightAverage.map { TrendPoint(it.timeMs, unit.fromKg(it.value)) },
                         lineColor = colors.violet,
@@ -363,10 +364,15 @@ private fun EntryRow(e: BodyMetricEntity, unit: WeightUnit, onDelete: () -> Unit
             Column(Modifier.weight(1f)) {
                 Text(fmtDate(e.timestampMs), style = MaterialTheme.typography.titleSmall)
                 val parts = listOfNotNull(
-                    e.weightKg?.let { unit.format(it) + " " + unit.symbol },
+                    e.weightKg?.let { unit.display(it) + " " + unit.symbol },
                     e.bodyFatPercent?.let { fmtPercent(it) + " % Körperfett" },
+                    // Waagen wie Health Connect liefern auch Messungen ohne Gewicht oder Körperfett.
+                    e.leanMassKg?.let { unit.display(it) + " " + unit.symbol + " Magermasse" },
+                    e.bodyWaterKg?.let { unit.display(it) + " " + unit.symbol + " Körperwasser" },
+                    e.boneMassKg?.let { unit.display(it) + " " + unit.symbol + " Knochenmasse" },
+                    e.bmrKcal?.let { NumberInput.formatGrouped(it.roundToInt()) + " kcal Grundumsatz" },
                 )
-                Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+                Text(parts.joinToString(" · ").ifEmpty { "Ohne Werte" }, style = MaterialTheme.typography.bodyMedium)
                 Text(
                     if (e.source == MetricSource.HEALTH_CONNECT) LocalAppGraph.current.platform.healthService else "Manuell",
                     style = MaterialTheme.typography.labelSmall,
