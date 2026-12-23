@@ -77,7 +77,8 @@ jobs:
           newest=$(gh release list --repo "$repo" --limit 100 --json tagName --jq '.[].tagName' | sed 's/^v//' | sort -V | tail -1)
           gh release edit "v$newest" --repo "$repo" --prerelease=false --latest
           date=$(gh release view "v$newest" --repo "$repo" --json publishedAt --jq '.publishedAt[0:10]')
-          gh api "repos/$repo/contents/README.md" --jq '.content' | base64 -d > ios-readme.md
+          gh api -H "Accept: application/vnd.github.raw+json" "repos/$repo/contents/README.md" > ios-readme.md
+          [ -s ios-readme.md ] || { echo "::error::README im iOS-Repo ist leer oder nicht lesbar"; exit 1; }
           python3 - "$newest" "$date" <<'PY'
           import re,sys
           v,d=sys.argv[1:3]
@@ -89,8 +90,9 @@ jobs:
           open('ios-readme.md','w',encoding='utf-8').write(re.sub(r"<!-- latest-start -->.*?<!-- latest-end -->",lambda m:new,r,flags=re.S))
           PY
           sha=$(gh api "repos/$repo/contents/README.md" --jq .sha)
-          gh api -X PUT "repos/$repo/contents/README.md" -f message="README auf Version $newest aktualisiert" -f content="$(base64 -w0 ios-readme.md)" -f sha="$sha" >/dev/null
+          gh api -X PUT "repos/$repo/contents/README.md" -f message="README auf Version $newest aktualisiert" -f content="$(base64 < ios-readme.md | tr -d '\n')" -f sha="$sha" >/dev/null
           # AltStore-Quelle: liegt im iOS-Repo (raw.githubusercontent.com/Joshiw05/stickpump-ios/main/altstore.json).
           gh api "repos/$repo/releases?per_page=100" | python3 scripts/altstore_source.py
+          [ -s altstore.json ] || { echo "::error::altstore.json ist leer"; exit 1; }
           sha=$(gh api "repos/$repo/contents/altstore.json" --jq .sha 2>/dev/null || true)
-          gh api -X PUT "repos/$repo/contents/altstore.json" -f message="AltStore-Quelle auf Version $newest aktualisiert" -f content="$(base64 -w0 altstore.json)" ${sha:+-f sha="$sha"} >/dev/null
+          gh api -X PUT "repos/$repo/contents/altstore.json" -f message="AltStore-Quelle auf Version $newest aktualisiert" -f content="$(base64 < altstore.json | tr -d '\n')" ${sha:+-f sha="$sha"} >/dev/null
