@@ -2,7 +2,7 @@
 
 Stand: 21. Dezember 2026
 
-Stickpump ist eine private Android-App zum Tracken von Krafttraining und Ernährung. Sie wird von einer Privatperson entwickelt und ohne Gewinnabsicht kostenlos angeboten.
+Stickpump ist eine private App für Android und iPhone zum Tracken von Krafttraining und Ernährung. Sie wird von einer Privatperson entwickelt und ohne Gewinnabsicht kostenlos angeboten.
 
 ## Kurz gesagt
 
@@ -17,6 +17,8 @@ Die App speichert lokal auf deinem Gerät, was du selbst einträgst: Trainingspl
 Optional und nur nach deiner Freigabe liest die App über **Health Connect** (Android) oder **Apple Health** (iPhone) Körpergewicht und Körperfettanteil (unter Android zusätzlich die Schritte der letzten 7 Tage fürs Dashboard, ohne sie zu speichern) und kann absolvierte Trainings dorthin schreiben. Diese Daten verlassen dein Gerät dadurch nicht über die App.
 
 Mit der optionalen **Uhr-App** (Wear OS) misst deine Uhr nach deiner Freigabe während des Trainings Puls und Kalorien. Uhr und Handy tauschen Trainingsplan, Sätze, Spindnummer und diese Messwerte über die Google-Play-Dienste direkt miteinander aus. Gespeichert werden sie auf dem Handy, einen Server der App gibt es auch dafür nicht. Tippst du auf der Uhr auf **Uhr-App aktualisieren**, lädt sie die neue Version direkt von GitHub.
+
+**Apple Health (iPhone):** Du entscheidest je Datenart, was Stickpump lesen (Körpergewicht, Körperfett, Magermasse) oder schreiben darf (beendete Trainings als Krafttraining). Die Daten aus Apple Health werden nur für Levels, Verlauf, Körperzusammensetzung, Kalorienziel und das Eintragen deiner Trainings genutzt. Sie werden nicht für Werbung oder Data-Mining verwendet, nicht an Dritte weitergegeben und nicht in iCloud gespeichert. Die Freigabe kannst du jederzeit in Health unter Profilbild > Apps > Stickpump widerrufen.
 
 ## Sicherungen
 

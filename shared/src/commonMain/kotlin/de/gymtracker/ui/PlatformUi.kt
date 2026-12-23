@@ -26,7 +26,8 @@ interface PlatformUi {
 
     /** Gibt es eine Kamera für den Barcode-Scan? */
     val canScan: Boolean
-    val updater: Updater
+    /** Null, wenn die Plattform Updates nur über ihren Store bekommt (App Store verbietet Selbst-Updates, Regel 2.5.2). */
+    val updater: Updater?
 
     /** Kamerabild mit [de.gymtracker.ui.nutrition.ScanFrame]. Ohne Erlaubnis erscheint [denied]. */
     @Composable fun BarcodeCamera(active: Boolean, onCode: suspend (String) -> Unit, denied: @Composable (openSettings: () -> Unit) -> Unit)
