@@ -127,7 +127,7 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 - `shared/`: gemeinsame Bildschirme, Datenbank und Texte für Android und iOS (Compose Multiplatform, Room)
 - `app/`: Android-Hülle (Package `de.gymtracker`)
 - `wear/`: Uhr-App für Wear OS, getestet auf einer Galaxy Watch 6 ([Plan](docs/UHR-PLAN.md))
-- `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Lief einmal auf einem echten iPhone, sonst nur im Simulator. Downloads: [Stickpump iOS](https://github.com/Joshiw05/stickpump-ios)
+- `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Downloads: [Stickpump iOS](https://github.com/Joshiw05/stickpump-ios)
 - `docs/`: Fortschritt, Backlog, Datenquellen und Lizenzen
 
 ## Datenschutz

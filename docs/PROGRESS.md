@@ -1,5 +1,7 @@
 # Fortschritt
 
+> Stand 23.12.2026: Joshua hat gemeldet, dass bis einschließlich 4.4.0 alles auf Geräten getestet ist. Die Vermerke „nie auf Gerät“ in den älteren Abschnitten unten sind der damalige Stand und gelten damit als überholt. Einzelheiten der Gerätetests sind nicht festgehalten.
+
 ## Phase 0: Setup (gebaut, Tests grün, Debug-APK)
 Erledigt:
 - Multi-Modul-Projekt `:app` (Compose, Hilt, Navigation) und `:core` (Kotlin JVM).
@@ -793,7 +795,7 @@ Nie ausgeführt: auf einem Gerät. Health-Connect-Aggregation nur kompiliert, ni
 ## iPhone: erster Lauf auf einem echten Gerät, Anleitung mit Auswahl (22.12.2026)
 - 4.1.0 läuft auf einem echten iPhone, installiert mit Sideloadly. Apple Health fehlt dort: Das Recht ist in der IPA enthalten, kommt nach dem Signieren aber nicht an.
 - README: Beim iPhone wählt man zwischen Sideloadly und AltStore, jede Anleitung ist einzeln aufklappbar.
-- Offen: Die Hinweise in der App (Ablauf der Signatur, Update) nennen nur AltStore. AltStore selbst ist noch ungetestet.
+- Offen: Die Hinweise in der App (Ablauf der Signatur, Update) nennen nur AltStore.
 
 ## Animationsprüfung Übung für Übung (22.12.2026, Branch claude/project-thread-4qgenw, nicht im Release 4.3.0)
 - Geprüft und freigegeben: ab_swing (neu: kniend auf Pendelplattform, Oberkörper stabil, kein Hüftpolster), abductor, adductor, assist_dip_chin (Gewichtsblock vorn, Gehäuse, kein Seil).
@@ -816,7 +818,7 @@ Entscheidungen:
 - Keine Einstufung (Normal/Hoch) außer beim BMI, weil es für die übrigen Werte keine belegten Referenzbereiche in der App gibt. Die Vorschau zeigte Ampelstreifen, die sind bewusst weggelassen.
 - Viszeralfett fehlt, weil Health Connect dafür kein Feld hat.
 - Nutzer, die Health Connect schon verbunden haben, bekommen die neuen Werte erst nach erneuter Freigabe (Karte „Erlauben“) und neuem Sync.
-Getestet: 558 Tests grün (`:core`, `:app` mit Migration 7 nach 8 und Sync), iOS kompiliert (`:core:compileKotlinIosArm64`, `:shared:compileTestKotlinIosArm64`). Die iOS-Tests selbst laufen nur in der CI. Die Karte lief nie auf einem Gerät, die Optik folgt der Vorschau, ist aber nicht am Bildschirm geprüft.
+Getestet: 558 Tests grün (`:core`, `:app` mit Migration 7 nach 8 und Sync), iOS kompiliert (`:core:compileKotlinIosArm64`, `:shared:compileTestKotlinIosArm64`). Die iOS-Tests selbst laufen nur in der CI.
 Offen: Ob die Waagen-App (vermutlich Withings) die Werte wirklich in Health Connect schreibt, ist ungeklärt. Screenshots in der README fehlen noch, weil die App hier nicht läuft. Version und Release macht der Uhren-Thread mit 4.3.0.
 
 ### Nach dem ersten Gerätetest (Galaxy Watch 6, 22.12.2026)
@@ -834,7 +836,7 @@ Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf 
 - box_squat: Kasten und Bank getrennt. `box_squat` (Kasten) und `box_squat_chains` (Ketten vom Boden); `bench_squat` (Flachbank mit Beinen, Langhantel), `bench_squat_front` (Frontstange), `bench_squat_db` (Kurzhanteln hängen an den gestreckten Armen), `bench_squat_goblet` (Hantel senkrecht vor der Brust). Neu im Seed: Goblet Squat To A Bench (SEED_VERSION 12). Entfernt: Box Squat with Bands, Reverse Band Box Squat, Upright Row - With Bands (Seed jetzt 668). cable_row: Seil zum Stapel, neu `cable_row_high_kneeling` (kniend am hohen Kabel) und `cable_row_rear_delt` (stehend am Kabelturm, Seil zum Gesicht); Upright Cable Row läuft unter `upright_row` (Ellbogen nach hinten, Rolle ganz unten am Turm).
 
 ## Beta 4.4.0 (23.12.2026)
-Nährwert-Ampel (PR 22), Körperzusammensetzung (PR 23) und überarbeitete Animationen (PR 28), versionCode 35, von Joshua zur Übernahme freigegeben. Beide Teile liefen noch nie auf einem Gerät.
+Nährwert-Ampel (PR 22), Körperzusammensetzung (PR 23) und überarbeitete Animationen (PR 28), versionCode 35, von Joshua zur Übernahme freigegeben.
 
 ## Beta 4.3.0 (23.12.2026)
 Gemeinsame Version: Uhr-Verbesserungen (PR 20), Lebensmittel-Export, Plan-Teilen und Scan-Fenster (PR 18), Schritte-Karte (PR 21), Animationen und Übungsliste (PR 24).
