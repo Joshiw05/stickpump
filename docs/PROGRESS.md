@@ -797,6 +797,18 @@ Nie ausgeführt: auf einem Gerät. Health-Connect-Aggregation nur kompiliert, ni
 - Kabelzug: alle Kabel-Animationen zeigen Turm mit Gewichtsstapel (Seitenansicht ein Turm, Frontansicht mit zwei Armen zwei Türme, `MotionSpec.twinStack`); feste Umlenkrolle, Seil zum Stapel. Cable Cross: beide Kabel am Turmkopf, einarmig hängt der freie Arm. Entfernt: Cross Over - With Bands, Iron Cross, Stride Jump Crossover (Seed jetzt 865).
 - Nur in der Sandbox gerendert und der Kern kompiliert; Tests nicht ausgeführt, nie auf einem Gerät gesehen.
 
+## Körperzusammensetzung im Dashboard (22.12.2026, noch ohne Release)
+Erledigt:
+- `:core`: `BodyComposition` fasst die Einzelwerte der Waage (jeder Wert ist in Health Connect ein eigener Eintrag) zeitlich zu Messungen zusammen (Abstand höchstens 15 Minuten), rechnet Anteile aus der Masse und dem Gewicht der Messung, Muskelmasse = Magermasse minus Knochenmasse (geschätzt), Veränderung zur Messung davor, BMI mit WHO-Einstufung. Tests in `BodyCompositionTest`.
+- Datenbank 8: vier neue Spalten in `body_metric` (Migration 7 nach 8, Identity-Hash von 7 für die Wiederherstellung älterer Sicherungen). Health Connect liest zusätzlich Magermasse, Knochenmasse, Körperwasser und Grundumsatz (neue Berechtigungen im Manifest), Apple Health die Magermasse.
+- UI in `:shared`: Karte unter „Überblick“, Detailseite `body/composition` mit Kachel-Zoom, „Erlauben“-Karte, solange keine Werte da sind.
+Entscheidungen:
+- Keine Einstufung (Normal/Hoch) außer beim BMI, weil es für die übrigen Werte keine belegten Referenzbereiche in der App gibt. Die Vorschau zeigte Ampelstreifen, die sind bewusst weggelassen.
+- Viszeralfett fehlt, weil Health Connect dafür kein Feld hat.
+- Nutzer, die Health Connect schon verbunden haben, bekommen die neuen Werte erst nach erneuter Freigabe (Karte „Erlauben“) und neuem Sync.
+Getestet: 558 Tests grün (`:core`, `:app` mit Migration 7 nach 8 und Sync), iOS kompiliert (`:core:compileKotlinIosArm64`, `:shared:compileTestKotlinIosArm64`). Die iOS-Tests selbst laufen nur in der CI. Die Karte lief nie auf einem Gerät, die Optik folgt der Vorschau, ist aber nicht am Bildschirm geprüft.
+Offen: Ob die Waagen-App (vermutlich Withings) die Werte wirklich in Health Connect schreibt, ist ungeklärt. Screenshots in der README fehlen noch, weil die App hier nicht läuft. Version und Release macht der Uhren-Thread mit 4.3.0.
+
 ### Nach dem ersten Gerätetest (Galaxy Watch 6, 22.12.2026)
 - Flackern behoben: Das Handy bestätigte Eingaben, bevor ihre Wirkung im gesendeten Stand war. Test `confirmedInputIsAlwaysVisible` schlägt mit dem alten Verhalten an.
 - Gewicht auf der Uhr in 0,5-kg-Schritten, erledigte Sätze auf der Uhr änderbar.

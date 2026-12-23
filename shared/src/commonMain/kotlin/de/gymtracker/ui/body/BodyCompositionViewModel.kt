@@ -1,0 +1,83 @@
+package de.gymtracker.ui.body
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import de.gymtracker.core.health.BodyComposition
+import de.gymtracker.core.health.BodyCompositionChange
+import de.gymtracker.core.health.BodyCompositionSnapshot
+import de.gymtracker.core.health.BodyMetricSample
+import de.gymtracker.core.health.BodyRange
+import de.gymtracker.core.health.TrendPoint
+import de.gymtracker.data.db.dao.BodyMetricDao
+import de.gymtracker.data.db.entity.BodyMetricEntity
+import de.gymtracker.data.health.HcAvailability
+import de.gymtracker.data.health.HealthSyncRepository
+import de.gymtracker.data.stats.ProfileStore
+import kotlin.time.Clock
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/** Was Dashboard-Karte und Detailseite zeigen. [latest] ist null, solange keine Körperzusammensetzung vorliegt. */
+data class BodyCompositionState(
+    val loaded: Boolean = false,
+    val range: BodyRange = BodyRange.DAYS_90,
+    val latest: BodyCompositionSnapshot? = null,
+    val change: BodyCompositionChange = BodyCompositionChange(null, null),
+    val bmi: Double? = null,
+    val bmiClass: BodyComposition.BmiClass? = null,
+    /** Fettanteil der Messungen im gewählten Zeitraum. */
+    val fatPoints: List<TrendPoint> = emptyList(),
+    /** Der Gesundheitsdienst ist da, hat aber (noch) keine Muskelmasse geliefert: Die Karte bietet "Erlauben" an. */
+    val canConnect: Boolean = false,
+)
+
+class BodyCompositionViewModel(
+    private val dao: BodyMetricDao,
+    private val profile: ProfileStore,
+    private val health: HealthSyncRepository,
+) : ViewModel() {
+    private val range = MutableStateFlow(BodyRange.DAYS_90)
+
+    val state: StateFlow<BodyCompositionState> = combine(dao.observeAll(), range) { all, r ->
+        build(all, r, Clock.System.now().toEpochMilliseconds(), profile.heightCm, health.availability() == HcAvailability.AVAILABLE)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BodyCompositionState())
+
+    fun selectRange(r: BodyRange) { range.value = r }
+
+    /** Berechtigungen, die für die Körperzusammensetzung angefragt werden. */
+    val permissions: Set<String> get() = health.requiredPermissions
+
+    /** Nach dem Dialog des Gesundheitsdienstes: neu lesen. */
+    fun onPermissionsResult() {
+        viewModelScope.launch { health.sync() }
+    }
+
+    companion object {
+        fun build(all: List<BodyMetricEntity>, range: BodyRange, nowMs: Long, heightCm: Double?, available: Boolean): BodyCompositionState {
+            val snapshots = BodyComposition.snapshots(all.map { it.toSample() })
+            val latest = snapshots.lastOrNull()
+            val since = range.days?.let { nowMs - it * 24L * 60 * 60 * 1000 }
+            val bmi = BodyComposition.bmi(latest?.weightKg, heightCm)
+            return BodyCompositionState(
+                loaded = true,
+                range = range,
+                latest = latest,
+                change = BodyComposition.change(snapshots),
+                bmi = bmi,
+                bmiClass = bmi?.let(BodyComposition::bmiClass),
+                fatPoints = (if (since == null) snapshots else BodyComposition.since(snapshots, since))
+                    .mapNotNull { s -> s.bodyFatPercent?.let { TrendPoint(s.timestampMs, it) } },
+                canConnect = available && (latest == null || latest.muscleMassPercent == null),
+            )
+        }
+
+        private fun BodyMetricEntity.toSample() = BodyMetricSample(
+            externalId = externalId ?: "m:$id", timestampMs = timestampMs, weightKg = weightKg, bodyFatPercent = bodyFatPercent,
+            leanMassKg = leanMassKg, boneMassKg = boneMassKg, bodyWaterKg = bodyWaterKg, bmrKcal = bmrKcal,
+        )
+    }
+}

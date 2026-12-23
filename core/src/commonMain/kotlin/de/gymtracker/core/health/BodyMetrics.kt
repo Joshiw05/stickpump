@@ -6,12 +6,21 @@ data class BodyMetricSample(
     val timestampMs: Long,
     val weightKg: Double? = null,
     val bodyFatPercent: Double? = null,
+    /** Magermasse, Knochenmasse und Körperwasser als Masse in kg (so legt Health Connect sie ab), Grundumsatz in kcal pro Tag. */
+    val leanMassKg: Double? = null,
+    val boneMassKg: Double? = null,
+    val bodyWaterKg: Double? = null,
+    val bmrKcal: Double? = null,
 )
 
 /** Reine Regeln für Import, Deduplizierung und Auswertung von Körperdaten. */
 object BodyMetrics {
     val WEIGHT_RANGE_KG = 20.0..400.0
     val BODY_FAT_RANGE = 1.0..75.0
+    val LEAN_MASS_RANGE_KG = 10.0..300.0
+    val BONE_MASS_RANGE_KG = 0.5..10.0
+    val BODY_WATER_RANGE_KG = 5.0..200.0
+    val BMR_RANGE_KCAL = 500.0..6000.0
     /** Ohne Verlaufs-Berechtigung liefert Health Connect ohnehin nur die letzten 30 Tage. */
     const val INITIAL_DAYS = 365L
     /** Vollständiger Verlauf: so weit zurück, dass praktisch alle Messungen erfasst werden. */
@@ -28,7 +37,12 @@ object BodyMetrics {
         val valid = samples.mapNotNull { s ->
             val w = s.weightKg?.takeIf { it.isFinite() && it in WEIGHT_RANGE_KG }
             val f = s.bodyFatPercent?.takeIf { it.isFinite() && it in BODY_FAT_RANGE }
-            if (w == null && f == null) null else s.copy(weightKg = w, bodyFatPercent = f)
+            val lean = s.leanMassKg?.takeIf { it.isFinite() && it in LEAN_MASS_RANGE_KG }
+            val bone = s.boneMassKg?.takeIf { it.isFinite() && it in BONE_MASS_RANGE_KG }
+            val water = s.bodyWaterKg?.takeIf { it.isFinite() && it in BODY_WATER_RANGE_KG }
+            val bmr = s.bmrKcal?.takeIf { it.isFinite() && it in BMR_RANGE_KCAL }
+            if (w == null && f == null && lean == null && bone == null && water == null && bmr == null) null
+            else s.copy(weightKg = w, bodyFatPercent = f, leanMassKg = lean, boneMassKg = bone, bodyWaterKg = water, bmrKcal = bmr)
         }
         return valid.groupBy { it.externalId }
             .map { (_, group) -> group.maxBy { it.timestampMs } }

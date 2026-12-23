@@ -13,6 +13,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -86,6 +87,24 @@ class HealthSyncRepositoryTest {
         // zweiter Lauf mit überlappender Menge erzeugt keine Duplikate
         repo.sync(now.plus(3600.seconds))
         assertEquals(3, db.bodyMetricDao().count())
+    }
+
+    @Test
+    fun storesBodyCompositionFieldsAndLeavesWeightAdoptionAlone() = runBlocking {
+        gateway.data = listOf(
+            BodyMetricSample("w:1", ms(1), weightKg = 100.0),
+            BodyMetricSample("lm:1", ms(1), leanMassKg = 77.2),
+            BodyMetricSample("bm:1", ms(1), boneMassKg = 3.8),
+            BodyMetricSample("ww:1", ms(1), bodyWaterKg = 55.7),
+            BodyMetricSample("bmr:1", ms(1), bmrKcal = 2094.0),
+        )
+        assertEquals(5, assertIs<SyncResult.Success>(repo.sync(now)).imported)
+        val rows = db.bodyMetricDao().observeAll().first()
+        assertEquals(77.2, rows.single { it.externalId == "lm:1" }.leanMassKg)
+        assertEquals(3.8, rows.single { it.externalId == "bm:1" }.boneMassKg)
+        assertEquals(55.7, rows.single { it.externalId == "ww:1" }.bodyWaterKg)
+        assertEquals(2094.0, rows.single { it.externalId == "bmr:1" }.bmrKcal)
+        assertEquals(100.0, profile.bodyWeightKg, 0.001)
     }
 
     @Test
