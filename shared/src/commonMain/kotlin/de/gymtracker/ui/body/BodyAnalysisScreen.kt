@@ -25,7 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -249,7 +249,7 @@ private fun PhaseChartCard(state: BodyAnalysisState, unit: WeightUnit) {
         @OptIn(ExperimentalLayoutApi::class)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PhaseType.entries.forEach { t -> LegendDot(phaseColor(t), t.label) }
-            center?.let { LegendDot(null, "Band ${unit.format(it)} ${unit.symbol}") }
+            center?.let { LegendDot(null, "Band ${unit.display(it)} ${unit.symbol}") }
         }
     }
 }
@@ -285,10 +285,10 @@ private fun BandCard(state: BodyAnalysisState, unit: WeightUnit, vm: BodyAnalysi
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { vm.setBand(center - 0.5, state.bandToleranceKg) }) { Text("−0,5") }
             Text(
-                "${unit.format(center)} ${unit.symbol}",
+                "${unit.display(center)} ${unit.symbol}",
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f).semantics { contentDescription = "Vergleichsgewicht ${unit.format(center)} ${unit.symbol}" },
+                modifier = Modifier.weight(1f).semantics { contentDescription = "Vergleichsgewicht ${unit.display(center)} ${unit.symbol}" },
             )
             OutlinedButton(onClick = { vm.setBand(center + 0.5, state.bandToleranceKg) }) { Text("+0,5") }
         }
@@ -297,7 +297,7 @@ private fun BandCard(state: BodyAnalysisState, unit: WeightUnit, vm: BodyAnalysi
                 de.gymtracker.ui.common.StickFilterChip(
                     selected = abs(state.bandToleranceKg - t) < 1e-6,
                     onClick = { vm.setBand(center, t) },
-                    label = { Text("±${unit.format(t)} ${unit.symbol}") },
+                    label = { Text("±${unit.display(t)} ${unit.symbol}") },
                 )
             }
             TextButton(onClick = vm::resetBandToCurrent) { Text("Aktuelles Gewicht") }
@@ -356,7 +356,7 @@ private fun PhaseListCard(
                         fontWeight = FontWeight.Medium,
                     )
                     Text(
-                        "${unit.format(s.startWeightKg)} → ${unit.format(s.endWeightKg)} ${unit.symbol} · ${signed(s.ratePercentPerWeek, 2)} %/Wo." +
+                        "${unit.display(s.startWeightKg)} → ${unit.display(s.endWeightKg)} ${unit.symbol} · ${signed(s.ratePercentPerWeek, 2)} %/Wo." +
                             (s.meanBodyFat?.let { " · Fett Ø ${num(it)} % (${s.bodyFatCount})" } ?: " · kein Körperfett"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -482,21 +482,21 @@ private fun ComparisonCard(c: BodyComparison, unit: WeightUnit, state: BodyAnaly
     val center = state.bandCenterKg ?: return
     val (a, b) = state.selected.sorted().map { state.phases[it] }
     AppCard(Modifier.fillMaxWidth()) {
-        Text("Vergleich bei ${unit.format(center)} ${unit.symbol}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        Text("Vergleich bei ${unit.display(center)} ${unit.symbol}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(6.dp))
         CompareHeader(
             "${a.stats.span.type.label}\n${day(c.before.firstDay, GermanDate.dayMonth)}–${day(c.before.lastDay)}",
             "${b.stats.span.type.label}\n${day(c.after.firstDay, GermanDate.dayMonth)}–${day(c.after.lastDay)}",
         )
-        CompareRow("Gewicht im Band", "${unit.format(c.before.weightMeanKg)} ${unit.symbol}", "${unit.format(c.after.weightMeanKg)} ${unit.symbol}", null)
+        CompareRow("Gewicht im Band", "${unit.display(c.before.weightMeanKg)} ${unit.symbol}", "${unit.display(c.after.weightMeanKg)} ${unit.symbol}", null)
         CompareRow("Körperfett", c.bodyFat.before?.let { num(it) + " %" }, c.bodyFat.after?.let { num(it) + " %" }) {
             metricChip(c.bodyFat) { d -> "${arrow(d)} ${num(abs(d))} %-Pkt." }
         }
-        CompareRow("Fettmasse", c.fatMass.before?.let { unit.format(it) + " " + unit.symbol }, c.fatMass.after?.let { unit.format(it) + " " + unit.symbol }) {
-            metricChip(c.fatMass) { d -> "${arrow(d)} ${unit.format(abs(d))} ${unit.symbol}" }
+        CompareRow("Fettmasse", c.fatMass.before?.let { unit.display(it) + " " + unit.symbol }, c.fatMass.after?.let { unit.display(it) + " " + unit.symbol }) {
+            metricChip(c.fatMass) { d -> "${arrow(d)} ${unit.display(abs(d))} ${unit.symbol}" }
         }
-        CompareRow("Fettfreie Masse", c.leanMass.before?.let { unit.format(it) + " " + unit.symbol }, c.leanMass.after?.let { unit.format(it) + " " + unit.symbol }) {
-            metricChip(c.leanMass) { d -> "${arrow(d)} ${unit.format(abs(d))} ${unit.symbol}" }
+        CompareRow("Fettfreie Masse", c.leanMass.before?.let { unit.display(it) + " " + unit.symbol }, c.leanMass.after?.let { unit.display(it) + " " + unit.symbol }) {
+            metricChip(c.leanMass) { d -> "${arrow(d)} ${unit.display(abs(d))} ${unit.symbol}" }
         }
         CompareRow("Kraft (Median)", null, null) {
             val m = c.strength.medianPercent
@@ -564,7 +564,7 @@ private fun StrengthCard(c: BodyComparison, unit: WeightUnit, hasTrainingData: B
         Spacer(Modifier.height(4.dp))
         CompareHeader("Vorher", "Nachher")
         c.strength.exercises.forEach { e ->
-            CompareRow(e.name, "${unit.format(e.beforeKg)} ${unit.symbol}", "${unit.format(e.afterKg)} ${unit.symbol}") {
+            CompareRow(e.name, "${unit.display(e.beforeKg)} ${unit.symbol}", "${unit.display(e.afterKg)} ${unit.symbol}") {
                 StatusChip(e.status, "${arrow(e.changePercent)} ${num(abs(e.changePercent))} %")
             }
         }

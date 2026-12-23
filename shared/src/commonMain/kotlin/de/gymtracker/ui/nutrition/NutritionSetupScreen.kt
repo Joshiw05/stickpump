@@ -221,7 +221,7 @@ private fun BodyPage(f: NutritionSetup, update: ((NutritionSetup) -> NutritionSe
     }
     NumberField(
         "Gewicht (${unit.symbol})", weight, f.weightKg?.let { it in EnergyProfile.WEIGHT_RANGE_KG } == true,
-        "Zwischen ${unit.format(30.0)} und ${unit.format(300.0)} ${unit.symbol}", hint = if (weightKnown) "Aus deinen Daten übernommen" else null,
+        "Zwischen ${unit.display(30.0)} und ${unit.display(300.0)} ${unit.symbol}", hint = if (weightKnown) "Aus deinen Daten übernommen" else null,
     ) { t ->
         weight = t
         update { it.copy(weightKg = unit.parse(t)) }

@@ -346,7 +346,7 @@ private fun setLabel(exercise: WatchExercise, set: WatchSet): String = when (set
 }
 
 private fun load(set: WatchSet, unit: WeightUnit) =
-    if (set.weightKg > 0) "${unit.format(set.weightKg)} ${unit.symbol} × ${set.reps}" else "${set.reps} Wdh."
+    if (set.weightKg > 0) "${unit.display(set.weightKg)} ${unit.symbol} × ${set.reps}" else "${set.reps} Wdh."
 
 @Composable
 private fun SetInput(
@@ -386,7 +386,7 @@ private fun SetInput(
                 maxLines = 1, textAlign = TextAlign.Center,
             )
             Stepper(
-                value = if (weight > 0) unit.format(weight) else "–", unit = unit.symbol, name = "Gewicht", Modifier.weight(1f),
+                value = if (weight > 0) unit.display(weight) else "–", unit = unit.symbol, name = "Gewicht", Modifier.weight(1f),
                 onStep = { up -> weight = WatchFlow.step(weight, up, unit) },
             )
             Stepper(value = reps.toString(), unit = "Wdh.", name = "Wiederholungen", Modifier.weight(1f), onStep = { up -> reps = (reps + if (up) 1 else -1).coerceIn(0, 100) })

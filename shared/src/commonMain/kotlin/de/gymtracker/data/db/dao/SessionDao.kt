@@ -198,6 +198,10 @@ interface SessionDao {
     )
     suspend fun strengthSets(): List<StrengthSetRow>
 
+    /** Anzeigenamen (in der App-Sprache gespeichert) der Übungen mit Seed-ID, für die Level-Liste. */
+    @Query("SELECT externalId AS externalId, name AS name FROM exercise WHERE externalId IS NOT NULL")
+    suspend fun exerciseNamesByExternalId(): List<ExerciseNameRow>
+
     /** Beendete Trainings ab [from] mit Satzzahl und Tonnage (Warm-ups zählen nicht). */
     @Query(
         """
@@ -262,6 +266,8 @@ interface SessionDao {
     )
     suspend fun trainedExercises(): List<TrainedExerciseRow>
 }
+
+data class ExerciseNameRow(val externalId: String, val name: String)
 
 data class StrengthSetRow(val externalId: String, val startedAt: Instant, val weightKg: Double, val reps: Int, val rir: Int?)
 

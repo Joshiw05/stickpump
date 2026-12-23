@@ -43,7 +43,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.WbSunny
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -332,7 +332,7 @@ private fun SuggestionLine(s: Suggestion, onApply: () -> Unit) {
     val unit = LocalWeightUnit.current
     var expanded by remember { mutableStateOf(false) }
     val reps = s.reps.distinct().let { if (it.size == 1) "${s.sets}×${it.single()}" else s.reps.joinToString("/") }
-    val weight = if (s.weightKg > 0) unit.format(s.weightKg) + " ${unit.symbol} × " else ""
+    val weight = if (s.weightKg > 0) unit.display(s.weightKg) + " ${unit.symbol} × " else ""
     val color = when (s.action) {
         ProgressionAction.INCREASE_WEIGHT, ProgressionAction.INCREASE_REPS -> MaterialTheme.colorScheme.primary
         ProgressionAction.DECREASE_WEIGHT, ProgressionAction.DELOAD -> MaterialTheme.colorScheme.tertiary
@@ -560,7 +560,7 @@ private fun ExerciseCard(
         if (previous.isNotEmpty()) {
             Text(
                 stringResource(Res.string.workout_last_time) + " " + previous.take(5).joinToString(" · ") {
-                    "${unit.format(it.weightKg)}×${it.reps}"
+                    "${unit.display(it.weightKg)}×${it.reps}"
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -893,7 +893,7 @@ private fun SetRow(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        if (auto != null) "${unit.format(auto.weightKg)} ${unit.symbol} × ${auto.reps}" else "–",
+                        if (auto != null) "${unit.display(auto.weightKg)} ${unit.symbol} × ${auto.reps}" else "–",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

@@ -29,6 +29,9 @@ enum class WeightUnit(val symbol: String) {
         LB -> NumberInput.formatWeight((fromKg(kg) * 2).roundToInt() / 2.0)
     }
 
+    /** Wie [format], aber für Anzeigetexte mit Dezimalkomma ("82,14"). Eingabefelder behalten [format]. */
+    fun display(kg: Double): String = format(kg).replace('.', ',')
+
     /** Eingabe in dieser Einheit nach kg. Null bei leerer oder ungültiger Eingabe. */
     fun parse(text: String): Double? = NumberInput.parseWeight(text)?.let { toKg(it) }
 

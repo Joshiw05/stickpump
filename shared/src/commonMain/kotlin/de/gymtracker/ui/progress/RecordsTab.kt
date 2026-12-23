@@ -46,12 +46,12 @@ private const val MAX_ENTRIES = 150
 /** Zuwachs gegenüber dem Vorwert als kurzer Text, z. B. "+2,5 kg" oder "+1 Wdh.". */
 internal fun recordGainText(r: PersonalRecord, unit: WeightUnit): String = when (r.type) {
     RecordType.REPS_AT_WEIGHT -> "+${(r.value - r.previous).toInt()} Wdh."
-    else -> "+" + unit.format(r.value - r.previous) + " " + unit.symbol
+    else -> "+" + unit.display(r.value - r.previous) + " " + unit.symbol
 }
 
 /** Wert eines Rekords ohne Vorwert, z. B. "97,5 kg" oder "9 Wdh. mit 75 kg". */
 internal fun recordShortValue(r: PersonalRecord, unit: WeightUnit): String {
-    fun kg(v: Double) = unit.format(v) + " " + unit.symbol
+    fun kg(v: Double) = unit.display(v) + " " + unit.symbol
     return when (r.type) {
         RecordType.REPS_AT_WEIGHT -> "${r.value.toInt()} Wdh. mit " + if (r.weightKg > 0) kg(r.weightKg) else "Körpergewicht"
         else -> kg(r.value)
@@ -119,7 +119,7 @@ internal fun RecordsTab(vm: ProgressViewModel) {
                             Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 2)
                             val best = recs.maxByOrNull { it.record.weightKg }!!.record
                             Text(
-                                unit.format(best.weightKg) + " " + unit.symbol + " × " + best.reps,
+                                unit.display(best.weightKg) + " " + unit.symbol + " × " + best.reps,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

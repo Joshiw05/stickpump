@@ -217,12 +217,12 @@ private fun GoalCard(t: CalorieTargetEntity, onEdit: () -> Unit) {
 @Composable
 private fun WeightCard(entries: List<BodyMetricEntity>, onAdd: () -> Unit) {
     val unit = LocalWeightUnit.current
-    // Ein Wert pro Tag (Mittel), damit mehrmaliges Wiegen das Bild nicht verzerrt.
+    // Ein Wert pro Tag: die letzte Messung, damit der Coach dasselbe Gewicht zeigt wie Dashboard und Körperdaten.
     val days = remember(entries) {
         val zone = TimeZone.currentSystemDefault()
         val since = today(zone).minusDays(WEIGHT_DAYS)
-        entries.mapNotNull { e -> e.weightKg?.let { Instant.fromEpochMilliseconds(e.timestampMs).toLocalDateTime(zone).date to it } }
-            .filter { it.first > since }.groupBy({ it.first }, { it.second }).mapValues { it.value.average() }.toList().sortedBy { it.first }
+        entries.sortedBy { it.timestampMs }.mapNotNull { e -> e.weightKg?.let { Instant.fromEpochMilliseconds(e.timestampMs).toLocalDateTime(zone).date to it } }
+            .filter { it.first > since }.groupBy({ it.first }, { it.second }).mapValues { it.value.last() }.toList().sortedBy { it.first }
     }
     var selected by remember(days) { mutableIntStateOf(days.lastIndex.coerceAtLeast(0)) }
     AppCard(Modifier.fillMaxWidth()) {
@@ -236,7 +236,7 @@ private fun WeightCard(entries: List<BodyMetricEntity>, onAdd: () -> Unit) {
             LineChart(
                 values = days.map { unit.fromKg(it.second).toFloat() }, labels = days.map { "${it.first.day}." },
                 selected = selected, onSelect = { selected = it },
-                valueText = { i -> "${unit.format(days[i].second).replace('.', ',')} ${unit.symbol} am ${days[i].first.format(GermanDate.dayMonthShort)}" },
+                valueText = { i -> "${unit.display(days[i].second)} ${unit.symbol} am ${days[i].first.format(GermanDate.dayMonthShort)}" },
                 description = "Gewichtsverlauf der letzten 4 Wochen",
             )
         }

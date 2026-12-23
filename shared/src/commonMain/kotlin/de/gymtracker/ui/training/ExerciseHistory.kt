@@ -43,14 +43,14 @@ fun ExerciseHistoryList(days: List<ExerciseDay>, modifier: Modifier = Modifier) 
                     )
                     d.topSet?.let {
                         Text(
-                            "Top: ${unit.format(it.weightKg)} ${unit.symbol} × ${it.reps}",
+                            "Top: ${unit.display(it.weightKg)} ${unit.symbol} × ${it.reps}",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
                 Text(
-                    d.sets.joinToString("  ·  ") { "${unit.format(it.weightKg)} × ${it.reps}" },
+                    d.sets.joinToString("  ·  ") { "${unit.display(it.weightKg)} × ${it.reps}" },
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

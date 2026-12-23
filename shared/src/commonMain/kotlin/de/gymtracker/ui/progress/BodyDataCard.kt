@@ -45,7 +45,7 @@ fun BodyDataCard(vm: BodyDataViewModel = appViewModel()) {
         Column {
             Text("Körperdaten", style = MaterialTheme.typography.titleMedium)
             weight?.weightKg?.let {
-                Text("Gewicht: ${unit.format(it)} ${unit.symbol}", style = MaterialTheme.typography.bodyLarge)
+                Text("Gewicht: ${unit.display(it)} ${unit.symbol}", style = MaterialTheme.typography.bodyLarge)
                 Text(source(weight!!), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             fat?.bodyFatPercent?.let {
