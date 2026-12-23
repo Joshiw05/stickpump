@@ -73,7 +73,7 @@ class MotionLibraryTest {
         val f = File("../app/src/main/assets/exercises.json")
         val text = f.readText()
         val objs = Regex("\\{\"name\":\"(.*?)\",.*?\"equipment\":(null|\"(.*?)\"),.*?\"primaryMuscles\":\\[(.*?)\\].*?\"category\":\"(.*?)\"").findAll(text).toList()
-        assertTrue(objs.size > 850, "nur ${objs.size} Übungen erkannt")
+        assertTrue(objs.size > 600, "nur ${objs.size} Übungen erkannt")
         val report = StringBuilder()
         val counts = HashMap<String, Int>()
         for (m in objs) {

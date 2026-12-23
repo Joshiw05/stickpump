@@ -554,36 +554,6 @@
   "pattern": "rotary_kneeling"
  },
  {
-  "id": "hoist-roc-it-selectorized-rs-2700-chin-dip-assist",
-  "brand": "Hoist",
-  "line": "ROC-IT Selectorized",
-  "type": "STACK",
-  "model": "RS-2700",
-  "name": "Chin/Dip Assist",
-  "primary": [
-   "LATS",
-   "TRICEPS"
-  ],
-  "secondary": [
-   "BICEPS",
-   "CHEST"
-  ],
-  "mechanic": "COMPOUND",
-  "force": "PULL",
-  "instructions": [
-   "Gegengewicht wählen (mehr Gewicht = leichter).",
-   "Auf die Fußplatte stellen, Griffe fassen.",
-   "Klimmzug oder Dip ausführen, die Platte schiebt mit.",
-   "Langsam zurück."
-  ],
-  "images": [
-   "Dip_Machine/0.webp",
-   "Dip_Machine/1.webp"
-  ],
-  "demoRef": "Dip_Machine",
-  "pattern": "assist_standing"
- },
- {
   "id": "hammer-strength-mts-select-mts-abdominal-crunch",
   "brand": "Hammer Strength",
   "line": "MTS (Select)",
@@ -635,7 +605,7 @@
    "Machine_Bicep_Curl/1.webp"
   ],
   "demoRef": "Machine_Bicep_Curl",
-  "pattern": "biceps"
+  "pattern": "hammer_mts_biceps"
  },
  {
   "id": "hammer-strength-mts-select-mts-iso-lateral-chest-press",
@@ -1470,34 +1440,6 @@
   ],
   "demoRef": "Straight-Arm_Dumbbell_Pullover",
   "pattern": "pullover"
- },
- {
-  "id": "hammer-strength-plate-loaded-seated-biceps",
-  "brand": "Hammer Strength",
-  "line": "Plate-Loaded",
-  "type": "PLATE",
-  "model": "PL-BI",
-  "name": "Seated Biceps",
-  "primary": [
-   "BICEPS"
-  ],
-  "secondary": [
-   "FOREARMS"
-  ],
-  "mechanic": "ISOLATION",
-  "force": "PULL",
-  "instructions": [
-   "Sitzhöhe so einstellen, dass die Oberarme flach auf dem Polster liegen.",
-   "Griffe greifen.",
-   "Curlen, Ellbogen bleiben am Polster.",
-   "Langsam strecken."
-  ],
-  "images": [
-   "Machine_Bicep_Curl/0.webp",
-   "Machine_Bicep_Curl/1.webp"
-  ],
-  "demoRef": "Machine_Bicep_Curl",
-  "pattern": "biceps"
  },
  {
   "id": "hammer-strength-plate-loaded-seated-dip",
@@ -2725,9 +2667,9 @@
   "mechanic": "ISOLATION",
   "force": "PULL",
   "instructions": [
-   "Auf den Pendelsitz knien, Unterarme auf die Polster.",
-   "Füße am Polster einhaken.",
-   "Knie nach vorn oben zur Brust ziehen, Rücken runden.",
+   "Mit den Knien auf das Polster der Pendelplattform knien, Oberkörper aufrecht, Griffe vor der Brust fassen.",
+   "Die Knie liegen auf dem Polster und berühren den Boden nicht.",
+   "In einer Crunch-Bewegung nach vorn drücken: Oberkörper bleibt stabil, die Knie schwingen zur Brust.",
    "Kontrolliert zurückschwingen."
   ],
   "images": [

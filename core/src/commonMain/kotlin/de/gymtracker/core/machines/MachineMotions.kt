@@ -46,6 +46,8 @@ internal object MachineMotions {
         return out
     }
 
+    private const val UPPER = 11f
+    private const val FORE = 11f
     private val SEAT_HIP = p(46, 53)
     /** Drehpunkt des ROC-IT-Schlittens: unter dem Sitz. */
     private val SEAT_PIVOT = p(46, 61)
@@ -72,6 +74,27 @@ internal object MachineMotions {
     }
 
     private fun hammer(l: MutableList<MotionSpec>) {
+        // MTS Iso-Lateral Biceps Curl (MTSBC): aufrecht sitzend, die Oberarme liegen auf schrägen Polstern vor der Brust,
+        // die Griffe schwingen von gestreckten Armen (Hände vorn oben) zu den Schultern. Gewichtsblock seitlich vorn.
+        run {
+            val hip = SEAT_HIP; val sh = shoulderOf(hip, -90f)
+            val dir = rad(-38f)
+            val elbow = p(sh.x + UPPER * cos(dir), sh.y + UPPER * sin(dir))
+            val handA = p(sh.x + (UPPER + FORE) * cos(dir), sh.y + (UPPER + FORE) * sin(dir))
+            val handB = p(sh.x + 1.5f, sh.y - 12f)
+            l += MotionSpec(
+                id = "hammer_mts_biceps", focus = Focus.ARM, hip = hip, torso = -90f,
+                handA = handA, handB = handB, footA = p(60, 67), footB = p(60, 67), stackX = 86f,
+                shapes = seat(hip, -90f, back = false) + listOf(
+                    // schräges Oberarmpolster auf einer Säule, Hebelarm vom Drehpunkt am Ellbogen zum Griff
+                    pad(sh.x + 0.7f, sh.y + 3.3f, sh.x + 17.2f, sh.y - 9.6f), line(sh.x + 10, sh.y - 4f, sh.x + 10, FLOOR, 2.4),
+                    line(sh.x + 4, FLOOR, sh.x + 18, FLOOR, 2.4),
+                    link(elbow.x, elbow.y, Follow.HAND, 2.2), dot(elbow.x, elbow.y, 1.8), dot(handA.x, handA.y, 2.3, Follow.HAND),
+                    // Gehäuse des Gewichtsblocks
+                    pad(86, 10, 86, 33, w = 13f),
+                ),
+            )
+        }
         // MTS Abdominal Crunch: Oberkörper rollt ein, gleichzeitig heben sich die Oberschenkel (Doppelbewegung).
         run {
             val hip = SEAT_HIP
@@ -226,13 +249,19 @@ internal object MachineMotions {
         // Belt Squat (PL-BSQ): stehend auf der Plattform, Hüftgurt an Kette und Hebel unter der Plattform,
         // Hände am Haltebügel; keine Schulter- oder Rückenpolster.
         l += MotionSpec(
-            id = "belt_squat", focus = Focus.LEG, hip = p(46, 30.5f), hipB = p(43, 45), torso = -90f, torsoB = -78f,
-            handA = p(60, 27), handB = p(60, 27), footA = p(47, 59.5f), footB = p(47, 59.5f), elbowDir = 1, stackX = null,
+            id = "belt_squat", focus = Focus.LEG, hip = p(46, 35.5f), hipB = p(43, 50), torso = -90f, torsoB = -78f,
+            handA = p(60, 32), handB = p(60, 32), footA = p(47, 64.5f), footB = p(47, 64.5f), elbowDir = 1, stackX = null,
+            // Einbeinig: das freie Bein steht auf der hinteren Stufe der Plattform statt in der Luft.
+            restFoot = p(39, 64.5f),
             shapes = listOf(
-                pad(28, 60.8f, 66, 60.8f, w = 2.6), line(30, 62, 30, FLOOR, 1.8), line(64, 62, 64, FLOOR, 1.8),
-                line(62, 27, 66, 27, 2.0), line(66, 27, 66, 60, 2.0),
-                link(46, 65, Follow.HIP, 1.0, 0, 2.5), line(46, 65, 84, 66, 2.2), dot(84, 66, 1.6),
-                pad(42, 31.5f, 50, 31.5f, Follow.HIP, w = 2.2),
+                // flache Doppelstufe (vorn tiefer, hinten höher) auf Füßen
+                pad(28, 65.8f, 52, 65.8f, w = 2.6), pad(34, 63.3f, 44, 63.3f, w = 2.2), line(30, 66.5f, 30, FLOOR, 1.8), line(50, 66.5f, 50, FLOOR, 1.8),
+                // Säule mit senkrechtem Haltegriff auf Brusthöhe
+                line(68, 12, 68, FLOOR, 3.0), line(62, 12, 68, 12, 2.4), line(60, 26, 60, 38, 2.0), line(60, 32, 68, 32, 1.8),
+                // Hebel unter der Plattform, Gurtkette zum Becken, Scheiben auf den Dornen rechts
+                line(46, 67, 80, 66, 2.4), link(56, 66.5f, Follow.HIP, 2.0, 4.6f, -3.9f).copy(chain = true), dot(56, 66.5f, 1.5f),
+                dot(80, 66, 2.0), dot(86, 54, 7.2f), dot(86, 54, 1.2f), dot(88, 64, 6.4f), dot(88, 64, 1.2f), line(80, 66, 86, 54, 2.2),
+                pad(43.2f, 31.6f, 49f, 31.6f, Follow.HIP, w = 3.6f).copy(front = true), dot(50.6f, 31.6f, 1.2f, Follow.HIP).copy(front = true),
             ),
         )
     }
@@ -286,19 +315,28 @@ internal object MachineMotions {
                 ),
             )
         }
-        // 4317 Ab Swing: kniend auf dem Pendelsitz, Unterarme auf festen Polstern; die Knie schwingen nach vorn oben.
+        // 4317 Ab Swing (Gym80 Pure Kraft): kniend mit den Knien auf dem Polster der Pendelplattform, Rumpf bleibt aufrecht,
+        // Griffe vor der Brust, die Unterschenkel hängen frei. Beim Crunch schwingen Oberschenkel und Plattform von
+        // senkrecht auf waagrecht nach vorn, der Oberkörper bleibt stabil.
         run {
-            val hA = p(44, 40); val hB = p(42, 37)
-            fun kneeOf(h: Pt, deg: Float) = p(h.x + 15 * sin(rad(deg)), h.y + 15 * cos(rad(deg)))
-            val kA = kneeOf(hA, -20f); val kB = kneeOf(hB, 60f)
-            val fA = p(kA.x - 14.8f, kA.y + 2.5f); val fB = p(kB.x - 14, kB.y + 5)
+            val hip = p(40, 36)
+            val pivot = p(37, 36)
+            fun kneeOf(deg: Float) = p(hip.x + 15 * cos(rad(deg)), hip.y + 15 * sin(rad(deg)))
+            fun ankleOf(deg: Float) = kneeOf(deg).let { p(it.x - 9, it.y + 12f) }
+            val kA = kneeOf(80f)
+            val grip = p(54, 22)
             l += MotionSpec(
-                id = "ab_swing", focus = Focus.TORSO, hip = hA, hipB = hB, torso = -60f, torsoB = -48f,
-                handA = p(66, 32), handB = p(66, 32), elbowDir = 1, footA = fA, footB = fB, kneeDir = -1, stackX = null,
+                id = "ab_swing", focus = Focus.TORSO, hip = hip, torso = -88f,
+                handA = grip, handB = grip, elbowDir = 1,
+                footA = ankleOf(80f), footB = ankleOf(8f), footMid = ankleOf(44f), kneeDir = -1, stackX = null,
                 shapes = listOf(
-                    pad(54, 34.6f, 68, 34.6f), line(66, 35, 70, FLOOR, 2.2),
-                    pad(kA.x - 4, kA.y + 2.6f, kA.x + 3, kA.y + 2.6f, Follow.KNEE), link(64, 20, Follow.KNEE, 1.8, 0, 2.6), dot(64, 20, 1.6),
-                    line(64, 20, 72, 14, 2.2), line(72, 14, 72, FLOOR, 2.2),
+                    // Rahmen: Standfuß, Pendelachse, Kopfbalken, Vorderstrebe, Griffbügel vor der Brust
+                    line(18, FLOOR, 84, FLOOR, 2.4), line(20, FLOOR, 28, 40, 2.4), line(38, FLOOR, 28, 40, 2.4),
+                    line(28, 40, 28, 28, 2.4), line(28, 28, 72, 28, 2.6), line(72, 28, 79, FLOOR, 2.4),
+                    line(54, 18, 54, 28, 2.0), pad(51, 18, 57, 18, w = 2.6f),
+                    // Pendelplattform: Arm vom Drehpunkt, Polster unter den Knien, Scheibe am freien Ende
+                    link(37, 36, Follow.KNEE, 2.8, 4, 6), pad(kA.x - 4, kA.y + 2.8f, kA.x + 4, kA.y + 2.8f, Follow.KNEE),
+                    dot(kA.x + 4, kA.y + 6, 4.8f, Follow.KNEE), dot(37, 36, 1.8),
                 ),
             )
         }
@@ -504,19 +542,5 @@ internal object MachineMotions {
                 pad(39, 63.2f, 61, 63.2f, w = 2.6), line(50, 64.5f, 50, FLOOR, 2.2),
             ),
         )
-        // Chin/Dip Assist RS-2700: stehend auf der Fußplatte (kein Kniepolster), Beine fast gestreckt;
-        // die Platte schiebt beim Klimmzug mit nach oben. Boden tiefer, damit die gestreckte Lage ins Bild passt.
-        run {
-            val low = 5.5f
-            l += MotionSpec(
-                id = "assist_standing", focus = Focus.ARM, hip = p(46, 46), hipB = p(46, 38), torso = -88f,
-                handA = p(48, 4.5f), handB = p(48, 4.5f), footA = p(47, 67 + low - 0.6f), footB = p(47, 59 + low - 0.6f),
-                floorY = FLOOR + low,
-                shapes = listOf(
-                    line(40, 4.5f, 60, 4.5f, 2.4), line(60, 4.5f, 60, FLOOR + low, 2.4),
-                    pad(40, 67.8f + low - 0.6f, 56, 67.8f + low - 0.6f, Follow.FOOT, w = 2.4), link(60, 66, Follow.FOOT, 1.6, 8, 1.4),
-                ),
-            )
-        }
     }
 }
