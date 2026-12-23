@@ -221,7 +221,7 @@ private fun changeText(c: TrendChange, fmt: (Double) -> String): String {
 }
 
 @Composable
-private fun TrendCard(
+internal fun TrendCard(
     title: String,
     current: String?,
     change: String?,

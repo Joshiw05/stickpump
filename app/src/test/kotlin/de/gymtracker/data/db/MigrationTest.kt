@@ -79,6 +79,13 @@ class MigrationTest {
                 sessions.deleteSessionById(id)
                 assertEquals(null, sessions.observeVitals(id).first())
             }
+            // 7 -> 8: Körperzusammensetzung in body_metric, Altzeilen haben dort null
+            runBlocking {
+                dao.upsertAll(listOf(BodyMetricEntity(timestampMs = 9, leanMassKg = 60.0, boneMassKg = 3.0, bodyWaterKg = 45.0, bmrKcal = 1900.0, source = MetricSource.HEALTH_CONNECT, externalId = "lm:9")))
+                val rows = dao.observeAll().first()
+                assertEquals(60.0, rows.single { it.externalId == "lm:9" }.leanMassKg)
+                assertEquals(null, rows.first { it.externalId == "w:1" }.leanMassKg)
+            }
             assertEquals(de.gymtracker.data.db.GymDatabase.VERSION, db.openHelper.readableDatabase.version)
         } finally {
             db.close()

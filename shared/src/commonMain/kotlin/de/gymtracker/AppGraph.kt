@@ -202,6 +202,7 @@ abstract class AppGraph {
         initializer { ProgressViewModel(stats, workouts) }
         initializer { BodyDataViewModel(db.bodyMetricDao(), profile) }
         initializer { de.gymtracker.ui.progress.BodyDataViewModel(db.bodyMetricDao()) }
+        initializer { de.gymtracker.ui.body.BodyCompositionViewModel(db.bodyMetricDao(), profile, healthSync) }
         initializer { BodyAnalysisViewModel(db.bodyMetricDao(), db.sessionDao(), bodyAnalysis) }
 
         initializer { TodayViewModel(nutrition) }

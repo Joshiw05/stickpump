@@ -9,6 +9,7 @@ import de.gymtracker.ui.common.LocalSharedTransitionScope
 import de.gymtracker.ui.common.LocalZoomVisibilityScope
 import de.gymtracker.ui.common.zoomContainer
 import de.gymtracker.ui.training.ZOOM_TRAININGS
+import de.gymtracker.ui.body.ZOOM_COMPOSITION
 import de.gymtracker.ui.training.ZOOM_WEIGHT
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -103,7 +104,7 @@ private val leftItems = listOf(
 )
 private val rightItems = listOf(
     BarItem(TopLevelDestination.PROGRESS, listOf("progress")),
-    BarItem(TopLevelDestination.MORE, listOf("more", "exercises", "settings", "body", "body/analysis")),
+    BarItem(TopLevelDestination.MORE, listOf("more", "exercises", "settings", "body", "body/analysis", "body/composition")),
 )
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -244,6 +245,11 @@ fun AppNav() {
                     onOpenSession = { navController.navigate("today/session/$it") },
                 )
             }
+            composable("body/composition") {
+                ZoomTarget(this, ZOOM_COMPOSITION) {
+                    de.gymtracker.ui.body.BodyCompositionScreen(onBack = { navController.popBackStack() })
+                }
+            }
             composable("body") {
                 ZoomTarget(this, ZOOM_WEIGHT) {
                     de.gymtracker.ui.body.BodyDataScreen(
@@ -270,6 +276,7 @@ fun AppNav() {
                         onBackfilled = { navController.navigate("today/session/$it/edit") },
                         onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
                         onOpenBody = { navController.navigate("body") },
+                        onOpenComposition = { navController.navigate("body/composition") },
                         onOpenHistory = { navController.navigate("today/history") },
                     )
                 }
