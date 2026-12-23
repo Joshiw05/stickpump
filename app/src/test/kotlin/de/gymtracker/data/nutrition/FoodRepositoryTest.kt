@@ -3,7 +3,9 @@ package de.gymtracker.data.nutrition
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import de.gymtracker.core.nutrition.FoodQualityRater
 import de.gymtracker.core.nutrition.Nutrients
+import de.gymtracker.core.nutrition.QualityLevel
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.CustomFoodEntity
 import kotlinx.coroutines.flow.first
@@ -18,6 +20,8 @@ import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Läuft gegen die echte `assets/foods.db`; Room prüft dabei, dass das Skript-Schema zu [FoodDatabase] passt. */
@@ -55,6 +59,19 @@ class FoodRepositoryTest {
         assertEquals(skyr.size, skyr.distinctBy { Triple(it.name.lowercase(), it.brand.lowercase(), it.per100.kcal) }.size)
     }
 
+    /** Prüft, dass Werte und Lebensmittelart aus dem Skript bei der Ampel richtig ankommen. */
+    @Test
+    fun qualityOfBasicFoods() {
+        fun level(name: String): QualityLevel? {
+            val item = search(name).first { it.name == name && it.brand.isEmpty() }
+            return FoodQualityRater.rate(item.per100, assertNotNull(item.details))?.level
+        }
+        listOf("Teigwaren eifrei, roh", "Reis poliert, roh", "Apfel roh", "Hafer Flocken", "Olivenöl").forEach { assertEquals(QualityLevel.GOOD, level(it), it) }
+        assertEquals(QualityLevel.MEDIUM, level("Hühnerei roh"))
+        listOf("Apfelsaft", "Milchschokolade", "Colagetränk koffeinhaltig").forEach { assertEquals(QualityLevel.POOR, level(it), it) }
+        listOf("Trinkwasser", "Apfelwein").forEach { assertNull(level(it), it) }
+    }
+
     @Test
     fun oddInputIsHarmless() {
         listOf("", " ", "a", "\"", "%_'", "x\" OR *", "NOT AND (", "🍎").forEach { search(it) }
@@ -67,6 +84,9 @@ class FoodRepositoryTest {
         assertEquals("Nutella", nutella.name)
         assertEquals(539.0, nutella.per100.kcal)
         assertEquals(30.9, nutella.per100.fatG, 0.001)
+        val details = assertNotNull(nutella.details)
+        assertEquals(QualityLevel.POOR, assertNotNull(FoodQualityRater.rate(nutella.per100, details)).level)
+        assertEquals(mapOf(80177173L to details), repo.details(listOf(80177173L, 80177173L, -1L)))
         assertEquals("9999999999994", assertIs<BarcodeResult.Unknown>(repo.byBarcode("9999999999994")).barcode)
         assertIs<BarcodeResult.Invalid>(repo.byBarcode("123"))
         Unit
