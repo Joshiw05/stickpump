@@ -164,7 +164,7 @@ Box(Modifier.animateItem()) {
                 Card(Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(log.activity, style = MaterialTheme.typography.titleMedium)
+                            Text(CardioMath.label(log.activity), style = MaterialTheme.typography.titleMedium)
                             Text(CardioMath.summary(log.activity, log.durationSeconds, log.distanceMeters))
                         }
                         IconButton(onClick = { viewModel.deleteCardio(log) }) { Icon(Icons.Filled.Delete, stringResource(Res.string.set_delete)) }

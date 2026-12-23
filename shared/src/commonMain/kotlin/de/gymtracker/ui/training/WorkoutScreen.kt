@@ -1004,7 +1004,7 @@ private fun CardioCard(log: CardioLogEntity, onDelete: () -> Unit) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.DirectionsRun, null, tint = MaterialTheme.appColors.green, modifier = Modifier.padding(end = 12.dp))
             Column(Modifier.weight(1f)) {
-                Text(log.activity, style = MaterialTheme.typography.titleMedium)
+                Text(CardioMath.label(log.activity), style = MaterialTheme.typography.titleMedium)
                 Text(
                     CardioMath.summary(log.activity, log.durationSeconds, log.distanceMeters),
                     style = MaterialTheme.typography.bodyMedium,
@@ -1033,7 +1033,7 @@ internal fun CardioDialog(onDismiss: () -> Unit, onSave: (String, Int, Double?) 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     CardioMath.ACTIVITIES.forEach { a ->
-                        de.gymtracker.ui.common.StickFilterChip(selected = a == activity, onClick = { activity = a }, label = { Text(a) })
+                        de.gymtracker.ui.common.StickFilterChip(selected = a == activity, onClick = { activity = a }, label = { Text(CardioMath.label(a)) })
                     }
                 }
                 OutlinedTextField(

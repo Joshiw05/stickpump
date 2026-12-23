@@ -87,7 +87,7 @@ class TrainingViewModel(
                 val sets = full.exercises.flatMap { it.sets }.map { it.toLite() }
                 HistoryItem(
                     s, full.exercises.size, WorkoutMath.workingSetCount(sets), WorkoutMath.tonnageKg(sets),
-                    cardio = full.cardio.sortedBy { it.performedAt }.map { "${it.activity}: ${CardioMath.summary(it.activity, it.durationSeconds, it.distanceMeters)}" },
+                    cardio = full.cardio.sortedBy { it.performedAt }.map { "${CardioMath.label(it.activity)}: ${CardioMath.summary(it.activity, it.durationSeconds, it.distanceMeters)}" },
                 )
             }
         }
