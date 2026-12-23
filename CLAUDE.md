@@ -133,7 +133,8 @@ E5. Barcode-Scan. (erledigt, nie auf Gerät)
 E6. Coach Floribär: Check-in, Posen, Verlauf. (erledigt) Danach Feinschliff, README, Beta-Release.
 
 Release-Reihenfolge (gilt für jede Version): Die Android-App wird veröffentlicht, sobald die Android-Prüfungen grün sind, ohne auf iOS zu warten.
-Die IPA kommt nach grüner iOS-Prüfung in dasselbe Release (`.github/workflows/release-ios.yml`).
+Android und iOS werden getrennt veröffentlicht, mit gemeinsamem Code, gleicher Versionsnummer und gleichem Funktionsumfang: Android in diesem Repo,
+iOS im eigenen Repo "Stickpump iOS" (noch nicht angelegt). In diesem Repo entsteht kein iPhone-Release mehr.
 
 Release-Signatur: Der Schlüssel liegt NICHT im Repo, sondern in `../signing/` (neben dem Projektordner,
 `keystore.properties` mit storeFile/storePassword/keyAlias/keyPassword). Ohne diese Datei entsteht ein unsignierter Release-APK.

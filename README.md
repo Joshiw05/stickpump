@@ -7,7 +7,7 @@ Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
 
 ## Download
 <!-- latest-start -->
-**[Neueste Beta-APK 4.2.0 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 4.2.0 Beta vom 2026-12-22, signiert, Android 8 oder neuer)
+**[Neueste Beta-APK 4.3.0 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 4.3.0 Beta vom 2026-12-23, signiert, Android 8 oder neuer)
 <!-- latest-end -->
 
 Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases).
@@ -41,7 +41,7 @@ Du brauchst iOS 16 oder neuer, einen Computer (Windows oder Mac), ein Kabel und 
 <summary><b>Anleitung mit Sideloadly</b></summary>
 
 1. [Sideloadly](https://sideloadly.io) auf dem Computer installieren. Unter Windows braucht es iTunes und iCloud in der Version von der Apple-Website, nicht aus dem Microsoft Store.
-2. Am Computer das [neueste Release](https://github.com/Joshiw05/stickpump/releases/latest) öffnen und die Datei **Stickpump-….ipa** laden.
+2. Am Computer die [Releases](https://github.com/Joshiw05/stickpump/releases) öffnen und beim neuesten Release mit IPA die Datei **Stickpump-….ipa** laden.
 3. iPhone per Kabel anschließen, entsperren und **Vertrauen** tippen.
 4. Die IPA in Sideloadly ziehen, deine Apple-ID eintragen und auf **Start** klicken. Sideloadly signiert die App dabei mit deiner Apple-ID.
 5. Auf dem iPhone unter Einstellungen > Allgemein > VPN und Geräteverwaltung deiner Apple-ID vertrauen. Dann unter Einstellungen > Datenschutz und Sicherheit den **Entwicklermodus** einschalten.
