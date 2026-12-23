@@ -1,5 +1,6 @@
 package de.gymtracker.service
 
+import de.gymtracker.core.i18n.tr
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -86,7 +87,7 @@ class RestTimerService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_COUNTDOWN)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(title)
-            .setContentText(if (resting && text.isNotEmpty()) "Danach: $text" else text)
+            .setContentText(if (resting && text.isNotEmpty()) tr("Danach: $text", "Then: $text") else text)
             .setSubText(getString(if (resting) R.string.workout_notification_rest else R.string.workout_notification_running))
             .setUsesChronometer(true)
             .setChronometerCountDown(resting)

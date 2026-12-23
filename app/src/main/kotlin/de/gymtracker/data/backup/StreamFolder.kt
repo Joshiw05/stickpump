@@ -1,5 +1,6 @@
 package de.gymtracker.data.backup
 
+import de.gymtracker.core.i18n.tr
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -47,7 +48,7 @@ class SafBackupFolder(private val context: Context, private val tree: Uri) : Str
             DocumentsContract.Document.COLUMN_MIME_TYPE,
         )
         val cursor = resolver.query(children, projection, null, null, null)
-            ?: throw BackupException("Der Sicherungsordner ist nicht erreichbar.")
+            ?: throw BackupException(tr("Der Sicherungsordner ist nicht erreichbar.", "The backup folder is not reachable."))
         cursor.use { c ->
             buildList {
                 while (c.moveToNext()) {
@@ -63,8 +64,8 @@ class SafBackupFolder(private val context: Context, private val tree: Uri) : Str
         val uri = try {
             DocumentsContract.createDocument(resolver, rootDoc, "application/zip", name)
         } catch (e: Exception) {
-            throw BackupException("Im Sicherungsordner konnte keine Datei angelegt werden. Bitte den Ordner neu wählen.", e)
-        } ?: throw BackupException("Im Sicherungsordner konnte keine Datei angelegt werden. Bitte den Ordner neu wählen.")
+            throw BackupException(tr("Im Sicherungsordner konnte keine Datei angelegt werden. Bitte den Ordner neu wählen.", "No file could be created in the backup folder. Please choose the folder again."), e)
+        } ?: throw BackupException(tr("Im Sicherungsordner konnte keine Datei angelegt werden. Bitte den Ordner neu wählen.", "No file could be created in the backup folder. Please choose the folder again."))
         // Manche Anbieter hängen eine Endung an oder ändern den Namen; der echte Name zählt für die Rotation.
         val real = resolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
             ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: name
@@ -72,11 +73,11 @@ class SafBackupFolder(private val context: Context, private val tree: Uri) : Str
     }
 
     override suspend fun openForWrite(entry: FolderEntry): OutputStream = withContext(Dispatchers.IO) {
-        resolver.openOutputStream(Uri.parse(entry.id), "wt") ?: throw BackupException("Sicherungsdatei konnte nicht geöffnet werden.")
+        resolver.openOutputStream(Uri.parse(entry.id), "wt") ?: throw BackupException(tr("Sicherungsdatei konnte nicht geöffnet werden.", "The backup file could not be opened."))
     }
 
     override suspend fun openForRead(entry: FolderEntry): InputStream = withContext(Dispatchers.IO) {
-        resolver.openInputStream(Uri.parse(entry.id)) ?: throw BackupException("Sicherungsdatei konnte nicht geöffnet werden.")
+        resolver.openInputStream(Uri.parse(entry.id)) ?: throw BackupException(tr("Sicherungsdatei konnte nicht geöffnet werden.", "The backup file could not be opened."))
     }
 
     override suspend fun delete(entry: FolderEntry) {

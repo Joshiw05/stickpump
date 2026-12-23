@@ -1,5 +1,6 @@
 package de.gymtracker.data.update
 
+import de.gymtracker.core.i18n.tr
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -20,21 +21,21 @@ import java.net.URL
  */
 class UpdateManager(private val context: Context) : Updater() {
     override val suffix = ".apk"
-    override val installLabel = "Herunterladen und installieren"
-    override val installHint = "Die APK kommt aus den GitHub-Releases dieser App. Android prüft die Signatur und installiert nur Updates mit " +
-        "demselben Schlüssel. Deine Daten bleiben erhalten."
+    override val installLabel = tr("Herunterladen und installieren", "Download and install")
+    override val installHint = tr("Die APK kommt aus den GitHub-Releases dieser App. Android prüft die Signatur und installiert nur Updates mit ", "The APK comes from this app's GitHub releases. Android checks the signature and only installs updates with ") +
+        tr("demselben Schlüssel. Deine Daten bleiben erhalten.", "the same key. Your data is kept.")
 
     override suspend fun install(release: RemoteRelease, onProgress: (Float) -> Unit) {
         if (!canInstall()) {
             openInstallPermissionSettings()
-            throw UpdateException("Bitte erlaube Stickpump in den folgenden Einstellungen das Installieren von Apps und tippe danach erneut auf Installieren.")
+            throw UpdateException(tr("Bitte erlaube Stickpump in den folgenden Einstellungen das Installieren von Apps und tippe danach erneut auf Installieren.", "Please allow Stickpump to install apps in the following settings, then tap Install again."))
         }
         install(download(release, onProgress))
     }
 
     private suspend fun download(release: RemoteRelease, onProgress: (Float) -> Unit): File = withContext(Dispatchers.IO) {
         val url = requireNotNull(release.fileUrl)
-        require(UpdateCheck.isTrustedUrl(url, suffix)) { "Unerwartete Download-Adresse" }
+        require(UpdateCheck.isTrustedUrl(url, suffix)) { tr("Unerwartete Download-Adresse", "Unexpected download address") }
         val dir = File(context.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
         val target = File(dir, "Stickpump-${release.version}.apk")
         val conn = open(url)
@@ -56,13 +57,13 @@ class UpdateManager(private val context: Context) : Updater() {
             }
         } catch (e: IOException) {
             target.delete()
-            throw UpdateException("Download unterbrochen. Bitte Internetverbindung prüfen.", e)
+            throw UpdateException(tr("Download unterbrochen. Bitte Internetverbindung prüfen.", "Download interrupted. Please check your internet connection."), e)
         } finally {
             conn.disconnect()
         }
         if (target.length() < 1_000_000) { // eine echte APK ist deutlich größer; schützt vor Fehlerseiten
             target.delete()
-            throw UpdateException("Die heruntergeladene Datei ist unvollständig.")
+            throw UpdateException(tr("Die heruntergeladene Datei ist unvollständig.", "The downloaded file is incomplete."))
         }
         target
     }
@@ -94,7 +95,7 @@ class UpdateManager(private val context: Context) : Updater() {
             check(conn)
             conn.inputStream.use { it.readBytes().decodeToString() }
         } catch (e: IOException) {
-            throw UpdateException("GitHub ist nicht erreichbar. Bitte Internetverbindung prüfen.", e)
+            throw UpdateException(tr("GitHub ist nicht erreichbar. Bitte Internetverbindung prüfen.", "GitHub is not reachable. Please check your internet connection."), e)
         } finally {
             conn.disconnect()
         }
@@ -104,7 +105,7 @@ class UpdateManager(private val context: Context) : Updater() {
         val conn = try {
             URL(url).openConnection() as HttpURLConnection
         } catch (e: IOException) {
-            throw UpdateException("GitHub ist nicht erreichbar.", e)
+            throw UpdateException(tr("GitHub ist nicht erreichbar.", "GitHub is not reachable."), e)
         }
         conn.connectTimeout = 20_000
         conn.readTimeout = 60_000
@@ -117,7 +118,7 @@ class UpdateManager(private val context: Context) : Updater() {
         val code = try {
             conn.responseCode
         } catch (e: IOException) {
-            throw UpdateException("GitHub ist nicht erreichbar. Bitte Internetverbindung prüfen.", e)
+            throw UpdateException(tr("GitHub ist nicht erreichbar. Bitte Internetverbindung prüfen.", "GitHub is not reachable. Please check your internet connection."), e)
         }
         if (code in 200..299) return
         throw httpError(code)

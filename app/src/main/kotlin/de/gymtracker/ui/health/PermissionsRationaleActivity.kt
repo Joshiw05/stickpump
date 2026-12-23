@@ -1,5 +1,6 @@
 package de.gymtracker.ui.health
 
+import de.gymtracker.core.i18n.tr
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -29,9 +30,9 @@ class PermissionsRationaleActivity : ComponentActivity() {
                         Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text("Datenschutz: Health Connect", style = MaterialTheme.typography.headlineSmall)
+                        Text(tr("Datenschutz: Health Connect", "Privacy: Health Connect"), style = MaterialTheme.typography.headlineSmall)
                         Text(healthPrivacyText(HEALTH_CONNECT, HEALTH_CONNECT_REVOKE), style = MaterialTheme.typography.bodyMedium)
-                        Button(onClick = { finish() }) { Text("Verstanden") }
+                        Button(onClick = { finish() }) { Text(tr("Verstanden", "Understood")) }
                     }
                 }
             }
@@ -40,4 +41,4 @@ class PermissionsRationaleActivity : ComponentActivity() {
 }
 
 internal const val HEALTH_CONNECT = "Health Connect"
-internal const val HEALTH_CONNECT_REVOKE = "Health Connect > App-Berechtigungen > Stickpump"
+internal val HEALTH_CONNECT_REVOKE: String get() = tr("Health Connect > App-Berechtigungen > Stickpump", "Health Connect > App permissions > Stickpump")
