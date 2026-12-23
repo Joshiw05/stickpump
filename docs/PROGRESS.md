@@ -841,4 +841,7 @@ Gemeinsame Version: Uhr-Verbesserungen (PR 20), Lebensmittel-Export, Plan-Teilen
 Ab jetzt wird Android sofort veröffentlicht. iOS wird getrennt im eigenen Repo "Stickpump iOS" veröffentlicht (noch einzurichten).
 
 ## Play Store (in Arbeit)
-- Build-Typ `play` (`:app:bundlePlay`) ohne Selbst-Update, targetSdk 36, Texte und Ablauf in `docs/PLAY-STORE.md`. Nicht kompiliert (kein SDK).
+- Build-Typ `play` (`:app:bundlePlay`) ohne Selbst-Update, targetSdk 36, Texte und Ablauf in `docs/PLAY-STORE.md`. Nicht kompiliert (kein SDK). Inzwischen baut `bundlePlay` in der CI grün; auf einem Gerät lief die Play-Variante noch nie.
+
+## Lizenz: Alle Rechte vorbehalten (2026-12-23)
+- LICENSE, README, Lizenzseite und DATA_SOURCES.md auf „Alle Rechte vorbehalten“ umgestellt (Joshua). Bis 4.4.0 veröffentlichte Stände bleiben MIT (`docs/LICENSE-MIT-bis-4.4.0.txt`), Git-Verlauf unverändert. Drittlizenzen unberührt. Nicht kompiliert (nur eine Textzeile in `LicensesScreen.kt`).

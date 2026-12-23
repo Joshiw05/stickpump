@@ -187,4 +187,8 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 Siehe [PRIVACY.md](PRIVACY.md): Daten bleiben auf dem Gerät, kein Server, optionale Google-Drive-Sicherung nur im privaten App-Ordner.
 
 ## Lizenz und Drittquellen
-MIT, siehe [LICENSE](LICENSE). Drittquellen und deren Lizenzen: `docs/DATA_SOURCES.md` und die Lizenzseite in der App.
+**Alle Rechte vorbehalten** (© 2026 Joshua), siehe [LICENSE](LICENSE). Der Quellcode ist öffentlich einsehbar, darf aber ohne Erlaubnis nicht kopiert, verändert, weitergegeben oder verkauft werden, auch nicht in App-Stores. Die offiziellen, signierten Builds aus den [Releases](https://github.com/Joshiw05/stickpump/releases) darfst du privat nutzen.
+
+Frühere Versionen (bis einschließlich 4.4.0 und der Stand davor) wurden unter der MIT-Lizenz veröffentlicht. Das lässt sich für bereits bezogene Kopien nicht zurücknehmen, der Text liegt in [docs/LICENSE-MIT-bis-4.4.0.txt](docs/LICENSE-MIT-bis-4.4.0.txt). Die Umstellung gilt für neuen Code, der Git-Verlauf bleibt unverändert.
+
+Drittquellen behalten ihre eigenen Lizenzen und Pflichten (zum Beispiel Open Food Facts und die daraus erzeugte Lebensmitteldatenbank unter ODbL, BLS unter CC BY 4.0, Bibliotheken unter Apache-2.0): `docs/DATA_SOURCES.md` und die Lizenzseite in der App.
