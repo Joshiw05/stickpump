@@ -1,0 +1,47 @@
+# Hängt die unsignierte IPA an ein bestehendes Release. release.yml startet das nach der Android-APK.
+# Erst laufen die iOS-Tests, nur bei Erfolg kommt die Datei ans Release. Von Hand: Actions > Release IPA > Run workflow.
+name: Release IPA
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version ohne v, z. B. 4.3.0
+        required: true
+      sha:
+        description: Commit der Version
+        required: true
+permissions:
+  contents: write
+  actions: write # startet release.yml für Release-Text und AltStore-Quelle
+concurrency:
+  group: release-ios-${{ inputs.version }}
+  cancel-in-progress: false
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      # Das Linken des Kotlin-Frameworks braucht mehr Speicher als die 2 GB aus gradle.properties.
+      - run: mkdir -p ~/.gradle && echo "org.gradle.jvmargs=-Xmx4500m -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
+      - run: gradle --no-daemon :core:iosSimulatorArm64Test :shared:iosSimulatorArm64Test
+      - run: brew install xcodegen
+      - run: scripts/build_ipa.sh
+      - name: IPA an das Release hängen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          mv iosApp/Stickpump-unsigned.ipa "Stickpump-$VERSION.ipa"
+          gh release upload "v$VERSION" "Stickpump-$VERSION.ipa" --clobber
+          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref main

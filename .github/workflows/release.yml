@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write # startet release-ios.yml
 concurrency:
   group: release
   cancel-in-progress: false
@@ -122,38 +123,13 @@ jobs:
           set -euo pipefail
           f="Stickpump-Uhr-${{ matrix.version }}.zip"
           if [ -f "$f" ]; then gh release upload "v${{ matrix.version }}" "$f" --clobber; fi
-  ios:
-    needs: [plan, build]
-    runs-on: macos-latest
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ matrix.sha }}
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.14.3
-      # Das Linken des Kotlin-Frameworks braucht mehr Speicher als die 2 GB aus gradle.properties.
-      - run: mkdir -p ~/.gradle && echo "org.gradle.jvmargs=-Xmx4500m -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
-      - run: brew install xcodegen
-      - run: scripts/build_ipa.sh
-      - name: IPA an das Release hängen
+      # Die iPhone-Datei baut ein eigener Workflow, damit Android nicht auf einen Mac wartet (auch nicht beim nächsten Release).
+      - name: iPhone-Build anstoßen
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          mv iosApp/Stickpump-unsigned.ipa "Stickpump-${{ matrix.version }}.ipa"
-          gh release upload "v${{ matrix.version }}" "Stickpump-${{ matrix.version }}.ipa" --clobber
+        run: gh workflow run release-ios.yml --repo "$GITHUB_REPOSITORY" --ref main -f version="${{ matrix.version }}" -f sha="${{ matrix.sha }}"
   label:
-    needs: [plan, build, ios]
+    needs: [plan, build]
     if: always() && needs.plan.result == 'success'
     runs-on: ubuntu-latest
     steps:
@@ -203,6 +179,8 @@ jobs:
               echo "- **APK:** $apk"
               if gh release view "$tag" --json assets --jq '.assets[].name' | grep -q '\.ipa$'; then
                 echo "- **iPhone:** IPA für Sideloadly oder AltStore, [Anleitung](https://github.com/Joshiw05/stickpump#installation-auf-dem-iphone)"
+              elif [ "$tag" = "$newest" ]; then
+                echo "- **iPhone:** IPA folgt, sobald die iOS-Prüfung durch ist"
               fi
               if gh release view "$tag" --json assets --jq '.assets[].name' | grep -q '^Stickpump-Uhr-'; then
                 echo "- **Uhr (Wear OS):** ZIP mit der Uhr-App, [Anleitung](https://github.com/Joshiw05/stickpump#installation-auf-der-uhr)"
