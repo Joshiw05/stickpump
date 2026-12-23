@@ -13,6 +13,15 @@ Stand: 23. Dezember 2026. Die Android-App erscheint zusätzlich zu den GitHub-Re
   ihr Updater (`WatchUpdater`) muss vorher ebenfalls in eine Play-Variante.
 - versionCode steigt mit jedem Upload; Play lehnt doppelte Codes ab.
 
+## App-Kennung
+Auf diesem Branch ist `applicationId = de.stickpump.app` (App und Uhr), dieselbe wie bei iOS. Der Code-Namensraum bleibt `de.gymtracker`.
+`main` und die GitHub-Releases behalten `de.gymtracker`. Folgen:
+- Beide Versionen lassen sich **parallel installieren**; sie haben getrennte Daten. FileProvider-Autoritäten und Dienste leiten sich aus der Kennung ab.
+- Daten wechseln über die Sicherung (Einstellungen > Sicherung): Die Sicherungsdatei prüft den Paketnamen nicht, Wiederherstellen geht also von GitHub nach Play.
+- **Health Connect:** Berechtigungen für die neue Kennung neu erteilen. **Drive:** neue OAuth-Android-Client-ID für `de.stickpump.app` (SHA-1 siehe Signatur); ob die Sicherungen im versteckten App-Ordner der GitHub-Version sichtbar sind, ist ungeprüft. Sicherer: Sicherungsdatei aus Drive/Ordner einmal manuell wiederherstellen.
+- Uhr-App: muss dieselbe Kennung wie die Handy-App haben, sonst findet der Abgleich nicht statt; ist im Branch schon gesetzt.
+- `main` in diesen Branch mergen kann bei `applicationId` in `app/` und `wear/build.gradle.kts` konfligieren: immer die Play-Zeile behalten.
+
 ## Signatur
 Entschieden (23.12.2026): Play App Signing mit **von Google erzeugtem App-Signaturschlüssel**. Der bisherige Release-Schlüssel dient nur
 als Upload-Schlüssel. Folge: GitHub-Installationen (andere Signatur) lassen sich nicht über Play aktualisieren. Wer wechselt, sichert in der
