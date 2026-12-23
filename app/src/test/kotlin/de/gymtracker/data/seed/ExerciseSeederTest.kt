@@ -9,6 +9,15 @@ import de.gymtracker.core.model.ExerciseCategory
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.ExerciseEntity
+import de.gymtracker.data.db.entity.CardioLogEntity
+import de.gymtracker.data.db.entity.PlannedExerciseEntity
+import de.gymtracker.data.db.entity.ProgramDayEntity
+import de.gymtracker.data.db.entity.ProgramEntity
+import de.gymtracker.data.db.entity.ProgramWeekEntity
+import de.gymtracker.data.db.entity.SessionExerciseEntity
+import de.gymtracker.data.db.entity.WorkoutSessionEntity
+import de.gymtracker.core.model.ProgramGoal
+import kotlin.time.Clock
 import de.gymtracker.data.repo.ExerciseRepository
 import de.gymtracker.ui.exercises.ExercisesViewModel
 import kotlinx.coroutines.Dispatchers
@@ -55,7 +64,7 @@ class ExerciseSeederTest {
     @Test
     fun parsesAllSeedExercises() {
         val seeds = ExerciseSeeder.parse(context.assets.open("exercises.json").bufferedReader().readText())
-        assertEquals(895, seeds.size)
+        assertEquals(670, seeds.size)
         assertEquals(seeds.size, seeds.map { it.id }.toSet().size)
     }
 
@@ -120,6 +129,45 @@ class ExerciseSeederTest {
     }
 
     @Test
+    fun cleanupRemovesOnlyUntouchedDroppedSeedExercises() = runTest {
+        val dao = db.exerciseDao()
+        suspend fun add(id: String, name: String = id, block: (ExerciseEntity) -> ExerciseEntity = { it }) =
+            dao.insert(block(ExerciseEntity(externalId = id, name = name, equipment = Equipment.OTHER)))
+        val unused = add("Old_Unused")
+        val inSession = add("Old_In_Session")
+        val inPlan = add("Old_In_Plan")
+        val replaced = add("Old_Replaced")
+        val inCardio = add("Old_In_Cardio")
+        val withNotes = add("Old_Notes") { it.copy(notes = "meine Notiz") }
+        val withVideo = add("Old_Video") { it.copy(videoUri = "https://example.org/v") }
+        val archived = add("Old_Archived") { it.copy(isArchived = true) }
+        val custom = add("Old_Custom") { it.copy(isCustom = true) }
+        val neutral = add("pattern:biceps")
+        val now = Clock.System.now()
+        val session = db.sessionDao().insertSession(WorkoutSessionEntity(startedAt = now))
+        db.sessionDao().insertSessionExercise(SessionExerciseEntity(sessionId = session, exerciseId = inSession, replacedExerciseId = replaced, position = 0))
+        db.sessionDao().insertCardio(CardioLogEntity(sessionId = session, exerciseId = inCardio, activity = "Rad", durationSeconds = 600, performedAt = now))
+        val program = db.programDao().insertProgram(ProgramEntity(name = "P", goal = ProgramGoal.HYPERTROPHY, createdAt = now))
+        val week = db.programDao().insertWeek(ProgramWeekEntity(programId = program, weekIndex = 0))
+        val day = db.programDao().insertDay(ProgramDayEntity(weekId = week, dayIndex = 0, name = "T"))
+        db.programDao().insertPlannedExercise(PlannedExerciseEntity(dayId = day, exerciseId = inPlan, position = 0))
+
+        seeder.seed()
+
+        assertEquals(null, dao.getByExternalId("Old_Unused"), "unberührte, entfernte Übung muss weg")
+        for ((ext, id) in listOf("Old_In_Session" to inSession, "Old_In_Plan" to inPlan, "Old_Replaced" to replaced, "Old_In_Cardio" to inCardio,
+            "Old_Notes" to withNotes, "Old_Video" to withVideo, "Old_Archived" to archived, "Old_Custom" to custom, "pattern:biceps" to neutral)) {
+            assertNotNull(dao.getByExternalId(ext), "$ext muss bleiben")
+        }
+        assertNotNull(dao.getByExternalId("Barbell_Bench_Press_-_Medium_Grip"), "aktuelle Seed-Übungen bleiben")
+        assertTrue(unused > 0)
+        // Zweiter Lauf ändert nichts mehr.
+        val count = dao.count()
+        seeder.seed()
+        assertEquals(count, dao.count())
+    }
+
+    @Test
     fun upgradeTranslatesOriginalNamesButKeepsUserRenames() = runTest {
         val dao = db.exerciseDao()
         // Stand vor dem Update: englische Namen, kein nameEn.
@@ -146,7 +194,7 @@ class ExerciseSeederTest {
             assertEquals(s.instructions.count { it.isNotBlank() }, steps.size, s.id)
         }
         // Übungen ohne Original-Text haben eigene deutsche Anleitungen.
-        for (id in listOf("Iron_Cross", "Side_Jackknife")) assertTrue(de[id].orEmpty().isNotEmpty(), id)
+        for (id in listOf("Iron_Cross", "Side_Jackknife").filter { id -> seeds.any { it.id == id } }) assertTrue(de[id].orEmpty().isNotEmpty(), id)
     }
 
     @Test
@@ -262,5 +310,5 @@ class ExerciseSeederTest {
         job.coroutineContext[kotlinx.coroutines.Job]?.cancel()
     }
 
-    private val TOTAL get() = 895 + de.gymtracker.data.machines.MachineCatalog(context).seeds.size
+    private val TOTAL get() = 670 + de.gymtracker.data.machines.MachineCatalog(context).seeds.size
 }

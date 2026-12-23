@@ -28,8 +28,45 @@ object MotionResolver {
             val spec = withProp(MotionLibrary.forPattern(id) ?: MotionLibrary.all.getValue("squat"), equipment)
             spec.copy(bench = benchFromName(spec.bench, name.lowercase()))
         }
-        val mode = limbMode ?: limbModeOf(name) ?: return base
-        return withLimbMode(base, mode, if (limbMode == null) limbOf(name) else null)
+        val smith = if (equipment == Equipment.SMITH_MACHINE && machine == null) withSmith(base) else base
+        val mode = limbMode ?: limbModeOf(name) ?: return smith
+        return withLimbMode(smith, mode, if (limbMode == null) limbOf(name) else null)
+    }
+
+    /**
+     * Smith-Maschine: Die Stange läuft in zwei senkrechten Führungsschienen. Gezeichnet werden Schienen, Kopfträger,
+     * Fuß und ein Schlitten, der mit der Stange mitfährt; bei Drückbewegungen ist die Stangenbahn senkrecht.
+     */
+    fun withSmith(spec: MotionSpec): MotionSpec {
+        val floor = spec.floorY
+        fun line(x1: Float, y1: Float, x2: Float, y2: Float, w: Float) =
+            MotionShape(ShapeKind.LINE, x1, y1, x2, y2, Follow.NONE, w)
+        val hands = listOfNotNull(spec.handA, spec.handB, spec.handMid)
+        val topHand = hands.minOf { it.y }
+        // Oben bleibt die Schiene immer über der Stange; reicht das Bild nicht, läuft sie über den Rand hinaus.
+        val railTop = topHand - 8f
+        val capped = railTop >= 3f
+        val top = if (capped) railTop else -6f
+        if (spec.view == MotionView.FRONT) {
+            val bar = listOf(line(10f, top, 10f, floor, 2.2f), line(90f, top, 90f, floor, 2.2f))
+            return spec.copy(shapes = spec.shapes + bar + if (capped) listOf(line(10f, top, 90f, top, 2.0f)) else emptyList())
+        }
+        // Die Stange läuft in der Smith-Maschine senkrecht.
+        val straight = kotlin.math.abs(spec.handA.x - spec.handB.x) <= 16f
+        val bx = spec.handA.x
+        val base = if (straight) spec.copy(
+            handB = Pt(bx, spec.handB.y),
+            handMid = spec.handMid?.let { Pt(bx, it.y) },
+        ) else spec
+        // Schienen hinter der Stange, Schlitten fährt senkrecht mit und reicht bis zur Stange.
+        val rx = (bx - 6f).coerceIn(8f, 88f)
+        val gear = buildList {
+            add(line(rx, top, rx, floor, 2.4f)); add(line(rx + 3f, top, rx + 3f, floor, 1.2f))
+            if (capped) add(line(rx - 5f, top, rx + 8f, top, 2.2f))
+            add(line(rx - 7f, floor, rx + 10f, floor, 2.4f))
+            add(MotionShape(ShapeKind.PAD, rx, spec.handA.y, bx + 0.5f, spec.handA.y, Follow.HAND_Y, 3.2f))
+        }
+        return base.copy(shapes = base.shapes + gear)
     }
 
     /** Variante setzen; [limb] null = die arbeitenden Gliedmaßen des Musters. */
@@ -94,6 +131,7 @@ object MotionResolver {
 
     /** Gewicht/Griff passend zum Equipment; Maschinenmuster behalten ihr eigenes Gerät. */
     fun withProp(spec: MotionSpec, equipment: Equipment): MotionSpec {
+        if (spec.id == "biceps") return spec // eine Bizepsmaschine (Gym80), auch für die neutrale Übung
         if (spec.id in MACHINE_DRAWN) {
             // Maschinenmuster für Kabel/freie Gewichte: Gerät bleibt, Turm nur bei Maschine/Kabel.
             return if (equipment == Equipment.MACHINE || equipment == Equipment.CABLE) spec else spec.copy(stackX = null)
@@ -108,12 +146,15 @@ object MotionResolver {
             else -> Prop.NONE
         }
         val noProp = spec.id in NO_PROP
-        return spec.copy(prop = if (noProp) Prop.NONE else prop)
+        // Kabelzug in der Seitenansicht: Turm mit Gewichtsstapel (links, wenn der Anker links liegt, sonst rechts).
+        val tower = if (prop == Prop.CABLE && !noProp && spec.view == MotionView.SIDE) (if ((spec.cableAnchor?.x ?: 94f) < 50f) 9f else 92f)
+            else if (prop == Prop.CABLE && !noProp) (if ((spec.cableAnchor?.x ?: 30f) < 50f) 9f else 91f) else null
+        return spec.copy(prop = if (noProp) Prop.NONE else prop, stackX = tower ?: spec.stackX, twinStack = prop == Prop.CABLE && !noProp && spec.view == MotionView.FRONT)
     }
 
     private val NO_PROP = setOf(
         "run", "bike", "row_erg", "pushup", "plank", "pullup", "dip_bars", "bench_dip", "stretch", "leg_raise", "floor_crunch",
-        "leg_raise_bench", "decline_crunch",
+        "leg_raise_bench", "decline_crunch", "inverted_row",
     )
 
     /** Muster, die ihr Gerät selbst zeichnen (aus dem Gerätekatalog). */
@@ -187,7 +228,8 @@ object MotionResolver {
             has(n, "bench dip", "dips - bench", "bank-dip", "bankdip") -> "bench_dip"
             has(n, "dip") -> if (machine) "dip" else "dip_bars"
             has(n, "pullover") -> if (machine) "pullover" else "pullover_bench"
-            has(n, "pull-up", "pullup", "pull up", "chin-up", "chinup", "chin up", "muscle up") -> if (machine) "assist_dip_chin" else "pullup"
+            has(n, "inverted row", "bodyweight mid row", "suspended row") -> "inverted_row"
+            has(n, "pull-up", "pullup", "pull up", "chin-up", "chinup", "chin up", "muscle up", "mixed grip chin") -> if (machine) "assist_dip_chin" else "pullup"
             has(n, "pulldown", "pull-down", "pull down") -> "pulldown"
             has(n, "face pull") -> "face_pull"
             has(n, "upright row") -> "upright_row"
@@ -231,6 +273,8 @@ object MotionResolver {
             has(n, "curl") && has(n, "incline") && !has(n, "prone", "over incline") -> "incline_curl"
             has(n, "curl") && has(n, "seated") && !cable -> "curl_seated"
             has(n, "curl") -> if (machine) "biceps" else "curl"
+            has(n, "chain") && has(n, "bench press") && !machine && !cable -> "bench_chains"
+            has(n, "standing") && cable && has(n, "chest press", "press") && !has(n, "shoulder", "overhead") -> "cable_press_standing"
             has(n, "incline") && has(n, "press", "bench") -> if (machine) "incline_press" else "incline_bench"
             has(n, "decline") && has(n, "press", "bench") -> if (machine) "decline_press" else "bench_decline"
             has(n, "floor press") -> "floor_press"

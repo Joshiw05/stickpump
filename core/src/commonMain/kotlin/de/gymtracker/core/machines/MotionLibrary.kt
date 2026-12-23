@@ -67,7 +67,13 @@ object MotionLibrary {
         elbowDir = elbowDir, shapes = seat(hip, torso, back) + extra,
     )
 
-    val all: Map<String, MotionSpec> by lazy { build().associateBy { it.id } }
+    /** Bizeps-Curls: der Oberarm steht still, nur der Unterarm bewegt sich. */
+    private val PIN_ELBOW = setOf(
+        "curl", "curl_seated", "incline_curl", "concentration_curl", "preacher_curl", "cable_curl_lying", "cable_curl_lying_high",
+        "biceps", "hoist_biceps_curl", "hammer_mts_biceps",
+    )
+
+    val all: Map<String, MotionSpec> by lazy { build().map { if (it.id in PIN_ELBOW) it.copy(pinElbow = true) else it }.associateBy { it.id } }
 
     fun forPattern(pattern: String?): MotionSpec? = pattern?.let { all[it] }
 
@@ -193,9 +199,11 @@ object MotionLibrary {
                 hip = p(46, 50), hipB = p(46, 42), torso = -88f,
                 handA = p(48, 6.5), handB = p(48, 6.5),
                 footA = p(33, 62), footB = p(33, 54), kneeDir = 1,
+                // Gewichtsblock vorn (Blickrichtung), Säule mit Griffbügel; das Kniepolster sitzt an einem starren Arm der Säule.
+                stackX = 87f,
                 shapes = listOf(
-                    line(40, 6.5, 58, 6.5, 2.4), line(58, 6.5, 58, 68, 2.4),
-                    pad(30, 65.5, 46, 65.5, Follow.FOOT), line(38, 67, 38, 68, 1.6, Follow.FOOT),
+                    line(40, 6.5, 72, 6.5, 2.4), pad(72, 8, 72, 66, w = 3.6f), pad(87, 10, 87, 33, w = 13f),
+                    pad(30, 65.5, 46, 65.5, Follow.FOOT), line(46, 66.5f, 72, 66.5f, 2.2, Follow.FOOT), line(38, 67, 38, 68, 1.6, Follow.FOOT),
                 ),
             )
         }
@@ -249,8 +257,16 @@ object MotionLibrary {
             list += seated(
                 "biceps", torso = t, back = false,
                 handA = p(s.x + 18, s.y + 13), handB = p(s.x + 6, s.y - 4),
-                extra = listOf(pad(s.x + 4, s.y + 5, s.x + 13, s.y + 11), line(s.x + 9, s.y + 10, s.x + 9, 68, 1.8), dot(s.x + 18, s.y + 13, 2.0, Follow.HAND)),
-            )
+                // Gym80 Sygnum: schräges, gepolstertes Armpolster auf Säule, Hebelgriffe; der Turm steht seitlich neben dem Sitzenden
+                // (in der Seitenansicht hinter der Figur, auf ihrer Höhe)
+                extra = listOf(
+                    pad(s.x + 3, s.y + 4, s.x + 15, s.y + 12.5f, w = 4.6f), line(s.x + 9, s.y + 10, s.x + 9, 68, 2.4),
+                    line(s.x + 3, 68, s.x + 16, 68, 2.4),
+                    line(s.x + 25, s.y + 16, s.x + 25, 68, 2.4),
+                    link(s.x + 25, s.y + 16, Follow.HAND, 2.0), dot(s.x + 25, s.y + 16, 2.0), dot(s.x + 18, s.y + 13, 2.3, Follow.HAND),
+                    pad(SEAT_HIP.x, 10, SEAT_HIP.x, 33, w = 13f),
+                ),
+            ).copy(stackX = SEAT_HIP.x)
             list += seated(
                 "triceps", torso = -86f, back = true,
                 handA = p(s.x + 6, s.y - 4), handB = p(s.x + 18, s.y + 13),
@@ -261,7 +277,9 @@ object MotionLibrary {
         // Der Hebelarm schwenkt den Griff von Schulterhöhe neben dem Körper vor die Brust (horizontale Adduktion).
         list += MotionSpec(
             id = "shrug", focus = Focus.TORSO, hip = p(46, 37.6f), torso = -90f,
-            handA = p(47, 38), handB = p(47, 34.5f), footA = p(47, 67), footB = p(47, 67), stackX = null,
+            handA = p(47, 38), handB = p(47, 33.5f), footA = p(47, 67), footB = p(47, 67), stackX = null,
+            // Die Schultern heben sich deutlich zu den Ohren, der Kopf bleibt ruhig, die Arme hängen gestreckt.
+            shoulderRise = 5f,
             shapes = listOf(line(38, 38, 56, 38, 2.0, Follow.HAND), dot(38, 38, 4.5, Follow.HAND), dot(56, 38, 4.5, Follow.HAND)),
         )
         // --- Beine ---
@@ -398,13 +416,9 @@ object MotionLibrary {
         list += MotionSpec(
             id = "lateral_raise_cable", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 38),
             elbowA = p(-2f, 10.5f), elbowB = p(10.5f, -1.5f), handA = p(-8, 19), handB = p(20, -1),
-            kneeA = p(1.5f, 15), footA = p(2.5f, 30), footB = p(2.5f, 30), stackX = null,
-            limbMode = LimbMode.SINGLE, modeLimb = Limb.ARM, restHand = p(11, 3),
+            kneeA = p(1.5f, 15), footA = p(2.5f, 30), footB = p(2.5f, 30), stackX = 12f,
+            limbMode = LimbMode.SINGLE, modeLimb = Limb.ARM, restHand = p(8, 21),
             prop = Prop.CABLE, cableAnchor = p(30, 63),
-            shapes = listOf(
-                line(30, 8, 30, MotionEngine.FLOOR_Y, 2.2), line(23, MotionEngine.FLOOR_Y, 37, MotionEngine.FLOOR_Y, 2.2),
-                pad(25, 60, 35, 60, w = 2.0), pad(25, 56.4f, 35, 56.4f, w = 2.0), pad(25, 52.8f, 35, 52.8f, w = 2.0),
-            ),
         )
         list += MotionSpec(
             id = "fly", view = MotionView.FRONT, focus = Focus.ARM, hip = fHip,
@@ -440,8 +454,8 @@ object MotionLibrary {
         list += MotionSpec(
             id = "cable_cross", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 38),
             elbowA = p(11, -4), elbowB = p(1, 10), handA = p(21, -10), handB = p(-7, 17),
-            kneeA = p(2, 15), footA = p(3, 30), footB = p(3, 30), stackX = null,
-            shapes = listOf(line(88, 6, 88, 68, 2.2, mirror = true), link(87, 8, Follow.HAND), dot(frontShoulder.x + 21, 38 - 20 - 10f, 1.8, Follow.HAND, mirror = true)),
+            kneeA = p(2, 15), footA = p(3, 30), footB = p(3, 30), stackX = 88f, twinStack = true, restHand = p(8, 21),
+            shapes = listOf(link(88, 12, Follow.HAND).copy(mirror = true), dot(frontShoulder.x + 21, 38 - 20 - 10f, 1.8, Follow.HAND, mirror = true)),
         )
         list += MotionSpec(
             id = "rotary", view = MotionView.FRONT, focus = Focus.TORSO, hip = fHip, shoulderScaleB = 0.45f,

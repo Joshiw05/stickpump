@@ -795,6 +795,30 @@ Nie ausgeführt: auf einem Gerät. Health-Connect-Aggregation nur kompiliert, ni
 - README: Beim iPhone wählt man zwischen Sideloadly und AltStore, jede Anleitung ist einzeln aufklappbar.
 - Offen: Die Hinweise in der App (Ablauf der Signatur, Update) nennen nur AltStore. AltStore selbst ist noch ungetestet.
 
+## Animationsprüfung Übung für Übung (22.12.2026, Branch claude/project-thread-4qgenw, nicht im Release 4.3.0)
+- Geprüft und freigegeben: ab_swing (neu: kniend auf Pendelplattform, Oberkörper stabil, kein Hüftpolster), abductor, adductor, assist_dip_chin (Gewichtsblock vorn, Gehäuse, kein Seil).
+- Entfernt: Hoist ROC-IT Chin/Dip Assist RS-2700 samt Übungsname, Gruppierung und Muster `assist_standing` (Katalog 113 auf 112 Geräte). Bereits installierte Apps behalten die Übung, falls sie schon angelegt wurde.
+- Anleitung des Ab Swing (machines.json) an den echten Ablauf angepasst.
+- Vorschau: GIFs aus den echten Motion-Daten, gerendert in der Sandbox, nie auf einem Gerät gesehen. Tests nicht ausgeführt (Gradle gesperrt), nur der Kern kompiliert mit dem Kotlin-Compiler.
+- bench geprüft: entfernt 14 Seed-Übungen (Chain Press, Chest Push x4, Drop Push, Forward Drag with Press, Heavy Bag Thrust, Isometric Chest Squeezes/Wipers, Medicine Ball Chest Pass, Svend Press, Bench Press - With Bands, Cable Chest Press liegend). Seed-Übungen jetzt 881 statt 895; bereits installierte Apps behalten sie. Neu: eigene Animation `bench_chains` (Ketten vom Boden) und `cable_press_standing` (stehendes Kabeldrücken, getrennt von der Bank).
+- Smith-Maschine: `MotionResolver.withSmith` zeichnet Schienen, Schlitten (neues `Follow.HAND_Y`) und senkrechte Stangenbahn für Übungen mit Gerät Smith-Maschine. Entfernt: Smith Calf Raise, Reverse Calf Raises, Leg Press, Upright Row, One-Arm Upright Row (Seed-Übungen jetzt 876). Auch entfernt: Smith Incline Shoulder Raise (Seed jetzt 875). Neu: `MotionSpec.shoulderRise` (Shrug hebt die Schultern), Ausfallschritt ohne Hüpfen (Beine erreichen den Boden).
+- bent_row geprüft: 7 Medizinball-/Wurfübungen entfernt (Seed jetzt 868). Neu: eigene Animation `inverted_row` (Inverted/Suspended/Bodyweight Mid Row), Mixed Grip Chin läuft jetzt unter Klimmzug.
+- Bizeps-Curls geprüft: Oberarm steht still (`MotionSpec.pinElbow`, nur der Unterarm bewegt sich) für curl, curl_seated, incline_curl, concentration_curl, preacher_curl, cable_curl_lying(_high), biceps, hoist_biceps_curl, hammer_mts_biceps. Neu: `hammer_mts_biceps` (Hammer MTS Iso-Lateral Biceps Curl mit schrägen Oberarmpolstern; die neutrale Übung behält die Standardanimation, `MachineVariants.ensureNeutral` angepasst). Hoist RS-2102 freigegeben (unverändert). Gym80 Sygnum Biceps Machine: Armpolster, Hebelgriffe und Turm vorn; die Hammer Plate-Loaded Seated Biceps PL-BI wurde entfernt (Katalog 112 auf 111), ebenso die Übungen Machine Bicep Curl und Machine Preacher Curls und die vier Fahrrad-Cardio-Übungen (Bicycling, Bicycling Stationary, Fan Bike, Recumbent Bike; Seed jetzt 859), dazu alle 21 Cardio-Seed-Übungen (Laufen, Schwimmen, Rudern, Seilspringen usw.; Seed jetzt 838, die Übungsliste beschränkt sich vorerst auf Krafttraining, Cardio-Logging bleibt); die neutrale Bizepsmaschine nutzt dieselbe Animation.
+- Kabelzug: alle Kabel-Animationen zeigen Turm mit Gewichtsstapel (Seitenansicht ein Turm, Frontansicht mit zwei Armen zwei Türme, `MotionSpec.twinStack`); feste Umlenkrolle, Seil zum Stapel. Cable Cross: beide Kabel am Turmkopf, einarmig hängt der freie Arm. Entfernt: Cross Over - With Bands, Iron Cross, Stride Jump Crossover (Seed jetzt 865).
+- Nur in der Sandbox gerendert und der Kern kompiliert; Tests nicht ausgeführt, nie auf einem Gerät gesehen.
+
+## Körperzusammensetzung im Dashboard (22.12.2026, noch ohne Release)
+Erledigt:
+- `:core`: `BodyComposition` fasst die Einzelwerte der Waage (jeder Wert ist in Health Connect ein eigener Eintrag) zeitlich zu Messungen zusammen (Abstand höchstens 15 Minuten), rechnet Anteile aus der Masse und dem Gewicht der Messung, Muskelmasse = Magermasse minus Knochenmasse (geschätzt), Veränderung zur Messung davor, BMI mit WHO-Einstufung. Tests in `BodyCompositionTest`.
+- Datenbank 8: vier neue Spalten in `body_metric` (Migration 7 nach 8, Identity-Hash von 7 für die Wiederherstellung älterer Sicherungen). Health Connect liest zusätzlich Magermasse, Knochenmasse, Körperwasser und Grundumsatz (neue Berechtigungen im Manifest), Apple Health die Magermasse.
+- UI in `:shared`: Karte unter „Überblick“, Detailseite `body/composition` mit Kachel-Zoom, „Erlauben“-Karte, solange keine Werte da sind.
+Entscheidungen:
+- Keine Einstufung (Normal/Hoch) außer beim BMI, weil es für die übrigen Werte keine belegten Referenzbereiche in der App gibt. Die Vorschau zeigte Ampelstreifen, die sind bewusst weggelassen.
+- Viszeralfett fehlt, weil Health Connect dafür kein Feld hat.
+- Nutzer, die Health Connect schon verbunden haben, bekommen die neuen Werte erst nach erneuter Freigabe (Karte „Erlauben“) und neuem Sync.
+Getestet: 558 Tests grün (`:core`, `:app` mit Migration 7 nach 8 und Sync), iOS kompiliert (`:core:compileKotlinIosArm64`, `:shared:compileTestKotlinIosArm64`). Die iOS-Tests selbst laufen nur in der CI. Die Karte lief nie auf einem Gerät, die Optik folgt der Vorschau, ist aber nicht am Bildschirm geprüft.
+Offen: Ob die Waagen-App (vermutlich Withings) die Werte wirklich in Health Connect schreibt, ist ungeklärt. Screenshots in der README fehlen noch, weil die App hier nicht läuft. Version und Release macht der Uhren-Thread mit 4.3.0.
+
 ### Nach dem ersten Gerätetest (Galaxy Watch 6, 22.12.2026)
 - Flackern behoben: Das Handy bestätigte Eingaben, bevor ihre Wirkung im gesendeten Stand war. Test `confirmedInputIsAlwaysVisible` schlägt mit dem alten Verhalten an.
 - Gewicht auf der Uhr in 0,5-kg-Schritten, erledigte Sätze auf der Uhr änderbar.
@@ -804,3 +828,11 @@ Nie ausgeführt: auf einem Gerät. Health-Connect-Aggregation nur kompiliert, ni
 - Handy: doppelter Abstand über der Kopfzeile von Unterseiten entfernt.
 
 Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf der Uhr.
+- Übungsliste auf Krafttraining beschränkt (Entscheidung Joshua): zusätzlich alle 123 Dehn- und 45 Plyometrik-Übungen aus dem Seed entfernt (Seed jetzt 670). Bereits installierte Apps behalten angelegte Übungen. Neu: Der Seeder (SEED_VERSION 11) löscht entfernte Seed-Übungen beim Start, aber nur unberührte: nicht eigen, nicht archiviert, ohne Notiz und Video und nirgends benutzt (Verlauf, Tausch, Pläne, Cardio-Log, Maschinen im Gym-Profil). Beim Import alter Sicherungen und geteilter Pläne entstehen fehlende Übungen als eigene Übung und bleiben damit erhalten. Test `cleanupRemovesOnlyUntouchedDroppedSeedExercises` (nicht gelaufen, CI).
+
+## Beta 4.4.0 (23.12.2026)
+Nährwert-Ampel (PR 22) und Körperzusammensetzung (PR 23), versionCode 35, von Joshua zur Übernahme freigegeben. Beide Teile liefen noch nie auf einem Gerät.
+
+## Beta 4.3.0 (23.12.2026)
+Gemeinsame Version: Uhr-Verbesserungen (PR 20), Lebensmittel-Export, Plan-Teilen und Scan-Fenster (PR 18), Schritte-Karte (PR 21), Animationen und Übungsliste (PR 24).
+Ab jetzt wird Android sofort veröffentlicht. iOS wird getrennt im eigenen Repo "Stickpump iOS" veröffentlicht (noch einzurichten).

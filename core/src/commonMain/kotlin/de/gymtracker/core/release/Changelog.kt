@@ -28,6 +28,20 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("4.4.0", listOf(
+            "Nährwert-Ampel beim Eintragen von Lebensmitteln, nach dem Scan und in der Suche, immer mit Begründung",
+            "\"Alle Nährwerte\" zeigt auch Zucker, gesättigtes Fett, Ballaststoffe und Salz für die gewählte Menge",
+            "Dashboard: Karte \"Körperzusammensetzung\" mit Fettanteil, geschätzter Muskelmasse und Detailseite (Freigabe der neuen Werte nötig)",
+        )),
+        ReleaseNote("4.3.0", listOf(
+            "Dashboard: Schritte-Karte aus Health Connect mit Tagesziel und den letzten 7 Tagen (nur Android)",
+            "Trainingspläne als .stickpump-Datei teilen und nach einer Vorschau importieren",
+            "Eigene Lebensmittel in den Einstellungen auswählen und als Datei exportieren",
+            "Uhr: erledigte Sätze ändern, Gewicht in 0,5-kg-Schritten, Flackern behoben, Update direkt auf der Uhr",
+            "Uhr: öffnet sich, wenn du am Handy ein Training startest",
+            "Übungsliste nur noch mit Krafttraining, Animationen überarbeitet",
+            "Fenster beim Barcode-Scan quadratisch, kein doppelter Abstand mehr über der Kopfzeile",
+        )),
         ReleaseNote("4.2.0", listOf(
             "Neue Uhr-App für Wear OS: Training starten, Sätze eintragen und beenden, ohne das Handy anzufassen (Anleitung auf GitHub)",
             "Puls und Kalorien von der Uhr stehen danach im Trainingsverlauf",
