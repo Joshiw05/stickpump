@@ -129,7 +129,7 @@ E1. Logik in `:core`: Bedarf, Ziel, Coach. (erledigt)
 E2. Datenmodell, Lebensmitteldatenbank, Repositories. (erledigt)
 E3. Wechsel zwischen den App-Teilen, Startbereich-Einstellung, Onboarding-Auswahl, Einrichtung Ernährung. (erledigt)
 E4. "Heute": Tagesbilanz, Mahlzeiten, Suche, eigene Lebensmittel. (erledigt)
-E5. Barcode-Scan. (erledigt, nie auf Gerät)
+E5. Barcode-Scan. (erledigt)
 E6. Coach Floribär: Check-in, Posen, Verlauf. (erledigt) Danach Feinschliff, README, Beta-Release.
 
 Release-Reihenfolge (gilt für jede Version): Die Android-App wird veröffentlicht, sobald die Android-Prüfungen grün sind, ohne auf iOS zu warten.
