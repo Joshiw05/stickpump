@@ -40,3 +40,9 @@ main{max-width:720px}
 .meal{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #262626}.meal button{background:#2a2a2a;border:0;color:var(--text);width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer;margin-left:10px}
 .big{font-size:30px;font-weight:700}.note{color:var(--mut);font-size:13px;text-align:center;margin-top:10px}
 .hint{color:#6fd39b;font-size:12px}
+
+.gal{padding:40px 0 20px}.gal h2{font-size:2rem;margin:0 0 18px;letter-spacing:-.01em}
+.gscroll{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px}
+.gscroll img{flex:none;height:520px;width:auto;border-radius:26px;border:1px solid #2c2c2c;scroll-snap-align:start}
+.gnote{color:var(--mut);font-size:14px;margin:6px 0 0}
+@media(max-width:760px){.gscroll img{height:420px}}
