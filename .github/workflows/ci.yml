@@ -2,6 +2,9 @@
 name: CI
 on:
   pull_request:
+  # Der Branch google-play ist die Play-Store-Variante und hat keinen PR; er wird bei jedem Push geprüft.
+  push:
+    branches: [google-play]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +24,8 @@ jobs:
         with:
           gradle-version: 8.14.3
       - run: gradle --no-daemon :core:jvmTest :app:testDebugUnitTest :wear:testDebugUnitTest :wear:assembleDebug
+      # Die Play-Variante (ohne Selbst-Update) muss als Bundle bauen; ohne Schlüssel bleibt es unsigniert.
+      - run: gradle --no-daemon :app:bundlePlay
   # Tests und App-Start teilen sich einen Mac, weil GitHub oft zu wenige frei hat.
   ios:
     runs-on: macos-latest
