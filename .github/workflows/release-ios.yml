@@ -11,6 +11,11 @@ on:
       sha:
         description: Commit der Version
         required: true
+      runner:
+        description: Mac-Rechner. Bei Kapazitätsengpass (Job wird nicht zugewiesen) einen anderen ARM-Pool wählen.
+        type: choice
+        default: macos-latest
+        options: [macos-latest, macos-15, macos-26]
 permissions:
   contents: read
 concurrency:
@@ -18,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   ios:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
