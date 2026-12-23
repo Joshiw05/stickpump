@@ -1,6 +1,8 @@
 package de.gymtracker
 
 import androidx.compose.runtime.CompositionLocalProvider
+import platform.Foundation.NSLocale
+import platform.Foundation.preferredLanguages
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -32,7 +34,7 @@ private fun applyLanguage() {
     val defaults = platform.Foundation.NSUserDefaults.standardUserDefaults
     // Ohne eigene Wahl folgt die App dem Gerät: den Eintrag entfernen, damit die Gerätesprache wieder gilt.
     defaults.removeObjectForKey("AppleLanguages")
-    val device = platform.Foundation.NSLocale.preferredLanguages.firstOrNull() as? String
+    val device = NSLocale.preferredLanguages.firstOrNull() as? String
     val chosen = de.gymtracker.data.settings.SettingsStore.storedLanguage(prefs)
     val language = de.gymtracker.data.settings.SettingsStore.applyStartupLanguage(prefs, device)
     if (chosen != null) defaults.setObject(listOf(language.tag), "AppleLanguages")
