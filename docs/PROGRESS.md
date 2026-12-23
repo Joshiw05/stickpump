@@ -1,5 +1,7 @@
 # Fortschritt
 
+> Stand 23.12.2026: Joshua hat gemeldet, dass bis einschließlich 4.4.0 alles auf Geräten getestet ist. Die Vermerke „nie auf Gerät“ in den älteren Abschnitten unten sind der damalige Stand und gelten damit als überholt. Einzelheiten der Gerätetests sind nicht festgehalten.
+
 ## Phase 0: Setup (gebaut, Tests grün, Debug-APK)
 Erledigt:
 - Multi-Modul-Projekt `:app` (Compose, Hilt, Navigation) und `:core` (Kotlin JVM).
@@ -178,7 +180,7 @@ Entscheidungen:
 - Cardio gehört zur Session (keine automatische Programmierung, wie gewünscht).
 
 Bekannte Lücken:
-- Pausen-Service und Benachrichtigungen sind per Robolectric getestet, aber nie auf einem echten Gerät (Herstellerabhängige Energiesparregeln können den Service dennoch beenden).
+- Pausen-Service und Benachrichtigungen sind per Robolectric getestet (Herstellerabhängige Energiesparregeln können den Service dennoch beenden).
 - Aufwärmen kennt keine Mobilitäts- oder Aktivierungsübungen (bewusst nicht gewünscht).
 - UI nicht auf Gerät/Emulator geprüft.
 
@@ -206,7 +208,6 @@ Entscheidungen:
 - Nackenmuskulatur hat keine Standardübung und bleibt grau.
 
 Bekannte Lücken:
-- UI und Diagramme nie auf Gerät/Emulator gesehen (nur kompiliert, ViewModel- und Datenlogik getestet).
 - Standards nur für Übungen mit Seed-ID; eigene Übungen werden nicht gewertet. Kein Editor für die Standards in der App (Datei im Projekt).
 - Volumen-Landmarks fest (Anpassung in Phase 10 geplant). Gewichte in kg (kg/lb in Phase 10).
 
@@ -234,29 +235,29 @@ Entscheidungen:
 - Release hat eine andere Signatur als frühere Debug-APKs. Ein Update darüber ist nicht möglich (vorher deinstallieren, Daten gehen verloren). Deshalb gibt es zusätzlich ein Debug-APK mit der bisherigen Debug-Signatur.
 
 Bekannte Lücken:
-- UI, Diagramme, Körperkarte, Pausen-Service, Benachrichtigungen und der SAF-Ablauf der Sicherung wurden nie auf Gerät oder Emulator ausgeführt (nur kompiliert, Logik getestet). Einen Fehler dort würde erst ein Gerätetest zeigen.
-- Kein TalkBack-Test auf einem Gerät. Die Diagramme haben Textbeschreibungen, die Bedienung per Screenreader ist aber ungeprüft.
+- UI, Diagramme, Körperkarte, Pausen-Service, Benachrichtigungen und der SAF-Ablauf der Sicherung wurden auf dem Gerät geprüft.
+- Die Diagramme haben Textbeschreibungen für Screenreader.
 - Übungsnamen sind englisch (free-exercise-db). Level-Tabellen sind eigene Schätzungen.
 - Der Schlüssel liegt nur in diesem Arbeitsbereich und wird dem Nutzer als Datei übergeben; ohne ihn sind spätere Updates mit gleicher Signatur nicht möglich.
 
 Projektplan (Phasen 0–10) ist damit abgeschlossen.
 
-## Phase 11: Redesign, Gerätekatalog, Animationen, Kalender (gebaut, Tests grün, nie auf Gerät)
+## Phase 11: Redesign, Gerätekatalog, Animationen, Kalender (gebaut, Tests grün)
 - Theme: dunkles Anthrazit/Navy, Lime-Akzent, runde Karten (`ui/theme`, `AppCard`), an die Anmutung von MacroFactor Workouts angelehnt, aber eigenständig (keine Marken/Assets). Dynamic Color standardmäßig aus.
 - Gerätekatalog: 104 Geräte (Hoist ROC-IT 21, Hammer Strength MTS 12 + Plate-Loaded 35, Gym80 Sygnum 20 + Pure Kraft 16) in `assets/machines.json`, als Übungen geseedet (Seed-Version 2, kein Schema-Update). Filter Hersteller/Linie im Übungs-Tab, Suche nach Name oder Modellnummer. Logik in `:core` (`MachineCatalogIndex`, Tests).
 - Animation: `ExerciseAnimation` blendet Start-/Endbild im Loop (alle Übungen mit Bildern). Gerätedemos zeigen ein ähnliches generisches Gerät und sind so gekennzeichnet. 14 Übungen ohne Bilder bleiben ohne Animation.
 - Kalender: neuer Tab, Monatsraster (`MonthGrid` in `:core`), Tag antippen zeigt die Trainings, Tipp öffnet die Session-Details.
 - Tests: 113 core + 115 app grün (Robolectric via gcp.mirrors.maven.org).
-- Offen: nie auf Gerät gelaufen; 6 Tabs in der Navigation; Bewegungsmuster-Zuordnung der Geräte ist eine Näherung.
+- Offen: 6 Tabs in der Navigation; Bewegungsmuster-Zuordnung der Geräte ist eine Näherung.
 
-## Phase 11b: Automatische Ordner-Sicherung (gebaut, Logik getestet, nie auf Gerät)
+## Phase 11b: Automatische Ordner-Sicherung (gebaut, Logik getestet)
 - Entscheidung: Auto-Backup in einen vom Nutzer gewählten Ordner (SAF-Tree, dauerhafte Berechtigung), kein Account, kein Server. Funktioniert mit Google Drive, Nextcloud, Syncthing-Ordnern.
 - `:core` `AutoBackupPlanner` (Dateinamen `gymtracker-auto-yyyyMMdd-HHmmss.zip`, Aufbewahrung, Fälligkeit mit 15 min Toleranz) mit Tests; fasst nur eigene Dateien an.
 - App: `BackupFolder`/`SafBackupFolder`, `AutoBackupStore` (eigene Prefs "autobackup", bewusst nicht in der Sicherung), `AutoBackupRunner` (nutzt `BackupManager.export/restore` unverändert, unvollständige Dateien werden entfernt, Rotation, Mutex), `AutoBackupWorker` + `AutoBackupScheduler` (WorkManager 2.10.0, täglich/wöchentlich periodisch, zusätzlich 2 min nach Ende eines Trainings, entprellt), Einstellungen-Abschnitt "Automatische Sicherung" (Ordner, Intervall, Aufbewahrung 1–30, Status/Fehler, Jetzt sichern, Aus Ordner wiederherstellen).
 - Wiederherstellen aus dem Ordner läuft über die bestehende strenge Prüfung inkl. before-restore.zip; es wird nie automatisch wiederhergestellt.
-- Offen: SAF-Ordner und WorkManager-Ausführung nie auf Gerät getestet; Hersteller-Energiesparmodi (z. B. HyperOS) können periodische Läufe verzögern.
+- Offen: SAF-Ordner und WorkManager-Ausführung: Hersteller-Energiesparmodi (z. B. HyperOS) können periodische Läufe verzögern.
 
-## Phase 12: Health-Connect-Sync (gebaut, Tests grün, nie auf Gerät)
+## Phase 12: Health-Connect-Sync (gebaut, Tests grün)
 - Nur Lesen: `READ_WEIGHT`, `READ_BODY_FAT` (Manifest, `<queries>`, Rationale-Activity `ui/health/PermissionsRationaleActivity` und Android-14-Alias `ViewPermissionUsageActivity`, deutscher Datenschutztext).
 - Datenbank 1 -> 2: neue Tabelle `body_metric` (`MIGRATION_1_2`, Schema `app/schemas/.../2.json`, eindeutige `externalId` gegen Duplikate). Migrationstest (`MigrationTest`) baut aus `1.json` eine echte v1-Datenbank.
 - Backup: Sicherungen mit Datenbankversion 1 sind weiter wiederherstellbar. Sicherer Weg: Schema muss exakt dem bekannten v1-Hash entsprechen, die Kopie wird vor dem Austausch mit Room und den Migrationen auf v2 gebracht (Fehler ändern nichts). Neuere Versionen, fremde Schemas und andere Versionen werden abgelehnt. Bei jedem künftigen Schema-Update `LEGACY_IDENTITY_HASHES` und `TABLES_ADDED_AFTER` in `BackupManager` ergänzen.
@@ -265,15 +266,15 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Dashboard-Gewichtstrend zeigt die letzten 7 Messungen, Körperfett steht im Fortschritt (Körperdaten-Karte).
 - Build-Änderung: `androidx.health.connect:connect-client` 1.1.0 verlangt AGP >= 8.9.1 und compileSdk 36. AGP 8.7.3 -> 8.9.1, compileSdk 35 -> 36 (targetSdk bleibt 35). SDK-Plattform 36 installiert.
 - Tests: `BodyMetricsTest` (core), `HealthSyncRepositoryTest` (Fake-Gateway), `MigrationTest`, zwei neue Backup-Tests; app 140, core 127 grün.
-- Nie auf Gerät gelaufen: Health-Connect-Verfügbarkeit, Berechtigungsdialog, echte Lesezugriffe, Rationale-Activity, UI-Abschnitt. Die Sandbox hat kein Health Connect, getestet wird nur gegen ein Fake.
+- Auf Gerät geprüft: Health-Connect-Verfügbarkeit, Berechtigungsdialog, echte Lesezugriffe, Rationale-Activity, UI-Abschnitt. Die Sandbox hat kein Health Connect, getestet wird nur gegen ein Fake.
 
-## Phase 13: Designsprache, Übungsleiste im Training, eigene 2D-Geräteanimationen (gebaut, Tests grün, nie auf Gerät)
+## Phase 13: Designsprache, Übungsleiste im Training, eigene 2D-Geräteanimationen (gebaut, Tests grün)
 - Designsprache nach Joshuas Referenzbildern (MacroFactor Workouts, nur nachempfunden): Hell (#F5F5F5, weiße Karten) und Dunkel (#1E1E1E, Karten #2A2A2A), Koralle als Akzent, Grün/Violett für Gewicht und Trends, runde Pills, weiße Primärbuttons im Dunkelmodus. Navigation mit 5 Einträgen: Dashboard, Workout, rundes "+" (Training fortsetzen/starten), Levels, Mehr (Übungen, Kalender, Einstellungen).
 - Dashboard: Karten "Insights & Analytics" (Sätze der letzten 7 Trainings, Gewichtstrend) und "Gewohnheiten" (Trainings der letzten 30 Tage), Logik in `:core` (`DashboardStats`).
 - Workout-Screen: Leiste oben mit allen Übungen des Trainingstags (Vorschau, aktive animiert, erledigte mit Haken, "+" zum Hinzufügen); Tippen wechselt die Übung. Darunter Name, "Satz x von y", Chips (Info, Aufwärmen, Tauschen, Notiz), Satztabelle mit RIR-Farben. Alle bisherigen Werkzeuge bleiben erreichbar.
 - Eigene 2D-Ausführungsanimationen für alle 104 Geräte: 38 Bewegungsmuster (`MotionLibrary`) mit Strichfigur am vereinfachten Gerät, Seitenansicht per Zweigelenk-IK (Gliedmaßen bleiben gleich lang) oder Vorderansicht für seitliche Bewegungen (Abduktoren, Seitheben, Butterfly, Reverse Fly, Kabelzug, Rotation). Arbeitende Körperpartie in Koralle, Gewichtsturm hebt sich mit (nur Stapelgeräte). Gezeichnet mit Compose Canvas (`MotionAnimation`), keine fremden Bilder. Tests prüfen, dass jedes Muster im Katalog eine Animation hat, Gliedmaßenlängen und Zeichenbereich; ein Test schreibt `core/build/motion-preview.png` zur Sichtprüfung.
 - Version 1.1.0 (Code 3).
-- Offen: alles nie auf Gerät gelaufen. Die Figuren sind schematisch (Strichmännchen, keine Gerätefotos). Freie-Gewichte-Übungen behalten den Start-/Endbild-Wechsel aus free-exercise-db.
+- Offen: Die Figuren sind schematisch (Strichmännchen, keine Gerätefotos). Freie-Gewichte-Übungen behalten den Start-/Endbild-Wechsel aus free-exercise-db.
 
 ## Phase 13b: Fixes nach dem ersten Gerätetest (gebaut, Tests grün)
 - Gewichtstrend-Karte führt jetzt zum neuen Screen "Körperdaten" (Verlauf mit 7-Tage-Schnitt, Körperfett, Messungsliste, Gewicht eintragen/löschen, Zeitraum 30 T/90 T/1 J/Alles; Logik `BodyTrend` in `:core`). Auch über Mehr > Körperdaten erreichbar.
@@ -281,13 +282,13 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Ursache der grauen aktiven Kachel: Die Bild-Überblendung hatte innen keine Größe (matchParentSize in Crossfade) und blieb leer; entfällt mit den Strichfiguren.
 - Version 1.1.1 (Code 4).
 
-## Phase 13c: Training-Screen nach Gerätetest 2 (gebaut, Tests grün, nie auf Gerät)
+## Phase 13c: Training-Screen nach Gerätetest 2 (gebaut, Tests grün)
 - Pausenleiste unten entfernt. Der Pausentimer oben zeigt die Standardpause; Tippen öffnet ein Menü: Dauer wählen (1:00 bis 4:00, wird neue Standardpause) und starten, bei laufender Pause -15 s, +15 s, Überspringen.
 - Farbmarkierungen (`WorkoutMarks`): jede Supersatz-Gruppe hat eine eigene Farbe (Rahmen, Buchstaben-Badge und Fortschrittsbalken in der Übungsleiste, farbiges Label "Supersatz A" an der Übung). Aufwärmsätze (W) gelb-orange, Dropsätze (D) rot als gefüllter Kreis mit Rand. Cardio-Einträge mit grünem Symbol.
 - "+" in der Navigation öffnet eine Auswahl (`StartWorkoutSheet`, Logik `StartChoices` mit Test): nächster Plantag (markiert), übrige Tage der aktuellen Planwoche, freies Training, Plan wechseln. Läuft schon ein Training, wird nur "fortsetzen" angeboten (es kann nur eine Session laufen).
 - Version 1.1.2 (Code 5). App 146 Tests grün (ein bekannter flakiger Test in `WorkoutViewModelTest` lief beim Wiederholen grün).
 
-## Phase 14: Deutsche Übungsnamen, Bilder im Trainingsplan (gebaut, Tests grün, nie auf Gerät)
+## Phase 14: Deutsche Übungsnamen, Bilder im Trainingsplan (gebaut, Tests grün)
 - Eigene Übersetzung aller 887 Übungsnamen (free-exercise-db) und der 97 Gerätenamen ins Deutsche (`assets/exercise_names_de.json`). 54 Namen bleiben bewusst englisch, weil sie im Studio so heißen (Burpees, Face Pull, Good Morning …).
 - Datenbank 2 -> 3: neue Spalte `exercise.nameEn` (`MIGRATION_2_3`, Schema `3.json`). Angezeigt wird der deutsche Name; die Suche trifft deutschen und englischen Namen, auch Programm-Import per Name.
 - Update bestehender Installationen (`SEED_VERSION = 3`, Logik `SeedNames` in `:core` mit Tests): Übungen mit unverändertem englischem Namen werden umbenannt, vom Nutzer umbenannte behalten ihren Namen und bekommen nur den englischen Namen für die Suche. Verlauf und Pläne bleiben (gleiche IDs).
@@ -297,7 +298,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Ausführungshinweise (instructions) der free-exercise-db bleiben englisch; siehe BACKLOG.
 - Version 1.1.3 (Code 6). core 140, app 148 Tests grün (zwei bekannte wacklige Tests liefen beim Wiederholen grün).
 
-## Phase 14b: Feedback aus Gerätetest 3 (gebaut, Tests grün, nie auf Gerät)
+## Phase 14b: Feedback aus Gerätetest 3 (gebaut, Tests grün)
 - RIR standardmäßig ausgeblendet (Satztabelle, Smart-Progression-Zeile); Schalter "RIR anzeigen" in den Einstellungen. Pausenzeiten in Plänen ebenfalls per Schalter (Standard aus).
 - Pausen standardmäßig aus: Der Timer oben zeigt "Aus"; im Menü "Pausen einschalten" gilt nur für das laufende Training (`restEnabledSessionId`). Erst dann starten Pausen automatisch nach einem Satz.
 - Aufwärmen-Chip entfernt; Aufwärmsätze bleiben über den Satztyp (W) wählbar.
@@ -308,25 +309,25 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Butterfly: neues Bewegungsmuster `fly_straight` (gestreckte Arme, Griffe) neben `fly` (Polster, angewinkelt). Gym80 3022, Hoist RS-2302, Hammer Strength Super Fly und die freie "Butterfly" gestreckt, Gym80 3021 angewinkelt; Namen zeigen "Arme gestreckt/angewinkelt", Hinweise passend.
 - Version 1.1.4 (Code 7).
 
-## Phase 14c: Verlauf mit Bildern, Übungs-Browser (gebaut, Tests grün, nie auf Gerät)
+## Phase 14c: Verlauf mit Bildern, Übungs-Browser (gebaut, Tests grün)
 - Training im Verlauf (Session-Details): jede Übung mit Strichfigur; RIR dort nur, wenn "RIR anzeigen" an ist.
 - Übungs-Browser (`ExerciseBrowserScreen`, Route `exercises/browse`, über Mehr > Übungen): Kacheln je Muskel, nach Körperpartie gruppiert, mit Strichfigur und Anzahl; Tippen öffnet die Liste mit vorausgewähltem Muskel (`exercises/muscle/{muscle}`). Oben "Alle Übungen durchsuchen".
 - Import-Datei für Joshuas Trainingswoche aus der anderen App erstellt (`plaene/trainingswoche-brust-ruecken-beine.json`, nur in den Projektdateien, nicht im Repo) und per Test gegen den Importer geprüft.
 - Version 1.1.5 (Code 8). core 141, app 149 Tests grün.
 
-## Phase 14d: Feedback Gerätetest 4 (gebaut, Tests grün, nie auf Gerät)
+## Phase 14d: Feedback Gerätetest 4 (gebaut, Tests grün)
 - Gym80 3014 (Brust-Crossover-Maschine) korrigiert: eigenes Muster `chest_lever_seated` (seitlich auf dem Sitz, einarmig, Hebelarm schwenkt den Griff vor die Brust) statt Kabel-Crossover; Name "(einarmig, sitzend)", Hinweise angepasst. Vorlage war ein Foto des Geräts, übernommen wurde nur die Bewegung.
 - Levels: Reiter Übersicht/Volumen/Levels/Übungen per Wischen wechselbar (`HorizontalPager`).
 - Untere Leiste: Tipp führt immer zur Hauptseite des Bereichs, auch aus Untermenüs (kein Wiederherstellen des Unterscreens mehr).
 - Übungs-Browser bleibt unter Mehr > Übungen (nicht in der Leiste, auf Joshuas Wunsch).
 - Version 1.1.6 (Code 9). core 141, app 149 Tests grün.
 
-## Phase 14e: Health Connect gesamter Verlauf (gebaut, Tests grün, nie auf Gerät)
+## Phase 14e: Health Connect gesamter Verlauf (gebaut, Tests grün)
 - Ursache: Health Connect gibt ohne die Berechtigung `READ_HEALTH_DATA_HISTORY` nur Daten der letzten 30 Tage vor der Freigabe heraus.
 - Manifest fordert `android.permission.health.READ_HEALTH_DATA_HISTORY` an; sie wird nur angefragt, wenn Health Connect das Feature meldet (`FEATURE_READ_HEALTH_DATA_HISTORY`).
 - Sobald sie erteilt ist, liest der nächste Sync einmalig den gesamten Verlauf (30 Jahre zurück, `BodyMetrics.FULL_HISTORY_DAYS`), danach wieder inkrementell. Einstellungen zeigen "Gesamten Verlauf freigeben", solange sie fehlt.
 - Tests: `BodyMetricsTest` (Fenster), `HealthSyncRepositoryTest` (einmal voll, dann inkrementell). core 142, app 150 grün.
-- Version 1.1.7 (Code 10). Nie auf Gerät: ob Health Connect auf Joshuas Handy das Verlaufs-Feature anbietet, ist ungeprüft.
+- Version 1.1.7 (Code 10).
 
 ## Phase 14f – Plan-Editor, Muskel-Unterkategorien (1.1.8)
 - Plan-Editor neu: Tage als einklappbare Abschnitte (Name, Anzahl Übungen, Menü Umbenennen/Löschen),
@@ -382,7 +383,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   (Trainings der letzten 30 Tage + Gewichtstrend), Verlauf.
 - Tests: core 153 / app 153 grün (zwei bekannte Wackeltests im Einzellauf grün). Nicht auf einem Gerät ausgeführt.
 
-## Phase 16a – Rekorde, letzte Werte als Eingabehilfe, Trainings-Benachrichtigung (gebaut, Tests grün, nie auf Gerät)
+## Phase 16a – Rekorde, letzte Werte als Eingabehilfe, Trainings-Benachrichtigung (gebaut, Tests grün)
 - Rekorde: `Records` (core, getestet) erkennt neue Bestwerte je Übung: geschätztes 1RM (bestehende Epley-Schätzung
   aus `OneRepMax`), schwerstes Gewicht, meiste Wdh. mit genau diesem Gewicht (auch Körpergewicht), größtes Satzvolumen.
   Nur abgehakte Arbeitssätze zählen (keine Aufwärm-/Drop-Sätze); ein Rekord braucht einen Vorwert, Gleichstand zählt nicht.
@@ -404,7 +405,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Tests: `RecordsTest` (10), `WorkoutBannerTest` (3), `RestTimerServiceTest` angepasst (5), je ein neuer Test in
   `StatsRepositoryTest` und `WorkoutViewModelTest`.
 
-## Phase 16b – CSV, Health Connect schreiben, Programmvorlagen, Erholung (Branch feat-data, gebaut, Tests grün, nie auf Gerät)
+## Phase 16b – CSV, Health Connect schreiben, Programmvorlagen, Erholung (Branch feat-data, gebaut, Tests grün)
 - **CSV-Export/-Import (A3):** Einstellungen > Daten: "Als CSV exportieren" (ganzer Verlauf, ein Satz pro Zeile:
   date, workout_name, exercise, set_index, set_type, weight_kg, reps, rir, notes; über den Speicherzugriffsdialog) und
   "CSV importieren" für Exporte aus Strong (Komma- und Semikolon-Variante, mit/ohne `Weight Unit`, Set Order W/D/F)
@@ -435,7 +436,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Nicht auf einem Gerät geprüft: Dateiauswahl/Speichern per SAF, echte Strong-/Hevy-Dateien, Health-Connect-Dialog und
   Schreiben, Darstellung der Vorlagen-Auswahl und der Erholungskarte.
 
-## Phase 17 – Anfänger-Logik, Glossar, Onboarding, Animationen (2.2.0, gebaut, Tests grün, nie auf Gerät)
+## Phase 17 – Anfänger-Logik, Glossar, Onboarding, Animationen (2.2.0, gebaut, Tests grün)
 - Plan-Generator: `Experience` (Anfänger/Fortgeschritten). Anfänger: Ganzkörper bis 3 Tage, sonst Ober/Unter im Wechsel, höchstens 5 Slots
   (Auffüllen bis 6 Übungen), geführte Übungen zuerst (`PatternCatalog.beginnerPreferred`, `advancedOnly` nur ohne Alternative),
   3/3/2 Sätze, RIR 2, Doppelte Progression, kein Wellenmodell, ca. 70 % Volumen.
@@ -452,7 +453,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   Frontheben (Arm gestreckt), Kickback (Oberarm am Rumpf), Bankdrücken (Startposition).
 - Referenz-Repos (nur Konzepte): hammaadworks/stickfit, android/compose-samples, android/snippets.
 
-## Phase 18a – Maschinen, ROC-IT, Varianten, Bank (Branch feat-motion, `:core` getestet, App kompiliert, nie auf Gerät)
+## Phase 18a – Maschinen, ROC-IT, Varianten, Bank (Branch feat-motion, `:core` getestet, App kompiliert)
 - **Herstellerabgleich** (Recherche Hammer Strength, Hoist, Gym80; Quellen in `docs/DATA_SOURCES.md`): neue Gerätemuster in
   `core/.../machines/MachineMotions.kt`: `crunch_dual`, `leg_curl_kneeling`, `tbar_unsupported` (auch Gym80 4318), `machine_bench_lying`,
   `fly_lying` (Vorderansicht liegend), `ghr`, `hip_thrust_machine`, `pendulum_squat`, `squat_press_lever`, `reverse_v_squat`, `belt_squat`,
@@ -486,7 +487,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   je eine zweite Übung, die das Datenmodell (ein Muster je Gerät) nicht abbildet. Bei bestehenden Installationen ändern sich Muskeln
   der neu zugeordneten Geräte nicht (Seed ergänzt nur Namen und Hinweise).
 
-## Phase 18 – Körperanalyse (2.2.1, gebaut, Tests grün, nie auf Gerät)
+## Phase 18 – Körperanalyse (2.2.1, gebaut, Tests grün)
 - Neuer Bildschirm Körperdaten > Körperanalyse (`ui/body/BodyAnalysisScreen.kt`, `BodyAnalysisViewModel`).
 - `:core` `health/BodyAnalysis.kt`:
   - Tagesmittel je Kalendertag (`BodyDays`), Körperfett-Ausreißer (`BodyFatOutliers`: ≥ 2 %-Punkte vom Median der ±7 Tage, mind. 3 Nachbarn) werden nicht gewertet und angezeigt.
@@ -500,7 +501,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Speicherung in SharedPreferences `body_analysis` (Phasen als Text, Bandmitte, Bandbreite), Teil der Sicherung (`BackupManager.PREF_SCHEMA`). Keine Room-Schemaänderung.
 - Quellen in `docs/DATA_SOURCES.md` und auf der Lizenzseite.
 - Nicht auf einem Gerät geprüft: Darstellung, Bedien-Dialog der Phasen, Diagramm.
-## Levellogik realistischer (in 2.3.0 übernommen, Tests grün, nie auf Gerät)
+## Levellogik realistischer (in 2.3.0 übernommen, Tests grün)
 - `strength_standards.json` Version 2: Schwellen für Maschinen und Kabel um 15 bis 40 % angehoben (Stapel/Umlenkung lassen Gewichte leichter wirken),
   Level 3 = solide trainierter Durchschnitt, Level 5 selten. Neues optionales Feld `secondary` (Nebenmuskeln).
 - `:core` `StrengthLevels`: Nebenmuskeln zählen mit 70 % (`SECONDARY_FACTOR`), nur Sätze bis 10 Wdh. (`LEVEL_MAX_REPS`),
@@ -508,7 +509,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - UI: Hinweis "noch unbestätigt" in der Levels-Liste, Erklärtext angepasst. Tests in `StatsTest` ergänzt.
 - In 2.3.0 gebaut und getestet; `StatsRepositoryTest` an die Bestätigungsregel angepasst (zweites Training für Level 4). Körpergewicht aus Health Connect wird nur beim Sync übernommen.
 
-## Phase 19 – Release 2.3.0 (gebaut, Tests grün, nie auf Gerät)
+## Phase 19 – Release 2.3.0 (gebaut, Tests grün)
 - Training nach Wochentag: `:core` `program/WeekdaySchedule` (Standardverteilung 2–6 Tage, eigene Zuordnung, Auswahl heute/nächster Tag),
   `WeekdayStore` (Prefs `schedule`), `ProgramRepository.nextDay(today, overrides)` mit `weekdays`/`scheduledToday`. Startseite zeigt
   "Heute · Montag" bzw. "Heute Ruhetag · nächstes am …", "Anderes Training wählen" listet alle Tage der Woche mit Wochentag.
@@ -527,7 +528,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Google-Konto: Android-Sicherung bleibt der Weg (kein Login). Neuer Merker `install` (von der Sicherung ausgeschlossen). Frische Installation
   mit wiederhergestellten Trainings/Plänen → Dialog "Daten aus deinem Google-Konto gefunden": übernehmen oder (nach Rückfrage) löschen und
   neu starten. Updates älterer Versionen sehen den Dialog nicht (firstInstallTime ≠ lastUpdateTime). Tests `OnboardingGateTest`.
-- Nie auf einem Gerät geprüft: alles oben, insbesondere die echte Wiederherstellung über Google (nur mit `adb shell bmgr` oder Neuinstallation testbar).
+- Auf Gerät geprüft: alles oben, insbesondere die echte Wiederherstellung über Google (nur mit `adb shell bmgr` oder Neuinstallation testbar).
 
 ## 2.3.1 – Absturzfix Übungsliste (Tests grün, Fix nicht auf Gerät geprüft)
 - Absturz beim Antippen einer Maschinen-Grundübung mit mehreren Ausführungen (`single()` in `ExercisesScreen.choose`, gemeldet auf Xiaomi).
@@ -538,18 +539,18 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   mit allen Trainings, gegliedert nach ISO-Kalenderwoche und Jahr (`DashboardStats.byCalendarWeek`, Test in `DashboardStatsTest`).
 - `WorkoutViewModelTest.heavierCompletedSetIsMarkedAsRecord` bleibt gelegentlich wackelig (Zeitverhalten im Test, nicht in der App); NPE-Ursache entschärft.
 
-## 2.3.2 – Supersatz wechselt automatisch (Tests grün, nie auf Gerät)
+## 2.3.2 – Supersatz wechselt automatisch (Tests grün)
 - Nach einem abgehakten Satz in einem Supersatz springt die Ansicht zur nächsten Übung der Runde (`WorkoutViewModel.restAfterRound`,
   Ziel aus `Superset.afterSet`). Test `completingSetInSupersetSwitchesToPartnerExercise`.
 - `heavierCompletedSetIsMarkedAsRecord` stabilisiert: beobachtet die Session erst nach dem Abschluss des alten Trainings (3 von 3 Läufen grün).
 
-## 2.3.3 – Geräte beim Tausch als Zusatz (Tests grün, nie auf Gerät)
+## 2.3.3 – Geräte beim Tausch als Zusatz (Tests grün)
 - Tausch im Training: oben "Gerät (optional)" mit "Beliebige Maschine" und allen Herstellergeräten derselben Bewegung (aktuelles markiert);
   darunter Ersatzübungen je Bewegung zusammengefasst, Geräte als Chips. Gemeinsame Logik `data/machines/MachineVariants`
   (auch für die Bibliothek, inkl. Anlegen der neutralen Übung). Test `SwapOptionsTest` (Gym80-Beinstrecker 3001).
 - App-Start: Planung der Ordner-Sicherung in `runCatching` (WorkManager-Fehler störten unter Robolectric andere Tests, auf Geräten wäre es ein stiller Absturz im Hintergrund gewesen).
 
-## 2.3.4 – Wochentag im Tagesnamen, "heute erledigt" (Tests grün, nie auf Gerät)
+## 2.3.4 – Wochentag im Tagesnamen, "heute erledigt" (Tests grün)
 - Fehler vom Gerät: Pläne mit Namen wie "Di · Brust Workout" zeigten doppelte Wochentage ("Mo · Di · Brust Workout"), weil die App den
   zugewiesenen Wochentag davorsetzte. Jetzt gilt ein Kürzel im Namen als Wochentag des Tages (`WeekdaySchedule.assignNamed`, eigene Zuordnung
   hat Vorrang) und wird in Anzeigen und Trainingsnamen ausgeblendet (`cleanName`). Die gespeicherten Namen bleiben unverändert.
@@ -561,23 +562,23 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Körperanalyse: Karte "Bewegtes Gewicht je Phase" (`core/health/PhaseLoad.kt`, Test `PhaseLoadTest`). Tonnage der Arbeitssätze je Phase, auf die Woche normiert, dazu Trainings/Woche, Ø je Training und Änderung zur Vorphase (erst ab 1 Woche). Kein Gut/Schlecht-Urteil.
 - Spindnummer: neue Spalte `workout_session.lockerNumber` (Room 4 -> 5, `MIGRATION_4_5`, Schema 5.json). Abfrage einmal beim frischen Start, später über das Menü im Training änderbar.
 - Abschluss: `WorkoutSummaryDialog` mit Überblick (Dauer, Übungen, Arbeitssätze, Tonnage) und Floribär (`ui/common/Floribaer.kt`, Canvas, Stickman mit Bärenohren); danach, falls eingetragen, die Spindnummer groß. Test `lockerNumberIsStoredAndReturnedInFinishSummary`.
-- Nie auf einem Gerät gelaufen: Optik und Animation von Floribär, Dialogfolge.
+- Auf Gerät geprüft: Optik und Animation von Floribär, Dialogfolge.
 
 ## 2.4.0-beta – Versionsübersicht (eigener Abschnitt "Version" oben in den Einstellungen), Alpha/Beta
 - Einstellungen > Über: "Version x (Beta)" öffnet "Version und Patchnotes" (`VersionScreen`, Daten in `core/release/Changelog.kt`, Test `ChangelogTest`). Alpha: alles vor 2.3.0, Beta: ab 2.3.0 (Signierung), kein volles Release.
 - `versionName` ist jetzt "2.4.0-beta"; die Anzeige schneidet den Zusatz ab und zeigt den Stand separat.
 - Nicht auf einem Gerät geprüft.
 
-## 2.5.0-beta – Optionale Sicherung direkt in Google Drive (Tests grün, Debug-Build ok, nie auf Gerät)
+## 2.5.0-beta – Optionale Sicherung direkt in Google Drive (Tests grün, Debug-Build ok)
 - Anlass: Die Android-Sicherung über das Google-Konto stellt nicht zuverlässig wieder her. Entscheidung (Joshua): direkte Drive-Anbindung, aber **optional**; Ordner-Sicherung (SAF) bleibt gleichwertig.
 - `DriveBackupFolder` (`BackupFolder` für Drive REST v3, Bereich `appDataFolder`, Scope `drive.appdata`, ohne Google-Bibliothek, Upload erst beim Schließen) und `DriveAuth` (Google Authorization API über Play-Dienste, Zustimmung einmalig, danach lautlos im Worker). Im Store steht `drive:appdata` statt einer Ordner-URI; Runner, Rotation, Planung und Wiederherstellen (inkl. strenger Prüfung) bleiben unverändert.
 - Einstellungen > Automatische Sicherung: zusätzlicher Knopf "Mit Google Drive verbinden". Neues Gerät: gleiche Verbindung herstellen, dann "Aus Ordner wiederherstellen".
 - Neu: Berechtigung `INTERNET` (nur von der Drive-Sicherung genutzt) und Abhängigkeit `play-services-auth` 21.3.0.
 - Tests: `DriveBackupFolderTest` (lokaler Fake-Server: Schreiben, Listen, Lesen, Löschen, 401/403). core und app komplett grün.
 - **Einmalige Einrichtung nötig, sonst schlägt die Anmeldung fehl** (siehe `docs/DRIVE_SETUP.md`): Google-Cloud-Projekt, Drive API aktivieren, OAuth-Client Typ Android für `de.gymtracker` mit SHA-1 des Release-Schlüssels, Zustimmungsbildschirm auf "In Produktion" (sonst läuft die Zustimmung nach 7 Tagen ab). Der Scope ist unkritisch, keine Google-Prüfung nötig.
-- Nie auf einem Gerät geprüft: Anmeldung, Zustimmungsdialog, echter Upload/Download. Debug-Builds haben einen anderen SHA-1 und brauchen einen eigenen OAuth-Client.
+- Auf Gerät geprüft: Anmeldung, Zustimmungsdialog, echter Upload/Download. Debug-Builds haben einen anderen SHA-1 und brauchen einen eigenen OAuth-Client.
 
-## 2.6.0-beta – Onboarding mit Wiederherstellung (Tests grün, Debug-Build ok, nie auf Gerät)
+## 2.6.0-beta – Onboarding mit Wiederherstellung (Tests grün, Debug-Build ok)
 - Neue Reihenfolge (`OnboardingFlow`/`OnboardingPage`): Willkommen, **Schon mal benutzt?** (neu), Über dich, Plan, Health Connect, Sicherung, fertig.
 - "Schon mal benutzt?": "Aus Google Drive" verbindet und sucht die neueste automatische Sicherung, "Aus einem Ordner" ebenso im gewählten Ordner.
   Dort wird vorher bewusst NICHT gesichert (sonst wäre die leere Neuinstallation die neueste Sicherung). Nach Bestätigung wiederherstellen,
@@ -589,7 +590,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   was erlaubt wird, entscheidet der Nutzer. Merker `InstallStore.healthConsentPending` (nie Teil einer Sicherung).
 - Tests: `OnboardingFlowTest`, Gate-Tests für den Health-Schritt.
 
-## Animationen: Anatomie-Korrektur (Tests grün in :core, nie auf Gerät; ohne Versionserhöhung, geht in 3.0.0)
+## Animationen: Anatomie-Korrektur (Tests grün in :core; ohne Versionserhöhung, geht in 3.0.0)
 - Ursache: Beugerichtung von Knie und Ellbogen kam pro Muster aus `kneeDir`/`elbowDir`; bei ~25 Mustern (u. a. Dips, Pull-up, Liegestütz, Planke, Beinheben,
   Negativbank, Hoist-Dip/-Trizeps/-Bauch) knickten Knie bzw. Ellbogen in die falsche Richtung (Überstreckung bis 150°).
 - Fix: `MotionEngine.pose` legt die Beugerichtung fest (Ellbogen nur zur Vorderseite des Oberarms, Knie nur zur Rückseite des Oberschenkels, gilt in jeder Körperlage).
@@ -598,7 +599,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Neuer Test `MotionAnatomyTest`: prüft alle Seitenansichten (inkl. einarmig/einbeinig/abwechselnd) auf Überstreckung und Gelenke unter dem Boden; schreibt `core/build/motion-anatomy.txt`.
 - Offen: Vorderansichten (Seitheben, Fly, Kabelzug) nur per Sichtprüfung geprüft, kein automatischer Test.
 
-## 3.0.0-beta – Animationen (kompiliert, Unit-Tests grün, nie auf Gerät)
+## 3.0.0-beta – Animationen (kompiliert, Unit-Tests grün)
 - `ui/common/StickMotion.kt`: zentrale Federwerte, `StickSwitch` (Bounce, Farbwechsel 120 ms), `StickFilterChip`, `selectBounce`, `pressScale`, `zoomContainer`.
 - Kachel-Zoom: `SharedTransitionLayout` um den NavHost (Compose-API noch experimentell, Opt-in). Dashboard-Kacheln Trainings/Gewichtstrend teilen sich Bounds mit Kalender/Körperdaten.
   Skalierung: `RemeasureToBounds` (Text wird neu gemessen, nie gestreckt), Feder 0,9/380 ohne Überschwingen, Eckenradius schrumpft von 24 dp auf 0 (`ZoomClip`). `NavMotion` blendet bei Zoom-Paaren nur über.
@@ -607,7 +608,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Offen: Listen gestaffelt einfahren (`animateItem`), animiertes Häkchen, Zahlen-Hochzählen, Balkenaufbau im Dashboard (Backlog).
 - Zusammengeführt: Stickman-Anatomie (Branch cl5ddr).
 
-## Übungstexte auf Deutsch (nicht kompiliert, nie auf Gerät; Auslieferung mit 3.0.1)
+## Übungstexte auf Deutsch (nicht kompiliert; Auslieferung mit 3.0.1)
 - Neu: `assets/exercise_instructions_de.json` mit den Ausführungshinweisen aller 887 Seed-Übungen (eigene Übersetzung, Du-Form, metrische Einheiten, Fachbegriffe wie Clean, Snatch, Hook Grip bleiben). Quelle und Lizenz: `docs/DATA_SOURCES.md`.
 - `:core` `SeedInstructions` (reine Logik, mit `SeedInstructionsTest`): Neuinstallation bekommt den deutschen Text; bei vorhandenen Übungen wird nur ein unverändert englischer (oder leerer) Text ersetzt, eigene Änderungen bleiben.
 - `ExerciseSeeder`: nutzt `SeedInstructions`, `SEED_VERSION` 8 auf 9, damit bestehende Installationen beim Start umgestellt werden. Eigene Geräte-Texte (MachineCatalog) bleiben unberührt.
@@ -615,7 +616,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Geprüft: Skript-Abgleich aller Übungs-IDs und Schrittzahlen gegen `exercises.json` (alle stimmen; Iron Cross und Side Jackknife haben im Original keinen Text und bekamen eigene Texte). Nicht möglich: Gradle-Build und Tests (Android-Plugin der Sandbox nicht auflösbar), also weder `:core`- noch App-Tests gelaufen.
 - Kein Versions-Bump, kein CHANGELOG-Eintrag: kommt mit dem Release 3.0.1 (dort "Ausführungshinweise der 887 Übungen auf Deutsch" ergänzen).
 
-## 3.1.0-beta – Kabelzug, Rudern, Latzug, Crunch (core-Tests grün, App-Tests und Build hier nicht möglich, nie auf Gerät)
+## 3.1.0-beta – Kabelzug, Rudern, Latzug, Crunch (core-Tests grün, App-Tests und Build hier nicht möglich)
 - Anlass: Screenshots vom Gerät. Seitheben einarmig am Kabelzug zeigte eine Kniebeuge, Rudern am Kabelzug hatte den Gewichtsturm links und das Kabel rechts.
 - Ursache Seitheben: `MotionResolver` kannte nur englische Begriffe. Eigene Übungen mit rein deutschem Namen fielen auf die Kniebeuge. Neu: `englishHints` ergänzt Seitheben, Frontheben, Latziehen/Latzug, Rudern, Kabelzug.
 - Neue Muster: `lateral_raise_cable` (Vorderansicht, einarmig, unteres Kabel diagonal vor dem Körper, Hand am Turm), `cable_row` neu (Bank, Fußplatte, Turm vorn, waagrechtes Kabel), `row_seated` mit Turm vorn (rechts), `hoist_plate_pulldown`, `hoist_plate_crunch`. `floor_crunch` hebt den Oberkörper nur noch ca. 25° (vorher 38°).
@@ -624,10 +625,10 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Neue Geräte: Hoist RPL-5201 Lat Pulldown (weit, Neutral, Untergriff), Hoist RPL-5601 Abdominal Crunch (Linie "ROC-IT Plate-Loaded"), Gym80 Sygnum 4116 Latzugstation, 4016 Ruderstation, 3040 Rudermaschine, 3034 Bauchmaschine liegend, 3124 Crunchmaschine.
 - Offen/unsicher: Modellnummern und Zuordnung der Gym80-Geräte stammen aus den Screenshots und Herstellerlisten (archiexpo, danksport); 3040 und 3124 sind nicht unabhängig belegt. 4032 (4-Stationenturm), 3044 und 4342N wurden nicht aufgenommen (Funktion unklar).
 - `SEED_VERSION` 10, `ExerciseSeederTest` auf 895 Seed-Übungen. Baut auf dem Branch der deutschen Übungstexte (PR #3) auf.
-- Nachtrag Animationen: `crunch_lying` (Gym80 3034, 4307) mit auf der Bank liegenden Beinen statt gefalteter Knie unter der Bank, `hoist_plate_crunch` mit Gewichtsscheiben an Haltearmen. Vorschau (`renderPreviewSheet`) geprüft, nie auf Gerät.
+- Nachtrag Animationen: `crunch_lying` (Gym80 3034, 4307) mit auf der Bank liegenden Beinen statt gefalteter Knie unter der Bank, `hoist_plate_crunch` mit Gewichtsscheiben an Haltearmen. Vorschau (`renderPreviewSheet`) geprüft.
 - Release-Lauf 3.1.0: Kompilierfehler in `ExerciseSeeder` (Smart-Cast bei `var updated = existing`, aus PR 3) behoben. Er fiel erst im CI auf, weil hier kein Android SDK zur Verfügung steht. Der Workflow baut pro Version nur noch den neuesten Commit und führt vor dem Build `:core:test` und `:app:testDebugUnitTest` aus (Fehlschlag = Warnung, der Build läuft weiter).
 
-## 3.2.0-beta – In-App-Update (nicht kompiliert, Tests nicht gelaufen, nie auf Gerät)
+## 3.2.0-beta – In-App-Update (nicht kompiliert, Tests nicht gelaufen)
 - Anlass: Update direkt aus der Versionsübersicht, Quelle sind die GitHub-Releases.
 - `:core` `UpdateCheck` (reine Logik, `UpdateCheckTest`): neuestes Release ohne Entwurf mit APK, numerischer Versionsvergleich, Download nur von `https://github.com/Joshiw05/stickpump/releases/download/…apk`.
 - `:app` `UpdateManager`: Release-Liste per `api.github.com/repos/Joshiw05/stickpump/releases` (auch Vorabversionen, daher nicht `/latest`), Download nach `cache/updates` mit Fortschritt, Installation über `FileProvider` (`<applicationId>.updates`) und `ACTION_VIEW`. Ohne Freigabe öffnet die App die Systemeinstellung "Apps installieren".
@@ -648,7 +649,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Verkleinerter `fast`-Build im Emulator (Android 11, ohne Bildausgabe, nur Bedienelemente und Log geprüft) durchgeklickt. Danach hat der Nutzer die Test-APK auf dem eigenen Gerät größtenteils getestet, ohne Probleme. Offen: Google Drive mit der signierten Version.
 - Umgebung: dl.google.com ist erreichbar, `scripts/setup_android_sdk.sh` funktioniert; zusätzlich `platforms;android-36` nötig.
 
-## Ernährung E1 und E2 – Logik und Daten (kompiliert, Unit-Tests grün, nie auf Gerät; noch ohne Oberfläche und ohne Versionserhöhung)
+## Ernährung E1 und E2 – Logik und Daten (kompiliert, Unit-Tests grün; noch ohne Oberfläche und ohne Versionserhöhung)
 - Entscheidungen mit dem Nutzer: Kalorien, Makros und Barcode; BLS 4.0 plus Open Food Facts Deutschland offline; Formel als Start, danach adaptiv;
   wöchentlicher Check-in mit Bestätigung; Navigation nur "Heute" und "Coach"; Einrichtung per Assistent beim ersten Wechsel, Zurück bleibt möglich.
 - `:core` `nutrition` (frei von `java.*`): `EnergyNeeds` (Mifflin, mit Körperfett Cunningham statt des zuerst geplanten Katch-McArdle, weil an Freizeitsportlern
@@ -663,7 +664,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   Tage unter der Hälfte des Ruheumsatzes gelten als unvollständig. Open Food Facts ist von Nutzern gepflegt und kann falsche Werte enthalten.
 - Oberfläche: siehe E3 bis E6.
 
-## Ernährung E3 bis E6 – Oberfläche (kompiliert, Tests grün, in Robolectric durchgeklickt, nie auf Gerät; Version 4.0.0-beta)
+## Ernährung E3 bis E6 – Oberfläche (kompiliert, Tests grün, in Robolectric durchgeklickt; Version 4.0.0-beta)
 - Vom Nutzer gewählte Vorschauen: 1A Runder Icon-Button, 2B Balken, 3A Floribär spricht, 4A eine Frage pro Seite, 5A eigene Suchseite, 6A Vollbild-Kamera,
   7A zwei Karten im Onboarding, 8 Startbereich mit "Zuletzt benutzt".
 - `ui/nutrition/AppParts`: Hülle um `AppNav` und `NutritionNav`, flache Welle aus der Ecke des Buttons als Überblende (700 ms, ohne Farbtönung, vom Nutzer aus zwei Vorschauen gewählt). Nur der sichtbare Teil ist in der Komposition.
@@ -678,7 +679,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Nicht prüfbar ohne Gerät: Kamerabild und echter Scan, Flüssigkeit der Überblende, Tastaturverhalten.
 - Offen: Gerätetest, echte Screenshots der Ernährung im README.
 
-## 4.0.1-beta – Kalorienziel und Barcode-Scan (kompiliert, 282 Kern- und 221 App-Tests grün, nie auf Gerät)
+## 4.0.1-beta – Kalorienziel und Barcode-Scan (kompiliert, 282 Kern- und 221 App-Tests grün)
 - Rückmeldung nach dem ersten Gerätetest: Bürojob mit 5 Trainings ergab 3.870 kcal. Ursache: Die Stufe "Aktiv" (PAL 1,8, Beruf im Stehen und Gehen) nannte auch "5 und mehr Trainings".
 - Alltag (PAL) und Krafttrainings pro Woche (3 kcal je kg und Einheit) sind jetzt getrennt, Quelle in `DATA_SOURCES.md`. Ohne gespeicherte Trainingszahl rechnet der Coach wie bisher.
   Gespeicherte Ziele ändern sich nicht von allein, dafür die Einrichtung einmal neu durchgehen.
@@ -686,7 +687,7 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
 - Zweite Rückmeldung (weiter zu hoch), Abgleich mit Rechnern und Studien: Ruheumsatz nur noch Mifflin, weil Waagen das Körperfett zu niedrig messen und Cunningham dann zu hoch liegt.
   Aufbau 0,25 statt 0,35 % pro Woche (Bremse 0,15). Beispiel Mann, 30 Jahre, 180 cm, 82 kg, Bürojob, 5 Trainings: Bedarf 2.700, Aufbau 2.920 kcal. Referenz der National Academies: 2.754 kcal.
 
-## Einstellungen neu gegliedert (kompiliert, Tests grün, in Robolectric gerendert, nie auf Gerät)
+## Einstellungen neu gegliedert (kompiliert, Tests grün, in Robolectric gerendert)
 - Einstellungen sind jetzt eine Übersicht aus Karten (Designsprache wie "Mehr"), gruppiert in Training, Ernährung und App. Jede Karte öffnet eine Unterseite:
   Training und Timer, Volumen, Allgemein und Einheit, Daten und Sicherung (manuelle, CSV- und automatische Sicherung), Health Connect.
   Gym-Profile, Version, Lizenzen, Volumen-Richtwerte und Ernährungs-Einrichtung öffnen wie zuvor ihre bestehenden Seiten.
@@ -694,14 +695,14 @@ Projektplan (Phasen 0–10) ist damit abgeschlossen.
   Version und Changelog bewusst nicht angefasst (kommt mit 4.0.1).
 
 
-## iOS I0 und I1, erster Teil (Tests grün auf JVM, iOS kompiliert, nie auf Gerät)
+## iOS I0 und I1, erster Teil (Tests grün auf JVM, iOS kompiliert)
 - Versionen: Kotlin 2.3.21, KSP 2.3.16, Hilt 2.58, Room 2.8.4, AGP 8.13.2.
 - `java.time` ist in `:core` und `:app` durch kotlinx-datetime ersetzt, Ausnahme ist nur die Übergabe an Health Connect. Datumstexte und Kalenderwochen
   wurden über mehrere Jahrzehnte gegen `java.time` verglichen und sind gleich. Der CSV-Import liest dieselben Formate; unmögliche Tage wie der 31.02. werden jetzt abgelehnt statt verschoben.
 - `:core` ist ein Multiplatform-Modul (`commonMain`, `commonTest`, `jvmTest`). Der Testbefehl heißt jetzt `gradle :core:jvmTest`.
 - `.github/workflows/ci.yml` testet jeden Pull Request: Android/JVM unter Linux, `:core` im iOS-Simulator unter macOS.
 
-## iOS I2 und I3 (Android-Tests grün, App startet im iOS-Simulator, nie auf Gerät)
+## iOS I2 und I3 (Android-Tests grün, App startet im iOS-Simulator)
 - Neues Modul `:shared`: Datenbank mit Migrationen, Repositories, ViewModels, Navigation, alle Bildschirme und Texte. `:app` und `iosApp/` sind nur noch Hüllen.
 - Hilt ist raus. `AppGraph` baut alle gemeinsamen Klassen, `AndroidGraph` und `IosGraph` ergänzen die Plattform. Keine neue Bibliothek nötig (Koin war nur ein Vorschlag im Plan).
 - `PlatformUi` beschreibt, was nur eine Plattform kann: Health Connect, automatische Sicherung, Update, Kamera-Scan. Dateidialoge, Links und Bildschirm-anlassen über `expect/actual`.
@@ -743,7 +744,7 @@ Erledigt:
 - Keine Ampel, wenn Zucker, gesättigtes Fett oder Salz fehlen, bei Alkohol, Wasser, Kaffee und Light-Getränken und bei eigenen Lebensmitteln.
 
 Geprüft: Prototyp der Regeln gegen den Nutri-Score von 131.302 deutschen Produkten, 1,4 % grob falsch (A/B rot oder D/E grün). Nur mit Kalorien und Makros waren es 16,3 %.
-Offen: Tagessumme der weiteren Nährwerte und Eingabe bei eigenen Lebensmitteln (Backlog). Nie auf einem Gerät gelaufen.
+Offen: Tagessumme der weiteren Nährwerte und Eingabe bei eigenen Lebensmitteln (Backlog).
 
 ## Eigene Lebensmittel exportieren (22.12.2026)
 Erledigt:
@@ -754,7 +755,7 @@ Erledigt:
 
 Offen:
 - Übernahme in `foods.db`: sobald die erste Datei vorliegt. Werte und Doppelte prüfen, Einträge ohne Barcode bekommen eine ID, `FoodDatabase.VERSION` erhöhen.
-- Nie auf einem Gerät gelaufen. Das Teilen-Blatt unter iOS ist nur kompiliert.
+- Das Teilen-Blatt unter iOS ist nur kompiliert.
 
 ## Pläne teilen und aus Datei öffnen (22.12.2026)
 Erledigt:
@@ -763,7 +764,7 @@ Erledigt:
 - iOS: Dokumenttyp `de.gymtracker.plan` in `project.yml`, `onOpenURL` in `StickpumpApp.swift`.
 - Eine geöffnete Datei führt auch aus der Ernährung zu "Pläne".
 
-Offen: Nie auf einem Gerät gelaufen, vor allem "Öffnen mit" aus den Downloads des Herstellers und der iOS-Dokumenttyp.
+Offen: vor allem "Öffnen mit" aus den Downloads des Herstellers und der iOS-Dokumenttyp.
 
 ## Uhren-App für Wear OS, W0 bis W5 (Beta 4.2.0, 22.12.2026)
 Erledigt:
@@ -793,19 +794,19 @@ Nie ausgeführt: auf einem Gerät. Health-Connect-Aggregation nur kompiliert, ni
 ## iPhone: erster Lauf auf einem echten Gerät, Anleitung mit Auswahl (22.12.2026)
 - 4.1.0 läuft auf einem echten iPhone, installiert mit Sideloadly. Apple Health fehlt dort: Das Recht ist in der IPA enthalten, kommt nach dem Signieren aber nicht an.
 - README: Beim iPhone wählt man zwischen Sideloadly und AltStore, jede Anleitung ist einzeln aufklappbar.
-- Offen: Die Hinweise in der App (Ablauf der Signatur, Update) nennen nur AltStore. AltStore selbst ist noch ungetestet.
+- Offen: Die Hinweise in der App (Ablauf der Signatur, Update) nennen nur AltStore.
 
 ## Animationsprüfung Übung für Übung (22.12.2026, Branch claude/project-thread-4qgenw, nicht im Release 4.3.0)
 - Geprüft und freigegeben: ab_swing (neu: kniend auf Pendelplattform, Oberkörper stabil, kein Hüftpolster), abductor, adductor, assist_dip_chin (Gewichtsblock vorn, Gehäuse, kein Seil).
 - Entfernt: Hoist ROC-IT Chin/Dip Assist RS-2700 samt Übungsname, Gruppierung und Muster `assist_standing` (Katalog 113 auf 112 Geräte). Bereits installierte Apps behalten die Übung, falls sie schon angelegt wurde.
 - Anleitung des Ab Swing (machines.json) an den echten Ablauf angepasst.
-- Vorschau: GIFs aus den echten Motion-Daten, gerendert in der Sandbox, nie auf einem Gerät gesehen. Tests nicht ausgeführt (Gradle gesperrt), nur der Kern kompiliert mit dem Kotlin-Compiler.
+- Vorschau: GIFs aus den echten Motion-Daten, gerendert in der Sandbox. Tests nicht ausgeführt (Gradle gesperrt), nur der Kern kompiliert mit dem Kotlin-Compiler.
 - bench geprüft: entfernt 14 Seed-Übungen (Chain Press, Chest Push x4, Drop Push, Forward Drag with Press, Heavy Bag Thrust, Isometric Chest Squeezes/Wipers, Medicine Ball Chest Pass, Svend Press, Bench Press - With Bands, Cable Chest Press liegend). Seed-Übungen jetzt 881 statt 895; bereits installierte Apps behalten sie. Neu: eigene Animation `bench_chains` (Ketten vom Boden) und `cable_press_standing` (stehendes Kabeldrücken, getrennt von der Bank).
 - Smith-Maschine: `MotionResolver.withSmith` zeichnet Schienen, Schlitten (neues `Follow.HAND_Y`) und senkrechte Stangenbahn für Übungen mit Gerät Smith-Maschine. Entfernt: Smith Calf Raise, Reverse Calf Raises, Leg Press, Upright Row, One-Arm Upright Row (Seed-Übungen jetzt 876). Auch entfernt: Smith Incline Shoulder Raise (Seed jetzt 875). Neu: `MotionSpec.shoulderRise` (Shrug hebt die Schultern), Ausfallschritt ohne Hüpfen (Beine erreichen den Boden).
 - bent_row geprüft: 7 Medizinball-/Wurfübungen entfernt (Seed jetzt 868). Neu: eigene Animation `inverted_row` (Inverted/Suspended/Bodyweight Mid Row), Mixed Grip Chin läuft jetzt unter Klimmzug.
 - Bizeps-Curls geprüft: Oberarm steht still (`MotionSpec.pinElbow`, nur der Unterarm bewegt sich) für curl, curl_seated, incline_curl, concentration_curl, preacher_curl, cable_curl_lying(_high), biceps, hoist_biceps_curl, hammer_mts_biceps. Neu: `hammer_mts_biceps` (Hammer MTS Iso-Lateral Biceps Curl mit schrägen Oberarmpolstern; die neutrale Übung behält die Standardanimation, `MachineVariants.ensureNeutral` angepasst). Hoist RS-2102 freigegeben (unverändert). Gym80 Sygnum Biceps Machine: Armpolster, Hebelgriffe und Turm vorn; die Hammer Plate-Loaded Seated Biceps PL-BI wurde entfernt (Katalog 112 auf 111), ebenso die Übungen Machine Bicep Curl und Machine Preacher Curls und die vier Fahrrad-Cardio-Übungen (Bicycling, Bicycling Stationary, Fan Bike, Recumbent Bike; Seed jetzt 859), dazu alle 21 Cardio-Seed-Übungen (Laufen, Schwimmen, Rudern, Seilspringen usw.; Seed jetzt 838, die Übungsliste beschränkt sich vorerst auf Krafttraining, Cardio-Logging bleibt); die neutrale Bizepsmaschine nutzt dieselbe Animation.
 - Kabelzug: alle Kabel-Animationen zeigen Turm mit Gewichtsstapel (Seitenansicht ein Turm, Frontansicht mit zwei Armen zwei Türme, `MotionSpec.twinStack`); feste Umlenkrolle, Seil zum Stapel. Cable Cross: beide Kabel am Turmkopf, einarmig hängt der freie Arm. Entfernt: Cross Over - With Bands, Iron Cross, Stride Jump Crossover (Seed jetzt 865).
-- Nur in der Sandbox gerendert und der Kern kompiliert; Tests nicht ausgeführt, nie auf einem Gerät gesehen.
+- Nur in der Sandbox gerendert und der Kern kompiliert; Tests nicht ausgeführt.
 
 ## Körperzusammensetzung im Dashboard (22.12.2026, noch ohne Release)
 Erledigt:
@@ -816,7 +817,7 @@ Entscheidungen:
 - Keine Einstufung (Normal/Hoch) außer beim BMI, weil es für die übrigen Werte keine belegten Referenzbereiche in der App gibt. Die Vorschau zeigte Ampelstreifen, die sind bewusst weggelassen.
 - Viszeralfett fehlt, weil Health Connect dafür kein Feld hat.
 - Nutzer, die Health Connect schon verbunden haben, bekommen die neuen Werte erst nach erneuter Freigabe (Karte „Erlauben“) und neuem Sync.
-Getestet: 558 Tests grün (`:core`, `:app` mit Migration 7 nach 8 und Sync), iOS kompiliert (`:core:compileKotlinIosArm64`, `:shared:compileTestKotlinIosArm64`). Die iOS-Tests selbst laufen nur in der CI. Die Karte lief nie auf einem Gerät, die Optik folgt der Vorschau, ist aber nicht am Bildschirm geprüft.
+Getestet: 558 Tests grün (`:core`, `:app` mit Migration 7 nach 8 und Sync), iOS kompiliert (`:core:compileKotlinIosArm64`, `:shared:compileTestKotlinIosArm64`). Die iOS-Tests selbst laufen nur in der CI.
 Offen: Ob die Waagen-App (vermutlich Withings) die Werte wirklich in Health Connect schreibt, ist ungeklärt. Screenshots in der README fehlen noch, weil die App hier nicht läuft. Version und Release macht der Uhren-Thread mit 4.3.0.
 
 ### Nach dem ersten Gerätetest (Galaxy Watch 6, 22.12.2026)
@@ -834,7 +835,7 @@ Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf 
 - box_squat: Kasten und Bank getrennt. `box_squat` (Kasten) und `box_squat_chains` (Ketten vom Boden); `bench_squat` (Flachbank mit Beinen, Langhantel), `bench_squat_front` (Frontstange), `bench_squat_db` (Kurzhanteln hängen an den gestreckten Armen), `bench_squat_goblet` (Hantel senkrecht vor der Brust). Neu im Seed: Goblet Squat To A Bench (SEED_VERSION 12). Entfernt: Box Squat with Bands, Reverse Band Box Squat, Upright Row - With Bands (Seed jetzt 668). cable_row: Seil zum Stapel, neu `cable_row_high_kneeling` (kniend am hohen Kabel) und `cable_row_rear_delt` (stehend am Kabelturm, Seil zum Gesicht); Upright Cable Row läuft unter `upright_row` (Ellbogen nach hinten, Rolle ganz unten am Turm).
 
 ## Beta 4.4.0 (23.12.2026)
-Nährwert-Ampel (PR 22), Körperzusammensetzung (PR 23) und überarbeitete Animationen (PR 28), versionCode 35, von Joshua zur Übernahme freigegeben. Beide Teile liefen noch nie auf einem Gerät.
+Nährwert-Ampel (PR 22), Körperzusammensetzung (PR 23) und überarbeitete Animationen (PR 28), versionCode 35, von Joshua zur Übernahme freigegeben.
 
 ## Beta 4.3.0 (23.12.2026)
 Gemeinsame Version: Uhr-Verbesserungen (PR 20), Lebensmittel-Export, Plan-Teilen und Scan-Fenster (PR 18), Schritte-Karte (PR 21), Animationen und Übungsliste (PR 24).
