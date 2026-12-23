@@ -21,6 +21,8 @@ jobs:
         with:
           gradle-version: 8.14.3
       - run: gradle --no-daemon :core:jvmTest :app:testDebugUnitTest :wear:testDebugUnitTest :wear:assembleDebug
+      # Fängt iOS-Übersetzungsfehler im gemeinsamen Code schon ohne Mac ab (PR 35 brach so den iOS-Bau).
+      - run: gradle --no-daemon :core:compileKotlinIosArm64 :shared:compileTestKotlinIosArm64
   # Tests und App-Start teilen sich einen Mac, weil GitHub oft zu wenige frei hat.
   ios:
     runs-on: macos-latest
