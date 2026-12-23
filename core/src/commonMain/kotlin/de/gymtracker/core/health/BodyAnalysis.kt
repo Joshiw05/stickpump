@@ -1,5 +1,6 @@
 package de.gymtracker.core.health
 
+import de.gymtracker.core.i18n.tr
 import kotlin.math.abs
 import kotlinx.datetime.LocalDate
 
@@ -11,9 +12,9 @@ import kotlinx.datetime.LocalDate
  * Quellen der Schwellen: siehe `docs/DATA_SOURCES.md` (Körperanalyse).
  */
 enum class PhaseType(val label: String) {
-    CUT("Diät"),
-    BULK("Aufbau"),
-    MAINTAIN("Halten"),
+    CUT(tr("Diät", "Cut")),
+    BULK(tr("Aufbau", "Bulk")),
+    MAINTAIN(tr("Halten", "Hold")),
 }
 
 /** Tagesmittel aus allen Messungen eines Tages. */
@@ -24,7 +25,7 @@ data class BodySample(val timeMs: Long, val weightKg: Double?, val bodyFatPercen
 
 /** Phase als halboffenes Tagesintervall [startDay, endDay). Aufeinanderfolgende Phasen grenzen lückenlos aneinander. */
 data class PhaseSpan(val startDay: Long, val endDay: Long, val type: PhaseType) {
-    init { require(endDay > startDay) { "Phase braucht mindestens einen Tag" } }
+    init { require(endDay > startDay) { tr("Phase braucht mindestens einen Tag", "A phase needs at least one day") } }
     val days: Long get() = endDay - startDay
     operator fun contains(day: Long): Boolean = day >= startDay && day < endDay
 }
@@ -356,24 +357,24 @@ object BodyComparisons {
     fun verdict(bodyFat: MetricChange, strength: StrengthComparison): String {
         val parts = mutableListOf<String>()
         parts += when (bodyFat.status) {
-            ChangeStatus.BETTER -> "Körperfett niedriger"
-            ChangeStatus.WORSE -> "Körperfett höher"
-            ChangeStatus.WITHIN_NOISE -> "Körperfett ohne sicheren Unterschied"
-            ChangeStatus.INSUFFICIENT -> "Körperfett: zu wenige Messungen"
+            ChangeStatus.BETTER -> tr("Körperfett niedriger", "Body fat lower")
+            ChangeStatus.WORSE -> tr("Körperfett höher", "Body fat higher")
+            ChangeStatus.WITHIN_NOISE -> tr("Körperfett ohne sicheren Unterschied", "Body fat without a reliable difference")
+            ChangeStatus.INSUFFICIENT -> tr("Körperfett: zu wenige Messungen", "Body fat: too few measurements")
         }
         parts += when (strength.status) {
-            ChangeStatus.BETTER -> "Kraft höher"
-            ChangeStatus.WORSE -> "Kraft niedriger"
-            ChangeStatus.WITHIN_NOISE -> "Kraft etwa gleich"
-            ChangeStatus.INSUFFICIENT -> "Kraft: keine vergleichbaren Trainingsdaten"
+            ChangeStatus.BETTER -> tr("Kraft höher", "Strength higher")
+            ChangeStatus.WORSE -> tr("Kraft niedriger", "Strength lower")
+            ChangeStatus.WITHIN_NOISE -> tr("Kraft etwa gleich", "Strength about the same")
+            ChangeStatus.INSUFFICIENT -> tr("Kraft: keine vergleichbaren Trainingsdaten", "Strength: no comparable training data")
         }
         val statuses = listOf(bodyFat.status, strength.status)
         val conclusion = when {
-            statuses.all { it == ChangeStatus.INSUFFICIENT } -> "Kein Urteil möglich."
-            ChangeStatus.BETTER in statuses && ChangeStatus.WORSE in statuses -> "Gemischt: teils besser, teils schlechter."
-            ChangeStatus.WORSE in statuses -> "Bei gleichem Gewicht schlechter als damals."
-            ChangeStatus.BETTER in statuses -> "Bei gleichem Gewicht belegbar besser als damals."
-            else -> "Bei gleichem Gewicht nicht belegbar besser als damals."
+            statuses.all { it == ChangeStatus.INSUFFICIENT } -> tr("Kein Urteil möglich.", "No verdict possible.")
+            ChangeStatus.BETTER in statuses && ChangeStatus.WORSE in statuses -> tr("Gemischt: teils besser, teils schlechter.", "Mixed: partly better, partly worse.")
+            ChangeStatus.WORSE in statuses -> tr("Bei gleichem Gewicht schlechter als damals.", "At the same weight worse than back then.")
+            ChangeStatus.BETTER in statuses -> tr("Bei gleichem Gewicht belegbar besser als damals.", "At the same weight demonstrably better than back then.")
+            else -> tr("Bei gleichem Gewicht nicht belegbar besser als damals.", "At the same weight not demonstrably better than back then.")
         }
         return parts.joinToString(", ") + ". " + conclusion
     }
@@ -386,7 +387,7 @@ object PhaseEdits {
 
     /** Verschiebt die Grenze zwischen [index] und [index]+1. Beide Phasen behalten mindestens einen Tag. */
     fun moveEnd(phases: List<PhaseSpan>, index: Int, newEndDay: Long): List<PhaseSpan> {
-        require(index in 0 until phases.lastIndex) { "Die letzte Phase hat keine verschiebbare Grenze" }
+        require(index in 0 until phases.lastIndex) { tr("Die letzte Phase hat keine verschiebbare Grenze", "The last phase has no movable limit") }
         val a = phases[index]
         val b = phases[index + 1]
         val end = newEndDay.coerceIn(a.startDay + 1, b.endDay - 1)
@@ -408,7 +409,7 @@ object PhaseEdits {
     /** Teilt [index] am Tag [atDay]; der zweite Teil bekommt [secondType]. */
     fun split(phases: List<PhaseSpan>, index: Int, atDay: Long, secondType: PhaseType): List<PhaseSpan> {
         val p = phases[index]
-        require(atDay > p.startDay && atDay < p.endDay) { "Teilungstag muss innerhalb der Phase liegen" }
+        require(atDay > p.startDay && atDay < p.endDay) { tr("Teilungstag muss innerhalb der Phase liegen", "The split day must be within the phase") }
         return phases.toMutableList().also {
             it[index] = p.copy(endDay = atDay)
             it.add(index + 1, PhaseSpan(atDay, p.endDay, secondType))

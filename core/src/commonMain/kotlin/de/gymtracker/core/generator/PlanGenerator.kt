@@ -1,5 +1,6 @@
 package de.gymtracker.core.generator
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.model.ProgramGoal
@@ -9,8 +10,8 @@ import kotlin.math.roundToInt
 
 /** Trainingserfahrung: steuert Split, Übungsauswahl, Volumen und Periodisierung. */
 enum class Experience(val label: String, val description: String) {
-    BEGINNER("Anfänger", "Weniger als ein Jahr regelmäßig trainiert"),
-    ADVANCED("Fortgeschritten", "Mindestens ein Jahr regelmäßig trainiert"),
+    BEGINNER(tr("Anfänger", "Beginner"), tr("Weniger als ein Jahr regelmäßig trainiert", "Trained regularly for less than a year")),
+    ADVANCED(tr("Fortgeschritten", "Advanced"), tr("Mindestens ein Jahr regelmäßig trainiert", "Trained regularly for at least a year")),
 }
 
 data class GeneratorInput(
@@ -96,10 +97,10 @@ object PlanGenerator {
         val notes = mutableListOf<String>()
         val (splitName, templates) = if (input.beginner) beginnerSplit(input.daysPerWeek) else split(input.daysPerWeek, input.goal)
         val budget = input.sessionMinutes * 60 - WARMUP_SECONDS
-        notes += "Split: $splitName, ${input.daysPerWeek} Trainingstage pro Woche."
+        notes += tr("Split: $splitName, ${input.daysPerWeek} Trainingstage pro Woche.", "Split: $splitName, ${input.daysPerWeek} training days per week.")
         if (input.beginner) {
-            notes += "Anfänger: einfache, gut geführte Übungen (Maschinen, Kabel, Kurzhanteln), weniger Übungen pro Training " +
-                "und etwas weniger Volumen. Die Technik lernen steht vor schweren Gewichten."
+            notes += tr("Anfänger: einfache, gut geführte Übungen (Maschinen, Kabel, Kurzhanteln), weniger Übungen pro Training ", "Beginner: simple, well-guided exercises (machines, cables, dumbbells), fewer exercises per workout ") +
+                tr("und etwas weniger Volumen. Die Technik lernen steht vor schweren Gewichten.", "and slightly less volume. Learning technique comes before heavy weights.")
         }
 
         // Übungsauswahl
@@ -116,12 +117,12 @@ object PlanGenerator {
             day
         }
         if (missing.isNotEmpty()) {
-            notes += "Ohne passendes Equipment im Gym ausgelassen: " + missing.joinToString { it.label } + "."
+            notes += tr("Ohne passendes Equipment im Gym ausgelassen: ", "Left out because of missing equipment in the gym: ") + missing.joinToString { it.label } + "."
         }
 
         // Zeitbudget
         val trimmed = days.sumOf { trimToBudget(it, budget, input.focus) }
-        if (trimmed > 0) notes += "Für ~${input.sessionMinutes} min pro Training wurden $trimmed Sätze bzw. Übungen gekürzt."
+        if (trimmed > 0) notes += tr("Für ~${input.sessionMinutes} min pro Training wurden $trimmed Sätze bzw. Übungen gekürzt.", "To fit ~${input.sessionMinutes} min per workout, $trimmed sets or exercises were cut.")
 
         // Volumen auffüllen
         fill(days, candidates, usedInWeek, input, budget, notes)
@@ -138,13 +139,13 @@ object PlanGenerator {
         val weeklySets = volume(days.flatMap { it.exercises })
         input.focus.sortedBy { it.ordinal }.forEach { m ->
             val target = target(m, input)
-            notes += "Fokus ${m.label}: Ziel ${fmt(target)} Sätze/Woche, geplant ${fmt(weeklySets[m] ?: 0.0)}."
+            notes += tr("Fokus ${m.label}: Ziel ${fmt(target)} Sätze/Woche, geplant ${fmt(weeklySets[m] ?: 0.0)}.", "Focus ${m.label}: target ${fmt(target)} sets/week, planned ${fmt(weeklySets[m] ?: 0.0)}.")
         }
         val mains = days.flatMap { it.exercises }.filter { it.role == SlotRole.MAIN }.map { it.name }.distinct()
-        if (mains.isNotEmpty()) notes += "Hauptübungen: " + mains.joinToString() + "."
+        if (mains.isNotEmpty()) notes += tr("Hauptübungen: ", "Main exercises: ") + mains.joinToString() + "."
 
         val level = if (input.beginner) " · ${Experience.BEGINNER.label}" else ""
-        val name = "$splitName · ${input.goal.label}$level · ${input.daysPerWeek}×/Woche"
+        val name = tr("$splitName · ${input.goal.label}$level · ${input.daysPerWeek}×/Woche", "$splitName · ${input.goal.label}$level · ${input.daysPerWeek}×/week")
         return GeneratedPlan(
             name = name,
             goal = input.goal,
@@ -186,19 +187,19 @@ object PlanGenerator {
         val legs = listOf(s(MovementPattern.SQUAT, m), s(MovementPattern.HINGE, sec, heavyHinge), s(MovementPattern.SINGLE_LEG, a),
             s(MovementPattern.HAM_CURL, a), s(MovementPattern.QUAD_ISO, a), s(MovementPattern.CALVES, a))
         return when (days) {
-            2 -> "Ganzkörper A/B" to listOf(Template("Ganzkörper A", fullA), Template("Ganzkörper B", fullB))
-            3 -> "Ganzkörper A/B/C" to listOf(Template("Ganzkörper A", fullA), Template("Ganzkörper B", fullB), Template("Ganzkörper C", fullC))
-            4 -> "Oberkörper/Unterkörper" to listOf(
-                Template("Oberkörper A", upperA), Template("Unterkörper A", lowerA),
-                Template("Oberkörper B", upperB), Template("Unterkörper B", lowerB),
+            2 -> tr("Ganzkörper A/B", "Full body A/B") to listOf(Template(tr("Ganzkörper A", "Full body A"), fullA), Template(tr("Ganzkörper B", "Full body B"), fullB))
+            3 -> tr("Ganzkörper A/B/C", "Full body A/B/C") to listOf(Template(tr("Ganzkörper A", "Full body A"), fullA), Template(tr("Ganzkörper B", "Full body B"), fullB), Template(tr("Ganzkörper C", "Full body C"), fullC))
+            4 -> tr("Oberkörper/Unterkörper", "Upper/Lower") to listOf(
+                Template(tr("Oberkörper A", "Upper A"), upperA), Template(tr("Unterkörper A", "Lower A"), lowerA),
+                Template(tr("Oberkörper B", "Upper B"), upperB), Template(tr("Unterkörper B", "Lower B"), lowerB),
             )
-            5 -> "Ober/Unter + Push/Pull/Beine" to listOf(
-                Template("Oberkörper", upperA), Template("Unterkörper", lowerA),
-                Template("Push", push), Template("Pull", pull), Template("Beine", legs),
+            5 -> tr("Ober/Unter + Push/Pull/Beine", "Upper/Lower + Push/Pull/Legs") to listOf(
+                Template(tr("Oberkörper", "Upper"), upperA), Template(tr("Unterkörper", "Lower"), lowerA),
+                Template("Push", push), Template("Pull", pull), Template(tr("Beine", "Legs"), legs),
             )
-            else -> "Push/Pull/Beine ×2" to listOf(
-                Template("Push A", push), Template("Pull A", pull), Template("Beine A", legs),
-                Template("Push B", push), Template("Pull B", pull), Template("Beine B", legs),
+            else -> tr("Push/Pull/Beine ×2", "Push/Pull/Legs ×2") to listOf(
+                Template("Push A", push), Template("Pull A", pull), Template(tr("Beine A", "Legs A"), legs),
+                Template("Push B", push), Template("Pull B", pull), Template(tr("Beine B", "Legs B"), legs),
             )
         }
     }
@@ -227,12 +228,12 @@ object PlanGenerator {
         val lowerB = listOf(s(MovementPattern.HINGE, m), s(MovementPattern.SQUAT, sec), s(MovementPattern.HAM_CURL, a),
             s(MovementPattern.CALVES, a), s(MovementPattern.ABS, a))
         return when (days) {
-            2 -> "Ganzkörper A/B" to listOf(Template("Ganzkörper A", fullA), Template("Ganzkörper B", fullB))
-            3 -> "Ganzkörper A/B/C" to listOf(Template("Ganzkörper A", fullA), Template("Ganzkörper B", fullB), Template("Ganzkörper C", fullC))
+            2 -> tr("Ganzkörper A/B", "Full body A/B") to listOf(Template(tr("Ganzkörper A", "Full body A"), fullA), Template(tr("Ganzkörper B", "Full body B"), fullB))
+            3 -> tr("Ganzkörper A/B/C", "Full body A/B/C") to listOf(Template(tr("Ganzkörper A", "Full body A"), fullA), Template(tr("Ganzkörper B", "Full body B"), fullB), Template(tr("Ganzkörper C", "Full body C"), fullC))
             else -> {
-                val cycle = listOf(Template("Oberkörper A", upperA), Template("Unterkörper A", lowerA),
-                    Template("Oberkörper B", upperB), Template("Unterkörper B", lowerB))
-                "Oberkörper/Unterkörper" to List(days) { i ->
+                val cycle = listOf(Template(tr("Oberkörper A", "Upper A"), upperA), Template(tr("Unterkörper A", "Lower A"), lowerA),
+                    Template(tr("Oberkörper B", "Upper B"), upperB), Template(tr("Unterkörper B", "Lower B"), lowerB))
+                tr("Oberkörper/Unterkörper", "Upper/Lower") to List(days) { i ->
                     val t = cycle[i % 4]
                     if (i < 4) t else t.copy(name = t.name.dropLast(1) + "C")
                 }
@@ -409,8 +410,8 @@ object PlanGenerator {
             }
         }
         if (short.isNotEmpty()) {
-            notes += "Zeitbudget reicht nicht für das volle Fokusvolumen: " + short.joinToString { it.label } +
-                ". Mehr Trainingstage oder längere Einheiten helfen."
+            notes += tr("Zeitbudget reicht nicht für das volle Fokusvolumen: ", "Time budget is not enough for the full focus volume: ") + short.joinToString { it.label } +
+                tr(". Mehr Trainingstage oder längere Einheiten helfen.", ". More training days or longer sessions help.")
         }
     }
 
@@ -486,16 +487,16 @@ object PlanGenerator {
 
     private fun periodizationNote(input: GeneratorInput, trainingWeeks: Int): String {
         val core = if (input.beginner) {
-            "Periodisierung: gleichbleibendes Schema mit Doppelter Progression. Erst die Wiederholungen bis zum oberen Ende steigern, dann das Gewicht. RIR 2, im letzten Abschnitt RIR 1."
+            tr("Periodisierung: gleichbleibendes Schema mit Doppelter Progression. Erst die Wiederholungen bis zum oberen Ende steigern, dann das Gewicht. RIR 2, im letzten Abschnitt RIR 1.", "Periodization: constant scheme with double progression. First raise the reps to the top of the range, then the weight. RIR 2, RIR 1 in the last section.")
         } else when (input.goal) {
             ProgramGoal.STRENGTH, ProgramGoal.POWERBUILDING ->
-                "Periodisierung: Hauptübungen in Wellen von 5–6 über 4–5 zu 3–4 Wdh. bei sinkendem RIR (3 → 1); das Gewicht steigt über die Progression."
+                tr("Periodisierung: Hauptübungen in Wellen von 5–6 über 4–5 zu 3–4 Wdh. bei sinkendem RIR (3 → 1); das Gewicht steigt über die Progression.", "Periodization: main lifts in waves of 5–6 over 4–5 to 3–4 reps with falling RIR (3 → 1); the weight rises through progression.")
             ProgramGoal.HYPERTROPHY ->
-                "Periodisierung: Anstrengung steigt über den Block (RIR 3 → 1 bei Grundübungen, 2 → 0 bei Isolationsübungen), Fokus-Zubehör bekommt im letzten Abschnitt einen Satz mehr."
+                tr("Periodisierung: Anstrengung steigt über den Block (RIR 3 → 1 bei Grundübungen, 2 → 0 bei Isolationsübungen), Fokus-Zubehör bekommt im letzten Abschnitt einen Satz mehr.", "Periodization: effort rises over the block (RIR 3 → 1 for compound lifts, 2 → 0 for isolation exercises), focus accessories get one more set in the last section.")
         }
-        val pb = if (input.goal == ProgramGoal.POWERBUILDING && !input.beginner) " Neben- und Zusatzübungen folgen dem Muskelaufbau-Schema." else ""
-        val dl = if (input.deload) " Woche ${trainingWeeks + 1} ist eine Deload-Woche (weniger Gewicht, halbe Sätze)." else ""
-        return core + pb + " $trainingWeeks Trainingswochen." + dl
+        val pb = if (input.goal == ProgramGoal.POWERBUILDING && !input.beginner) tr(" Neben- und Zusatzübungen folgen dem Muskelaufbau-Schema.", " Secondary and accessory exercises follow the hypertrophy scheme.") else ""
+        val dl = if (input.deload) tr(" Woche ${trainingWeeks + 1} ist eine Deload-Woche (weniger Gewicht, halbe Sätze).", " Week ${trainingWeeks + 1} is a deload week (less weight, half the sets).") else ""
+        return core + pb + tr(" $trainingWeeks Trainingswochen.", " $trainingWeeks training weeks.") + dl
     }
 
     private fun Double?.orZero() = this ?: 0.0
