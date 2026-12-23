@@ -1,5 +1,5 @@
-# Hängt die unsignierte IPA an ein bestehendes Release. release.yml startet das nach der Android-APK.
-# Erst laufen die iOS-Tests, nur bei Erfolg kommt die Datei ans Release. Von Hand: Actions > Release IPA > Run workflow.
+# Baut nach grünen iOS-Tests die unsignierte IPA und legt sie als Artefakt am Lauf ab. Von Hand: Actions > Release IPA > Run workflow.
+# iPhone-Releases kommen in ein eigenes Repo (Stickpump iOS). Bis der Weg dorthin steht, veröffentlicht dieser Ablauf nichts.
 name: Release IPA
 on:
   workflow_dispatch:
@@ -11,8 +11,7 @@ on:
         description: Commit der Version
         required: true
 permissions:
-  contents: write
-  actions: write # startet release.yml für Release-Text und AltStore-Quelle
+  contents: read
 concurrency:
   group: release-ios-${{ inputs.version }}
   cancel-in-progress: false
@@ -36,12 +35,8 @@ jobs:
       - run: gradle --no-daemon :core:iosSimulatorArm64Test :shared:iosSimulatorArm64Test
       - run: brew install xcodegen
       - run: scripts/build_ipa.sh
-      - name: IPA an das Release hängen
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
-        run: |
-          set -euo pipefail
-          mv iosApp/Stickpump-unsigned.ipa "Stickpump-$VERSION.ipa"
-          gh release upload "v$VERSION" "Stickpump-$VERSION.ipa" --clobber
-          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref main
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Stickpump-${{ inputs.version }}-ipa
+          path: iosApp/Stickpump-unsigned.ipa
+          if-no-files-found: error
