@@ -59,6 +59,7 @@ fun TrainingScreen(
     onBackfilled: (Long) -> Unit,
     onOpenCalendar: () -> Unit = {},
     onOpenBody: () -> Unit = {},
+    onOpenComposition: () -> Unit = {},
     onOpenHistory: () -> Unit = {},
     viewModel: TrainingViewModel = appViewModel(),
     dashboard: DashboardViewModel = appViewModel(),
@@ -201,6 +202,7 @@ fun TrainingScreen(
                 weightTrend = weightTrend,
             )
         }
+        item { de.gymtracker.ui.body.BodyCompositionCard(onOpen = onOpenComposition) }
         item {
             StepsCard(
                 state = stepsState, today = today, service = platform.healthService,

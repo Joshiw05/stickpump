@@ -7,7 +7,7 @@ Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
 
 ## Download
 <!-- latest-start -->
-**[Neueste Beta-APK 4.2.0 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 4.2.0 Beta vom 2026-12-22, signiert, Android 8 oder neuer)
+**[Neueste Beta-APK 4.3.0 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 4.3.0 Beta vom 2026-12-23, signiert, Android 8 oder neuer)
 <!-- latest-end -->
 
 Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases).
@@ -41,7 +41,7 @@ Du brauchst iOS 16 oder neuer, einen Computer (Windows oder Mac), ein Kabel und 
 <summary><b>Anleitung mit Sideloadly</b></summary>
 
 1. [Sideloadly](https://sideloadly.io) auf dem Computer installieren. Unter Windows braucht es iTunes und iCloud in der Version von der Apple-Website, nicht aus dem Microsoft Store.
-2. Am Computer das [neueste Release](https://github.com/Joshiw05/stickpump/releases/latest) öffnen und die Datei **Stickpump-….ipa** laden.
+2. Am Computer die [Releases](https://github.com/Joshiw05/stickpump/releases) öffnen und beim neuesten Release mit IPA die Datei **Stickpump-….ipa** laden.
 3. iPhone per Kabel anschließen, entsperren und **Vertrauen** tippen.
 4. Die IPA in Sideloadly ziehen, deine Apple-ID eintragen und auf **Start** klicken. Sideloadly signiert die App dabei mit deiner Apple-ID.
 5. Auf dem iPhone unter Einstellungen > Allgemein > VPN und Geräteverwaltung deiner Apple-ID vertrauen. Dann unter Einstellungen > Datenschutz und Sicherheit den **Entwicklermodus** einschalten.
@@ -147,20 +147,20 @@ Ernährung (Version 4.0.0): aus der simulierten App mit Beispieldaten, noch nich
 
 <img src="docs/screenshots/watch.png" width="720" alt="Uhr-App: Satz eintragen, Pause mit Puls, Training starten, Spindnummer">
 
-Uhr-App (Version 4.2.0): simuliert mit Beispieldaten, noch nicht auf einer Uhr aufgenommen.
+Uhr-App (Version 4.3.0): simuliert mit Beispieldaten, nicht auf einer Uhr aufgenommen.
 <!-- screenshots-end -->
 
 ## Status
 **Beta.** Aktuelle Version und Downloads: [Releases](https://github.com/Joshiw05/stickpump/releases). Ab 2.3.0 hängt an jedem Release eine mit dem Release-Schlüssel signierte APK (Beta). Versionen bis 2.2.0 sind **Alpha** (vor der Signierung, nur Quellcode). Es gibt noch keinen vollen Release: Die neueste Beta ist auf GitHub als "Latest" markiert, ältere sind Vorabversionen. Änderungen je Version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Funktionen
-- **Pläne:** Smart-Generator (Kraft, Hypertrophie oder beides, wöchentliche Periodisierung, optionaler Deload, Fokus-Muskelgruppen), eigener Plan-Builder, Vorlagen, JSON-Import/Export, Onboarding mit Vorlage, eigenem Plan oder Generator
+- **Pläne:** Smart-Generator (Kraft, Hypertrophie oder beides, wöchentliche Periodisierung, optionaler Deload, Fokus-Muskelgruppen), eigener Plan-Builder, Vorlagen, Pläne als .stickpump-Datei teilen und importieren, JSON-Import/Export, Onboarding mit Vorlage, eigenem Plan oder Generator
 - **Training:** nächstes Training nach Wochentag, Übungstausch (Ersatz nach Bewegung), Drop-Sets, Supersätze mit automatischem Wechsel, Smart Warm-ups, Scheibenrechner, Pausen- und Session-Timer, RIR 0 bis 6+, volle und Teilwiederholungen, einfaches Cardio-Tracking, am Ende jedes Trainings das bewegte Gesamtgewicht mit wechselndem lustigem Vergleich (z. B. "10.000 Döner gehoben")
 - **Uhr (Wear OS):** Training starten und beenden, Sätze mit einem Tipp bestätigen und nachträglich ändern, Pausen-Timer mit Vibration, Puls live, Spindnummer am Ende, funktioniert auch ohne Verbindung zum Handy
 - **Geräte und Gyms:** mehrere Gym-Profile, Maschinen (Hoist, Hammer Strength, Gym80) nach Bewegung mit optionalem Hersteller, Gewichtsstapel, Hantelbank als Equipment, Spindnummer
 - **Übungen:** Übungsdatenbank mit Varianten (einarmig, beidarmig, abwechselnd) und eigenen 2D-Animationen, Suche auf Deutsch und Englisch
 - **Progression:** regelbasiert und erklärbar (Double Progression, linear, RIR-Autoregulation), Anfänger-Planlogik
-- **Auswertung:** Dashboard, Levels-Körperkarte (Mann und Frau), Volumen je Körperregion, Rekorde, Phasenvergleich, Körperdaten mit Health Connect oder Apple Health, Schritte-Karte im Dashboard (nur Android, aus Health Connect), Historie nachträglich bearbeiten, CSV-Export
+- **Auswertung:** Dashboard, Levels-Körperkarte (Mann und Frau), Volumen je Körperregion, Rekorde, Phasenvergleich, Körperdaten und Körperzusammensetzung (Fettanteil, Muskel-, Knochenmasse, Grundumsatz) mit Health Connect oder Apple Health, Schritte-Karte im Dashboard (nur Android, aus Health Connect), Historie nachträglich bearbeiten, CSV-Export
 - **Ernährung:** Tagebuch mit Kalorien und Makros, 245.000 Lebensmittel offline (BLS 4.0, Open Food Facts Deutschland), Barcode-Scan, eigene Lebensmittel (exportierbar als Datei, um sie in die mitgelieferte Datenbank aufzunehmen), Kalorienziel für Abnehmen, Halten oder Aufbauen, Coach Floribär mit wöchentlichem, begründetem Vorschlag
 - **Daten:** In-App-Update (Suche nach neuerer Version in den GitHub-Releases, Installation der signierten APK), Backup/Restore, automatische Sicherung in einen Ordner oder optional direkt in Google Drive (versteckter App-Bereich), Wiederherstellen der letzten Sicherung direkt im Onboarding, Import-Dialog für die Google-Sicherung, kg/lb
 

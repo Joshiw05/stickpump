@@ -1,0 +1,42 @@
+# Baut nach grünen iOS-Tests die unsignierte IPA und legt sie als Artefakt am Lauf ab. Von Hand: Actions > Release IPA > Run workflow.
+# iPhone-Releases kommen in ein eigenes Repo (Stickpump iOS). Bis der Weg dorthin steht, veröffentlicht dieser Ablauf nichts.
+name: Release IPA
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version ohne v, z. B. 4.3.0
+        required: true
+      sha:
+        description: Commit der Version
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: release-ios-${{ inputs.version }}
+  cancel-in-progress: false
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      # Das Linken des Kotlin-Frameworks braucht mehr Speicher als die 2 GB aus gradle.properties.
+      - run: mkdir -p ~/.gradle && echo "org.gradle.jvmargs=-Xmx4500m -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
+      - run: gradle --no-daemon :core:iosSimulatorArm64Test :shared:iosSimulatorArm64Test
+      - run: brew install xcodegen
+      - run: scripts/build_ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Stickpump-${{ inputs.version }}-ipa
+          path: iosApp/Stickpump-unsigned.ipa
+          if-no-files-found: error

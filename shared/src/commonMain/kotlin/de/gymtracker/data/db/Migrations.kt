@@ -75,4 +75,13 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
     }
 }
 
-val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+/** 7 -> 8: Körperzusammensetzung von der Waage (Magermasse, Knochenmasse, Körperwasser, Grundumsatz). */
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(connection: SQLiteConnection) {
+        for (column in listOf("leanMassKg", "boneMassKg", "bodyWaterKg", "bmrKcal")) {
+            connection.execSQL("ALTER TABLE `body_metric` ADD COLUMN `$column` REAL")
+        }
+    }
+}
+
+val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
