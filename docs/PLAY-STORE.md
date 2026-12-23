@@ -14,11 +14,12 @@ Stand: 23. Dezember 2026. Die Android-App erscheint zusätzlich zu den GitHub-Re
 - versionCode steigt mit jedem Upload; Play lehnt doppelte Codes ab.
 
 ## Signatur
-Play App Signing ist Pflicht. Entscheidung offen (Stand dieses Dokuments): bisherigen Release-Schlüssel importieren
-(GitHub-Nutzer können dann auf Play wechseln) oder neuen von Google erzeugen lassen. Der Import geht nur beim ersten Upload.
-**Google-Drive-Sicherung:** Die OAuth-Client-ID (`docs/DRIVE_SETUP.md`) gilt für Paketname plus SHA-1. Bei einem von Google
-erzeugten Schlüssel muss der SHA-1 des *App-Signaturschlüssels* (Play Console > Setup > App-Signatur) als zweite Android-Client-ID
-hinterlegt werden, sonst schlägt die Anmeldung in der Play-Version fehl.
+Entschieden (23.12.2026): Play App Signing mit **von Google erzeugtem App-Signaturschlüssel**. Der bisherige Release-Schlüssel dient nur
+als Upload-Schlüssel. Folge: GitHub-Installationen (andere Signatur) lassen sich nicht über Play aktualisieren. Wer wechselt, sichert in der
+App, deinstalliert und stellt aus der Sicherung wieder her.
+**Google-Drive-Sicherung:** Die OAuth-Client-ID (`docs/DRIVE_SETUP.md`) gilt für Paketname plus SHA-1. Nach dem ersten Upload den SHA-1 des
+*App-Signaturschlüssels* (Play Console > Setup > App-Signatur) als zweite Android-Client-ID hinterlegen, sonst schlägt die Anmeldung in der
+Play-Version fehl. Dasselbe gilt für Tester über den Test-Link.
 
 ## Konto und Freigabe (Joshua)
 1. Entwicklerkonto (25 USD, Ausweis, Adresse). Händlerstatus (DSA) angeben.
