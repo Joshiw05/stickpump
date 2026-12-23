@@ -29,8 +29,6 @@ Du brauchst Android 8 oder neuer.
 ## Installation auf dem iPhone
 Die iPhone-App hat eine eigene Seite mit Downloads und Anleitung (Sideloadly, AltStore): **[Stickpump iOS](https://github.com/Joshiw05/stickpump-ios)**. Funktionsumfang und Versionsnummer sind wie bei Android, die Veröffentlichung läuft getrennt. Der Quellcode bleibt hier.
 
-**AltStore-Quelle:** Wer sie schon hinzugefügt hat, muss nichts tun, die Adresse bleibt gleich. Updates über den Knopf in der App kommen ab der ersten Version aus dem neuen Repo. Wer mit Sideloadly installiert hat, installiert einmal die erste IPA von der neuen Seite über die alte.
-
 ## Installation auf der Uhr
 Du brauchst eine Uhr mit Wear OS 3 oder neuer (zum Beispiel Galaxy Watch 4 bis 8 oder Pixel Watch), gekoppelt mit deinem Android-Handy. Uhr und Handy müssen im selben WLAN sein. Die Menünamen gelten für Samsung.
 

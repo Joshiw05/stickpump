@@ -49,5 +49,5 @@ internal object IosUpdater : Updater() {
         task.resume()
     }
 
-    private const val ALTSTORE_LINK = "altstore://source?url=https://raw.githubusercontent.com/Joshiw05/stickpump/main/altstore.json"
+    private const val ALTSTORE_LINK = "altstore://source?url=https://raw.githubusercontent.com/Joshiw05/stickpump-ios/main/altstore.json"
 }

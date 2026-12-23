@@ -12,7 +12,7 @@ on:
         description: Commit der Version
         required: true
 permissions:
-  contents: write # schreibt altstore.json auf main
+  contents: read
 concurrency:
   group: release-ios-${{ inputs.version }}
   cancel-in-progress: false
@@ -82,16 +82,7 @@ jobs:
           PY
           sha=$(gh api "repos/$repo/contents/README.md" --jq .sha)
           gh api -X PUT "repos/$repo/contents/README.md" -f message="README auf Version $newest aktualisiert" -f content="$(base64 -w0 ios-readme.md)" -f sha="$sha" >/dev/null
-          # AltStore-Quelle (bleibt im Hauptrepo, damit sie in AltStore nicht neu hinzugefügt werden muss).
+          # AltStore-Quelle: liegt im iOS-Repo (raw.githubusercontent.com/Joshiw05/stickpump-ios/main/altstore.json).
           gh api "repos/$repo/releases?per_page=100" | python3 scripts/altstore_source.py
-      - name: AltStore-Quelle auf main schreiben
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add altstore.json
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "AltStore-Quelle auf Version ${{ inputs.version }} aktualisiert"
-          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break || sleep 5; done
+          sha=$(gh api "repos/$repo/contents/altstore.json" --jq .sha 2>/dev/null || true)
+          gh api -X PUT "repos/$repo/contents/altstore.json" -f message="AltStore-Quelle auf Version $newest aktualisiert" -f content="$(base64 -w0 altstore.json)" ${sha:+-f sha="$sha"} >/dev/null

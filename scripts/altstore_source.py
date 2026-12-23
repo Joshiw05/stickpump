@@ -1,6 +1,6 @@
 """Schreibt die AltStore-Quelle altstore.json aus den GitHub-Releases von Joshiw05/stickpump-ios (JSON von `gh api repos/Joshiw05/stickpump-ios/releases` auf stdin).
 
-Die Datei bleibt im Hauptrepo, damit die einmal hinzugefügte Quelle in AltStore weiter gilt. Nur die Downloads liegen im iOS-Repo.
+Die Datei liegt im iOS-Repo (Workflow release-ios.yml schreibt sie dorthin).
 
 Rechte und Begründungen kommen aus dem iOS-Projekt, denn AltStore verweigert die Installation, wenn sie nicht zur IPA passen.
 Format: https://faq.altstore.io/developers/make-a-source
