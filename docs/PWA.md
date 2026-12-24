@@ -49,7 +49,7 @@ Zum Aktualisieren `sw.js` zuletzt hochladen, damit niemand eine halbe Version l�
 
 ## Geprüft
 - Erster Start (Chromium, 4-fach gebremste CPU, 20 Mbit): Inhalt nach etwa 4 Sekunden, die Übungen sind nach etwa 9 Sekunden vollständig. Folgestarts 0,4 bis 2,2 Sekunden.
-- Kern-Tests (304) laufen auch als Wasm in Node, lokal und in der CI.
+- Kern-Tests laufen auch als Wasm in Node, lokal und in der CI.
 - Serverregeln (`web/server/htaccess`) mit einem echten Apache geprüft: Umleitung von stickpump.de/app ohne Schleife, Dateitypen, Kompression.
 - Chromium (Größe eines iPhones): Einrichtung, Training mit Neustart mittendrin, Lebensmittelsuche, Barcode aus einem Testvideo, CSV, Sprachwechsel, Start bei abgeschaltetem Server, Update von einer alten auf eine neue Version mit Daten, zweites Fenster.
 - Sicherungen: eine echte aus Version 2.2.0 (Datenbank 4) und eine aus dem aktuellen Android-Code (Datenbank 8) eingelesen, eine aus der Web-App mit dem Android-Code eingelesen. iOS schreibt dasselbe Format, eine Datei von einem iPhone lag nicht vor.

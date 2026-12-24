@@ -49,7 +49,7 @@ copy(NPM / "zxing-wasm/dist/es/reader/index.js", "vendor/zxing/es/reader/index.j
 copy(NPM / "zxing-wasm/dist/es/share.js", "vendor/zxing/es/share.js")
 copy(NPM / "zxing-wasm/dist/reader/zxing_reader.wasm", "vendor/zxing/zxing_reader.wasm")
 copy(NPM / "fflate/esm/browser.js", "vendor/fflate.js")
-packages = {"fflate": "LICENSE", "zxing-wasm": "LICENSE", "@js-joda/core": "LICENSE", "@sqlite.org/sqlite-wasm": "LICENSE.md"}
+packages = {"fflate": "LICENSE", "zxing-wasm": "LICENSE", "@noble/curves": "LICENSE", "@noble/hashes": "LICENSE", "@js-joda/core": "LICENSE", "@sqlite.org/sqlite-wasm": "LICENSE.md"}
 (OUT / "lizenzen.txt").write_text("\n\n".join(f"=== {name} ===\n\n{(NPM / name / file).read_text()}" for name, file in packages.items())
                                    + "".join(f"\n\n=== {f.stem} ===\n\n{f.read_text()}" for f in sorted((ROOT / "web/fonts").glob("*.txt"))))
 

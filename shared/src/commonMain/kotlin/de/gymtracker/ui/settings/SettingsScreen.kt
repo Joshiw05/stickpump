@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Info
@@ -59,6 +60,7 @@ fun SettingsScreen(
     onOpenVersion: () -> Unit = {},
     onOpenNutrition: () -> Unit = {},
     onOpenCustomFoods: () -> Unit = {},
+    onOpenSupport: () -> Unit = {},
     viewModel: SettingsViewModel = appViewModel(),
 ) {
     val settings by viewModel.settings.collectAsState()
@@ -115,6 +117,14 @@ fun SettingsScreen(
         )
         SettingsEntry(Icons.Filled.Save, tr("Daten und Sicherung", "Data and backup"), if (platform.hasBackupFolder) tr("Sicherung, CSV, automatische Sicherung", "Backup, CSV, automatic backup") else tr("Sicherung, CSV, Erinnerung", "Backup, CSV, reminder"), onOpenData)
         if (platform.hasHealth) SettingsEntry(Icons.Filled.FavoriteBorder, platform.healthService, tr("Gewicht, Körperfett und Trainings abgleichen", "Sync weight, body fat and workouts"), onOpenHealth)
+        if (de.gymtracker.core.support.SupportConfig.enabled) {
+            SettingsEntry(
+                Icons.Filled.Favorite,
+                tr("Entwickler unterstützen", "Support the developer"),
+                tr("Freiwillig, die App bleibt komplett kostenlos", "Voluntary, the app stays completely free"),
+                onOpenSupport,
+            )
+        }
         SettingsEntry(Icons.Filled.Info, tr("Lizenzen und Quellen", "Licenses and sources"), tr("Übungsdaten, Körperkarte und verwendete Bibliotheken", "Exercise data, body map and libraries used"), onOpenLicenses)
 
         Text(

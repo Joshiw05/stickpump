@@ -64,6 +64,7 @@ fun TrainingScreen(
     onOpenComposition: () -> Unit = {},
     onOpenSteps: () -> Unit = {},
     onOpenHistory: () -> Unit = {},
+    onOpenSupport: () -> Unit = {},
     viewModel: TrainingViewModel = appViewModel(),
     dashboard: DashboardViewModel = appViewModel(),
 ) {
@@ -106,6 +107,7 @@ fun TrainingScreen(
         }
         signing?.let { item { SigningCard(it) } }
         if (history.isNotEmpty()) backupReminder?.let { item { BackupReminderCard(it) } }
+        item { de.gymtracker.ui.settings.SupportHintCard(history.size, running != null, onOpenSupport) }
         item {
             val r = running
             if (r != null) {

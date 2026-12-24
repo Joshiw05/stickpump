@@ -11,6 +11,7 @@ kotlin {
     if (rootProject.name == "stickpump-web") {
         @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
         wasmJs { nodejs() }
+        sourceSets.getByName("wasmJsMain").dependencies { implementation(npm("@noble/curves", "2.5.2")) } // prüft Mitwirkenden-Schlüssel, der Browser selbst kann das nur asynchron
         // Die Tests rechnen mit benannten Zeitzonen, die App nur mit der des Geräts. Darum gehören die Tabellen nicht in die App.
         sourceSets.getByName("wasmJsTest").dependencies { implementation(npm("@js-joda/timezone", "2.22.0")) }
     }

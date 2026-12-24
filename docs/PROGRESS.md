@@ -873,3 +873,10 @@ Ab jetzt wird Android sofort veröffentlicht. iOS wird getrennt im eigenen Repo 
 
 ## Lizenz: Alle Rechte vorbehalten (2026-12-23)
 - LICENSE, README, Lizenzseite und DATA_SOURCES.md auf „Alle Rechte vorbehalten“ umgestellt (Joshua). Bis 4.4.0 veröffentlichte Stände bleiben MIT (`docs/LICENSE-MIT-bis-4.4.0.txt`), Git-Verlauf unverändert. Drittlizenzen unberührt. Nicht kompiliert (nur eine Textzeile in `LicensesScreen.kt`).
+
+## Entwickler unterstützen (Android, ungebaut)
+- Neu: Eintrag "Entwickler unterstützen" in den Einstellungen, Seite mit Link zu Ko-fi (frei wählbarer Betrag im Browser), Hinweis auf dem Dashboard nach je 5 abgeschlossenen Trainings (nur ✕, nie im laufenden Training), Mitwirkenden-Schlüssel schaltet den Hinweis aus. Nichts wird freigeschaltet.
+- Logik in `:core/support` (`SupportPrompt`, `ContributorKey`, `SupportConfig`) ohne `java.*` in commonMain. Signaturprüfung ECDSA P-256 ohne Zusatzbibliothek: `expect` in commonMain, `actual` über `java.security` (jvm) und Security-Framework (iOS).
+- Schlüssel erzeugen: `scripts/support_key.py init <Ordner außerhalb des Repos>`, danach `issue <Ordner> <Name>`. Den öffentlichen Schlüssel in `SupportConfig.CONTRIBUTOR_PUBLIC_KEY` eintragen.
+- `SupportConfig.SUPPORT_URL` zeigt auf https://ko-fi.com/stickpump (von Joshua bestätigt). `CONTRIBUTOR_PUBLIC_KEY` ist leer, bis Joshua den Schlüssel erzeugt hat. Solange bleibt das Schlüsselfeld ausgeblendet. Datenschutztext (PRIVACY.md) nennt den externen Link.
+- Stand: nicht kompiliert und Tests nicht gelaufen (Maven-Spiegel in der Sandbox liefert zufällig 404). Format von Schlüssel und DER-Umwandlung mit openssl gegengeprüft. iOS-Teil nie kompiliert.
