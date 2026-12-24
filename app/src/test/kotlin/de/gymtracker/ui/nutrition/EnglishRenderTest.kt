@@ -68,6 +68,9 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], application = android.app.Application::class, qualifiers = "en-w390dp-h844dp-night-xhdpi")
 class EnglishRenderTest {
+    // Vor allen Feldern: Enum-Texte (z. B. Meal) entstehen beim ersten Zugriff in der dann gültigen Sprache.
+    init { AppLocale.language = AppLanguage.EN }
+
     private val today = LocalDate(2026, 12, 21)
     private val target = CalorieTargetEntity(1, today.toEpochDays(), PhaseType.CUT, today.toEpochDays() - 30, 2230, 176, 242, 62, 2840, TargetSource.SETUP)
     private val oats = Nutrients(348.0, 13.2, 55.0, 6.7)

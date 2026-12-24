@@ -1,5 +1,7 @@
 package de.gymtracker.ui.nav
 
+import de.gymtracker.core.i18n.tr
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,7 +51,7 @@ fun MoreScreen(
         )
         MoreEntry(Icons.Filled.FitnessCenter, stringResource(Res.string.nav_exercises), stringResource(Res.string.more_exercises_sub), onOpenExercises)
         MoreEntry(Icons.Filled.CalendarMonth, stringResource(Res.string.nav_calendar), stringResource(Res.string.more_calendar_sub), onOpenCalendar)
-        MoreEntry(Icons.Filled.MonitorWeight, "Körperdaten", "Gewicht und Körperfett im Verlauf", onOpenBody)
+        MoreEntry(Icons.Filled.MonitorWeight, tr("Körperdaten", "Body data"), tr("Gewicht und Körperfett im Verlauf", "Weight and body fat over time"), onOpenBody)
         MoreEntry(Icons.Filled.Settings, stringResource(Res.string.nav_settings), stringResource(Res.string.more_settings_sub), onOpenSettings)
     }
 }

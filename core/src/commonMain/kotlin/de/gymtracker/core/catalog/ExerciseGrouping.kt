@@ -251,7 +251,7 @@ object ExerciseGrouping {
         if (labels.none { it in FREE_IMPLEMENTS.keys || it == "Band" || it == "Hantelscheibe" }) {
             implementLabel(equipment)?.let { labels.add(0, it) }
         }
-        return ExerciseVariant(station(equipment) + ":" + key(base), base, labels.joinToString(" · ").ifEmpty { "Standard" })
+        return ExerciseVariant(station(equipment) + ":" + key(base), base, labels.joinToString(" · ").ifEmpty { de.gymtracker.core.i18n.tr("Standard", "Default") })
     }
 
     private fun implementLabel(e: Equipment): String? = when (e) {

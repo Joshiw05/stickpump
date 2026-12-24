@@ -261,8 +261,10 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
             title = { Text(tr("Daten wiederherstellen?", "Restore data?")) },
             text = {
                 Text(
-                    "Alle aktuellen Daten werden durch die Sicherung ersetzt. Der jetzige Stand wird vorher als before-restore.zip " +
-                        tr("im App-Speicher abgelegt. Danach startet die App neu.", "in the app storage. The app then restarts."),
+                    tr(
+                        "Alle aktuellen Daten werden durch die Sicherung ersetzt. Der jetzige Stand wird vorher als before-restore.zip im App-Speicher abgelegt. Danach startet die App neu.",
+                        "All current data is replaced by the backup. The current state is first saved as before-restore.zip in the app storage. The app then restarts.",
+                    ),
                 )
             },
             confirmButton = {

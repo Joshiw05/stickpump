@@ -1,5 +1,7 @@
 package de.gymtracker.core.workout
 
+import de.gymtracker.core.i18n.AppLocale
+import de.gymtracker.core.i18n.groupedThousands
 import de.gymtracker.core.model.SetType
 import kotlin.math.abs
 import kotlin.math.floor
@@ -52,13 +54,13 @@ object NumberInput {
         var factor = 1L
         repeat(digits) { factor *= 10 }
         val scaled = floor(abs(value) * factor + 0.5).toLong()
-        val fraction = if (digits == 0) "" else "," + (scaled % factor).toString().padStart(digits, '0')
+        val fraction = if (digits == 0) "" else (if (AppLocale.isEnglish) "." else ",") + (scaled % factor).toString().padStart(digits, '0')
         return (if (value < 0) "-" else "") + scaled / factor + fraction
     }
 
     /** Ganze Zahl mit Tausenderpunkten: 2840 wird "2.840". */
     fun formatGrouped(value: Int): String =
-        (if (value < 0) "-" else "") + abs(value.toLong()).toString().reversed().chunked(3).joinToString(".").reversed()
+        value.groupedThousands()
 }
 
 object TimeFormat {
