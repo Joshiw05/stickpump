@@ -68,12 +68,7 @@ import de.gymtracker.ui.plans.ProgramBuilderScreen
 import de.gymtracker.ui.settings.GymEditScreen
 import de.gymtracker.ui.settings.GymsScreen
 import de.gymtracker.ui.settings.LandmarksScreen
-import de.gymtracker.ui.settings.LicensesScreen
-import de.gymtracker.ui.settings.SettingsScreen
-import de.gymtracker.ui.settings.CustomFoodsScreen
-import de.gymtracker.ui.settings.DataSettingsScreen
-import de.gymtracker.ui.settings.GeneralSettingsScreen
-import de.gymtracker.ui.settings.HealthSettingsScreen
+import de.gymtracker.ui.settings.sharedSettingsRoutes
 import de.gymtracker.ui.settings.TrainingSettingsScreen
 import de.gymtracker.ui.settings.VolumeSettingsScreen
 import de.gymtracker.ui.training.SessionDetailScreen
@@ -94,7 +89,6 @@ enum class TopLevelDestination(
     MORE("more", Res.string.nav_more, Icons.Filled.MoreHoriz),
     CALENDAR("calendar", Res.string.nav_calendar, Icons.Filled.CalendarMonth),
     EXERCISES("exercises/browse", Res.string.nav_exercises, Icons.Filled.Search),
-    SETTINGS("settings", Res.string.nav_settings, Icons.Filled.Settings),
 }
 
 /** Einträge in der unteren Leiste und die Routen, die sie als "aktiv" markieren. */
@@ -234,12 +228,7 @@ fun AppNav() {
             popExitTransition = { NavMotion.popExit(initialState.destination.route, targetState.destination.route) },
         ) {
             composable(TopLevelDestination.MORE.route) {
-                MoreScreen(
-                    onOpenExercises = { navController.navigate(TopLevelDestination.EXERCISES.route) },
-                    onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
-                    onOpenSettings = { navController.navigate(TopLevelDestination.SETTINGS.route) },
-                    onOpenBody = { navController.navigate("body") },
-                )
+                de.gymtracker.ui.settings.SettingsHub(navController, de.gymtracker.ui.nutrition.AppPart.WORKOUT)
             }
             composable("today/history") {
                 de.gymtracker.ui.training.HistoryScreen(
@@ -259,7 +248,7 @@ fun AppNav() {
                 ZoomTarget(this, ZOOM_WEIGHT) {
                     de.gymtracker.ui.body.BodyDataScreen(
                         onBack = { navController.popBackStack() },
-                        onOpenSettings = { navController.navigate(TopLevelDestination.SETTINGS.route) },
+                        onOpenSettings = { navController.navigate(TopLevelDestination.MORE.route) },
                         onOpenAnalysis = { navController.navigate("body/analysis") },
                     )
                 }
@@ -373,36 +362,12 @@ fun AppNav() {
                     showCreate = false,
                 )
             }
-            composable(TopLevelDestination.SETTINGS.route) {
-                SettingsScreen(
-                    onOpenGyms = { navController.navigate("settings/gyms") },
-                    onOpenTraining = { navController.navigate("settings/training") },
-                    onOpenVolume = { navController.navigate("settings/volume") },
-                    onOpenGeneral = { navController.navigate("settings/general") },
-                    onOpenData = { navController.navigate("settings/data") },
-                    onOpenHealth = { navController.navigate("settings/health") },
-                    onOpenLicenses = { navController.navigate("settings/licenses") },
-                    onOpenVersion = { navController.navigate("settings/version") },
-                    onOpenNutrition = { navController.navigate("settings/nutrition") },
-                    onOpenCustomFoods = { navController.navigate("settings/foods") },
-                    onOpenSupport = { navController.navigate("settings/support") },
-                )
-            }
             composable("settings/training") { TrainingSettingsScreen(onBack = { navController.popBackStack() }) }
             composable("settings/volume") {
                 VolumeSettingsScreen(onBack = { navController.popBackStack() }, onOpenLandmarks = { navController.navigate("settings/landmarks") })
             }
-            composable("settings/general") { GeneralSettingsScreen(onBack = { navController.popBackStack() }) }
-            composable("settings/data") { DataSettingsScreen(onBack = { navController.popBackStack() }) }
-            composable("settings/health") { HealthSettingsScreen(onBack = { navController.popBackStack() }) }
             composable("settings/landmarks") { LandmarksScreen(onBack = { navController.popBackStack() }) }
-            composable("settings/nutrition") {
-                de.gymtracker.ui.nutrition.NutritionSetupScreen(onCancel = { navController.popBackStack() }, onDone = { navController.popBackStack() })
-            }
-            composable("settings/foods") { CustomFoodsScreen(onBack = { navController.popBackStack() }) }
-            composable("settings/version") { de.gymtracker.ui.settings.VersionScreen(onBack = { navController.popBackStack() }) }
-            composable("settings/support") { de.gymtracker.ui.settings.SupportScreen(onBack = { navController.popBackStack() }) }
-            composable("settings/licenses") { LicensesScreen(onBack = { navController.popBackStack() }) }
+            sharedSettingsRoutes(navController)
             composable("settings/gyms") {
                 GymsScreen(
                     onOpen = { navController.navigate("settings/gyms/$it") },

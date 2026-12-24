@@ -910,3 +910,9 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Der Text endet an der Trennlinie `---`, die Dateiangaben darunter erscheinen nicht mehr.
 - Tests: `ReleaseTextTest`, `ReleaseNotesTest` (mit dem neuesten Abschnitt des CHANGELOG). Nie auf einem Gerät gelaufen.
 - 4.7.2 und 5.0.0 zeigen den rohen Text weiter, dort lässt es sich nicht mehr ändern.
+
+## Mehr-Tab zeigt direkt die Einstellungen, in Workout und Ernährung (nicht kompiliert in der Sandbox, Prüfung durch die CI)
+- Der Tab "Mehr" ist in beiden Bereichen die Einstellungs-Übersicht (`SettingsHub`, ein Code für beide). Kalender und Körperdaten entfallen dort (beide sind auf dem Dashboard immer erreichbar, auch ohne Daten).
+  Workout: Übungen, Gruppe "Training", Gruppe "App". Ernährung (neuer vierter Eintrag in der Leiste): Gruppe "Ernährung", Gruppe "App". Die Version steht unten, alle Abstände sind 12 dp.
+- `MoreScreen` und das Ziel `SETTINGS` entfallen. Die gemeinsamen Unterseiten registriert `sharedSettingsRoutes` für beide Navigationen.
+- Hinweis: Die Sandbox konnte die neuen Abhängigkeiten (Kotlin 2.3.21) nicht von Maven Central laden (404), deshalb ist weder kompiliert noch getestet. Tests angepasst: `NutritionFlowTest`, `EnglishRenderTest`, `AppFlowTest` (iOS).

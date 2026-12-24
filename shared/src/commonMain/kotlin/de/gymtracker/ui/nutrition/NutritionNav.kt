@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreHoriz
+import de.gymtracker.ui.common.stringResource
+import de.gymtracker.shared.resources.Res
+import de.gymtracker.shared.resources.nav_more
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -36,6 +40,7 @@ private const val TODAY = "nutrition/today"
 private const val COACH = "nutrition/coach"
 private const val SETUP = "nutrition/setup"
 private const val ADD = "nutrition/add"
+private const val MORE = "nutrition/more"
 
 /** Navigation der Ernährung: "Heute", zentrales Plus und "Coach". */
 @Composable
@@ -47,7 +52,7 @@ fun NutritionNav() {
 
     Scaffold(
         bottomBar = {
-            if (route == TODAY || route == COACH) {
+            if (route == TODAY || route == COACH || route == MORE) {
                 NavigationBar {
                     NavigationBarItem(
                         selected = route == TODAY,
@@ -67,6 +72,12 @@ fun NutritionNav() {
                         icon = { FloribaerHead() },
                         label = { Text("Coach") },
                     )
+                    NavigationBarItem(
+                        selected = route == MORE,
+                        onClick = { nav.navigate(MORE) { popUpTo(TODAY); launchSingleTop = true } },
+                        icon = { Icon(Icons.Filled.MoreHoriz, contentDescription = null) },
+                        label = { Text(stringResource(Res.string.nav_more), maxLines = 1) },
+                    )
                 }
             }
         },
@@ -74,6 +85,8 @@ fun NutritionNav() {
         NavHost(nav, startDestination = TODAY, modifier = Modifier.padding(padding)) {
             composable(TODAY) { TodayScreen(onAdd = ::add) }
             composable(COACH) { CoachScreen(onEditGoal = { nav.navigate(SETUP) { launchSingleTop = true } }) }
+            composable(MORE) { de.gymtracker.ui.settings.SettingsHub(nav, AppPart.NUTRITION) }
+            de.gymtracker.ui.settings.sharedSettingsRoutes(nav)
             composable(SETUP) { NutritionSetupScreen(onCancel = { nav.popBackStack() }, onDone = { nav.popBackStack() }) }
             composable(
                 "$ADD/{day}/{meal}",

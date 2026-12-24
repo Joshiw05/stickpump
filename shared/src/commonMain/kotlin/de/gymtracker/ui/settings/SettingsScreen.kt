@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.LunchDining
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.NewReleases
@@ -34,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.navigation.compose.composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -46,10 +48,13 @@ import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.data.settings.AppSettings
 import de.gymtracker.ui.common.AppCard
+import de.gymtracker.ui.nutrition.AppPart
 
 /** Einstellungen als Übersicht: Karten, die je eine Unterseite öffnen. */
 @Composable
 fun SettingsScreen(
+    area: AppPart,
+    onOpenExercises: () -> Unit,
     onOpenGyms: () -> Unit,
     onOpenTraining: () -> Unit,
     onOpenVolume: () -> Unit,
@@ -73,40 +78,39 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(tr("Einstellungen", "Settings"), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-        SettingsEntry(
-            Icons.Filled.NewReleases,
-            tr("Stickpump $current (${de.gymtracker.core.release.Changelog.channelOf(current).label})", "Stickpump $current (${de.gymtracker.core.release.Changelog.channelOf(current).label})"),
-            tr("Versionsübersicht und Patchnotes", "Version overview and patch notes"),
-            onOpenVersion,
-        )
+        if (area == AppPart.WORKOUT) {
+            SettingsEntry(Icons.Filled.Search, tr("Übungen", "Exercises"), tr("Übungen und Geräte durchsuchen", "Browse exercises and equipment"), onOpenExercises)
 
-        GroupTitle(tr("Training", "Workout"))
-        SettingsEntry(Icons.Filled.FitnessCenter, tr("Gym-Profile", "Gym profiles"), tr("Equipment, Scheiben, Hanteln, Gewichtsstapel", "Equipment, plates, dumbbells, weight stacks"), onOpenGyms)
-        SettingsEntry(
-            Icons.Filled.Timer,
-            tr("Training und Timer", "Workout and timer"),
-            tr("RIR ${if (settings.showRir) "an" else "aus"}, Standardpause ${formatSeconds(settings.restSeconds)}", "RIR ${if (settings.showRir) "on" else "off"}, default rest ${formatSeconds(settings.restSeconds)}"),
-            onOpenTraining,
-        )
-        SettingsEntry(
-            Icons.Filled.BarChart,
-            tr("Volumen", "Volume"),
-            tr("Nebenmuskel-Faktor ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}, Richtwerte", "Secondary muscle factor ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}, guidelines"),
-            onOpenVolume,
-        )
+            GroupTitle(tr("Training", "Workout"))
+            SettingsEntry(Icons.Filled.FitnessCenter, tr("Gym-Profile", "Gym profiles"), tr("Equipment, Scheiben, Hanteln, Gewichtsstapel", "Equipment, plates, dumbbells, weight stacks"), onOpenGyms)
+            SettingsEntry(
+                Icons.Filled.Timer,
+                tr("Training und Timer", "Workout and timer"),
+                tr("RIR ${if (settings.showRir) "an" else "aus"}, Standardpause ${formatSeconds(settings.restSeconds)}", "RIR ${if (settings.showRir) "on" else "off"}, default rest ${formatSeconds(settings.restSeconds)}"),
+                onOpenTraining,
+            )
+            SettingsEntry(
+                Icons.Filled.BarChart,
+                tr("Volumen", "Volume"),
+                tr("Nebenmuskel-Faktor ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}, Richtwerte", "Secondary muscle factor ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}, guidelines"),
+                onOpenVolume,
+            )
 
-        GroupTitle(tr("Ernährung", "Nutrition"))
-        SettingsEntry(Icons.Filled.Restaurant, tr("Angaben und Ziel", "Details and goal"), nutrition ?: tr("Noch nicht eingerichtet", "Not set up yet"), onOpenNutrition)
-        SettingsEntry(
-            Icons.Filled.LunchDining,
-            tr("Eigene Lebensmittel", "Custom foods"),
-            when (customFoods) {
-                null -> tr("Exportieren", "Export")
-                0 -> tr("Noch keine angelegt", "None created yet")
-                else -> tr("$customFoods angelegt, exportieren", "$customFoods created, export")
-            },
-            onOpenCustomFoods,
-        )
+        } else {
+            GroupTitle(tr("Ernährung", "Nutrition"))
+            SettingsEntry(Icons.Filled.Restaurant, tr("Angaben und Ziel", "Details and goal"), nutrition ?: tr("Noch nicht eingerichtet", "Not set up yet"), onOpenNutrition)
+            SettingsEntry(
+                Icons.Filled.LunchDining,
+                tr("Eigene Lebensmittel", "Custom foods"),
+                when (customFoods) {
+                    null -> tr("Exportieren", "Export")
+                    0 -> tr("Noch keine angelegt", "None created yet")
+                    else -> tr("$customFoods angelegt, exportieren", "$customFoods created, export")
+                },
+                onOpenCustomFoods,
+            )
+
+        }
 
         GroupTitle(tr("App", "App"))
         SettingsEntry(
@@ -126,6 +130,13 @@ fun SettingsScreen(
             )
         }
         SettingsEntry(Icons.Filled.Info, tr("Lizenzen und Quellen", "Licenses and sources"), tr("Übungsdaten, Körperkarte und verwendete Bibliotheken", "Exercise data, body map and libraries used"), onOpenLicenses)
+        SettingsEntry(
+            Icons.Filled.NewReleases,
+            tr("Stickpump $current (${de.gymtracker.core.release.Changelog.channelOf(current).label})", "Stickpump $current (${de.gymtracker.core.release.Changelog.channelOf(current).label})"),
+            tr("Versionsübersicht und Patchnotes", "Version overview and patch notes"),
+            onOpenVersion,
+        )
+
 
         Text(
             tr("Eigene Lizenz: privates Projekt. Die Anzeige der Level und Volumen-Bereiche sind grobe Richtwerte, keine Trainingsberatung.", "Own license: private project. The displayed levels and volume ranges are rough guidelines, not training advice."),
@@ -141,7 +152,7 @@ private fun GroupTitle(text: String) {
         text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+        modifier = Modifier.semantics { heading() },
     )
 }
 
@@ -204,4 +215,40 @@ internal fun Stepper(
             Icon(Icons.Filled.Add, tr("$label erhöhen", "Increase $label"))
         }
     }
+}
+
+
+/** Einstellungs-Übersicht samt Navigation, für beide Bereiche gleich; nur die Gruppe des Bereichs wechselt. */
+@Composable
+fun SettingsHub(nav: androidx.navigation.NavController, area: AppPart) {
+    SettingsScreen(
+        area = area,
+        onOpenExercises = { nav.navigate("exercises/browse") },
+        onOpenGyms = { nav.navigate("settings/gyms") },
+        onOpenTraining = { nav.navigate("settings/training") },
+        onOpenVolume = { nav.navigate("settings/volume") },
+        onOpenGeneral = { nav.navigate("settings/general") },
+        onOpenData = { nav.navigate("settings/data") },
+        onOpenHealth = { nav.navigate("settings/health") },
+        onOpenLicenses = { nav.navigate("settings/licenses") },
+        onOpenVersion = { nav.navigate("settings/version") },
+        onOpenNutrition = { nav.navigate("settings/nutrition") },
+        onOpenCustomFoods = { nav.navigate("settings/foods") },
+        onOpenSupport = { nav.navigate("settings/support") },
+    )
+}
+
+/** Unterseiten der Einstellungen, die beide Bereiche teilen. */
+fun androidx.navigation.NavGraphBuilder.sharedSettingsRoutes(nav: androidx.navigation.NavController) {
+    val back = { nav.popBackStack(); Unit }
+    composable("settings/general") { GeneralSettingsScreen(onBack = back) }
+    composable("settings/data") { DataSettingsScreen(onBack = back) }
+    composable("settings/health") { HealthSettingsScreen(onBack = back) }
+    composable("settings/nutrition") {
+        de.gymtracker.ui.nutrition.NutritionSetupScreen(onCancel = back, onDone = back)
+    }
+    composable("settings/foods") { CustomFoodsScreen(onBack = back) }
+    composable("settings/version") { VersionScreen(onBack = back) }
+    composable("settings/support") { SupportScreen(onBack = back) }
+    composable("settings/licenses") { LicensesScreen(onBack = back) }
 }
