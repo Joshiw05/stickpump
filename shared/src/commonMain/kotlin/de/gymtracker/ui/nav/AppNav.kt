@@ -1,5 +1,7 @@
 package de.gymtracker.ui.nav
 
+import de.gymtracker.core.i18n.tr
+
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
@@ -156,7 +158,7 @@ fun AppNav() {
         StartWorkoutSheet(
             choices = StartChoices.build(r?.id, r?.name, nextDay),
             programName = nextDay?.program?.name,
-            weekLabel = nextDay?.let { "Woche ${it.weekNumber} von ${it.totalWeeks}" },
+            weekLabel = nextDay?.let { tr("Woche ${it.weekNumber} von ${it.totalWeeks}", "Week ${it.weekNumber} of ${it.totalWeeks}") },
             onDismiss = { showStart = false },
             onPick = { choice ->
                 showStart = false

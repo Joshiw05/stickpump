@@ -159,9 +159,9 @@ class DriveBackupFolder(
         throw BackupException(
             when (code) {
                 401 -> tr("Google Drive hat die Anmeldung abgelehnt. Bitte in den Einstellungen erneut mit Google verbinden.", "Google Drive rejected the sign-in. Please reconnect with Google in Settings.")
-                403 -> "Google Drive verweigert den Zugriff${detail?.let { ": $it" }.orEmpty()}. Ist die Drive API im Google-Projekt aktiviert und der Speicher nicht voll?"
+                403 -> tr("Google Drive verweigert den Zugriff${detail?.let { ": $it" }.orEmpty()}. Ist die Drive API im Google-Projekt aktiviert und der Speicher nicht voll?", "Google Drive denies access${detail?.let { ": $it" }.orEmpty()}. Is the Drive API enabled in the Google project and the storage not full?")
                 404 -> tr("Die Sicherungsdatei existiert in Google Drive nicht (mehr).", "The backup file no longer exists in Google Drive.")
-                else -> "Google Drive meldet Fehler $code${detail?.let { ": $it" }.orEmpty()}."
+                else -> tr("Google Drive meldet Fehler $code${detail?.let { ": $it" }.orEmpty()}.", "Google Drive reports error $code${detail?.let { ": $it" }.orEmpty()}.")
             },
         )
     }

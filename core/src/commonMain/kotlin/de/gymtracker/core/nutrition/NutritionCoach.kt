@@ -1,5 +1,7 @@
 package de.gymtracker.core.nutrition
 
+import de.gymtracker.core.i18n.AppLocale
+import de.gymtracker.core.i18n.groupedThousands
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.health.BodyComparisons
 import de.gymtracker.core.health.BodyDay
@@ -167,11 +169,11 @@ object NutritionCoach {
         var factor = 1L
         repeat(digits) { factor *= 10 }
         val n = (abs(v) * factor).roundToLong()
-        return (if (v < 0 && n > 0) "-" else "") + "${n / factor},${(n % factor).toString().padStart(digits, '0')}"
+        return (if (v < 0 && n > 0) "-" else "") + "${n / factor}${if (AppLocale.isEnglish) "." else ","}${(n % factor).toString().padStart(digits, '0')}"
     }
 
     private fun kcal(v: Double): String {
         val n = (v / 10).roundToLong() * 10
-        return (if (n >= 1000) "${n / 1000}.${(n % 1000).toString().padStart(3, '0')}" else "$n") + " kcal"
+        return n.toInt().groupedThousands() + " kcal"
     }
 }

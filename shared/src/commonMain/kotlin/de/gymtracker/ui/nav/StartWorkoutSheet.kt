@@ -1,5 +1,7 @@
 package de.gymtracker.ui.nav
 
+import de.gymtracker.core.i18n.tr
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -40,7 +42,7 @@ fun StartWorkoutSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 12.dp)) {
             Text(
-                "Training starten",
+                tr("Training starten", "Start workout"),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
@@ -48,13 +50,13 @@ fun StartWorkoutSheet(
             val running = choices.filterIsInstance<StartChoice.Continue>().firstOrNull()
             if (running != null) {
                 Row(
-                    headline = "Laufendes Training fortsetzen",
+                    headline = tr("Laufendes Training fortsetzen", "Resume running workout"),
                     supporting = running.name.ifBlank { null },
                     icon = { Icon(Icons.Filled.PlayArrow, null, tint = MaterialTheme.colorScheme.primary) },
                     onClick = { onPick(running) },
                 )
                 Text(
-                    "Ein anderes Training kannst du starten, sobald das laufende beendet oder verworfen ist.",
+                    tr("Ein anderes Training kannst du starten, sobald das laufende beendet oder verworfen ist.", "You can start another workout once the running one is finished or discarded."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
@@ -72,7 +74,7 @@ fun StartWorkoutSheet(
                 days.forEach { d ->
                     Row(
                         headline = d.dayName,
-                        supporting = if (d.isNext) "Als Nächstes dran" else null,
+                        supporting = if (d.isNext) tr("Als Nächstes dran", "Up next") else null,
                         icon = {
                             Icon(
                                 Icons.Filled.FitnessCenter,
@@ -86,13 +88,13 @@ fun StartWorkoutSheet(
                 HorizontalDivider(Modifier.padding(vertical = 4.dp))
             }
             Row(
-                headline = "Freies Training",
-                supporting = "Ohne Plan, Übungen selbst hinzufügen",
+                headline = tr("Freies Training", "Free workout"),
+                supporting = tr("Ohne Plan, Übungen selbst hinzufügen", "No plan, add exercises yourself"),
                 icon = { Icon(Icons.Filled.Add, null) },
                 onClick = { onPick(StartChoice.Free) },
             )
             Row(
-                headline = if (days.isEmpty()) "Plan anlegen oder aktivieren" else "Anderen Plan wählen",
+                headline = if (days.isEmpty()) tr("Plan anlegen oder aktivieren", "Create or activate a plan") else tr("Anderen Plan wählen", "Choose another plan"),
                 supporting = null,
                 icon = { Icon(Icons.AutoMirrored.Filled.List, null) },
                 onClick = onOpenPlans,

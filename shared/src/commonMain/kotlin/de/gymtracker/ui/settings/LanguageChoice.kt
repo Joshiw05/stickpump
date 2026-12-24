@@ -42,11 +42,26 @@ fun LanguageChoice(modifier: Modifier = Modifier, viewModel: SettingsViewModel =
     }
     if (restart) {
         val english = selected == AppLanguage.EN
-        AlertDialog(
-            onDismissRequest = viewModel::restartApp,
-            title = { Text(if (english) "Language changed" else "Sprache geändert") },
-            text = { Text(if (english) "Stickpump restarts now to switch to English." else "Stickpump startet jetzt neu und wechselt auf Deutsch.") },
-            confirmButton = { TextButton(onClick = viewModel::restartApp) { Text(if (english) "Restart" else "Neu starten") } },
-        )
+        if (viewModel.restartsProcess) {
+            AlertDialog(
+                onDismissRequest = viewModel::restartApp,
+                title = { Text(if (english) "Language changed" else "Sprache geändert") },
+                text = { Text(if (english) "Stickpump restarts now to switch to English." else "Stickpump startet jetzt neu und wechselt auf Deutsch.") },
+                confirmButton = { TextButton(onClick = viewModel::restartApp) { Text(if (english) "Restart" else "Neu starten") } },
+            )
+        } else {
+            // iOS erlaubt keinen Neustart durch die App: Die Wahl ist gespeichert und gilt beim nächsten Öffnen.
+            AlertDialog(
+                onDismissRequest = { restart = false },
+                title = { Text(if (english) "Language changed" else "Sprache geändert") },
+                text = {
+                    Text(
+                        if (english) "Close Stickpump completely (swipe it away in the app switcher) and open it again to switch to English."
+                        else "Schließe Stickpump ganz (im App-Wechsler nach oben wischen) und öffne die App neu, um auf Deutsch zu wechseln.",
+                    )
+                },
+                confirmButton = { TextButton(onClick = { restart = false }) { Text("OK") } },
+            )
+        }
     }
 }

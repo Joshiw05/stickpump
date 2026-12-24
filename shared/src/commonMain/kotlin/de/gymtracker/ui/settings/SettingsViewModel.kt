@@ -116,6 +116,9 @@ class SettingsViewModel(
 
     fun restartApp() { backup.restartApp() }
 
+    /** Android startet für einen Sprachwechsel neu, unter iOS muss die App ganz geschlossen werden. */
+    val restartsProcess: Boolean get() = backup.restartsProcess
+
     // CSV-Export und Import (Strong, Hevy)
 
     fun exportCsv(target: PickedFile) {
