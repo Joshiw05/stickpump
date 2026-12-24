@@ -79,3 +79,15 @@ img.pp{border-radius:var(--space-lg)}
 .cmp tbody th{font-weight:600;color:var(--color-ink)}
 .cmp td{color:var(--color-ink-2)}
 @media (max-width:640px){.cmp{min-width:34rem}}
+
+/* rhythm on text pages */
+main>*{margin-block:0}
+main>*+*{margin-top:var(--space-md)}
+main>h1{margin-bottom:var(--space-lg)}
+main>h1+p{margin-top:0}
+main>h2{margin-top:var(--space-3xl)}
+main>h2+*,main>h3+*{margin-top:var(--space-sm)}
+main>h3{margin-top:var(--space-xl)}
+main>p:has(>.btn),main>p:has(>img.pp){margin-top:var(--space-xl)}
+main>p:has(>.btn)+*,main>p:has(>img.pp)+*{margin-top:var(--space-xl)}
+main>p:has(>.btn){display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-md) var(--space-lg);max-width:none}
