@@ -31,6 +31,7 @@ import androidx.navigation.navArgument
 import de.gymtracker.core.nutrition.Meal
 import de.gymtracker.core.time.today
 import de.gymtracker.ui.common.FloribaerHead
+import de.gymtracker.ui.settings.sharedSettingsRoutes
 import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -86,7 +87,7 @@ fun NutritionNav() {
             composable(TODAY) { TodayScreen(onAdd = ::add) }
             composable(COACH) { CoachScreen(onEditGoal = { nav.navigate(SETUP) { launchSingleTop = true } }) }
             composable(MORE) { de.gymtracker.ui.settings.SettingsHub(nav, AppPart.NUTRITION) }
-            de.gymtracker.ui.settings.sharedSettingsRoutes(nav)
+            sharedSettingsRoutes(nav)
             composable(SETUP) { NutritionSetupScreen(onCancel = { nav.popBackStack() }, onDone = { nav.popBackStack() }) }
             composable(
                 "$ADD/{day}/{meal}",
