@@ -215,7 +215,7 @@ fun HealthSection(vm: HealthViewModel = appViewModel()) {
     }
     LaunchedEffect(Unit) { vm.refresh() }
 
-    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val status = when (ui.availability) {
             HcAvailability.UNAVAILABLE -> tr("$name ist auf diesem Gerät nicht verfügbar.", "$name is not available on this device.")
             HcAvailability.UPDATE_REQUIRED -> tr("$name muss aktualisiert oder installiert werden.", "$name needs to be updated or installed.")
@@ -254,38 +254,20 @@ fun HealthSection(vm: HealthViewModel = appViewModel()) {
             }
             if (syncing) CircularProgressIndicator(Modifier.padding(start = 4.dp).semantics { contentDescription = tr("Läuft", "Running") })
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f)) {
-                Text(tr("Körpergewicht aus $name übernehmen", "Import body weight from $name"), style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    tr("Setzt das Gewicht für die Levels auf die neueste Messung. Eine neuere manuelle Eingabe wird nie überschrieben.", "Sets the weight for levels to the latest measurement. A newer manual entry is never overwritten."),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            de.gymtracker.ui.common.StickSwitch(checked = adopt, onCheckedChange = vm::setAdopt)
-        }
+        SwitchRow(
+            tr("Gewicht übernehmen", "Import body weight"),
+            tr("Neueste Messung für die Levels. Neuere manuelle Eingaben bleiben.", "Latest measurement for the levels. Newer manual entries stay."),
+            adopt, vm::setAdopt,
+        )
         if (ui.availability == HcAvailability.AVAILABLE) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Text(tr("Trainings nach $name schreiben", "Write workouts to $name"), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        tr("Jedes beendete Training erscheint dort als Krafttraining mit Name, Start und Ende (ohne Sätze). ", "Every finished workout appears there as strength training with name, start and end (without sets). ") +
-                            tr("Beim Einschalten werden die letzten ${HealthWorkoutExporter.BACKFILL_DAYS} Tage übertragen.", "When you switch it on, the last ${HealthWorkoutExporter.BACKFILL_DAYS} days are transferred."),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                de.gymtracker.ui.common.StickSwitch(
-                    checked = writeWorkouts && ui.writePermitted,
-                    onCheckedChange = { on ->
-                        if (on && !ui.writePermitted) writeLauncher(vm.allPermissions) else vm.setWriteWorkouts(on)
-                    },
-                )
-            }
+            SwitchRow(
+                tr("Trainings schreiben", "Write workouts"),
+                tr("Als Krafttraining mit Start und Ende, ohne Sätze. Beim Einschalten die letzten ${HealthWorkoutExporter.BACKFILL_DAYS} Tage.", "As strength training with start and end, without sets. When switching on, the last ${HealthWorkoutExporter.BACKFILL_DAYS} days."),
+                writeWorkouts && ui.writePermitted,
+            ) { on -> if (on && !ui.writePermitted) writeLauncher(vm.allPermissions) else vm.setWriteWorkouts(on) }
         }
         Text(
-            tr("Gelesene Daten bleiben auf dem Gerät. Zum Trennen: ${platform.healthRevokePath} (Zugriff entziehen).", "Data that is read stays on the device. To disconnect: ${platform.healthRevokePath} (revoke access)."),
+            tr("Daten bleiben auf dem Gerät. Trennen: ${platform.healthRevokePath}.", "Data stays on the device. Disconnect: ${platform.healthRevokePath}."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

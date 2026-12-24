@@ -65,7 +65,7 @@ fun BackupReminderCard(store: AutoBackupStore, viewModel: SettingsViewModel = ap
 @Composable
 fun BackupReminderSection(store: AutoBackupStore) {
     val config by store.config.collectAsState()
-    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             tr(
                 "Eine Web-App darf auf dem iPhone nicht selbst in einen Ordner sichern. Stickpump erinnert dich deshalb im Dashboard. Löschst du das Symbol vom Home-Bildschirm, löscht iOS auch die Daten.",
