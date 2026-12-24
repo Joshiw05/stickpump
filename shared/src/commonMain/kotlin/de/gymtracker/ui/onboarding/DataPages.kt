@@ -46,6 +46,7 @@ internal fun HealthPage(viewModel: OnboardingViewModel) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    de.gymtracker.ui.training.StepsGoalCard(name)
     when {
         result == null -> Button(onClick = setup, modifier = Modifier.fillMaxWidth()) { Text(tr("Mit $name verbinden", "Connect to $name")) }
         result?.available == false -> Text(
