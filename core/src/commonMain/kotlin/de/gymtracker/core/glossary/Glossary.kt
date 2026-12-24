@@ -1,5 +1,7 @@
 package de.gymtracker.core.glossary
 
+import de.gymtracker.core.i18n.tr
+
 /** Fachbegriff mit kurzer, alltagstauglicher Erklärung (höchstens zwei Sätze). */
 data class Term(val title: String, val text: String)
 
@@ -8,30 +10,30 @@ data class Term(val title: String, val text: String)
  * Die Texte sind eigene Formulierungen, bewusst knapp und ohne Fachjargon.
  */
 enum class GlossaryTerm(val term: Term) {
-    RIR(Term("RIR (Reps in Reserve)", "Wie viele saubere Wiederholungen du am Satzende noch geschafft hättest. RIR 0 heißt: keine einzige mehr möglich, RIR 2: noch zwei.")),
-    DELOAD(Term("Deload", "Eine leichtere Woche mit weniger Gewicht und weniger Sätzen. Sie hilft, sich zu erholen, wenn du dich nach mehreren harten Wochen ausgelaugt fühlst.")),
-    DOUBLE_PROGRESSION(Term("Doppelte Progression", "Erst die Wiederholungen steigern, bis du in allen Sätzen das obere Ende des Bereichs schaffst. Dann das Gewicht erhöhen und wieder unten im Bereich anfangen.")),
-    LINEAR(Term("Lineare Progression", "Jedes Training ein kleines Stück mehr Gewicht, solange die Wiederholungen klappen. Funktioniert vor allem am Anfang und bei Grundübungen.")),
-    RIR_AUTOREGULATED(Term("RIR-geregelt", "Das Gewicht richtet sich danach, wie schwer sich die Sätze anfühlen. War der RIR höher als geplant, geht es hoch, war er niedriger, bleibt oder sinkt es.")),
-    REP_RANGE(Term("Wiederholungsbereich", "Die Spanne an Wiederholungen pro Satz, z. B. 8–12. Wähle das Gewicht so, dass du innerhalb dieser Spanne bleibst.")),
-    REST(Term("Satzpause", "Die Pause zwischen zwei Sätzen. Schwere Grundübungen brauchen meist 2–3 Minuten, kleine Übungen 1–2 Minuten.")),
-    SUPERSET(Term("Supersatz", "Zwei Übungen direkt nacheinander, erst danach Pause. Spart Zeit, am besten mit Übungen für unterschiedliche Muskeln.")),
-    DROP_SET(Term("Drop-Satz", "Nach dem Satz sofort das Gewicht reduzieren und ohne Pause weitermachen. Eine Intensitätstechnik für das Ende einer Übung.")),
-    WARMUP(Term("Aufwärmsätze", "Leichtere Sätze vor den Arbeitssätzen, um Gelenke und Technik vorzubereiten. Sie zählen nicht zum Trainingsvolumen.")),
-    WORKING_SET(Term("Arbeitssatz", "Ein Satz, der wirklich fordert, also nah am Muskelversagen. Nur diese Sätze zählen fürs Volumen.")),
-    PARTIAL_REPS(Term("Teilwiederholungen", "Wiederholungen ohne vollen Bewegungsumfang, meist wenn volle nicht mehr gehen. Sie werden getrennt von vollen Wiederholungen gezählt.")),
-    VOLUME(Term("Volumen", "Wie viel du trainierst: hier meist die Zahl harter Arbeitssätze pro Muskel und Woche. Gewicht mal Wiederholungen heißt Tonnage.")),
-    E1RM(Term("Geschätztes 1RM", "Das Gewicht, das du vermutlich genau einmal schaffen würdest, hochgerechnet aus deinen Sätzen. Gut, um Fortschritt über verschiedene Wiederholungszahlen zu vergleichen.")),
-    PERIODIZATION(Term("Periodisierung", "Die Planung, wie sich Gewicht, Wiederholungen und Anstrengung über mehrere Wochen verändern. So bleibt der Fortschritt planbar.")),
-    PROGRESSIVE_OVERLOAD(Term("Progressive Overload", "Mit der Zeit mehr leisten: mehr Gewicht, mehr Wiederholungen oder mehr Sätze. Das ist der wichtigste Reiz für Kraft und Muskelaufbau.")),
-    HYPERTROPHY(Term("Hypertrophie", "Muskelaufbau. Typisch sind mittlere Wiederholungen (etwa 6–15) mit Sätzen nah am Muskelversagen.")),
-    STRENGTH(Term("Kraft", "Ziel ist, schwerere Gewichte zu bewegen. Typisch sind wenige Wiederholungen (etwa 3–6) und längere Pausen.")),
-    POWERBUILDING(Term("Kraft + Hypertrophie", "Kombination: schwere Grundübungen für Kraft, dazu Übungen mit mehr Wiederholungen für Muskelaufbau.")),
-    SPLIT(Term("Split", "Wie die Muskelgruppen auf die Trainingstage verteilt werden, z. B. Ganzkörper, Ober-/Unterkörper oder Push/Pull/Beine.")),
-    COMPOUND(Term("Grundübung", "Eine Übung über mehrere Gelenke, die viele Muskeln gleichzeitig trainiert, z. B. Kniebeuge, Bankdrücken oder Rudern.")),
-    ISOLATION(Term("Isolationsübung", "Eine Übung über ein Gelenk für einen Muskel, z. B. Bizepscurl oder Beinstrecker.")),
-    FOCUS(Term("Fokus-Muskeln", "Muskeln, die mehr Sätze pro Woche bekommen als der Rest, weil du sie gezielt verbessern willst.")),
-    EXPERIENCE(Term("Trainingserfahrung", "Anfänger bekommen einfache, geführte Übungen und etwas weniger Volumen. Fortgeschrittene bekommen freie Grundübungen, mehr Volumen und Wellen-Periodisierung.")),
-    TRAINING_MAX(Term("Trainingsmaximum", "Ein etwas vorsichtigeres 1RM, meist rund 90 % deines echten Maximums. Die Prozentangaben im Kraftblock beziehen sich darauf.")),
-    TRAINING_LEVEL(Term("Stärke-Level", "Grobe Einordnung deiner Kraft je Muskelgruppe im Verhältnis zum Körpergewicht. Ein Richtwert, kein Wettkampfmaßstab.")),
+    RIR(Term(tr("RIR (Reps in Reserve)", "RIR (Reps in Reserve)"), tr("Wie viele saubere Wiederholungen du am Satzende noch geschafft hättest. RIR 0 heißt: keine einzige mehr möglich, RIR 2: noch zwei.", "How many clean reps you could still have done at the end of a set. RIR 0 means: not a single one more possible, RIR 2: two more."))),
+    DELOAD(Term(tr("Deload", "Deload"), tr("Eine leichtere Woche mit weniger Gewicht und weniger Sätzen. Sie hilft, sich zu erholen, wenn du dich nach mehreren harten Wochen ausgelaugt fühlst.", "A lighter week with less weight and fewer sets. It helps you recover when you feel worn out after several hard weeks."))),
+    DOUBLE_PROGRESSION(Term(tr("Doppelte Progression", "Double progression"), tr("Erst die Wiederholungen steigern, bis du in allen Sätzen das obere Ende des Bereichs schaffst. Dann das Gewicht erhöhen und wieder unten im Bereich anfangen.", "First increase the reps until you reach the top of the range in all sets. Then increase the weight and start at the bottom of the range again."))),
+    LINEAR(Term(tr("Lineare Progression", "Linear progression"), tr("Jedes Training ein kleines Stück mehr Gewicht, solange die Wiederholungen klappen. Funktioniert vor allem am Anfang und bei Grundübungen.", "A little more weight every workout as long as the reps work out. Works mainly at the beginning and for compound lifts."))),
+    RIR_AUTOREGULATED(Term(tr("RIR-geregelt", "RIR-regulated"), tr("Das Gewicht richtet sich danach, wie schwer sich die Sätze anfühlen. War der RIR höher als geplant, geht es hoch, war er niedriger, bleibt oder sinkt es.", "The weight depends on how hard the sets feel. If RIR was higher than planned the weight goes up; if it was lower it stays or goes down."))),
+    REP_RANGE(Term(tr("Wiederholungsbereich", "Rep range"), tr("Die Spanne an Wiederholungen pro Satz, z. B. 8–12. Wähle das Gewicht so, dass du innerhalb dieser Spanne bleibst.", "The span of reps per set, e.g. 8–12. Choose the weight so you stay within this range."))),
+    REST(Term(tr("Satzpause", "Rest between sets"), tr("Die Pause zwischen zwei Sätzen. Schwere Grundübungen brauchen meist 2–3 Minuten, kleine Übungen 1–2 Minuten.", "The rest between two sets. Heavy compound lifts usually need 2–3 minutes, small exercises 1–2 minutes."))),
+    SUPERSET(Term(tr("Supersatz", "Superset"), tr("Zwei Übungen direkt nacheinander, erst danach Pause. Spart Zeit, am besten mit Übungen für unterschiedliche Muskeln.", "Two exercises back to back, rest only afterwards. Saves time, best with exercises for different muscles."))),
+    DROP_SET(Term(tr("Drop-Satz", "Drop set"), tr("Nach dem Satz sofort das Gewicht reduzieren und ohne Pause weitermachen. Eine Intensitätstechnik für das Ende einer Übung.", "Reduce the weight right after the set and carry on without rest. An intensity technique for the end of an exercise."))),
+    WARMUP(Term(tr("Aufwärmsätze", "Warm-up sets"), tr("Leichtere Sätze vor den Arbeitssätzen, um Gelenke und Technik vorzubereiten. Sie zählen nicht zum Trainingsvolumen.", "Lighter sets before the working sets to prepare joints and technique. They do not count toward training volume."))),
+    WORKING_SET(Term(tr("Arbeitssatz", "Working set"), tr("Ein Satz, der wirklich fordert, also nah am Muskelversagen. Nur diese Sätze zählen fürs Volumen.", "A set that is really demanding, i.e. close to muscle failure. Only these sets count toward volume."))),
+    PARTIAL_REPS(Term(tr("Teilwiederholungen", "Partial reps"), tr("Wiederholungen ohne vollen Bewegungsumfang, meist wenn volle nicht mehr gehen. Sie werden getrennt von vollen Wiederholungen gezählt.", "Reps without the full range of motion, usually when full ones are no longer possible. They are counted separately from full reps."))),
+    VOLUME(Term(tr("Volumen", "Volume"), tr("Wie viel du trainierst: hier meist die Zahl harter Arbeitssätze pro Muskel und Woche. Gewicht mal Wiederholungen heißt Tonnage.", "How much you train: here mostly the number of hard working sets per muscle per week. Weight times reps is called tonnage."))),
+    E1RM(Term(tr("Geschätztes 1RM", "Estimated 1RM"), tr("Das Gewicht, das du vermutlich genau einmal schaffen würdest, hochgerechnet aus deinen Sätzen. Gut, um Fortschritt über verschiedene Wiederholungszahlen zu vergleichen.", "The weight you could probably lift exactly once, extrapolated from your sets. Good for comparing progress across different rep counts."))),
+    PERIODIZATION(Term(tr("Periodisierung", "Periodization"), tr("Die Planung, wie sich Gewicht, Wiederholungen und Anstrengung über mehrere Wochen verändern. So bleibt der Fortschritt planbar.", "The planning of how weight, reps and effort change over several weeks. That keeps progress plannable."))),
+    PROGRESSIVE_OVERLOAD(Term(tr("Progressive Overload", "Progressive overload"), tr("Mit der Zeit mehr leisten: mehr Gewicht, mehr Wiederholungen oder mehr Sätze. Das ist der wichtigste Reiz für Kraft und Muskelaufbau.", "Doing more over time: more weight, more reps or more sets. This is the most important stimulus for strength and muscle growth."))),
+    HYPERTROPHY(Term(tr("Hypertrophie", "Hypertrophy"), tr("Muskelaufbau. Typisch sind mittlere Wiederholungen (etwa 6–15) mit Sätzen nah am Muskelversagen.", "Muscle building. Typical are medium reps (about 6–15) with sets close to muscle failure."))),
+    STRENGTH(Term(tr("Kraft", "Strength"), tr("Ziel ist, schwerere Gewichte zu bewegen. Typisch sind wenige Wiederholungen (etwa 3–6) und längere Pausen.", "The aim is to move heavier weights. Typical are few reps (about 3–6) and longer rests."))),
+    POWERBUILDING(Term(tr("Kraft + Hypertrophie", "Strength + hypertrophy"), tr("Kombination: schwere Grundübungen für Kraft, dazu Übungen mit mehr Wiederholungen für Muskelaufbau.", "A combination: heavy compound lifts for strength, plus exercises with more reps for muscle building."))),
+    SPLIT(Term(tr("Split", "Split"), tr("Wie die Muskelgruppen auf die Trainingstage verteilt werden, z. B. Ganzkörper, Ober-/Unterkörper oder Push/Pull/Beine.", "How the muscle groups are spread across the training days, e.g. full body, upper/lower or push/pull/legs."))),
+    COMPOUND(Term(tr("Grundübung", "Compound lift"), tr("Eine Übung über mehrere Gelenke, die viele Muskeln gleichzeitig trainiert, z. B. Kniebeuge, Bankdrücken oder Rudern.", "An exercise across several joints that trains many muscles at once, e.g. squat, bench press or rows."))),
+    ISOLATION(Term(tr("Isolationsübung", "Isolation exercise"), tr("Eine Übung über ein Gelenk für einen Muskel, z. B. Bizepscurl oder Beinstrecker.", "An exercise across one joint for one muscle, e.g. biceps curl or leg extension."))),
+    FOCUS(Term(tr("Fokus-Muskeln", "Focus muscles"), tr("Muskeln, die mehr Sätze pro Woche bekommen als der Rest, weil du sie gezielt verbessern willst.", "Muscles that get more sets per week than the rest because you want to improve them specifically."))),
+    EXPERIENCE(Term(tr("Trainingserfahrung", "Training experience"), tr("Anfänger bekommen einfache, geführte Übungen und etwas weniger Volumen. Fortgeschrittene bekommen freie Grundübungen, mehr Volumen und Wellen-Periodisierung.", "Beginners get simple, guided exercises and slightly less volume. Advanced lifters get free compound lifts, more volume and wave periodization."))),
+    TRAINING_MAX(Term(tr("Trainingsmaximum", "Training max"), tr("Ein etwas vorsichtigeres 1RM, meist rund 90 % deines echten Maximums. Die Prozentangaben im Kraftblock beziehen sich darauf.", "A slightly more cautious 1RM, usually around 90 % of your true max. The percentages in the strength block refer to it."))),
+    TRAINING_LEVEL(Term(tr("Stärke-Level", "Strength level"), tr("Grobe Einordnung deiner Kraft je Muskelgruppe im Verhältnis zum Körpergewicht. Ein Richtwert, kein Wettkampfmaßstab.", "A rough classification of your strength per muscle group relative to body weight. A guideline, not a competition standard."))),
 }

@@ -1,5 +1,6 @@
 package de.gymtracker.data.update
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.release.RemoteRelease
 import de.gymtracker.core.release.UpdateCheck
 import de.gymtracker.core.release.UpdateStatus
@@ -31,17 +32,15 @@ abstract class Updater {
     /** Installiert das Release oder öffnet den Download. [onProgress] bekommt 0 bis 1 oder -1, wenn die Größe unbekannt ist. */
     abstract suspend fun install(release: RemoteRelease, onProgress: (Float) -> Unit)
 
-    suspend fun check(current: String): UpdateStatus = UpdateCheck.evaluate(current, parseReleases(get(RELEASES_URL), suffix), suffix)
+    suspend fun check(current: String): UpdateStatus = UpdateCheck.evaluate(current, parseReleases(get("https://api.github.com/repos/${UpdateCheck.repoFor(suffix)}/releases?per_page=30"), suffix), suffix)
 
     protected fun httpError(code: Int) = UpdateException(
         when (code) {
-            403, 429 -> "GitHub begrenzt gerade die Anfragen. Bitte später erneut versuchen."
-            404 -> "Release nicht gefunden."
-            else -> "GitHub hat mit Fehler $code geantwortet."
+            403, 429 -> tr("GitHub begrenzt gerade die Anfragen. Bitte später erneut versuchen.", "GitHub is currently rate-limiting requests. Please try again later.")
+            404 -> tr("Release nicht gefunden.", "Release not found.")
+            else -> tr("GitHub hat mit Fehler $code geantwortet.", "GitHub responded with error $code.")
         },
     )
-
-    private companion object { const val RELEASES_URL = "https://api.github.com/repos/Joshiw05/stickpump/releases?per_page=30" }
 }
 
 /** Liest die Antwort von GitHub und nimmt je Release die Datei mit der Endung [suffix]. */
@@ -49,7 +48,7 @@ fun parseReleases(body: String, suffix: String): List<RemoteRelease> {
     val list = try {
         Json.parseToJsonElement(body) as JsonArray
     } catch (e: Exception) {
-        throw UpdateException("Die Antwort von GitHub ist nicht lesbar.", e)
+        throw UpdateException(tr("Die Antwort von GitHub ist nicht lesbar.", "The response from GitHub is not readable."), e)
     }
     return list.filterIsInstance<JsonObject>().map { o ->
         val file = (o["assets"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()

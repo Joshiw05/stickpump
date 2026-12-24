@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -31,7 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
+import de.gymtracker.ui.common.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -60,6 +61,7 @@ fun TrainingScreen(
     onOpenCalendar: () -> Unit = {},
     onOpenBody: () -> Unit = {},
     onOpenComposition: () -> Unit = {},
+    onOpenSteps: () -> Unit = {},
     onOpenHistory: () -> Unit = {},
     viewModel: TrainingViewModel = appViewModel(),
     dashboard: DashboardViewModel = appViewModel(),
@@ -132,9 +134,9 @@ fun TrainingScreen(
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Icon(androidx.compose.material.icons.Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                         Column {
-                                            Text("Heute erledigt: ${doneToday.session.name.ifBlank { "Training" }}", style = MaterialTheme.typography.titleMedium)
+                                            Text(tr("Heute erledigt: ${doneToday.session.name.ifBlank { tr("Training", "Workout") }}", "Done today: ${doneToday.session.name.ifBlank { "Workout" }}"), style = MaterialTheme.typography.titleMedium)
                                             Text(
-                                                "${doneToday.session.duration()?.inWholeMinutes ?: 0} Min. · ${doneToday.exerciseCount} Übungen · ${doneToday.workingSets} Arbeitssätze · ${unit.formatTonnage(doneToday.tonnageKg)}",
+                                                tr("${doneToday.session.duration()?.inWholeMinutes ?: 0} Min. · ${doneToday.exerciseCount} Übungen · ${doneToday.workingSets} Arbeitssätze · ${unit.formatTonnage(doneToday.tonnageKg)}", "${doneToday.session.duration()?.inWholeMinutes ?: 0} min · ${doneToday.exerciseCount} exercises · ${doneToday.workingSets} working sets · ${unit.formatTonnage(doneToday.tonnageKg)}"),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -144,16 +146,16 @@ fun TrainingScreen(
                                 }
                                 Text(
                                     when {
-                                        wd == null -> "Nächstes Training"
-                                        doneToday != null -> "Als Nächstes · ${de.gymtracker.core.program.WeekdaySchedule.longLabel(wd)}"
-                                        next.scheduledToday -> "Heute · ${de.gymtracker.core.program.WeekdaySchedule.longLabel(wd)}"
-                                        else -> "Heute Ruhetag · nächstes am ${de.gymtracker.core.program.WeekdaySchedule.longLabel(wd)}"
+                                        wd == null -> tr("Nächstes Training", "Next workout")
+                                        doneToday != null -> tr("Als Nächstes · ${de.gymtracker.core.program.WeekdaySchedule.longLabel(wd)}", "Next · ${de.gymtracker.core.program.WeekdaySchedule.longLabel(wd)}")
+                                        next.scheduledToday -> tr("Heute · ${de.gymtracker.core.program.WeekdaySchedule.longLabel(wd)}", "Today · ${de.gymtracker.core.program.WeekdaySchedule.longLabel(wd)}")
+                                        else -> tr("Heute Ruhetag · nächstes am ${de.gymtracker.core.program.WeekdaySchedule.longLabel(wd)}", "Rest day today · next on ${de.gymtracker.core.program.WeekdaySchedule.longLabel(wd)}")
                                     },
                                     style = MaterialTheme.typography.labelLarge,
                                 )
                                 Text(next.dayName, style = MaterialTheme.typography.titleLarge)
                                 Text(
-                                    "${next.program.name} · Woche ${next.weekNumber}/${next.totalWeeks} · ${next.exerciseCount} Übungen",
+                                    tr("${next.program.name} · Woche ${next.weekNumber}/${next.totalWeeks} · ${next.exerciseCount} Übungen", "${next.program.name} · Week ${next.weekNumber}/${next.totalWeeks} · ${next.exerciseCount} exercises"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -161,20 +163,20 @@ fun TrainingScreen(
                                     onClick = { viewModel.startDay(next.dayId) { onOpenWorkout() } },
                                     enabled = next.exerciseCount > 0,
                                     modifier = Modifier.fillMaxWidth(),
-                                ) { Text("Training starten") }
+                                ) { Text(tr("Training starten", "Start workout")) }
                                 if (next.weekDays.size > 1) {
-                                    TextButton(onClick = { chooseDay = true }) { Text("Anderes Training wählen") }
+                                    TextButton(onClick = { chooseDay = true }) { Text(tr("Anderes Training wählen", "Choose another workout")) }
                                 }
                             }
                         }
                     }
                     if (activeGym != null) {
                         TextButton(onClick = { if (gyms.size > 1) chooseGym = true }, enabled = gyms.size > 1) {
-                            Text("Gym: ${activeGym.profile.name}" + if (gyms.size > 1) " (wechseln)" else "")
+                            Text(tr("Gym: ${activeGym.profile.name}", "Gym: ${activeGym.profile.name}") + if (gyms.size > 1) tr(" (wechseln)", " (change)") else "")
                         }
                     }
                     OutlinedButton(onClick = { viewModel.start { onOpenWorkout() } }, modifier = Modifier.fillMaxWidth()) {
-                        Text(if (next != null) "Freies Training" else stringResource(Res.string.training_start))
+                        Text(if (next != null) tr("Freies Training", "Free workout") else stringResource(Res.string.training_start))
                     }
                 }
             }
@@ -185,7 +187,7 @@ fun TrainingScreen(
                 lastSets = lastSets,
                 habitDays = DashboardStats.weekGrid(trained, today),
                 daysThisWeek = DashboardStats.daysThisWeek(trained, today),
-                bodyWeightText = unit.format(bodyWeightKg),
+                bodyWeightText = unit.display(bodyWeightKg),
                 weightUnit = unit.symbol,
                 insightsTitle = stringResource(Res.string.dash_insights),
                 workoutsTitle = stringResource(Res.string.dash_workouts),
@@ -207,6 +209,7 @@ fun TrainingScreen(
             StepsCard(
                 state = stepsState, today = today, service = platform.healthService,
                 onAllow = { dashboard.stepsPermission?.let { stepsLauncher(setOf(it)) } },
+                onOpen = onOpenSteps,
             )
         }
         item {
@@ -230,7 +233,7 @@ fun TrainingScreen(
     if (chooseGym) {
         AlertDialog(
             onDismissRequest = { chooseGym = false },
-            title = { Text("Gym wählen") },
+            title = { Text(tr("Gym wählen", "Choose gym")) },
             text = {
                 Column {
                     gyms.forEach { g ->
@@ -241,25 +244,25 @@ fun TrainingScreen(
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { chooseGym = false }) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = { chooseGym = false }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
     val next = nextDay
     if (chooseDay && next != null) {
         AlertDialog(
             onDismissRequest = { chooseDay = false },
-            title = { Text("Training wählen") },
+            title = { Text(tr("Training wählen", "Choose workout")) },
             text = {
                 Column {
                     next.weekDays.forEach { (id, name) ->
                         val wd = next.weekdays[id]?.let { de.gymtracker.core.program.WeekdaySchedule.shortLabel(it) + " · " } ?: ""
-                        val mark = if (id == next.dayId) " (vorgeschlagen)" else ""
+                        val mark = if (id == next.dayId) tr(" (vorgeschlagen)", " (suggested)") else ""
                         TextButton(onClick = { chooseDay = false; viewModel.startDay(id) { onOpenWorkout() } }, modifier = Modifier.fillMaxWidth()) { Text(wd + name + mark) }
                     }
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { chooseDay = false }) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = { chooseDay = false }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
 }

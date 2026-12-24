@@ -2,12 +2,13 @@
 
 Private, offline-first App für Android, iPhone und Wear-OS-Uhren zum Tracken von Krafttraining (Kraft und Muskelaufbau) und Ernährung.
 Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
+Die App gibt es auf Deutsch und Englisch (Auswahl im Onboarding und in den Einstellungen).
 
 > **Mit Claude entwickelt:** Die komplette App (Code, Tests, Dokumentation, Build- und Release-Pipeline) wird vollständig mit [Claude](https://claude.ai) von Anthropic entwickelt.
 
 ## Download
 <!-- latest-start -->
-**[Neueste Beta-APK 4.4.0 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 4.4.0 Beta vom 2026-12-23, signiert, Android 8 oder neuer)
+**[Neueste Beta-APK 4.7.1 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 4.7.1 Beta vom 2026-12-24, signiert, Android 8 oder neuer)
 <!-- latest-end -->
 
 Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases).
@@ -27,59 +28,7 @@ Du brauchst Android 8 oder neuer.
 **Meldet Android einen Konflikt mit einer vorhandenen App?** Dann ist noch eine unsignierte Version (bis 2.2.0) installiert. Erst in der App eine Sicherung erstellen, dann deinstallieren und neu installieren.
 
 ## Installation auf dem iPhone
-> Die iPhone-App ist neu. Auf einem echten iPhone lief sie bisher einmal (Version 4.1.0, installiert mit Sideloadly).
-
-Du brauchst iOS 16 oder neuer, einen Computer (Windows oder Mac), ein Kabel und eine kostenlose Apple-ID. Die App kommt nicht aus dem App Store, sondern über eines dieser zwei Programme. **Wähle eins und tippe darauf:**
-
-| | Sideloadly | AltStore |
-|---|---|---|
-| Einrichtung | nur ein Programm am Computer | Programm am Computer und App auf dem iPhone |
-| Neue Versionen | Datei selbst laden und installieren | erscheinen in AltStore auf dem iPhone |
-| Mit Stickpump getestet | ja | noch nicht |
-
-<details name="iphone">
-<summary><b>Anleitung mit Sideloadly</b></summary>
-
-1. [Sideloadly](https://sideloadly.io) auf dem Computer installieren. Unter Windows braucht es iTunes und iCloud in der Version von der Apple-Website, nicht aus dem Microsoft Store.
-2. Am Computer die [Releases](https://github.com/Joshiw05/stickpump/releases) öffnen und beim neuesten Release mit IPA die Datei **Stickpump-….ipa** laden.
-3. iPhone per Kabel anschließen, entsperren und **Vertrauen** tippen.
-4. Die IPA in Sideloadly ziehen, deine Apple-ID eintragen und auf **Start** klicken. Sideloadly signiert die App dabei mit deiner Apple-ID.
-5. Auf dem iPhone unter Einstellungen > Allgemein > VPN und Geräteverwaltung deiner Apple-ID vertrauen. Dann unter Einstellungen > Datenschutz und Sicherheit den **Entwicklermodus** einschalten.
-6. In Stickpump unter Mehr > Einstellungen > Daten und Sicherung eine automatische Sicherung einrichten, am besten in iCloud Drive.
-
-**Alle 7 Tage erneuern:** So lange gilt die Signatur mit einer kostenlosen Apple-ID. Sideloadly erneuert sie selbst, wenn die automatische Erneuerung neben **Start** eingeschaltet ist, der Computer läuft und das iPhone per Kabel oder eingerichtetem WLAN-Sync erreichbar ist. Sonst Schritt 3 und 4 mit derselben Apple-ID wiederholen, deine Daten bleiben erhalten.
-
-**App startet nicht mehr?** Dann ist die Signatur abgelaufen. Schritt 3 und 4 wiederholen und die App **nicht löschen**, sonst sind deine Daten weg.
-
-**Updates:** Die neue IPA laden und mit derselben Apple-ID über die alte installieren. Die Hinweise auf AltStore in der App gelten für dich nicht.
-
-</details>
-
-<details name="iphone">
-<summary><b>Anleitung mit AltStore</b></summary>
-
-1. AltServer auf dem Computer und damit AltStore auf dem iPhone installieren: [Anleitung von AltStore](https://faq.altstore.io).
-2. Auf dem iPhone unter Einstellungen > Allgemein > VPN und Geräteverwaltung deiner Apple-ID vertrauen. Dann unter Einstellungen > Datenschutz und Sicherheit den **Entwicklermodus** einschalten.
-3. In AltStore unter **Sources** diese Quelle hinzufügen:
-   ```
-   https://raw.githubusercontent.com/Joshiw05/stickpump/main/altstore.json
-   ```
-4. Stickpump aus der Quelle installieren. AltStore signiert die App dabei mit deiner Apple-ID.
-5. In Stickpump unter Mehr > Einstellungen > Daten und Sicherung eine automatische Sicherung einrichten, am besten in iCloud Drive.
-
-**Alle 7 Tage erneuern:** So lange gilt die Signatur mit einer kostenlosen Apple-ID. AltStore erneuert sie selbst, wenn iPhone und Computer im selben WLAN sind und AltServer läuft. Sonst in AltStore auf **Refresh** tippen. Stickpump warnt dich vor dem Ablauf.
-
-**App startet nicht mehr?** Dann ist die Signatur abgelaufen. In AltStore erneuern und die App **nicht löschen**, sonst sind deine Daten weg.
-
-**Updates:** Neue Versionen erscheinen in AltStore.
-
-</details>
-
-**Umzug von Android:** Unter Android eine Sicherung erstellen, die Datei auf das iPhone bringen und dort unter Daten und Sicherung wiederherstellen.
-
-**Apple Health:** Mit Sideloadly fehlt die Verbindung, weil beim Signieren das Recht dafür verloren geht. Mit AltStore ist das wahrscheinlich genauso, aber ungetestet. Der Rest der App läuft ohne, dein Gewicht trägst du dann selbst ein.
-
-**Gut zu wissen:** Mit einer kostenlosen Apple-ID sind höchstens drei so installierte Apps gleichzeitig möglich.
+Die iPhone-App hat eine eigene Seite mit Downloads und Anleitung (Sideloadly, AltStore): **[Stickpump iOS](https://github.com/Joshiw05/stickpump-ios)**. Funktionsumfang und Versionsnummer sind wie bei Android, die Veröffentlichung läuft getrennt. Der Quellcode bleibt hier.
 
 ## Installation auf der Uhr
 Du brauchst eine Uhr mit Wear OS 3 oder neuer (zum Beispiel Galaxy Watch 4 bis 8 oder Pixel Watch), gekoppelt mit deinem Android-Handy. Uhr und Handy müssen im selben WLAN sein. Die Menünamen gelten für Samsung.
@@ -131,13 +80,13 @@ Von 4.2.0 aus klappt das noch nicht: Installiere die neue ZIP einmal wie in Schr
 <!-- screenshots-start -->
 | Dashboard | Training | Plan |
 |---|---|---|
-| <img src="docs/screenshots/dashboard.jpg" width="240" alt="Dashboard mit nächstem Training und Überblick"> | <img src="docs/screenshots/workout.jpg" width="240" alt="Workout-Screen mit Smart Progression"> | <img src="docs/screenshots/plan.jpg" width="240" alt="Trainingsplan mit Übungen"> |
+| <img src="docs/screenshots/dashboard.jpg" width="240" alt="Dashboard mit nächstem Training und Überblick"> | <img src="docs/screenshots/workout.jpg" width="240" alt="Workout-Screen mit Smart Progression"> | <img src="docs/screenshots/plan.jpg" width="240" alt="Plan-Generator: Erfahrung, Ziel, Trainingstage"> |
 
-| Übungen | Rekorde | Körperanalyse |
+| Übungen | Training geschafft | Einstellungen |
 |---|---|---|
-| <img src="docs/screenshots/exercises.jpg" width="240" alt="Übungsdatenbank nach Muskelgruppen"> | <img src="docs/screenshots/records.jpg" width="240" alt="Persönliche Rekorde"> | <img src="docs/screenshots/body-analysis.jpg" width="240" alt="Körperanalyse mit Gewicht und Phasen"> |
+| <img src="docs/screenshots/exercises.jpg" width="240" alt="Übungsdatenbank nach Muskelgruppen"> | <img src="docs/screenshots/finished.jpg" width="240" alt="Training geschafft mit Zusammenfassung"> | <img src="docs/screenshots/settings.jpg" width="240" alt="Einstellungen"> |
 
-Aufgenommen mit Version 3.1.0, auf einem echten Android-Gerät.
+Aufgenommen mit Version 4.4.0 auf einem echten Android-Gerät. Statusleiste und persönliche Werte (Gewicht, Größe, Daten, Marken) sind durch Beispieldaten ersetzt.
 
 | Ernährung: Heute | Lebensmittel suchen | Nährwert-Ampel | Coach Floribär |
 |---|---|---|---|
@@ -179,7 +128,7 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 - `shared/`: gemeinsame Bildschirme, Datenbank und Texte für Android und iOS (Compose Multiplatform, Room)
 - `app/`: Android-Hülle (Package `de.gymtracker`)
 - `wear/`: Uhr-App für Wear OS, getestet auf einer Galaxy Watch 6 ([Plan](docs/UHR-PLAN.md))
-- `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Lief einmal auf einem echten iPhone, sonst nur im Simulator. Installation: [oben](#installation-auf-dem-iphone)
+- `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Downloads: [Stickpump iOS](https://github.com/Joshiw05/stickpump-ios)
 - `docs/`: Fortschritt, Backlog, Datenquellen und Lizenzen
 
 ## Datenschutz
@@ -187,4 +136,8 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 Siehe [PRIVACY.md](PRIVACY.md): Daten bleiben auf dem Gerät, kein Server, optionale Google-Drive-Sicherung nur im privaten App-Ordner.
 
 ## Lizenz und Drittquellen
-MIT, siehe [LICENSE](LICENSE). Drittquellen und deren Lizenzen: `docs/DATA_SOURCES.md` und die Lizenzseite in der App.
+**Alle Rechte vorbehalten** (© 2026 Joshua), siehe [LICENSE](LICENSE). Der Quellcode ist öffentlich einsehbar, darf aber ohne Erlaubnis nicht kopiert, verändert, weitergegeben oder verkauft werden, auch nicht in App-Stores. Die offiziellen, signierten Builds aus den [Releases](https://github.com/Joshiw05/stickpump/releases) darfst du privat nutzen.
+
+Frühere Versionen (bis einschließlich 4.4.0 und der Stand davor) wurden unter der MIT-Lizenz veröffentlicht. Das lässt sich für bereits bezogene Kopien nicht zurücknehmen, der Text liegt in [docs/LICENSE-MIT-bis-4.4.0.txt](docs/LICENSE-MIT-bis-4.4.0.txt). Die Umstellung gilt für neuen Code, der Git-Verlauf bleibt unverändert.
+
+Drittquellen behalten ihre eigenen Lizenzen und Pflichten (zum Beispiel Open Food Facts und die daraus erzeugte Lebensmitteldatenbank unter ODbL, BLS unter CC BY 4.0, Bibliotheken unter Apache-2.0): `docs/DATA_SOURCES.md` und die Lizenzseite in der App.

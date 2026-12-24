@@ -1,5 +1,6 @@
 package de.gymtracker.service
 
+import de.gymtracker.core.i18n.tr
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -18,6 +19,7 @@ import androidx.core.app.NotificationCompat
 import de.gymtracker.AppState
 import de.gymtracker.MainActivity
 import de.gymtracker.R
+import de.gymtracker.data.settings.withAppLanguage
 
 /**
  * Foreground-Service für das laufende Training: dauerhafte Benachrichtigung mit aktueller Übung und nächstem Satz.
@@ -26,6 +28,11 @@ import de.gymtracker.R
  * ViewModel die Rückmeldung, damit nichts doppelt vibriert. Antippen öffnet das laufende Training.
  */
 class RestTimerService : Service() {
+    /** Benachrichtigungen folgen der App-Sprache, nicht der des Geräts. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.withAppLanguage())
+    }
+
 
     private val handler = Handler(Looper.getMainLooper())
     private var endAtMs = 0L
@@ -86,7 +93,7 @@ class RestTimerService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_COUNTDOWN)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(title)
-            .setContentText(if (resting && text.isNotEmpty()) "Danach: $text" else text)
+            .setContentText(if (resting && text.isNotEmpty()) tr("Danach: $text", "Then: $text") else text)
             .setSubText(getString(if (resting) R.string.workout_notification_rest else R.string.workout_notification_running))
             .setUsesChronometer(true)
             .setChronometerCountDown(resting)

@@ -1,5 +1,7 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.AppLocale
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,10 +9,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -30,11 +36,11 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.DatePeriod
-import org.jetbrains.compose.resources.stringResource
+import de.gymtracker.ui.common.stringResource
 
 /** Schritte aus dem Gesundheitsdienst. [Hidden][StepsState.Hidden] zeichnet nichts. */
 @Composable
-fun StepsCard(state: StepsState, today: LocalDate, service: String, onAllow: () -> Unit, modifier: Modifier = Modifier) {
+fun StepsCard(state: StepsState, today: LocalDate, service: String, onAllow: () -> Unit, onOpen: () -> Unit = {}, modifier: Modifier = Modifier) {
     when (state) {
         StepsState.Hidden -> Unit
         StepsState.NeedsPermission -> AppCard(modifier.fillMaxWidth()) {
@@ -46,12 +52,12 @@ fun StepsCard(state: StepsState, today: LocalDate, service: String, onAllow: () 
             )
             OutlinedButton(onClick = onAllow) { Text(stringResource(Res.string.dash_steps_allow)) }
         }
-        is StepsState.Data -> StepsData(state.summary, today, service, modifier)
+        is StepsState.Data -> StepsData(state.summary, today, service, onOpen, modifier)
     }
 }
 
 @Composable
-private fun StepsData(s: StepsSummary, today: LocalDate, service: String, modifier: Modifier) {
+private fun StepsData(s: StepsSummary, today: LocalDate, service: String, onOpen: () -> Unit, modifier: Modifier) {
     val title = stringResource(Res.string.dash_steps)
     val goalText = stringResource(Res.string.dash_steps_today, thousands(s.goal.toLong()))
     val average = stringResource(Res.string.dash_steps_average, thousands(s.average), service)
@@ -63,12 +69,16 @@ private fun StepsData(s: StepsSummary, today: LocalDate, service: String, modifi
     val barToday = MaterialTheme.appColors.coral
     AppCard(
         modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$title: ${thousands(s.today)}, $goalText. $average" },
+        onClick = onOpen,
         animateSize = false,
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Text(thousands(s.today), style = MaterialTheme.typography.headlineMedium)
         Text(goalText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).clearAndSetSemantics { })
+        LinearProgressIndicator(progress = { s.progress }, drawStopIndicator = {}, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).clearAndSetSemantics { })
         val max = (s.days.max().coerceAtLeast(s.goal.toLong())).toFloat()
         Canvas(Modifier.fillMaxWidth().height(72.dp).clearAndSetSemantics { }) {
             val gap = 8.dp.toPx()
@@ -91,10 +101,10 @@ private fun StepsData(s: StepsSummary, today: LocalDate, service: String, modifi
     }
 }
 
-private fun weekdayShort(d: DayOfWeek) = when (d) {
-    DayOfWeek.MONDAY -> "Mo"; DayOfWeek.TUESDAY -> "Di"; DayOfWeek.WEDNESDAY -> "Mi"; DayOfWeek.THURSDAY -> "Do"
-    DayOfWeek.FRIDAY -> "Fr"; DayOfWeek.SATURDAY -> "Sa"; DayOfWeek.SUNDAY -> "So"
+internal fun weekdayShort(d: DayOfWeek) = when (d) {
+    DayOfWeek.MONDAY -> tr("Mo", "Mon"); DayOfWeek.TUESDAY -> tr("Di", "Tue"); DayOfWeek.WEDNESDAY -> tr("Mi", "Wed"); DayOfWeek.THURSDAY -> tr("Do", "Thu")
+    DayOfWeek.FRIDAY -> tr("Fr", "Fri"); DayOfWeek.SATURDAY -> tr("Sa", "Sat"); DayOfWeek.SUNDAY -> tr("So", "Sun")
 }
 
-/** 7234 → "7.234" (deutsche Schreibweise, ohne Locale-API in commonMain). */
-internal fun thousands(n: Long): String = n.toString().reversed().chunked(3).joinToString(".").reversed()
+/** 7234 → "7.234" auf Deutsch, "7,234" auf Englisch (ohne Locale-API in commonMain). */
+internal fun thousands(n: Long): String = n.toString().reversed().chunked(3).joinToString(if (AppLocale.isEnglish) "," else ".").reversed()

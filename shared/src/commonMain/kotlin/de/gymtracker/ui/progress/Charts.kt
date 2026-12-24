@@ -1,5 +1,7 @@
 package de.gymtracker.ui.progress
 
+import de.gymtracker.core.i18n.tr
+import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
@@ -39,7 +41,7 @@ fun BarChart(
     modifier: Modifier = Modifier,
     description: String = "",
 ) {
-    require(values.size == labels.size) { "values und labels müssen gleich lang sein" }
+    require(values.size == labels.size) { tr("values und labels müssen gleich lang sein", "values and labels must have the same length") }
     val bar = MaterialTheme.colorScheme.primary
     val muted = bar.copy(alpha = 0.35f)
     val axis = MaterialTheme.colorScheme.outlineVariant
@@ -78,6 +80,8 @@ fun BarChart(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     softWrap = false,
+                    // Sichtbar statt "KW4…": Nur jede dritte Säule hat ein Label, der Platz daneben ist frei.
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -99,7 +103,7 @@ fun LineChart(
     modifier: Modifier = Modifier,
     description: String = "",
 ) {
-    require(values.size == labels.size) { "values und labels müssen gleich lang sein" }
+    require(values.size == labels.size) { tr("values und labels müssen gleich lang sein", "values and labels must have the same length") }
     val line = MaterialTheme.colorScheme.primary
     val surface = MaterialTheme.colorScheme.surface
     val grid = MaterialTheme.colorScheme.outlineVariant
@@ -152,6 +156,8 @@ fun LineChart(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     softWrap = false,
+                    // Sichtbar statt "KW4…": Nur jede dritte Säule hat ein Label, der Platz daneben ist frei.
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -159,7 +165,7 @@ fun LineChart(
     }
 }
 
-private fun fmt(v: Float): String = if (v >= 100 || v % 1f == 0f) v.roundToInt().toString() else ((v * 10).roundToInt() / 10f).toString().replace('.', ',')
+private fun fmt(v: Float): String = if (v >= 100 || v % 1f == 0f) v.roundToInt().toString() else ((v * 10).roundToInt() / 10f).toString().localDecimal()
 
 /** Gleichmäßiger Verlauf zwischen zwei Farben, t in 0..1. */
 fun lerpColor(a: Color, b: Color, t: Float): Color = androidx.compose.ui.graphics.lerp(a, b, t.coerceIn(0f, 1f))

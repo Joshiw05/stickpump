@@ -41,7 +41,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Die Warnung erscheint nur unter iOS, der Bildschirm ist gemeinsam und wird deshalb auch hier geprüft. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w390dp-h844dp-night-xhdpi", application = Application::class)
+@Config(sdk = [34], qualifiers = "de-w390dp-h844dp-night-xhdpi", application = Application::class)
 class SigningCardTest {
     @get:Rule val rule = createEmptyComposeRule()
 

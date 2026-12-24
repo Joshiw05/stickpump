@@ -1,5 +1,7 @@
 package de.gymtracker.core.io
 
+import de.gymtracker.core.i18n.tr
+
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.SetType
 import de.gymtracker.core.model.WeightUnit
@@ -64,14 +66,14 @@ object WorkoutCsvImport {
     fun parse(text: String, defaultUnit: WeightUnit = WeightUnit.KG): CsvImport {
         val delimiter = Csv.detectDelimiter(text)
         val rows = Csv.parse(text, delimiter)
-        if (rows.isEmpty()) throw CsvFormatException("Die Datei ist leer.")
+        if (rows.isEmpty()) throw CsvFormatException(tr("Die Datei ist leer.", "The file is empty."))
         val header = rows.first().map { it.trim().lowercase() }
         val body = rows.drop(1)
         val decimalComma = delimiter == ';'
         return when {
             "exercise_title" in header && "start_time" in header -> parseHevy(header, body)
             "exercise name" in header && "date" in header -> parseStrong(header, body, defaultUnit, decimalComma)
-            else -> throw CsvFormatException("Unbekanntes Format. Erwartet wird ein CSV-Export aus Strong oder Hevy.")
+            else -> throw CsvFormatException(tr("Unbekanntes Format. Erwartet wird ein CSV-Export aus Strong oder Hevy.", "Unknown format. A CSV export from Strong or Hevy is expected."))
         }
     }
 
@@ -88,7 +90,7 @@ object WorkoutCsvImport {
         val groups = LinkedHashMap<Pair<String, String>, MutableList<List<String>>>()
         for (r in body) groups.getOrPut(c.get(r, "date") to c.get(r, "workout name")) { mutableListOf() }.add(r)
         val workouts = groups.map { (key, rows) ->
-            val start = parseDateTime(key.first) ?: throw CsvFormatException("Unbekanntes Datum: ${key.first}")
+            val start = parseDateTime(key.first) ?: throw CsvFormatException(tr("Unbekanntes Datum: ${key.first}", "Unknown date: ${key.first}"))
             val durationText = c.get(rows.first(), "duration").ifEmpty { c.get(rows.first(), "workout duration") }
             val end = parseDuration(durationText)?.takeIf { it > 0 }?.let { start.toInstant(TimeZone.UTC).plus(it.seconds).toLocalDateTime(TimeZone.UTC) }
             val exercises = LinkedHashMap<String, Pair<String, MutableList<ImportedSet>>>()
@@ -126,7 +128,7 @@ object WorkoutCsvImport {
         val groups = LinkedHashMap<Pair<String, String>, MutableList<List<String>>>()
         for (r in body) groups.getOrPut(c.get(r, "title") to c.get(r, "start_time")) { mutableListOf() }.add(r)
         val workouts = groups.map { (key, rows) ->
-            val start = parseDateTime(key.second) ?: throw CsvFormatException("Unbekanntes Datum: ${key.second}")
+            val start = parseDateTime(key.second) ?: throw CsvFormatException(tr("Unbekanntes Datum: ${key.second}", "Unknown date: ${key.second}"))
             val end = parseDateTime(c.get(rows.first(), "end_time"))?.takeIf { it > start }
             val exercises = LinkedHashMap<String, Pair<String, MutableList<ImportedSet>>>()
             for (r in rows) {

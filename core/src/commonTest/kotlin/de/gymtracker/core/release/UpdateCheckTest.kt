@@ -41,4 +41,13 @@ class UpdateCheckTest {
     @Test fun emptyListIsUpToDate() {
         assertIs<UpdateStatus.UpToDate>(UpdateCheck.evaluate("3.1.0", emptyList()))
     }
+
+    @Test
+    fun ipaComesOnlyFromTheIosRepo() {
+        val ios = "https://github.com/Joshiw05/stickpump-ios/releases/download/v4.4.0/Stickpump-4.4.0.ipa"
+        val old = "https://github.com/Joshiw05/stickpump/releases/download/v4.4.0/Stickpump-4.4.0.ipa"
+        assertIs<UpdateStatus.Available>(UpdateCheck.evaluate("4.3.0", listOf(rel("v4.4.0", apk = ios)), ".ipa"))
+        assertIs<UpdateStatus.UpToDate>(UpdateCheck.evaluate("4.3.0", listOf(rel("v4.4.0", apk = old)), ".ipa"))
+        assertIs<UpdateStatus.UpToDate>(UpdateCheck.evaluate("4.3.0", listOf(rel("v4.4.0", apk = ios.replace(".ipa", ".apk"))), ".apk"))
+    }
 }

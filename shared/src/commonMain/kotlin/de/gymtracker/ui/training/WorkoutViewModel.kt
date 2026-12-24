@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.gymtracker.AppState
@@ -224,13 +225,13 @@ class WorkoutViewModel(
 
     /** Antippen des Pokal-Symbols: kurz sagen, welche Rekorde der Satz aufgestellt hat. */
     fun showRecordInfo(types: Set<RecordType>) {
-        message.value = "Neuer Rekord: " + types.sortedBy { it.ordinal }.joinToString(", ") { de.gymtracker.ui.progress.recordLabel(it) }
+        message.value = tr("Neuer Rekord: ", "New record: ") + types.sortedBy { it.ordinal }.joinToString(", ") { de.gymtracker.ui.progress.recordLabel(it) }
     }
 
     fun addWarmups(sessionExerciseId: Long) {
         viewModelScope.launch {
             val n = repo.addWarmups(sessionExerciseId)
-            message.value = if (n > 0) "$n Aufwärmsätze hinzugefügt" else "Kein Aufwärmen nötig oder noch kein Arbeitsgewicht eingetragen"
+            message.value = if (n > 0) tr("$n Aufwärmsätze hinzugefügt", "$n warm-up sets added") else tr("Kein Aufwärmen nötig oder noch kein Arbeitsgewicht eingetragen", "No warm-up needed or no working weight entered yet")
             bump(sessionExerciseId)
         }
     }
@@ -239,7 +240,7 @@ class WorkoutViewModel(
         viewModelScope.launch {
             val s = repo.runningSessionId() ?: return@launch
             val n = repo.addWarmupsForAll(s)
-            message.value = if (n > 0) "$n Aufwärmsätze hinzugefügt" else "Kein Aufwärmen nötig oder noch keine Arbeitsgewichte eingetragen"
+            message.value = if (n > 0) tr("$n Aufwärmsätze hinzugefügt", "$n warm-up sets added") else tr("Kein Aufwärmen nötig oder noch keine Arbeitsgewichte eingetragen", "No warm-up needed or no working weights entered yet")
             session.value?.exercises?.forEach { bump(it.sessionExercise.id) }
         }
     }
@@ -247,7 +248,7 @@ class WorkoutViewModel(
     fun addDropSet(set: LoggedSetEntity) {
         viewModelScope.launch {
             val id = repo.addDropSet(set.id, set.sessionExerciseId)
-            if (id == null) message.value = "Kein leichteres Gewicht einstellbar"
+            if (id == null) message.value = tr("Kein leichteres Gewicht einstellbar", "No lighter weight available")
             bump(set.sessionExerciseId)
         }
     }
@@ -326,7 +327,7 @@ class WorkoutViewModel(
             if (newExerciseId !in previous.value) previous.update { it + (newExerciseId to repo.lastPerformance(newExerciseId)) }
             bump(sessionExerciseId); bump(target)
             if (selectedId.value == sessionExerciseId) selectedId.value = target
-            if (old != null) message.value = "${old.exercise.name} getauscht"
+            if (old != null) message.value = tr("${old.exercise.name} getauscht", "${old.exercise.name} swapped")
         }
     }
 
@@ -341,7 +342,7 @@ class WorkoutViewModel(
 
     fun linkSuperset(sessionExerciseId: Long) {
         viewModelScope.launch {
-            if (!repo.linkSuperset(sessionExerciseId)) message.value = "Es gibt keine nächste Übung für einen Supersatz"
+            if (!repo.linkSuperset(sessionExerciseId)) message.value = tr("Es gibt keine nächste Übung für einen Supersatz", "There is no next exercise for a superset")
         }
     }
 
@@ -400,7 +401,7 @@ class WorkoutViewModel(
                 return@launch
             }
             supersetHint.value = after.nextExerciseId
-                ?.let { id -> exercises.firstOrNull { it.sessionExercise.id == id }?.exercise?.name }?.let { "Weiter mit: $it" }
+                ?.let { id -> exercises.firstOrNull { it.sessionExercise.id == id }?.exercise?.name }?.let { tr("Weiter mit: $it", "Next: $it") }
             // Im Supersatz automatisch zur nächsten Übung der Runde wechseln.
             after.nextExerciseId?.let { selectedId.value = it }
             when (after.step) {

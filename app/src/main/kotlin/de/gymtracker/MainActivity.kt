@@ -6,11 +6,16 @@ import de.gymtracker.service.RestTimerService
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import de.gymtracker.data.settings.withAppLanguage
 import de.gymtracker.ui.AppRoot
 import de.gymtracker.ui.common.pickedFileOf
 import de.gymtracker.ui.onboarding.AppContent
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(newBase.withAppLanguage())
+    }
+
     override fun onStart() {
         super.onStart()
         AppState.inForeground = true

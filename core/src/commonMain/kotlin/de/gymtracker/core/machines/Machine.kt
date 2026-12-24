@@ -1,5 +1,7 @@
 package de.gymtracker.core.machines
 
+import de.gymtracker.core.i18n.tr
+
 /** Ein Trainingsgerät aus dem Gerätekatalog (Hersteller, Linie, optional Modellnummer). */
 data class Machine(
     val id: String,
@@ -22,8 +24,8 @@ data class Machine(
 }
 
 enum class MachineType(val label: String) {
-    STACK("Gewichtsstapel"),
-    PLATE("Plate-Loaded"),
+    STACK(tr("Gewichtsstapel", "Weight stack")),
+    PLATE(tr("Plate-Loaded", "Plate-loaded")),
 }
 
 /** Filter über den Gerätekatalog (rein, ohne Android). */

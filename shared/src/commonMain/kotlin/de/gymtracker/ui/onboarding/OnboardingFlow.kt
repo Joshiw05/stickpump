@@ -1,5 +1,6 @@
 package de.gymtracker.ui.onboarding
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.nutrition.AppPart
 import de.gymtracker.ui.nutrition.NutritionStep
 
@@ -8,6 +9,8 @@ enum class OnboardingPage(
     /** "Überspringen" springt nur über diesen einen Schritt. */
     val skippable: Boolean,
 ) {
+    /** Sprache der App, vorbelegt mit der Gerätesprache. */
+    LANGUAGE(skippable = false),
     WELCOME(skippable = true),
     /** Direkt nach der Begrüßung: Wer eine Sicherung zurückholt, braucht die übrigen Schritte nicht. */
     RESTORE(skippable = true),

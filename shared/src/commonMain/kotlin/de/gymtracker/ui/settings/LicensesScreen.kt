@@ -20,7 +20,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
+import de.gymtracker.ui.common.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -31,6 +31,14 @@ data class LicenseEntry(val name: String, val license: String, val usage: String
 
 /** Quellen und Lizenzen. Die Liste gehört zu `docs/DATA_SOURCES.md` und wird dort gleich gepflegt. */
 val LICENSE_ENTRIES = listOf(
+    LicenseEntry(
+        "Stickpump (eigener Code, Texte, Strichfiguren und Animationen)",
+        "Alle Rechte vorbehalten, © 2026 Joshua",
+        "Privat nutzen darfst du die offiziellen Builds. Kopieren, Verändern, Weitergeben und Verkaufen ist ohne Erlaubnis nicht erlaubt. " +
+            "Versionen bis einschließlich 4.4.0 wurden unter der MIT-Lizenz veröffentlicht, das bleibt für diese Kopien bestehen. " +
+            "Die folgenden Quellen behalten ihre eigenen Lizenzen.",
+        "github.com/Joshiw05/stickpump",
+    ),
     LicenseEntry(
         "free-exercise-db",
         "Unlicense (gemeinfrei)",

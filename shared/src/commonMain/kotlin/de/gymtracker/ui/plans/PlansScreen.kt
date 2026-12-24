@@ -1,5 +1,6 @@
 package de.gymtracker.ui.plans
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.common.rememberSaveFile
 import de.gymtracker.ui.common.rememberOpenFile
 import androidx.compose.foundation.clickable
@@ -16,7 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import de.gymtracker.ui.common.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -89,7 +90,7 @@ fun PlansScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showCreate = true }) { Icon(Icons.Filled.Add, contentDescription = "Neuer Plan") }
+            FloatingActionButton(onClick = { showCreate = true }) { Icon(Icons.Filled.Add, contentDescription = tr("Neuer Plan", "New plan")) }
         },
     ) { padding ->
         LazyColumn(
@@ -99,24 +100,24 @@ fun PlansScreen(
         ) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    androidx.compose.material3.Button(onClick = onGenerate, modifier = Modifier.weight(1f)) { Text("Plan generieren") }
-                    OutlinedButton(onClick = { showTemplates = true }, modifier = Modifier.weight(1f)) { Text("Vorlage wählen") }
+                    androidx.compose.material3.Button(onClick = onGenerate, modifier = Modifier.weight(1f)) { Text(tr("Plan generieren", "Generate plan")) }
+                    OutlinedButton(onClick = { showTemplates = true }, modifier = Modifier.weight(1f)) { Text(tr("Vorlage wählen", "Choose template")) }
                 }
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    de.gymtracker.ui.common.StickFilterChip(selected = !archived, onClick = { viewModel.showArchived.value = false }, label = { Text("Aktuell") })
-                    de.gymtracker.ui.common.StickFilterChip(selected = archived, onClick = { viewModel.showArchived.value = true }, label = { Text("Archiv") })
+                    de.gymtracker.ui.common.StickFilterChip(selected = !archived, onClick = { viewModel.showArchived.value = false }, label = { Text(tr("Aktuell", "Current")) })
+                    de.gymtracker.ui.common.StickFilterChip(selected = archived, onClick = { viewModel.showArchived.value = true }, label = { Text(tr("Archiv", "Archive")) })
                     Box(Modifier.weight(1f))
                     OutlinedButton(onClick = { openFile() }) {
-                        Text("Importieren")
+                        Text(tr("Importieren", "Import"))
                     }
                 }
             }
             if (programs.isEmpty()) {
                 item {
                     Text(
-                        if (archived) "Keine archivierten Pläne." else "Noch kein Plan. Lege mit + einen an oder importiere eine Datei.",
+                        if (archived) tr("Keine archivierten Pläne.", "No archived plans.") else tr("Noch kein Plan. Lege mit + einen an oder importiere eine Datei.", "No plan yet. Create one with + or import a file."),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -144,20 +145,20 @@ Box(Modifier.animateItem()) {
     incoming?.let { file ->
         AlertDialog(
             onDismissRequest = viewModel::dismissImport,
-            title = { Text("Plan importieren?") },
+            title = { Text(tr("Plan importieren?", "Import plan?")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(file.name, style = MaterialTheme.typography.titleMedium)
                     Text(PlanFiles.summary(file), style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        "Übungen, die es hier nicht gibt, werden als eigene Übungen angelegt. Der Plan wird als neuer, inaktiver Plan gespeichert.",
+                        tr("Übungen, die es hier nicht gibt, werden als eigene Übungen angelegt. Der Plan wird als neuer, inaktiver Plan gespeichert.", "Exercises that do not exist here are created as custom exercises. The plan is saved as a new, inactive plan."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             },
-            confirmButton = { TextButton(onClick = viewModel::confirmImport) { Text("Importieren") } },
-            dismissButton = { TextButton(onClick = viewModel::dismissImport) { Text("Abbrechen") } },
+            confirmButton = { TextButton(onClick = viewModel::confirmImport) { Text(tr("Importieren", "Import")) } },
+            dismissButton = { TextButton(onClick = viewModel::dismissImport) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
 
@@ -183,10 +184,10 @@ Box(Modifier.animateItem()) {
     confirmDelete?.let { p ->
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
-            title = { Text("Plan löschen?") },
-            text = { Text("\"${p.name}\" wird endgültig gelöscht. Bereits absolvierte Trainings bleiben erhalten.") },
-            confirmButton = { TextButton(onClick = { viewModel.delete(p.id); confirmDelete = null }) { Text("Löschen") } },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Abbrechen") } },
+            title = { Text(tr("Plan löschen?", "Delete plan?")) },
+            text = { Text(tr("\"${p.name}\" wird endgültig gelöscht. Bereits absolvierte Trainings bleiben erhalten.", "\"${p.name}\" will be deleted permanently. Workouts already completed are kept.")) },
+            confirmButton = { TextButton(onClick = { viewModel.delete(p.id); confirmDelete = null }) { Text(tr("Löschen", "Delete")) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
 }
@@ -215,22 +216,22 @@ private fun ProgramCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (program.isActive) AssistChip(onClick = {}, label = { Text("Aktiv") })
+                if (program.isActive) AssistChip(onClick = {}, label = { Text(tr("Aktiv", "Active")) })
             }
             Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Mehr") }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Mehr", "More")) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     if (!program.isArchived && !program.isActive) {
-                        DropdownMenuItem(text = { Text("Als aktiven Plan setzen") }, onClick = { menu = false; onActivate() })
+                        DropdownMenuItem(text = { Text(tr("Als aktiven Plan setzen", "Set as active plan")) }, onClick = { menu = false; onActivate() })
                     }
-                    DropdownMenuItem(text = { Text("Duplizieren") }, onClick = { menu = false; onDuplicate() })
-                    DropdownMenuItem(text = { Text("Teilen …") }, onClick = { menu = false; onShare() })
-                    DropdownMenuItem(text = { Text("Speichern unter …") }, onClick = { menu = false; onExport() })
+                    DropdownMenuItem(text = { Text(tr("Duplizieren", "Duplicate")) }, onClick = { menu = false; onDuplicate() })
+                    DropdownMenuItem(text = { Text(tr("Teilen …", "Share …")) }, onClick = { menu = false; onShare() })
+                    DropdownMenuItem(text = { Text(tr("Speichern unter …", "Save as …")) }, onClick = { menu = false; onExport() })
                     DropdownMenuItem(
-                        text = { Text(if (program.isArchived) "Wiederherstellen" else "Archivieren") },
+                        text = { Text(if (program.isArchived) tr("Wiederherstellen", "Restore") else tr("Archivieren", "Archive")) },
                         onClick = { menu = false; onArchive() },
                     )
-                    DropdownMenuItem(text = { Text("Löschen") }, onClick = { menu = false; onDelete() })
+                    DropdownMenuItem(text = { Text(tr("Löschen", "Delete")) }, onClick = { menu = false; onDelete() })
                 }
             }
         }
@@ -243,11 +244,11 @@ private fun CreateProgramDialog(onDismiss: () -> Unit, onCreate: (String, Progra
     var goal by remember { mutableStateOf(ProgramGoal.HYPERTROPHY) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Neuer Plan") },
+        title = { Text(tr("Neuer Plan", "New plan")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Text("Ziel", style = MaterialTheme.typography.labelLarge)
+                Text(tr("Ziel", "Goal"), style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ProgramGoal.entries.forEach {
                         de.gymtracker.ui.common.StickFilterChip(selected = goal == it, onClick = { goal = it }, label = { Text(it.label()) })
@@ -255,8 +256,8 @@ private fun CreateProgramDialog(onDismiss: () -> Unit, onCreate: (String, Progra
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onCreate(name, goal) }, enabled = name.isNotBlank()) { Text("Anlegen") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        confirmButton = { TextButton(onClick = { onCreate(name, goal) }, enabled = name.isNotBlank()) { Text(tr("Anlegen", "Create")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Abbrechen", "Cancel")) } },
     )
 }
 
@@ -269,7 +270,7 @@ private fun TemplatePickerDialog(onDismiss: () -> Unit, onPick: (ProgramTemplate
     val current = selected
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(current?.name ?: "Vorlage wählen") },
+        title = { Text(current?.name ?: tr("Vorlage wählen", "Choose template")) },
         text = {
             if (current == null) {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -278,7 +279,7 @@ private fun TemplatePickerDialog(onDismiss: () -> Unit, onPick: (ProgramTemplate
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(t.name, style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    "${t.level.label} · ${t.goal.label} · ${t.weeks.size} ${if (t.weeks.size == 1) "Woche" else "Wochen"}",
+                                    tr("${t.level.label} · ${t.goal.label} · ${t.weeks.size} ${if (t.weeks.size == 1) "Woche" else "Wochen"}", "${t.level.label} · ${t.goal.label} · ${t.weeks.size} ${if (t.weeks.size == 1) "week" else "weeks"}"),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = if (t.level == TemplateLevel.BEGINNER) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
                                 )
@@ -293,7 +294,7 @@ private fun TemplatePickerDialog(onDismiss: () -> Unit, onPick: (ProgramTemplate
                     current.notes.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                     if (current.goal == ProgramGoal.STRENGTH) {
                         de.gymtracker.ui.common.LabelWithInfo(
-                            "Trainingsmaximum",
+                            tr("Trainingsmaximum", "Training max"),
                             de.gymtracker.core.glossary.GlossaryTerm.TRAINING_MAX,
                             style = MaterialTheme.typography.labelLarge,
                         )
@@ -301,12 +302,12 @@ private fun TemplatePickerDialog(onDismiss: () -> Unit, onPick: (ProgramTemplate
                     if (current.optionalDeload != null) {
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             androidx.compose.material3.Checkbox(checked = deload, onCheckedChange = { deload = it })
-                            Text("Deload-Woche anhängen (optional)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                            Text(tr("Deload-Woche anhängen (optional)", "Append deload week (optional)"), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                             de.gymtracker.ui.common.InfoButton(de.gymtracker.core.glossary.GlossaryTerm.DELOAD)
                         }
                     }
                     Text(
-                        "Übungen, die in deiner Datenbank fehlen, werden ausgelassen. Pausen folgen deiner Einstellung, alles lässt sich danach im Plan ändern.",
+                        tr("Übungen, die in deiner Datenbank fehlen, werden ausgelassen. Pausen folgen deiner Einstellung, alles lässt sich danach im Plan ändern.", "Exercises missing from your database are left out. Rests follow your setting, everything can be changed in the plan afterwards."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -314,11 +315,11 @@ private fun TemplatePickerDialog(onDismiss: () -> Unit, onPick: (ProgramTemplate
             }
         },
         confirmButton = {
-            if (current != null) TextButton(onClick = { onPick(current, deload) }) { Text("Plan anlegen") }
+            if (current != null) TextButton(onClick = { onPick(current, deload) }) { Text(tr("Plan anlegen", "Create plan")) }
         },
         dismissButton = {
-            if (current != null) TextButton(onClick = { selected = null }) { Text("Zurück") }
-            else TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            if (current != null) TextButton(onClick = { selected = null }) { Text(tr("Zurück", "Back")) }
+            else TextButton(onClick = onDismiss) { Text(tr("Abbrechen", "Cancel")) }
         },
     )
 }

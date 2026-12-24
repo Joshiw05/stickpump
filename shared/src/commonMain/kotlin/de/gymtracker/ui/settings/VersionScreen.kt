@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,8 +36,8 @@ fun VersionScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Version und Patchnotes") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } },
+                title = { Text(tr("Version und Patchnotes", "Version and patch notes")) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Zurück", "Back")) } },
             )
         },
     ) { padding ->
@@ -46,7 +47,7 @@ fun VersionScreen(onBack: () -> Unit) {
         ) {
             Text("Stickpump $current", style = MaterialTheme.typography.headlineSmall)
             Text(
-                "Stand: ${Changelog.channelOf(current).label}. Kein volles Release. Alpha war alles vor der Signierung, Beta ist alles ab Version ${Changelog.FIRST_BETA}.",
+                tr("Stand: ${Changelog.channelOf(current).label}. Kein volles Release. Alpha war alles vor der Signierung, Beta ist alles ab Version ${Changelog.FIRST_BETA}.", "Status: ${Changelog.channelOf(current).label}. Not a full release. Alpha was everything before signing, beta is everything from version ${Changelog.FIRST_BETA}."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -57,7 +58,7 @@ fun VersionScreen(onBack: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row {
                         Text(
-                            "Version ${r.version}" + if (r.version == current) " (installiert)" else "",
+                            tr("Version ${r.version}", "Version ${r.version}") + if (r.version == current) tr(" (installiert)", " (installed)") else "",
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.weight(1f).semantics { heading() },
                         )

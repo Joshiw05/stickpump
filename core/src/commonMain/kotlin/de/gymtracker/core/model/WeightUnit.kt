@@ -1,5 +1,7 @@
 package de.gymtracker.core.model
 
+import de.gymtracker.core.i18n.groupedThousands
+import de.gymtracker.core.i18n.localDecimal
 import de.gymtracker.core.workout.NumberInput
 import kotlin.math.roundToInt
 
@@ -29,13 +31,16 @@ enum class WeightUnit(val symbol: String) {
         LB -> NumberInput.formatWeight((fromKg(kg) * 2).roundToInt() / 2.0)
     }
 
+    /** Wie [format], aber für Anzeigetexte mit Dezimalkomma ("82,14"). Eingabefelder behalten [format]. */
+    fun display(kg: Double): String = format(kg).localDecimal()
+
     /** Eingabe in dieser Einheit nach kg. Null bei leerer oder ungültiger Eingabe. */
     fun parse(text: String): Double? = NumberInput.parseWeight(text)?.let { toKg(it) }
 
     /** Anzeige eines Gesamtvolumens auf Deutsch: kg als Tonnen ("12,5 t"), lb ganzzahlig mit Tausenderpunkt ("27.558 lb"). */
     fun formatTonnage(kg: Double): String = when (this) {
-        KG -> NumberInput.formatWeight(kg / 1000.0).replace('.', ',') + " t"
-        LB -> fromKg(kg).roundToInt().toString().reversed().chunked(3).joinToString(".").reversed() + " lb"
+        KG -> NumberInput.formatWeight(kg / 1000.0).localDecimal() + " t"
+        LB -> fromKg(kg).roundToInt().groupedThousands() + " lb"
     }
 
     companion object {

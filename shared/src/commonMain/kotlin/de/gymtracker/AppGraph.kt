@@ -1,5 +1,6 @@
 package de.gymtracker
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.InitializerViewModelFactoryBuilder
@@ -181,7 +182,9 @@ abstract class AppGraph {
         initializer { GymEditViewModel(createSavedStateHandle(), gyms) }
 
         initializer { TrainingViewModel(workouts, programs, gyms, weekdays) }
-        initializer { DashboardViewModel(profile, db.bodyMetricDao(), StepsRepository(healthGateway)) }
+        initializer { DashboardViewModel(profile, db.bodyMetricDao(), StepsRepository(healthGateway) { healthSettings.stepsGoal.value }) }
+        initializer { de.gymtracker.ui.training.StepsGoalViewModel(healthSettings) }
+        initializer { de.gymtracker.ui.training.StepsViewModel(StepsRepository(healthGateway) { healthSettings.stepsGoal.value }) }
         initializer { WorkoutViewModel(workouts, haptics, progression, restNotifier, settings, exercises, machines, liveWorkout) }
         initializer { MotionLookupViewModel(machines) }
         initializer { PlateCalcViewModel(gyms) }
@@ -212,4 +215,4 @@ abstract class AppGraph {
     }
 }
 
-val LocalAppGraph = staticCompositionLocalOf<AppGraph> { error("AppGraph fehlt") }
+val LocalAppGraph = staticCompositionLocalOf<AppGraph> { error(tr("AppGraph fehlt", "AppGraph is missing")) }

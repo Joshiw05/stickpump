@@ -54,6 +54,8 @@ internal class IosBackup(
 
     override fun restartApp() = onRestart()
 
+    override val restartsProcess: Boolean get() = false
+
     suspend fun exportTo(path: String): BackupInfo = withContext(Dispatchers.IO) {
         val stamp = Clock.System.now().toString()
         withTempFile { copy ->

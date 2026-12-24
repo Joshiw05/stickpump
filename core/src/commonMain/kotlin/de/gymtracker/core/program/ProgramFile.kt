@@ -1,5 +1,7 @@
 package de.gymtracker.core.program
 
+import de.gymtracker.core.i18n.tr
+
 /**
  * Austauschformat für Pläne (JSON). Unabhängig von Datenbank-IDs, damit Pläne zwischen
  * Geräten und Installationen übertragbar sind. Übungen werden über `externalId` oder Name referenziert.
@@ -53,26 +55,26 @@ object ProgramFileValidator {
     fun validate(file: ProgramFile): List<String> {
         val errors = mutableListOf<String>()
         if (file.formatVersion < 1 || file.formatVersion > ProgramFile.FORMAT_VERSION) {
-            errors += "Nicht unterstützte Format-Version ${file.formatVersion}"
+            errors += tr("Nicht unterstützte Format-Version ${file.formatVersion}", "Unsupported format version ${file.formatVersion}")
         }
-        if (file.name.isBlank()) errors += "Planname fehlt"
-        if (file.weeks.isEmpty()) errors += "Plan enthält keine Woche"
+        if (file.name.isBlank()) errors += tr("Planname fehlt", "Plan name missing")
+        if (file.weeks.isEmpty()) errors += tr("Plan enthält keine Woche", "Plan contains no week")
         file.weeks.forEachIndexed { w, week ->
-            if (week.days.isEmpty()) errors += "Woche ${w + 1} enthält keinen Tag"
+            if (week.days.isEmpty()) errors += tr("Woche ${w + 1} enthält keinen Tag", "Week ${w + 1} contains no day")
             week.days.forEachIndexed { d, day ->
-                if (day.name.isBlank()) errors += "Woche ${w + 1}, Tag ${d + 1}: Name fehlt"
+                if (day.name.isBlank()) errors += tr("Woche ${w + 1}, Tag ${d + 1}: Name fehlt", "Week ${w + 1}, day ${d + 1}: name missing")
                 day.exercises.forEachIndexed { e, ex ->
-                    val where = "Woche ${w + 1}, ${day.name.ifBlank { "Tag ${d + 1}" }}, Übung ${e + 1}"
-                    if (ex.exercise.name.isBlank()) errors += "$where: Übungsname fehlt"
-                    if (ex.restSeconds < 0 || ex.restSeconds > 3600) errors += "$where: Pause außerhalb 0..3600 s"
-                    if (ex.sets.isEmpty()) errors += "$where: keine Sätze"
+                    val where = tr("Woche ${w + 1}, ${day.name.ifBlank { "Tag ${d + 1}" }}, Übung ${e + 1}", "Week ${w + 1}, ${day.name.ifBlank { "day ${d + 1}" }}, exercise ${e + 1}")
+                    if (ex.exercise.name.isBlank()) errors += tr("$where: Übungsname fehlt", "$where: exercise name missing")
+                    if (ex.restSeconds < 0 || ex.restSeconds > 3600) errors += tr("$where: Pause außerhalb 0..3600 s", "$where: rest outside 0..3600 s")
+                    if (ex.sets.isEmpty()) errors += tr("$where: keine Sätze", "$where: no sets")
                     ex.sets.forEachIndexed { s, set ->
                         if (set.repsMin < 1 || set.repsMax < set.repsMin || set.repsMax > 100) {
-                            errors += "$where, Satz ${s + 1}: Wiederholungen ungültig (${set.repsMin}-${set.repsMax})"
+                            errors += tr("$where, Satz ${s + 1}: Wiederholungen ungültig (${set.repsMin}-${set.repsMax})", "$where, set ${s + 1}: invalid reps (${set.repsMin}-${set.repsMax})")
                         }
-                        if (set.targetRir != null && set.targetRir !in 0..6) errors += "$where, Satz ${s + 1}: RIR muss 0..6 sein"
-                        if (set.targetWeightKg != null && set.targetWeightKg < 0) errors += "$where, Satz ${s + 1}: Gewicht negativ"
-                        if (set.percentOf1Rm != null && set.percentOf1Rm !in 0.0..1.5) errors += "$where, Satz ${s + 1}: Prozent außerhalb 0..1.5"
+                        if (set.targetRir != null && set.targetRir !in 0..6) errors += tr("$where, Satz ${s + 1}: RIR muss 0..6 sein", "$where, set ${s + 1}: RIR must be 0..6")
+                        if (set.targetWeightKg != null && set.targetWeightKg < 0) errors += tr("$where, Satz ${s + 1}: Gewicht negativ", "$where, set ${s + 1}: negative weight")
+                        if (set.percentOf1Rm != null && set.percentOf1Rm !in 0.0..1.5) errors += tr("$where, Satz ${s + 1}: Prozent außerhalb 0..1.5", "$where, set ${s + 1}: percent outside 0..1.5")
                     }
                 }
             }

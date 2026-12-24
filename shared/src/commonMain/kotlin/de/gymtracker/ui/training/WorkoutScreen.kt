@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.common.WorkoutScreenEffects
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,7 +44,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.WbSunny
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -78,7 +79,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import org.jetbrains.compose.resources.stringResource
+import de.gymtracker.ui.common.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
@@ -184,14 +185,14 @@ fun WorkoutScreen(
                 onFinish = { showFinish = true },
                 menu = {
                     Box {
-                        IconButton(onClick = { topMenu = true }) { Icon(Icons.Filled.MoreVert, "Weitere Aktionen zum Training") }
+                        IconButton(onClick = { topMenu = true }) { Icon(Icons.Filled.MoreVert, tr("Weitere Aktionen zum Training", "More workout actions")) }
                         DropdownMenu(expanded = topMenu, onDismissRequest = { topMenu = false }) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(Res.string.workout_warmups_all)) },
                                 onClick = { viewModel.addWarmupsForAll(); topMenu = false },
                             )
                             DropdownMenuItem(
-                                text = { Text(session?.lockerNumber?.let { "Spindnummer: $it" } ?: "Spindnummer eintragen") },
+                                text = { Text(session?.lockerNumber?.let { tr("Spindnummer: $it", "Locker number: $it") } ?: tr("Spindnummer eintragen", "Enter locker number")) },
                                 onClick = { showLocker = true; topMenu = false },
                             )
                             DropdownMenuItem(
@@ -332,15 +333,15 @@ private fun SuggestionLine(s: Suggestion, onApply: () -> Unit) {
     val unit = LocalWeightUnit.current
     var expanded by remember { mutableStateOf(false) }
     val reps = s.reps.distinct().let { if (it.size == 1) "${s.sets}×${it.single()}" else s.reps.joinToString("/") }
-    val weight = if (s.weightKg > 0) unit.format(s.weightKg) + " ${unit.symbol} × " else ""
+    val weight = if (s.weightKg > 0) unit.display(s.weightKg) + " ${unit.symbol} × " else ""
     val color = when (s.action) {
         ProgressionAction.INCREASE_WEIGHT, ProgressionAction.INCREASE_REPS -> MaterialTheme.colorScheme.primary
         ProgressionAction.DECREASE_WEIGHT, ProgressionAction.DELOAD -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Column(Modifier.clickable(onClickLabel = "Begründung ein- oder ausblenden") { expanded = !expanded }) {
+    Column(Modifier.clickable(onClickLabel = tr("Begründung ein- oder ausblenden", "Show or hide reasoning")) { expanded = !expanded }) {
         Text(
-            "Smart Progression: ${actionLabel(s.action)} · $weight$reps" + (s.targetRir?.takeIf { LocalShowRir.current }?.let { " @ RIR $it" } ?: "") + if (expanded) "" else " ⓘ",
+            tr("Smart Progression: ${actionLabel(s.action)} · $weight$reps", "Smart progression: ${actionLabel(s.action)} · $weight$reps") + (s.targetRir?.takeIf { LocalShowRir.current }?.let { " @ RIR $it" } ?: "") + if (expanded) "" else " ⓘ",
             style = MaterialTheme.typography.bodySmall,
             color = color,
         )
@@ -352,13 +353,13 @@ private fun SuggestionLine(s: Suggestion, onApply: () -> Unit) {
 }
 
 fun actionLabel(a: ProgressionAction) = when (a) {
-    ProgressionAction.START -> "Startgewicht wählen"
-    ProgressionAction.INCREASE_WEIGHT -> "Gewicht erhöhen"
-    ProgressionAction.INCREASE_REPS -> "Wdh. steigern"
-    ProgressionAction.HOLD -> "Halten"
-    ProgressionAction.DECREASE_WEIGHT -> "Gewicht reduzieren"
-    ProgressionAction.DELOAD -> "Deload"
-    ProgressionAction.REPEAT -> "Wiederholen"
+    ProgressionAction.START -> tr("Startgewicht wählen", "Choose starting weight")
+    ProgressionAction.INCREASE_WEIGHT -> tr("Gewicht erhöhen", "Increase weight")
+    ProgressionAction.INCREASE_REPS -> tr("Wdh. steigern", "Add reps")
+    ProgressionAction.HOLD -> tr("Halten", "Hold")
+    ProgressionAction.DECREASE_WEIGHT -> tr("Gewicht reduzieren", "Reduce weight")
+    ProgressionAction.DELOAD -> tr("Deload", "Deload")
+    ProgressionAction.REPEAT -> tr("Wiederholen", "Repeat")
 }
 
 private val plateEquipment = setOf(
@@ -406,7 +407,7 @@ private fun WorkoutTopBar(
                 ) {
                     Icon(Icons.Filled.Timer, null, modifier = Modifier.size(18.dp))
                     Text(
-                        if (!restEnabled) "Aus" else if (timer == null) TimeFormat.duration(restDefault.toLong()) else if (finished) stringResource(Res.string.rest_over) else TimeFormat.duration(timer.remainingSeconds(nowMs).toLong()),
+                        if (!restEnabled) tr("Aus", "Off") else if (timer == null) TimeFormat.duration(restDefault.toLong()) else if (finished) stringResource(Res.string.rest_over) else TimeFormat.duration(timer.remainingSeconds(nowMs).toLong()),
                         style = MaterialTheme.typography.titleMedium,
                         color = if (timer == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     )
@@ -418,7 +419,7 @@ private fun WorkoutTopBar(
                 }
                 DropdownMenu(expanded = restMenu, onDismissRequest = { restMenu = false }) {
                     DropdownMenuItem(
-                        text = { Text(if (restEnabled) "Pausen ausschalten" else "Pausen einschalten") },
+                        text = { Text(if (restEnabled) tr("Pausen ausschalten", "Turn rests off") else tr("Pausen einschalten", "Turn rests on")) },
                         onClick = { onRestEnabled(!restEnabled); if (restEnabled) restMenu = false },
                     )
                     if (!restEnabled) {
@@ -440,7 +441,7 @@ private fun WorkoutTopBar(
                             )
                         }
                         DropdownMenuItem(
-                            text = { Text("Standardpause: " + TimeFormat.duration(restDefault.toLong())) },
+                            text = { Text(tr("Standardpause: ", "Default rest: ") + TimeFormat.duration(restDefault.toLong())) },
                             enabled = false,
                             onClick = {},
                         )
@@ -526,7 +527,7 @@ private fun ExerciseCard(
             item {
                 Pill(stringResource(Res.string.workout_chip_swap), { viewModel.loadAlternatives(ex.sessionExercise.id); showSwap = true }, Icons.Filled.SwapHoriz)
             }
-            item { Pill("Verlauf", { viewModel.loadHistory(ex.exercise.id); showHistory = true }, Icons.Filled.History) }
+            item { Pill(tr("Verlauf", "History"), { viewModel.loadHistory(ex.exercise.id); showHistory = true }, Icons.Filled.History) }
             item { Pill(stringResource(Res.string.workout_chip_note), { showNotes = !showNotes }, Icons.Filled.EditNote) }
             item {
                 Box {
@@ -545,7 +546,7 @@ private fun ExerciseCard(
                         }
                         if (ex.exercise.equipment in plateEquipment) {
                             DropdownMenuItem(
-                                text = { Text("Scheibenrechner") },
+                                text = { Text(tr("Scheibenrechner", "Plate calculator")) },
                                 onClick = { showPlates = true; menu = false },
                             )
                         }
@@ -560,7 +561,7 @@ private fun ExerciseCard(
         if (previous.isNotEmpty()) {
             Text(
                 stringResource(Res.string.workout_last_time) + " " + previous.take(5).joinToString(" · ") {
-                    "${unit.format(it.weightKg)}×${it.reps}"
+                    "${unit.display(it.weightKg)}×${it.reps}"
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -576,7 +577,7 @@ private fun ExerciseCard(
                         de.gymtracker.ui.common.ExerciseDemo(
                             motion,
                             Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(12.dp)),
-                            contentDescription = "Bewegungsablauf: ${ex.exercise.name}",
+                            contentDescription = tr("Bewegungsablauf: ${ex.exercise.name}", "Movement: ${ex.exercise.name}"),
                         )
                         Text(ex.exercise.equipment.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         if (ex.exercise.instructions.isNotBlank()) Text(ex.exercise.instructions, style = MaterialTheme.typography.bodyMedium)
@@ -589,9 +590,9 @@ private fun ExerciseCard(
             val days by viewModel.history.collectAsState()
             AlertDialog(
                 onDismissRequest = { showHistory = false },
-                title = { Text("Verlauf: " + ex.exercise.name) },
+                title = { Text(tr("Verlauf: ", "History: ") + ex.exercise.name) },
                 text = { ExerciseHistoryList(days, Modifier.verticalScroll(rememberScrollState())) },
-                confirmButton = { TextButton(onClick = { showHistory = false }) { Text("Schließen") } },
+                confirmButton = { TextButton(onClick = { showHistory = false }) { Text(tr("Schließen", "Close")) } },
             )
         }
         if (showSwap) {
@@ -606,12 +607,12 @@ private fun ExerciseCard(
                         }
                         options.devices?.let { d ->
                             // Gleiche Übung, anderes Gerät: wie ein Attachment als Zusatz wählbar.
-                            Text("Gerät (optional)", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            Text(tr("Gerät (optional)", "Machine (optional)"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 de.gymtracker.ui.common.FilterChip(
                                     selected = d.neutral?.exercise?.id == ex.exercise.id,
                                     onClick = { showSwap = false; if (d.neutral?.exercise?.id != ex.exercise.id) viewModel.swapToNeutral(ex.sessionExercise.id, d) },
-                                    label = { Text("Beliebige Maschine") },
+                                    label = { Text(tr("Beliebige Maschine", "Any machine")) },
                                 )
                                 d.brands.forEach { (label, b) ->
                                     de.gymtracker.ui.common.FilterChip(
@@ -622,7 +623,7 @@ private fun ExerciseCard(
                                 }
                             }
                             androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 6.dp))
-                            Text("Andere Übung", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            Text(tr("Andere Übung", "Other exercise"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         }
                         if (options.loaded && options.others.isEmpty()) {
                             Text(stringResource(Res.string.workout_swap_none), style = MaterialTheme.typography.bodyMedium)
@@ -641,7 +642,7 @@ private fun ExerciseCard(
                                     Column(Modifier.weight(1f)) {
                                         Text(o.title)
                                         Text(
-                                            o.preview.exercise.equipment.label + if (o.brands.isNotEmpty()) " · beliebiges Gerät" else "",
+                                            o.preview.exercise.equipment.label + if (o.brands.isNotEmpty()) tr(" · beliebiges Gerät", " · any machine") else "",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -830,7 +831,7 @@ private fun SetRow(
                     shape = CircleShape,
                     color = typeColor?.copy(alpha = 0.18f) ?: MaterialTheme.colorScheme.surfaceVariant,
                     border = typeColor?.let { androidx.compose.foundation.BorderStroke(1.5.dp, it) },
-                    modifier = Modifier.size(40.dp).semantics { contentDescription = "Satz $label, Satztyp und weitere Aktionen" },
+                    modifier = Modifier.size(40.dp).semantics { contentDescription = tr("Satz $label, Satztyp und weitere Aktionen", "Set $label, set type and more actions") },
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
@@ -882,7 +883,7 @@ private fun SetRow(
                     .width(AUTO_WIDTH)
                     .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .clickable(enabled = auto != null, onClickLabel = "Werte vom letzten Mal übernehmen") {
+                    .clickable(enabled = auto != null, onClickLabel = tr("Werte vom letzten Mal übernehmen", "Use values from last time")) {
                         if (auto != null) {
                             weight = unit.format(auto.weightKg)
                             reps = auto.reps.toString()
@@ -893,7 +894,7 @@ private fun SetRow(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        if (auto != null) "${unit.format(auto.weightKg)} ${unit.symbol} × ${auto.reps}" else "–",
+                        if (auto != null) "${unit.display(auto.weightKg)} ${unit.symbol} × ${auto.reps}" else "–",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -914,7 +915,7 @@ private fun SetRow(
                 value = weight,
                 onValueChange = { weight = it; vm.updateSet(current()) },
                 keyboard = KeyboardType.Decimal,
-                description = "Gewicht in ${unit.symbol}, Satz $label",
+                description = tr("Gewicht in ${unit.symbol}, Satz $label", "Weight in ${unit.symbol}, set $label"),
                 modifier = Modifier.weight(1.2f),
                 placeholder = auto?.let { unit.format(it.weightKg) },
             )
@@ -922,7 +923,7 @@ private fun SetRow(
                 value = reps,
                 onValueChange = { reps = it.filter(Char::isDigit); vm.updateSet(current()) },
                 keyboard = KeyboardType.Number,
-                description = "Wiederholungen, Satz $label",
+                description = tr("Wiederholungen, Satz $label", "Reps, set $label"),
                 modifier = Modifier.weight(1f),
                 placeholder = auto?.reps?.toString(),
             )
@@ -931,9 +932,9 @@ private fun SetRow(
                     Modifier
                         .size(48.dp)
                         .clip(CircleShape)
-                        .clickable(onClickLabel = "RIR wählen") { rirMenu = true }
+                        .clickable(onClickLabel = tr("RIR wählen", "Choose RIR")) { rirMenu = true }
                         .semantics {
-                            contentDescription = "Wiederholungen in Reserve, Satz $label: " + (rir?.let { Rir.of(it).label } ?: "nicht gesetzt")
+                            contentDescription = tr("Wiederholungen in Reserve, Satz $label: ", "Reps in reserve, set $label: ") + (rir?.let { Rir.of(it).label } ?: tr("nicht gesetzt", "not set"))
                         },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -958,7 +959,7 @@ private fun SetRow(
                 onCheckedChange = { vm.setCompleted(current(), it) },
                 modifier = Modifier.width(CHECK_WIDTH)
                     .graphicsLayer { scaleX = checkScale.value; scaleY = checkScale.value }
-                    .semantics { contentDescription = "Satz $label abgeschlossen" },
+                    .semantics { contentDescription = tr("Satz $label abgeschlossen", "Set $label completed") },
             )
         }
         if (set.repType == RepType.PARTIAL) {
@@ -977,7 +978,7 @@ private fun SetRow(
 /** Kleines Pokal-Symbol am Satz, wenn er einen persönlichen Rekord aufgestellt hat. */
 @Composable
 private fun RecordBadge(records: Set<de.gymtracker.core.stats.RecordType>, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val text = "Neuer Rekord: " + records.sortedBy { it.ordinal }.joinToString(", ") { de.gymtracker.ui.progress.recordLabel(it) }
+    val text = tr("Neuer Rekord: ", "New record: ") + records.sortedBy { it.ordinal }.joinToString(", ") { de.gymtracker.ui.progress.recordLabel(it) }
     Surface(
         onClick = onClick,
         shape = CircleShape,
@@ -1003,7 +1004,7 @@ private fun CardioCard(log: CardioLogEntity, onDelete: () -> Unit) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.DirectionsRun, null, tint = MaterialTheme.appColors.green, modifier = Modifier.padding(end = 12.dp))
             Column(Modifier.weight(1f)) {
-                Text(log.activity, style = MaterialTheme.typography.titleMedium)
+                Text(CardioMath.label(log.activity), style = MaterialTheme.typography.titleMedium)
                 Text(
                     CardioMath.summary(log.activity, log.durationSeconds, log.distanceMeters),
                     style = MaterialTheme.typography.bodyMedium,
@@ -1032,7 +1033,7 @@ internal fun CardioDialog(onDismiss: () -> Unit, onSave: (String, Int, Double?) 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     CardioMath.ACTIVITIES.forEach { a ->
-                        de.gymtracker.ui.common.StickFilterChip(selected = a == activity, onClick = { activity = a }, label = { Text(a) })
+                        de.gymtracker.ui.common.StickFilterChip(selected = a == activity, onClick = { activity = a }, label = { Text(CardioMath.label(a)) })
                     }
                 }
                 OutlinedTextField(

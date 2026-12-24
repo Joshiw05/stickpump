@@ -1,5 +1,6 @@
 package de.gymtracker.core.program
 
+import de.gymtracker.core.i18n.tr
 import kotlinx.datetime.DayOfWeek
 
 /**
@@ -62,23 +63,23 @@ object WeekdaySchedule {
     }
 
     fun shortLabel(d: DayOfWeek): String = when (d) {
-        DayOfWeek.MONDAY -> "Mo"
-        DayOfWeek.TUESDAY -> "Di"
-        DayOfWeek.WEDNESDAY -> "Mi"
-        DayOfWeek.THURSDAY -> "Do"
-        DayOfWeek.FRIDAY -> "Fr"
-        DayOfWeek.SATURDAY -> "Sa"
-        DayOfWeek.SUNDAY -> "So"
+        DayOfWeek.MONDAY -> tr("Mo", "Mon")
+        DayOfWeek.TUESDAY -> tr("Di", "Tue")
+        DayOfWeek.WEDNESDAY -> tr("Mi", "Wed")
+        DayOfWeek.THURSDAY -> tr("Do", "Thu")
+        DayOfWeek.FRIDAY -> tr("Fr", "Fri")
+        DayOfWeek.SATURDAY -> tr("Sa", "Sat")
+        DayOfWeek.SUNDAY -> tr("So", "Sun")
     }
 
     fun longLabel(d: DayOfWeek): String = when (d) {
-        DayOfWeek.MONDAY -> "Montag"
-        DayOfWeek.TUESDAY -> "Dienstag"
-        DayOfWeek.WEDNESDAY -> "Mittwoch"
-        DayOfWeek.THURSDAY -> "Donnerstag"
-        DayOfWeek.FRIDAY -> "Freitag"
-        DayOfWeek.SATURDAY -> "Samstag"
-        DayOfWeek.SUNDAY -> "Sonntag"
+        DayOfWeek.MONDAY -> tr("Montag", "Monday")
+        DayOfWeek.TUESDAY -> tr("Dienstag", "Tuesday")
+        DayOfWeek.WEDNESDAY -> tr("Mittwoch", "Wednesday")
+        DayOfWeek.THURSDAY -> tr("Donnerstag", "Thursday")
+        DayOfWeek.FRIDAY -> tr("Freitag", "Friday")
+        DayOfWeek.SATURDAY -> tr("Samstag", "Saturday")
+        DayOfWeek.SUNDAY -> tr("Sonntag", "Sunday")
     }
 }
 

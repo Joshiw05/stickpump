@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.model.SetType
 import de.gymtracker.core.model.WeightUnit
 import de.gymtracker.core.workout.RestTimerState
@@ -27,25 +28,25 @@ object WorkoutBanners {
             selected = selectedId,
         )
         val current = exercises.firstOrNull { it.sessionExercise.id == currentId }
-        val title = current?.exercise?.name ?: full.session.name.ifBlank { "Training läuft" }
+        val title = current?.exercise?.name ?: full.session.name.ifBlank { tr("Training läuft", "Workout in progress") }
         val text = when {
-            current == null -> "Noch keine Übung"
+            current == null -> tr("Noch keine Übung", "No exercise yet")
             else -> {
                 val sets = current.sets.sortedBy { it.position }
                 val next = sets.firstOrNull { !it.isCompleted }
                 if (next == null) {
-                    "Alle Sätze erledigt"
+                    tr("Alle Sätze erledigt", "All sets done")
                 } else {
                     val working = sets.filter { it.setType == SetType.WORKING }
                     val label = when (next.setType) {
-                        SetType.WORKING -> "Satz ${working.indexOfFirst { it.id == next.id } + 1}/${working.size}"
-                        SetType.WARMUP -> "Aufwärmsatz"
-                        SetType.DROP -> "Drop-Satz"
+                        SetType.WORKING -> tr("Satz ${working.indexOfFirst { it.id == next.id } + 1}/${working.size}", "Set ${working.indexOfFirst { it.id == next.id } + 1}/${working.size}")
+                        SetType.WARMUP -> tr("Aufwärmsatz", "Warm-up set")
+                        SetType.DROP -> tr("Drop-Satz", "Drop set")
                     }
                     val load = when {
-                        next.weightKg > 0 && next.reps > 0 -> "${unit.format(next.weightKg)} ${unit.symbol} × ${next.reps}"
-                        next.weightKg > 0 -> "${unit.format(next.weightKg)} ${unit.symbol}"
-                        next.reps > 0 -> "${next.reps} Wdh."
+                        next.weightKg > 0 && next.reps > 0 -> "${unit.display(next.weightKg)} ${unit.symbol} × ${next.reps}"
+                        next.weightKg > 0 -> "${unit.display(next.weightKg)} ${unit.symbol}"
+                        next.reps > 0 -> tr("${next.reps} Wdh.", "${next.reps} reps")
                         else -> null
                     }
                     listOfNotNull(label, load).joinToString(" · ")

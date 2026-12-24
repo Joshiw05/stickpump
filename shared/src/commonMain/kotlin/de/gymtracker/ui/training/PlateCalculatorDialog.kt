@@ -1,5 +1,7 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
+import de.gymtracker.core.i18n.localDecimal
 import de.gymtracker.ui.common.LocalWeightUnit
 import kotlin.math.roundToInt
 import androidx.compose.foundation.background
@@ -15,7 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import de.gymtracker.ui.common.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -87,7 +89,7 @@ fun PlateCalculatorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Scheibenrechner") },
+        title = { Text(tr("Scheibenrechner", "Plate calculator")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -98,7 +100,7 @@ fun PlateCalculatorDialog(
                     OutlinedTextField(
                         value = text,
                         onValueChange = { text = it },
-                        label = { Text("Gesamtgewicht (${unit.symbol})") },
+                        label = { Text(tr("Gesamtgewicht (${unit.symbol})", "Total weight (${unit.symbol})")) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f),
@@ -109,17 +111,17 @@ fun PlateCalculatorDialog(
                     }) { Text("+") }
                 }
                 if (target == null || target <= 0) {
-                    Text("Zielgewicht eingeben.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("Zielgewicht eingeben.", "Enter a target weight."), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     val load = PlateCalculator.load(target, bar, plates)
-                    Text("Stange ${NumberInput.formatWeight(bar)} ${unit.symbol}", style = MaterialTheme.typography.bodyMedium)
+                    Text(tr("Stange ${NumberInput.formatWeight(bar).localDecimal()} ${unit.symbol}", "Bar ${NumberInput.formatWeight(bar).localDecimal()} ${unit.symbol}"), style = MaterialTheme.typography.bodyMedium)
                     if (load.perSide.isEmpty()) {
                         Text(
-                            if (target < bar) "Ziel liegt unter der Stange." else "Keine Scheiben nötig.",
+                            if (target < bar) tr("Ziel liegt unter der Stange.", "Target is below the bar.") else tr("Keine Scheiben nötig.", "No plates needed."),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     } else {
-                        Text("Pro Seite: " + load.perSide.joinToString(" + ") { NumberInput.formatWeight(it) }, style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Pro Seite: ", "Per side: ") + load.perSide.joinToString(" + ") { NumberInput.formatWeight(it).localDecimal() }, style = MaterialTheme.typography.titleMedium)
                         Row(
                             Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(3.dp),
@@ -134,11 +136,11 @@ fun PlateCalculatorDialog(
                             }
                         }
                     }
-                    Text("Geladen: ${NumberInput.formatWeight(load.loadedKg)} ${unit.symbol}", style = MaterialTheme.typography.bodyMedium)
+                    Text(tr("Geladen: ${NumberInput.formatWeight(load.loadedKg).localDecimal()} ${unit.symbol}", "Loaded: ${NumberInput.formatWeight(load.loadedKg).localDecimal()} ${unit.symbol}"), style = MaterialTheme.typography.bodyMedium)
                     if (!load.isExact) {
                         Text(
-                            "Mit deinen Scheiben nicht exakt ladbar, es fehlen ${NumberInput.formatWeight(load.shortfallKg)} ${unit.symbol}. " +
-                                "Nächster ladbarer Wert darüber: ${step(load.loadedKg, up = true)} ${unit.symbol}.",
+                            tr("Mit deinen Scheiben nicht exakt ladbar, es fehlen ${NumberInput.formatWeight(load.shortfallKg).localDecimal()} ${unit.symbol}. ", "Cannot be loaded exactly with your plates, ${NumberInput.formatWeight(load.shortfallKg).localDecimal()} ${unit.symbol} missing. ") +
+                                tr("Nächster ladbarer Wert darüber: ${step(load.loadedKg, up = true)} ${unit.symbol}.", "Next loadable value above: ${step(load.loadedKg, up = true)} ${unit.symbol}."),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
                         )
@@ -146,6 +148,6 @@ fun PlateCalculatorDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Schließen") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Schließen", "Close")) } },
     )
 }

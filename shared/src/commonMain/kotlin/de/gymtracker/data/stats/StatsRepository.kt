@@ -1,5 +1,7 @@
 package de.gymtracker.data.stats
 
+import de.gymtracker.core.i18n.tr
+
 import de.gymtracker.core.model.BodyRegion
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.stats.ExercisePoint
@@ -43,6 +45,8 @@ data class LevelsResult(
     val sex: Sex,
     val levelNames: List<String>,
     val muscles: Map<Muscle, MuscleLevel>,
+    /** Seed-ID zu Anzeigename, damit die Level-Liste die Übungsnamen der App zeigt. */
+    val exerciseNames: Map<String, String> = emptyMap(),
 )
 
 /** Datenzugriff für Dashboard, Volumen, Levels und Übungsverlauf. Rechnet in `:core`, hier nur Abfragen. */
@@ -98,7 +102,7 @@ class StatsRepository(
         val best = StrengthLevels.bestE1rm(sets)
         val confirmed = StrengthLevels.confirmedE1rm(sets)
         val bw = profile.bodyWeightKg
-        return LevelsResult(bw, profile.sex, standards.levelNames, StrengthLevels.muscleLevels(best, standards, bw, profile.sex, confirmed))
+        return LevelsResult(bw, profile.sex, standards.levelNames.map(::displayLevelName), StrengthLevels.muscleLevels(best, standards, bw, profile.sex, confirmed), dao.exerciseNamesByExternalId().associate { it.externalId to it.name })
     }
 
     /** Erholungszustand je Muskel aus den Arbeitssätzen der letzten 7 Tage. */
@@ -122,4 +126,13 @@ class StatsRepository(
         Summaries.exerciseSeries(
             dao.workingSetHistory(exerciseId, limit = 2000).map { SetRecord(exerciseId.toString(), it.startedAt, it.weightKg, it.reps, it.rir) },
         )
+}
+
+/** Stufennamen stehen deutsch in der Datentabelle; angezeigt werden sie in der App-Sprache. */
+internal fun displayLevelName(de: String): String = when (de) {
+    "Anfänger" -> tr("Anfänger", "Beginner")
+    "Geübt" -> tr("Geübt", "Novice")
+    "Fortgeschritten" -> tr("Fortgeschritten", "Intermediate")
+    "Experte" -> tr("Experte", "Advanced")
+    else -> de
 }

@@ -1,5 +1,6 @@
 package de.gymtracker.core.stats
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.model.Muscle
 
 /** Ein abgeschlossener Arbeitssatz für einen Muskel; [weight] 1,0 primär, sonst der Sekundär-Faktor (Standard 0,5). */
@@ -7,10 +8,10 @@ data class RecoverySet(val muscle: Muscle, val weight: Double, val atMs: Long)
 
 /** Erholungszustand je Muskel, vom schlechtesten ([FATIGUED]) bis "nicht trainiert". */
 enum class RecoveryStatus(val label: String, val rank: Int) {
-    FATIGUED("ermüdet", 3),
-    RECOVERING("teilweise erholt", 2),
-    RECOVERED("erholt", 1),
-    UNTRAINED("in 7 Tagen nicht trainiert", 0),
+    FATIGUED(tr("ermüdet", "fatigued"), 3),
+    RECOVERING(tr("teilweise erholt", "partially recovered"), 2),
+    RECOVERED(tr("erholt", "recovered"), 1),
+    UNTRAINED(tr("in 7 Tagen nicht trainiert", "not trained in 7 days"), 0),
 }
 
 data class MuscleRecovery(

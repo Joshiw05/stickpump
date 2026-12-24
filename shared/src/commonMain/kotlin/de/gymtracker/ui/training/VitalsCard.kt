@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,13 +32,13 @@ fun VitalsCard(vitals: WorkoutVitals, modifier: Modifier = Modifier) {
     val max = vitals.maxBpm
     Card(modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Puls und Kalorien", style = MaterialTheme.typography.titleMedium)
+            Text(tr("Puls und Kalorien", "Heart rate and calories"), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                average?.let { Value(it.toString(), "Ø Puls") }
-                max?.let { Value(it.toString(), "Höchster Puls") }
-                vitals.kcal?.let { Value(it.roundToInt().toString(), "kcal mit Grundumsatz") }
+                average?.let { Value(it.toString(), tr("Ø Puls", "Avg heart rate")) }
+                max?.let { Value(it.toString(), tr("Höchster Puls", "Max heart rate")) }
+                vitals.kcal?.let { Value(it.roundToInt().toString(), tr("kcal mit Grundumsatz", "kcal incl. basal metabolism")) }
             }
-            if (average != null && max != null) PulseLine(vitals, "Pulsverlauf, im Schnitt $average, höchstens $max Schläge pro Minute")
+            if (average != null && max != null) PulseLine(vitals, tr("Pulsverlauf, im Schnitt $average, höchstens $max Schläge pro Minute", "Heart rate over time, average $average, maximum $max beats per minute"))
         }
     }
 }
@@ -83,6 +84,6 @@ private fun PulseLine(vitals: WorkoutVitals, description: String) {
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text("Start", style = style, color = muted)
-        Text("$minutes Min.", style = style, color = muted)
+        Text(tr("$minutes Min.", "$minutes min"), style = style, color = muted)
     }
 }

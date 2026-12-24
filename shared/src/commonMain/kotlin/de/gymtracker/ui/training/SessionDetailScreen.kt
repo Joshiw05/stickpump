@@ -12,7 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -30,7 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import org.jetbrains.compose.resources.stringResource
+import de.gymtracker.ui.common.stringResource
 import androidx.compose.ui.unit.dp
 import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.shared.resources.*
@@ -87,7 +87,7 @@ fun SessionDetailScreen(
             items(f.cardio.sortedBy { it.performedAt }, key = { "cardio-${it.id}" }) { log ->
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(log.activity, style = MaterialTheme.typography.titleMedium)
+                        Text(CardioMath.label(log.activity), style = MaterialTheme.typography.titleMedium)
                         Text(CardioMath.summary(log.activity, log.durationSeconds, log.distanceMeters))
                     }
                 }
@@ -118,7 +118,7 @@ fun SessionDetailScreen(
                             }
                             val partial = if (s.repType == RepType.PARTIAL && s.partialReps > 0) " +${s.partialReps}T" else ""
                             val rir = s.rir?.takeIf { appSettings.showRir }?.let { " · RIR ${Rir.of(it).label}" }.orEmpty()
-                            Text("$label  ${unit.format(s.weightKg)} ${unit.symbol} × ${s.reps}$partial$rir")
+                            Text("$label  ${unit.display(s.weightKg)} ${unit.symbol} × ${s.reps}$partial$rir")
                         }
                         if (ex.sessionExercise.notes.isNotBlank()) {
                             Text(ex.sessionExercise.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

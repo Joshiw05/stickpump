@@ -1,5 +1,6 @@
 package de.gymtracker.ui.plans
 
+import de.gymtracker.core.i18n.tr
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -53,8 +54,8 @@ class PlansViewModel(
     fun createFromTemplate(template: ProgramTemplate, includeDeload: Boolean, onCreated: (Long) -> Unit) {
         viewModelScope.launch {
             val (id, skipped) = repo.createFromTemplate(template, includeDeload, Clock.System.now())
-            message.value = if (skipped.isEmpty()) "Plan \"${template.name}\" angelegt"
-            else "Plan angelegt, ${skipped.size} Übungen nicht gefunden und ausgelassen: ${skipped.joinToString(", ")}"
+            message.value = if (skipped.isEmpty()) tr("Plan \"${template.name}\" angelegt", "Plan \"${template.name}\" created")
+            else tr("Plan angelegt, ${skipped.size} Übungen nicht gefunden und ausgelassen: ${skipped.joinToString(", ")}", "Plan created, ${skipped.size} exercises not found and left out: ${skipped.joinToString(", ")}")
             onCreated(id)
         }
     }
@@ -63,7 +64,7 @@ class PlansViewModel(
     fun setArchived(id: Long, archived: Boolean) = viewModelScope.launch { repo.setArchived(id, archived) }
     fun delete(id: Long) = viewModelScope.launch { repo.delete(id) }
     fun duplicate(program: ProgramEntity) = viewModelScope.launch {
-        repo.duplicate(program.id, "${program.name} (Kopie)", Clock.System.now())
+        repo.duplicate(program.id, tr("${program.name} (Kopie)", "${program.name} (copy)"), Clock.System.now())
     }
 
     fun export(file: PickedFile) {
@@ -71,8 +72,8 @@ class PlansViewModel(
         pendingExportId = null
         viewModelScope.launch {
             message.value = runCatching {
-                if (file.writeText(ProgramJson.toJson(repo.export(id)))) "Plan exportiert" else null
-            }.getOrElse { "Export fehlgeschlagen: ${it.message}" }
+                if (file.writeText(ProgramJson.toJson(repo.export(id)))) tr("Plan exportiert", "Plan exported") else null
+            }.getOrElse { tr("Export fehlgeschlagen: ${it.message}", "Export failed: ${it.message}") }
         }
     }
 
@@ -80,7 +81,7 @@ class PlansViewModel(
     fun share(id: Long, send: (fileName: String, text: String) -> Unit) {
         viewModelScope.launch {
             runCatching { repo.export(id).let { send(PlanFiles.fileName(it.name), ProgramJson.toJson(it)) } }
-                .onFailure { message.value = "Teilen fehlgeschlagen: ${it.message}" }
+                .onFailure { message.value = tr("Teilen fehlgeschlagen: ${it.message}", "Sharing failed: ${it.message}") }
         }
     }
 
@@ -94,11 +95,11 @@ class PlansViewModel(
                 val parsed = ProgramJson.fromJson(file.readText())
                 val errors = ProgramFileValidator.validate(parsed)
                 if (errors.isEmpty()) incoming.value = parsed
-                else message.value = "Import nicht möglich:\n" + errors.take(5).joinToString("\n") { "• $it" }
+                else message.value = tr("Import nicht möglich:\n", "Import not possible:\n") + errors.take(5).joinToString("\n") { "• $it" }
             } catch (e: ProgramJson.ParseException) {
-                message.value = e.message ?: "Ungültige Datei"
+                message.value = e.message ?: tr("Ungültige Datei", "Invalid file")
             } catch (e: Exception) {
-                message.value = "Import fehlgeschlagen: ${e.message}"
+                message.value = tr("Import fehlgeschlagen: ${e.message}", "Import failed: ${e.message}")
             }
         }
     }
@@ -111,13 +112,13 @@ class PlansViewModel(
         viewModelScope.launch {
             message.value = try {
                 repo.import(file, Clock.System.now())
-                "Plan importiert"
+                tr("Plan importiert", "Plan imported")
             } catch (e: ImportException) {
-                "Import nicht möglich:\n" + e.errors.take(5).joinToString("\n") { "• $it" }
+                tr("Import nicht möglich:\n", "Import not possible:\n") + e.errors.take(5).joinToString("\n") { "• $it" }
             } catch (e: ProgramJson.ParseException) {
-                e.message ?: "Ungültige Datei"
+                e.message ?: tr("Ungültige Datei", "Invalid file")
             } catch (e: Exception) {
-                "Import fehlgeschlagen: ${e.message}"
+                tr("Import fehlgeschlagen: ${e.message}", "Import failed: ${e.message}")
             }
         }
     }
@@ -183,7 +184,7 @@ class ProgramBuilderViewModel(
     fun addDay() {
         val w = currentWeek()?.week ?: return
         val n = (currentWeek()?.days?.size ?: 0) + 1
-        viewModelScope.launch { repo.addDay(w.id, "Tag $n") }
+        viewModelScope.launch { repo.addDay(w.id, tr("Tag $n", "Day $n")) }
     }
 
     fun renameDay(day: ProgramDayEntity, name: String) {
@@ -213,13 +214,17 @@ object PlanFiles {
     const val EXTENSION = "stickpump"
 
     fun fileName(planName: String): String =
-        planName.filter { it.isLetterOrDigit() || it in " ._-" }.trim().ifBlank { "Plan" } + ".$EXTENSION"
+        planName.filter { it.isLetterOrDigit() || it in " ._-" }.trim().ifBlank { tr("Plan", "Plan") } + ".$EXTENSION"
 
     fun summary(file: ProgramFile): String {
         val days = file.weeks.maxOfOrNull { it.days.size } ?: 0
         val exercises = file.weeks.flatMap { it.days }.flatMap { it.exercises }.map { it.exercise.name }.distinct().size
         val weeks = file.weeks.size
-        return "$weeks ${if (weeks == 1) "Woche" else "Wochen"} · bis zu $days ${if (days == 1) "Tag" else "Tage"} pro Woche · " +
-            "$exercises ${if (exercises == 1) "Übung" else "Übungen"}"
+        return tr(
+            "$weeks ${if (weeks == 1) "Woche" else "Wochen"} · bis zu $days ${if (days == 1) "Tag" else "Tage"} pro Woche · " +
+                "$exercises ${if (exercises == 1) "Übung" else "Übungen"}",
+            "$weeks ${if (weeks == 1) "week" else "weeks"} · up to $days ${if (days == 1) "day" else "days"} per week · " +
+                "$exercises ${if (exercises == 1) "exercise" else "exercises"}",
+        )
     }
 }

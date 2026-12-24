@@ -1,5 +1,6 @@
 package de.gymtracker.data.repo
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.data.db.withTransaction
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.Mechanic
@@ -190,9 +191,9 @@ class WorkoutRepository(
     private val maxDuration = 24.hours
 
     private fun validateTimes(startedAt: Instant, endedAt: Instant, now: Instant) {
-        require(endedAt > startedAt) { "Das Ende muss nach dem Start liegen." }
-        require((endedAt - startedAt) <= maxDuration) { "Ein Training darf höchstens 24 Stunden dauern." }
-        require(startedAt <= now + 60.seconds) { "Der Start darf nicht in der Zukunft liegen." }
+        require(endedAt > startedAt) { tr("Das Ende muss nach dem Start liegen.", "The end must be after the start.") }
+        require((endedAt - startedAt) <= maxDuration) { tr("Ein Training darf höchstens 24 Stunden dauern.", "A workout can last 24 hours at most.") }
+        require(startedAt <= now + 60.seconds) { tr("Der Start darf nicht in der Zukunft liegen.", "The start must not be in the future.") }
     }
 
     /**
@@ -200,12 +201,12 @@ class WorkoutRepository(
      * Sets zählen erst, wenn Wiederholungen eingetragen sind (siehe [saveEditedSet]).
      */
     suspend fun createBackfilled(name: String, startedAt: Instant, durationMinutes: Int, now: Instant, gymProfileId: Long? = null): Long {
-        require(durationMinutes in 1..24 * 60) { "Dauer muss zwischen 1 Minute und 24 Stunden liegen." }
+        require(durationMinutes in 1..24 * 60) { tr("Dauer muss zwischen 1 Minute und 24 Stunden liegen.", "Duration must be between 1 minute and 24 hours.") }
         val end = startedAt.plus((durationMinutes * 60L).seconds)
         validateTimes(startedAt, end, now)
         return dao.insertSession(
             WorkoutSessionEntity(
-                name = name.trim().ifBlank { "Nachgetragenes Training" },
+                name = name.trim().ifBlank { tr("Nachgetragenes Training", "Added workout") },
                 startedAt = startedAt,
                 endedAt = end,
                 gymProfileId = gymProfileId ?: db.gymProfileDao().getDefault()?.id,
@@ -218,7 +219,7 @@ class WorkoutRepository(
     suspend fun updateSessionTimes(sessionId: Long, startedAt: Instant, endedAt: Instant, now: Instant) = db.withTransaction {
         validateTimes(startedAt, endedAt, now)
         val s = dao.getSession(sessionId) ?: return@withTransaction
-        require(s.endedAt != null) { "Das laufende Training wird im Training-Tab bearbeitet." }
+        require(s.endedAt != null) { tr("Das laufende Training wird im Training-Tab bearbeitet.", "The running workout is edited in the Workout tab.") }
         dao.updateSession(s.copy(startedAt = startedAt, endedAt = endedAt))
     }
 
@@ -468,8 +469,8 @@ class WorkoutRepository(
     // Cardio
 
     suspend fun addCardio(sessionId: Long, activity: String, durationSeconds: Int, distanceMeters: Double?, now: Instant): Long {
-        require(durationSeconds > 0) { "Dauer muss größer als 0 sein" }
-        require(distanceMeters == null || distanceMeters > 0) { "Distanz muss größer als 0 sein" }
+        require(durationSeconds > 0) { tr("Dauer muss größer als 0 sein", "Duration must be greater than 0") }
+        require(distanceMeters == null || distanceMeters > 0) { tr("Distanz muss größer als 0 sein", "Distance must be greater than 0") }
         return dao.insertCardio(
             CardioLogEntity(sessionId = sessionId, activity = activity, durationSeconds = durationSeconds, distanceMeters = distanceMeters, performedAt = now),
         )

@@ -1,7 +1,7 @@
 # Das Xcode-Projekt entsteht daraus mit `xcodegen generate` (läuft in der CI). Die .xcodeproj wird nicht eingecheckt.
 name: Stickpump
 options:
-  bundleIdPrefix: de.gymtracker
+  bundleIdPrefix: de.stickpump
   deploymentTarget:
     iOS: "16.0"
 targets:
@@ -35,12 +35,12 @@ targets:
               public.mime-type: [application/x-stickpump]
         LSSupportsOpeningDocumentsInPlace: false
         NSCameraUsageDescription: Stickpump liest damit Barcodes von Lebensmitteln. Bilder werden nicht gespeichert.
-        NSHealthShareUsageDescription: Stickpump liest Gewicht, Körperfett und Magermasse für Levels, Verlauf, Körperzusammensetzung und Kalorienziel.
+        NSHealthShareUsageDescription: Stickpump liest Gewicht, Körperfett, Magermasse und Schritte für Levels, Verlauf, Körperzusammensetzung, Kalorienziel und die Schritte-Karte.
         NSHealthUpdateUsageDescription: Stickpump trägt beendete Trainings als Krafttraining ein, wenn du das einschaltest.
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: de.gymtracker
+        PRODUCT_BUNDLE_IDENTIFIER: de.stickpump.app
         MARKETING_VERSION: ${APP_VERSION} # aus app/build.gradle.kts, siehe ci.yml
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_ENTITLEMENTS: Stickpump.entitlements

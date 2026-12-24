@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.common.LocalWeightUnit
 import de.gymtracker.core.model.WeightUnit
 import androidx.compose.foundation.clickable
@@ -15,7 +16,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -69,7 +70,7 @@ fun GymEditScreen(
         topBar = {
             TopAppBar(
                 title = { Text(data?.profile?.name.orEmpty()) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Zurück", "Back")) } },
             )
         },
     ) { padding ->
@@ -77,13 +78,13 @@ fun GymEditScreen(
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             GymForm(
                 profile = g.profile,
-                onSave = { viewModel.save(it); scope.launch { snackbar.showSnackbar("Gespeichert") } },
+                onSave = { viewModel.save(it); scope.launch { snackbar.showSnackbar(tr("Gespeichert", "Saved")) } },
             )
             StacksSection(g, onEdit = { editStack = it })
             if (!g.profile.isDefault) {
-                OutlinedButton(onClick = viewModel::setDefault, modifier = Modifier.fillMaxWidth()) { Text("Als Standard-Gym setzen") }
+                OutlinedButton(onClick = viewModel::setDefault, modifier = Modifier.fillMaxWidth()) { Text(tr("Als Standard-Gym setzen", "Set as default gym")) }
             }
-            OutlinedButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth()) { Text("Gym löschen") }
+            OutlinedButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth()) { Text(tr("Gym löschen", "Delete gym")) }
         }
     }
 
@@ -98,17 +99,17 @@ fun GymEditScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Gym löschen?") },
-            text = { Text("Profil und seine Gewichtsstapel werden gelöscht. Bereits absolvierte Trainings bleiben erhalten.") },
+            title = { Text(tr("Gym löschen?", "Delete gym?")) },
+            text = { Text(tr("Profil und seine Gewichtsstapel werden gelöscht. Bereits absolvierte Trainings bleiben erhalten.", "The profile and its weight stacks are deleted. Workouts already completed are kept.")) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
                     viewModel.delete { ok ->
-                        if (ok) onBack() else scope.launch { snackbar.showSnackbar("Das letzte Gym kann nicht gelöscht werden") }
+                        if (ok) onBack() else scope.launch { snackbar.showSnackbar(tr("Das letzte Gym kann nicht gelöscht werden", "The last gym cannot be deleted")) }
                     }
-                }) { Text("Löschen") }
+                }) { Text(tr("Löschen", "Delete")) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
 }
@@ -139,8 +140,8 @@ private fun GymForm(profile: GymProfileEntity, onSave: (GymProfileEntity) -> Uni
     val dec = KeyboardOptions(keyboardType = KeyboardType.Decimal)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Text("Verfügbares Equipment", style = MaterialTheme.typography.titleSmall)
+        OutlinedTextField(name, { name = it }, label = { Text(tr("Name", "Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Text(tr("Verfügbares Equipment", "Available equipment"), style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Equipment.entries.forEach { e ->
                 de.gymtracker.ui.common.StickFilterChip(
@@ -150,26 +151,26 @@ private fun GymForm(profile: GymProfileEntity, onSave: (GymProfileEntity) -> Uni
                 )
             }
         }
-        Text("Langhantel", style = MaterialTheme.typography.titleSmall)
+        Text(tr("Langhantel", "Barbell"), style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(bar, { bar = it }, label = { Text("Stange (${unit.symbol})") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
-            OutlinedTextField(ez, { ez = it }, label = { Text("SZ-Stange (${unit.symbol})") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+            OutlinedTextField(bar, { bar = it }, label = { Text(tr("Stange (${unit.symbol})", "Bar (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+            OutlinedTextField(ez, { ez = it }, label = { Text(tr("SZ-Stange (${unit.symbol})", "EZ bar (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
         }
         OutlinedTextField(
             plates, { plates = it },
-            label = { Text("Scheiben pro Seite (${unit.symbol})") },
-            supportingText = { Text("Mit Leerzeichen trennen, Komma als Dezimalzeichen") },
+            label = { Text(tr("Scheiben pro Seite (${unit.symbol})", "Plates per side (${unit.symbol})")) },
+            supportingText = { Text(tr("Mit Leerzeichen trennen, Komma als Dezimalzeichen", "Separate with spaces, comma as decimal separator")) },
             singleLine = true, modifier = Modifier.fillMaxWidth(),
         )
-        Text("Kurzhanteln", style = MaterialTheme.typography.titleSmall)
+        Text(tr("Kurzhanteln", "Dumbbells"), style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(dbMin, { dbMin = it }, label = { Text("Min (${unit.symbol})") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
-            OutlinedTextField(dbMax, { dbMax = it }, label = { Text("Max (${unit.symbol})") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
-            OutlinedTextField(dbStep, { dbStep = it }, label = { Text("Schritt (${unit.symbol})") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+            OutlinedTextField(dbMin, { dbMin = it }, label = { Text(tr("Min (${unit.symbol})", "Min (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+            OutlinedTextField(dbMax, { dbMax = it }, label = { Text(tr("Max (${unit.symbol})", "Max (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+            OutlinedTextField(dbStep, { dbStep = it }, label = { Text(tr("Schritt (${unit.symbol})", "Step (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
         }
-        Text("Kabelzug", style = MaterialTheme.typography.titleSmall)
-        OutlinedTextField(cable, { cable = it }, label = { Text("Schritt (${unit.symbol})") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.fillMaxWidth())
-        if (!valid) Text("Bitte Eingaben prüfen (alle Werte > 0, Max ≥ Min).", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        Text(tr("Kabelzug", "Cable machine"), style = MaterialTheme.typography.titleSmall)
+        OutlinedTextField(cable, { cable = it }, label = { Text(tr("Schritt (${unit.symbol})", "Step (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.fillMaxWidth())
+        if (!valid) Text(tr("Bitte Eingaben prüfen (alle Werte > 0, Max ≥ Min).", "Please check your input (all values > 0, max ≥ min)."), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         Button(
             enabled = valid,
             modifier = Modifier.fillMaxWidth(),
@@ -188,7 +189,7 @@ private fun GymForm(profile: GymProfileEntity, onSave: (GymProfileEntity) -> Uni
                     ),
                 )
             },
-        ) { Text("Speichern") }
+        ) { Text(tr("Speichern", "Save")) }
     }
 }
 
@@ -196,10 +197,10 @@ private fun GymForm(profile: GymProfileEntity, onSave: (GymProfileEntity) -> Uni
 private fun StacksSection(g: GymProfileWithStacks, onEdit: (MachineStackEntity) -> Unit) {
     val unit = LocalWeightUnit.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Gewichtsstapel", style = MaterialTheme.typography.titleSmall)
+        Text(tr("Gewichtsstapel", "Weight stacks"), style = MaterialTheme.typography.titleSmall)
         if (g.stacks.isEmpty()) {
             Text(
-                "Noch keine. Lege einen Stapel in der Detailansicht einer Maschinen- oder Kabel-Übung an.",
+                tr("Noch keine. Lege einen Stapel in der Detailansicht einer Maschinen- oder Kabel-Übung an.", "None yet. Create a stack in the detail view of a machine or cable exercise."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -220,6 +221,6 @@ private fun StacksSection(g: GymProfileWithStacks, onEdit: (MachineStackEntity) 
 }
 
 fun stackSummary(s: MachineStackEntity, unit: WeightUnit = WeightUnit.KG): String {
-    val base = "${unit.format(s.minKg)}–${unit.format(s.maxKg)} ${unit.symbol}, Schritt ${unit.format(s.stepKg)}"
-    return if (s.addOnWeightsKg.isEmpty()) base else "$base, Zusatz ${formatNumberList(s.addOnWeightsKg, unit)}"
+    val base = tr("${unit.display(s.minKg)}–${unit.display(s.maxKg)} ${unit.symbol}, Schritt ${unit.display(s.stepKg)}", "${unit.display(s.minKg)}–${unit.display(s.maxKg)} ${unit.symbol}, step ${unit.display(s.stepKg)}")
+    return if (s.addOnWeightsKg.isEmpty()) base else tr("$base, Zusatz ${formatNumberList(s.addOnWeightsKg, unit)}", "$base, add-on ${formatNumberList(s.addOnWeightsKg, unit)}")
 }

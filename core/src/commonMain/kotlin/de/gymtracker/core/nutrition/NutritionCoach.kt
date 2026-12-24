@@ -1,5 +1,8 @@
 package de.gymtracker.core.nutrition
 
+import de.gymtracker.core.i18n.AppLocale
+import de.gymtracker.core.i18n.groupedThousands
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.health.BodyComparisons
 import de.gymtracker.core.health.BodyDay
 import de.gymtracker.core.health.BodyFatOutliers
@@ -62,7 +65,7 @@ object NutritionCoach {
     fun review(i: CoachInput): CheckIn {
         val since = i.lastCheckInDay?.coerceAtLeast(i.goalSinceDay) ?: i.goalSinceDay
         val due = (since + INTERVAL_DAYS - i.today).toInt()
-        if (due > 0) return CheckIn(CheckInStatus.NOT_DUE, "Nächster Check-in ${inDays(due)}.", dueInDays = due)
+        if (due > 0) return CheckIn(CheckInStatus.NOT_DUE, tr("Nächster Check-in ${inDays(due)}.", "Next check-in ${inDays(due)}."), dueInDays = due)
 
         val formula = EnergyNeeds.formulaMaintenance(i.profile, i.activity, i.trainingsPerWeek)
         val need = NeedEstimator.estimate(formula, EnergyNeeds.restingKcal(i.profile), i.body, i.intake, i.goalSinceDay, i.today)
@@ -74,8 +77,8 @@ object NutritionCoach {
         val rates = GoalRate.of(i.goal)
         var rate = rates.standard
         val reasons = mutableListOf(
-            "Du isst im Schnitt ${kcal(est.meanIntakeKcal)} pro Tag, ${trendText(est)} " +
-                "Daraus ergibt sich ein Bedarf von etwa ${kcal(est.kcal)}.",
+            tr("Du isst im Schnitt ${kcal(est.meanIntakeKcal)} pro Tag, ${trendText(est)} ", "You eat ${kcal(est.meanIntakeKcal)} per day on average, ${trendText(est)} ") +
+                tr("Daraus ergibt sich ein Bedarf von etwa ${kcal(est.kcal)}.", "That gives a need of about ${kcal(est.kcal)}."),
         )
 
         val strength = BodyComparisons.strength(
@@ -89,24 +92,24 @@ object NutritionCoach {
             PhaseType.CUT -> when (strength.status) {
                 ChangeStatus.WORSE -> {
                     rate = rates.gentle
-                    reasons += "Deine Kraft ist um $strengthPct % gefallen. Ich nehme Tempo raus (${num(abs(rate))} % pro Woche), um Muskeln zu schützen."
+                    reasons += tr("Deine Kraft ist um $strengthPct % gefallen. Ich nehme Tempo raus (${num(abs(rate))} % pro Woche), um Muskeln zu schützen.", "Your strength has dropped by $strengthPct %. I am slowing down (${num(abs(rate))} % per week) to protect muscle.")
                 }
-                ChangeStatus.BETTER, ChangeStatus.WITHIN_NOISE -> reasons += "Deine Kraft hält sich im Defizit. Das spricht dafür, dass die Muskeln bleiben."
+                ChangeStatus.BETTER, ChangeStatus.WITHIN_NOISE -> reasons += tr("Deine Kraft hält sich im Defizit. Das spricht dafür, dass die Muskeln bleiben.", "Your strength holds in the deficit. That suggests your muscle is staying.")
                 ChangeStatus.INSUFFICIENT -> Unit
             }
             PhaseType.BULK -> {
                 val stronger = strength.status == ChangeStatus.BETTER
                 if (fat != null && fat >= FAT_NOISE_POINTS && !stronger) {
                     rate = rates.gentle
-                    reasons += "Dein Körperfett ist um ${num(fat)} Prozentpunkte gestiegen, ohne belegten Kraftzuwachs. Ich verkleinere den Überschuss."
+                    reasons += tr("Dein Körperfett ist um ${num(fat)} Prozentpunkte gestiegen, ohne belegten Kraftzuwachs. Ich verkleinere den Überschuss.", "Your body fat has risen by ${num(fat)} percentage points without proven strength gain. I am reducing the surplus.")
                 } else if (stronger) {
-                    reasons += "Deine Kraft ist um $strengthPct % gestiegen. Der Überschuss kommt an."
+                    reasons += tr("Deine Kraft ist um $strengthPct % gestiegen. Der Überschuss kommt an.", "Your strength has risen by $strengthPct %. The surplus is working.")
                 } else if (strength.status != ChangeStatus.INSUFFICIENT && est.trendPercentPerWeek >= rate - ON_TRACK_PERCENT) {
-                    reasons += "Du nimmst wie geplant zu, die Kraft steigt aber nicht. Mehr Kalorien lösen das nicht, schau auf Trainingsreize, Schlaf und Eiweiß."
+                    reasons += tr("Du nimmst wie geplant zu, die Kraft steigt aber nicht. Mehr Kalorien lösen das nicht, schau auf Trainingsreize, Schlaf und Eiweiß.", "You are gaining as planned, but your strength is not rising. More calories will not fix that, look at training stimulus, sleep and protein.")
                 }
             }
             PhaseType.MAINTAIN -> if (strength.status == ChangeStatus.WORSE) {
-                reasons += "Deine Kraft ist um $strengthPct % gefallen. Schau auf Schlaf, Eiweiß und Trainingspausen."
+                reasons += tr("Deine Kraft ist um $strengthPct % gefallen. Schau auf Schlaf, Eiweiß und Trainingspausen.", "Your strength has dropped by $strengthPct %. Look at sleep, protein and training breaks.")
             }
         }
 
@@ -114,13 +117,13 @@ object NutritionCoach {
         reasons += ideal.limits.map { it.text }
         val step = (ideal.kcal - i.current.kcal).coerceIn(-MAX_STEP_KCAL, MAX_STEP_KCAL)
         if (abs(step) < MIN_STEP_KCAL) {
-            return CheckIn(CheckInStatus.KEEP, "Alles passt. Bleib bei ${kcal(i.current.kcal.toDouble())}.", reasons, i.current.copy(maintenanceKcal = ideal.maintenanceKcal), est)
+            return CheckIn(CheckInStatus.KEEP, tr("Alles passt. Bleib bei ${kcal(i.current.kcal.toDouble())}.", "Everything fits. Stay at ${kcal(i.current.kcal.toDouble())}."), reasons, i.current.copy(maintenanceKcal = ideal.maintenanceKcal), est)
         }
         if (abs(ideal.kcal - i.current.kcal) > MAX_STEP_KCAL) {
-            reasons += "Ich ändere höchstens $MAX_STEP_KCAL kcal pro Woche, den Rest prüfe ich beim nächsten Check-in."
+            reasons += tr("Ich ändere höchstens $MAX_STEP_KCAL kcal pro Woche, den Rest prüfe ich beim nächsten Check-in.", "I change at most $MAX_STEP_KCAL kcal per week and check the rest at the next check-in.")
         }
         val next = EnergyNeeds.withMacros(i.profile, i.current.kcal + step, ideal.maintenanceKcal, macroGoal(i.goal, ideal), ideal.limits)
-        val headline = if (step > 0) "Iss etwas mehr: ${kcal(next.kcal.toDouble())} pro Tag." else "Iss etwas weniger: ${kcal(next.kcal.toDouble())} pro Tag."
+        val headline = if (step > 0) tr("Iss etwas mehr: ${kcal(next.kcal.toDouble())} pro Tag.", "Eat a bit more: ${kcal(next.kcal.toDouble())} per day.") else tr("Iss etwas weniger: ${kcal(next.kcal.toDouble())} pro Tag.", "Eat a bit less: ${kcal(next.kcal.toDouble())} per day.")
         return CheckIn(CheckInStatus.CHANGE, headline, reasons, next, est)
     }
 
@@ -131,14 +134,14 @@ object NutritionCoach {
     private fun needsData(m: MissingData): CheckIn {
         val reasons = buildList {
             if (m.needsWeights) {
-                add("Gewogen: ${m.weighDays} Tage über ${m.spanDays} Tage verteilt. Ich brauche mindestens ${NeedEstimator.MIN_WEIGH_DAYS} über ${NeedEstimator.MIN_SPAN_DAYS} Tage.")
+                add(tr("Gewogen: ${m.weighDays} Tage über ${m.spanDays} Tage verteilt. Ich brauche mindestens ${NeedEstimator.MIN_WEIGH_DAYS} über ${NeedEstimator.MIN_SPAN_DAYS} Tage.", "Weighed: ${m.weighDays} days spread over ${m.spanDays} days. I need at least ${NeedEstimator.MIN_WEIGH_DAYS} over ${NeedEstimator.MIN_SPAN_DAYS} days."))
             }
             if (m.needsLogging) {
-                add("Vollständig protokolliert: ${(m.loggedShare * 100).toInt()} % der Tage. Ich brauche mindestens ${(NeedEstimator.MIN_LOGGED_SHARE * 100).toInt()} %.")
+                add(tr("Vollständig protokolliert: ${(m.loggedShare * 100).toInt()} % der Tage. Ich brauche mindestens ${(NeedEstimator.MIN_LOGGED_SHARE * 100).toInt()} %.", "Fully logged: ${(m.loggedShare * 100).toInt()} % of days. I need at least ${(NeedEstimator.MIN_LOGGED_SHARE * 100).toInt()} %."))
             }
-            add("Die erste Woche nach einem Zielwechsel zählt nicht, weil sich dann vor allem Wasser verschiebt.")
+            add(tr("Die erste Woche nach einem Zielwechsel zählt nicht, weil sich dann vor allem Wasser verschiebt.", "The first week after changing goals does not count because mostly water shifts then."))
         }
-        return CheckIn(CheckInStatus.NEEDS_DATA, "Ich brauche noch etwas mehr Daten. Dein Ziel bleibt so lange gleich.", reasons)
+        return CheckIn(CheckInStatus.NEEDS_DATA, tr("Ich brauche noch etwas mehr Daten. Dein Ziel bleibt so lange gleich.", "I need a bit more data. Your target stays the same until then."), reasons)
     }
 
     /** Veränderung des Körperfetts: letzte 14 Tage gegen die 14 Tage vier Wochen davor, null bei zu wenigen Messungen. */
@@ -153,12 +156,13 @@ object NutritionCoach {
 
     private fun trendText(e: NeedEstimate): String {
         val kg = abs(e.trendKgPerWeek)
-        if (kg < 0.05) return "dein Gewicht bleibt im Trend gleich."
-        val dir = if (e.trendKgPerWeek < 0) "sinkt" else "steigt"
-        return "dein Gewicht $dir im Trend um ${decimal(kg, 2)} kg (${num(abs(e.trendPercentPerWeek))} %) pro Woche."
+        if (kg < 0.05) return tr("dein Gewicht bleibt im Trend gleich.", "your weight stays the same on trend.")
+        val falling = e.trendKgPerWeek < 0
+        val dir = if (falling) tr("sinkt", "falls") else tr("steigt", "rises")
+        return tr("dein Gewicht $dir im Trend um ${decimal(kg, 2)} kg (${num(abs(e.trendPercentPerWeek))} %) pro Woche.", "your weight $dir on trend by ${decimal(kg, 2)} kg (${num(abs(e.trendPercentPerWeek))} %) per week.")
     }
 
-    private fun inDays(n: Int) = if (n == 1) "morgen" else "in $n Tagen"
+    private fun inDays(n: Int) = if (n == 1) tr("morgen", "tomorrow") else tr("in $n Tagen", "in $n days")
     private fun num(v: Double) = decimal(v, 1)
 
     // Bewusst ohne String.format/Locale, damit das Paket frei von java.* bleibt (spätere iOS-Variante).
@@ -166,11 +170,11 @@ object NutritionCoach {
         var factor = 1L
         repeat(digits) { factor *= 10 }
         val n = (abs(v) * factor).roundToLong()
-        return (if (v < 0 && n > 0) "-" else "") + "${n / factor},${(n % factor).toString().padStart(digits, '0')}"
+        return (if (v < 0 && n > 0) "-" else "") + "${n / factor}${if (AppLocale.isEnglish) "." else ","}${(n % factor).toString().padStart(digits, '0')}"
     }
 
     private fun kcal(v: Double): String {
         val n = (v / 10).roundToLong() * 10
-        return (if (n >= 1000) "${n / 1000}.${(n % 1000).toString().padStart(3, '0')}" else "$n") + " kcal"
+        return n.toInt().groupedThousands() + " kcal"
     }
 }

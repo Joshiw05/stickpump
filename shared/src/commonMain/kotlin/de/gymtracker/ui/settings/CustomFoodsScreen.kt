@@ -1,5 +1,7 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.tr
+import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,7 +56,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
+import de.gymtracker.ui.common.stringResource
 
 data class CustomFoodsState(val foods: List<CustomFoodEntity>, val excluded: Set<Long>) {
     val chosen: List<CustomFoodEntity> get() = foods.filter { it.id !in excluded }
@@ -93,7 +95,7 @@ fun CustomFoodsScreen(onBack: () -> Unit, viewModel: CustomFoodsViewModel = appV
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = "Export fehlgeschlagen: ${e.message ?: e::class.simpleName}"
+                error = tr("Export fehlgeschlagen: ${e.message ?: e::class.simpleName}", "Export failed: ${e.message ?: e::class.simpleName}")
             }
         }
     }
@@ -105,7 +107,7 @@ fun CustomFoodsScreen(onBack: () -> Unit, viewModel: CustomFoodsViewModel = appV
         onShare = { run { share(fileName(), json()) } },
         onSave = { save(fileName()) },
     )
-    error?.let { MessageDialog("Hat nicht geklappt", it) { error = null } }
+    error?.let { MessageDialog(tr("Hat nicht geklappt", "That did not work"), it) { error = null } }
 }
 
 private const val MIME = "application/json"
@@ -124,15 +126,15 @@ fun CustomFoodsContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Eigene Lebensmittel") },
+                title = { Text(tr("Eigene Lebensmittel", "Custom foods")) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } },
             )
         },
         bottomBar = {
             val count = state?.chosen?.size ?: 0
             if (!state?.foods.isNullOrEmpty()) Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Button(onClick = onShare, enabled = count > 0, modifier = Modifier.fillMaxWidth()) { Text("$count Lebensmittel exportieren") }
-                OutlinedButton(onClick = onSave, enabled = count > 0, modifier = Modifier.fillMaxWidth()) { Text("Als Datei speichern") }
+                Button(onClick = onShare, enabled = count > 0, modifier = Modifier.fillMaxWidth()) { Text(tr("$count Lebensmittel exportieren", "Export $count foods")) }
+                OutlinedButton(onClick = onSave, enabled = count > 0, modifier = Modifier.fillMaxWidth()) { Text(tr("Als Datei speichern", "Save as file")) }
             }
         },
     ) { padding ->
@@ -140,8 +142,8 @@ fun CustomFoodsContent(
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             item {
                 Text(
-                    if (state.foods.isEmpty()) "Noch keine eigenen Lebensmittel. Du legst sie in der Ernährung an, wenn die Suche oder der Barcode-Scan nichts findet."
-                    else "Exportiere deine Einträge als Datei und lade sie bei Claude hoch. Nach der Prüfung kommen sie mit einem Update in die Datenbank für alle.",
+                    if (state.foods.isEmpty()) tr("Noch keine eigenen Lebensmittel. Du legst sie in der Ernährung an, wenn die Suche oder der Barcode-Scan nichts findet.", "No custom foods yet. You create them in Nutrition when search or barcode scan finds nothing.")
+                    else tr("Exportiere deine Einträge als Datei und lade sie bei Claude hoch. Nach der Prüfung kommen sie mit einem Update in die Datenbank für alle.", "Export your entries as a file and upload it to Claude. After review they go into the database for everyone with an update."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -149,7 +151,7 @@ fun CustomFoodsContent(
             }
             if (state.foods.isNotEmpty()) item {
                 TextButton(onClick = onToggleAll, modifier = Modifier.padding(horizontal = 4.dp)) {
-                    Text(if (state.chosen.size == state.foods.size) "Keine auswählen" else "Alle auswählen")
+                    Text(if (state.chosen.size == state.foods.size) tr("Keine auswählen", "Select none") else tr("Alle auswählen", "Select all"))
                 }
             }
             items(state.foods, key = { it.id }) { f ->
@@ -165,7 +167,7 @@ fun CustomFoodsContent(
                     Column(Modifier.weight(1f)) {
                         Text(f.name, style = MaterialTheme.typography.bodyLarge)
                         Text(f.valuesText(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        f.barcode?.let { Text("Barcode $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        f.barcode?.let { Text(tr("Barcode $it", "Barcode $it"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
@@ -175,6 +177,6 @@ fun CustomFoodsContent(
 }
 
 private fun CustomFoodEntity.valuesText(): String {
-    fun n(v: Double) = NumberInput.formatWeight(v).replace('.', ',')
-    return "${n(per100.kcal)} kcal · ${n(per100.proteinG)} g E · ${n(per100.carbsG)} g K · ${n(per100.fatG)} g F je 100 g"
+    fun n(v: Double) = NumberInput.formatWeight(v).localDecimal()
+    return tr("${n(per100.kcal)} kcal · ${n(per100.proteinG)} g E · ${n(per100.carbsG)} g K · ${n(per100.fatG)} g F je 100 g", "${n(per100.kcal)} kcal · ${n(per100.proteinG)} g P · ${n(per100.carbsG)} g C · ${n(per100.fatG)} g F per 100 g")
 }

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.LocalAppGraph
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -48,20 +49,20 @@ fun WorkoutSummaryDialog(summary: WorkoutSummary, unit: WeightUnit, onDone: () -
     if (step == 0) {
         AlertDialog(
             onDismissRequest = {},
-            title = { Text("Training geschafft!", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
+            title = { Text(tr("Training geschafft!", "Workout done!"), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
             text = {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Floribaer()
-                    Text("Floribär ist stolz auf dich.", style = MaterialTheme.typography.bodyMedium)
+                    Text(tr("Floribär ist stolz auf dich.", "Floribär is proud of you."), style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(10.dp))
                     Text(summary.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(6.dp))
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        SummaryRow("Dauer", "${summary.minutes} Min.")
-                        SummaryRow("Übungen", summary.exerciseCount.toString())
-                        SummaryRow("Arbeitssätze", summary.workingSets.toString())
-                        SummaryRow("Bewegtes Gewicht", unit.formatTonnage(summary.tonnageKg))
-                        if (summary.cardioCount > 0) SummaryRow("Cardio", summary.cardioCount.toString())
+                        SummaryRow(tr("Dauer", "Duration"), tr("${summary.minutes} Min.", "${summary.minutes} min"))
+                        SummaryRow(tr("Übungen", "Exercises"), summary.exerciseCount.toString())
+                        SummaryRow(tr("Arbeitssätze", "Working sets"), summary.workingSets.toString())
+                        SummaryRow(tr("Bewegtes Gewicht", "Weight moved"), unit.formatTonnage(summary.tonnageKg))
+                        if (summary.cardioCount > 0) SummaryRow(tr("Cardio", "Cardio"), summary.cardioCount.toString())
                     }
                     if (comparison != null) {
                         Spacer(Modifier.height(10.dp))
@@ -77,21 +78,21 @@ fun WorkoutSummaryDialog(summary: WorkoutSummary, unit: WeightUnit, onDone: () -
             },
             confirmButton = {
                 TextButton(onClick = { if (locker == null) onDone() else step = 1 }) {
-                    Text(if (locker == null) "Fertig" else "Weiter")
+                    Text(if (locker == null) tr("Fertig", "Done") else tr("Weiter", "Continue"))
                 }
             },
         )
     } else {
         AlertDialog(
             onDismissRequest = {},
-            title = { Text("Deine Spindnummer", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
+            title = { Text(tr("Deine Spindnummer", "Your locker number"), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
             text = {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(locker.orEmpty(), fontSize = 64.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                    Text("Nicht vergessen, deine Sachen mitzunehmen.", style = MaterialTheme.typography.bodyMedium)
+                    Text(tr("Nicht vergessen, deine Sachen mitzunehmen.", "Don't forget to take your things."), style = MaterialTheme.typography.bodyMedium)
                 }
             },
-            confirmButton = { TextButton(onClick = onDone) { Text("Fertig") } },
+            confirmButton = { TextButton(onClick = onDone) { Text(tr("Fertig", "Done")) } },
         )
     }
 }
@@ -110,21 +111,21 @@ fun LockerDialog(initial: String, onSave: (String) -> Unit, onDismiss: () -> Uni
     var text by rememberSaveable { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Spindnummer") },
+        title = { Text(tr("Spindnummer", "Locker number")) },
         text = {
             Column {
-                Text("Optional. Nach dem Training wird sie dir noch einmal gezeigt.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("Optional. Nach dem Training wird sie dir noch einmal gezeigt.", "Optional. It is shown to you again after the workout."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it.take(12) },
                     singleLine = true,
-                    label = { Text("Nummer") },
+                    label = { Text(tr("Nummer", "Number")) },
                     keyboardOptions = KeyboardOptions.Default,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(text) }) { Text("Speichern") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(if (initial.isBlank()) "Überspringen" else "Abbrechen") } },
+        confirmButton = { TextButton(onClick = { onSave(text) }) { Text(tr("Speichern", "Save")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(if (initial.isBlank()) tr("Überspringen", "Skip") else tr("Abbrechen", "Cancel")) } },
     )
 }

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.calendar
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,7 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import org.jetbrains.compose.resources.stringResource
+import de.gymtracker.ui.common.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -39,7 +40,7 @@ import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.shared.resources.*
 import de.gymtracker.core.calendar.MonthGrid
 import de.gymtracker.core.program.WeekdaySchedule
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.core.time.today
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.LocalWeightUnit
@@ -77,7 +78,7 @@ fun CalendarScreen(
                 }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        "${GermanDate.monthName(month.month.number)} ${month.year}",
+                        "${LocalizedDate.monthName(month.month.number)} ${month.year}",
                         style = MaterialTheme.typography.titleLarge,
                     )
                     Text(
@@ -126,7 +127,7 @@ fun CalendarScreen(
         }
         selected?.let { day ->
             item {
-                Text(day.format(GermanDate.weekdayLong), style = MaterialTheme.typography.titleMedium)
+                Text(day.format(LocalizedDate.weekdayLong), style = MaterialTheme.typography.titleMedium)
             }
             if (items.isEmpty()) {
                 item {
@@ -155,8 +156,8 @@ private fun DayCell(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val description = date.format(GermanDate.dayMonthLong) +
-        if (trained) ", Training" else ""
+    val description = date.format(LocalizedDate.dayMonthLong) +
+        if (trained) tr(", Training", ", workout") else ""
     Box(modifier.padding(2.dp).aspectRatio(1f), contentAlignment = Alignment.Center) {
         Box(
             Modifier

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,7 +52,7 @@ fun UpdateSection() {
     fun checkNow() {
         scope.launch {
             busy = true; message = null
-            try { status = updater.check(platform.appVersion) } catch (e: Exception) { message = e.message ?: "Update-Prüfung fehlgeschlagen." }
+            try { status = updater.check(platform.appVersion) } catch (e: Exception) { message = e.message ?: tr("Update-Prüfung fehlgeschlagen.", "Update check failed.") }
             busy = false
         }
     }
@@ -62,20 +63,20 @@ fun UpdateSection() {
             try {
                 updater.install(available.release) { progress = it }
             } catch (e: Exception) {
-                message = e.message ?: "Update fehlgeschlagen."
+                message = e.message ?: tr("Update fehlgeschlagen.", "Update failed.")
             }
             progress = null; busy = false
         }
     }
 
      HorizontalDivider()
-     Text("Update", style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+     Text(tr("Update", "Update"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
      when (val st = status) {
          is UpdateStatus.Available -> {
-             Text("Neue Version ${st.release.version} verfügbar (installiert: ${st.current}).")
+             Text(tr("Neue Version ${st.release.version} verfügbar (installiert: ${st.current}).", "New version ${st.release.version} available (installed: ${st.current})."))
              if (st.release.notes.isNotBlank()) Text(st.release.notes.take(600), style = MaterialTheme.typography.bodySmall)
              Button(onClick = { installNow(st) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                 Text(if (progress != null) "Lade herunter …" else updater.installLabel)
+                 Text(if (progress != null) tr("Lade herunter …", "Downloading …") else updater.installLabel)
              }
              progress?.let { p ->
                  if (p >= 0f) LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
@@ -87,15 +88,15 @@ fun UpdateSection() {
                  color = MaterialTheme.colorScheme.onSurfaceVariant,
              )
          }
-         is UpdateStatus.UpToDate -> Text("Du hast die neueste Version.")
+         is UpdateStatus.UpToDate -> Text(tr("Du hast die neueste Version.", "You have the latest version."))
          null -> Text(
-             "Prüft bei GitHub, ob es eine neuere Version gibt. Nur auf Tastendruck, nichts läuft im Hintergrund.",
+             tr("Prüft bei GitHub, ob es eine neuere Version gibt. Nur auf Tastendruck, nichts läuft im Hintergrund.", "Checks GitHub for a newer version. Only on tap, nothing runs in the background."),
              style = MaterialTheme.typography.bodySmall,
              color = MaterialTheme.colorScheme.onSurfaceVariant,
          )
      }
      message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
      OutlinedButton(onClick = { checkNow() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-         Text(if (busy && progress == null) "Prüfe …" else "Nach Update suchen")
+         Text(if (busy && progress == null) tr("Prüfe …", "Checking …") else tr("Nach Update suchen", "Check for updates"))
      }
 }

@@ -1,10 +1,11 @@
 package de.gymtracker.ui.common
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,7 +29,7 @@ fun InfoButton(term: GlossaryTerm, modifier: Modifier = Modifier, compact: Boole
     IconButton(onClick = { open = true }, modifier = modifier.size(if (compact) 22.dp else 32.dp)) {
         Icon(
             Icons.Outlined.Info,
-            contentDescription = "Was bedeutet ${term.term.title}?",
+            contentDescription = tr("Was bedeutet ${term.term.title}?", "What does ${term.term.title} mean?"),
             modifier = Modifier.size(if (compact) 14.dp else 16.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -38,7 +39,7 @@ fun InfoButton(term: GlossaryTerm, modifier: Modifier = Modifier, compact: Boole
             onDismissRequest = { open = false },
             title = { Text(term.term.title) },
             text = { Text(term.term.text) },
-            confirmButton = { TextButton(onClick = { open = false }) { Text("Verstanden") } },
+            confirmButton = { TextButton(onClick = { open = false }) { Text(tr("Verstanden", "Understood")) } },
         )
     }
 }

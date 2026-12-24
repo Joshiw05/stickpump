@@ -1,6 +1,8 @@
 package de.gymtracker
 
 import androidx.compose.runtime.CompositionLocalProvider
+import platform.Foundation.NSLocale
+import platform.Foundation.preferredLanguages
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -26,10 +28,23 @@ private var scope = newScope()
 
 private fun newScope() = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+/** Sprache für diesen Start: die gewählte, sonst die des Geräts. Gibt sie auch an iOS weiter, damit Ressourcen sie nutzen. */
+private fun applyLanguage() {
+    val prefs = de.gymtracker.data.keyValueStore(de.gymtracker.data.settings.SettingsStore.PREFS)
+    val defaults = platform.Foundation.NSUserDefaults.standardUserDefaults
+    // Ohne eigene Wahl folgt die App dem Gerät: den Eintrag entfernen, damit die Gerätesprache wieder gilt.
+    defaults.removeObjectForKey("AppleLanguages")
+    val device = NSLocale.preferredLanguages.firstOrNull() as? String
+    val chosen = de.gymtracker.data.settings.SettingsStore.storedLanguage(prefs)
+    val language = de.gymtracker.data.settings.SettingsStore.applyStartupLanguage(prefs, device)
+    if (chosen != null) defaults.setObject(listOf(language.tag), "AppleLanguages")
+}
+
 private fun newGraph(): IosGraph = IosGraph(scope, onRestart = {
     // Der alte Graph hat keine Datenbank mehr, seine Arbeit endet hier.
     scope.cancel()
     scope = newScope()
+    // Die Sprache bleibt bis zum nächsten echten Start gleich: Texte, die einmal pro Prozess entstehen, ließen sich nicht umstellen.
     graph = newGraph()
 }).also { g ->
     g.start(scope)
@@ -37,7 +52,7 @@ private fun newGraph(): IosGraph = IosGraph(scope, onRestart = {
 }
 
 /** Nach einer Wiederherstellung ersetzt ein neuer Graph den alten, weil iOS keinen Neustart der App erlaubt. */
-private var graph by mutableStateOf(newGraph())
+private var graph by mutableStateOf(run { applyLanguage(); newGraph() })
 
 /** Aufgerufen aus Swift, wenn iOS eine .stickpump-Datei an Stickpump übergibt ("Öffnen mit", Teilen-Blatt, Dateien). */
 @OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)

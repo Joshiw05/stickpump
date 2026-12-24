@@ -1,4 +1,6 @@
-"""Schreibt die AltStore-Quelle altstore.json aus den GitHub-Releases (JSON von `gh api repos/…/releases` auf stdin).
+"""Schreibt die AltStore-Quelle altstore.json aus den GitHub-Releases von Joshiw05/stickpump-ios (JSON von `gh api repos/Joshiw05/stickpump-ios/releases` auf stdin).
+
+Die Datei liegt im iOS-Repo (Workflow release-ios.yml schreibt sie dorthin).
 
 Rechte und Begründungen kommen aus dem iOS-Projekt, denn AltStore verweigert die Installation, wenn sie nicht zur IPA passen.
 Format: https://faq.altstore.io/developers/make-a-source
@@ -7,7 +9,7 @@ import json, plistlib, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = "https://github.com/Joshiw05/stickpump"
+REPO = "https://github.com/Joshiw05/stickpump-ios"
 RAW = "https://raw.githubusercontent.com/Joshiw05/stickpump/main"
 ICON = f"{RAW}/iosApp/Sources/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
 
@@ -37,7 +39,7 @@ def build(releases):
         "website": REPO,
         "apps": [{
             "name": "Stickpump",
-            "bundleIdentifier": "de.gymtracker",
+            "bundleIdentifier": "de.stickpump.app",
             "developerName": "Stickpump",
             "subtitle": "Krafttraining und Ernährung, offline",
             "localizedDescription": "Privates Tagebuch für Krafttraining und Ernährung. Alles bleibt auf deinem Gerät, ohne Konto.",

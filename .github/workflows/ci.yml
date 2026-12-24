@@ -21,6 +21,27 @@ jobs:
         with:
           gradle-version: 8.14.3
       - run: gradle --no-daemon :core:jvmTest :app:testDebugUnitTest :wear:testDebugUnitTest :wear:assembleDebug
+      # Fängt iOS-Übersetzungsfehler im gemeinsamen Code schon ohne Mac ab (PR 35 brach so den iOS-Bau).
+      - run: gradle --no-daemon :core:compileKotlinIosArm64 :shared:compileTestKotlinIosArm64
+      - name: Englische Vorschau-Bilder
+        run: gradle --no-daemon :app:testDebugUnitTest -PonlyEnglish
+      - name: Fehlermeldungen der Tests
+        if: failure()
+        run: grep -rh -A12 "<failure" app/build/test-results wear/build/test-results core/build/test-results 2>/dev/null | cut -c1-400 | head -80
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-previews
+          path: app/build/ui-previews
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-previews-en
+          path: app/build/ui-previews-en
+          if-no-files-found: ignore
+          retention-days: 14
   # Tests und App-Start teilen sich einen Mac, weil GitHub oft zu wenige frei hat.
   ios:
     runs-on: macos-latest
@@ -54,11 +75,11 @@ jobs:
           device=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/Stickpump.app
-          xcrun simctl launch "$device" de.gymtracker
+          xcrun simctl launch "$device" de.stickpump.app
           sleep 15
           xcrun simctl io "$device" screenshot start.png
           # Die App muss nach dem Start noch laufen, sonst ist sie abgestürzt.
-          xcrun simctl spawn "$device" launchctl list | grep de.gymtracker
+          xcrun simctl spawn "$device" launchctl list | grep de.stickpump.app
       - uses: actions/upload-artifact@v4
         if: always()
         with:

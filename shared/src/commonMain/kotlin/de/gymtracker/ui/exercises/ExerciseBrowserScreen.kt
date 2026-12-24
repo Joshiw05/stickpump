@@ -1,5 +1,6 @@
 package de.gymtracker.ui.exercises
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -97,9 +98,9 @@ fun ExerciseBrowserScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Übungen") },
+                title = { Text(tr("Übungen", "Exercises")) },
                 navigationIcon = {
-                    if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
+                    if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Zurück", "Back")) }
                 },
             )
         },
@@ -120,7 +121,7 @@ fun ExerciseBrowserScreen(
                 ) {
                     androidx.compose.foundation.layout.Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Search, null)
-                        Text("Alle Übungen durchsuchen (Deutsch oder Englisch, Gerät, Marke)", modifier = Modifier.padding(start = 12.dp))
+                        Text(tr("Alle Übungen durchsuchen (Deutsch oder Englisch, Gerät, Marke)", "Search all exercises (German or English, machine, brand)"), modifier = Modifier.padding(start = 12.dp))
                     }
                 }
             }
@@ -143,12 +144,12 @@ private fun MuscleTile(muscle: Muscle, count: Int, onClick: () -> Unit) {
         MotionResolver.resolve(name, eq, ExerciseCategory.STRENGTH, listOf(muscle))
     }
     Column(
-        Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClickLabel = "Übungen für ${muscle.label} anzeigen", onClick = onClick),
+        Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClickLabel = tr("Übungen für ${muscle.label} anzeigen", "Show exercises for ${muscle.label}"), onClick = onClick),
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f)) { ExerciseDemo(motion, Modifier.fillMaxSize(), animate = false) }
         Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
             Text(muscle.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            Text("$count Übungen", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("$count Übungen", "$count exercises"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

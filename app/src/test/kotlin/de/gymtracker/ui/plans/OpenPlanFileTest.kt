@@ -34,7 +34,7 @@ import org.robolectric.annotation.GraphicsMode
 /** "Öffnen mit Stickpump" auf eine geteilte Plandatei, so wie Android sie übergibt. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w390dp-h844dp-night-xhdpi")
+@Config(sdk = [34], qualifiers = "de-w390dp-h844dp-night-xhdpi")
 class OpenPlanFileTest {
     @get:Rule val rule = createEmptyComposeRule()
     private val app = ApplicationProvider.getApplicationContext<GymTrackerApp>()

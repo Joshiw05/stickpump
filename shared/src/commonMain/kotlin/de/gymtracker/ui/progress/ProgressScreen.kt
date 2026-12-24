@@ -1,5 +1,7 @@
 package de.gymtracker.ui.progress
 
+import de.gymtracker.core.i18n.tr
+import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -56,7 +58,7 @@ import de.gymtracker.core.stats.Sex
 import de.gymtracker.core.stats.VolumeLandmarks
 import de.gymtracker.core.stats.VolumeZone
 import de.gymtracker.core.stats.WeekSummary
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.core.time.isoWeek
 import de.gymtracker.core.time.plusDays
 import de.gymtracker.core.workout.NumberInput
@@ -74,7 +76,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
 import kotlinx.datetime.toLocalDateTime
 
-private val TABS = listOf("Übersicht", "Volumen", "Levels", "Übungen", "Rekorde")
+private val TABS = listOf(tr("Übersicht", "Overview"), tr("Volumen", "Volume"), "Levels", tr("Übungen", "Exercises"), tr("Rekorde", "Records"))
 private fun Instant.localDate() = toLocalDateTime(TimeZone.currentSystemDefault()).date
 
 @Composable
@@ -115,7 +117,7 @@ fun ProgressScreen(viewModel: ProgressViewModel = appViewModel()) {
 
 // Übersicht
 
-private enum class Metric(val label: String) { SETS("Sätze"), TONNAGE("Volumen"), SESSIONS("Trainings") }
+private enum class Metric(val label: String) { SETS(tr("Sätze", "Sets")), TONNAGE(tr("Volumen", "Volume")), SESSIONS(tr("Trainings", "Workouts")) }
 
 private fun WeekSummary.value(m: Metric): Float = when (m) {
     Metric.SETS -> workingSets.toFloat()
@@ -133,7 +135,7 @@ private fun OverviewTab(vm: ProgressViewModel) {
     var metric by remember { mutableStateOf(Metric.SETS) }
     var selected by remember { mutableIntStateOf(-1) }
     if (weekly.isEmpty() || weekly.all { it.sessions == 0 }) {
-        if (loaded) EmptyHint("Noch keine abgeschlossenen Trainings. Sobald du ein Training beendest, erscheint hier deine Übersicht.")
+        if (loaded) EmptyHint(tr("Noch keine abgeschlossenen Trainings. Sobald du ein Training beendest, erscheint hier deine Übersicht.", "No completed workouts yet. As soon as you finish a workout, your overview appears here."))
         return
     }
     val current = weekly.last()
@@ -142,15 +144,15 @@ private fun OverviewTab(vm: ProgressViewModel) {
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Diese Woche", style = MaterialTheme.typography.titleMedium)
+            Text(tr("Diese Woche", "This week"), style = MaterialTheme.typography.titleMedium)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Stat("Trainings", current.sessions.toString(), previous?.let { delta(current.sessions.toDouble() - it.sessions, "") })
-                Stat("Sätze", current.workingSets.toString(), previous?.let { delta(current.workingSets.toDouble() - it.workingSets, "") })
-                Stat("Volumen", unit.formatTonnage(current.tonnageKg), previous?.let { tonnageDelta(current.tonnageKg - it.tonnageKg, unit) })
-                Stat("Dauer", TimeFormat.duration(current.durationSeconds).let { it }, null)
+                Stat(tr("Trainings", "Workouts"), current.sessions.toString(), previous?.let { delta(current.sessions.toDouble() - it.sessions, "") })
+                Stat(tr("Sätze", "Sets"), current.workingSets.toString(), previous?.let { delta(current.workingSets.toDouble() - it.workingSets, "") })
+                Stat(tr("Volumen", "Volume"), unit.formatTonnage(current.tonnageKg), previous?.let { tonnageDelta(current.tonnageKg - it.tonnageKg, unit) })
+                Stat(tr("Dauer", "Duration"), TimeFormat.duration(current.durationSeconds).let { it }, null)
             }
             Text(
-                if (streak > 0) "Serie: $streak Wochen in Folge mit Training" else "Noch keine Wochenserie",
+                if (streak > 0) tr("Serie: $streak Wochen in Folge mit Training", "Streak: $streak weeks in a row with training") else tr("Noch keine Wochenserie", "No weekly streak yet"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -159,7 +161,7 @@ private fun OverviewTab(vm: ProgressViewModel) {
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Letzte ${weekly.size} Wochen", style = MaterialTheme.typography.titleMedium)
+            Text(tr("Letzte ${weekly.size} Wochen", "Last ${weekly.size} weeks"), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Metric.entries.forEach { m -> de.gymtracker.ui.common.StickFilterChip(selected = metric == m, onClick = { metric = m }, label = { Text(m.label) }) }
                 de.gymtracker.ui.common.InfoButton(if (metric == Metric.SETS) de.gymtracker.core.glossary.GlossaryTerm.WORKING_SET else de.gymtracker.core.glossary.GlossaryTerm.VOLUME)
@@ -173,13 +175,13 @@ private fun OverviewTab(vm: ProgressViewModel) {
                 valueText = { i ->
                     val w = weekly[i]
                     val v = when (metric) {
-                        Metric.SETS -> "${w.workingSets} Sätze"
-                        Metric.TONNAGE -> unit.formatTonnage(w.tonnageKg) + " Volumen"
-                        Metric.SESSIONS -> "${w.sessions} Trainings"
+                        Metric.SETS -> tr("${w.workingSets} Sätze", "${w.workingSets} sets")
+                        Metric.TONNAGE -> unit.formatTonnage(w.tonnageKg) + tr(" Volumen", " Volume")
+                        Metric.SESSIONS -> tr("${w.sessions} Trainings", "${w.sessions} workouts")
                     }
-                    "KW ${weekNumber(w.weekStart)} (ab ${w.weekStart.localDate().format(GermanDate.dayMonth)}): $v"
+                    tr("KW ${weekNumber(w.weekStart)} (ab ${w.weekStart.localDate().format(LocalizedDate.dayMonth)}): $v", "Wk ${weekNumber(w.weekStart)} (from ${w.weekStart.localDate().format(LocalizedDate.dayMonth)}): $v")
                 },
-                description = "Säulendiagramm ${metric.label} pro Woche der letzten ${weekly.size} Wochen",
+                description = tr("Säulendiagramm ${metric.label} pro Woche der letzten ${weekly.size} Wochen", "Bar chart ${metric.label} per week for the last ${weekly.size} weeks"),
             )
         }
     }
@@ -192,9 +194,9 @@ private fun tonnageDelta(diffKg: Double, unit: WeightUnit): String = when (unit)
 }
 
 private fun delta(d: Double, unit: String): String = when {
-    d > 0.0 -> "+" + NumberInput.formatWeight(d) + unit + " zur Vorwoche"
-    d < 0.0 -> NumberInput.formatWeight(d) + unit + " zur Vorwoche"
-    else -> "wie Vorwoche"
+    d > 0.0 -> "+" + NumberInput.formatWeight(d) + unit + tr(" zur Vorwoche", " vs. last week")
+    d < 0.0 -> NumberInput.formatWeight(d) + unit + tr(" zur Vorwoche", " vs. last week")
+    else -> tr("wie Vorwoche", "same as last week")
 }
 
 @Composable
@@ -202,7 +204,7 @@ private fun Stat(label: String, value: String, note: String?) {
     Column(horizontalAlignment = Alignment.Start) {
         Text(value, style = MaterialTheme.typography.titleLarge)
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (note != null) Text(note.replace(" zur Vorwoche", " ↔"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (note != null) Text(note.replace(tr(" zur Vorwoche", " vs. last week"), " ↔"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -235,19 +237,19 @@ private fun VolumeTab(vm: ProgressViewModel) {
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { vm.shiftVolumeWeek(1) }, enabled = ago < ProgressViewModel.WEEKS - 1) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Vorherige Woche")
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, tr("Vorherige Woche", "Previous week"))
         }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(if (ago == 0) "Diese Woche" else "KW ${weekNumber(week.weekStart)}", style = MaterialTheme.typography.titleMedium)
-            Text("${start.format(GermanDate.dayMonth)}–${end.format(GermanDate.dayMonth)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(if (ago == 0) tr("Diese Woche", "This week") else tr("KW ${weekNumber(week.weekStart)}", "Wk ${weekNumber(week.weekStart)}"), style = MaterialTheme.typography.titleMedium)
+            Text("${start.format(LocalizedDate.dayMonth)}–${end.format(LocalizedDate.dayMonth)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         IconButton(onClick = { vm.shiftVolumeWeek(-1) }, enabled = ago > 0) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Nächste Woche")
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, tr("Nächste Woche", "Next week"))
         }
     }
 
     if (week.muscles.isEmpty()) {
-        EmptyHint("In dieser Woche gibt es keine abgeschlossenen Arbeitssätze.")
+        EmptyHint(tr("In dieser Woche gibt es keine abgeschlossenen Arbeitssätze.", "There are no completed working sets this week."))
     }
 
     val zones = week.muscles.mapValues { (m, sets) -> settings.landmarks(m).zone(sets) }
@@ -261,8 +263,8 @@ private fun VolumeTab(vm: ProgressViewModel) {
         data = vm.bodyMap,
         frontColors = colorsFor(BodySide.FRONT),
         backColors = colorsFor(BodySide.BACK),
-        description = "Körperkarte: Wochenvolumen je Muskel. " + week.muscles.entries.sortedBy { it.key.ordinal }
-            .joinToString { "${it.key.label} ${NumberInput.formatWeight(it.value)} Sätze, ${zones.getValue(it.key).label}" },
+        description = tr("Körperkarte: Wochenvolumen je Muskel. ", "Body map: weekly volume per muscle. ") + week.muscles.entries.sortedBy { it.key.ordinal }
+            .joinToString { tr("${it.key.label} ${NumberInput.formatWeight(it.value)} Sätze, ${zones.getValue(it.key).label}", "${it.key.label} ${NumberInput.formatWeight(it.value)} sets, ${zones.getValue(it.key).label}") },
         modifier = Modifier.height(320.dp),
     )
     BodyMapCredit()
@@ -270,19 +272,19 @@ private fun VolumeTab(vm: ProgressViewModel) {
         VolumeZone.entries.filter { it != VolumeZone.NONE }.forEach { z -> Legend(zoneColor(z), z.label) }
     }
 
-    Text("Nach Körperregion", style = MaterialTheme.typography.titleMedium)
+    Text(tr("Nach Körperregion", "By body region"), style = MaterialTheme.typography.titleMedium)
     val regions = week.regions
     BodyRegion.entries.forEach { r ->
         val sets = regions[r] ?: 0.0
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(r.label)
-            Text(NumberInput.formatWeight(sets) + " Sätze", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(NumberInput.formatWeight(sets) + tr(" Sätze", " sets"), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 
-    Text("Nach Muskel", style = MaterialTheme.typography.titleMedium)
+    Text(tr("Nach Muskel", "By muscle"), style = MaterialTheme.typography.titleMedium)
     Text(
-        "Gewichtete Arbeitssätze: Hauptmuskel 1, Nebenmuskel ${NumberInput.formatWeight(settings.secondaryWeight).replace('.', ',')}. Aufwärmsätze zählen nicht. Die Bereiche sind grobe Richtwerte, in den Einstellungen änderbar.",
+        tr("Gewichtete Arbeitssätze: Hauptmuskel 1, Nebenmuskel ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}. Aufwärmsätze zählen nicht. Die Bereiche sind grobe Richtwerte, in den Einstellungen änderbar.", "Weighted working sets: main muscle 1, secondary muscle ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}. Warm-up sets do not count. The ranges are rough guidelines and can be changed in Settings."),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -339,7 +341,7 @@ internal fun levelColor(score: Double): Color {
 
 internal fun humanize(id: String) = id.replace('_', ' ')
 
-private fun levelName(names: List<String>, level: Int) = if (level == 0) "Noch kein Level" else names[level - 1]
+private fun levelName(names: List<String>, level: Int) = if (level == 0) tr("Noch kein Level", "No level yet") else names[level - 1]
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -357,18 +359,18 @@ private fun LevelsTab(vm: ProgressViewModel) {
         OutlinedTextField(
             value = weightText,
             onValueChange = { weightText = it; unit.parse(it)?.takeIf { w -> w in 30.0..300.0 }?.let(vm::setBodyWeight) },
-            label = { Text("Körpergewicht (${unit.symbol})") },
+            label = { Text(tr("Körpergewicht (${unit.symbol})", "Body weight (${unit.symbol})")) },
             isError = invalid,
-            supportingText = if (invalid) ({ Text("${unit.format(30.0)}–${unit.format(300.0)} ${unit.symbol}") }) else null,
+            supportingText = if (invalid) ({ Text(tr("${unit.display(30.0)}–${unit.display(300.0)} ${unit.symbol}", "${unit.display(30.0)}–${unit.display(300.0)} ${unit.symbol}")) }) else null,
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.width(170.dp),
         )
         Column {
-            Text("Referenz", style = MaterialTheme.typography.labelMedium)
+            Text(tr("Referenz", "Reference"), style = MaterialTheme.typography.labelMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                de.gymtracker.ui.common.StickFilterChip(selected = res.sex == Sex.MALE, onClick = { vm.setSex(Sex.MALE) }, label = { Text("Männer") })
-                de.gymtracker.ui.common.StickFilterChip(selected = res.sex == Sex.FEMALE, onClick = { vm.setSex(Sex.FEMALE) }, label = { Text("Frauen") })
+                de.gymtracker.ui.common.StickFilterChip(selected = res.sex == Sex.MALE, onClick = { vm.setSex(Sex.MALE) }, label = { Text(tr("Männer", "Men")) })
+                de.gymtracker.ui.common.StickFilterChip(selected = res.sex == Sex.FEMALE, onClick = { vm.setSex(Sex.FEMALE) }, label = { Text(tr("Frauen", "Women")) })
             }
         }
     }
@@ -376,7 +378,7 @@ private fun LevelsTab(vm: ProgressViewModel) {
     var recoveryMode by rememberSaveable { mutableStateOf(false) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         de.gymtracker.ui.common.StickFilterChip(selected = !recoveryMode, onClick = { recoveryMode = false }, label = { Text("Level") })
-        de.gymtracker.ui.common.StickFilterChip(selected = recoveryMode, onClick = { recoveryMode = true }, label = { Text("Erholung") })
+        de.gymtracker.ui.common.StickFilterChip(selected = recoveryMode, onClick = { recoveryMode = true }, label = { Text(tr("Erholung", "Recovery")) })
     }
     if (recoveryMode) {
         RecoveryMap(vm)
@@ -384,7 +386,7 @@ private fun LevelsTab(vm: ProgressViewModel) {
     }
 
     if (res.muscles.isEmpty()) {
-        EmptyHint("Noch keine Level: Sie entstehen aus abgeschlossenen Sätzen mit Gewicht bei Übungen aus der Übungsbibliothek (z. B. Bankdrücken, Kniebeuge, Kreuzheben).")
+        EmptyHint(tr("Noch keine Level: Sie entstehen aus abgeschlossenen Sätzen mit Gewicht bei Übungen aus der Übungsbibliothek (z. B. Bankdrücken, Kniebeuge, Kreuzheben).", "No levels yet: they come from completed sets with weight on exercises from the exercise library (e.g. bench press, squat, deadlift)."))
     }
 
     fun colorsFor(side: BodySide): Map<String, Color> =
@@ -393,7 +395,7 @@ private fun LevelsTab(vm: ProgressViewModel) {
         data = vm.bodyMap,
         frontColors = colorsFor(BodySide.FRONT),
         backColors = colorsFor(BodySide.BACK),
-        description = "Körperkarte: Stärke-Level je Muskel. " + res.muscles.entries.sortedBy { it.key.ordinal }
+        description = tr("Körperkarte: Stärke-Level je Muskel. ", "Body map: strength level per muscle. ") + res.muscles.entries.sortedBy { it.key.ordinal }
             .joinToString { "${it.key.label}: ${levelName(res.levelNames, it.value.result.level)}" },
         modifier = Modifier.height(320.dp),
     )
@@ -404,7 +406,7 @@ private fun LevelsTab(vm: ProgressViewModel) {
             Modifier.weight(1f).padding(horizontal = 8.dp).height(8.dp).align(Alignment.CenterVertically)
                 .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(levelColor(0.0), levelColor(5.0))), RoundedCornerShape(4.dp)),
         )
-        Text("Level ${res.levelNames.size}", style = MaterialTheme.typography.labelSmall)
+        Text(tr("Level ${res.levelNames.size}", "Level ${res.levelNames.size}"), style = MaterialTheme.typography.labelSmall)
     }
 
     res.muscles.entries.sortedByDescending { it.value.result.score }.forEach { (m, ml) ->
@@ -412,21 +414,21 @@ private fun LevelsTab(vm: ProgressViewModel) {
         Column {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(m.label, style = MaterialTheme.typography.bodyMedium)
-                Text("${levelName(res.levelNames, r.level)} (Level ${r.level})", style = MaterialTheme.typography.bodyMedium)
+                Text(tr("${levelName(res.levelNames, r.level)} (Level ${r.level})", "${levelName(res.levelNames, r.level)} (Level ${r.level})"), style = MaterialTheme.typography.bodyMedium)
             }
             androidx.compose.material3.LinearProgressIndicator(progress = { r.progress }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
             Text(
-                "${humanize(ml.viaKey)} · geschätztes 1RM ${unit.format(ml.e1rmKg)} ${unit.symbol}" +
-                    (r.nextKg?.let { " · nächstes Level ab ${unit.format(it)} ${unit.symbol}" } ?: " · höchstes Level erreicht") +
-                    (if (r.unconfirmed) " · höheres Level noch unbestätigt: Schwelle in einem zweiten Training erreichen" else ""),
+                tr("${res.exerciseNames[ml.viaKey] ?: humanize(ml.viaKey)} · geschätztes 1RM ${unit.display(ml.e1rmKg)} ${unit.symbol}", "${res.exerciseNames[ml.viaKey] ?: humanize(ml.viaKey)} · estimated 1RM ${unit.display(ml.e1rmKg)} ${unit.symbol}") +
+                    (r.nextKg?.let { tr(" · nächstes Level ab ${unit.display(it)} ${unit.symbol}", " · next level from ${unit.display(it)} ${unit.symbol}") } ?: tr(" · höchstes Level erreicht", " · highest level reached")) +
+                    (if (r.unconfirmed) tr(" · höheres Level noch unbestätigt: Schwelle in einem zweiten Training erreichen", " · higher level not yet confirmed: reach the threshold in a second workout") else ""),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
     Text(
-        "Level sind eine grobe Einordnung: geschätztes 1RM (Epley, mit RIR) im Verhältnis zum Körpergewicht, nach einer eigenen, editierbaren Tabelle. " +
-            "Hantelübungen zählen je Hantel, Maschinen unterscheiden sich stark. Nebenmuskeln zählen mit 70 %, Sätze über 10 Wiederholungen zählen nicht, und ab Level 4 muss die Schwelle in zwei Trainings erreicht sein. Muskeln ohne passende Übung bleiben grau.",
+        tr("Level sind eine grobe Einordnung: geschätztes 1RM (Epley, mit RIR) im Verhältnis zum Körpergewicht, nach einer eigenen, editierbaren Tabelle. ", "Levels are a rough classification: estimated 1RM (Epley, with RIR) relative to body weight, using our own editable table. ") +
+            tr("Hantelübungen zählen je Hantel, Maschinen unterscheiden sich stark. Nebenmuskeln zählen mit 70 %, Sätze über 10 Wiederholungen zählen nicht, und ab Level 4 muss die Schwelle in zwei Trainings erreicht sein. Muskeln ohne passende Übung bleiben grau.", "Dumbbell exercises count per dumbbell, machines differ a lot. Secondary muscles count at 70 %, sets above 10 reps do not count, and from level 4 the threshold must be reached in two workouts. Muscles without a matching exercise stay gray."),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -455,7 +457,7 @@ private fun RecoveryMap(vm: ProgressViewModel) {
         data = vm.bodyMap,
         frontColors = colorsFor(BodySide.FRONT),
         backColors = colorsFor(BodySide.BACK),
-        description = "Körperkarte: Erholung je Muskel. " + recovery.entries.sortedBy { it.key.ordinal }
+        description = tr("Körperkarte: Erholung je Muskel. ", "Body map: recovery per muscle. ") + recovery.entries.sortedBy { it.key.ordinal }
             .joinToString { "${it.key.label}: ${it.value.status.label}" },
         modifier = Modifier.height(320.dp),
     )
@@ -473,21 +475,21 @@ private fun RecoveryMap(vm: ProgressViewModel) {
         .sortedByDescending { it.value.fatigue }
     if (tired.isEmpty()) {
         Text(
-            if (recovery.values.all { it.status == RecoveryStatus.UNTRAINED }) "In den letzten 7 Tagen kein Training."
-            else "Alles erholt.",
+            if (recovery.values.all { it.status == RecoveryStatus.UNTRAINED }) tr("In den letzten 7 Tagen kein Training.", "No training in the last 7 days.")
+            else tr("Alles erholt.", "All recovered."),
             style = MaterialTheme.typography.bodyMedium,
         )
     } else {
         tired.forEach { (m, r) ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(m.label, style = MaterialTheme.typography.bodyMedium)
-                Text("${r.status.label} · erholt in ca. ${r.hoursUntilRecovered} h", style = MaterialTheme.typography.bodyMedium)
+                Text(tr("${r.status.label} · erholt in ca. ${r.hoursUntilRecovered} h", "${r.status.label} · recovered in about ${r.hoursUntilRecovered} h"), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
     Text(
-        "Grobe Schätzung aus deinen Arbeitssätzen: Hauptmuskel zählt 1, Nebenmuskel anteilig (Einstellung \"Gewicht von Nebenmuskeln\", Standard 0,5). " +
-            "Die Ermüdung baut sich über 48 h (kleine Muskeln) bis 72 h (große Muskeln) ab. Wie erholt du dich fühlst, zählt mehr.",
+        tr("Grobe Schätzung aus deinen Arbeitssätzen: Hauptmuskel zählt 1, Nebenmuskel anteilig (Einstellung \"Gewicht von Nebenmuskeln\", Standard 0,5). ", "Rough estimate from your working sets: main muscle counts 1, secondary muscle proportionally (setting \"Weight of secondary muscles\", default 0.5). ") +
+            tr("Die Ermüdung baut sich über 48 h (kleine Muskeln) bis 72 h (große Muskeln) ab. Wie erholt du dich fühlst, zählt mehr.", "Fatigue fades over 48 h (small muscles) to 72 h (large muscles). How recovered you feel matters more."),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -496,7 +498,7 @@ private fun RecoveryMap(vm: ProgressViewModel) {
 // Übungen
 
 private enum class ExMetric(val label: String) {
-    E1RM("Geschätztes 1RM"), TOP("Höchstes Gewicht"), VOLUME("Volumen")
+    E1RM(tr("Geschätztes 1RM", "Estimated 1RM")), TOP(tr("Höchstes Gewicht", "Highest weight")), VOLUME(tr("Volumen", "Volume"))
 }
 
 private fun ExercisePoint.value(m: ExMetric): Float? = when (m) {
@@ -519,14 +521,14 @@ private fun ExercisesTab(vm: ProgressViewModel) {
     var metricMenu by remember { mutableStateOf(false) }
 
     if (trained.isEmpty()) {
-        EmptyHint("Noch keine Übungen mit abgeschlossenen Sätzen.")
+        EmptyHint(tr("Noch keine Übungen mit abgeschlossenen Sätzen.", "No exercises with completed sets yet."))
         return
     }
     val current = trained.firstOrNull { it.exerciseId == selectedId }
     // Filterzeile wie in der Übungsbibliothek: farbige Auswahl-Chips mit Menü.
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f, fill = false)) {
-            de.gymtracker.ui.exercises.CategoryChip(current?.name ?: "Übung", active = true, color = colors.violet, onClick = { pickExercise = true })
+            de.gymtracker.ui.exercises.CategoryChip(current?.name ?: tr("Übung", "Exercise"), active = true, color = colors.violet, onClick = { pickExercise = true })
         }
         Box {
             de.gymtracker.ui.exercises.CategoryChip(metric.label, active = true, color = colors.coral, onClick = { metricMenu = true })
@@ -545,15 +547,15 @@ private fun ExercisesTab(vm: ProgressViewModel) {
             Text(current?.name ?: "", style = MaterialTheme.typography.titleMedium, maxLines = 2)
             current?.let {
                 Text(
-                    "${it.sessions} ${if (it.sessions == 1) "Training" else "Trainings"} · zuletzt ${it.lastAt.formatDate()}",
+                    "${it.sessions} ${if (it.sessions == 1) tr("Training", "Workout") else tr("Trainings", "Workouts")} · ${tr("zuletzt", "last")} ${it.lastAt.formatDate()}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (points.size < 2) {
                 Text(
-                    if (points.isEmpty()) "Für diese Auswertung gibt es noch keine Werte."
-                    else "Der Verlauf erscheint ab dem zweiten Training.",
+                    if (points.isEmpty()) tr("Für diese Auswertung gibt es noch keine Werte.", "There are no values for this analysis yet.")
+                    else tr("Der Verlauf erscheint ab dem zweiten Training.", "The progress chart appears from the second workout."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -561,11 +563,11 @@ private fun ExercisesTab(vm: ProgressViewModel) {
                 val idx = if (selected in points.indices) selected else points.lastIndex
                 LineChart(
                     values = points.map { it.second },
-                    labels = points.map { it.first.time.localDate().format(GermanDate.dayMonth) },
+                    labels = points.map { it.first.time.localDate().format(LocalizedDate.dayMonth) },
                     selected = idx,
                     onSelect = { selected = it },
                     valueText = { i -> "${dateText(points[i].first.time)} · ${formatPoint(points[i].first, metric, unit)}" },
-                    description = "Liniendiagramm ${metric.label} über ${points.size} Trainings",
+                    description = tr("Liniendiagramm ${metric.label} über ${points.size} Trainings", "Line chart ${metric.label} over ${points.size} workouts"),
                 )
             }
         }
@@ -574,12 +576,12 @@ private fun ExercisesTab(vm: ProgressViewModel) {
         val first = points.first().second
         val last = points.last().second
         val best = points.maxOf { it.second }
-        fun kg(v: Float) = unit.format(v.toDouble()) + " " + unit.symbol
+        fun kg(v: Float) = unit.display(v.toDouble()) + " " + unit.symbol
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatCard("Aktuell", kg(last), Modifier.weight(1f))
-            StatCard("Bestwert", kg(best), Modifier.weight(1f))
+            StatCard(tr("Aktuell", "Current"), kg(last), Modifier.weight(1f))
+            StatCard(tr("Bestwert", "Best"), kg(best), Modifier.weight(1f))
             StatCard(
-                "Veränderung",
+                tr("Veränderung", "Change"),
                 if (points.size < 2) "–" else (if (last >= first) "+" else "") + kg(last - first),
                 Modifier.weight(1f),
             )
@@ -587,13 +589,13 @@ private fun ExercisesTab(vm: ProgressViewModel) {
     }
 
     if (pickExercise) {
-        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { pickExercise = false }) {
+        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { pickExercise = false }, sheetState = de.gymtracker.ui.common.rememberKeyboardAwareSheetState()) {
             var q by remember { mutableStateOf("") }
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Übung wählen", style = MaterialTheme.typography.titleLarge)
+                Text(tr("Übung wählen", "Choose exercise"), style = MaterialTheme.typography.titleLarge)
                 androidx.compose.material3.OutlinedTextField(
                     value = q, onValueChange = { q = it }, singleLine = true,
-                    placeholder = { Text("Übung suchen") }, modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(tr("Übung suchen", "Search exercise")) }, modifier = Modifier.fillMaxWidth(),
                 )
             }
             androidx.compose.foundation.lazy.LazyColumn(
@@ -612,7 +614,7 @@ private fun ExercisesTab(vm: ProgressViewModel) {
                         Column(Modifier.weight(1f)) {
                             Text(t.name, style = MaterialTheme.typography.titleSmall)
                             Text(
-                                "${t.sessions} ${if (t.sessions == 1) "Training" else "Trainings"} · zuletzt ${t.lastAt.formatDate()}",
+                                "${t.sessions} ${if (t.sessions == 1) tr("Training", "Workout") else tr("Trainings", "Workouts")} · ${tr("zuletzt", "last")} ${t.lastAt.formatDate()}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -638,4 +640,4 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
 private fun dateText(time: Instant) = time.formatDate()
 
 private fun formatPoint(p: ExercisePoint, m: ExMetric, unit: WeightUnit): String =
-    unit.format((p.value(m) ?: 0f).toDouble()) + " " + unit.symbol
+    unit.display((p.value(m) ?: 0f).toDouble()) + " " + unit.symbol

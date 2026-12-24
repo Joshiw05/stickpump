@@ -1,5 +1,7 @@
 package de.gymtracker.ui.gym
 
+import de.gymtracker.core.i18n.tr
+
 import de.gymtracker.ui.common.LocalWeightUnit
 import de.gymtracker.core.model.WeightUnit
 import androidx.compose.foundation.layout.Arrangement
@@ -9,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -58,24 +60,24 @@ fun StackDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Gewichtsstapel") },
+        title = { Text(tr("Gewichtsstapel", "Weight stack")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(min, { min = it }, label = { Text("Min (${unit.symbol})") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(min, { min = it }, label = { Text(tr("Min (${unit.symbol})", "Min (${unit.symbol})")) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                     OutlinedTextField(max, { max = it }, label = { Text("Max (${unit.symbol})") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                 }
-                OutlinedTextField(step, { step = it }, label = { Text("Schritt (${unit.symbol})") }, singleLine = true, keyboardOptions = num, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(step, { step = it }, label = { Text(tr("Schritt (${unit.symbol})", "Step (${unit.symbol})")) }, singleLine = true, keyboardOptions = num, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(
                     addOns, { addOns = it },
-                    label = { Text("Zusatzgewichte (${unit.symbol}, optional)") },
-                    placeholder = { Text("z. B. 1,25 2,5") },
+                    label = { Text(tr("Zusatzgewichte (${unit.symbol}, optional)", "Add-on weights (${unit.symbol}, optional)")) },
+                    placeholder = { Text(tr("z. B. 1,25 2,5", "e.g. 1.25 2.5")) },
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )
                 if (!valid) {
                     Text(
-                        "Bitte Werte prüfen: Max ≥ Min, Schritt > 0, Zusatzgewichte mit Leerzeichen trennen.",
+                        tr("Bitte Werte prüfen: Max ≥ Min, Schritt > 0, Zusatzgewichte mit Leerzeichen trennen.", "Please check the values: max ≥ min, step > 0, separate add-on weights with spaces."),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -86,12 +88,12 @@ fun StackDialog(
             TextButton(
                 enabled = valid,
                 onClick = { onSave(template.copy(name = name.trim(), minKg = minV!!, maxKg = maxV!!, stepKg = stepV!!, addOnWeightsKg = addV!!)) },
-            ) { Text("Speichern") }
+            ) { Text(tr("Speichern", "Save")) }
         },
         dismissButton = {
             Row {
-                if (onDelete != null) TextButton(onClick = onDelete) { Text("Löschen") }
-                TextButton(onClick = onDismiss) { Text("Abbrechen") }
+                if (onDelete != null) TextButton(onClick = onDelete) { Text(tr("Löschen", "Delete")) }
+                TextButton(onClick = onDismiss) { Text(tr("Abbrechen", "Cancel")) }
             }
         },
     )

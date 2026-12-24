@@ -1,5 +1,7 @@
 package de.gymtracker.data.nutrition
 
+import de.gymtracker.core.i18n.tr
+
 import de.gymtracker.core.nutrition.Barcode
 import de.gymtracker.core.nutrition.FoodSearch
 import de.gymtracker.core.nutrition.NutrientDetails
@@ -53,10 +55,10 @@ class FoodRepository(private val foods: FoodDatabase, private val dao: Nutrition
 
     /** Legt ein eigenes Lebensmittel an oder ändert es (id != 0). Ungültige Angaben werfen mit anzeigbarer Meldung. */
     suspend fun saveCustom(food: CustomFoodEntity): Long {
-        require(food.name.isNotBlank()) { "Bitte gib einen Namen ein." }
+        require(food.name.isNotBlank()) { tr("Bitte gib einen Namen ein.", "Please enter a name.") }
         food.per100.problemPer100()?.let { throw IllegalArgumentException(it) }
-        require(food.portionG.let { it == null || it > 0 }) { "Die Portion muss größer als 0 sein." }
-        val code = food.barcode?.let { requireNotNull(Barcode.normalize(it)) { "Der Barcode ist ungültig." } }
+        require(food.portionG.let { it == null || it > 0 }) { tr("Die Portion muss größer als 0 sein.", "The portion must be greater than 0.") }
+        val code = food.barcode?.let { requireNotNull(Barcode.normalize(it)) { tr("Der Barcode ist ungültig.", "The barcode is invalid.") } }
         val clean = food.copy(name = food.name.trim(), barcode = code)
         if (clean.id == 0L) return dao.insertCustomFood(clean)
         dao.updateCustomFood(clean)

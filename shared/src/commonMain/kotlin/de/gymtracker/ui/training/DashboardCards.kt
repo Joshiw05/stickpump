@@ -138,7 +138,7 @@ fun WeekTiles(days: List<Boolean?>, on: Color, off: Color, modifier: Modifier = 
     }
 }
 
-private val WEEKDAYS = listOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
+private val WEEKDAYS: List<String> get() = kotlinx.datetime.DayOfWeek.entries.map { de.gymtracker.core.program.WeekdaySchedule.shortLabel(it) }
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {

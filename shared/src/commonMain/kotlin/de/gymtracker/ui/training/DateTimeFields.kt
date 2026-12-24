@@ -2,7 +2,7 @@ package de.gymtracker.ui.training
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.AlertDialog
+import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,10 +19,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
+import de.gymtracker.ui.common.stringResource
 import androidx.compose.ui.unit.dp
 import de.gymtracker.shared.resources.*
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.core.time.today
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDateTime
@@ -43,8 +43,8 @@ fun DateTimeFields(value: LocalDateTime, onChange: (LocalDateTime) -> Unit, modi
     var showDate by remember { mutableStateOf(false) }
     var showTime by remember { mutableStateOf(false) }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { showDate = true }) { Text(value.date.format(GermanDate.full)) }
-        OutlinedButton(onClick = { showTime = true }) { Text(value.format(GermanDate.time)) }
+        OutlinedButton(onClick = { showDate = true }) { Text(value.date.format(LocalizedDate.full)) }
+        OutlinedButton(onClick = { showTime = true }) { Text(value.format(LocalizedDate.time)) }
     }
     if (showDate) {
         val state = rememberDatePickerState(

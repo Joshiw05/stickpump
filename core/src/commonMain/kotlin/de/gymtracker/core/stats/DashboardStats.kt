@@ -1,5 +1,6 @@
 package de.gymtracker.core.stats
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.time.isoWeek
 import de.gymtracker.core.time.minusDays
 import de.gymtracker.core.time.monday
@@ -46,7 +47,7 @@ object DashboardStats {
     /** Kalenderwoche nach ISO 8601 (Woche beginnt Montag) mit dem Jahr, zu dem die Woche gehört. */
     data class CalendarWeek(val year: Int, val week: Int) : Comparable<CalendarWeek> {
         override fun compareTo(other: CalendarWeek): Int = compareValuesBy(this, other, { it.year }, { it.week })
-        val label: String get() = "KW $week · $year"
+        val label: String get() = tr("KW $week · $year", "Wk $week · $year")
     }
 
     fun calendarWeek(date: LocalDate): CalendarWeek =

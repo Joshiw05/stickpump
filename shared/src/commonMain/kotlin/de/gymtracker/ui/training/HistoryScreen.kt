@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
+import de.gymtracker.ui.common.stringResource
 import androidx.compose.ui.unit.dp
 import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.shared.resources.*
@@ -51,18 +52,18 @@ fun HistoryTile(history: List<HistoryItem>, onClick: () -> Unit) {
                     Text(stringResource(Res.string.training_history_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     Text(
-                        if (history.size >= 100) "100+ Trainings" else if (history.size == 1) "1 Training" else "${history.size} Trainings",
+                        if (history.size >= 100) tr("100+ Trainings", "100+ workouts") else if (history.size == 1) tr("1 Training", "1 workout") else tr("${history.size} Trainings", "${history.size} workouts"),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
-                        "Zuletzt: ${last.session.name.ifBlank { "Training" }} · ${last.session.startedAt.formatDate()}",
+                        tr("Zuletzt: ${last.session.name.ifBlank { tr("Training", "Workout") }} · ${last.session.startedAt.formatDate()}", "Last: ${last.session.name.ifBlank { "Workout" }} · ${last.session.startedAt.formatDate()}"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                     )
                 }
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Verlauf öffnen", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = tr("Verlauf öffnen", "Open history"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -78,7 +79,7 @@ fun HistoryScreen(onBack: () -> Unit, onOpenSession: (Long) -> Unit, viewModel: 
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.training_history)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Zurück", "Back")) } },
             )
         },
     ) { padding ->
@@ -103,7 +104,7 @@ fun HistoryScreen(onBack: () -> Unit, onOpenSession: (Long) -> Unit, viewModel: 
                                 Row(Modifier.padding(top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.Bottom) {
                                     Text(week.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                                     Text(
-                                        "${items.size} ${if (items.size == 1) "Training" else "Trainings"} · ${items.sumOf { it.workingSets }} Sätze",
+                                        tr("${items.size} ${if (items.size == 1) tr("Training", "Workout") else "Trainings"} · ${items.sumOf { it.workingSets }} Sätze", "${items.size} ${if (items.size == 1) "workout" else "workouts"} · ${items.sumOf { it.workingSets }} sets"),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )

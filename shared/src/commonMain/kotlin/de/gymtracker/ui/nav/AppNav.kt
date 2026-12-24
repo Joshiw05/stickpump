@@ -1,5 +1,7 @@
 package de.gymtracker.ui.nav
 
+import de.gymtracker.core.i18n.tr
+
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
@@ -43,7 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import org.jetbrains.compose.resources.stringResource
+import de.gymtracker.ui.common.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -156,7 +158,7 @@ fun AppNav() {
         StartWorkoutSheet(
             choices = StartChoices.build(r?.id, r?.name, nextDay),
             programName = nextDay?.program?.name,
-            weekLabel = nextDay?.let { "Woche ${it.weekNumber} von ${it.totalWeeks}" },
+            weekLabel = nextDay?.let { tr("Woche ${it.weekNumber} von ${it.totalWeeks}", "Week ${it.weekNumber} of ${it.totalWeeks}") },
             onDismiss = { showStart = false },
             onPick = { choice ->
                 showStart = false
@@ -245,6 +247,9 @@ fun AppNav() {
                     onOpenSession = { navController.navigate("today/session/$it") },
                 )
             }
+            composable("today/steps") {
+                de.gymtracker.ui.training.StepsScreen(onBack = { navController.popBackStack() })
+            }
             composable("body/composition") {
                 ZoomTarget(this, ZOOM_COMPOSITION) {
                     de.gymtracker.ui.body.BodyCompositionScreen(onBack = { navController.popBackStack() })
@@ -277,6 +282,7 @@ fun AppNav() {
                         onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
                         onOpenBody = { navController.navigate("body") },
                         onOpenComposition = { navController.navigate("body/composition") },
+                        onOpenSteps = { navController.navigate("today/steps") },
                         onOpenHistory = { navController.navigate("today/history") },
                     )
                 }

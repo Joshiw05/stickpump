@@ -15,6 +15,13 @@ class WeightUnitFormatTest {
     }
 
     @Test
+    fun displayUsesDecimalComma() {
+        assertEquals("82,14", WeightUnit.KG.display(82.14))
+        assertEquals("100", WeightUnit.KG.display(100.0))
+        assertEquals("220,5", WeightUnit.LB.display(100.0))
+    }
+
+    @Test
     fun parsesInUnitAndConvertsToKg() {
         assertEquals(100.0, WeightUnit.KG.parse("100")!!)
         assertEquals(82.5, WeightUnit.KG.parse("82,5")!!)

@@ -171,9 +171,7 @@ jobs:
               echo
               echo "- **Kanal:** $ch (Vorabversion, kein voller Release)"
               echo "- **APK:** $apk"
-              if gh release view "$tag" --json assets --jq '.assets[].name' | grep -q '\.ipa$'; then
-                echo "- **iPhone:** IPA für Sideloadly oder AltStore, [Anleitung](https://github.com/Joshiw05/stickpump#installation-auf-dem-iphone)"
-              fi
+              echo "- **iPhone:** eigene Seite, [Stickpump iOS](https://github.com/Joshiw05/stickpump-ios)"
               if gh release view "$tag" --json assets --jq '.assets[].name' | grep -q '^Stickpump-Uhr-'; then
                 echo "- **Uhr (Wear OS):** ZIP mit der Uhr-App, [Anleitung](https://github.com/Joshiw05/stickpump#installation-auf-der-uhr)"
               fi
@@ -190,7 +188,7 @@ jobs:
             # feste Direktlink-Datei nur an der neuesten Beta behalten
             if [ "$tag" != "$newest" ]; then gh release delete-asset "$tag" Stickpump.apk -y 2>/dev/null || true; fi
           done
-      - name: README und AltStore-Quelle mit neuester Version abgleichen
+      - name: README mit neuester Version abgleichen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -210,9 +208,7 @@ jobs:
           r2=re.sub(r"<!-- latest-start -->.*?<!-- latest-end -->",lambda m:new,r,flags=re.S)
           open('README.md','w').write(r2)
           PY
-          gh api "repos/${{ github.repository }}/releases?per_page=100" | python3 scripts/altstore_source.py
           git add README.md
-          if [ -f altstore.json ]; then git add altstore.json; fi
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

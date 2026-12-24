@@ -1,5 +1,6 @@
 package de.gymtracker.ui.plans
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -93,8 +94,8 @@ fun GeneratorScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Plan generieren") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück") } },
+                title = { Text(tr("Plan generieren", "Generate plan")) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Zurück", "Back")) } },
             )
         },
     ) { padding ->
@@ -102,31 +103,31 @@ fun GeneratorScreen(
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Section("Erfahrung", GlossaryTerm.EXPERIENCE) {
+            Section(tr("Erfahrung", "Experience"), GlossaryTerm.EXPERIENCE) {
                 Experience.entries.forEach { de.gymtracker.ui.common.StickFilterChip(selected = experience == it, onClick = { experience = it }, label = { Text(it.label) }) }
             }
             Text(experience.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Section("Ziel", goalTerm(goal)) {
+            Section(tr("Ziel", "Goal"), goalTerm(goal)) {
                 ProgramGoal.entries.forEach { de.gymtracker.ui.common.StickFilterChip(selected = goal == it, onClick = { goal = it }, label = { Text(it.label()) }) }
             }
-            Section("Trainingstage pro Woche", GlossaryTerm.SPLIT) {
+            Section(tr("Trainingstage pro Woche", "Training days per week"), GlossaryTerm.SPLIT) {
                 (2..6).forEach { d -> de.gymtracker.ui.common.StickFilterChip(selected = days == d, onClick = { days = d }, label = { Text("$d") }) }
             }
             Text(splitHint(days, experience), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Section("Dauer pro Training") {
+            Section(tr("Dauer pro Training", "Duration per workout")) {
                 listOf(45, 60, 75, 90).forEach { m -> de.gymtracker.ui.common.StickFilterChip(selected = minutes == m, onClick = { minutes = m }, label = { Text("$m min") }) }
             }
-            Section("Wochen im Block", GlossaryTerm.PERIODIZATION) {
+            Section(tr("Wochen im Block", "Weeks in block"), GlossaryTerm.PERIODIZATION) {
                 listOf(4, 5, 6, 8).forEach { w -> de.gymtracker.ui.common.StickFilterChip(selected = weeks == w, onClick = { weeks = w }, label = { Text("$w") }) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    LabelWithInfo("Deload-Woche am Ende (optional)", GlossaryTerm.DELOAD)
-                    Text("Zusätzliche leichte Woche mit halben Sätzen", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    LabelWithInfo(tr("Deload-Woche am Ende (optional)", "Deload week at the end (optional)"), GlossaryTerm.DELOAD)
+                    Text(tr("Zusätzliche leichte Woche mit halben Sätzen", "Additional light week with half the sets"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                de.gymtracker.ui.common.StickSwitch(checked = deload, onCheckedChange = { deload = it }, modifier = Modifier.semantics { contentDescription = "Deload-Woche am Ende" })
+                de.gymtracker.ui.common.StickSwitch(checked = deload, onCheckedChange = { deload = it }, modifier = Modifier.semantics { contentDescription = tr("Deload-Woche am Ende", "Deload week at the end") })
             }
-            LabelWithInfo("Fokus-Muskeln (optional, bis zu $MAX_FOCUS)", GlossaryTerm.FOCUS)
+            LabelWithInfo(tr("Fokus-Muskeln (optional, bis zu $MAX_FOCUS)", "Focus muscles (optional, up to $MAX_FOCUS)"), GlossaryTerm.FOCUS)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Muscle.entries.filter { it != Muscle.NECK }.forEach { m ->
                     de.gymtracker.ui.common.StickFilterChip(
@@ -138,11 +139,11 @@ fun GeneratorScreen(
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Als aktiven Plan setzen", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                de.gymtracker.ui.common.StickSwitch(checked = activate, onCheckedChange = { activate = it }, modifier = Modifier.semantics { contentDescription = "Als aktiven Plan setzen" })
+                Text(tr("Als aktiven Plan setzen", "Set as active plan"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                de.gymtracker.ui.common.StickSwitch(checked = activate, onCheckedChange = { activate = it }, modifier = Modifier.semantics { contentDescription = tr("Als aktiven Plan setzen", "Set as active plan") })
             }
             Text(
-                "Übungen werden aus dem Equipment von „${gymName ?: "Standard-Gym"}“ gewählt. Den fertigen Plan kannst du anschließend frei bearbeiten.",
+                tr("Übungen werden aus dem Equipment von „${gymName ?: "Standard-Gym"}“ gewählt. Den fertigen Plan kannst du anschließend frei bearbeiten.", "Exercises are chosen from the equipment of “${gymName ?: "Default gym"}”. You can edit the finished plan freely afterwards."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -151,7 +152,7 @@ fun GeneratorScreen(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = { viewModel.generate(GeneratorInput(goal, days, minutes, if (deload) weeks + 1 else weeks, deload, focus, experience), activate, onCreated) },
             ) {
-                if (busy) CircularProgressIndicator(Modifier.padding(end = 8.dp)) else Text("Plan erstellen")
+                if (busy) CircularProgressIndicator(Modifier.padding(end = 8.dp)) else Text(tr("Plan erstellen", "Create plan"))
             }
         }
     }
@@ -171,11 +172,11 @@ private fun goalTerm(goal: ProgramGoal) = when (goal) {
 }
 
 private fun splitHint(days: Int, experience: Experience) = if (experience == Experience.BEGINNER) {
-    if (days <= 3) "Ganzkörper mit wenigen, einfachen Übungen" else "Oberkörper/Unterkörper im Wechsel mit wenigen, einfachen Übungen"
+    if (days <= 3) tr("Ganzkörper mit wenigen, einfachen Übungen", "Full body with few, simple exercises") else tr("Oberkörper/Unterkörper im Wechsel mit wenigen, einfachen Übungen", "Alternating upper/lower body with few, simple exercises")
 } else when (days) {
-    2 -> "Ganzkörper A/B"
-    3 -> "Ganzkörper A/B/C"
-    4 -> "Oberkörper/Unterkörper"
-    5 -> "Ober/Unter + Push/Pull/Beine"
-    else -> "Push/Pull/Beine ×2"
+    2 -> tr("Ganzkörper A/B", "Full body A/B")
+    3 -> tr("Ganzkörper A/B/C", "Full body A/B/C")
+    4 -> tr("Oberkörper/Unterkörper", "Upper/Lower")
+    5 -> tr("Ober/Unter + Push/Pull/Beine", "Upper/Lower + Push/Pull/Legs")
+    else -> tr("Push/Pull/Beine ×2", "Push/Pull/Legs ×2")
 }

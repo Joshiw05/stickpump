@@ -1,5 +1,6 @@
 package de.gymtracker.ui.progress
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.workout.NumberInput
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,16 +41,16 @@ fun BodyDataCard(vm: BodyDataViewModel = appViewModel()) {
     val unit = LocalWeightUnit.current
     val health = LocalAppGraph.current.platform.healthService
     fun source(e: BodyMetricEntity) =
-        (if (e.source == MetricSource.HEALTH_CONNECT) health else "manuell") + ", " + Instant.fromEpochMilliseconds(e.timestampMs).formatDate()
+        (if (e.source == MetricSource.HEALTH_CONNECT) health else tr("manuell", "manual")) + ", " + Instant.fromEpochMilliseconds(e.timestampMs).formatDate()
     AppCard(Modifier.fillMaxWidth()) {
         Column {
-            Text("Körperdaten", style = MaterialTheme.typography.titleMedium)
+            Text(tr("Körperdaten", "Body data"), style = MaterialTheme.typography.titleMedium)
             weight?.weightKg?.let {
-                Text("Gewicht: ${unit.format(it)} ${unit.symbol}", style = MaterialTheme.typography.bodyLarge)
+                Text(tr("Gewicht: ${unit.display(it)} ${unit.symbol}", "Weight: ${unit.display(it)} ${unit.symbol}"), style = MaterialTheme.typography.bodyLarge)
                 Text(source(weight!!), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             fat?.bodyFatPercent?.let {
-                Text("Körperfett: ${NumberInput.formatDecimals(it, 1)} %", style = MaterialTheme.typography.bodyLarge)
+                Text(tr("Körperfett: ${NumberInput.formatDecimals(it, 1)} %", "Body fat: ${NumberInput.formatDecimals(it, 1)} %"), style = MaterialTheme.typography.bodyLarge)
                 Text(source(fat!!), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

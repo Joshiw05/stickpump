@@ -1,5 +1,6 @@
 package de.gymtracker.ui.progress
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,10 +35,10 @@ import de.gymtracker.ui.training.formatDate
 
 /** Kurzer deutscher Name einer Rekordart (Liste, Pokal-Symbol im Training). */
 fun recordLabel(type: RecordType): String = when (type) {
-    RecordType.E1RM -> "Geschätztes 1RM"
-    RecordType.WEIGHT -> "Schwerstes Gewicht"
-    RecordType.REPS_AT_WEIGHT -> "Meiste Wdh. mit Gewicht"
-    RecordType.SET_VOLUME -> "Satzvolumen"
+    RecordType.E1RM -> tr("Geschätztes 1RM", "Estimated 1RM")
+    RecordType.WEIGHT -> tr("Schwerstes Gewicht", "Heaviest weight")
+    RecordType.REPS_AT_WEIGHT -> tr("Meiste Wdh. mit Gewicht", "Most reps with weight")
+    RecordType.SET_VOLUME -> tr("Satzvolumen", "Set volume")
 }
 
 /** Höchstens so viele Einträge, damit die Liste im Scroll-Container leicht bleibt. */
@@ -45,15 +46,15 @@ private const val MAX_ENTRIES = 150
 
 /** Zuwachs gegenüber dem Vorwert als kurzer Text, z. B. "+2,5 kg" oder "+1 Wdh.". */
 internal fun recordGainText(r: PersonalRecord, unit: WeightUnit): String = when (r.type) {
-    RecordType.REPS_AT_WEIGHT -> "+${(r.value - r.previous).toInt()} Wdh."
-    else -> "+" + unit.format(r.value - r.previous) + " " + unit.symbol
+    RecordType.REPS_AT_WEIGHT -> tr("+${(r.value - r.previous).toInt()} Wdh.", "+${(r.value - r.previous).toInt()} reps")
+    else -> "+" + unit.display(r.value - r.previous) + " " + unit.symbol
 }
 
 /** Wert eines Rekords ohne Vorwert, z. B. "97,5 kg" oder "9 Wdh. mit 75 kg". */
 internal fun recordShortValue(r: PersonalRecord, unit: WeightUnit): String {
-    fun kg(v: Double) = unit.format(v) + " " + unit.symbol
+    fun kg(v: Double) = unit.display(v) + " " + unit.symbol
     return when (r.type) {
-        RecordType.REPS_AT_WEIGHT -> "${r.value.toInt()} Wdh. mit " + if (r.weightKg > 0) kg(r.weightKg) else "Körpergewicht"
+        RecordType.REPS_AT_WEIGHT -> tr("${r.value.toInt()} Wdh. mit ", "${r.value.toInt()} reps with ") + if (r.weightKg > 0) kg(r.weightKg) else tr("Körpergewicht", "Body weight")
         else -> kg(r.value)
     }
 }
@@ -71,8 +72,8 @@ internal fun RecordsTab(vm: ProgressViewModel) {
     var menu by remember { mutableStateOf(false) }
     if (all.isEmpty()) {
         Text(
-            "Noch keine Rekorde. Ein Rekord entsteht, sobald ein Arbeitssatz einen früheren Bestwert derselben Übung übertrifft " +
-                "(Aufwärm- und Drop-Sätze zählen nicht).",
+            tr("Noch keine Rekorde. Ein Rekord entsteht, sobald ein Arbeitssatz einen früheren Bestwert derselben Übung übertrifft ", "No records yet. A record is set as soon as a working set beats an earlier best of the same exercise ") +
+                tr("(Aufwärm- und Drop-Sätze zählen nicht).", "(warm-up and drop sets do not count)."),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -81,17 +82,17 @@ internal fun RecordsTab(vm: ProgressViewModel) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box {
             de.gymtracker.ui.exercises.CategoryChip(
-                filter?.let { recordLabel(it) } ?: "Alle Rekorde", active = filter != null, color = colors.rirYellow, onClick = { menu = true },
+                filter?.let { recordLabel(it) } ?: tr("Alle Rekorde", "All records"), active = filter != null, color = colors.rirYellow, onClick = { menu = true },
             )
             androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                androidx.compose.material3.DropdownMenuItem(text = { Text("Alle Rekorde") }, onClick = { filter = null; menu = false })
+                androidx.compose.material3.DropdownMenuItem(text = { Text(tr("Alle Rekorde", "All records")) }, onClick = { filter = null; menu = false })
                 RecordType.entries.forEach { t ->
                     androidx.compose.material3.DropdownMenuItem(text = { Text(recordLabel(t)) }, onClick = { filter = t; menu = false })
                 }
             }
         }
         Text(
-            "${all.size} Rekorde",
+            tr("${all.size} Rekorde", "${all.size} records"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
@@ -100,7 +101,7 @@ internal fun RecordsTab(vm: ProgressViewModel) {
     }
     val shown = all.filter { filter == null || it.record.type == filter }.take(MAX_ENTRIES)
     if (shown.isEmpty()) {
-        Text("Keine Rekorde dieser Art.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr("Keine Rekorde dieser Art.", "No records of this kind."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     // Neueste zuerst; je Tag eine Überschrift, je Übung an diesem Tag eine Karte.
@@ -119,7 +120,7 @@ internal fun RecordsTab(vm: ProgressViewModel) {
                             Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 2)
                             val best = recs.maxByOrNull { it.record.weightKg }!!.record
                             Text(
-                                unit.format(best.weightKg) + " " + unit.symbol + " × " + best.reps,
+                                unit.display(best.weightKg) + " " + unit.symbol + " × " + best.reps,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
