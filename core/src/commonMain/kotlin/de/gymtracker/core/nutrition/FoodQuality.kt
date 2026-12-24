@@ -1,5 +1,7 @@
 package de.gymtracker.core.nutrition
 
+import de.gymtracker.core.i18n.tr
+
 /** Bestimmt, welche Zuckerregel gilt. Die Reihenfolge entspricht der Spalte `kind` in `foods.db`, neue Werte nur anhängen. */
 enum class FoodKind {
     FOOD,
@@ -25,7 +27,7 @@ data class NutrientDetails(
     }
 }
 
-enum class QualityLevel(val label: String) { GOOD("Hochwertig"), MEDIUM("Mittel"), POOR("Eher selten") }
+enum class QualityLevel(val label: String) { GOOD(tr("Hochwertig", "High quality")), MEDIUM(tr("Mittel", "Medium")), POOR(tr("Eher selten", "Rather rarely")) }
 
 /** Ergebnis der Ampel mit anzeigbarer Begründung. */
 data class FoodQuality(val level: QualityLevel, val positives: List<String>, val negatives: List<String>)
@@ -82,11 +84,11 @@ object FoodQualityRater {
                 score <= -2 -> QualityLevel.POOR
                 else -> QualityLevel.MEDIUM
             },
-            positives = listOfNotNull(reason(protein, "gutes Eiweiß", "viel Eiweiß"), reason(fibers, "Ballaststoffe", "viele Ballaststoffe")),
+            positives = listOfNotNull(reason(protein, tr("gutes Eiweiß", "good protein"), tr("viel Eiweiß", "lots of protein")), reason(fibers, tr("Ballaststoffe", "Fiber"), tr("viele Ballaststoffe", "lots of fiber"))),
             negatives = listOfNotNull(
-                reason(sugars, "etwas Zucker", "viel Zucker"),
-                reason(saturates, "etwas gesättigtes Fett", "viel gesättigtes Fett"),
-                reason(salts, "etwas Salz", "viel Salz"),
+                reason(sugars, tr("etwas Zucker", "some sugar"), tr("viel Zucker", "lots of sugar")),
+                reason(saturates, tr("etwas gesättigtes Fett", "some saturated fat"), tr("viel gesättigtes Fett", "lots of saturated fat")),
+                reason(salts, tr("etwas Salz", "some salt"), tr("viel Salz", "lots of salt")),
             ),
         )
     }

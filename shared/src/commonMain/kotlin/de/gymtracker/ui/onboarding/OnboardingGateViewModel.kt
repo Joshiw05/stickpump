@@ -1,5 +1,6 @@
 package de.gymtracker.ui.onboarding
 
+import de.gymtracker.core.i18n.tr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.gymtracker.data.db.dao.ProgramDao

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.exercises
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -118,7 +119,7 @@ fun ExercisesScreen(
                 leadingIcon = { Icon(Icons.Filled.Search, null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.query.value = "" }) { Icon(Icons.Filled.Clear, "Suche leeren") }
+                        IconButton(onClick = { viewModel.query.value = "" }) { Icon(Icons.Filled.Clear, tr("Suche leeren", "Clear search")) }
                     }
                 },
                 singleLine = true,
@@ -130,7 +131,7 @@ fun ExercisesScreen(
             ) {
                 item {
                     CategoryChip(
-                        label = subgroup?.label?.let { "${muscle?.label} · $it" } ?: muscle?.label ?: "Muskel",
+                        label = subgroup?.label?.let { "${muscle?.label} · $it" } ?: muscle?.label ?: tr("Muskel", "Muscle"),
                         active = muscle != null,
                         color = muscleColor,
                         onClick = { sheet = FilterSheet.MUSCLE },
@@ -139,9 +140,9 @@ fun ExercisesScreen(
                 item {
                     CategoryChip(
                         label = when (equipment.size) {
-                            0 -> "Gerät"
+                            0 -> tr("Gerät", "Machine")
                             1 -> equipment.first().label
-                            else -> "${equipment.size} Geräte"
+                            else -> tr("${equipment.size} Geräte", "${equipment.size} machines")
                         },
                         active = equipment.isNotEmpty(),
                         color = equipmentColor,
@@ -150,7 +151,7 @@ fun ExercisesScreen(
                 }
                 item {
                     CategoryChip(
-                        label = listOfNotNull(brand, line).joinToString(" · ").ifEmpty { "Hersteller" },
+                        label = listOfNotNull(brand, line).joinToString(" · ").ifEmpty { tr("Hersteller", "Manufacturer") },
                         active = brand != null,
                         color = brandColor,
                         onClick = { sheet = FilterSheet.BRAND },
@@ -158,7 +159,7 @@ fun ExercisesScreen(
                 }
                 item {
                     CategoryChip(
-                        label = listOfNotNull("Nur Kraft".takeIf { strengthOnly }, "Mein Gym".takeIf { gymOnly }).joinToString(" · ").ifEmpty { "Alle Übungen" },
+                        label = listOfNotNull(tr("Nur Kraft", "Strength only").takeIf { strengthOnly }, tr("Mein Gym", "My gym").takeIf { gymOnly }).joinToString(" · ").ifEmpty { tr("Alle Übungen", "All exercises") },
                         active = gymOnly || !strengthOnly,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         onClick = { sheet = FilterSheet.OPTIONS },
@@ -166,12 +167,12 @@ fun ExercisesScreen(
                 }
                 if (muscle != null || equipment.isNotEmpty() || brand != null) {
                     item {
-                        TextButton(onClick = viewModel::clearFilters) { Text("Zurücksetzen") }
+                        TextButton(onClick = viewModel::clearFilters) { Text(tr("Zurücksetzen", "Reset")) }
                     }
                 }
             }
             Text(
-                "${groups.size} Übungen",
+                tr("${groups.size} Übungen", "${groups.size} exercises"),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp),
@@ -214,7 +215,7 @@ fun ExercisesScreen(
                     FilterSheet.BRAND -> BrandSheet(viewModel, brand, line, brandColor)
                     FilterSheet.OPTIONS -> OptionsSheet(strengthOnly, gymOnly, { viewModel.strengthOnly.value = it }, { viewModel.gymOnly.value = it })
                 }
-                TextButton(onClick = { sheet = null }, modifier = Modifier.align(Alignment.End)) { Text("Fertig") }
+                TextButton(onClick = { sheet = null }, modifier = Modifier.align(Alignment.End)) { Text(tr("Fertig", "Done")) }
                 Spacer(Modifier.height(8.dp))
             }
         }
@@ -280,8 +281,8 @@ private fun MuscleSheet(
     onMuscle: (Muscle?) -> Unit,
     onSubgroup: (MuscleSubgroup?) -> Unit,
 ) {
-    SheetTitle("Muskel", color)
-    de.gymtracker.ui.common.StickFilterChip(selected = muscle == null, onClick = { onMuscle(null) }, label = { Text("Alle Muskeln") }, colors = tintedChipColors(color))
+    SheetTitle(tr("Muskel", "Muscle"), color)
+    de.gymtracker.ui.common.StickFilterChip(selected = muscle == null, onClick = { onMuscle(null) }, label = { Text(tr("Alle Muskeln", "All muscles")) }, colors = tintedChipColors(color))
     // Gegliedert nach Körperregion; Unterkategorien erscheinen direkt unter dem gewählten Muskel.
     for (region in BodyRegion.entries) {
         val muscles = Muscle.entries.filter { it.region == region }
@@ -302,9 +303,9 @@ private fun MuscleSheet(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = 0.08f)).padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text("${muscle?.label}: Bereich", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("${muscle?.label}: Bereich", "${muscle?.label}: area"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    de.gymtracker.ui.common.StickFilterChip(selected = subgroup == null, onClick = { onSubgroup(null) }, label = { Text("Alle") }, colors = tintedChipColors(color))
+                    de.gymtracker.ui.common.StickFilterChip(selected = subgroup == null, onClick = { onSubgroup(null) }, label = { Text(tr("Alle", "All")) }, colors = tintedChipColors(color))
                     subs.forEach { sg ->
                         de.gymtracker.ui.common.StickFilterChip(
                             selected = subgroup == sg,
@@ -322,11 +323,11 @@ private fun MuscleSheet(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EquipmentSheet(selected: Set<Equipment>, color: Color, onToggle: (Equipment) -> Unit) {
-    SheetTitle("Gerät", color)
+    SheetTitle(tr("Gerät", "Machine"), color)
     val groups = listOf(
-        "Freie Gewichte" to listOf(Equipment.BARBELL, Equipment.EZ_BAR, Equipment.DUMBBELL, Equipment.KETTLEBELL),
-        "Stationen" to listOf(Equipment.CABLE, Equipment.MACHINE, Equipment.SMITH_MACHINE),
-        "Ohne Gewicht" to listOf(Equipment.BODYWEIGHT, Equipment.BANDS, Equipment.OTHER),
+        tr("Freie Gewichte", "Free weights") to listOf(Equipment.BARBELL, Equipment.EZ_BAR, Equipment.DUMBBELL, Equipment.KETTLEBELL),
+        tr("Stationen", "Stations") to listOf(Equipment.CABLE, Equipment.MACHINE, Equipment.SMITH_MACHINE),
+        tr("Ohne Gewicht", "Bodyweight") to listOf(Equipment.BODYWEIGHT, Equipment.BANDS, Equipment.OTHER),
     )
     for ((title, list) in groups) {
         Text(title, style = MaterialTheme.typography.labelLarge, color = color, fontWeight = FontWeight.SemiBold)
@@ -341,9 +342,9 @@ private fun EquipmentSheet(selected: Set<Equipment>, color: Color, onToggle: (Eq
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BrandSheet(viewModel: ExercisesViewModel, brand: String?, line: String?, color: Color) {
-    SheetTitle("Hersteller", color)
+    SheetTitle(tr("Hersteller", "Manufacturer"), color)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        de.gymtracker.ui.common.StickFilterChip(selected = brand == null, onClick = { viewModel.selectBrand(null) }, label = { Text("Alle") }, colors = tintedChipColors(color))
+        de.gymtracker.ui.common.StickFilterChip(selected = brand == null, onClick = { viewModel.selectBrand(null) }, label = { Text(tr("Alle", "All")) }, colors = tintedChipColors(color))
         viewModel.catalog.index.brands.forEach { b ->
             de.gymtracker.ui.common.StickFilterChip(
                 selected = brand == b,
@@ -354,7 +355,7 @@ private fun BrandSheet(viewModel: ExercisesViewModel, brand: String?, line: Stri
         }
     }
     if (brand != null) {
-        Text("Linie", style = MaterialTheme.typography.labelLarge, color = color, fontWeight = FontWeight.SemiBold)
+        Text(tr("Linie", "Line"), style = MaterialTheme.typography.labelLarge, color = color, fontWeight = FontWeight.SemiBold)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             viewModel.catalog.index.lines(brand).forEach { l ->
                 de.gymtracker.ui.common.StickFilterChip(selected = line == l, onClick = { viewModel.selectLine(l) }, label = { Text(l) }, colors = tintedChipColors(color))
@@ -365,18 +366,18 @@ private fun BrandSheet(viewModel: ExercisesViewModel, brand: String?, line: Stri
 
 @Composable
 private fun OptionsSheet(strengthOnly: Boolean, gymOnly: Boolean, onStrength: (Boolean) -> Unit, onGym: (Boolean) -> Unit) {
-    SheetTitle("Anzeige", MaterialTheme.colorScheme.onSurfaceVariant)
+    SheetTitle(tr("Anzeige", "Display"), MaterialTheme.colorScheme.onSurfaceVariant)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(Res.string.exercises_strength_only))
-            Text("Dehnen, Cardio und Plyometrie ausblenden", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Dehnen, Cardio und Plyometrie ausblenden", "Hide stretching, cardio and plyometrics"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         de.gymtracker.ui.common.StickSwitch(checked = strengthOnly, onCheckedChange = onStrength)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Nur mein Gym")
-            Text("Nur Übungen mit Geräten aus deinem Standard-Gym", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Nur mein Gym", "Only my gym"))
+            Text(tr("Nur Übungen mit Geräten aus deinem Standard-Gym", "Only exercises with equipment from your default gym"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         de.gymtracker.ui.common.StickSwitch(checked = gymOnly, onCheckedChange = onGym)
     }
@@ -392,7 +393,7 @@ private fun Thumb(ex: ExerciseWithMuscles, catalog: MachineCatalog, size: Int, o
         if (onClick != null) {
             Icon(
                 Icons.Filled.PlayArrow,
-                contentDescription = "Animation ansehen",
+                contentDescription = tr("Animation ansehen", "Watch animation"),
                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                 modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp).size(16.dp),
             )
@@ -421,9 +422,9 @@ private fun GroupRow(group: ExerciseGroup, catalog: MachineCatalog, accent: Colo
             if (group.choiceCount > 1 || brandCount > 0) {
                 Text(
                     listOfNotNull(
-                        if (group.choiceCount > 1) "${group.choiceCount} Ausführungen" else null,
-                        when (brandCount) { 0 -> null; 1 -> "1 Gerät"; else -> "$brandCount Geräte" },
-                    ).joinToString(" · ").let { if (group.machineChoices.isEmpty()) "${group.variants.size} Varianten" else it },
+                        if (group.choiceCount > 1) tr("${group.choiceCount} Ausführungen", "${group.choiceCount} variations") else null,
+                        when (brandCount) { 0 -> null; 1 -> tr("1 Gerät", "1 machine"); else -> tr("$brandCount Geräte", "$brandCount machines") },
+                    ).joinToString(" · ").let { if (group.machineChoices.isEmpty()) tr("${group.variants.size} Varianten", "${group.variants.size} variants") else it },
                     style = MaterialTheme.typography.labelMedium,
                     color = accent,
                 )
@@ -453,10 +454,10 @@ private fun VariantSheet(
                     Text(group.name, style = MaterialTheme.typography.titleLarge)
                     Text(
                         when {
-                            group.machineChoices.isNotEmpty() -> "Welche Ausführung? Das Herstellergerät ist optional."
-                            group.key.startsWith("machine:") -> "Welche Maschine?"
-                            group.key.startsWith("cable:") -> "Welches Attachment?"
-                            else -> "Welche Variante?"
+                            group.machineChoices.isNotEmpty() -> tr("Welche Ausführung? Das Herstellergerät ist optional.", "Which variation? The manufacturer machine is optional.")
+                            group.key.startsWith("machine:") -> tr("Welche Maschine?", "Which machine?")
+                            group.key.startsWith("cable:") -> tr("Welches Attachment?", "Which attachment?")
+                            else -> tr("Welche Variante?", "Which variant?")
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = accent,
@@ -478,7 +479,7 @@ private fun VariantSheet(
                         Text(v.label, style = MaterialTheme.typography.titleSmall)
                         if (v.label != v.item.exercise.name) {
                             Text(
-                                v.item.exercise.name + if (v.item.exercise.isCustom) " · eigene" else "",
+                                v.item.exercise.name + if (v.item.exercise.isCustom) tr(" · eigene", " · custom") else "",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 2,
@@ -492,7 +493,7 @@ private fun VariantSheet(
                 item {
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Weitere Variante anlegen", style = MaterialTheme.typography.labelLarge, color = accent)
+                        Text(tr("Weitere Variante anlegen", "Create another variant"), style = MaterialTheme.typography.labelLarge, color = accent)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             addable.forEach { label ->
                                 AssistChip(
@@ -503,7 +504,7 @@ private fun VariantSheet(
                             }
                         }
                         Text(
-                            "Legt die Übung mit dieser Variante als eigene Übung an.",
+                            tr("Legt die Übung mit dieser Variante als eigene Übung an.", "Creates the exercise with this variant as a custom exercise."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -528,7 +529,7 @@ private fun MachineChoiceRow(choice: MachineChoice, catalog: MachineCatalog, acc
             Column(Modifier.weight(1f)) {
                 Text(choice.title, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    if (choice.generic?.item?.exercise?.isCustom == true) "Beliebige Maschine · eigene" else "Beliebige Maschine",
+                    if (choice.generic?.item?.exercise?.isCustom == true) tr("Beliebige Maschine · eigene", "Any machine · custom") else tr("Beliebige Maschine", "Any machine"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -536,7 +537,7 @@ private fun MachineChoiceRow(choice: MachineChoice, catalog: MachineCatalog, acc
         }
         if (choice.brands.isNotEmpty()) {
             Column(Modifier.padding(start = 80.dp, end = 20.dp, bottom = 6.dp)) {
-                Text("Bestimmtes Gerät (optional)", style = MaterialTheme.typography.labelMedium, color = accent)
+                Text(tr("Bestimmtes Gerät (optional)", "Specific machine (optional)"), style = MaterialTheme.typography.labelMedium, color = accent)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     choice.brands.forEach { b ->
                         AssistChip(
@@ -570,8 +571,8 @@ private fun PreviewDialog(group: ExerciseGroup, catalog: MachineCatalog, onDismi
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onDismiss) { Text("Schließen") }
-                TextButton(onClick = onChoose) { Text("Auswählen") }
+                TextButton(onClick = onDismiss) { Text(tr("Schließen", "Close")) }
+                TextButton(onClick = onChoose) { Text(tr("Auswählen", "Choose")) }
             }
         }
     }

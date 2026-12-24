@@ -1,5 +1,6 @@
 package de.gymtracker.ui.progress
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -68,7 +69,7 @@ private fun BodySideCanvas(side: BodyMapSide, colors: Map<String, Color>, modifi
 @Composable
 fun BodyMapCredit(modifier: Modifier = Modifier) {
     androidx.compose.material3.Text(
-        "Körperkarte: react-native-body-highlighter © 2022 ELABBASSI Hicham (MIT-Lizenz)",
+        tr("Körperkarte: react-native-body-highlighter © 2022 ELABBASSI Hicham (MIT-Lizenz)", "Body map: react-native-body-highlighter © 2022 ELABBASSI Hicham (MIT license)"),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,

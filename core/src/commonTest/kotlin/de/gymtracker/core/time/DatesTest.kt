@@ -1,6 +1,7 @@
 package de.gymtracker.core.time
 
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.i18n.AppLanguage
+import de.gymtracker.core.i18n.AppLocale
 import de.gymtracker.core.time.isoWeek
 import de.gymtracker.core.time.monday
 import kotlin.test.Test
@@ -37,5 +38,20 @@ class DatesTest {
         assertEquals("März", GermanDate.monthName(3))
         assertEquals("07:05", LocalDateTime(2026, 3, 5, 7, 5).format(GermanDate.time))
         assertEquals("05.03.2026, 07:05", LocalDateTime(2026, 3, 5, 7, 5).format(GermanDate.dateTime))
+    }
+
+    @Test fun englishTextsFollowTheAppLanguage() {
+        val d = LocalDate(2026, 3, 5)
+        AppLocale.language = AppLanguage.EN
+        try {
+            assertEquals("Mar 5, 2026", d.format(LocalizedDate.full))
+            assertEquals("Thu, Mar 5", d.format(LocalizedDate.weekdayShort))
+            assertEquals("Thursday, March 5", d.format(LocalizedDate.weekdayLong))
+            assertEquals("March", LocalizedDate.monthName(3))
+            assertEquals("Mar 5, 2026, 07:05", LocalDateTime(2026, 3, 5, 7, 5).format(LocalizedDate.dateTime))
+        } finally {
+            AppLocale.language = AppLanguage.DE
+        }
+        assertEquals("05.03.2026", d.format(LocalizedDate.full))
     }
 }

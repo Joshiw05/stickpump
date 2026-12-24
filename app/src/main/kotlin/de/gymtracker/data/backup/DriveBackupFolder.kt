@@ -1,5 +1,6 @@
 package de.gymtracker.data.backup
 
+import de.gymtracker.core.i18n.tr
 import java.io.ByteArrayOutputStream
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -130,7 +131,7 @@ class DriveBackupFolder(
         val conn = try {
             URL(url).openConnection() as HttpURLConnection
         } catch (e: IOException) {
-            throw BackupException("Google Drive ist nicht erreichbar.", e)
+            throw BackupException(tr("Google Drive ist nicht erreichbar.", "Google Drive is not reachable."), e)
         }
         conn.connectTimeout = 20_000
         conn.readTimeout = 60_000
@@ -149,7 +150,7 @@ class DriveBackupFolder(
         val code = try {
             conn.responseCode
         } catch (e: IOException) {
-            throw BackupException("Google Drive ist nicht erreichbar. Bitte Internetverbindung prüfen.", e)
+            throw BackupException(tr("Google Drive ist nicht erreichbar. Bitte Internetverbindung prüfen.", "Google Drive is not reachable. Please check your internet connection."), e)
         }
         if (code in 200..299) return
         val detail = runCatching { conn.errorStream?.use { it.readBytes().decodeToString() } }.getOrNull()
@@ -157,9 +158,9 @@ class DriveBackupFolder(
             ?.takeIf { it.isNotBlank() }
         throw BackupException(
             when (code) {
-                401 -> "Google Drive hat die Anmeldung abgelehnt. Bitte in den Einstellungen erneut mit Google verbinden."
+                401 -> tr("Google Drive hat die Anmeldung abgelehnt. Bitte in den Einstellungen erneut mit Google verbinden.", "Google Drive rejected the sign-in. Please reconnect with Google in Settings.")
                 403 -> "Google Drive verweigert den Zugriff${detail?.let { ": $it" }.orEmpty()}. Ist die Drive API im Google-Projekt aktiviert und der Speicher nicht voll?"
-                404 -> "Die Sicherungsdatei existiert in Google Drive nicht (mehr)."
+                404 -> tr("Die Sicherungsdatei existiert in Google Drive nicht (mehr).", "The backup file no longer exists in Google Drive.")
                 else -> "Google Drive meldet Fehler $code${detail?.let { ": $it" }.orEmpty()}."
             },
         )

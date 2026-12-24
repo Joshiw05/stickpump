@@ -2,6 +2,7 @@
 
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.animation.Crossfade
@@ -69,8 +70,8 @@ import kotlin.math.sin
 
 /** Die beiden Teile der App. */
 enum class AppPart(val switchLabel: String, val icon: ImageVector) {
-    WORKOUT("Zum Workout wechseln", Icons.Filled.FitnessCenter),
-    NUTRITION("Zur Ernährung wechseln", Icons.Filled.Restaurant),
+    WORKOUT(tr("Zum Workout wechseln", "Switch to workout"), Icons.Filled.FitnessCenter),
+    NUTRITION(tr("Zur Ernährung wechseln", "Switch to nutrition"), Icons.Filled.Restaurant),
 }
 
 /** Wechselt den App-Teil. Der Mittelpunkt des Buttons (Root-Koordinaten) ist der Ursprung der Überblende. */

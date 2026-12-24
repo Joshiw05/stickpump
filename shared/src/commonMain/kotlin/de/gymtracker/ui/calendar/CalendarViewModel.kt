@@ -61,7 +61,7 @@ class CalendarViewModel(
                             HistoryItem(
                                 s, full.exercises.size, WorkoutMath.workingSetCount(sets), WorkoutMath.tonnageKg(sets),
                                 cardio = full.cardio.sortedBy { it.performedAt }
-                                    .map { "${it.activity}: ${CardioMath.summary(it.activity, it.durationSeconds, it.distanceMeters)}" },
+                                    .map { "${CardioMath.label(it.activity)}: ${CardioMath.summary(it.activity, it.durationSeconds, it.distanceMeters)}" },
                             )
                         }
                     },

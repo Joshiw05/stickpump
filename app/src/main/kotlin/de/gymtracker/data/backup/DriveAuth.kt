@@ -1,5 +1,6 @@
 package de.gymtracker.data.backup
 
+import de.gymtracker.core.i18n.tr
 import android.content.Context
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
@@ -23,15 +24,15 @@ class DriveAuth(private val context: Context) : DriveTokenProvider {
         Identity.getAuthorizationClient(context).authorize(request)
             .addOnSuccessListener { cont.resume(it) }
             .addOnFailureListener {
-                cont.resumeWithException(BackupException("Anmeldung bei Google fehlgeschlagen: ${it.message ?: it.javaClass.simpleName}", it))
+                cont.resumeWithException(BackupException(tr("Anmeldung bei Google fehlgeschlagen: ${it.message ?: it.javaClass.simpleName}", "Google sign-in failed: ${it.message ?: it.javaClass.simpleName}"), it))
             }
     }
 
     /** Token ohne Oberfläche (Hintergrund-Sicherung). Fehlt die Zustimmung, muss der Nutzer in den Einstellungen neu verbinden. */
     override suspend fun token(): String {
         val result = authorize()
-        if (result.hasResolution()) throw BackupException("Die Verbindung zu Google Drive ist abgelaufen. Bitte in den Einstellungen erneut verbinden.")
-        return result.accessToken ?: throw BackupException("Google hat kein Zugriffstoken geliefert. Bitte erneut verbinden.")
+        if (result.hasResolution()) throw BackupException(tr("Die Verbindung zu Google Drive ist abgelaufen. Bitte in den Einstellungen erneut verbinden.", "The connection to Google Drive has expired. Please reconnect in Settings."))
+        return result.accessToken ?: throw BackupException(tr("Google hat kein Zugriffstoken geliefert. Bitte erneut verbinden.", "Google did not return an access token. Please reconnect."))
     }
 
 }

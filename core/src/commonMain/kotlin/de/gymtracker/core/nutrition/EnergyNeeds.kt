@@ -1,5 +1,6 @@
 package de.gymtracker.core.nutrition
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.health.PhaseType
 import de.gymtracker.core.stats.Sex
 import kotlin.math.max
@@ -13,10 +14,10 @@ import kotlin.math.roundToInt
  * [EnergyNeeds.trainingKcalPerDay] dazu. Nur der Startwert: danach korrigiert [NeedEstimator] den Bedarf anhand der eigenen Daten.
  */
 enum class ActivityLevel(val pal: Double, val label: String, val hint: String) {
-    LOW(1.4, "Kaum aktiv", "Büro oder Homeoffice, wenig Wege zu Fuß"),
-    MODERATE(1.6, "Etwas aktiv", "Überwiegend sitzend, dazu regelmäßig Gehen oder Stehen"),
-    HIGH(1.8, "Aktiv", "Den Großteil des Tages auf den Beinen, etwa Verkauf oder Handwerk"),
-    VERY_HIGH(2.0, "Sehr aktiv", "Körperlich harte Arbeit, etwa Bau oder Landwirtschaft"),
+    LOW(1.4, tr("Kaum aktiv", "Barely active"), tr("Büro oder Homeoffice, wenig Wege zu Fuß", "Office or home office, little walking")),
+    MODERATE(1.6, tr("Etwas aktiv", "Lightly active"), tr("Überwiegend sitzend, dazu regelmäßig Gehen oder Stehen", "Mostly seated, plus regular walking or standing")),
+    HIGH(1.8, tr("Aktiv", "Active"), tr("Den Großteil des Tages auf den Beinen, etwa Verkauf oder Handwerk", "On your feet most of the day, e.g. retail or a trade")),
+    VERY_HIGH(2.0, tr("Sehr aktiv", "Very active"), tr("Körperlich harte Arbeit, etwa Bau oder Landwirtschaft", "Physically hard work, e.g. construction or farming")),
 }
 
 /** Körperdaten für die Formeln. */
@@ -27,9 +28,9 @@ data class EnergyProfile(
     val weightKg: Double,
 ) {
     init {
-        require(ageYears in AGE_RANGE) { "Alter außerhalb von $AGE_RANGE" }
-        require(heightCm in HEIGHT_RANGE_CM) { "Größe außerhalb von $HEIGHT_RANGE_CM cm" }
-        require(weightKg in WEIGHT_RANGE_KG) { "Gewicht außerhalb von $WEIGHT_RANGE_KG kg" }
+        require(ageYears in AGE_RANGE) { tr("Alter außerhalb von $AGE_RANGE", "Age outside $AGE_RANGE") }
+        require(heightCm in HEIGHT_RANGE_CM) { tr("Größe außerhalb von $HEIGHT_RANGE_CM cm", "Height outside $HEIGHT_RANGE_CM cm") }
+        require(weightKg in WEIGHT_RANGE_KG) { tr("Gewicht außerhalb von $WEIGHT_RANGE_KG kg", "Weight outside $WEIGHT_RANGE_KG kg") }
     }
 
     val bmi: Double get() = weightKg / (heightCm / 100).let { it * it }
@@ -43,10 +44,10 @@ data class EnergyProfile(
 
 /** Warum das Ziel vom reinen Rechenwert abweicht. */
 enum class TargetLimit(val text: String) {
-    UNDERWEIGHT("Dein BMI liegt unter 18,5. Ich plane deshalb kein Defizit, sondern Halten."),
-    MINOR("Unter 18 plane ich kein Kaloriendefizit, sondern Halten."),
-    MAX_DEFICIT("Das Defizit ist auf 25 % deines Bedarfs begrenzt."),
-    MIN_KCAL("Das Ziel liegt an der Untergrenze, weniger empfehle ich nicht."),
+    UNDERWEIGHT(tr("Dein BMI liegt unter 18,5. Ich plane deshalb kein Defizit, sondern Halten.", "Your BMI is below 18.5. So I do not plan a deficit but maintenance.")),
+    MINOR(tr("Unter 18 plane ich kein Kaloriendefizit, sondern Halten.", "Under 18 I do not plan a calorie deficit but maintenance.")),
+    MAX_DEFICIT(tr("Das Defizit ist auf 25 % deines Bedarfs begrenzt.", "The deficit is limited to 25 % of your need.")),
+    MIN_KCAL(tr("Das Ziel liegt an der Untergrenze, weniger empfehle ich nicht.", "The target is at the lower limit, I do not recommend less.")),
 }
 
 /** Tagesziel. [maintenanceKcal] ist der Bedarf, aus dem es berechnet wurde. */
@@ -94,7 +95,7 @@ object EnergyNeeds {
 
     /** Krafttraining auf den Tag umgelegt. */
     fun trainingKcalPerDay(weightKg: Double, trainingsPerWeek: Int): Double {
-        require(trainingsPerWeek in TRAININGS_PER_WEEK) { "Trainings pro Woche außerhalb von $TRAININGS_PER_WEEK" }
+        require(trainingsPerWeek in TRAININGS_PER_WEEK) { tr("Trainings pro Woche außerhalb von $TRAININGS_PER_WEEK", "Workouts per week outside $TRAININGS_PER_WEEK") }
         return weightKg * KCAL_PER_KG_AND_TRAINING * trainingsPerWeek / 7
     }
 

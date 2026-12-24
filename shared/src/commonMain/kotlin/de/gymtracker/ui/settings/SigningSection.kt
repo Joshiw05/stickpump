@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +17,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.gymtracker.core.release.SigningExpiry
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.data.update.SigningStore
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.OutlinedButton
@@ -35,11 +36,11 @@ private const val ALTSTORE = "altstore://"
 fun expiryText(at: Instant, now: Instant, zone: TimeZone): String {
     val end = at.toLocalDateTime(zone)
     val day = when (now.toLocalDateTime(zone).date.daysUntil(end.date)) {
-        0 -> "heute"
-        1 -> "morgen"
-        else -> "am ${end.date.format(GermanDate.weekdayLong)},"
+        0 -> tr("heute", "today")
+        1 -> tr("morgen", "tomorrow")
+        else -> tr("am ${end.date.format(LocalizedDate.weekdayLong)},", "on ${end.date.format(LocalizedDate.weekdayLong)},")
     }
-    return "$day um ${end.format(GermanDate.time)} Uhr"
+    return tr("$day um ${end.format(LocalizedDate.time)} Uhr", "$day at ${end.format(LocalizedDate.time)}")
 }
 
 /** Karte im Dashboard, ab zwei Tagen vor dem Ablauf. */
@@ -49,20 +50,20 @@ fun SigningCard(store: SigningStore) {
     val now = Clock.System.now()
     if (!expiry.isSoon(now)) return
     AppCard(Modifier.fillMaxWidth().border(BorderStroke(1.dp, LocalAppColors.current.coral), MaterialTheme.shapes.large)) {
-        Text("Signierung", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr("Signierung", "Signing"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
-            "Läuft ${if (expiry.estimated) "spätestens " else ""}${expiryText(expiry.at, now, TimeZone.currentSystemDefault())} ab",
+            tr("Läuft ${if (expiry.estimated) "spätestens " else ""}${expiryText(expiry.at, now, TimeZone.currentSystemDefault())} ab", "Expires ${if (expiry.estimated) "by " else ""}${expiryText(expiry.at, now, TimeZone.currentSystemDefault())}"),
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(vertical = 4.dp),
         )
         Text(
-            "Erneuere Stickpump in AltStore mit „Refresh“, sonst startet die App danach nicht mehr. Lösche sie nicht, sonst sind deine Daten weg.",
+            tr("Erneuere Stickpump in AltStore mit „Refresh“, sonst startet die App danach nicht mehr. Lösche sie nicht, sonst sind deine Daten weg.", "Renew Stickpump in AltStore with “Refresh”, otherwise the app will no longer start. Do not delete it, or your data is gone."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         val openLink = rememberOpenLink()
-        Button(onClick = { openLink(ALTSTORE) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("AltStore öffnen") }
-        OutlinedButton(onClick = store::markRenewed, modifier = Modifier.fillMaxWidth()) { Text("Schon erneuert") }
+        Button(onClick = { openLink(ALTSTORE) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(tr("AltStore öffnen", "Open AltStore")) }
+        OutlinedButton(onClick = store::markRenewed, modifier = Modifier.fillMaxWidth()) { Text(tr("Schon erneuert", "Already renewed")) }
     }
 }
 
@@ -71,24 +72,24 @@ fun SigningCard(store: SigningStore) {
 fun SigningSection(store: SigningStore) {
     val expiry by store.expiry.collectAsState()
     HorizontalDivider()
-    Text("Signierung", style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+    Text(tr("Signierung", "Signing"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
     Text(validityText(expiry, Clock.System.now(), TimeZone.currentSystemDefault()))
     Text(
-        "Die App merkt eine Erneuerung in AltStore eventuell nicht selbst. Dann hier „Schon erneuert“ antippen.",
+        tr("Die App merkt eine Erneuerung in AltStore eventuell nicht selbst. Dann hier „Schon erneuert“ antippen.", "The app may not notice a renewal in AltStore by itself. Then tap “Already renewed” here."),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     val openLink = rememberOpenLink()
-    OutlinedButton(onClick = { openLink(ALTSTORE) }, modifier = Modifier.fillMaxWidth()) { Text("AltStore öffnen") }
-    OutlinedButton(onClick = store::markRenewed, modifier = Modifier.fillMaxWidth()) { Text("Schon erneuert") }
+    OutlinedButton(onClick = { openLink(ALTSTORE) }, modifier = Modifier.fillMaxWidth()) { Text(tr("AltStore öffnen", "Open AltStore")) }
+    OutlinedButton(onClick = store::markRenewed, modifier = Modifier.fillMaxWidth()) { Text(tr("Schon erneuert", "Already renewed")) }
 }
 
 fun validityText(expiry: SigningExpiry, now: Instant, zone: TimeZone): String {
     val end = expiry.at.toLocalDateTime(zone)
     val left = when (val days = (expiry.at - now).inWholeDays) {
-        0L -> "noch weniger als ein Tag"
-        1L -> "noch 1 Tag"
-        else -> "noch $days Tage"
+        0L -> tr("noch weniger als ein Tag", "less than a day left")
+        1L -> tr("noch 1 Tag", "1 day left")
+        else -> tr("noch $days Tage", "$days days left")
     }
-    return "Gültig bis ${if (expiry.estimated) "spätestens " else ""}${end.date.format(GermanDate.weekdayLong)}, ${end.format(GermanDate.time)} Uhr ($left)"
+    return tr("Gültig bis ${if (expiry.estimated) "spätestens " else ""}${end.date.format(LocalizedDate.weekdayLong)}, ${end.format(LocalizedDate.time)} Uhr ($left)", "Valid until ${if (expiry.estimated) "at the latest " else ""}${end.date.format(LocalizedDate.weekdayLong)}, ${end.format(LocalizedDate.time)} ($left)")
 }

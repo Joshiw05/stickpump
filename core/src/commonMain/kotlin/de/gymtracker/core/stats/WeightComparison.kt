@@ -1,5 +1,8 @@
 package de.gymtracker.core.stats
 
+import de.gymtracker.core.i18n.tr
+import de.gymtracker.core.i18n.AppLocale
+import de.gymtracker.core.i18n.groupedThousands
 import kotlin.math.roundToLong
 import kotlin.random.Random
 
@@ -11,77 +14,77 @@ data class WeightComparison(val count: Long, val item: ComparisonItem, val index
     val text: String
         get() {
             val name = if (count == 1L) "1 ${item.singular}" else "${formatCount(count)} ${item.plural}"
-            return "$name ${item.verb}"
+            return if (AppLocale.isEnglish) "${item.verb} $name" else "$name ${item.verb}"
         }
 
     /** Vollständiger deutscher Satz, grammatisch korrekt: "Das ist, als hättest du 13.960 Gummibärchen-Tüten gestemmt." */
-    val sentence: String get() = "Das ist, als hättest du $text."
+    val sentence: String get() = tr("Das ist, als hättest du $text.", "That is like you had $text.")
 
-    private fun formatCount(n: Long): String = n.toString().reversed().chunked(3).joinToString(".").reversed()
+    private fun formatCount(n: Long): String = n.toInt().groupedThousands()
 }
 
 /** Lustige Vergleiche für das bewegte Gesamtgewicht. Gewichte sind grobe Schätzwerte. */
 object WeightComparisons {
 
     val items: List<ComparisonItem> = listOf(
-        ComparisonItem("Döner", "Döner", 0.45, "gehoben"),
-        ComparisonItem("Brezel", "Brezeln", 0.1, "gestemmt"),
-        ComparisonItem("Gummibärchen-Tüte", "Gummibärchen-Tüten", 0.2, "gestemmt"),
-        ComparisonItem("Packung Toilettenpapier", "Packungen Toilettenpapier", 1.0, "gehoben"),
-        ComparisonItem("Katze", "Katzen", 4.5, "gestemmt"),
-        ComparisonItem("Kasten Bier", "Kästen Bier", 16.0, "gewuchtet"),
-        ComparisonItem("Waschmaschine", "Waschmaschinen", 70.0, "gehoben"),
-        ComparisonItem("Pinguin", "Pinguine", 30.0, "gestemmt"),
-        ComparisonItem("Flügel", "Flügel", 300.0, "gestemmt"),
-        ComparisonItem("Eisbär", "Eisbären", 450.0, "bewegt"),
-        ComparisonItem("Nilpferd", "Nilpferde", 1500.0, "bewegt"),
-        ComparisonItem("Kleinwagen", "Kleinwagen", 1100.0, "gestemmt"),
-        ComparisonItem("Elefant", "Elefanten", 5000.0, "bewegt"),
-        ComparisonItem("Blauwal-Herz", "Blauwal-Herzen", 180.0, "gehoben"),
-        ComparisonItem("Linienbus", "Linienbusse", 12000.0, "gestemmt"),
-        ComparisonItem("Tyrannosaurus", "Tyrannosaurier", 8000.0, "bewegt"),
-        ComparisonItem("Lokomotive", "Lokomotiven", 80000.0, "angeschoben"),
-        ComparisonItem("Jumbojet", "Jumbojets", 180000.0, "bewegt"),
-        ComparisonItem("Teebeutel", "Teebeutel", 0.002, "gestemmt"),
-        ComparisonItem("Büroklammer", "Büroklammern", 0.001, "gehoben"),
-        ComparisonItem("Ei", "Eier", 0.06, "gestemmt"),
-        ComparisonItem("Tomate", "Tomaten", 0.12, "gehoben"),
-        ComparisonItem("Butterbrot", "Butterbrote", 0.08, "gestemmt"),
-        ComparisonItem("Handy", "Handys", 0.19, "gehoben"),
-        ComparisonItem("Tafel Schokolade", "Tafeln Schokolade", 0.1, "gestemmt"),
-        ComparisonItem("Currywurst", "Currywürste", 0.35, "gehoben"),
-        ComparisonItem("Pizza", "Pizzen", 0.5, "gestemmt"),
-        ComparisonItem("Laib Brot", "Laibe Brot", 0.75, "gehoben"),
-        ComparisonItem("Liter Milch", "Liter Milch", 1.03, "gestemmt"),
-        ComparisonItem("Laptop", "Laptops", 2.0, "gehoben"),
-        ComparisonItem("Meerschweinchen", "Meerschweinchen", 1.0, "gestemmt"),
-        ComparisonItem("Kürbis", "Kürbisse", 3.0, "gewuchtet"),
-        ComparisonItem("Bowlingkugel", "Bowlingkugeln", 6.5, "geworfen"),
-        ComparisonItem("Staubsauger", "Staubsauger", 6.0, "gehoben"),
-        ComparisonItem("Dackel", "Dackel", 9.0, "gestemmt"),
-        ComparisonItem("Reisekoffer", "Reisekoffer", 23.0, "gehoben"),
-        ComparisonItem("Sack Kartoffeln", "Säcke Kartoffeln", 25.0, "geschleppt"),
-        ComparisonItem("Mikrowelle", "Mikrowellen", 15.0, "gehoben"),
-        ComparisonItem("Fahrrad", "Fahrräder", 14.0, "gestemmt"),
-        ComparisonItem("Schäferhund", "Schäferhunde", 35.0, "gestemmt"),
-        ComparisonItem("Kühlschrank", "Kühlschränke", 60.0, "gewuchtet"),
-        ComparisonItem("Hirsch", "Hirsche", 150.0, "gestemmt"),
-        ComparisonItem("Tresor", "Tresore", 200.0, "gehoben"),
-        ComparisonItem("Moped", "Mopeds", 100.0, "gestemmt"),
-        ComparisonItem("Löwe", "Löwen", 190.0, "gestemmt"),
-        ComparisonItem("Klavier", "Klaviere", 250.0, "gehoben"),
-        ComparisonItem("Sumo-Ringer", "Sumo-Ringer", 150.0, "gestemmt"),
-        ComparisonItem("Kuh", "Kühe", 650.0, "gestemmt"),
-        ComparisonItem("Giraffe", "Giraffen", 1200.0, "gestemmt"),
-        ComparisonItem("Kaffeeautomat", "Kaffeeautomaten", 120.0, "gehoben"),
-        ComparisonItem("Müllcontainer", "Müllcontainer", 400.0, "geschoben"),
-        ComparisonItem("Traktor", "Traktoren", 6000.0, "gestemmt"),
-        ComparisonItem("Nashorn", "Nashörner", 2300.0, "bewegt"),
-        ComparisonItem("Straßenbahn", "Straßenbahnen", 30000.0, "angeschoben"),
-        ComparisonItem("Schwertwal", "Schwertwale", 5000.0, "bewegt"),
-        ComparisonItem("Blauwal", "Blauwale", 150000.0, "gestemmt"),
-        ComparisonItem("Freiheitsstatue", "Freiheitsstatuen", 204000.0, "gestemmt"),
-        ComparisonItem("Eiffelturm", "Eiffeltürme", 10_100_000.0, "gestemmt"),
+        ComparisonItem(tr("Döner", "doner kebab"), tr("Döner", "doner kebab"), 0.45, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Brezel", "pretzel"), tr("Brezeln", "pretzels"), 0.1, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Gummibärchen-Tüte", "bag of gummy bears"), tr("Gummibärchen-Tüten", "bags of gummy bears"), 0.2, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Packung Toilettenpapier", "pack of toilet paper"), tr("Packungen Toilettenpapier", "packs of toilet paper"), 1.0, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Katze", "cat"), tr("Katzen", "cats"), 4.5, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Kasten Bier", "crate of beer"), tr("Kästen Bier", "crates of beer"), 16.0, tr("gewuchtet", "hoisted")),
+        ComparisonItem(tr("Waschmaschine", "washing machine"), tr("Waschmaschinen", "washing machines"), 70.0, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Pinguin", "penguin"), tr("Pinguine", "penguins"), 30.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Flügel", "grand piano"), tr("Flügel", "grand piano"), 300.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Eisbär", "polar bear"), tr("Eisbären", "polar bears"), 450.0, tr("bewegt", "moved")),
+        ComparisonItem(tr("Nilpferd", "hippo"), tr("Nilpferde", "hippos"), 1500.0, tr("bewegt", "moved")),
+        ComparisonItem(tr("Kleinwagen", "compact car"), tr("Kleinwagen", "compact car"), 1100.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Elefant", "elephant"), tr("Elefanten", "elephants"), 5000.0, tr("bewegt", "moved")),
+        ComparisonItem(tr("Blauwal-Herz", "blue whale heart"), tr("Blauwal-Herzen", "blue whale hearts"), 180.0, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Linienbus", "city bus"), tr("Linienbusse", "city buses"), 12000.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Tyrannosaurus", "Tyrannosaurus"), tr("Tyrannosaurier", "Tyrannosaurs"), 8000.0, tr("bewegt", "moved")),
+        ComparisonItem(tr("Lokomotive", "locomotive"), tr("Lokomotiven", "locomotives"), 80000.0, tr("angeschoben", "pushed")),
+        ComparisonItem(tr("Jumbojet", "jumbo jet"), tr("Jumbojets", "jumbo jets"), 180000.0, tr("bewegt", "moved")),
+        ComparisonItem(tr("Teebeutel", "tea bag"), tr("Teebeutel", "tea bag"), 0.002, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Büroklammer", "paper clip"), tr("Büroklammern", "paper clips"), 0.001, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Ei", "egg"), tr("Eier", "eggs"), 0.06, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Tomate", "tomato"), tr("Tomaten", "tomatoes"), 0.12, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Butterbrot", "sandwich"), tr("Butterbrote", "sandwiches"), 0.08, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Handy", "phone"), tr("Handys", "phones"), 0.19, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Tafel Schokolade", "bar of chocolate"), tr("Tafeln Schokolade", "bars of chocolate"), 0.1, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Currywurst", "currywurst"), tr("Currywürste", "currywursts"), 0.35, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Pizza", "pizza"), tr("Pizzen", "pizzas"), 0.5, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Laib Brot", "loaf of bread"), tr("Laibe Brot", "loaves of bread"), 0.75, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Liter Milch", "liter of milk"), tr("Liter Milch", "liter of milk"), 1.03, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Laptop", "laptop"), tr("Laptops", "laptops"), 2.0, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Meerschweinchen", "guinea pig"), tr("Meerschweinchen", "guinea pig"), 1.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Kürbis", "pumpkin"), tr("Kürbisse", "pumpkins"), 3.0, tr("gewuchtet", "hoisted")),
+        ComparisonItem(tr("Bowlingkugel", "bowling ball"), tr("Bowlingkugeln", "bowling balls"), 6.5, tr("geworfen", "thrown")),
+        ComparisonItem(tr("Staubsauger", "vacuum cleaner"), tr("Staubsauger", "vacuum cleaner"), 6.0, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Dackel", "dachshund"), tr("Dackel", "dachshund"), 9.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Reisekoffer", "suitcase"), tr("Reisekoffer", "suitcase"), 23.0, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Sack Kartoffeln", "sack of potatoes"), tr("Säcke Kartoffeln", "sacks of potatoes"), 25.0, tr("geschleppt", "hauled")),
+        ComparisonItem(tr("Mikrowelle", "microwave"), tr("Mikrowellen", "microwaves"), 15.0, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Fahrrad", "bicycle"), tr("Fahrräder", "bicycles"), 14.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Schäferhund", "German shepherd"), tr("Schäferhunde", "German shepherds"), 35.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Kühlschrank", "fridge"), tr("Kühlschränke", "fridges"), 60.0, tr("gewuchtet", "hoisted")),
+        ComparisonItem(tr("Hirsch", "deer"), tr("Hirsche", "deer"), 150.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Tresor", "safe"), tr("Tresore", "safes"), 200.0, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Moped", "moped"), tr("Mopeds", "mopeds"), 100.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Löwe", "lion"), tr("Löwen", "lions"), 190.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Klavier", "piano"), tr("Klaviere", "pianos"), 250.0, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Sumo-Ringer", "sumo wrestler"), tr("Sumo-Ringer", "sumo wrestler"), 150.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Kuh", "cow"), tr("Kühe", "cows"), 650.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Giraffe", "giraffe"), tr("Giraffen", "giraffes"), 1200.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Kaffeeautomat", "coffee machine"), tr("Kaffeeautomaten", "coffee machines"), 120.0, tr("gehoben", "lifted")),
+        ComparisonItem(tr("Müllcontainer", "dumpster"), tr("Müllcontainer", "dumpster"), 400.0, tr("geschoben", "shoved")),
+        ComparisonItem(tr("Traktor", "tractor"), tr("Traktoren", "tractors"), 6000.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Nashorn", "rhino"), tr("Nashörner", "rhinos"), 2300.0, tr("bewegt", "moved")),
+        ComparisonItem(tr("Straßenbahn", "tram"), tr("Straßenbahnen", "trams"), 30000.0, tr("angeschoben", "pushed")),
+        ComparisonItem(tr("Schwertwal", "orca"), tr("Schwertwale", "orcas"), 5000.0, tr("bewegt", "moved")),
+        ComparisonItem(tr("Blauwal", "blue whale"), tr("Blauwale", "blue whales"), 150000.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Freiheitsstatue", "Statue of Liberty"), tr("Freiheitsstatuen", "Statues of Liberty"), 204000.0, tr("gestemmt", "pressed")),
+        ComparisonItem(tr("Eiffelturm", "Eiffel Tower"), tr("Eiffeltürme", "Eiffel Towers"), 10_100_000.0, tr("gestemmt", "pressed")),
     )
 
     private const val MIN_COUNT = 2L

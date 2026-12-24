@@ -1,5 +1,6 @@
 package de.gymtracker.ui.onboarding
 
+import de.gymtracker.core.i18n.tr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.gymtracker.core.generator.Experience
@@ -26,9 +27,9 @@ data class HealthSetupResult(
 
 /** Wie der erste Plan entsteht: fertige Vorlage, selbst bauen oder generieren lassen. */
 enum class PlanMode(val label: String, val description: String) {
-    TEMPLATE("Vorlage", "Einen fertigen Plan übernehmen."),
-    CUSTOM("Selbst bauen", "Leeren Plan anlegen und nach der Einrichtung selbst mit Übungen füllen."),
-    GENERATE("Generieren", "Die App stellt aus deinen Angaben einen Plan zusammen."),
+    TEMPLATE(tr("Vorlage", "Template"), tr("Einen fertigen Plan übernehmen.", "Use a ready-made plan.")),
+    CUSTOM(tr("Selbst bauen", "Build it yourself"), tr("Leeren Plan anlegen und nach der Einrichtung selbst mit Übungen füllen.", "Create an empty plan and fill it with exercises yourself after setup.")),
+    GENERATE(tr("Generieren", "Generate"), tr("Die App stellt aus deinen Angaben einen Plan zusammen.", "The app puts a plan together from your answers.")),
 }
 
 /** Eingaben für den Plan im Onboarding. */
@@ -109,7 +110,7 @@ class OnboardingViewModel(
                         PlanState.Created(id, plan.name)
                     }
                     PlanMode.TEMPLATE -> {
-                        val t = de.gymtracker.core.program.ProgramTemplates.byId(f.templateId ?: "") ?: error("Keine Vorlage gewählt")
+                        val t = de.gymtracker.core.program.ProgramTemplates.byId(f.templateId ?: "") ?: error(tr("Keine Vorlage gewählt", "No template chosen"))
                         val (id, _) = programs.createFromTemplate(t, includeDeload = false, now = now)
                         programs.setActive(id)
                         PlanState.Created(id, t.name)
@@ -121,7 +122,7 @@ class OnboardingViewModel(
                     }
                 }
             } catch (e: Exception) {
-                PlanState.Failed("Plan konnte nicht erstellt werden: ${e.message ?: e::class.simpleName}")
+                PlanState.Failed(tr("Plan konnte nicht erstellt werden: ${e.message ?: e::class.simpleName}", "Could not create the plan: ${e.message ?: e::class.simpleName}"))
             }
         }
     }
@@ -139,7 +140,7 @@ class OnboardingViewModel(
     }
 
     companion object {
-        const val CUSTOM_NAME = "Mein Plan"
+        val CUSTOM_NAME: String get() = tr("Mein Plan", "My plan")
     }
 }
 

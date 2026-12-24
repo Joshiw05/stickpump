@@ -1,5 +1,6 @@
 package de.gymtracker.ui.onboarding
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,39 +52,39 @@ fun HealthConsentScreen(onDone: () -> Unit) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(Icons.Outlined.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
-                    Text("$name erlauben", style = MaterialTheme.typography.headlineSmall)
+                    Text(tr("$name erlauben", "Allow $name"), style = MaterialTheme.typography.headlineSmall)
                 }
                 Text(
-                    "Deine Daten sind wiederhergestellt. Die Erlaubnis für $name gehört aber zu diesem Gerät und muss hier neu erteilt werden, " +
-                        "damit Stickpump Körpergewicht und Körperfett übernehmen und Trainings eintragen darf.",
+                    tr("Deine Daten sind wiederhergestellt. Die Erlaubnis für $name gehört aber zu diesem Gerät und muss hier neu erteilt werden, ", "Your data is restored. The permission for $name belongs to this device though and has to be granted again here, ") +
+                        tr("damit Stickpump Körpergewicht und Körperfett übernehmen und Trainings eintragen darf.", "so Stickpump can import body weight and body fat and record workouts."),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(
-                    "Im nächsten Dialog entscheidest du, was erlaubt ist. Die Daten bleiben auf deinem Gerät.",
+                    tr("Im nächsten Dialog entscheidest du, was erlaubt ist. Die Daten bleiben auf deinem Gerät.", "You decide in the next dialog what is allowed. The data stays on your device."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 val r = result
                 when {
-                    !asked -> Button(onClick = setup, modifier = Modifier.fillMaxWidth()) { Text("Mit $name verbinden") }
+                    !asked -> Button(onClick = setup, modifier = Modifier.fillMaxWidth()) { Text(tr("Mit $name verbinden", "Connect to $name")) }
                     r?.available == false -> Text(
-                        "$name ist auf diesem Gerät nicht verfügbar. ${platform.healthMissingHint}",
+                        tr("$name ist auf diesem Gerät nicht verfügbar. ${platform.healthMissingHint}", "$name is not available on this device. ${platform.healthMissingHint}"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
                     r != null && !r.readGranted && !r.writeGranted -> {
-                        Text("Keine Berechtigung erteilt. Du kannst das später in den Einstellungen nachholen.", style = MaterialTheme.typography.bodyMedium)
-                        OutlinedButton(onClick = setup) { Text("Erneut fragen") }
+                        Text(tr("Keine Berechtigung erteilt. Du kannst das später in den Einstellungen nachholen.", "No permission granted. You can do this later in Settings."), style = MaterialTheme.typography.bodyMedium)
+                        OutlinedButton(onClick = setup) { Text(tr("Erneut fragen", "Ask again")) }
                     }
                     r != null -> {
-                        if (r.readGranted) Done("Körperdaten werden übernommen.")
-                        if (r.writeGranted) Done("Trainings werden in $name eingetragen.")
+                        if (r.readGranted) Done(tr("Körperdaten werden übernommen.", "Body data will be imported."))
+                        if (r.writeGranted) Done(tr("Trainings werden in $name eingetragen.", "Workouts will be recorded in $name."))
                     }
-                    else -> OutlinedButton(onClick = setup) { Text("Erneut fragen") }
+                    else -> OutlinedButton(onClick = setup) { Text(tr("Erneut fragen", "Ask again")) }
                 }
                 Spacer(Modifier.size(8.dp))
             }
-            Button(onClick = onDone, enabled = asked, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Weiter") }
+            Button(onClick = onDone, enabled = asked, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(tr("Weiter", "Continue")) }
         }
     }
 }

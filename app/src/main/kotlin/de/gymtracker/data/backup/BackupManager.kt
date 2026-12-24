@@ -1,5 +1,6 @@
 package de.gymtracker.data.backup
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.common.PickedFile
 import de.gymtracker.ui.common.uri
 import android.content.Context
@@ -36,10 +37,10 @@ class BackupManager(
     private val restarter: ProcessRestarter,
 ) : BackupService {
     override suspend fun export(target: PickedFile): BackupInfo =
-        export(context.contentResolver.openOutputStream(target.uri, "wt") ?: throw BackupException("Zieldatei konnte nicht geöffnet werden."))
+        export(context.contentResolver.openOutputStream(target.uri, "wt") ?: throw BackupException(tr("Zieldatei konnte nicht geöffnet werden.", "The target file could not be opened.")))
 
     override suspend fun restore(source: PickedFile): BackupInfo =
-        restore(context.contentResolver.openInputStream(source.uri) ?: throw BackupException("Datei konnte nicht geöffnet werden."))
+        restore(context.contentResolver.openInputStream(source.uri) ?: throw BackupException(tr("Datei konnte nicht geöffnet werden.", "The file could not be opened.")))
 
     suspend fun export(out: OutputStream): BackupInfo = withContext(Dispatchers.IO) {
         val stamp = Clock.System.now().toString()
@@ -74,7 +75,7 @@ class BackupManager(
             archive.dbFile.copyTo(incoming, overwrite = true)
             db.close()
             listOf("-wal", "-shm", "-journal").forEach { File(target.path + it).delete() }
-            if (!target.delete() && target.exists()) throw BackupException("Die bestehende Datenbank konnte nicht ersetzt werden.")
+            if (!target.delete() && target.exists()) throw BackupException(tr("Die bestehende Datenbank konnte nicht ersetzt werden.", "The existing database could not be replaced."))
             if (!incoming.renameTo(target)) {
                 incoming.copyTo(target, overwrite = true)
                 incoming.delete()
@@ -101,7 +102,7 @@ class BackupManager(
             val sdb = migrated.openHelper.writableDatabase
             sdb.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
         } catch (e: Exception) {
-            throw BackupException("Die Sicherung (Datenbankversion $version) lässt sich nicht auf die aktuelle Version umstellen.", e)
+            throw BackupException(tr("Die Sicherung (Datenbankversion $version) lässt sich nicht auf die aktuelle Version umstellen.", "The backup (database version $version) cannot be converted to the current version."), e)
         } finally {
             migrated.close()
             listOf("-wal", "-shm", "-journal").forEach { File(file.path + it).delete() }
@@ -137,7 +138,7 @@ class BackupManager(
                 }
             }
         } catch (e: java.io.IOException) {
-            throw BackupException("Die Datei ist keine gültige Sicherung (ZIP beschädigt).", e)
+            throw BackupException(tr("Die Datei ist keine gültige Sicherung (ZIP beschädigt).", "The file is not a valid backup (ZIP damaged)."), e)
         }
         val contents = BackupFormat.read(manifest, prefs, hasDatabase = dbFile != null)
         return Archive(checkNotNull(dbFile), contents)
@@ -148,12 +149,12 @@ class BackupManager(
         val opened = try {
             SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)
         } catch (e: Exception) {
-            throw BackupException("Die Datenbank in der Sicherung lässt sich nicht öffnen.", e)
+            throw BackupException(tr("Die Datenbank in der Sicherung lässt sich nicht öffnen.", "The database in the backup cannot be opened."), e)
         }
         try {
             BackupFormat.checkDatabase(query(opened), current())
         } catch (e: android.database.SQLException) {
-            throw BackupException("Die Datenbank in der Sicherung ist beschädigt.", e)
+            throw BackupException(tr("Die Datenbank in der Sicherung ist beschädigt.", "The database in the backup is damaged."), e)
         } finally {
             opened.close()
         }
@@ -185,7 +186,7 @@ class BackupManager(
             val n = from.read(buf)
             if (n < 0) break
             total += n
-            if (total > max) throw BackupException("Die Sicherung ist größer als erlaubt.")
+            if (total > max) throw BackupException(tr("Die Sicherung ist größer als erlaubt.", "The backup is larger than allowed."))
             to.write(buf, 0, n)
         }
     }

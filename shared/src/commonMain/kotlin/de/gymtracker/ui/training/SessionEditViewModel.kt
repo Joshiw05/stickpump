@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -44,7 +45,7 @@ class SessionEditViewModel(
     fun setTimes(startedAt: Instant, durationMinutes: Int) {
         viewModelScope.launch {
             try {
-                require(durationMinutes > 0) { "Die Dauer muss größer als 0 sein." }
+                require(durationMinutes > 0) { tr("Die Dauer muss größer als 0 sein.", "The duration must be greater than 0.") }
                 repo.updateSessionTimes(id, startedAt, startedAt.plus((durationMinutes * 60L).seconds), Clock.System.now())
             } catch (e: IllegalArgumentException) {
                 error.value = e.message

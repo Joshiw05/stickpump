@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Stickpump</string>
+    <string name="rest_over">Go!</string>
+    <string name="rest_notification_over_text">Next set!</string>
+    <string name="rest_channel_countdown">Workout and rest in progress</string>
+    <string name="workout_notification_rest">Rest</string>
+    <string name="workout_notification_running">Workout in progress</string>
+    <string name="rest_channel_alert">Rest over</string>
+</resources>

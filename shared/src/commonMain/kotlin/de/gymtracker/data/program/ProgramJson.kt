@@ -1,5 +1,6 @@
 package de.gymtracker.data.program
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.program.DayFile
 import de.gymtracker.core.program.ExerciseRef
 import de.gymtracker.core.program.PlannedExerciseFile
@@ -92,11 +93,11 @@ object ProgramJson {
             },
         )
     } catch (e: IllegalArgumentException) {
-        throw ParseException("Datei ist kein gültiger Stickpump-Plan", e)
+        throw ParseException(tr("Datei ist kein gültiger Stickpump-Plan", "File is not a valid Stickpump plan"), e)
     }
 
     private fun exerciseFrom(o: JsonObject): PlannedExerciseFile {
-        val ref = o["exercise"] as? JsonObject ?: throw ParseException("Übung ohne Referenz")
+        val ref = o["exercise"] as? JsonObject ?: throw ParseException(tr("Übung ohne Referenz", "Exercise without reference"))
         return PlannedExerciseFile(
             exercise = ExerciseRef(
                 externalId = ref.stringOrNull("externalId"),

@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Zeichnet die Pulskarte. Das Bild landet in `app/build/ui-previews`. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], application = android.app.Application::class, qualifiers = "w390dp-h290dp-night-xhdpi")
+@Config(sdk = [34], application = android.app.Application::class, qualifiers = "de-w390dp-h290dp-night-xhdpi")
 class VitalsCardRenderTest {
     private fun render(name: String, vitals: WorkoutVitals) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()

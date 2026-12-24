@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.data.repo.ExerciseDay
 import de.gymtracker.ui.common.LocalWeightUnit
 import kotlinx.datetime.TimeZone
@@ -26,7 +27,7 @@ fun ExerciseHistoryList(days: List<ExerciseDay>, modifier: Modifier = Modifier) 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (days.isEmpty()) {
             Text(
-                "Noch kein abgeschlossenes Training mit dieser Übung.",
+                tr("Noch kein abgeschlossenes Training mit dieser Übung.", "No completed workout with this exercise yet."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -36,14 +37,14 @@ fun ExerciseHistoryList(days: List<ExerciseDay>, modifier: Modifier = Modifier) 
             Column(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row {
                     Text(
-                        d.startedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date.format(GermanDate.weekdayShortYear),
+                        d.startedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date.format(LocalizedDate.weekdayShortYear),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f),
                     )
                     d.topSet?.let {
                         Text(
-                            "Top: ${unit.display(it.weightKg)} ${unit.symbol} × ${it.reps}",
+                            tr("Top: ${unit.display(it.weightKg)} ${unit.symbol} × ${it.reps}", "Top: ${unit.display(it.weightKg)} ${unit.symbol} × ${it.reps}"),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )

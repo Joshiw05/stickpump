@@ -1,5 +1,6 @@
 package de.gymtracker.ui.exercises
 
+import de.gymtracker.core.i18n.tr
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -44,7 +45,7 @@ data class MachineChoice(
 }
 
 /** Varianten für eine Seite oder beide (siehe ExercisesViewModel.addableVariants). */
-private val LIMB_LABELS = setOf("Einarmig", "Beidarmig", "Abwechselnd", "Einbeinig")
+private val LIMB_LABELS = setOf(tr("Einarmig", "Single-arm"), tr("Beidarmig", "Both arms"), tr("Abwechselnd", "Alternating"), tr("Einbeinig", "Single-leg"))
 
 /** Grundübung mit ihren Varianten (mindestens eine). */
 data class ExerciseGroup(
@@ -213,10 +214,10 @@ class ExercisesViewModel(
         val free = equipment.any { it == Equipment.DUMBBELL || it == Equipment.KETTLEBELL }
         return buildList {
             if (upper && !legs && (free || Equipment.CABLE in equipment)) {
-                add("Einarmig"); add("Beidarmig")
-                if (free) add("Abwechselnd")
+                add(tr("Einarmig", "Single-arm")); add(tr("Beidarmig", "Both arms"))
+                if (free) add(tr("Abwechselnd", "Alternating"))
             }
-            if (legs && (Equipment.CABLE in equipment || Equipment.MACHINE in equipment)) add("Einbeinig")
+            if (legs && (Equipment.CABLE in equipment || Equipment.MACHINE in equipment)) add(tr("Einbeinig", "Single-leg"))
         }
     }
 

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.tr
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -47,10 +48,10 @@ fun rememberDriveConnect(drive: DriveAuth, viewModel: AutoBackupViewModel): (for
                 viewModel.driveWorking(false)
                 throw e
             } catch (e: Exception) {
-                viewModel.driveFailed(e.message ?: "Anmeldung bei Google fehlgeschlagen.")
+                viewModel.driveFailed(e.message ?: tr("Anmeldung bei Google fehlgeschlagen.", "Google sign-in failed."))
             }
         }
     }
 }
 
-private const val NOT_GRANTED = "Zugriff auf Google Drive wurde nicht erteilt."
+private val NOT_GRANTED: String get() = tr("Zugriff auf Google Drive wurde nicht erteilt.", "Access to Google Drive was not granted.")

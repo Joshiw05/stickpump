@@ -1,5 +1,6 @@
 package de.gymtracker.wear
 
+import de.gymtracker.core.i18n.tr
 import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
@@ -49,22 +50,22 @@ class WatchUpdater(private val context: Context) {
             withContext(Dispatchers.IO) { commit(apk) }
             return // Weiter geht es in [resultReceiver].
         } catch (e: FileNotFoundException) {
-            "Für Version $version gibt es keine Uhr-App."
+            tr("Für Version $version gibt es keine Uhr-App.", "There is no watch app for version $version.")
         } catch (e: IOException) {
-            Log.w(TAG, "Update fehlgeschlagen", e)
-            "Download fehlgeschlagen. Ist das Handy oder WLAN verbunden?"
+            Log.w(TAG, tr("Update fehlgeschlagen", "Update failed"), e)
+            tr("Download fehlgeschlagen. Ist das Handy oder WLAN verbunden?", "Download failed. Is the phone or Wi-Fi connected?")
         } catch (e: RuntimeException) {
-            Log.w(TAG, "Update fehlgeschlagen", e)
-            "Installation nicht möglich."
+            Log.w(TAG, tr("Update fehlgeschlagen", "Update failed"), e)
+            tr("Installation nicht möglich.", "Installation not possible.")
         }
         status.value = UpdateStatus(message = message)
     }
 
     private fun askPermission(activity: Context): String = try {
         activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")))
-        "Erlaube Stickpump das Installieren und tippe dann noch einmal."
+        tr("Erlaube Stickpump das Installieren und tippe dann noch einmal.", "Allow Stickpump to install, then tap again.")
     } catch (e: ActivityNotFoundException) {
-        "Diese Uhr zeigt die Erlaubnis nicht an. Der Befehl dafür steht in der Anleitung auf GitHub."
+        tr("Diese Uhr zeigt die Erlaubnis nicht an. Der Befehl dafür steht in der Anleitung auf GitHub.", "This watch does not show the permission. The command for it is in the guide on GitHub.")
     }
 
     private fun download(version: String): File {
@@ -103,14 +104,14 @@ class WatchUpdater(private val context: Context) {
             override fun onReceive(c: Context, intent: Intent) {
                 when (val code = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
                     PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-                        status.value = UpdateStatus(message = "Bitte auf der Uhr bestätigen.")
+                        status.value = UpdateStatus(message = tr("Bitte auf der Uhr bestätigen.", "Please confirm on the watch."))
                         IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)?.let(activity::startActivity)
                     }
                     PackageInstaller.STATUS_SUCCESS -> status.value = UpdateStatus()
-                    PackageInstaller.STATUS_FAILURE_ABORTED -> status.value = UpdateStatus(message = "Installation abgebrochen.")
+                    PackageInstaller.STATUS_FAILURE_ABORTED -> status.value = UpdateStatus(message = tr("Installation abgebrochen.", "Installation cancelled."))
                     else -> {
                         Log.w(TAG, "Installation: $code ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}")
-                        status.value = UpdateStatus(message = "Installation fehlgeschlagen ($code).")
+                        status.value = UpdateStatus(message = tr("Installation fehlgeschlagen ($code).", "Installation failed ($code)."))
                     }
                 }
             }
@@ -138,7 +139,7 @@ class WatchUpdater(private val context: Context) {
 
         /** Schreibt die APK aus der ZIP nach [target]. */
         fun extractApk(zip: InputStream, target: File) = ZipInputStream(zip).use { input ->
-            val entry = generateSequence { input.nextEntry }.firstOrNull { it.name.endsWith(".apk") } ?: throw IOException("Keine APK in der ZIP")
+            val entry = generateSequence { input.nextEntry }.firstOrNull { it.name.endsWith(".apk") } ?: throw IOException(tr("Keine APK in der ZIP", "No APK in the ZIP"))
             target.outputStream().use { out ->
                 val buffer = ByteArray(64 * 1024)
                 var total = 0L
@@ -146,7 +147,7 @@ class WatchUpdater(private val context: Context) {
                     val n = input.read(buffer)
                     if (n < 0) break
                     total += n
-                    if (total > MAX_BYTES) throw IOException("${entry.name} ist zu groß")
+                    if (total > MAX_BYTES) throw IOException(tr("${entry.name} ist zu groß", "${entry.name} is too large"))
                     out.write(buffer, 0, n)
                 }
             }

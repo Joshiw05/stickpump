@@ -1,5 +1,6 @@
 package de.gymtracker.ui.body
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.LocalAppGraph
 import de.gymtracker.core.workout.NumberInput
 import androidx.compose.foundation.Canvas
@@ -63,7 +64,7 @@ import de.gymtracker.core.health.ChartAxis
 import de.gymtracker.core.health.TrendChange
 import de.gymtracker.core.health.TrendPoint
 import de.gymtracker.core.model.WeightUnit
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.MetricSource
 import de.gymtracker.data.stats.ProfileStore
@@ -78,7 +79,7 @@ import kotlinx.datetime.format
 import kotlinx.datetime.format.DateTimeFormat
 import kotlinx.datetime.toLocalDateTime
 
-private fun fmtDate(ms: Long, f: DateTimeFormat<LocalDate> = GermanDate.full) = Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault()).date.format(f)
+private fun fmtDate(ms: Long, f: DateTimeFormat<LocalDate> = LocalizedDate.full) = Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault()).date.format(f)
 private fun fmtPercent(v: Double) = NumberInput.formatDecimals(v, 1)
 
 /** Körperdaten: Gewichts- und Körperfettverlauf, Messungen, manuelle Eingabe. */
@@ -100,9 +101,9 @@ fun BodyDataScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Körperdaten") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } },
-                actions = { IconButton(onClick = { showAdd = true }) { Icon(Icons.Filled.Add, "Gewicht eintragen") } },
+                title = { Text(tr("Körperdaten", "Body data")) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Zurück", "Back")) } },
+                actions = { IconButton(onClick = { showAdd = true }) { Icon(Icons.Filled.Add, tr("Gewicht eintragen", "Log weight")) } },
             )
         },
     ) { padding ->
@@ -121,15 +122,15 @@ fun BodyDataScreen(
             if (state.loaded && state.entries.isEmpty()) {
                 item {
                     AppCard(Modifier.fillMaxWidth()) {
-                        Text("Noch keine Körperdaten", style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Noch keine Körperdaten", "No body data yet"), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Trag dein Gewicht selbst ein oder verbinde $health, dann erscheinen hier Verlauf und Messungen.",
+                            tr("Trag dein Gewicht selbst ein oder verbinde $health, dann erscheinen hier Verlauf und Messungen.", "Enter your weight yourself or connect $health, then progress and measurements appear here."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { showAdd = true }) { Text("Gewicht eintragen") }
+                            Button(onClick = { showAdd = true }) { Text(tr("Gewicht eintragen", "Log weight")) }
                             OutlinedButton(onClick = onOpenSettings) { Text(health) }
                         }
                     }
@@ -138,9 +139,9 @@ fun BodyDataScreen(
             if (state.entries.isNotEmpty()) {
                 item {
                     AppCard(Modifier.fillMaxWidth(), onClick = onOpenAnalysis) {
-                        Text("Körperanalyse", style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Körperanalyse", "Body analysis"), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Phasen erkennen und vergleichen: Körperfett und Kraft bei gleichem Gewicht.",
+                            tr("Phasen erkennen und vergleichen: Körperfett und Kraft bei gleichem Gewicht.", "Detect and compare phases: body fat and strength at the same weight."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -148,7 +149,7 @@ fun BodyDataScreen(
                 }
                 item {
                     TrendCard(
-                        title = "Gewicht",
+                        title = tr("Gewicht", "Weight"),
                         current = state.latestWeight?.weightKg?.let { unit.display(it) + " " + unit.symbol },
                         change = state.weightChange?.let { changeText(it) { d -> unit.display(kotlin.math.abs(d)) + " " + unit.symbol } },
                         points = state.weights.map { TrendPoint(it.timeMs, unit.fromKg(it.value)) },
@@ -156,16 +157,16 @@ fun BodyDataScreen(
                         lineColor = colors.violet,
                         avgColor = colors.coral,
                         valueText = { v -> NumberInput.formatDecimals(v, 1) },
-                        legend = "Messungen · 7-Tage-Schnitt",
+                        legend = tr("Messungen · 7-Tage-Schnitt", "Measurements · 7-day average"),
                         unitSuffix = " " + unit.symbol,
                     )
                 }
                 if (state.bodyFat.isNotEmpty() || state.latestBodyFat != null) {
                     item {
                         TrendCard(
-                            title = "Körperfett",
+                            title = tr("Körperfett", "Body fat"),
                             current = state.latestBodyFat?.bodyFatPercent?.let { fmtPercent(it) + " %" },
-                            change = state.bodyFatChange?.let { changeText(it) { d -> fmtPercent(kotlin.math.abs(d)) + " %-Pkt." } },
+                            change = state.bodyFatChange?.let { changeText(it) { d -> fmtPercent(kotlin.math.abs(d)) + tr(" %-Pkt.", " pp") } },
                             points = state.bodyFat,
                             average = emptyList(),
                             lineColor = colors.green,
@@ -178,8 +179,8 @@ fun BodyDataScreen(
                 }
                 item {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Messungen", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
-                        TextButton(onClick = { showAdd = true }) { Text("Gewicht eintragen") }
+                        Text(tr("Messungen", "Measurements"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
+                        TextButton(onClick = { showAdd = true }) { Text(tr("Gewicht eintragen", "Log weight")) }
                     }
                 }
                 items(state.entries, key = { it.id }) { e ->
@@ -204,10 +205,10 @@ Box(Modifier.animateItem()) {
     toDelete?.let { e ->
         AlertDialog(
             onDismissRequest = { toDelete = null },
-            title = { Text("Messung löschen?") },
-            text = { Text("Manuelle Messung vom ${fmtDate(e.timestampMs)} wird gelöscht.") },
-            confirmButton = { TextButton(onClick = { viewModel.deleteManual(e.id); toDelete = null }) { Text("Löschen") } },
-            dismissButton = { TextButton(onClick = { toDelete = null }) { Text("Abbrechen") } },
+            title = { Text(tr("Messung löschen?", "Delete measurement?")) },
+            text = { Text(tr("Manuelle Messung vom ${fmtDate(e.timestampMs)} wird gelöscht.", "The manual measurement from ${fmtDate(e.timestampMs)} will be deleted.")) },
+            confirmButton = { TextButton(onClick = { viewModel.deleteManual(e.id); toDelete = null }) { Text(tr("Löschen", "Delete")) } },
+            dismissButton = { TextButton(onClick = { toDelete = null }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
 }
@@ -218,7 +219,7 @@ private fun changeText(c: TrendChange, fmt: (Double) -> String): String {
         c.delta < -0.0001 -> "−"
         else -> "±"
     }
-    return "$sign${fmt(c.delta)} im Zeitraum"
+    return tr("$sign${fmt(c.delta)} im Zeitraum", "$sign${fmt(c.delta)} in the period")
 }
 
 @Composable
@@ -244,7 +245,7 @@ internal fun TrendCard(
         }
         Spacer(Modifier.height(8.dp))
         if (points.isEmpty()) {
-            Text("Keine Werte im gewählten Zeitraum.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Keine Werte im gewählten Zeitraum.", "No values in the chosen period."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@AppCard
         }
         val all = points.map { it.value } + average.map { it.value }
@@ -255,8 +256,8 @@ internal fun TrendCard(
         val sel = selected?.let { points.getOrNull(it) }
         val selAvg = sel?.let { s -> ChartAxis.nearestIndex(average, s.timeMs)?.let { average[it] }?.takeIf { kotlin.math.abs(it.timeMs - s.timeMs) < 36L * 3600 * 1000 } }
         Text(
-            if (sel != null) fmtDate(sel.timeMs) + " · " + valueText(sel.value) + unitSuffix + (selAvg?.let { " · Schnitt " + valueText(it.value) + unitSuffix } ?: "")
-            else "Tippe oder wische über das Diagramm, um einzelne Messpunkte zu sehen.",
+            if (sel != null) fmtDate(sel.timeMs) + " · " + valueText(sel.value) + unitSuffix + (selAvg?.let { tr(" · Schnitt ", " · average ") + valueText(it.value) + unitSuffix } ?: "")
+            else tr("Tippe oder wische über das Diagramm, um einzelne Messpunkte zu sehen.", "Tap or swipe across the chart to see individual measurements."),
             style = MaterialTheme.typography.bodySmall,
             color = if (sel != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -270,13 +271,13 @@ internal fun TrendCard(
         val t1 = points.last().timeMs
         val yTicks = remember(min, max) { ChartAxis.niceTicks(min, max, 4) }
         val xTicks = remember(t0, t1) { ChartAxis.timeTicks(t0, t1, 4) }
-        val xFmt = if (t1 - t0 > 300L * 24 * 3600 * 1000) GermanDate.monthYear else GermanDate.dayMonth
+        val xFmt = if (t1 - t0 > 300L * 24 * 3600 * 1000) LocalizedDate.monthYear else LocalizedDate.dayMonth
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(200.dp)
                 .semantics {
-                    contentDescription = "$title-Verlauf: ${points.size} Messungen, von ${valueText(points.first().value)} bis ${valueText(points.last().value)}"
+                    contentDescription = tr("$title-Verlauf: ${points.size} Messungen, von ${valueText(points.first().value)} bis ${valueText(points.last().value)}", "$title over time: ${points.size} measurements, from ${valueText(points.first().value)} to ${valueText(points.last().value)}")
                 },
         ) {
             val left = with(androidx.compose.ui.platform.LocalDensity.current) { 40.dp.toPx() }
@@ -347,7 +348,7 @@ internal fun TrendCard(
             Spacer(Modifier.height(4.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Box(Modifier.size(10.dp)) { Canvas(Modifier.fillMaxSize()) { drawCircle(lineColor) } }
-                Text("Messung", style = MaterialTheme.typography.labelSmall)
+                Text(tr("Messung", "Measurement"), style = MaterialTheme.typography.labelSmall)
                 Box(Modifier.size(width = 16.dp, height = 10.dp)) {
                     Canvas(Modifier.fillMaxSize()) { drawLine(avgColor, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 3.dp.toPx()) }
                 }
@@ -365,22 +366,22 @@ private fun EntryRow(e: BodyMetricEntity, unit: WeightUnit, onDelete: () -> Unit
                 Text(fmtDate(e.timestampMs), style = MaterialTheme.typography.titleSmall)
                 val parts = listOfNotNull(
                     e.weightKg?.let { unit.display(it) + " " + unit.symbol },
-                    e.bodyFatPercent?.let { fmtPercent(it) + " % Körperfett" },
+                    e.bodyFatPercent?.let { fmtPercent(it) + tr(" % Körperfett", " % body fat") },
                     // Waagen wie Health Connect liefern auch Messungen ohne Gewicht oder Körperfett.
-                    e.leanMassKg?.let { unit.display(it) + " " + unit.symbol + " Magermasse" },
-                    e.bodyWaterKg?.let { unit.display(it) + " " + unit.symbol + " Körperwasser" },
-                    e.boneMassKg?.let { unit.display(it) + " " + unit.symbol + " Knochenmasse" },
-                    e.bmrKcal?.let { NumberInput.formatGrouped(it.roundToInt()) + " kcal Grundumsatz" },
+                    e.leanMassKg?.let { unit.display(it) + " " + unit.symbol + tr(" Magermasse", " lean mass") },
+                    e.bodyWaterKg?.let { unit.display(it) + " " + unit.symbol + tr(" Körperwasser", " body water") },
+                    e.boneMassKg?.let { unit.display(it) + " " + unit.symbol + tr(" Knochenmasse", " bone mass") },
+                    e.bmrKcal?.let { NumberInput.formatGrouped(it.roundToInt()) + tr(" kcal Grundumsatz", " kcal basal metabolic rate") },
                 )
-                Text(parts.joinToString(" · ").ifEmpty { "Ohne Werte" }, style = MaterialTheme.typography.bodyMedium)
+                Text(parts.joinToString(" · ").ifEmpty { tr("Ohne Werte", "Without values") }, style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    if (e.source == MetricSource.HEALTH_CONNECT) LocalAppGraph.current.platform.healthService else "Manuell",
+                    if (e.source == MetricSource.HEALTH_CONNECT) LocalAppGraph.current.platform.healthService else tr("Manuell", "Manual"),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (e.source == MetricSource.MANUAL) {
-                IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, "Messung vom ${fmtDate(e.timestampMs)} löschen") }
+                IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, tr("Messung vom ${fmtDate(e.timestampMs)} löschen", "Delete measurement from ${fmtDate(e.timestampMs)}")) }
             }
         }
     }
@@ -396,13 +397,13 @@ internal fun AddWeightDialog(unit: WeightUnit, onDismiss: () -> Unit, onSave: (D
     val fatOk = fat.isBlank() || (fatValue != null && fatValue in 1.0..75.0)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Gewicht eintragen") },
+        title = { Text(tr("Gewicht eintragen", "Log weight")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = weight,
                     onValueChange = { weight = it },
-                    label = { Text("Gewicht (${unit.symbol})") },
+                    label = { Text(tr("Gewicht (${unit.symbol})", "Weight (${unit.symbol})")) },
                     singleLine = true,
                     isError = weight.isNotBlank() && !weightOk,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -410,21 +411,21 @@ internal fun AddWeightDialog(unit: WeightUnit, onDismiss: () -> Unit, onSave: (D
                 OutlinedTextField(
                     value = fat,
                     onValueChange = { fat = it },
-                    label = { Text("Körperfett in % (optional)") },
+                    label = { Text(tr("Körperfett in % (optional)", "Body fat in % (optional)")) },
                     singleLine = true,
                     isError = !fatOk,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
                 Text(
-                    "Wird mit heutigem Datum gespeichert und als Körpergewicht für die Levels übernommen.",
+                    tr("Wird mit heutigem Datum gespeichert und als Körpergewicht für die Levels übernommen.", "Saved with today's date and used as body weight for the levels."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
         confirmButton = {
-            TextButton(enabled = weightOk && fatOk, onClick = { onSave(kg!!, fatValue) }) { Text("Speichern") }
+            TextButton(enabled = weightOk && fatOk, onClick = { onSave(kg!!, fatValue) }) { Text(tr("Speichern", "Save")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Abbrechen", "Cancel")) } },
     )
 }

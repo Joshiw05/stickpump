@@ -1,5 +1,7 @@
 package de.gymtracker.core.progression
 
+import de.gymtracker.core.i18n.tr
+import de.gymtracker.core.i18n.localDecimal
 import de.gymtracker.core.gym.GymLoad
 import de.gymtracker.core.gym.GymLoadSpec
 import de.gymtracker.core.gym.StackSpec
@@ -107,17 +109,17 @@ object ProgressionEngine {
         val last = sessions.firstOrNull()
             ?: return Suggestion(
                 ProgressionAction.START, 0.0, List(target.sets) { target.repsMin }, target.targetRir,
-                "Erstes Mal: Wähle ein Gewicht, mit dem du ${range(target)} Wdh." + rirText(target.targetRir) + " schaffst.",
+                tr("Erstes Mal: Wähle ein Gewicht, mit dem du ${range(target)} Wdh.", "First time: choose a weight you can do for ${range(target)} reps") + rirText(target.targetRir) + tr(" schaffst.", "."),
             )
 
         val work = workWeight(last)
         val e1rm = estimated1Rm(last, target.targetRir)
 
-        if (deloadWeek) return deload(target, grid, work, e1rm, "Deload-Woche laut Plan")
+        if (deloadWeek) return deload(target, grid, work, e1rm, tr("Deload-Woche laut Plan", "Deload week according to plan"))
         if (rule != ProgressionRule.NONE && isStalled(sessions, target.targetRir)) {
             return deload(
                 target, grid, work, e1rm,
-                "Seit $STALL_SESSIONS Trainings kein Fortschritt" + (e1rm?.let { " (geschätztes 1RM ${kg(it)})" } ?: ""),
+                tr("Seit $STALL_SESSIONS Trainings kein Fortschritt", "No progress for $STALL_SESSIONS workouts") + (e1rm?.let { tr(" (geschätztes 1RM ${kg(it)})", " (estimated 1RM ${kg(it)})") } ?: ""),
             )
         }
 
@@ -125,7 +127,7 @@ object ProgressionEngine {
         if (rule == ProgressionRule.NONE) {
             return Suggestion(
                 ProgressionAction.REPEAT, work, repeatReps(atWork, target), target.targetRir,
-                "Keine automatische Steigerung eingestellt: letztes Training wiederholen.", e1rm,
+                tr("Keine automatische Steigerung eingestellt: letztes Training wiederholen.", "No automatic progression set: repeat the last workout."), e1rm,
             )
         }
         if (work <= 0.0) return bodyweight(target, atWork, e1rm)
@@ -146,11 +148,11 @@ object ProgressionEngine {
     ): Suggestion {
         val effort = effort(atWork, t.targetRir)
         return when {
-            atWork.size < t.sets -> hold(t, work, repeatReps(atWork, t), e1rm, "Nur ${atWork.size} von ${t.sets} Sätzen mit ${kg(work)}: Gewicht halten.")
+            atWork.size < t.sets -> hold(t, work, repeatReps(atWork, t), e1rm, tr("Nur ${atWork.size} von ${t.sets} Sätzen mit ${kg(work)}: Gewicht halten.", "Only ${atWork.size} of ${t.sets} sets with ${kg(work)}: hold the weight."))
             atWork.any { it.reps < t.repsMin } -> missedMin(t, sessions, work, grid, e1rm)
-            effort == Effort.TOO_HARD -> hold(t, work, repeatReps(atWork, t), e1rm, "Alle Sätze geschafft, aber näher am Versagen als geplant" + rirText(t.targetRir) + ": Gewicht halten.")
+            effort == Effort.TOO_HARD -> hold(t, work, repeatReps(atWork, t), e1rm, tr("Alle Sätze geschafft, aber näher am Versagen als geplant", "All sets done, but closer to failure than planned") + rirText(t.targetRir) + tr(": Gewicht halten.", ": hold the weight."))
             else -> increase(t, work, grid, e1rm, effort == Effort.TOO_EASY, List(t.sets) { t.repsMin },
-                "Alle ${t.sets} Sätze mit mindestens ${t.repsMin} Wdh. geschafft")
+                tr("Alle ${t.sets} Sätze mit mindestens ${t.repsMin} Wdh. geschafft", "All ${t.sets} sets done with at least ${t.repsMin} reps"))
         }
     }
 
@@ -163,18 +165,18 @@ object ProgressionEngine {
         val complete = atWork.size >= t.sets
         if (complete && atWork.take(t.sets).all { it.reps >= t.repsMax } && effort != Effort.TOO_HARD) {
             return increase(t, work, grid, e1rm, effort == Effort.TOO_EASY, List(t.sets) { t.repsMin },
-                "Obergrenze von ${t.repsMax} Wdh. in allen ${t.sets} Sätzen erreicht")
+                tr("Obergrenze von ${t.repsMax} Wdh. in allen ${t.sets} Sätzen erreicht", "Upper limit of ${t.repsMax} reps reached in all ${t.sets} sets"))
         }
         if (effort == Effort.TOO_HARD) {
             return hold(t, work, repeatReps(atWork, t), e1rm,
-                "Näher am Versagen als geplant" + rirText(t.targetRir) + ": gleiche Wiederholungen festigen.")
+                tr("Näher am Versagen als geplant", "Closer to failure than planned") + rirText(t.targetRir) + tr(": gleiche Wiederholungen festigen.", ": consolidate the same reps."))
         }
         val reps = List(t.sets) { i ->
             val prev = atWork.getOrNull(i)?.reps ?: atWork.lastOrNull()?.reps ?: t.repsMin
             (prev + 1).coerceIn(t.repsMin, t.repsMax)
         }
-        val why = if (!complete) "Nur ${atWork.size} von ${t.sets} Sätzen: erst alle Sätze, dann Wiederholungen steigern."
-        else "Je Satz eine Wiederholung mehr, bis ${t.repsMax} Wdh. in allen Sätzen erreicht sind."
+        val why = if (!complete) tr("Nur ${atWork.size} von ${t.sets} Sätzen: erst alle Sätze, dann Wiederholungen steigern.", "Only ${atWork.size} of ${t.sets} sets: complete all sets first, then add reps.")
+        else tr("Je Satz eine Wiederholung mehr, bis ${t.repsMax} Wdh. in allen Sätzen erreicht sind.", "One more rep per set until ${t.repsMax} reps are reached in all sets.")
         return Suggestion(ProgressionAction.INCREASE_REPS, work, reps, t.targetRir, why, e1rm)
     }
 
@@ -182,7 +184,7 @@ object ProgressionEngine {
         val assumed = last.sets.all { it.rir == null }
         val rir = t.targetRir ?: 2
         val e1rm = estimated1Rm(last, rir)
-            ?: return Suggestion(ProgressionAction.HOLD, work, List(t.sets) { t.repsMin }, t.targetRir, "Keine auswertbaren Sätze: Gewicht halten.")
+            ?: return Suggestion(ProgressionAction.HOLD, work, List(t.sets) { t.repsMin }, t.targetRir, tr("Keine auswertbaren Sätze: Gewicht halten.", "No usable sets: hold the weight."))
         val reps = (t.repsMin + t.repsMax) / 2
         val raw = e1rm / (1.0 + (reps + rir) / 30.0)
         val capped = raw.coerceIn(work * MAX_AUTO_DECREASE, work * MAX_AUTO_INCREASE)
@@ -194,11 +196,11 @@ object ProgressionEngine {
         }
         val top = last.sets.maxBy { it.weightKg * (1.0 + (it.reps + (it.rir ?: rir)) / 30.0) }
         val reason = buildString {
-            append("Letztes Mal ${kg(top.weightKg)} × ${top.reps}")
+            append(tr("Letztes Mal ${kg(top.weightKg)} × ${top.reps}", "Last time ${kg(top.weightKg)} × ${top.reps}"))
             append(if (top.rir != null) " @ RIR ${top.rir}" else "")
-            append(" → geschätztes 1RM ${kg(e1rm)}. Für $reps Wdh. bei RIR $rir passen ${kg(next)}.")
-            if (abs(capped - raw) > 1e-6) append(" Änderung auf höchstens ±10–15 % begrenzt.")
-            if (assumed) append(" RIR nicht erfasst, RIR $rir angenommen.")
+            append(tr(" → geschätztes 1RM ${kg(e1rm)}. Für $reps Wdh. bei RIR $rir passen ${kg(next)}.", " → estimated 1RM ${kg(e1rm)}. For $reps reps at RIR $rir, ${kg(next)} fits."))
+            if (abs(capped - raw) > 1e-6) append(tr(" Änderung auf höchstens ±10–15 % begrenzt.", " Change limited to at most ±10–15 %."))
+            if (assumed) append(tr(" RIR nicht erfasst, RIR $rir angenommen.", " RIR not recorded, RIR $rir assumed."))
         }
         return Suggestion(action, next, List(t.sets) { reps }, t.targetRir, reason, e1rm)
     }
@@ -207,10 +209,10 @@ object ProgressionEngine {
         val done = atWork.size >= t.sets && atWork.take(t.sets).all { it.reps >= t.repsMax }
         return if (done) {
             Suggestion(ProgressionAction.HOLD, 0.0, List(t.sets) { t.repsMax }, t.targetRir,
-                "Obergrenze erreicht: Zusatzgewicht oder eine schwerere Variante wählen.", e1rm)
+                tr("Obergrenze erreicht: Zusatzgewicht oder eine schwerere Variante wählen.", "Upper limit reached: add weight or choose a harder variation."), e1rm)
         } else {
             val reps = List(t.sets) { i -> ((atWork.getOrNull(i) ?: atWork.lastOrNull())?.reps?.plus(1) ?: t.repsMin).coerceIn(t.repsMin, t.repsMax) }
-            Suggestion(ProgressionAction.INCREASE_REPS, 0.0, reps, t.targetRir, "Ohne Zusatzgewicht: je Satz eine Wiederholung mehr.", e1rm)
+            Suggestion(ProgressionAction.INCREASE_REPS, 0.0, reps, t.targetRir, tr("Ohne Zusatzgewicht: je Satz eine Wiederholung mehr.", "Without added weight: one more rep per set."), e1rm)
         }
     }
 
@@ -223,9 +225,9 @@ object ProgressionEngine {
         val one = grid.up(work)
         val next = if (doubleStep) grid.up(one) else one
         if (next <= work + 1e-6) {
-            return hold(t, work, List(t.sets) { t.repsMax }, e1rm, "$why, aber kein höheres Gewicht einstellbar: Wiederholungen bis ${t.repsMax} ausreizen.")
+            return hold(t, work, List(t.sets) { t.repsMax }, e1rm, tr("$why, aber kein höheres Gewicht einstellbar: Wiederholungen bis ${t.repsMax} ausreizen.", "$why, but no higher weight can be set: push reps up to ${t.repsMax}."))
         }
-        val text = "$why: ${kg(work)} → ${kg(next)}" + if (doubleStep) " (doppelter Schritt, deutlich mehr Reserve als geplant)." else "."
+        val text = "$why: ${kg(work)} → ${kg(next)}" + if (doubleStep) tr(" (doppelter Schritt, deutlich mehr Reserve als geplant).", " (double step, clearly more reserve than planned).") else "."
         return Suggestion(ProgressionAction.INCREASE_WEIGHT, next, reps, t.targetRir, text, e1rm)
     }
 
@@ -241,18 +243,18 @@ object ProgressionEngine {
             val lower = grid.down(work)
             if (lower < work - 1e-6) {
                 return Suggestion(ProgressionAction.DECREASE_WEIGHT, lower, List(t.sets) { t.repsMin }, t.targetRir,
-                    "Zweimal in Folge unter ${t.repsMin} Wdh. mit ${kg(work)}: eine Stufe zurück auf ${kg(lower)}.", e1rm)
+                    tr("Zweimal in Folge unter ${t.repsMin} Wdh. mit ${kg(work)}: eine Stufe zurück auf ${kg(lower)}.", "Twice in a row below ${t.repsMin} reps with ${kg(work)}: one step back to ${kg(lower)}."), e1rm)
             }
         }
-        return hold(t, work, List(t.sets) { t.repsMin }, e1rm, "Mindestens ein Satz unter ${t.repsMin} Wdh.: Gewicht halten und ${t.repsMin} Wdh. in allen Sätzen anpeilen.")
+        return hold(t, work, List(t.sets) { t.repsMin }, e1rm, tr("Mindestens ein Satz unter ${t.repsMin} Wdh.: Gewicht halten und ${t.repsMin} Wdh. in allen Sätzen anpeilen.", "At least one set below ${t.repsMin} reps: hold the weight and aim for ${t.repsMin} reps in all sets."))
     }
 
     private fun deload(t: ProgressionTarget, grid: LoadGrid, work: Double, e1rm: Double?, why: String): Suggestion {
         val weight = if (work > 0) grid.snapDown(work * DELOAD_FACTOR).let { if (it >= work) grid.down(work) else it } else 0.0
         val sets = ceil(t.sets / 2.0).toInt().coerceAtLeast(1)
         val rir = ((t.targetRir ?: 2) + 2).coerceAtMost(6)
-        val text = "$why: leichter trainieren (" + (if (work > 0) "${kg(weight)} statt ${kg(work)}, " else "") +
-            "$sets statt ${t.sets} Sätze, RIR $rir), danach normal weiter."
+        val text = tr("$why: leichter trainieren (", "$why: train lighter (") + (if (work > 0) tr("${kg(weight)} statt ${kg(work)}, ", "${kg(weight)} instead of ${kg(work)}, ") else "") +
+            tr("$sets statt ${t.sets} Sätze, RIR $rir), danach normal weiter.", "$sets instead of ${t.sets} sets, RIR $rir), then continue as normal.")
         return Suggestion(ProgressionAction.DELOAD, weight, List(sets) { t.repsMin }, rir, text, e1rm)
     }
 
@@ -301,5 +303,5 @@ object ProgressionEngine {
 
     private fun range(t: ProgressionTarget) = if (t.repsMin == t.repsMax) "${t.repsMin}" else "${t.repsMin}–${t.repsMax}"
     private fun rirText(rir: Int?) = rir?.let { " (RIR $it)" } ?: ""
-    internal fun kg(v: Double) = NumberInput.formatWeight(v).replace('.', ',') + " kg"
+    internal fun kg(v: Double) = NumberInput.formatWeight(v).localDecimal() + " kg"
 }

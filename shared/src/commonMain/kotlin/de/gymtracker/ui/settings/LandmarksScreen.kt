@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -52,10 +53,10 @@ fun LandmarksScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appViewMo
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Volumen-Richtwerte") },
+                title = { Text(tr("Volumen-Richtwerte", "Volume guidelines")) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } },
                 actions = {
-                    TextButton(onClick = { confirmReset = true }, enabled = settings.landmarkOverrides.isNotEmpty()) { Text("Alle zurücksetzen") }
+                    TextButton(onClick = { confirmReset = true }, enabled = settings.landmarkOverrides.isNotEmpty()) { Text(tr("Alle zurücksetzen", "Reset all")) }
                 },
             )
         },
@@ -63,8 +64,8 @@ fun LandmarksScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appViewMo
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 16.dp)) {
             item {
                 Text(
-                    "Gewichtete Sätze pro Muskel und Woche. MV: Erhaltung, MEV: Minimum für Wachstum, MAV: oberes Ende des produktiven Bereichs, " +
-                        "MRV: maximal erholbar. Die Standardwerte sind grobe Näherungen und individuell sehr verschieden.",
+                    tr("Gewichtete Sätze pro Muskel und Woche. MV: Erhaltung, MEV: Minimum für Wachstum, MAV: oberes Ende des produktiven Bereichs, ", "Weighted sets per muscle per week. MV: maintenance, MEV: minimum for growth, MAV: upper end of the productive range, ") +
+                        tr("MRV: maximal erholbar. Die Standardwerte sind grobe Näherungen und individuell sehr verschieden.", "MRV: maximum recoverable. The defaults are rough approximations and vary a lot between people."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp),
@@ -76,7 +77,7 @@ fun LandmarksScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appViewMo
                 ListItem(
                     headlineContent = { Text(m.label) },
                     supportingContent = {
-                        Text("MV ${fmt(lm.mv)} · MEV ${fmt(lm.mev)} · MAV ${fmt(lm.mav)} · MRV ${fmt(lm.mrv)}" + if (custom) " · angepasst" else "")
+                        Text("MV ${fmt(lm.mv)} · MEV ${fmt(lm.mev)} · MAV ${fmt(lm.mav)} · MRV ${fmt(lm.mrv)}" + if (custom) tr(" · angepasst", " · customized") else "")
                     },
                     modifier = Modifier.clickable { editing = m },
                 )
@@ -91,10 +92,10 @@ fun LandmarksScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appViewMo
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("Alle Richtwerte zurücksetzen?") },
-            text = { Text("Alle angepassten Werte werden durch die Standardwerte ersetzt.") },
-            confirmButton = { TextButton(onClick = { viewModel.resetAllLandmarks(); confirmReset = false }) { Text("Zurücksetzen") } },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Abbrechen") } },
+            title = { Text(tr("Alle Richtwerte zurücksetzen?", "Reset all guidelines?")) },
+            text = { Text(tr("Alle angepassten Werte werden durch die Standardwerte ersetzt.", "All customized values are replaced by the defaults.")) },
+            confirmButton = { TextButton(onClick = { viewModel.resetAllLandmarks(); confirmReset = false }) { Text(tr("Zurücksetzen", "Reset")) } },
+            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
 }
@@ -124,7 +125,7 @@ private fun LandmarkDialog(muscle: Muscle, current: VolumeLandmarks, vm: Setting
                     OutlinedTextField(mrv, { mrv = it; error = null }, label = { Text("MRV") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-                TextButton(onClick = { vm.resetLandmarks(muscle); onDismiss() }) { Text("Standardwerte") }
+                TextButton(onClick = { vm.resetLandmarks(muscle); onDismiss() }) { Text(tr("Standardwerte", "Defaults")) }
             }
         },
         confirmButton = {

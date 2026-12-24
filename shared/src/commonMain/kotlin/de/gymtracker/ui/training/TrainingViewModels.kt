@@ -1,9 +1,10 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.core.time.today
 import de.gymtracker.core.workout.CardioMath
 import de.gymtracker.core.workout.SetLite
@@ -46,8 +47,8 @@ data class HistoryItem(
     val cardio: List<String> = emptyList(),
 )
 
-fun Instant.formatDate(): String = toLocalDateTime(TimeZone.currentSystemDefault()).date.format(GermanDate.full)
-fun Instant.formatTime(): String = toLocalDateTime(TimeZone.currentSystemDefault()).format(GermanDate.time)
+fun Instant.formatDate(): String = toLocalDateTime(TimeZone.currentSystemDefault()).date.format(LocalizedDate.full)
+fun Instant.formatTime(): String = toLocalDateTime(TimeZone.currentSystemDefault()).format(LocalizedDate.time)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrainingViewModel(
@@ -86,7 +87,7 @@ class TrainingViewModel(
                 val sets = full.exercises.flatMap { it.sets }.map { it.toLite() }
                 HistoryItem(
                     s, full.exercises.size, WorkoutMath.workingSetCount(sets), WorkoutMath.tonnageKg(sets),
-                    cardio = full.cardio.sortedBy { it.performedAt }.map { "${it.activity}: ${CardioMath.summary(it.activity, it.durationSeconds, it.distanceMeters)}" },
+                    cardio = full.cardio.sortedBy { it.performedAt }.map { "${CardioMath.label(it.activity)}: ${CardioMath.summary(it.activity, it.durationSeconds, it.distanceMeters)}" },
                 )
             }
         }
@@ -116,7 +117,7 @@ class TrainingViewModel(
     fun start(onStarted: (Long) -> Unit) {
         viewModelScope.launch {
             val now = Clock.System.now()
-            onStarted(repo.startSession("Training ${now.formatDate()}", now))
+            onStarted(repo.startSession(tr("Training ${now.formatDate()}", "Workout ${now.formatDate()}"), now))
         }
     }
 }

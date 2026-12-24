@@ -1,5 +1,6 @@
 package de.gymtracker.ui.progress
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.workout.NumberInput
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,13 +44,13 @@ fun BodyDataCard(vm: BodyDataViewModel = appViewModel()) {
         (if (e.source == MetricSource.HEALTH_CONNECT) health else "manuell") + ", " + Instant.fromEpochMilliseconds(e.timestampMs).formatDate()
     AppCard(Modifier.fillMaxWidth()) {
         Column {
-            Text("Körperdaten", style = MaterialTheme.typography.titleMedium)
+            Text(tr("Körperdaten", "Body data"), style = MaterialTheme.typography.titleMedium)
             weight?.weightKg?.let {
-                Text("Gewicht: ${unit.display(it)} ${unit.symbol}", style = MaterialTheme.typography.bodyLarge)
+                Text(tr("Gewicht: ${unit.display(it)} ${unit.symbol}", "Weight: ${unit.display(it)} ${unit.symbol}"), style = MaterialTheme.typography.bodyLarge)
                 Text(source(weight!!), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             fat?.bodyFatPercent?.let {
-                Text("Körperfett: ${NumberInput.formatDecimals(it, 1)} %", style = MaterialTheme.typography.bodyLarge)
+                Text(tr("Körperfett: ${NumberInput.formatDecimals(it, 1)} %", "Body fat: ${NumberInput.formatDecimals(it, 1)} %"), style = MaterialTheme.typography.bodyLarge)
                 Text(source(fat!!), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
