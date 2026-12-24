@@ -35,7 +35,7 @@ targets:
               public.mime-type: [application/x-stickpump]
         LSSupportsOpeningDocumentsInPlace: false
         NSCameraUsageDescription: Stickpump liest damit Barcodes von Lebensmitteln. Bilder werden nicht gespeichert.
-        NSHealthShareUsageDescription: Stickpump liest Gewicht, Körperfett und Magermasse für Levels, Verlauf, Körperzusammensetzung und Kalorienziel.
+        NSHealthShareUsageDescription: Stickpump liest Gewicht, Körperfett, Magermasse und Schritte für Levels, Verlauf, Körperzusammensetzung, Kalorienziel und die Schritte-Karte.
         NSHealthUpdateUsageDescription: Stickpump trägt beendete Trainings als Krafttraining ein, wenn du das einschaltest.
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
     settings:
