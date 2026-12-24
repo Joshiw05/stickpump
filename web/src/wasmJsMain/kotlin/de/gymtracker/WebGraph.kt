@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalWasmJsInterop::class)
+
 package de.gymtracker
 
 import androidx.compose.runtime.Composable
@@ -19,7 +21,13 @@ import de.gymtracker.data.db.openGymDatabase
 import de.gymtracker.data.health.HcAvailability
 import de.gymtracker.data.health.HealthGateway
 import de.gymtracker.core.release.RemoteRelease
+import de.gymtracker.data.nutrition.HttpReply
+import de.gymtracker.data.nutrition.JsonPoster
+import de.gymtracker.data.nutrition.NetworkException
 import de.gymtracker.data.update.Updater
+import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.js.JsString
+import kotlinx.coroutines.await
 import de.gymtracker.ui.PlatformUi
 import de.gymtracker.ui.settings.AutoBackupViewModel
 import de.gymtracker.ui.training.WorkoutBanner
@@ -56,6 +64,7 @@ internal object WebUi : PlatformUi {
     override val folderExamples = "iCloud Drive"
     override val hasUpdater get() = false
     override val updater: Updater = NoUpdater
+    override val poster: JsonPoster = WebPoster
     override val canScan get() = stickpump.hasCamera()
     override val hasHealth get() = false
     override val hasBackupFolder get() = false
@@ -78,6 +87,13 @@ private object NoHealthGateway : HealthGateway {
     override val permissions = emptySet<String>()
     override suspend fun grantedPermissions() = emptySet<String>()
     override suspend fun read(from: Instant, to: Instant) = emptyList<de.gymtracker.core.health.BodyMetricSample>()
+}
+
+private object WebPoster : JsonPoster {
+    override suspend fun post(url: String, body: String): HttpReply {
+        val reply = stickpump.postJson(url, body).await<JsString?>()?.toString() ?: throw NetworkException()
+        return HttpReply(code = reply.substringBefore('\n').toInt(), body = reply.substringAfter('\n'))
+    }
 }
 
 /** Neue Fassungen holt der Service Worker (`resources/sw.js`), `boot.js` wechselt beim nächsten Start um. */

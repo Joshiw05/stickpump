@@ -38,6 +38,8 @@ internal external interface StickpumpJs : JsAny {
     fun pickVideo(): Promise<JsString?>
     fun playVideo(uri: String): Promise<JsAny?>
     fun deleteUnusedVideos(used: String): Promise<JsAny?>
+    fun pickPhoto(): Promise<JsString?>
+    fun postJson(url: String, body: String): Promise<JsString?>
     fun openLink(uri: String)
 
     fun setAwake(on: Boolean)

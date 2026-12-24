@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import de.gymtracker.JsFile
 import de.gymtracker.stickpump
+import kotlin.io.encoding.Base64
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsAny
 import kotlin.js.JsBoolean
@@ -56,6 +57,16 @@ actual fun rememberPickVideo(onPicked: (uri: String) -> Unit): () -> Unit {
     return {
         val choice = stickpump.pickVideo()
         scope.launch { choice.await<JsString?>()?.let { picked(it.toString()) } }
+    }
+}
+
+@Composable
+actual fun rememberPickPhoto(onPicked: (jpeg: ByteArray) -> Unit): () -> Unit {
+    val scope = rememberCoroutineScope()
+    val picked by rememberUpdatedState(onPicked)
+    return {
+        val choice = stickpump.pickPhoto()
+        scope.launch { choice.await<JsString?>()?.let { picked(Base64.decode(it.toString())) } }
     }
 }
 

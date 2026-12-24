@@ -149,7 +149,7 @@ class EnglishRenderTest {
     @Test
     fun customFoods() = render("custom-foods") {
         val foods = listOf(CustomFoodEntity(1, "Omas Linsensuppe", Nutrients(74.0, 4.8, 9.6, 1.7), portionG = 400.0))
-        CustomFoodsContent(CustomFoodsState(foods, setOf(1)), {}, {}, {}, {}, {})
+        CustomFoodsContent(CustomFoodsState(foods, setOf(1)), {}, {}, {}, {}, {}, {})
     }
 
     @Test

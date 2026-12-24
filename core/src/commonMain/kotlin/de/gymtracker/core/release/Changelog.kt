@@ -30,6 +30,14 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.0.0", listOf(
+            tr("Android: neue App-ID. Die App liegt neben der alten und startet leer. Sicherung aus der alten App einlesen, die alte erst danach löschen", "Android: new app ID. The app sits next to the old one and starts empty. Restore a backup from the old app, delete the old one only afterwards"),
+            tr("iPhone: Stickpump läuft als Web-App unter app.stickpump.de", "iPhone: Stickpump runs as a web app at app.stickpump.de"),
+            tr("Heute: Tage per Wischen wechseln, übersichtlichere Mahlzeiten", "Today: swipe between days, clearer meals"),
+            tr("Eigene Lebensmittel mit Barcode freiwillig an Open Food Facts senden, auf Wunsch mit Foto", "Voluntarily send your own foods with a barcode to Open Food Facts, with a photo if you like"),
+            tr("Android: Update-Suche beim Start (abschaltbar) und sichtbare Echtheitsprüfung vor dem Installieren", "Android: update check on start (can be switched off) and a visible authenticity check before installing"),
+            tr("Entwickler unterstützen: freiwilliger Ko-fi-Link, alle Funktionen bleiben kostenlos", "Support the developer: voluntary Ko-fi link, every feature stays free"),
+        )),
         ReleaseNote("4.7.2", listOf(
             tr("Englisch: Die Ausführungshinweise der Geräte (Hoist, Hammer Strength, Gym80) gibt es auf Englisch", "English: the how-to steps of the machines (Hoist, Hammer Strength, Gym80) are available in English"),
             tr("iPhone: Die Texte der Berechtigungen für Kamera und Health stehen auf Deutsch und Englisch", "iPhone: the permission texts for camera and Health are available in German and English"),

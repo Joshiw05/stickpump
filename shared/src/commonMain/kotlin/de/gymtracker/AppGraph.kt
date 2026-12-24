@@ -173,6 +173,8 @@ abstract class AppGraph {
         scope.launch { runCatching { backupScheduler.onAppOpened() } }
     }
 
+    val foodShare by lazy { de.gymtracker.data.nutrition.FoodShareClient(platform.poster, prefs(de.gymtracker.data.nutrition.FoodShareClient.PREFS)) }
+
     val viewModels by lazy { viewModelFactory { registerViewModels() } }
 
     private fun InitializerViewModelFactoryBuilder.registerViewModels() {
@@ -182,7 +184,7 @@ abstract class AppGraph {
         initializer { AutoBackupViewModel(backupStore, backupRunner, backupScheduler, backup, install, ::releaseFolder) }
         initializer { HealthViewModel(healthSync, healthSettings, profile, healthWorkouts, platform.healthService) }
         initializer { SettingsViewModel(settings, backup, csv, nutrition, foods) }
-        initializer { CustomFoodsViewModel(foods) }
+        initializer { CustomFoodsViewModel(foods, foodShare, platform.appVersion) }
         initializer { de.gymtracker.ui.settings.SupportViewModel(support) }
         initializer { GymsViewModel(gyms) }
         initializer { GymEditViewModel(createSavedStateHandle(), gyms) }

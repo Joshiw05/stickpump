@@ -837,13 +837,19 @@ Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf 
 ## Beta 4.7.2 (in Vorbereitung)
 `machine_instructions_en.json` (eigene Übersetzung, 248 Sätze) und `MachineInstructionsEn`; `ExerciseSeeder` legt Geräte-Hinweise in der App-Sprache an und stellt unveränderte beim Sprachwechsel um (`SEED_VERSION` 13). `MachineInstructionsEnTest` prüft, dass jeder Satz übersetzt ist. iOS: `Sources/<de|en>.lproj/InfoPlist.strings` und `CFBundleLocalizations`, nur per XcodeGen-Konfiguration, nie gebaut.
 
-## Web-App fürs iPhone (24.12.2026, noch nicht veröffentlicht)
+## Beta 5.0.0 (24.12.2026)
+Gemeinsame Version: Web-App (PR 47), Lebensmittel teilen (PR 46), Heute mit Wischen (PR 48), neue App-ID `de.stickpump.app` (PR 49), Update-Prüfung beim Start (PR 50), Ko-fi (PR 44). versionCode 42.
+- Kern-, App- (279) und Uhr-Tests grün, iOS-Code übersetzt. Der Web-Teil für das Teilen (Senden, Fotoauswahl) ist gegen eine Attrappe im Browser getestet, nie gegen Open Food Facts.
+- Auf Geräten noch nicht gelaufen: Umzug auf die neue App-ID, Update-Prüfung, Teilen aus der App. Google Drive braucht einen neuen OAuth-Client (`docs/DRIVE_SETUP.md`).
+- Der Umbau der Code-Pakete (`de.gymtracker`) ist bewusst nicht Teil von 5.0.
+
+## Web-App fürs iPhone (24.12.2026, veröffentlicht mit 5.0.0)
 Joshua will statt App Store und IPA eine Web-App unter `app.stickpump.de`. Die ganze App läuft jetzt als Kotlin/Wasm im Browser, mit denselben Bildschirmen aus `:shared`. Funktionsvergleich, Aufbau und Prüfstand: `docs/PWA.md`.
 - Neu: `web/` (eigener Gradle-Bau mit Kotlin 2.4.20, Compose 1.13.0, Room 3), `scripts/build_pwa.py`, `scripts/build_foods_web.py`, CI-Job `web`, ZIP am Release.
 - In `:shared` nur Schalter für das, was Apple Web-Apps verwehrt: `PlatformUi.hasHealth`, `hasBackupFolder`, `AppGraph.backupReminder` (Erinnerung statt automatischer Sicherung). Android und iOS verhalten sich wie vorher.
 - Entscheidung: Android und iOS bleiben bei Room 2. Eine Kopie der Quellen mit ausgetauschten Namen war das kleinere Risiko als ein Umstieg beider Apps.
 - Geprüft: App-Tests 270, Uhr-Tests 17, Kern-Tests, iOS-Übersetzung, dazu Chromium und WebKitGTK. Nie auf einem iPhone gelaufen.
-- Offen: Test auf dem iPhone, Hochladen, danach wird `stickpump-ios` reine Dokumentation. README-Screenshots der Web-App folgen nach dem Test.
+- Joshua hat 4.7.2 am 24.12.2026 als Web-App auf dem iPhone benutzt: „funktioniert super als pwa“. Danach IPA-Bau und AltStore-Quelle entfernt.
 
 ## Beta 4.7.1 (in Vorbereitung, PR gegen main)
 Ursache der gemischten Sprache auf dem Handy: Compose-Ressourcen (`stringResource`) folgen `Locale.getDefault()`, das Android bei Konfigurationsänderungen zurücksetzt. Jetzt `ui/common/ResourceStrings.kt` (`stringResource` nach `AppLocale`) mit generierter Tabelle `ResourceTexts` aus beiden strings.xml; `ResourceTextsTest` prüft Tabelle, Platzhalter und beide Sprachkombinationen (Gerät de/App en und umgekehrt). Uhr: `WatchState.language`. Bildertest läuft jetzt mit deutschem Gerät. Nie auf einem Gerät geprüft.
@@ -880,3 +886,21 @@ Ab jetzt wird Android sofort veröffentlicht. iOS wird getrennt im eigenen Repo 
 - Schlüssel erzeugen: `scripts/support_key.py init <Ordner außerhalb des Repos>`, danach `issue <Ordner> <Name>`. Den öffentlichen Schlüssel in `SupportConfig.CONTRIBUTOR_PUBLIC_KEY` eintragen.
 - `SupportConfig.SUPPORT_URL` zeigt auf https://ko-fi.com/stickpump (von Joshua bestätigt). `CONTRIBUTOR_PUBLIC_KEY` ist leer, bis Joshua den Schlüssel erzeugt hat. Solange bleibt das Schlüsselfeld ausgeblendet. Datenschutztext (PRIVACY.md) nennt den externen Link.
 - Stand: nicht kompiliert und Tests nicht gelaufen (Maven-Spiegel in der Sandbox liefert zufällig 404). Format von Schlüssel und DER-Umwandlung mit openssl gegengeprüft. iOS-Teil nie kompiliert.
+
+## Update-Prüfung beim Start mit Echtheitsprüfung (mit 5.0.0, Tests grün, nie auf Gerät)
+- Anlass: Android prüft ab 5.0 beim App-Start auf Updates (Installieren oder Später), vor der Installation läuft eine sichtbare Echtheitsprüfung.
+- `:core` `UpdateVerification` (+ `UpdateVerificationTest`): reine Vergleiche für SHA-256 gegen `digest` von GitHub (`sha256:…`), Paketname, Signaturzertifikat (Mengen-Gleichheit der SHA-256 der Zertifikate, leere Menge besteht nie), Build-Nummer. `VerifyState`/`StepState` für die Anzeige. Fehlt die Prüfsumme bei GitHub, wird der Schritt als übersprungen gezeigt (nicht als bestanden); die Signatur bleibt Pflicht.
+- Wichtig: Eine Prüfsumme von GitHub belegt nur, dass die Datei unverändert angekommen ist. Die Legitimität belegt der Vergleich des Signaturschlüssels mit der installierten App (und Android selbst beim Installieren).
+- `Updater`: `verification` (StateFlow), `checksOnStart` (nur Android). `UpdateManager` (Android) prüft nach dem Download: Hash über die Datei, `getPackageArchiveInfo`, Signer, `longVersionCode`. Fehler löschen die APK und brechen ab. Kurze Pausen zwischen den Schritten sind nur für die Anzeige; die Werte sind echt.
+- UI: `UpdateVerifyPanel` (Schritte mit Spinner, Häkchen mit Bounce, Kreuz, Fingerabdrücke beider Seiten), `UpdateInstallBlock` (gemeinsam), `StartupUpdatePrompt` (Dialog in `AppParts`, Fehler beim Start bleiben still), Schalter "Beim Start nach Updates suchen" (`autoUpdateCheck`, Standard an).
+- `PRIVACY.md` angepasst (Abfrage bei jedem Start, abschaltbar).
+- Offen: iPhone nutzt AltStore, dort keine Startprüfung. Signaturrotation (Lineage) wird strikt als "anderer Schlüssel" gewertet.
+
+## Lebensmittel an Open Food Facts teilen (24.12.2026, Branch claude/project-thread-uje5k4)
+Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermittler auf stickpump.de mit gemeinsamem App-Konto bei Open Food Facts (laut deren API-Doku für Apps ohne Nutzerkonten vorgesehen: `app_name`, `app_version`, `app_uuid`). Foto der Nährwerttabelle: freiwillig, aus der Galerie (`rememberPickPhoto`, auf 1600 px und JPEG 80 verkleinert), Upload über `cgi/product_image_upload.pl` mit `imagefield=nutrition`; scheitert er, bleibt das Produkt angelegt (`photo:"failed"`). Nur neue Produkte mit Barcode, nie Überschreiben.
+- `core/nutrition/FoodShare.kt` (Barcode und Plausibilität, Tests in `FoodShareTest`), `data/nutrition/FoodShareClient.kt` (Anfrage, Antwort, Installations-ID), `JsonPoster` je Plattform (`AndroidJsonPoster`, `IosJsonPoster`), Dialog in `CustomFoodsScreen`.
+- Vermittler `server/share-food` mit Vertrag, Limits, Abschalter, CORS für `app.stickpump.de` und Test `tests/run.sh` gegen eine Attrappe (PHP 8, lokal grün). Gegen den echten OFF-Testserver noch nicht gelaufen.
+- Vermittler auf Hetzner eingerichtet und im Testbetrieb (`environment: test`, 24.12.2026, von Joshua und dem Koordinator geprüft): neues Testprodukt `created`, gleicher Barcode danach `exists`, Produkt mit erzeugtem Testfoto `created` mit `photo: uploaded`, fremder Origin 403, Konfiguration per Web nicht abrufbar (404). Die Konfiguration wird jetzt robust gefunden (Hetzner: Webordner `/usr/www/users/<name>/`, Home `/usr/home/<name>/`), Fehlerfall mit `reason`.
+- Noch nicht getestet: Senden aus der App selbst (Android, iPhone), das Foto aus der Galerie, die Web-App. Offen: Joshua legt das echte OFF-Konto an und stellt auf `live`.
+- Offen (alt): ~~OFF-Konto anlegen und Vermittler hochladen~~, Test auf `world.openfoodfacts.net`, dann `environment` auf `live`. Die Anmeldung per Benutzername und Passwort bleibt laut Doku erhalten, ein Abschaltdatum (1.1.2027) ist nicht bestätigt.
+

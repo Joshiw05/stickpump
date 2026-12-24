@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "GymTracker"
+rootProject.name = "Stickpump"
 include(":app", ":core", ":shared", ":wear")

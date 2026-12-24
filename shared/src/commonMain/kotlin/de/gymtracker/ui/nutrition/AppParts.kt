@@ -117,6 +117,7 @@ class AppPartsViewModel(
 fun AppParts(viewModel: AppPartsViewModel = appViewModel()) {
     val start by viewModel.start.collectAsState()
     start?.let { AppParts(it, viewModel) }
+    de.gymtracker.ui.settings.StartupUpdatePrompt()
 }
 
 @Composable

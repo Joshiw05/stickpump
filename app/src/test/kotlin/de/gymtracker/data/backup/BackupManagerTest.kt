@@ -165,6 +165,35 @@ class BackupManagerTest {
         assertRejected(zipOf(good + ("manifest.json" to manifest.put("app", ctx.packageName).put("dbVersion", 99).toString().toByteArray())), "neueren App-Version")
     }
 
+    /** Eine Sicherung im Format von 4.7.2 (App-Kennung de.gymtracker, erzeugte Testdaten) wird vollständig eingelesen. */
+    @Test
+    fun backupFromOldAppIdIsRestoredCompletelyAndNewBackupsUseNewId() {
+        addExercise("Alt")
+        settings.setUnit(WeightUnit.LB)
+        settings.setRestSeconds(90)
+        ProfileStore(ctx).apply { bodyWeightKg = 72.5; heightCm = 181.0; birthYear = 1990; trainingsPerWeek = 5 }
+        val good = entries(exportBytes())
+        assertEquals(setOf("manifest.json", "gymtracker.db", "preferences.json"), good.keys)
+        val manifest = org.json.JSONObject(String(good.getValue("manifest.json")))
+        assertEquals("de.stickpump.app", manifest.getString("app"))
+        val legacy = zipOf(good + ("manifest.json" to manifest.put("app", "de.gymtracker").put("appVersion", "4.7.2-beta").toString().toByteArray()))
+
+        addExercise("Neu")
+        settings.setUnit(WeightUnit.KG)
+        settings.setRestSeconds(200)
+        ProfileStore(ctx).apply { bodyWeightKg = 99.0; heightCm = 150.0; birthYear = 2000; trainingsPerWeek = 1 }
+
+        restore(legacy)
+        db = openDb()
+        assertEquals(listOf("Alt"), names(db))
+        assertEquals(WeightUnit.LB, settings.current.unit)
+        assertEquals(90, settings.current.restSeconds)
+        assertEquals(72.5, ProfileStore(ctx).bodyWeightKg, 0.001)
+        assertEquals(181.0, ProfileStore(ctx).heightCm)
+        assertEquals(1990, ProfileStore(ctx).birthYear)
+        assertEquals(5, ProfileStore(ctx).trainingsPerWeek)
+    }
+
     @Test
     fun wrongUserVersionIsRejected() {
         val good = entries(exportBytes())

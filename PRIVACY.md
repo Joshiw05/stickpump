@@ -7,7 +7,7 @@ Stickpump ist eine private Android-App zum Tracken von Krafttraining und Ernähr
 ## Kurz gesagt
 
 - Alle Trainings- und Ernährungsdaten bleiben auf deinem Gerät.
-- Es gibt keinen Server der App, kein Benutzerkonto, keine Werbung, kein Tracking und keine Analyse-Dienste.
+- Es gibt kein Benutzerkonto, keine Werbung, kein Tracking und keine Analyse-Dienste. Einen Server der App gibt es nur für die freiwillige Funktion „Lebensmittel teilen“ (siehe unten) und nur, wenn du sie ausdrücklich auslöst.
 - Es werden keine Daten an den Entwickler oder an Dritte übermittelt oder verkauft.
 
 ## Welche Daten die App verarbeitet
@@ -20,7 +20,7 @@ Mit der optionalen **Uhr-App** (Wear OS) misst deine Uhr nach deiner Freigabe w�
 
 ## Web-App auf dem iPhone
 
-Die Web-App unter app.stickpump.de speichert alles im privaten Speicher des Browsers auf deinem Gerät. Der Webserver liefert nur die Dateien der App aus und bekommt keine deiner Eingaben. Wie bei jeder Webseite sieht er beim Laden und bei der Suche nach Updates deine IP-Adresse. Der Zugriff auf andere Server ist technisch gesperrt. Apple Health nutzt die Web-App nicht.
+Die Web-App unter app.stickpump.de speichert alles im privaten Speicher des Browsers auf deinem Gerät. Der Webserver liefert nur die Dateien der App aus und bekommt keine deiner Eingaben. Wie bei jeder Webseite sieht er beim Laden und bei der Suche nach Updates deine IP-Adresse. Der Zugriff auf andere Server ist technisch gesperrt, mit einer Ausnahme: „Lebensmittel teilen“ sendet auf deinen Tipp an stickpump.de. Apple Health nutzt die Web-App nicht.
 
 ## Sicherungen
 
@@ -32,9 +32,18 @@ Du entscheidest, ob und wohin gesichert wird:
 
 Die Nutzung von Daten aus Google-APIs entspricht der [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), einschließlich der Anforderungen zur eingeschränkten Nutzung (Limited Use).
 
+## Lebensmittel teilen (freiwillig)
+
+Unter Einstellungen > Eigene Lebensmittel kannst du ein selbst angelegtes Lebensmittel **mit gültigem Barcode** an die öffentliche Datenbank [Open Food Facts](https://world.openfoodfacts.org) senden. Das passiert nie automatisch, sondern nur, wenn du bei diesem Lebensmittel auf „Teilen“ tippst, die Vorschau „Das wird öffentlich“ gesehen hast, bestätigst, dass die Werte von der Verpackung stammen, und auf „Jetzt senden“ tippst.
+
+- **Was gesendet wird:** Barcode, Name, Kalorien, Eiweiß, Kohlenhydrate und Fett je 100 g, optional die Portionsgröße, die App-Version und die App-Sprache, dazu eine zufällige Installations-ID. Die ID wird einmal auf dem Gerät erzeugt, hat keinen Bezug zu dir oder deinem Gerät und dient nur dazu, dass Open Food Facts bei Missbrauch einzelne Installationen sperren kann, ohne alle Nutzer zu treffen. Auf Wunsch kommt ein Foto der Nährwerttabelle dazu, das du selbst aus deiner Fotogalerie wählst (nur dieses eine Bild, die App liest keine anderen Fotos). Es ist freiwillig, und du bestätigst, dass du es selbst gemacht hast und es unter CC BY-SA 3.0 veröffentlicht wird. Tagebuch, Körpergewicht, Ziele und Trainingsdaten werden nie gesendet.
+- **Wohin:** Die App sendet an einen kleinen Vermittler unter `stickpump.de` (Server des Entwicklers bei Hetzner), der das Produkt bei Open Food Facts unter einem gemeinsamen Konto der App einträgt. Er gibt nur neue Barcodes weiter und überschreibt nie einen vorhandenen Eintrag. Der Vermittler speichert keine Inhalte der Anfrage, auch das Foto nicht (er reicht es nur durch). Für die Missbrauchsbegrenzung hält er kurzzeitig (höchstens 24 Stunden) Zähler, die aus IP-Adresse und Installations-ID nur als Prüfsumme abgeleitet sind, und ein Protokoll mit Zeit, Ergebnis und Barcode, ohne IP-Adresse.
+- **Öffentlich und dauerhaft:** Bei Open Food Facts sind die Angaben öffentlich und stehen unter der Datenbanklizenz ODbL bzw. der Inhaltslizenz DbCL. Sie lassen sich nicht zurückziehen. Open Food Facts verarbeitet sie nach [seinen Bedingungen](https://world.openfoodfacts.org/terms-of-use). Ein Bezug zu dir wird nicht übermittelt, das Produkt erscheint unter dem Konto der App.
+- **Ohne Barcode** (zum Beispiel eigene Rezepte) gibt es kein „Teilen“.
+
 ## Berechtigungen
 
-- **Internet:** für die optionale Google-Drive-Sicherung und für die Update-Suche in der Versionsübersicht. Die Update-Suche ruft nur auf Tastendruck die öffentliche Release-Liste von GitHub ab (dabei sieht GitHub deine IP-Adresse, es werden keine Daten aus der App übertragen).
+- **Internet:** für die optionale Google-Drive-Sicherung, für die Update-Suche und für „Lebensmittel teilen“ (nur auf deinen Tipp). Unter Android fragt die App beim Start einmal die öffentliche Release-Liste von GitHub ab (abschaltbar unter Version und Patchnotes > Update, sonst nur auf Tastendruck). Dabei sieht GitHub deine IP-Adresse; es werden keine Daten aus der App übertragen. Eine neue Version wird nie ohne deine Bestätigung installiert. Vor dem Installieren prüft die App die geladene Datei: SHA-256 gegen die Angabe von GitHub, Paketname, Signaturschlüssel (muss derselbe wie der der installierten App sein) und Build-Nummer. Besteht eine Prüfung nicht, wird nichts installiert.
 - **Apps installieren:** nur, um ein von dir ausgelöstes Update aus den GitHub-Releases dieser App zu installieren. Android fragt dafür einmal nach.
 - **Kamera:** nur für den Barcode-Scan und erst nach deiner Freigabe. Die Bilder werden auf dem Gerät ausgewertet und nicht gespeichert.
 - **Benachrichtigungen, Vordergrunddienst, Vibration:** für Pausen- und Trainings-Timer.

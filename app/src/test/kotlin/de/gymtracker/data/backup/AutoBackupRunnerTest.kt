@@ -1,5 +1,6 @@
 package de.gymtracker.data.backup
 
+import de.gymtracker.core.backup.AutoBackupPlanner
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import kotlin.test.assertEquals
@@ -92,7 +93,7 @@ class AutoBackupRunnerTest {
         assertIs<AutoBackupResult.Success>(r)
         assertEquals(1, folder.files.size)
         val name = folder.files.keys.single()
-        assertTrue(name.startsWith("gymtracker-auto-") && name.endsWith(".zip"), name)
+        assertTrue(name.startsWith("stickpump-auto-") && name.endsWith(".zip"), name)
         assertTrue(folder.files.getValue(name).isNotEmpty())
         assertEquals(now, store.current.lastSuccessMs)
         assertNull(store.current.lastError)
@@ -126,7 +127,7 @@ class AutoBackupRunnerTest {
             now += 25L * 3_600_000 + i * 1000
             assertIs<AutoBackupResult.Success>(run(force = false))
         }
-        val own = folder.files.keys.filter { it.startsWith("gymtracker-auto-") }.sorted()
+        val own = folder.files.keys.filter { AutoBackupPlanner.isAutoBackup(it) }.sorted()
         assertEquals(3, own.size)
         assertTrue("urlaubsfoto.jpg" in folder.files && "GymTracker-Sicherung-2026-12-01.zip" in folder.files)
         // die frisch geschriebene (neueste) Sicherung ist erhalten

@@ -33,7 +33,7 @@ object ProgramJson {
     class ParseException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
     fun toJson(file: ProgramFile): String = buildJsonObject {
-        put("app", "GymTracker")
+        put("app", "Stickpump")
         put("formatVersion", file.formatVersion)
         put("name", file.name)
         put("goal", file.goal)
