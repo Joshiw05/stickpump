@@ -62,7 +62,7 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
-            it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+            it.useBundledAndroid()
             // Enum-Beschriftungen entstehen einmal pro JVM in der Sprache des Starts: Der englische Bildertest läuft darum allein (-PonlyEnglish).
             if (project.hasProperty("onlyEnglish")) it.filter.includeTestsMatching("*EnglishRenderTest") else it.filter.excludeTestsMatching("*EnglishRenderTest")
         }
@@ -117,4 +117,24 @@ dependencies {
     testImplementation(libs.room.testing)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test)
+}
+
+// Robolectric lädt sein Android sonst selbst bei Maven Central und scheitert, sobald der Server Anfragen begrenzt (24.12.2026 in der CI).
+// Über Gradle liegt es im Cache. Zwei Ablagen, weil Gradle sonst nur die neuere Fassung behält: 14 für die Tests, 15 für die Ressourcen.
+val robolectricAndroid14: Configuration by configurations.creating
+val robolectricAndroid15: Configuration by configurations.creating
+val robolectricJars by tasks.registering(Sync::class) {
+    from(robolectricAndroid14, robolectricAndroid15)
+    into(layout.buildDirectory.dir("robolectric"))
+}
+
+dependencies {
+    robolectricAndroid14(libs.robolectric.android14) { isTransitive = false }
+    robolectricAndroid15(libs.robolectric.android15) { isTransitive = false }
+}
+
+fun Test.useBundledAndroid() {
+    dependsOn(robolectricJars)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", layout.buildDirectory.dir("robolectric").get().asFile.path)
 }

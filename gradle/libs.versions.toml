@@ -48,6 +48,9 @@ room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+# Passen zu Robolectric 4.14.1, bei einem Update mit anheben.
+robolectric-android14 = { module = "org.robolectric:android-all-instrumented", version = "14-robolectric-10818077-i7" }
+robolectric-android15 = { module = "org.robolectric:android-all-instrumented", version = "15-robolectric-12650502-i7" }
 androidx-test-core = { module = "androidx.test:core-ktx", version.ref = "androidxTestCore" }
 serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
