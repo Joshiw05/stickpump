@@ -22,6 +22,8 @@ data class AppSettings(
     /** Session, in der der Pausentimer eingeschaltet wurde. Standard: Pausen aus (null). */
     val restEnabledSessionId: Long? = null,
     val startArea: StartArea = StartArea.WORKOUT,
+    /** Beim Start nach einer neuen Version suchen (nur Android). Standard an. */
+    val autoUpdateCheck: Boolean = true,
 ) {
     fun restEnabledFor(sessionId: Long?): Boolean = sessionId != null && sessionId == restEnabledSessionId
 

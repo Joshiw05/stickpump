@@ -6,7 +6,17 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.content.pm.PackageInfoCompat
+import de.gymtracker.core.release.CheckResult
 import de.gymtracker.core.release.RemoteRelease
+import de.gymtracker.core.release.StepState
+import de.gymtracker.core.release.StepStatus
+import de.gymtracker.core.release.UpdateVerification
+import de.gymtracker.core.release.VerifyStep
+import kotlinx.coroutines.delay
+import java.security.MessageDigest
 import de.gymtracker.core.release.UpdateCheck
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -21,6 +31,7 @@ import java.net.URL
  */
 class UpdateManager(private val context: Context) : Updater() {
     override val suffix = ".apk"
+    override val checksOnStart = true
     override val installLabel = tr("Herunterladen und installieren", "Download and install")
     override val installHint = tr("Die APK kommt aus den GitHub-Releases dieser App. Android prüft die Signatur und installiert nur Updates mit ", "The APK comes from this app's GitHub releases. Android checks the signature and only installs updates with ") +
         tr("demselben Schlüssel. Deine Daten bleiben erhalten.", "the same key. Your data is kept.")
@@ -30,7 +41,56 @@ class UpdateManager(private val context: Context) : Updater() {
             openInstallPermissionSettings()
             throw UpdateException(tr("Bitte erlaube Stickpump in den folgenden Einstellungen das Installieren von Apps und tippe danach erneut auf Installieren.", "Please allow Stickpump to install apps in the following settings, then tap Install again."))
         }
-        install(download(release, onProgress))
+        startVerification()
+        val apk = download(release, onProgress)
+        verify(release, apk)
+        delay(STEP_PAUSE_MS * 2) // Der Nutzer soll das Ergebnis sehen, bevor der Installer das Bild übernimmt.
+        install(apk)
+    }
+
+    /**
+     * Prüft die geladene APK, bevor sie dem Installer übergeben wird: SHA-256 gegen die Angabe von GitHub, Paketname,
+     * Signaturzertifikat gegen das der installierten App und Build-Nummer. Ein Fehler löscht die Datei und bricht ab.
+     * Die kurzen Pausen dienen nur der Anzeige, die Werte sind echt.
+     */
+    private suspend fun verify(release: RemoteRelease, apk: File) = withContext(Dispatchers.IO) {
+        fun done(step: VerifyStep, r: CheckResult) {
+            report(r.toState(step))
+            if (r.status == StepStatus.FAILED) {
+                apk.delete()
+                throw UpdateException(tr("Update abgebrochen, nichts installiert: ${r.detail}.", "Update cancelled, nothing installed: ${r.detail}."))
+            }
+        }
+        val pm = context.packageManager
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) PackageManager.GET_SIGNING_CERTIFICATES else @Suppress("DEPRECATION") PackageManager.GET_SIGNATURES
+
+        report(StepState(VerifyStep.HASH, StepStatus.RUNNING))
+        val actual = UpdateVerification.hex(MessageDigest.getInstance("SHA-256").also { md ->
+            apk.inputStream().use { input -> val buf = ByteArray(64 * 1024); while (true) { val n = input.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+        }.digest())
+        delay(STEP_PAUSE_MS)
+        done(VerifyStep.HASH, UpdateVerification.checkHash(release.fileDigest, actual))
+
+        report(StepState(VerifyStep.PACKAGE, StepStatus.RUNNING))
+        delay(STEP_PAUSE_MS)
+        val archive = try { pm.getPackageArchiveInfo(apk.path, flags) } catch (e: Exception) { null }
+        done(VerifyStep.PACKAGE, UpdateVerification.checkPackage(context.packageName, archive?.packageName))
+        val installed = pm.getPackageInfo(context.packageName, flags)
+
+        report(StepState(VerifyStep.SIGNATURE, StepStatus.RUNNING))
+        delay(STEP_PAUSE_MS)
+        done(VerifyStep.SIGNATURE, UpdateVerification.checkSignature(signers(installed), archive?.let { signers(it) }.orEmpty()))
+
+        report(StepState(VerifyStep.VERSION, StepStatus.RUNNING))
+        delay(STEP_PAUSE_MS)
+        done(VerifyStep.VERSION, UpdateVerification.checkVersion(PackageInfoCompat.getLongVersionCode(installed), archive?.let { PackageInfoCompat.getLongVersionCode(it) } ?: 0L))
+    }
+
+    /** SHA-256 jedes Signaturzertifikats als Hex. */
+    private fun signers(info: android.content.pm.PackageInfo): Set<String> {
+        val sigs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.signingInfo?.apkContentsSigners
+        else @Suppress("DEPRECATION") info.signatures
+        return sigs.orEmpty().map { UpdateVerification.hex(MessageDigest.getInstance("SHA-256").digest(it.toByteArray())) }.toSet()
     }
 
     private suspend fun download(release: RemoteRelease, onProgress: (Float) -> Unit): File = withContext(Dispatchers.IO) {
@@ -122,5 +182,9 @@ class UpdateManager(private val context: Context) : Updater() {
         }
         if (code in 200..299) return
         throw httpError(code)
+    }
+
+    private companion object {
+        const val STEP_PAUSE_MS = 450L
     }
 }

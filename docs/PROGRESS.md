@@ -880,3 +880,12 @@ Ab jetzt wird Android sofort veröffentlicht. iOS wird getrennt im eigenen Repo 
 - Schlüssel erzeugen: `scripts/support_key.py init <Ordner außerhalb des Repos>`, danach `issue <Ordner> <Name>`. Den öffentlichen Schlüssel in `SupportConfig.CONTRIBUTOR_PUBLIC_KEY` eintragen.
 - `SupportConfig.SUPPORT_URL` zeigt auf https://ko-fi.com/stickpump (von Joshua bestätigt). `CONTRIBUTOR_PUBLIC_KEY` ist leer, bis Joshua den Schlüssel erzeugt hat. Solange bleibt das Schlüsselfeld ausgeblendet. Datenschutztext (PRIVACY.md) nennt den externen Link.
 - Stand: nicht kompiliert und Tests nicht gelaufen (Maven-Spiegel in der Sandbox liefert zufällig 404). Format von Schlüssel und DER-Umwandlung mit openssl gegengeprüft. iOS-Teil nie kompiliert.
+
+## Update-Prüfung beim Start mit Echtheitsprüfung (nicht kompiliert, Tests nicht gelaufen, nie auf Gerät; kein Versions-Bump)
+- Anlass: Android prüft ab 5.0 beim App-Start auf Updates (Installieren oder Später), vor der Installation läuft eine sichtbare Echtheitsprüfung.
+- `:core` `UpdateVerification` (+ `UpdateVerificationTest`): reine Vergleiche für SHA-256 gegen `digest` von GitHub (`sha256:…`), Paketname, Signaturzertifikat (Mengen-Gleichheit der SHA-256 der Zertifikate, leere Menge besteht nie), Build-Nummer. `VerifyState`/`StepState` für die Anzeige. Fehlt die Prüfsumme bei GitHub, wird der Schritt als übersprungen gezeigt (nicht als bestanden); die Signatur bleibt Pflicht.
+- Wichtig: Eine Prüfsumme von GitHub belegt nur, dass die Datei unverändert angekommen ist. Die Legitimität belegt der Vergleich des Signaturschlüssels mit der installierten App (und Android selbst beim Installieren).
+- `Updater`: `verification` (StateFlow), `checksOnStart` (nur Android). `UpdateManager` (Android) prüft nach dem Download: Hash über die Datei, `getPackageArchiveInfo`, Signer, `longVersionCode`. Fehler löschen die APK und brechen ab. Kurze Pausen zwischen den Schritten sind nur für die Anzeige; die Werte sind echt.
+- UI: `UpdateVerifyPanel` (Schritte mit Spinner, Häkchen mit Bounce, Kreuz, Fingerabdrücke beider Seiten), `UpdateInstallBlock` (gemeinsam), `StartupUpdatePrompt` (Dialog in `AppParts`, Fehler beim Start bleiben still), Schalter "Beim Start nach Updates suchen" (`autoUpdateCheck`, Standard an).
+- `PRIVACY.md` angepasst (Abfrage bei jedem Start, abschaltbar).
+- Offen: iPhone nutzt AltStore, dort keine Startprüfung. Signaturrotation (Lineage) wird strikt als "anderer Schlüssel" gewertet.

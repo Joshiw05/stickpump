@@ -4,6 +4,11 @@ import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.release.RemoteRelease
 import de.gymtracker.core.release.UpdateCheck
 import de.gymtracker.core.release.UpdateStatus
+import de.gymtracker.core.release.StepState
+import de.gymtracker.core.release.VerifyState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -15,8 +20,8 @@ import kotlinx.serialization.json.longOrNull
 class UpdateException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /**
- * Prüft die GitHub-Releases auf eine neuere Version. Kontakt zu GitHub gibt es nur auf ausdrücklichen Tastendruck
- * im Versionsbildschirm.
+ * Prüft die GitHub-Releases auf eine neuere Version. Kontakt zu GitHub gibt es nur auf Tastendruck im Versionsbildschirm
+ * und, wo [checksOnStart] gilt und der Schalter in den Einstellungen an ist, einmal beim Start.
  */
 abstract class Updater {
     /** Endung der Datei dieser Plattform, z. B. ".apk". */
@@ -25,6 +30,18 @@ abstract class Updater {
     /** Beschriftung des Knopfs und Erklärung darunter. */
     abstract val installLabel: String
     abstract val installHint: String
+
+    /** Soll die App beim Start von selbst nach einer neuen Version suchen? Nur dort, wo sich die App selbst installieren kann. */
+    open val checksOnStart: Boolean = false
+
+    private val _verification = MutableStateFlow<VerifyState?>(null)
+
+    /** Live-Stand der Prüfung vor der Installation, null solange keine läuft. Zeigt nur echte Messergebnisse. */
+    val verification: StateFlow<VerifyState?> = _verification.asStateFlow()
+
+    protected fun startVerification() { _verification.value = VerifyState() }
+    protected fun report(state: StepState) { _verification.value = (_verification.value ?: VerifyState()).with(state) }
+    fun clearVerification() { _verification.value = null }
 
     /** Holt den Text einer Adresse. Fehler kommen als [UpdateException] mit einer Meldung für den Nutzer. */
     protected abstract suspend fun get(url: String): String
@@ -62,6 +79,7 @@ fun parseReleases(body: String, suffix: String): List<RemoteRelease> {
             fileUrl = file?.text("browser_download_url")?.takeIf { it.isNotBlank() },
             fileSize = (file?.get("size") as? JsonPrimitive)?.longOrNull ?: 0L,
             notes = o.text("body"),
+            fileDigest = file?.text("digest")?.takeIf { it.isNotBlank() },
         )
     }
 }
