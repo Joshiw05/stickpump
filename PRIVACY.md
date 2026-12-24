@@ -1,6 +1,6 @@
 # Datenschutzerklärung für Stickpump
 
-Stand: 21. Dezember 2026
+Stand: 24. Dezember 2026
 
 Stickpump ist eine private Android-App zum Tracken von Krafttraining und Ernährung. Sie wird von einer Privatperson entwickelt und ohne Gewinnabsicht kostenlos angeboten.
 
@@ -36,6 +36,10 @@ Die Nutzung von Daten aus Google-APIs entspricht der [Google API Services User D
 - **Benachrichtigungen, Vordergrunddienst, Vibration:** für Pausen- und Trainings-Timer.
 - **Körpersensoren, körperliche Aktivität (nur Uhr-App):** für Puls und Kalorien im Training, erst nach deiner Freigabe.
 - **Health Connect, Apple Health:** nur nach deiner Freigabe, siehe oben.
+
+## Freiwillige Unterstützung
+
+Unter „Entwickler unterstützen“ (Einstellungen) gibt es einen Knopf, der erst nach deinem Tippen die Seite https://ko-fi.com/stickpump im Browser öffnet. Betrag und Bezahlung laufen dann ausschließlich über Ko-fi und den von dir gewählten Zahlungsanbieter, für die deren Datenschutzerklärungen gelten. Dabei sieht Ko-fi deine IP-Adresse und deine Eingaben dort. Die App übermittelt dabei keine Daten, und mit einer Unterstützung wird nichts freigeschaltet.
 
 ## Löschen
 
