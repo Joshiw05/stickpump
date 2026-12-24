@@ -10,7 +10,7 @@ return [
     // Zufälliger Text, mind. 32 Zeichen, z. B. mit:  php -r "echo bin2hex(random_bytes(24));"
     'salt' => 'ZUFALLSWERT',
     'allowed_origins' => ['https://app.stickpump.de'],
-    'limit_ip_per_hour' => 10,
-    'limit_uuid_per_day' => 20,
-    'limit_global_per_day' => 200,
+    'limit_ip_per_hour' => 5,
+    'limit_uuid_per_day' => 10,
+    'limit_global_per_day' => 100,
 ];

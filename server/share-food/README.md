@@ -30,7 +30,7 @@ CORS: nur `https://app.stickpump.de` (Preflight `OPTIONS` wird beantwortet). And
 - `food.brands` (Hersteller, 1 bis 100 Zeichen) ist Pflicht; Apps bis 5.0.0 senden es nicht und bekommen `rejected` mit „Hersteller fehlt, bitte App aktualisieren“. Interne Barcodes (GS1: 020-029, 040-059, 200-299, 0000000, 980-999, bei EAN-8 mit 2 am Anfang) werden abgelehnt.
 - Prüfung von Barcode (Prüfziffer), Name, Nährwerten wie in der App (`core/nutrition/FoodShare.kt`). Rohdaten werden nie durchgereicht, OFF bekommt eine feste Feldliste.
 - Nur neue Produkte: Der Vermittler fragt vorher bei OFF nach dem Barcode.
-- Limits: je IP 10 pro Stunde, je Installations-ID 20 pro Tag, insgesamt 200 pro Tag (änderbar in der Konfiguration). Gezählt wird mit Hashes, nicht mit Klartext.
+- Limits: je IP 5 pro Stunde, je Installations-ID 10 pro Tag, insgesamt 100 pro Tag (Standardwerte) (änderbar in der Konfiguration). Gezählt wird mit Hashes, nicht mit Klartext.
 - Die Installations-ID wird mit einem geheimen Salz gehasht (`app_uuid` bei OFF), damit OFF einzelne Nutzer sperren kann, ohne das App-Konto zu treffen.
 - Abschalter: `"enabled" => false` in der Konfiguration oder eine leere Datei `DISABLED` im Datenordner.
 - Das Protokoll (`log.txt` im Datenordner) enthält nur Zeit, Ergebnis und Barcode, keine IP und keine ID.

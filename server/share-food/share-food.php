@@ -77,7 +77,7 @@ if (!is_array($cfg)) {
 }
 $cfg += [
     'enabled' => true, 'environment' => 'test', 'allowed_origins' => ['https://app.stickpump.de'],
-    'limit_ip_per_hour' => 10, 'limit_uuid_per_day' => 20, 'limit_global_per_day' => 200,
+    'limit_ip_per_hour' => 5, 'limit_uuid_per_day' => 10, 'limit_global_per_day' => 100,
     'data_dir' => dirname($configFile) . '/share-food-data',
 ];
 
