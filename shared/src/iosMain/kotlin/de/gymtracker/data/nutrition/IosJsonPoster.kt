@@ -16,7 +16,6 @@ import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.create
 import platform.Foundation.dataTaskWithRequest
 import platform.Foundation.dataUsingEncoding
-import platform.Foundation.setTimeoutInterval
 import platform.Foundation.setValue
 
 /** POST mit JSON-Körper über NSURLSession. Nur https. */
@@ -26,7 +25,7 @@ internal object IosJsonPoster : JsonPoster {
         require(url.startsWith("https://")) { "https only" }
         val request = NSMutableURLRequest(uRL = checkNotNull(NSURL.URLWithString(url)))
         request.HTTPMethod = "POST"
-        request.setTimeoutInterval(20.0)
+        request.timeoutInterval = 20.0
         request.setValue("application/json; charset=utf-8", forHTTPHeaderField = "Content-Type")
         request.setValue("application/json", forHTTPHeaderField = "Accept")
         request.setValue("Stickpump-App", forHTTPHeaderField = "User-Agent")
