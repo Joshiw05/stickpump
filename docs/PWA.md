@@ -37,7 +37,7 @@ Voraussetzung ist iOS 18.2 (WebAssembly mit Speicherbereinigung).
 - `resources/db-worker.js`: SQLite in einem Worker, Datei im privaten Speicher des Browsers (OPFS). Eine Wiederherstellung wird erst geprüft und beim nächsten Start getauscht, ein Abbruch lässt den alten oder den neuen Stand übrig, nie einen halben.
 - `resources/sw.js`: Offline-Start und Update. Eine neue Version wird vollständig geladen, bevor sie gilt. Nutzerdaten liegen nicht in diesem Cache.
 - `resources/platform.js`: Dateien, Teilen, Kamera, Ton, Bildschirm an.
-- `server/htaccess`: Umleitung auf die eine richtige Adresse und Sicherheitsregeln. Die App darf nur mit ihrem eigenen Server sprechen (Content-Security-Policy). Neue Dienste müssen dort bei `connect-src` eingetragen werden.
+- `server/htaccess`: Umleitung auf die eine richtige Adresse und Sicherheitsregeln. Die App darf nur mit ihrem eigenen Server und dem Vermittler für „Lebensmittel teilen“ sprechen (Content-Security-Policy). Neue Dienste müssen dort bei `connect-src` eingetragen werden.
 - `fonts/`: Symbole und Emojis, die Compose sonst von Google nachladen würde.
 
 ## Bauen und veröffentlichen
@@ -55,4 +55,4 @@ Zum Aktualisieren `sw.js` zuletzt hochladen, damit niemand eine halbe Version l�
 - Chromium (Größe eines iPhones): Einrichtung, Training mit Neustart mittendrin, Lebensmittelsuche, Barcode aus einem Testvideo, CSV, Sprachwechsel, Start bei abgeschaltetem Server, Update von einer alten auf eine neue Version mit Daten, zweites Fenster.
 - Sicherungen: eine echte aus Version 2.2.0 (Datenbank 4) und eine aus dem aktuellen Android-Code (Datenbank 8) eingelesen, eine aus der Web-App mit dem Android-Code eingelesen. iOS schreibt dasselbe Format, eine Datei von einem iPhone lag nicht vor.
 - WebKitGTK 2.52 (Grundlage von Safari): Einrichtung, Texteingabe und Training. Der dauerhafte Speicher fehlt in der Linux-Fassung und war dort ersetzt.
-- **Noch nie auf einem iPhone gelaufen.** Zu prüfen: Installation, Tastatur, Neustart nach Tagen, Teilen-Blatt, Kamera, Ton, VoiceOver, Tempo beim Scrollen.
+- iPhone: Joshua hat 4.7.2 am 24.12.2026 als installierte Web-App benutzt und meldet, dass sie super funktioniert. Einzelheiten sind nicht festgehalten. Einzeln ungeprüft: VoiceOver, Neustart nach Tagen, Foto-Auswahl und Senden beim Teilen von Lebensmitteln.

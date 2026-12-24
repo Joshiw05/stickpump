@@ -18,7 +18,7 @@ Module: `:core` (Domain, reine Logik), `:shared` (Datenbank, Repositories, ViewM
 und `web/` (Web-App fürs iPhone, eigener Gradle-Bau: `gradle -p web wasmJsBrowserDistribution`, dann `scripts/build_pwa.py`; Funktionsvergleich und Regeln in `docs/PWA.md`).
 Gemeinsamer Code muss auch im Browser laufen: kein `runBlocking` und keine Android- oder iOS-Annahmen in `:shared`. Room-Änderungen in `:shared` auch mit `gradle -p web compileKotlinWasmJs` prüfen.
 Uhren-Plan und Regeln des Abgleichs: `docs/UHR-PLAN.md`.
-Der Funktionsumfang ist auf Android und iOS identisch: Jede neue Funktion kommt auf beide Plattformen, Ausnahmen stehen begründet im Funktionsvergleich in `docs/IOS-PLAN.md`.
+Der Funktionsumfang ist auf Android und in der Web-App gleich: Jede neue Funktion kommt auf beide, Ausnahmen stehen begründet im Funktionsvergleich in `docs/PWA.md`.
 Neue Funktionen kommen in `:shared`. Nur was eine Plattform allein kann, geht über `PlatformUi` oder `expect/actual`.
 Vor jedem PR auch `gradle :shared:compileTestKotlinIosArm64` laufen lassen (geht unter Linux). Die iOS-Tests selbst laufen nur in der CI.
 
@@ -135,8 +135,8 @@ E5. Barcode-Scan. (erledigt)
 E6. Coach Floribär: Check-in, Posen, Verlauf. (erledigt) Danach Feinschliff, README, Beta-Release.
 
 Release-Reihenfolge (gilt für jede Version): Die Android-App wird veröffentlicht, sobald die Android-Prüfungen grün sind, ohne auf iOS zu warten.
-Android und iOS werden getrennt veröffentlicht, mit gemeinsamem Code, gleicher Versionsnummer und gleichem Funktionsumfang: Android in diesem Repo,
-iOS im eigenen Repo "Stickpump iOS" (noch nicht angelegt). In diesem Repo entsteht kein iPhone-Release mehr.
+Aufs iPhone kommt Stickpump seit 5.0 als Web-App (`docs/PWA.md`): Der Release-Workflow hängt das ZIP an jedes Release, Joshua lädt es auf `app.stickpump.de`.
+Eine IPA gibt es nicht mehr. `iosApp/` bleibt als Quelle liegen, das Repo "Stickpump iOS" dient nur noch als Dokumentation.
 
 Release-Signatur: Der Schlüssel liegt NICHT im Repo, sondern in `../signing/` (neben dem Projektordner,
 `keystore.properties` mit storeFile/storePassword/keyAlias/keyPassword). Ohne diese Datei entsteht ein unsignierter Release-APK.

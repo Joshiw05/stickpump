@@ -6,15 +6,24 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
-## 5.0.0 Beta (in Vorbereitung)
+## 5.0.0 Beta (2026-12-24)
 
-Neu: Eigene Lebensmittel mit Barcode lassen sich unter Einstellungen > Eigene Lebensmittel an Open Food Facts senden. Vorschau „Das wird öffentlich“, Haken, dass die Werte von der Verpackung stammen, dann „Jetzt senden“. Ergebnis: gesendet, schon vorhanden (nichts wird überschrieben) oder nicht gesendet mit „Später erneut senden“. Optional kannst du ein Foto der Nährwerttabelle aus der Galerie mitschicken (mit Bestätigung, dass du es selbst gemacht hast, CC BY-SA 3.0). Ohne Barcode gibt es kein Teilen. Die App sendet an einen kleinen Vermittler auf stickpump.de (`server/share-food`), der das Produkt bei Open Food Facts einträgt. Datenschutztext ergänzt. Die Funktion geht erst, wenn der Vermittler auf stickpump.de eingerichtet ist.
+**Wichtig für Android:** Die App hat ab 5.0 die neue App-ID `de.stickpump.app`. Android installiert sie deshalb **neben** der alten App, und sie startet leer. Erstelle vorher in der alten App eine Sicherung, lies sie in der neuen ein und lösche die alte App erst, wenn alles da ist. Das gilt auch für die Uhr-App. Schritt für Schritt: [Umzugsanleitung](https://github.com/Joshiw05/stickpump/blob/main/docs/UMZUG-5.0.md).
 
-## 4.7.2 Beta (2026-12-24, in Vorbereitung)
+Neu:
+- **iPhone:** Stickpump läuft als Web-App unter [app.stickpump.de](https://app.stickpump.de), ohne App Store und ohne Sideloading. Die Daten bleiben auf dem Gerät, die App startet auch ohne Internet, und Sicherungen lassen sich zwischen Android und Web-App austauschen. Apple Health und ein Signal bei gesperrtem iPhone gibt es dort nicht ([Vergleich](https://github.com/Joshiw05/stickpump/blob/main/docs/PWA.md)). Die bisherige IPA entfällt.
+- **Heute:** Zwischen den Tagen wechselst du per Wischen, und die Mahlzeiten sind übersichtlicher.
+- **Lebensmittel teilen:** Eigene Lebensmittel mit Barcode lassen sich freiwillig an Open Food Facts senden, auf Wunsch mit einem Foto der Nährwerttabelle. Vorher zeigt die App genau, was öffentlich wird. Vorhandene Einträge werden nie überschrieben.
+- **Update-Prüfung (Android):** Die App sucht beim Start nach einer neuen Version (abschaltbar) und prüft sie vor dem Installieren sichtbar auf Echtheit: Prüfsumme, App-ID, Signaturschlüssel und Build-Nummer.
+- **Entwickler unterstützen:** Freiwilliger Ko-fi-Link in den Einstellungen und ein Hinweis nach je 5 Trainings. Alle Funktionen bleiben kostenlos.
+
+Außerdem: Der Übungskatalog wird beim ersten Start in kleinen Schritten eingelesen, die Oberfläche bleibt dabei bedienbar.
+
+## 4.7.2 Beta (2026-12-24)
 
 Englisch: Die Ausführungshinweise der Geräte (111 Geräte von Hoist, Hammer Strength und Gym80) gibt es auf Englisch. Sie wechseln mit der App-Sprache, solange du sie nicht selbst geändert hast. iPhone: Die Texte der Berechtigungen für Kamera und Health sind auf Deutsch und Englisch hinterlegt (nur auf iOS, dort nicht geprüft).
 
-## 4.7.1 Beta (2026-12-24, in Vorbereitung)
+## 4.7.1 Beta (2026-12-24)
 
 Fehlerbehebung zur englischen Oberfläche: Texte aus den Ressourcen (Dashboard, Mehr, Kalender, laufendes Training, Menüs, Dialoge) blieben deutsch, wenn das Handy auf Deutsch stand und die App auf Englisch. Die App liest diese Texte jetzt nach ihrer eigenen Sprache aus einer Tabelle (`scripts/gen_resource_texts.py`), nicht mehr nach der Gerätesprache. Wochentagskürzel, Benachrichtigungen des Pausentimers und die Uhr-App folgen ebenfalls der App-Sprache; die Uhr übernimmt sie vom Handy (wirkt, sobald das Handy der Uhr den nächsten Stand schickt).
 ## 4.7.0 Beta (2026-12-24)

@@ -23,14 +23,14 @@ Du brauchst Android 8 oder neuer.
 3. **Installieren** tippen. Meldet Play Protect eine unbekannte App oder empfiehlt einen Scan: Das liegt daran, dass die App nicht aus dem Play Store kommt.
 4. Stickpump öffnen und der Einrichtung folgen.
 
-**Updates:** In der App unter Mehr > Einstellungen > Stickpump (oberster Eintrag) auf **Nach Update suchen** tippen. Deine Daten bleiben erhalten.
+**Updates:** In der App unter Mehr > Einstellungen > Stickpump (oberster Eintrag) auf **Nach Update suchen** tippen. Ab 5.0 sucht die App auch beim Start (abschaltbar) und prüft jede neue Version vor dem Installieren auf Echtheit. Deine Daten bleiben erhalten.
+
+**Du kommst von 4.7.2 oder älter?** Ab 5.0 ist Stickpump für Android eine neue App (App-ID `de.stickpump.app`). Sie wird neben der alten installiert und startet leer. Erstelle erst in der alten App eine Sicherung, lies sie in der neuen ein und lösche die alte App erst, wenn alles da ist: [Umzugsanleitung](docs/UMZUG-5.0.md).
 
 **Meldet Android einen Konflikt mit einer vorhandenen App?** Dann ist noch eine unsignierte Version (bis 2.2.0) installiert. Erst in der App eine Sicherung erstellen, dann deinstallieren und neu installieren.
 
 ## Installation auf dem iPhone
 Auf dem iPhone läuft Stickpump als Web-App, ohne App Store und ohne Sideloading. Du brauchst iOS 18.2 oder neuer.
-
-> Testversion: Die Web-App ist in Browsern am Computer geprüft, aber noch nicht auf einem iPhone. Freigeschaltet ist sie, sobald `app.stickpump.de` erreichbar ist.
 
 1. In Safari **https://app.stickpump.de** öffnen.
 2. Auf **Teilen** tippen (das Quadrat mit dem Pfeil) und **Zum Home-Bildschirm** wählen.
@@ -40,13 +40,13 @@ Auf dem iPhone läuft Stickpump als Web-App, ohne App Store und ohne Sideloading
 **Wichtig:** Die Daten liegen nur auf dem iPhone. Löschst du das Symbol, sind sie weg. Die App erinnert dich deshalb an Sicherungen.
 
 Apple Health und Mitteilungen bei gesperrtem Bildschirm gibt es für Web-Apps nicht: [Funktionsvergleich](docs/PWA.md#funktionsvergleich).
-Die bisherige App zum Sideloaden liegt unter [Stickpump iOS](https://github.com/Joshiw05/stickpump-ios).
+Neue Versionen kommen von selbst. Die bisherige App zum Sideloaden wird nicht mehr weiterentwickelt.
 
 ## Installation auf der Uhr
 Du brauchst eine Uhr mit Wear OS 3 oder neuer (zum Beispiel Galaxy Watch 4 bis 8 oder Pixel Watch), gekoppelt mit deinem Android-Handy. Uhr und Handy müssen im selben WLAN sein. Die Menünamen gelten für Samsung.
 
 **1. Dateien holen**
-1. Stickpump auf dem Handy auf **4.2.0 oder neuer** aktualisieren.
+1. Auf dem Handy Stickpump **5.0 oder neuer** installieren. Uhr und Handy brauchen beide 5.0, die alte Uhr-App danach entfernen ([Umzugsanleitung](docs/UMZUG-5.0.md)).
 2. Auf dem Handy die [neueste Beta](https://github.com/Joshiw05/stickpump/releases/latest) öffnen und **Stickpump-Uhr-….zip** laden.
 3. Die ZIP in der Dateien-App entpacken. Darin liegt `Stickpump-Uhr.apk`. Diese Datei nicht auf dem Handy öffnen, sie gehört auf die Uhr.
 
@@ -84,7 +84,6 @@ Zeigt die Uhr diese Erlaubnis nicht an, hilft einmalig dieser Befehl, am Compute
 ```
 shell appops set de.stickpump.app REQUEST_INSTALL_PACKAGES allow
 ```
-Von 4.2.0 aus klappt das noch nicht: Installiere die neue ZIP einmal wie in Schritt 2 und 3, ohne die alte Uhr-App zu löschen.
 
 **Klappt das Koppeln nicht?** Der Code gilt nur, solange die Seite auf der Uhr offen ist. Sonst "Debugging über WLAN" aus- und wieder einschalten. In Gast- oder Firmennetzen dürfen sich Geräte oft nicht sehen, dann hilft ein Hotspot. Ein VPN auf dem Handy ausschalten. Hilft das nicht, Handy und Uhr neu starten.
 
@@ -127,8 +126,8 @@ Uhr-App (Version 4.3.0): simuliert mit Beispieldaten, nicht auf einer Uhr aufgen
 - **Geräte und Gyms:** mehrere Gym-Profile, Maschinen (Hoist, Hammer Strength, Gym80) nach Bewegung mit optionalem Hersteller, Gewichtsstapel, Hantelbank als Equipment, Spindnummer
 - **Übungen:** Übungsdatenbank mit Varianten (einarmig, beidarmig, abwechselnd) und eigenen 2D-Animationen, Suche auf Deutsch und Englisch
 - **Progression:** regelbasiert und erklärbar (Double Progression, linear, RIR-Autoregulation), Anfänger-Planlogik
-- **Auswertung:** Dashboard, Levels-Körperkarte (Mann und Frau), Volumen je Körperregion, Rekorde, Phasenvergleich, Körperdaten und Körperzusammensetzung (Fettanteil, Muskel-, Knochenmasse, Grundumsatz) mit Health Connect oder Apple Health, Schritte-Karte im Dashboard (nur Android, aus Health Connect), Historie nachträglich bearbeiten, CSV-Export
-- **Ernährung:** Tagebuch mit Kalorien und Makros, 245.000 Lebensmittel offline (BLS 4.0, Open Food Facts Deutschland), Barcode-Scan, Nährwert-Ampel mit Begründung und alle Nährwerte (Zucker, gesättigtes Fett, Ballaststoffe, Salz) beim Eintragen, eigene Lebensmittel (exportierbar als Datei, um sie in die mitgelieferte Datenbank aufzunehmen), Kalorienziel für Abnehmen, Halten oder Aufbauen, Coach Floribär mit wöchentlichem, begründetem Vorschlag
+- **Auswertung:** Dashboard, Levels-Körperkarte (Mann und Frau), Volumen je Körperregion, Rekorde, Phasenvergleich, Körperdaten und Körperzusammensetzung (Fettanteil, Muskel-, Knochenmasse, Grundumsatz) mit Health Connect, Schritte-Karte im Dashboard (nur Android, aus Health Connect), Historie nachträglich bearbeiten, CSV-Export
+- **Ernährung:** Tagebuch mit Kalorien und Makros, 245.000 Lebensmittel offline (BLS 4.0, Open Food Facts Deutschland), Barcode-Scan, Nährwert-Ampel mit Begründung und alle Nährwerte (Zucker, gesättigtes Fett, Ballaststoffe, Salz) beim Eintragen, eigene Lebensmittel (exportierbar als Datei, mit Barcode auf Wunsch an Open Food Facts teilbar), Kalorienziel für Abnehmen, Halten oder Aufbauen, Coach Floribär mit wöchentlichem, begründetem Vorschlag
 - **Daten:** In-App-Update (Suche nach neuerer Version in den GitHub-Releases, Installation der signierten APK), Backup/Restore, automatische Sicherung in einen Ordner oder optional direkt in Google Drive (versteckter App-Bereich), Wiederherstellen der letzten Sicherung direkt im Onboarding, Import-Dialog für die Google-Sicherung, kg/lb
 
 Nicht-Ziele: automatisches Conditioning, Mobility, Power-Training, Social.
@@ -147,13 +146,13 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 - `shared/`: gemeinsame Bildschirme, Datenbank und Texte für Android und iOS (Compose Multiplatform, Room)
 - `app/`: Android-Hülle (Code-Package `de.gymtracker`, App-ID `de.stickpump.app`)
 - `wear/`: Uhr-App für Wear OS, getestet auf einer Galaxy Watch 6 ([Plan](docs/UHR-PLAN.md))
-- `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Downloads: [Stickpump iOS](https://github.com/Joshiw05/stickpump-ios)
+- `iosApp/`: frühere native iOS-Hülle, wird nicht mehr ausgeliefert ([Plan](docs/IOS-PLAN.md))
 - `web/`: Web-App fürs iPhone, eigener Gradle-Bau mit denselben Bildschirmen ([Aufbau und Vergleich](docs/PWA.md))
 - `docs/`: Fortschritt, Backlog, Datenquellen und Lizenzen
 
 ## Datenschutz
 
-Siehe [PRIVACY.md](PRIVACY.md): Daten bleiben auf dem Gerät, kein Server, optionale Google-Drive-Sicherung nur im privaten App-Ordner.
+Siehe [PRIVACY.md](PRIVACY.md): Daten bleiben auf dem Gerät. Gesendet wird nur, was du selbst anstößt: die optionale Google-Drive-Sicherung in deinen privaten App-Ordner und das freiwillige Teilen einzelner Lebensmittel mit Open Food Facts.
 
 ## Lizenz und Drittquellen
 **Alle Rechte vorbehalten** (© 2026 Joshua), siehe [LICENSE](LICENSE). Der Quellcode ist öffentlich einsehbar, darf aber ohne Erlaubnis nicht kopiert, verändert, weitergegeben oder verkauft werden, auch nicht in App-Stores. Die offiziellen, signierten Builds aus den [Releases](https://github.com/Joshiw05/stickpump/releases) darfst du privat nutzen.
