@@ -100,6 +100,12 @@ Von 4.2.0 aus klappt das noch nicht: Installiere die neue ZIP einmal wie in Schr
 
 Aufgenommen mit Version 4.4.0 auf einem echten Android-Gerät. Statusleiste und persönliche Werte (Gewicht, Größe, Daten, Marken) sind durch Beispieldaten ersetzt.
 
+| Schritte |
+|---|
+| <img src="docs/screenshots/steps.jpg" width="240" alt="Schritte-Seite mit Wochenverlauf, Ziellinie und Kennzahlen"> |
+
+Schritte (Version 4.7.0) auf einem echten Android-Gerät mit Health Connect aufgenommen, Statusleiste abgeschnitten.
+
 | Ernährung: Heute | Lebensmittel suchen | Nährwert-Ampel | Coach Floribär |
 |---|---|---|---|
 | <img src="docs/screenshots/nutrition-today.jpg" width="240" alt="Tagesbilanz mit Kalorien, Makros und Mahlzeiten"> | <img src="docs/screenshots/nutrition-search.jpg" width="240" alt="Lebensmittelsuche mit Barcode-Scan"> | <img src="docs/screenshots/nutrition-quality.jpg" width="240" alt="Menge eintragen mit Nährwert-Ampel, Begründung und allen Nährwerten"> | <img src="docs/screenshots/nutrition-coach.jpg" width="240" alt="Wochen-Check-in mit begründetem Vorschlag"> |
