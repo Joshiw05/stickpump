@@ -52,7 +52,7 @@ fun VersionScreen(onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             LocalAppGraph.current.signing?.let { SigningSection(it) }
-            UpdateSection()
+            if (LocalAppGraph.current.platform.hasUpdater) UpdateSection()
             HorizontalDivider()
             Changelog.releases.forEach { r ->
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

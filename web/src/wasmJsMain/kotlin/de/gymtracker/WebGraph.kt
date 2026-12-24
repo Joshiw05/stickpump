@@ -18,6 +18,7 @@ import de.gymtracker.data.db.openFoodDatabase
 import de.gymtracker.data.db.openGymDatabase
 import de.gymtracker.data.health.HcAvailability
 import de.gymtracker.data.health.HealthGateway
+import de.gymtracker.core.release.RemoteRelease
 import de.gymtracker.data.update.Updater
 import de.gymtracker.ui.PlatformUi
 import de.gymtracker.ui.settings.AutoBackupViewModel
@@ -53,7 +54,8 @@ internal object WebUi : PlatformUi {
     override val healthRevokePath = ""
     override val healthMissingHint get() = tr("Apple gibt Web-Apps keinen Zugriff.", "Apple gives web apps no access.")
     override val folderExamples = "iCloud Drive"
-    override val updater: Updater = WebUpdater
+    override val hasUpdater get() = false
+    override val updater: Updater = NoUpdater
     override val canScan get() = stickpump.hasCamera()
     override val hasHealth get() = false
     override val hasBackupFolder get() = false
@@ -76,4 +78,13 @@ private object NoHealthGateway : HealthGateway {
     override val permissions = emptySet<String>()
     override suspend fun grantedPermissions() = emptySet<String>()
     override suspend fun read(from: Instant, to: Instant) = emptyList<de.gymtracker.core.health.BodyMetricSample>()
+}
+
+/** Neue Fassungen holt der Service Worker (`resources/sw.js`), `boot.js` wechselt beim nächsten Start um. */
+private object NoUpdater : Updater() {
+    override val suffix = ""
+    override val installLabel = ""
+    override val installHint = ""
+    override suspend fun get(url: String) = error("Nicht genutzt")
+    override suspend fun install(release: RemoteRelease, onProgress: (Float) -> Unit) = error("Nicht genutzt")
 }

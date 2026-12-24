@@ -18,7 +18,7 @@ Voraussetzung ist iOS 18.2 (WebAssembly mit Speicherbereinigung).
 | Deutsch und Englisch, hell und dunkel, kg und lb | geht | |
 | Sicherung von Hand und Wiederherstellen | geht | gleiches Dateiformat wie Android und iOS, in beide Richtungen. Speichern über das Teilen-Blatt, zum Beispiel in iCloud Drive |
 | CSV und JSON, Pläne teilen und importieren | geht | Plan-Dateien nur über „Importieren“, nicht durch Antippen in der Dateien-App |
-| Update | geht | lädt im Hintergrund und gilt ab dem nächsten Öffnen, die Daten bleiben |
+| Update | geht | ohne Zutun: Die App fragt beim Start und bei jeder Rückkehr nach einer neuen Fassung, lädt sie im Hintergrund und wechselt beim nächsten Start. Die Daten bleiben. Der Abschnitt „Update“ auf der Versionsseite entfällt deshalb |
 | Pausen-Timer | eingeschränkt | Ton am Ende, solange die App offen ist. Der Bildschirm bleibt im Training an. Ist das iPhone gesperrt oder eine andere App vorn, kommt kein Signal |
 | Automatische Sicherung | eingeschränkt | Eine Web-App darf nicht selbst in Ordner schreiben. Stattdessen erinnert eine Karte im Dashboard täglich oder wöchentlich |
 | Eigene Videos | eingeschränkt | Kopie im Browser-Speicher, nicht Teil der Sicherung |

@@ -5,7 +5,26 @@ const status = document.getElementById('status');
 const start = document.getElementById('start');
 if (en) document.documentElement.lang = 'en';
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  // Das iPhone hält die App oft tagelang im Hintergrund. Darum auch bei jeder Rückkehr nach einer neuen Fassung fragen.
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState === 'visible') (await navigator.serviceWorker.getRegistration())?.update().catch(() => {});
+  });
+}
+
+/** Wechselt vor dem Start auf eine schon vollständig geladene neue Fassung. Liefert true, wenn die Seite dafür neu lädt. */
+async function switchVersion() {
+  const waiting = (await navigator.serviceWorker?.getRegistration())?.waiting;
+  if (!waiting) return false;
+  const changed = await new Promise((resolve) => {
+    navigator.serviceWorker.addEventListener('controllerchange', () => resolve(true), { once: true });
+    setTimeout(() => resolve(false), 3000);
+    waiting.postMessage('activate');
+  });
+  if (changed) location.reload();
+  return changed;
+}
 
 // Der Browser meldet nur die Fenstergröße. Auf dem iPhone verdeckt die Tastatur sonst die Eingabefelder.
 const app = document.getElementById('app');
@@ -63,6 +82,7 @@ async function run() {
     }).catch(() => {});
   });
   if (!free) return fail(tr('Stickpump ist schon in einem anderen Fenster offen. Bitte schließe es und lade diese Seite neu.', 'Stickpump is already open in another window. Please close it and reload this page.'));
+  if (await switchVersion().catch(() => false)) return;
 
   let started = false;
   const onError = (event) => {

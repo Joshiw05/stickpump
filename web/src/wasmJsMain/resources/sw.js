@@ -1,6 +1,6 @@
 /*
  * Offline-Start. scripts/build_pwa.py trägt Version und Dateiliste ein. Eine neue Version wird vollständig geladen, bevor sie gilt,
- * und gilt erst beim nächsten Öffnen oder nach „Neu starten und aktualisieren“. Nutzerdaten liegen nicht in diesem Cache.
+ * boot.js schaltet sie beim nächsten Start der App frei. Nutzerdaten liegen nicht in diesem Cache.
  */
 const VERSION = '__VERSION__';
 const FILES = [/*__FILES__*/];

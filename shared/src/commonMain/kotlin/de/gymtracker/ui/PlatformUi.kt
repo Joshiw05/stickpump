@@ -32,6 +32,9 @@ interface PlatformUi {
 
     /** Kann die App dauerhaft in einen Ordner schreiben? Die Web-App kann es nicht und erinnert stattdessen ([de.gymtracker.AppGraph.backupReminder]). */
     val hasBackupFolder: Boolean get() = true
+
+    /** Sucht und installiert der Nutzer Updates selbst? Die Web-App lädt neue Fassungen von allein, dort entfällt der Abschnitt. */
+    val hasUpdater: Boolean get() = true
     val updater: Updater
 
     /** Kamerabild mit [de.gymtracker.ui.nutrition.ScanFrame]. Ohne Erlaubnis erscheint [denied]. */

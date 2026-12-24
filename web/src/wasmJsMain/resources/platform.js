@@ -237,26 +237,6 @@ async function loadAssets(names) {
   }));
 }
 
-// --- Aktualisieren ---
-
-/** Sucht nach einer neuen Version und lädt sie vollständig. Liefert ihre Nummer, wenn sie bereitliegt, sonst null. */
-async function findUpdate() {
-  const registration = await navigator.serviceWorker?.getRegistration();
-  if (!registration) return null;
-  await registration.update();
-  const incoming = registration.installing;
-  if (incoming) await new Promise((r) => { incoming.onstatechange = () => { if (incoming.state !== 'installing') r(); }; });
-  if (!registration.waiting) return null;
-  return (await (await fetch('version.json', { cache: 'no-store' })).json()).version;
-}
-
-async function applyUpdate() {
-  const waiting = (await navigator.serviceWorker.getRegistration())?.waiting;
-  if (!waiting) return location.reload();
-  navigator.serviceWorker.oncontrollerchange = () => location.reload();
-  waiting.postMessage('activate');
-}
-
 globalThis.stickpump = {
   worker,
   loadAssets,
@@ -300,7 +280,5 @@ globalThis.stickpump = {
   commitRestore: () => db('commitRestore'),
 
   persist: async () => !!(await navigator.storage?.persist?.()),
-  findUpdate,
-  applyUpdate,
   reload: () => location.reload(),
 };

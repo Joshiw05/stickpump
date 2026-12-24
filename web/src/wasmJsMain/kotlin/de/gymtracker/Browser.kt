@@ -55,8 +55,6 @@ internal external interface StickpumpJs : JsAny {
     fun commitRestore(): Promise<JsAny?>
 
     fun persist(): Promise<JsBoolean>
-    fun findUpdate(): Promise<JsString?>
-    fun applyUpdate(): Promise<JsAny?>
     fun reload()
 }
 
