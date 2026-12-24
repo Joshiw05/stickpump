@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.1.3", listOf(
+            tr("Web-App: Sicherungen, CSV-Dateien, Pläne, Fotos und Videos lassen sich jetzt auch auf dem iPhone auswählen", "Web app: backups, CSV files, plans, photos and videos can now be chosen on the iPhone too"),
+            tr("Web-App: Beim Einlesen steht der Stand auf der Seite, Fehler nennen den Grund", "Web app: reading a file shows its status, errors name the reason"),
+        )),
         ReleaseNote("5.1.2", listOf(
             tr("Web-App: startet jetzt auch mit iOS 27.2, dort blieb die Seite weiß", "Web app: now also starts on iOS 27.2, where the page stayed white"),
             tr("Web-App: Startfehler zeigen eine Meldung mit „Neu laden“", "Web app: start errors show a message with “Reload”"),

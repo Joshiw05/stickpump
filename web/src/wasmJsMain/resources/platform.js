@@ -103,14 +103,29 @@ async function save(file) {
   );
 }
 
-/** Dateiauswahl. Null bei Abbruch. */
+let closePick = () => {};
+
+/**
+ * Dateiauswahl. Das Feld hängt in der Seite, bis die Datei da ist: WebKit räumt ein loses Feld weg, während auf dem iPhone die
+ * Dateien-App offen ist, und die Auswahl geht ohne Meldung verloren. Ein Abbruch beendet das Warten nicht, weil iOS ihn auch
+ * beim Wechsel vom Menü zur Dateien-App melden könnte. Null gibt es erst, wenn eine neue Auswahl die alte ablöst.
+ */
 const pick = (accept) => new Promise((resolve) => {
+  closePick();
   const input = document.createElement('input');
   input.type = 'file';
+  input.className = 'pick';
+  input.tabIndex = -1;
+  input.setAttribute('aria-hidden', 'true');
   // iOS graut Dateien mit unbekannten Endungen aus, wenn hier ein Typ steht. Nur Videos und Bilder lassen sich sinnvoll eingrenzen.
   if (/^(video|image)\//.test(accept)) input.accept = accept;
-  input.onchange = () => resolve(input.files[0] ?? null);
-  input.oncancel = () => resolve(null);
+  const done = (file) => { input.remove(); closePick = () => {}; resolve(file); };
+  closePick = () => done(null);
+  // Manche Fassungen melden nur `input`, andere nur `change`.
+  const chosen = () => { if (input.files[0]) done(input.files[0]); };
+  input.addEventListener('input', chosen);
+  input.addEventListener('change', chosen);
+  document.body.append(input);
   input.click();
 });
 
@@ -119,9 +134,7 @@ const pick = (accept) => new Promise((resolve) => {
 const VIDEOS = 'stickpump-videos';
 const videoKey = (uri) => '/videos/' + encodeURIComponent(uri.slice('video:'.length));
 
-async function pickVideo() {
-  const file = await pick('video/*');
-  if (!file) return null;
+async function keepVideo(file) {
   const uri = 'video:' + crypto.randomUUID();
   await (await caches.open(VIDEOS)).put(videoKey(uri), new Response(file, { headers: { 'Content-Type': file.type || 'video/mp4' } }));
   return uri;
@@ -252,9 +265,7 @@ async function loadAssets(names) {
 }
 
 /** Foto aus der Galerie, auf 1600 Pixel verkleinert, als JPEG in Base64. Das Neuzeichnen entfernt auch Ort und Kameradaten. */
-async function pickPhoto() {
-  const file = await pick('image/*');
-  if (!file) return null;
+async function readPhoto(file) {
   const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
   const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
   const canvas = document.createElement('canvas');
@@ -284,10 +295,11 @@ globalThis.stickpump = {
   saveText: (name, mime, text) => save(new File([text], name, { type: mime })),
   pick,
   readText: (file) => file.text(),
-  pickVideo,
+  readBytes: async (file) => new Uint8Array(await file.arrayBuffer()),
+  keepVideo,
   playVideo,
   deleteUnusedVideos,
-  pickPhoto: () => pickPhoto().catch(() => null),
+  readPhoto,
   postJson,
   openLink: (uri) => { window.open(uri, '_blank', 'noopener'); },
 
@@ -309,8 +321,8 @@ globalThis.stickpump = {
   keepSafetyCopy: (name, zip) => db('write', { name, bytes: zip }),
   size: (bytes) => bytes.length,
   /** [limit] prüft Name und entpackte Größe jedes Eintrags und wirft bei Verstoß. */
-  async openBackup(file, limit) {
-    const entries = unzipSync(new Uint8Array(await file.arrayBuffer()), { filter: (f) => { limit(f.name, f.originalSize); return true; } });
+  async openBackup(bytes, limit) {
+    const entries = unzipSync(bytes, { filter: (f) => { limit(f.name, f.originalSize); return true; } });
     return {
       text: (name) => (entries[name] ? strFromU8(entries[name]) : null),
       header: (name) => (entries[name] ? strFromU8(entries[name].subarray(0, 16), true) : null),

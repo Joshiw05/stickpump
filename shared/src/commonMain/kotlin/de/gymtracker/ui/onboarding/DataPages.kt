@@ -1,7 +1,9 @@
 package de.gymtracker.ui.onboarding
 
 import de.gymtracker.core.i18n.tr
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudDownload
@@ -18,6 +20,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.ui.common.OutlinedButton
 import de.gymtracker.ui.common.appViewModel
@@ -194,7 +197,10 @@ internal fun RestoreFilePage(viewModel: SettingsViewModel = appViewModel()) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    if (state is BackupUi.Working) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+    if (state is BackupUi.Working) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        CircularProgressIndicator()
+        Text(tr("Sicherung wird eingelesen …", "Reading the backup …"), style = MaterialTheme.typography.bodyMedium)
+    }
     when (val s = state) {
         is BackupUi.Failed -> MessageDialog(tr("Hat nicht geklappt", "That did not work"), s.message, viewModel::dismissBackupMessage)
         is BackupUi.Restored -> androidx.compose.material3.AlertDialog(
