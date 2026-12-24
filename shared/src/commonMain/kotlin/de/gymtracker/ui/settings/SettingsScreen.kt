@@ -113,6 +113,7 @@ fun SettingsScreen(
         }
 
         GroupTitle(tr("App", "App"))
+        platform.appInstall?.let { InstallEntry(it) }
         SettingsEntry(
             Icons.Filled.Settings,
             tr("Allgemein und Einheit", "General and unit"),
@@ -157,7 +158,7 @@ private fun GroupTitle(text: String) {
 }
 
 @Composable
-private fun SettingsEntry(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+internal fun SettingsEntry(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     AppCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp), tint = MaterialTheme.colorScheme.secondary)

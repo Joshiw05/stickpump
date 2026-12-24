@@ -27,7 +27,10 @@ import de.gymtracker.data.nutrition.NetworkException
 import de.gymtracker.data.update.Updater
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsString
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.await
+import de.gymtracker.ui.AppInstall
+import de.gymtracker.ui.InstallWay
 import de.gymtracker.ui.PlatformUi
 import de.gymtracker.ui.settings.AutoBackupViewModel
 import de.gymtracker.ui.training.WorkoutBanner
@@ -57,13 +60,14 @@ internal class WebGraph : AppGraph() {
 }
 
 internal object WebUi : PlatformUi {
-    override val appVersion = APP_VERSION
+    override val appVersion = APP_VERSION.substringBefore('-')
     override val healthService get() = tr("Gesundheitsdienst", "Health service")
     override val healthRevokePath = ""
     override val healthMissingHint get() = tr("Apple gibt Web-Apps keinen Zugriff.", "Apple gives web apps no access.")
     override val folderExamples = "iCloud Drive"
     override val hasUpdater get() = false
     override val updater: Updater = NoUpdater
+    override val appInstall: AppInstall = WebInstall
     override val poster: JsonPoster = WebPoster
     override val canScan get() = stickpump.hasCamera()
     override val hasHealth get() = false
@@ -87,6 +91,22 @@ private object NoHealthGateway : HealthGateway {
     override val permissions = emptySet<String>()
     override suspend fun grantedPermissions() = emptySet<String>()
     override suspend fun read(from: Instant, to: Instant) = emptyList<de.gymtracker.core.health.BodyMetricSample>()
+}
+
+private object WebInstall : AppInstall {
+    private val prefs = LocalStorageStore("webinstall")
+    private fun current() = stickpump.installWay()?.let(InstallWay::valueOf)
+    override val way = MutableStateFlow(current())
+    override val hintDismissed = MutableStateFlow(prefs.getBoolean("dismissed", false))
+
+    init { stickpump.onInstallChange { way.value = current() } }
+
+    override fun dismissHint() {
+        prefs.edit { putBoolean("dismissed", true) }
+        hintDismissed.value = true
+    }
+
+    override fun install() = stickpump.install()
 }
 
 private object WebPoster : JsonPoster {

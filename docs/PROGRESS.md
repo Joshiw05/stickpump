@@ -916,3 +916,8 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
   Workout: Übungen, Gruppe "Training", Gruppe "App". Ernährung (neuer vierter Eintrag in der Leiste): Gruppe "Ernährung", Gruppe "App". Die Version steht unten, alle Abstände sind 12 dp.
 - `MoreScreen` und das Ziel `SETTINGS` entfallen. Die gemeinsamen Unterseiten registriert `sharedSettingsRoutes` für beide Navigationen.
 - Hinweis: Die Sandbox konnte die neuen Abhängigkeiten (Kotlin 2.3.21) nicht von Maven Central laden (404), deshalb ist weder kompiliert noch getestet. Tests angepasst: `NutritionFlowTest`, `EnglishRenderTest`, `AppFlowTest` (iOS).
+
+## Hinweis zur Einrichtung der Web-App (24.12.2026, nach 5.0.0)
+- Bisher erklärte nur das iPhone beim ersten Öffnen das Hinzufügen zum Home-Bildschirm. Jetzt gibt es in jedem Browser eine Karte auf dem Dashboard (wegtippbar) und unter „Mehr“ den Eintrag „Als App installieren“, mit Anleitung für Chrome/Edge (Knopf), Firefox, Safari am Mac, iPhone und Android (Verweis auf die APK).
+- `PlatformUi.appInstall` (nur Web), Bildschirme in `InstallHint.kt`. Als App geöffnet oder in diesem Browser installiert: Beides verschwindet. Firefox und Safari melden eine Installation nicht, dort bleibt der Eintrag im normalen Tab stehen.
+- Web-App zeigt die Version ohne Zusatz („5.0.0 (Beta)“ statt „5.0.0-beta (Beta)“), wie Android. Die installierte Version ist damit auch in den Patchnotes markiert.

@@ -7,6 +7,20 @@ import { zipSync, unzipSync, strToU8, strFromU8 } from './vendor/fflate.js';
 const english = () => document.documentElement.lang === 'en';
 const tr = (de, en) => (english() ? en : de);
 
+// --- Einrichtung als App ---
+
+/** Name aus `InstallWay` (Kotlin). `boot.js` hält das Angebot des Browsers fest, es kommt oft vor dem Start der App. */
+function installWay() {
+  const { app, installed, offer } = window.stickpumpInstall;
+  if (app || installed()) return null;
+  const agent = navigator.userAgent;
+  if (/Android/.test(agent)) return 'ANDROID';
+  if ('standalone' in navigator && navigator.maxTouchPoints > 0) return 'IPHONE';
+  if (offer) return 'PROMPT';
+  if (/Firefox\//.test(agent)) return 'FIREFOX';
+  return /Macintosh.*Safari\//.test(agent) && !/Chrom/.test(agent) ? 'SAFARI_MAC' : 'ADDRESS_BAR';
+}
+
 // --- Datenbank-Worker ---
 
 const worker = new Worker('db-worker.js', { type: 'module' });
@@ -276,6 +290,10 @@ globalThis.stickpump = {
   pickPhoto: () => pickPhoto().catch(() => null),
   postJson,
   openLink: (uri) => { window.open(uri, '_blank', 'noopener'); },
+
+  installWay,
+  onInstallChange: (callback) => addEventListener('stickpump-install', () => callback()),
+  install: () => window.stickpumpInstall.offer?.prompt(),
 
   setAwake: (on) => { wantLock = on; updateLock(); },
   restFinished,

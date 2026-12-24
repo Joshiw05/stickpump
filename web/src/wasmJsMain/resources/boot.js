@@ -127,8 +127,24 @@ function explainInstall() {
   box.hidden = false;
 }
 
-const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const standalone = navigator.standalone === true || ['standalone', 'minimal-ui', 'window-controls-overlay'].some((mode) => matchMedia(`(display-mode: ${mode})`).matches);
 const appleTouch = 'standalone' in navigator && navigator.maxTouchPoints > 0;
+
+// Chrome und Edge bieten die Installation nur an, solange die App fehlt. Wer sie wieder entfernt, bekommt den Hinweis also zurück.
+const INSTALLED = 'stickpump-installed';
+const install = { app: standalone, offer: null, installed: () => localStorage.getItem(INSTALLED) === '1' };
+window.stickpumpInstall = install;
+if (standalone && 'onbeforeinstallprompt' in window) localStorage.setItem(INSTALLED, '1'); // gilt auch für den normalen Tab im selben Browser
+window.addEventListener('beforeinstallprompt', (event) => {
+  install.offer = event;
+  localStorage.removeItem(INSTALLED);
+  window.dispatchEvent(new Event('stickpump-install'));
+});
+window.addEventListener('appinstalled', () => {
+  install.offer = null;
+  localStorage.setItem(INSTALLED, '1');
+  window.dispatchEvent(new Event('stickpump-install'));
+});
 
 if (!window.isSecureContext) location.replace(location.href.replace(/^http:/, 'https:')); // ohne HTTPS kein Speicher und kein Offline-Start
 else if (!modern() || !navigator.storage?.getDirectory) fail(tr('Stickpump braucht mindestens iOS 18.2 oder einen aktuellen Browser.', 'Stickpump needs iOS 18.2 or later, or a current browser.'));
