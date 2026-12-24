@@ -90,3 +90,10 @@ main.wide{max-width:none}
 img.pp{max-width:100%;height:auto;border-radius:22px;border:1px solid #2c2c2c}
 
 h1{overflow-wrap:anywhere}@media(max-width:480px){h1{font-size:2rem}}
+
+.pan{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x proximity;border-radius:22px;background:#111;outline-offset:4px}.pan img{flex:none;height:440px;width:auto;display:block;scroll-snap-align:start}
+.pbtn{display:none;gap:10px;margin:12px 0 0}.pbtn button{background:#262626;color:var(--text);border:0;border-radius:12px;width:48px;height:44px;font-size:1.6rem;cursor:pointer}.pbtn button:hover{background:#333}
+@media(min-width:761px){.pan img{height:560px}.pbtn{display:flex}}@media(min-width:1100px){.pan img{height:640px}}@media(min-width:1600px){.pan img{height:720px}}
+
+@media(max-width:410px){#ph{zoom:.92}}
+@media(max-width:410px){.demo{width:auto!important;max-width:100%}.hero{grid-template-columns:minmax(0,1fr)}}@media(max-width:380px){#ph{zoom:.8}}
