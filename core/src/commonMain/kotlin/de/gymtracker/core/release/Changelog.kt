@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("4.7.2", listOf(
+            tr("Englisch: Die Ausführungshinweise der Geräte (Hoist, Hammer Strength, Gym80) gibt es auf Englisch", "English: the how-to steps of the machines (Hoist, Hammer Strength, Gym80) are available in English"),
+            tr("iPhone: Die Texte der Berechtigungen für Kamera und Health stehen auf Deutsch und Englisch", "iPhone: the permission texts for camera and Health are available in German and English"),
+        )),
         ReleaseNote("4.7.1", listOf(
             tr("Englisch: Alle Texte folgen jetzt der Sprache der App, auch wenn das Handy auf Deutsch steht (Dashboard, Mehr, Training starten, Kalender, laufendes Training, Menüs und Dialoge)", "English: all texts now follow the app language, even when the phone is set to German (dashboard, more, start workout, calendar, running workout, menus and dialogs)"),
             tr("Wochentage in Kürzeln, Benachrichtigungen des Pausentimers und die Uhr-App folgen der App-Sprache; die Uhr übernimmt sie vom Handy", "Weekday abbreviations, rest timer notifications and the watch app follow the app language; the watch takes it from the phone"),
