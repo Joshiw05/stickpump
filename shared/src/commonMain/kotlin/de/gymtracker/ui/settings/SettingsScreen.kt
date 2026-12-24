@@ -218,7 +218,7 @@ internal fun Stepper(
     minusEnabled: Boolean = true,
     plusEnabled: Boolean = true,
 ) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         IconButton(onClick = onMinus, enabled = minusEnabled) {
             Icon(Icons.Filled.Remove, tr("$label verringern", "Decrease $label"))
