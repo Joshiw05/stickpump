@@ -59,6 +59,6 @@ img.pp{border-radius:var(--space-lg)}
 .buy .fbuy{margin-inline:0}
 .buy h2,.buy p{margin-inline:0}
 .try .demo{justify-self:end}
-.try .note{text-align:left}
+.try .note{text-align:center}
 .fgrid article:last-child:nth-child(odd){grid-column:1/-1}
 .fgrid p{max-width:46ch}
