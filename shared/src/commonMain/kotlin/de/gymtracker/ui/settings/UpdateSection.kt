@@ -26,6 +26,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
+import de.gymtracker.core.release.ReleaseText
 import de.gymtracker.core.release.RemoteRelease
 import de.gymtracker.ui.common.StickSwitch
 import androidx.compose.foundation.layout.Row
@@ -41,6 +42,14 @@ import androidx.compose.ui.Modifier
 import de.gymtracker.LocalAppGraph
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import de.gymtracker.core.release.Changelog
 import de.gymtracker.core.release.ReleaseChannel
@@ -89,6 +98,32 @@ fun UpdateInstallBlock(release: RemoteRelease) {
     )
 }
 
+/** Release-Text von GitHub, ohne die Markdown-Zeichen und mit antippbaren Links. */
+@Composable
+fun ReleaseNotes(markdown: String) {
+    val linkStyle = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        ReleaseText.parse(markdown).forEach { line ->
+            val text = buildAnnotatedString {
+                line.spans.forEach { span ->
+                    val url = span.url
+                    withStyle(SpanStyle(fontWeight = if (span.bold) FontWeight.Bold else null)) {
+                        if (url != null) withLink(LinkAnnotation.Url(url, linkStyle)) { append(span.text) } else append(span.text)
+                    }
+                }
+            }
+            when {
+                line.heading -> Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+                line.bullet -> Row {
+                    Text("•  ", style = MaterialTheme.typography.bodySmall)
+                    Text(text, style = MaterialTheme.typography.bodySmall)
+                }
+                else -> Text(text, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
 /** Prüft auf Tastendruck bei GitHub nach einer neuen Version. Unter Android zusätzlich einmal beim Start (abschaltbar). */
 @Composable
 fun UpdateSection() {
@@ -114,7 +149,7 @@ fun UpdateSection() {
     when (val st = status) {
         is UpdateStatus.Available -> {
             Text(tr("Neue Version ${st.release.version} verfügbar (installiert: ${st.current}).", "New version ${st.release.version} available (installed: ${st.current})."))
-            if (st.release.notes.isNotBlank()) Text(st.release.notes.take(600), style = MaterialTheme.typography.bodySmall)
+            ReleaseNotes(st.release.notes)
             UpdateInstallBlock(st.release)
         }
         is UpdateStatus.UpToDate -> Text(tr("Du hast die neueste Version.", "You have the latest version."))
@@ -171,7 +206,7 @@ fun StartupUpdatePrompt() {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(tr("Installiert ist ${a.current}.", "You have ${a.current} installed."), style = MaterialTheme.typography.bodySmall)
-                if (a.release.notes.isNotBlank()) Text(a.release.notes.take(600), style = MaterialTheme.typography.bodySmall)
+                ReleaseNotes(a.release.notes)
                 UpdateInstallBlock(a.release)
             }
         },
