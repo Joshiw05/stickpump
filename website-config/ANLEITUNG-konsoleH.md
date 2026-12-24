@@ -16,13 +16,10 @@ Produktübersicht > Domain `stickpump.de` wählen > links **SSL/HTTPS**.
 
 Hetzner-Anleitungen: [SSL-Guide](https://docs.hetzner.com/de/managed/ssl/ssl-guide), [SSL-Accounts](https://docs.hetzner.com/de/managed/ssl/ssl-accounts).
 
-## 3. Postfächer anlegen
-Domain `stickpump.de` wählen > links **E-Mail > Mailboxen**. Lege diese drei Postfächer an, mit je eigenem Passwort, das du selbst wählst und im Passwortmanager speicherst:
-- `support@stickpump.de`
-- `datenschutz@stickpump.de`
-- `kontakt@stickpump.de` (bekommt auch die Nachrichten aus dem Kontaktformular)
+## 3. Postfach und Catch-all
+Domain `stickpump.de` wählen > links **E-Mail > Mailboxen**. Die Mailbox `support@stickpump.de` gibt es schon. Ein Klick auf **Catchall verwalten** stellt ein, dass alle anderen Adressen der Domain dort landen. Dann kommen `datenschutz@`, `kontakt@` und die Nachrichten aus dem Kontaktformular in diesem einen Postfach an. Passwörter wählst du selbst und speicherst sie im Passwortmanager.
 
-Wenn du nicht drei Postfächer lesen willst, richte bei Hetzner eine Weiterleitung auf dein privates Postfach ein. Wichtig: Das Impressum nennt `kontakt@`, du musst ihn also regelmäßig lesen.
+Wichtig: Das Impressum nennt `kontakt@`, du musst das Postfach also regelmäßig lesen.
 
 ## 4. PHP-Version prüfen
 Hosting-Menü links **PHP**: Eine aktuelle Version (8.1 oder neuer) einstellen. Das Kontaktformular braucht das.
@@ -32,8 +29,8 @@ Hosting-Menü links **(S)FTP/SSH** für die Zugangsdaten. Hochladen per **WebFTP
 1. ZIP auf dem Computer entpacken.
 2. Den **Inhalt** von `public_html/` in das Webverzeichnis der Domain legen (`public_html` im Hosting). `index.html` muss direkt darin liegen. Die versteckte Datei `.htaccess` muss mit hoch.
 3. **Kontaktformular einrichten:** `stickpump-config.example.php` kopieren, in `stickpump-config.php` umbenennen und **eine Ebene über `public_html`** ablegen (im Home-Verzeichnis, nicht im Webordner). Darin eintragen:
-   - `to`: `kontakt@stickpump.de`
-   - `from`: `kontakt@stickpump.de`
+   - `to`: `support@stickpump.de`
+   - `from`: `support@stickpump.de`
    - `secret`: mindestens 32 zufällige Zeichen, zum Beispiel aus dem Passwortgenerator deines Passwortmanagers. Nur in dieser Datei, nie weitergeben.
    - `dry_run_file`: `null` lassen.
 
