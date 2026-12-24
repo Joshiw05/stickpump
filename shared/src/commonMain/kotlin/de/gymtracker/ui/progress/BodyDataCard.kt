@@ -41,7 +41,7 @@ fun BodyDataCard(vm: BodyDataViewModel = appViewModel()) {
     val unit = LocalWeightUnit.current
     val health = LocalAppGraph.current.platform.healthService
     fun source(e: BodyMetricEntity) =
-        (if (e.source == MetricSource.HEALTH_CONNECT) health else "manuell") + ", " + Instant.fromEpochMilliseconds(e.timestampMs).formatDate()
+        (if (e.source == MetricSource.HEALTH_CONNECT) health else tr("manuell", "manual")) + ", " + Instant.fromEpochMilliseconds(e.timestampMs).formatDate()
     AppCard(Modifier.fillMaxWidth()) {
         Column {
             Text(tr("Körperdaten", "Body data"), style = MaterialTheme.typography.titleMedium)

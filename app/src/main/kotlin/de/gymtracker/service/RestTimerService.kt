@@ -19,6 +19,7 @@ import androidx.core.app.NotificationCompat
 import de.gymtracker.AppState
 import de.gymtracker.MainActivity
 import de.gymtracker.R
+import de.gymtracker.data.settings.withAppLanguage
 
 /**
  * Foreground-Service für das laufende Training: dauerhafte Benachrichtigung mit aktueller Übung und nächstem Satz.
@@ -27,6 +28,11 @@ import de.gymtracker.R
  * ViewModel die Rückmeldung, damit nichts doppelt vibriert. Antippen öffnet das laufende Training.
  */
 class RestTimerService : Service() {
+    /** Benachrichtigungen folgen der App-Sprache, nicht der des Geräts. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.withAppLanguage())
+    }
+
 
     private val handler = Handler(Looper.getMainLooper())
     private var endAtMs = 0L

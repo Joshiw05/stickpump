@@ -352,7 +352,7 @@ internal fun TrendCard(
                 Box(Modifier.size(width = 16.dp, height = 10.dp)) {
                     Canvas(Modifier.fillMaxSize()) { drawLine(avgColor, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 3.dp.toPx()) }
                 }
-                Text("7-Tage-Schnitt", style = MaterialTheme.typography.labelSmall)
+                Text(tr("7-Tage-Schnitt", "7-day average"), style = MaterialTheme.typography.labelSmall)
             }
         }
     }

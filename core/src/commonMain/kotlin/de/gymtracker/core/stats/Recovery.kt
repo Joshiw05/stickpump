@@ -10,7 +10,7 @@ data class RecoverySet(val muscle: Muscle, val weight: Double, val atMs: Long)
 enum class RecoveryStatus(val label: String, val rank: Int) {
     FATIGUED(tr("ermüdet", "fatigued"), 3),
     RECOVERING(tr("teilweise erholt", "partially recovered"), 2),
-    RECOVERED("erholt", 1),
+    RECOVERED(tr("erholt", "recovered"), 1),
     UNTRAINED(tr("in 7 Tagen nicht trainiert", "not trained in 7 days"), 0),
 }
 

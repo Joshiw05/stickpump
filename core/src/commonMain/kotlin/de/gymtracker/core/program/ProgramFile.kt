@@ -64,7 +64,7 @@ object ProgramFileValidator {
             week.days.forEachIndexed { d, day ->
                 if (day.name.isBlank()) errors += tr("Woche ${w + 1}, Tag ${d + 1}: Name fehlt", "Week ${w + 1}, day ${d + 1}: name missing")
                 day.exercises.forEachIndexed { e, ex ->
-                    val where = "Woche ${w + 1}, ${day.name.ifBlank { "Tag ${d + 1}" }}, Übung ${e + 1}"
+                    val where = tr("Woche ${w + 1}, ${day.name.ifBlank { "Tag ${d + 1}" }}, Übung ${e + 1}", "Week ${w + 1}, ${day.name.ifBlank { "day ${d + 1}" }}, exercise ${e + 1}")
                     if (ex.exercise.name.isBlank()) errors += tr("$where: Übungsname fehlt", "$where: exercise name missing")
                     if (ex.restSeconds < 0 || ex.restSeconds > 3600) errors += tr("$where: Pause außerhalb 0..3600 s", "$where: rest outside 0..3600 s")
                     if (ex.sets.isEmpty()) errors += tr("$where: keine Sätze", "$where: no sets")

@@ -114,7 +114,7 @@ class WatchSync(
             ),
         )
         return content.copy(
-            appVersion = appVersion, unit = s.unit, showRir = s.showRir, restSeconds = s.restSeconds, warmupRestSeconds = s.warmupRestSeconds,
+            appVersion = appVersion, language = de.gymtracker.core.i18n.AppLocale.language.tag, unit = s.unit, showRir = s.showRir, restSeconds = s.restSeconds, warmupRestSeconds = s.warmupRestSeconds,
             applied = ids,
         )
     }

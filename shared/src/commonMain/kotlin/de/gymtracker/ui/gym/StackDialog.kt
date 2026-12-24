@@ -65,7 +65,7 @@ fun StackDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(min, { min = it }, label = { Text("Min (${unit.symbol})") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    OutlinedTextField(min, { min = it }, label = { Text(tr("Min (${unit.symbol})", "Min (${unit.symbol})")) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                     OutlinedTextField(max, { max = it }, label = { Text("Max (${unit.symbol})") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                 }
                 OutlinedTextField(step, { step = it }, label = { Text(tr("Schritt (${unit.symbol})", "Step (${unit.symbol})")) }, singleLine = true, keyboardOptions = num, modifier = Modifier.fillMaxWidth())

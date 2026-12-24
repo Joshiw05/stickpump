@@ -2,6 +2,8 @@ package de.gymtracker.wear
 
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import de.gymtracker.core.i18n.AppLanguage
+import de.gymtracker.core.i18n.AppLocale
 import de.gymtracker.core.watch.VitalsRecorder
 import de.gymtracker.core.watch.WatchClient
 import de.gymtracker.core.watch.WatchCodec
@@ -45,7 +47,11 @@ class WatchStore(private val prefs: SharedPreferences, private val push: (WatchO
         sendFinishedRecording()
     }
 
-    fun received(state: WatchState) = update { it.received(state) }
+    fun received(state: WatchState) {
+        // Die Uhr zeigt die Sprache der Handy-App; wer nichts mitschickt (ältere App), behält die Uhrsprache.
+        state.language.takeIf { it.isNotEmpty() }?.let { AppLocale.language = AppLanguage.fromTag(it) }
+        update { it.received(state) }
+    }
 
     // Pulsaufzeichnung
 

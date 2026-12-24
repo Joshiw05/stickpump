@@ -12,7 +12,8 @@ class WearApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // Die Uhr hat keine eigene Sprachwahl und folgt der Sprache der Uhr.
-        AppLocale.language = AppLanguage.fromTag(Locale.getDefault().language)
+        // Die Uhr hat keine eigene Sprachwahl: Sie folgt der Handy-App (zuletzt empfangener Stand), sonst der Sprache der Uhr.
+        AppLocale.language = store.client.value.snapshot?.language?.takeIf { it.isNotEmpty() }?.let(AppLanguage::fromTag)
+            ?: AppLanguage.fromTag(Locale.getDefault().language)
     }
 }

@@ -63,13 +63,13 @@ object WeekdaySchedule {
     }
 
     fun shortLabel(d: DayOfWeek): String = when (d) {
-        DayOfWeek.MONDAY -> "Mo"
-        DayOfWeek.TUESDAY -> "Di"
-        DayOfWeek.WEDNESDAY -> "Mi"
-        DayOfWeek.THURSDAY -> "Do"
-        DayOfWeek.FRIDAY -> "Fr"
-        DayOfWeek.SATURDAY -> "Sa"
-        DayOfWeek.SUNDAY -> "So"
+        DayOfWeek.MONDAY -> tr("Mo", "Mon")
+        DayOfWeek.TUESDAY -> tr("Di", "Tue")
+        DayOfWeek.WEDNESDAY -> tr("Mi", "Wed")
+        DayOfWeek.THURSDAY -> tr("Do", "Thu")
+        DayOfWeek.FRIDAY -> tr("Fr", "Fri")
+        DayOfWeek.SATURDAY -> tr("Sa", "Sat")
+        DayOfWeek.SUNDAY -> tr("So", "Sun")
     }
 
     fun longLabel(d: DayOfWeek): String = when (d) {
