@@ -203,3 +203,55 @@ function build_off_image_fields(array $d, string $user, string $password, string
         'app_uuid' => substr(hash_hmac('sha256', $d['uuid'], $salt), 0, 32),
     ];
 }
+
+const CONFIG_NAME = 'stickpump-private/share-food.config.php';
+
+/** Mögliche Orte der Konfiguration, alle außerhalb des Webordners. Der erste lesbare gewinnt. */
+function share_config_candidates(): array
+{
+    $c = [];
+    if (($env = getenv('STICKPUMP_SHARE_CONFIG')) !== false && $env !== '') {
+        $c[] = $env;
+    }
+    $docRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
+    if ($docRoot !== '') {
+        $c[] = dirname(rtrim($docRoot, '/')) . '/' . CONFIG_NAME;
+        if (($real = realpath($docRoot)) !== false) {
+            $c[] = dirname($real) . '/' . CONFIG_NAME;
+        }
+    }
+    $c[] = dirname(__DIR__, 2) . '/' . CONFIG_NAME;
+    if (($home = getenv('HOME')) !== false && $home !== '') {
+        $c[] = rtrim($home, '/') . '/' . CONFIG_NAME;
+    }
+    return array_values(array_unique($c));
+}
+
+/**
+ * Wählt die erste lesbare Konfigurationsdatei, die nicht im Webordner liegt.
+ * @return array{file: ?string, reason: ?string} reason: config_not_found | config_unreadable | config_in_webroot
+ */
+function find_config_file(array $candidates, ?string $docRoot = null): array
+{
+    $docRoot ??= $_SERVER['DOCUMENT_ROOT'] ?? '';
+    $webRoots = array_filter([$docRoot !== '' ? realpath($docRoot) : false, realpath(__DIR__)]);
+    $reason = 'config_not_found';
+    foreach ($candidates as $f) {
+        if (!is_file($f)) {
+            continue;
+        }
+        if (!is_readable($f)) {
+            $reason = 'config_unreadable';
+            continue;
+        }
+        $real = realpath($f) ?: $f;
+        foreach ($webRoots as $root) {
+            if (str_starts_with($real, rtrim($root, '/') . '/')) {
+                $reason = 'config_in_webroot';
+                continue 2;
+            }
+        }
+        return ['file' => $f, 'reason' => null];
+    }
+    return ['file' => null, 'reason' => $reason];
+}

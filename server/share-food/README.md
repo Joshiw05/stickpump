@@ -42,10 +42,24 @@ CORS: nur `https://app.stickpump.de` (Preflight `OPTIONS` wird beantwortet). And
 3. **Dateien hochladen** (FTP/SFTP, Hetzner KonsoleH → Webspace):
    - `share-food.php` und `share-food-lib.php` nach `public_html/api/`.
    - `config.sample.php` **außerhalb** von `public_html` als `stickpump-private/share-food.config.php` (ein Ordner oberhalb von `public_html`, neben ihm).
-4. **Zugangsdaten eintragen:** Öffne die Konfigurationsdatei direkt auf dem Server im Editor von KonsoleH oder per SFTP, trage `off_user`, `off_password` und einen Zufallswert für `salt` ein (erzeugen mit `php -r "echo bin2hex(random_bytes(24));"` oder einem Passwortmanager). **Das Passwort nie in den Chat, ins Repo oder in eine E-Mail schreiben.**
+4. **Zugangsdaten eintragen:** Öffne die Konfigurationsdatei direkt auf dem Server im Editor von KonsoleH oder per SFTP, trage `off_user` (Benutzername, keine E-Mail-Adresse), `off_password` und einen Zufallswert für `salt` ein (erzeugen mit `php -r "echo bin2hex(random_bytes(24));"` oder einem Passwortmanager). **Das Passwort nie in den Chat, ins Repo oder in eine E-Mail schreiben.**
 5. **Test:** `environment` bleibt zuerst `'test'`. Dann nutzt der Vermittler den Testserver (mit dem Testkonto bei `off_user`/`off_password`). Sende ein Beispielprodukt aus einer Testversion der App und prüfe `status: created`. Erst danach `'environment' => 'live'` und das echte App-Konto eintragen.
 6. **Prüfen, dass die Konfiguration nicht abrufbar ist:** `https://stickpump.de/stickpump-private/share-food.config.php` muss 404 liefern.
 7. **Notbremse:** Lege per SFTP die Datei `stickpump-private/share-food-data/DISABLED` an, dann antwortet der Vermittler sofort mit `disabled`.
+
+## Fehlersuche
+
+Die Antwort bei 503 enthält ein Feld `reason` (nie Pfade oder Zugangsdaten):
+
+| reason | Bedeutung |
+|---|---|
+| `config_not_found` | Die Konfigurationsdatei wurde an keinem der erwarteten Orte gefunden. Sie muss `stickpump-private/share-food.config.php` heißen und im selben Ordner liegen wie `public_html` (nicht darin). Gesucht wird neben `DOCUMENT_ROOT`, neben dem echten Pfad des Webordners und unter `$HOME`. |
+| `config_unreadable` | Datei da, aber nicht lesbar: Dateirechte auf 640 oder 644 setzen. |
+| `config_in_webroot` | Die Datei liegt im Webordner und wird bewusst nicht benutzt. |
+| `config_invalid` | Die Datei liefert kein Array (Tippfehler, `return [` fehlt, `<?php` fehlt). |
+| `switched_off` | `enabled` steht auf `false` oder die Datei `DISABLED` existiert. |
+
+`off_user` ist der **Benutzername** des Open-Food-Facts-Kontos, nicht die E-Mail-Adresse (API-Doku: „user_id is the username of your account. You must not use your email address.“).
 
 ## Lokaler Test
 

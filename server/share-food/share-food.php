@@ -9,10 +9,11 @@ declare(strict_types=1);
 
 require __DIR__ . '/share-food-lib.php';
 
-function reply(int $code, string $status, string $message): never
+function reply(int $code, string $status, string $message, ?string $reason = null): never
 {
     http_response_code($code);
-    echo json_encode(['status' => $status, 'message' => $message], JSON_UNESCAPED_UNICODE);
+    // $reason (z. B. config_not_found) hilft bei der Einrichtung und enthält nie Pfade oder Zugangsdaten.
+    echo json_encode($reason === null ? ['status' => $status, 'message' => $message] : ['status' => $status, 'reason' => $reason, 'message' => $message], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -59,10 +60,20 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
-$configFile = getenv('STICKPUMP_SHARE_CONFIG') ?: dirname(__DIR__, 2) . '/stickpump-private/share-food.config.php';
-$cfg = is_file($configFile) ? require $configFile : null;
+// Die Konfiguration liegt außerhalb des Webordners. Bei Hetzner zeigt __DIR__ oft auf den echten Pfad hinter einem
+// Link (z. B. /usr/www/users/<name>/api), das Home-Verzeichnis ist dann über DOCUMENT_ROOT oder HOME zu finden.
+$found = find_config_file(share_config_candidates());
+if ($found['file'] === null) {
+    reply(503, 'disabled', 'Teilen ist gerade nicht eingerichtet.', $found['reason']);
+}
+$configFile = $found['file'];
+try {
+    $cfg = require $configFile;
+} catch (Throwable $e) {
+    $cfg = null;
+}
 if (!is_array($cfg)) {
-    reply(503, 'disabled', 'Teilen ist gerade nicht verfügbar. Bitte später erneut senden.');
+    reply(503, 'disabled', 'Die Einrichtung von Teilen ist fehlerhaft.', 'config_invalid');
 }
 $cfg += [
     'enabled' => true, 'environment' => 'test', 'allowed_origins' => ['https://app.stickpump.de'],
@@ -94,7 +105,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 // Abschalter: enabled=false in der Konfiguration oder eine Datei DISABLED im Datenordner.
 $dataDir = (string) $cfg['data_dir'];
 if (!$cfg['enabled'] || is_file($dataDir . '/DISABLED')) {
-    reply(503, 'disabled', 'Teilen ist gerade nicht verfügbar. Bitte später erneut senden.');
+    reply(503, 'disabled', 'Teilen ist gerade nicht verfügbar. Bitte später erneut senden.', 'switched_off');
 }
 
 if (!str_starts_with(strtolower($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json')) {

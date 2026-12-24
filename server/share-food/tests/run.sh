@@ -46,5 +46,11 @@ r=$(post "$(pbody "$(body $U2 4337182012344 Skyr)" "bm90IGEganBlZw==")"); check 
 for i in 1 2 3 4; do post "$(body $U3 4337182012344 Skyr)" >/dev/null; done
 r=$(post "$(body $U3 4337182012344 Skyr)"); check "Limit je ID" 429 "${r##* }"
 # Abschalter
-touch "$T/data/DISABLED"; r=$(post "$(body $U2 4337182012344 Skyr)"); check "Abschalter" 503 "${r##* }"
+touch "$T/data/DISABLED"; r=$(post "$(body $U2 4337182012344 Skyr)"); check "Abschalter" 503 "${r##* }"; case "$r" in *'"reason":"switched_off"'*) echo "ok   abgeschaltet erkennbar";; *) echo "FAIL reason: $r"; fail=1;; esac
+# Konfiguration fehlt: unterscheidbar von "abgeschaltet", ohne Pfade in der Antwort
+kill %2 2>/dev/null; sleep 0.3
+HOME=$T/nohome STICKPUMP_SHARE_CONFIG=$T/nope.php php -S 127.0.0.1:8992 share-food.php >/dev/null 2>&1 &
+sleep 1; r=$(curl -s -w ' %{http_code}' -H 'Content-Type: application/json' -d '{"v":1}' http://127.0.0.1:8992)
+case "$r" in *'"reason":"config_not_found"'*503) echo "ok   fehlende Konfiguration erkennbar";; *) echo "FAIL ohne Config: $r"; fail=1;; esac
+case "$r" in */*home*|*"$T"*) echo "FAIL Pfad in Antwort"; fail=1;; esac
 exit $fail
