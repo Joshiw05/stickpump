@@ -88,3 +88,5 @@ main.wide{max-width:none}
 .sub{display:inline-block;margin:0 0 8px 4px;padding:14px 4px;color:var(--muted,#aaa);font-size:.9rem;text-decoration:underline}.sub:hover{color:var(--text)}
 
 img.pp{max-width:100%;height:auto;border-radius:22px;border:1px solid #2c2c2c}
+
+h1{overflow-wrap:anywhere}@media(max-width:480px){h1{font-size:2rem}}
