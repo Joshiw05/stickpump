@@ -37,6 +37,7 @@ import de.gymtracker.data.seed.ExerciseSeeder
 import de.gymtracker.data.settings.InstallStore
 import de.gymtracker.data.settings.OnboardingStore
 import de.gymtracker.data.settings.SettingsStore
+import de.gymtracker.data.settings.SupportStore
 import de.gymtracker.data.settings.WeekdayStore
 import de.gymtracker.data.stats.ProfileStore
 import de.gymtracker.data.stats.StatsRepository
@@ -110,6 +111,7 @@ abstract class AppGraph {
     protected open suspend fun wipe() = Unit
 
     val settings by lazy { SettingsStore(prefs(SettingsStore.PREFS)) }
+    val support by lazy { SupportStore(prefs(SupportStore.PREFS)) }
     val onboarding by lazy { OnboardingStore(prefs(OnboardingStore.PREFS)) }
     val weekdays by lazy { WeekdayStore(prefs(WeekdayStore.PREFS)) }
     val profile by lazy { ProfileStore(prefs(ProfileStore.PREFS)) }
@@ -178,6 +180,7 @@ abstract class AppGraph {
         initializer { HealthViewModel(healthSync, healthSettings, profile, healthWorkouts, platform.healthService) }
         initializer { SettingsViewModel(settings, backup, csv, nutrition, foods) }
         initializer { CustomFoodsViewModel(foods) }
+        initializer { de.gymtracker.ui.settings.SupportViewModel(support) }
         initializer { GymsViewModel(gyms) }
         initializer { GymEditViewModel(createSavedStateHandle(), gyms) }
 
