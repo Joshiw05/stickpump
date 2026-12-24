@@ -20,4 +20,4 @@ $tok = cfg_ok() ? make_token() : '';
 <button class="btn" type="submit"<?= $tok === '' ? ' disabled' : '' ?>>Absenden</button>
 </form>
 </main>
-<footer><span>© 2026 Stickpump</span><span class="fl"><a href="support.html">Support</a><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></span></footer></div><script src="i18n.js"></script></body></html>
+<footer><span>© 2026 Stickpump</span><span class="fl"><a href="vergleich.html">Vergleich</a><a href="support.html">Support</a><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></span></footer></div><script src="i18n.js"></script></body></html>

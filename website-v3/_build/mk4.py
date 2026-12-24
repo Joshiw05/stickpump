@@ -85,6 +85,75 @@ for f in os.listdir(dst):
         x=re.sub(r'<link rel="preload" href="assets/fonts/(is-n|ys|is-i)\.woff2"[^>]*>','',x) if 'rf.woff2' in x else re.sub(r'<link rel="preload" href="assets/fonts/(is-n|is-i)\.woff2"[^>]*>','',x).replace('assets/fonts/ys.woff2','assets/fonts/rf.woff2')
         x=re.sub(r'<p><span class="todo">.*?</span></p>\n?','',x,flags=re.S)
         wr(f,x)
+
+# --- Funktionsvergleich + iPhone-Hinweis
+NOTE_IOS='Auf dem iPhone läuft Stickpump als Web-App, nicht als App aus dem App Store. Einige Funktionen gibt es dort nicht.'
+NOTE_LINK='Zum Funktionsvergleich'
+V_EN={NOTE_IOS:'On the iPhone, Stickpump runs as a web app, not as an App Store app. A few features are not available there.',NOTE_LINK:'See the feature comparison',
+'Funktionsvergleich: Stickpump':'Feature comparison: Stickpump',
+'Android oder iPhone: was geht wo?':'Android or iPhone: what works where?',
+'Auf dem Android-Handy ist Stickpump eine richtige App. Auf dem iPhone läuft sie als Web-App im Browser und auf dem Home-Bildschirm. Sie sieht gleich aus und rechnet gleich. Was ein Browser nicht erlaubt, fehlt dort.':'On Android, Stickpump is a real app. On the iPhone it runs as a web app in the browser and on the Home Screen. It looks the same and calculates the same. What a browser does not allow is missing there.',
+'Funktion':'Feature','Android':'Android','iPhone (Web-App)':'iPhone (web app)','Ja':'Yes','Nein':'No',
+'Training, Pläne, Auswertung, Ernährung und Coach':'Training, plans, analysis, nutrition and coach',
+'Barcode-Scan':'Barcode scan','Ja, mit der Kamera im Browser':'Yes, with the camera in the browser',
+'Ohne Internet nutzbar':'Works offline','Ja, nach dem ersten Laden':'Yes, after the first load',
+'Kein Konto, keine Werbung, kein Tracking':'No account, no ads, no tracking',
+'Sicherung von Hand, Wiederherstellen':'Manual backup and restore','Ja, über das Teilen-Blatt':'Yes, via the share sheet',
+'Automatische Sicherung':'Automatic backup','Direkt mit Google Drive verbinden':'Connect directly to Google Drive',
+'Gesundheitsdaten (Gewicht, Körperzusammensetzung)':'Health data (weight, body composition)','Health Connect':'Health Connect',
+'Schritte im Dashboard':'Steps on the dashboard',
+'Pausen-Timer':'Rest timer','Mitteilung mit Countdown, auch bei geschlossener App':'Notification with countdown, also when the app is closed','Ton, nur bei geöffneter App':'Sound, only while the app is open',
+'Bildschirm bleibt im Training an':'Screen stays on during training',
+'Plan-Datei per Antippen öffnen':'Open a plan file by tapping it','Ja, über „Importieren“ in der App':'Yes, via “Import” in the app',
+'Uhr-App':'Watch app','Wear OS':'Wear OS',
+'Updates':'Updates','Von Hand über die App':'Manually in the app','Automatisch im Hintergrund':'Automatically in the background',
+'Wo die Daten liegen':'Where the data lives','Im Speicher der App':'In the app storage','Im Speicher des Browsers oder Symbols':'In the browser or icon storage',
+'Stand: Dezember 2026. Die Liste wächst mit den Versionen, die Android-App bleibt der volle Umfang.':'As of December 2026. The list changes with new versions; the Android app remains the full scope.',
+'So installierst du Stickpump':'How to install Stickpump'}
+ROWS=[('Training, Pläne, Auswertung, Ernährung und Coach','Ja','Ja'),
+('Barcode-Scan','Ja','Ja, mit der Kamera im Browser'),
+('Ohne Internet nutzbar','Ja','Ja, nach dem ersten Laden'),
+('Kein Konto, keine Werbung, kein Tracking','Ja','Ja'),
+('Sicherung von Hand, Wiederherstellen','Ja','Ja, über das Teilen-Blatt'),
+('Automatische Sicherung','Ja','Nein'),
+('Direkt mit Google Drive verbinden','Ja','Nein'),
+('Gesundheitsdaten (Gewicht, Körperzusammensetzung)','Health Connect','Nein'),
+('Schritte im Dashboard','Health Connect','Nein'),
+('Pausen-Timer','Mitteilung mit Countdown, auch bei geschlossener App','Ton, nur bei geöffneter App'),
+('Bildschirm bleibt im Training an','Ja','Ja'),
+('Plan-Datei per Antippen öffnen','Ja','Ja, über „Importieren“ in der App'),
+('Uhr-App','Wear OS','Nein'),
+('Updates','Von Hand über die App','Automatisch im Hintergrund'),
+('Wo die Daten liegen','Im Speicher der App','Im Speicher des Browsers oder Symbols')]
+# mark: Plan-Datei: iPhone ist "Nein" laut Support-Seite (Antippen öffnet dort den Import nicht)
+ROWS[11]=('Plan-Datei per Antippen öffnen','Ja','Nein, stattdessen „Importieren“ in der App')
+V_EN['Nein, stattdessen „Importieren“ in der App']='No, use “Import” in the app instead'
+sup=rd('support.html')
+pre=sup[:sup.index('<main>')+6]
+pre=pre.replace('<title>Support: Stickpump</title>','<title>Funktionsvergleich: Stickpump</title>').replace('content="Hilfe, häufige Fragen und Kontakt zu Stickpump."','content="Was die Android-App und die Web-App auf dem iPhone können: Funktionsvergleich von Stickpump."')
+post=sup[sup.index('</main>'):]
+tbl=''.join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>' for a,b,c in ROWS)
+V_EN['Was die Android-App und die Web-App auf dem iPhone können: Funktionsvergleich von Stickpump.']='What the Android app and the web app on the iPhone can do: feature comparison of Stickpump.'
+page=(pre+'\n<h1>Android oder iPhone: was geht wo?</h1><p class="lead">Auf dem Android-Handy ist Stickpump eine richtige App. Auf dem iPhone läuft sie als Web-App im Browser und auf dem Home-Bildschirm. Sie sieht gleich aus und rechnet gleich. Was ein Browser nicht erlaubt, fehlt dort.</p>'
+ '<div class="tw"><table class="cmp"><thead><tr><th scope="col">Funktion</th><th scope="col">Android</th><th scope="col">iPhone (Web-App)</th></tr></thead><tbody>'+tbl+'</tbody></table></div>'
+ '<p>Stand: Dezember 2026. Die Liste wächst mit den Versionen, die Android-App bleibt der volle Umfang.</p><p><a class="btn alt" href="installation.html">So installierst du Stickpump</a></p>\n'+post)
+wr('vergleich.html',page)
+# Hinweise
+def ins(f,fn):
+    x=rd(f); y=fn(x); assert y!=x,f; wr(f,y)
+note='<p class="iosnote">'+NOTE_IOS+' <a href="vergleich.html">'+NOTE_LINK+'</a></p>'
+ins('index.html',lambda x:x.replace('<a href="installation.html">So installierst du sie.</a></div>','<a href="installation.html">So installierst du sie.</a></div>'+note,1))
+ins('installation.html',lambda x:x.replace('<h2>iPhone</h2>','<h2>iPhone</h2>'+note,1))
+ins('funktionen.html',lambda x:x.replace('ohne Account.</p>','ohne Account.</p>'+note,1))
+ins('support.html',lambda x:x.replace('<h2>Häufige Fragen</h2>','<h2>Häufige Fragen</h2>'+note,1))
+j=rd('i18n.js'); j=j.replace('var EN={','var EN={'+''.join(json.dumps(k,ensure_ascii=False)+':'+json.dumps(v,ensure_ascii=False)+',' for k,v in V_EN.items()),1); wr('i18n.js',j)
+# Fusszeile: Link Vergleich
+for f in os.listdir(dst):
+    if f.endswith(('.html','.php')):
+        x=rd(f)
+        if '<span class="fl"><a href="support.html">' in x: x=x.replace('<span class="fl"><a href="support.html">','<span class="fl"><a href="vergleich.html">Vergleich</a><a href="support.html">',1); wr(f,x)
+V_EN2={'Vergleich':'Comparison'}
+j=rd('i18n.js'); j=j.replace('var EN={','var EN={'+'"Vergleich":"Comparison",',1); wr('i18n.js',j)
 for f in os.listdir(dst):
     if f.endswith(('.html','.php')):
         x=rd(f)
