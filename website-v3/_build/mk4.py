@@ -81,5 +81,6 @@ for f in os.listdir(dst):
     if f.endswith(('.html','.php')):
         x=rd(f).replace('Young Serif und Instrument Sans','Roboto Flex').replace('<link rel="preload" href="assets/fonts/ys.woff2" as="font" type="font/woff2" crossorigin>','<link rel="preload" href="assets/fonts/rf.woff2" as="font" type="font/woff2" crossorigin>')
         x=re.sub(r'<link rel="preload" href="assets/fonts/(is-n|ys|is-i)\.woff2"[^>]*>','',x) if 'rf.woff2' in x else re.sub(r'<link rel="preload" href="assets/fonts/(is-n|is-i)\.woff2"[^>]*>','',x).replace('assets/fonts/ys.woff2','assets/fonts/rf.woff2')
+        x=re.sub(r'<p><span class="todo">.*?</span></p>\n?','',x,flags=re.S)
         wr(f,x)
 print('built',dst)

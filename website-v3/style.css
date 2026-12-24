@@ -164,3 +164,12 @@ h3{font-weight:600}
 .wrap h1{font-size:clamp(2.5rem,5vw,4.5rem);letter-spacing:-.03em}
 .wrap h2{font-size:clamp(1.75rem,2.6vw,2.25rem);margin-top:var(--space-2xl)}
 img.pp{border-radius:var(--space-lg)}
+
+/* one alignment: everything left, demo on the right edge */
+.buy{text-align:left}
+.buy .fbuy{margin-inline:0}
+.buy h2,.buy p{margin-inline:0}
+.try .demo{justify-self:end}
+.try .note{text-align:left}
+.fgrid article:last-child:nth-child(odd){grid-column:1/-1}
+.fgrid p{max-width:46ch}
