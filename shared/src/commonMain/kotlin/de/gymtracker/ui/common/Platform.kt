@@ -30,6 +30,13 @@ expect fun rememberPickFolder(onDenied: () -> Unit, onPicked: (uri: String, labe
 @Composable
 expect fun rememberPickVideo(onPicked: (uri: String) -> Unit): () -> Unit
 
+/**
+ * Auswahl eines Fotos aus der Galerie. [onPicked] bekommt es als JPEG, auf höchstens 1600 Pixel Kantenlänge verkleinert
+ * (bleibt unter 1 MB). Bei Abbruch oder Fehler wird nichts gemeldet.
+ */
+@Composable
+expect fun rememberPickPhoto(onPicked: (jpeg: ByteArray) -> Unit): () -> Unit
+
 /** Öffnet einen Link oder ein lokales Video in der passenden App. */
 @Composable
 expect fun rememberOpenLink(): (uri: String) -> Unit

@@ -26,6 +26,6 @@ AddType font/ttf .ttf
   Header set Referrer-Policy "no-referrer"
   Header set X-Frame-Options "DENY"
   Header set Permissions-Policy "camera=(self), microphone=(), geolocation=()"
-  # Die App darf nur mit der eigenen Adresse sprechen. wasm-unsafe-eval braucht der Browser zum Übersetzen von WebAssembly.
-  Header set Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  # Die App darf nur mit der eigenen Adresse sprechen, dazu mit dem Vermittler für „Lebensmittel teilen“. wasm-unsafe-eval braucht der Browser zum Übersetzen von WebAssembly.
+  Header set Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://stickpump.de/api/; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 </IfModule>

@@ -181,7 +181,7 @@ class NutritionRenderTest {
             CustomFoodEntity(2, "Omas Linsensuppe", Nutrients(74.0, 4.8, 9.6, 1.7), portionG = 400.0),
             CustomFoodEntity(3, "Proteinriegel Kakao", Nutrients(362.0, 33.0, 31.0, 12.0), barcode = "4001724819806"),
         )
-        CustomFoodsContent(CustomFoodsState(foods, setOf(2)), {}, {}, {}, {}, {})
+        CustomFoodsContent(CustomFoodsState(foods, setOf(2)), {}, {}, {}, {}, {}, {})
     }
 
     @Test

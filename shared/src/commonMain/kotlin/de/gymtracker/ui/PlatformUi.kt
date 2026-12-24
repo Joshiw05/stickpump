@@ -1,6 +1,7 @@
 package de.gymtracker.ui
 
 import androidx.compose.runtime.Composable
+import de.gymtracker.data.nutrition.JsonPoster
 import de.gymtracker.data.update.Updater
 import de.gymtracker.ui.settings.AutoBackupViewModel
 
@@ -36,6 +37,9 @@ interface PlatformUi {
     /** Sucht und installiert der Nutzer Updates selbst? Die Web-App lädt neue Fassungen von allein, dort entfällt der Abschnitt. */
     val hasUpdater: Boolean get() = true
     val updater: Updater
+
+    /** HTTP-POST für "Lebensmittel teilen". Wird nur auf ausdrücklichen Tipp aufgerufen. */
+    val poster: JsonPoster
 
     /** Kamerabild mit [de.gymtracker.ui.nutrition.ScanFrame]. Ohne Erlaubnis erscheint [denied]. */
     @Composable fun BarcodeCamera(active: Boolean, onCode: suspend (String) -> Unit, denied: @Composable (openSettings: () -> Unit) -> Unit)

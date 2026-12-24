@@ -7,12 +7,17 @@ import android.content.ClipData
 import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
@@ -23,6 +28,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val MAX_TEXT_BYTES = 20 * 1024 * 1024
@@ -114,6 +120,32 @@ actual fun rememberPickVideo(onPicked: (uri: String) -> Unit): () -> Unit {
         }
     }
     return { launcher.launch(arrayOf("video/*")) }
+}
+
+@Composable
+actual fun rememberPickPhoto(onPicked: (jpeg: ByteArray) -> Unit): () -> Unit {
+    val resolver = LocalContext.current.contentResolver
+    val scope = rememberCoroutineScope()
+    val result by rememberUpdatedState(onPicked)
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch { withContext(Dispatchers.IO) { runCatching { jpegFrom(resolver, uri) }.getOrNull() }?.let(result) }
+    }
+    return { launcher.launch(arrayOf("image/*")) }
+}
+
+private const val MAX_PHOTO_EDGE = 1600
+
+/** Liest ein Bild verkleinert (Kantenlänge höchstens [MAX_PHOTO_EDGE]) und kodiert es als JPEG. */
+private fun jpegFrom(resolver: ContentResolver, uri: Uri): ByteArray? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_PHOTO_EDGE) sample *= 2
+    val bitmap = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) } ?: return null
+    val scale = MAX_PHOTO_EDGE.toFloat() / maxOf(bitmap.width, bitmap.height)
+    val scaled = if (scale < 1f) Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt().coerceAtLeast(1), (bitmap.height * scale).toInt().coerceAtLeast(1), true) else bitmap
+    return ByteArrayOutputStream().also { scaled.compress(Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray()
 }
 
 @Composable

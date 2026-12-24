@@ -93,8 +93,8 @@ async function save(file) {
 const pick = (accept) => new Promise((resolve) => {
   const input = document.createElement('input');
   input.type = 'file';
-  // iOS graut Dateien mit unbekannten Endungen aus, wenn hier ein Typ steht. Nur Videos lassen sich sinnvoll eingrenzen.
-  if (accept.startsWith('video/')) input.accept = accept;
+  // iOS graut Dateien mit unbekannten Endungen aus, wenn hier ein Typ steht. Nur Videos und Bilder lassen sich sinnvoll eingrenzen.
+  if (/^(video|image)\//.test(accept)) input.accept = accept;
   input.onchange = () => resolve(input.files[0] ?? null);
   input.oncancel = () => resolve(null);
   input.click();
@@ -237,6 +237,29 @@ async function loadAssets(names) {
   }));
 }
 
+/** Foto aus der Galerie, auf 1600 Pixel verkleinert, als JPEG in Base64. Das Neuzeichnen entfernt auch Ort und Kameradaten. */
+async function pickPhoto() {
+  const file = await pick('image/*');
+  if (!file) return null;
+  const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+}
+
+/** Liefert `Statuscode`, Zeilenumbruch und Antwort, oder null ohne Verbindung. */
+async function postJson(url, body) {
+  try {
+    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(60_000) });
+    return response.status + '\n' + await response.text();
+  } catch {
+    return null;
+  }
+}
+
 globalThis.stickpump = {
   worker,
   loadAssets,
@@ -250,6 +273,8 @@ globalThis.stickpump = {
   pickVideo,
   playVideo,
   deleteUnusedVideos,
+  pickPhoto: () => pickPhoto().catch(() => null),
+  postJson,
   openLink: (uri) => { window.open(uri, '_blank', 'noopener'); },
 
   setAwake: (on) => { wantLock = on; updateLock(); },
