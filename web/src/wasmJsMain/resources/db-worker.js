@@ -15,7 +15,7 @@ async function openPool(sqlite3) {
     try {
       return await sqlite3.installOpfsSAHPoolVfs({ directory: '/stickpump-db', initialCapacity: 12, forceReinitIfPreviouslyFailed: true });
     } catch (e) {
-      if (attempt >= 20) throw e;
+      if (attempt >= 60) throw e;
       await new Promise((r) => setTimeout(r, 150));
     }
   }

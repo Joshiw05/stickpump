@@ -30,6 +30,11 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.1.2", listOf(
+            tr("Web-App: startet jetzt auch mit iOS 27.2, dort blieb die Seite weiß", "Web app: now also starts on iOS 27.2, where the page stayed white"),
+            tr("Web-App: Startfehler zeigen eine Meldung mit „Neu laden“", "Web app: start errors show a message with “Reload”"),
+            tr("Web-App: Einrichtung passt auch für Chrome und andere Browser auf dem iPhone", "Web app: setup guide also fits Chrome and other browsers on the iPhone"),
+        )),
         ReleaseNote("5.1.1", listOf(
             tr("Ernährung: ohne großen Plus-Knopf in der Leiste. Eintragen über das Plus an der Mahlzeit", "Nutrition: no large plus button in the bar. Add food with the plus on each meal"),
             tr("Mahlzeiten beginnen alle am gleichen linken Rand, der Pfeil steht rechts neben den Kalorien", "All meals start at the same left edge, the arrow sits to the right of the calories"),

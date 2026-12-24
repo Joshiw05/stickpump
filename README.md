@@ -32,8 +32,8 @@ Du brauchst Android 8 oder neuer.
 ## Installation auf dem iPhone
 Auf dem iPhone läuft Stickpump als Web-App, ohne App Store und ohne Sideloading. Du brauchst iOS 18.2 oder neuer.
 
-1. In Safari **https://app.stickpump.de** öffnen.
-2. Auf **Teilen** tippen (das Quadrat mit dem Pfeil) und **Zum Home-Bildschirm** wählen.
+1. **https://app.stickpump.de** in Safari öffnen. Chrome und andere Browser gehen ab iOS 16.4 genauso.
+2. Auf **Teilen** tippen (das Quadrat mit dem Pfeil, je nach Safari-Ansicht im Menü neben der Adresse) und **Zum Home-Bildschirm** wählen.
 3. Stickpump über das neue Symbol öffnen und der Einrichtung folgen. Danach läuft die App auch ohne Internet.
 
 **Umzug:** Sicherungen aus der Android- und der bisherigen iPhone-App lassen sich in der Einrichtung einlesen.

@@ -6,6 +6,16 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.1.2 Beta (2026-12-24)
+
+Nur die Web-App ändert sich, die Android-App ist gleich geblieben.
+
+Behoben:
+- **iPhone:** Mit iOS 27.2 blieb die Web-App weiß, in Safari und in allen anderen Browsern. Grund ist ein Fehler in Safari, den Stickpump jetzt umgeht.
+- **iPhone:** Nach dem Vor- oder Zurückgehen im Browser startete Stickpump manchmal nicht, weil die alte Seite den Speicher noch festhielt.
+- **Startfehler:** Statt einer leeren Seite erscheint eine Meldung mit „Neu laden“. Der private Modus wird nur noch genannt, wenn er wirklich die Ursache sein kann.
+- **Einrichtung:** Die Anleitung passt jetzt auch für Chrome und andere Browser auf dem iPhone.
+
 ## 5.1.1 Beta (2026-12-24)
 
 Geändert:
