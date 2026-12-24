@@ -25,7 +25,7 @@ internal object IosJsonPoster : JsonPoster {
         require(url.startsWith("https://")) { "https only" }
         val request = NSMutableURLRequest(uRL = checkNotNull(NSURL.URLWithString(url)))
         request.HTTPMethod = "POST"
-        request.timeoutInterval = 20.0
+        request.setTimeoutInterval(20.0)
         request.setValue("application/json; charset=utf-8", forHTTPHeaderField = "Content-Type")
         request.setValue("application/json", forHTTPHeaderField = "Accept")
         request.setValue("Stickpump-App", forHTTPHeaderField = "User-Agent")
