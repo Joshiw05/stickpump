@@ -122,17 +122,6 @@ jobs:
           set -euo pipefail
           f="Stickpump-Uhr-${{ matrix.version }}.zip"
           if [ -f "$f" ]; then gh release upload "v${{ matrix.version }}" "$f" --clobber; fi
-      # Ein Fehler hier darf das Android-Release nicht aufhalten. Das ZIP kommt nach dem Release von Hand auf app.stickpump.de.
-      - name: Web-App bauen und an das Release hängen
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          [ -d web ] || exit 0
-          gradle --no-daemon -p web wasmJsBrowserDistribution
-          python3 scripts/build_pwa.py
-          gh release upload "v${{ matrix.version }}" web/build/Stickpump-PWA-*.zip --clobber
   label:
     needs: [plan, build]
     if: always() && needs.plan.result == 'success'
@@ -167,6 +156,10 @@ jobs:
             n=$(gh release view "$tag" --json assets --jq '[.assets[]|select(.name|endswith(".apk"))]|length')
             if [ "$ch" = "Beta" ] && [ "$n" != "0" ]; then
               apk="signiert mit dem Release-Schlüssel (Updates über frühere signierte Versionen möglich)"
+              # 5.0.0 hat eine neue App-ID und installiert sich neben 4.7.2 und älter.
+              if [ "$(printf '%s\n5.0.0\n' "$v" | sort -V | head -1)" = "5.0.0" ]; then
+                apk="signiert mit dem Release-Schlüssel. Updates gehen ab 5.0.0, von 4.7.2 und älter ist ein [Umzug](https://github.com/Joshiw05/stickpump/blob/main/docs/UMZUG-5.0.md) nötig"
+              fi
             elif [ "$ch" = "Beta" ]; then
               apk="noch nicht angehängt (Build läuft oder ist fehlgeschlagen)"
             else
@@ -226,4 +219,33 @@ jobs:
             git commit -m "README auf Version $v aktualisiert"
             for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break || sleep 5; done
           fi
-
+  # Eigener Job, damit "Latest", der Direktlink und die README nicht auf den Bau der Web-App warten (bei 5.0.0 zeigte der Link so lange auf 4.7.2).
+  # Das ZIP kommt nach dem Release von Hand auf app.stickpump.de.
+  web:
+    needs: [plan, build]
+    if: always() && needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      - name: Web-App bauen und an das Release hängen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [ -d web ] || exit 0
+          gradle --no-daemon -p web wasmJsBrowserDistribution
+          python3 scripts/build_pwa.py
+          gh release upload "v${{ matrix.version }}" web/build/Stickpump-PWA-*.zip --clobber
