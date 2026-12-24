@@ -5,7 +5,7 @@ Nimmt ein neues Produkt mit Barcode aus der Stickpump-App an und trägt es bei O
 
 ## Vertrag
 
-`POST /api/share-food.php`, `Content-Type: application/json`, höchstens 4 KB.
+`POST /api/share-food.php`, `Content-Type: application/json`, höchstens 4 KB, mit Foto höchstens 1,5 MB. Optional zusätzlich `"photoJpegBase64"` (JPEG bis 1 MB, 100 bis 4000 px) und `"photoConfirmed": true`; das Foto geht als `imagefield=nutrition` an OFF.
 
 ```json
 {"v":1,"appVersion":"4.8.0","appUuid":"<32 Hex, zufällig je Installation>","lang":"de","confirmedFromPackage":true,
@@ -16,7 +16,7 @@ Antwort immer `{"status": ..., "message": "..."}`:
 
 | status | HTTP | Bedeutung |
 |---|---|---|
-| `created` | 200 | Neu bei OFF angelegt |
+| `created` | 200 | Neu bei OFF angelegt. Zusatzfeld `photo`: `none`, `uploaded` oder `failed` (Produkt ist dann trotzdem angelegt) |
 | `exists` | 200 | Barcode gibt es schon, nichts überschrieben |
 | `rejected` | 400/403/405/413/415 | Eingabe ungültig oder Herkunft nicht erlaubt |
 | `limited` | 429 | Limit erreicht, später erneut |

@@ -53,6 +53,7 @@ import de.gymtracker.shared.resources.*
 import de.gymtracker.ui.common.OutlinedButton
 import de.gymtracker.ui.common.PickedFile
 import de.gymtracker.ui.common.appViewModel
+import de.gymtracker.ui.common.rememberPickPhoto
 import de.gymtracker.ui.common.rememberSaveFile
 import de.gymtracker.ui.common.rememberShareFile
 import kotlin.coroutines.cancellation.CancellationException
@@ -70,9 +71,9 @@ data class CustomFoodsState(val foods: List<CustomFoodEntity>, val excluded: Set
 
 /** Stand des Teilen-Ablaufs für ein Lebensmittel: prüfen, bestätigen, senden, Ergebnis. */
 sealed interface ShareUi {
-    data class Preview(val food: CustomFoodEntity) : ShareUi
-    data class Sending(val food: CustomFoodEntity) : ShareUi
-    data class Done(val food: CustomFoodEntity, val result: ShareResult) : ShareUi
+    data class Preview(val food: CustomFoodEntity, val photo: ByteArray? = null) : ShareUi
+    data class Sending(val food: CustomFoodEntity, val photo: ByteArray? = null) : ShareUi
+    data class Done(val food: CustomFoodEntity, val result: ShareResult, val photo: ByteArray? = null) : ShareUi
 }
 
 class CustomFoodsViewModel(foods: FoodRepository, private val share: FoodShareClient, private val appVersion: String) : ViewModel() {
@@ -87,21 +88,26 @@ class CustomFoodsViewModel(foods: FoodRepository, private val share: FoodShareCl
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun startShare(food: CustomFoodEntity) { sharing.value = ShareUi.Preview(food) }
+    fun setPhoto(jpeg: ByteArray?) { (sharing.value as? ShareUi.Preview)?.let { sharing.value = it.copy(photo = jpeg) } }
     fun closeShare() { if (sharing.value !is ShareUi.Sending) sharing.value = null }
 
     /** Sendet erst, wenn der Nutzer in der Vorschau bestätigt hat. */
     fun confirmShare() {
-        val food = (sharing.value as? ShareUi.Preview)?.food ?: (sharing.value as? ShareUi.Done)?.food ?: return
-        sharing.value = ShareUi.Sending(food)
+        val (food, photo) = when (val s = sharing.value) {
+            is ShareUi.Preview -> s.food to s.photo
+            is ShareUi.Done -> s.food to s.photo
+            else -> return
+        }
+        sharing.value = ShareUi.Sending(food, photo)
         viewModelScope.launch {
             val result = try {
-                share.send(food, appVersion)
+                share.send(food, appVersion, photo)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 ShareResult.Retry(tr("Senden fehlgeschlagen. Bitte später erneut versuchen.", "Sending failed. Please try again later."))
             }
-            sharing.value = ShareUi.Done(food, result)
+            sharing.value = ShareUi.Done(food, result, photo)
         }
     }
 
@@ -138,7 +144,8 @@ fun CustomFoodsScreen(onBack: () -> Unit, viewModel: CustomFoodsViewModel = appV
     val save = rememberSaveFile(MIME) { file: PickedFile -> run { file.writeText(json()) } }
 
     val sharing by viewModel.sharing.collectAsState()
-    sharing?.let { ShareDialog(it, viewModel::confirmShare, viewModel::closeShare) }
+    val pickPhoto = rememberPickPhoto { viewModel.setPhoto(it) }
+    sharing?.let { ShareDialog(it, viewModel::confirmShare, viewModel::closeShare, pickPhoto, { viewModel.setPhoto(null) }) }
     CustomFoodsContent(
         state, onBack, viewModel::toggle, viewModel::toggleAll, onShareFood = viewModel::startShare,
         onShare = { run { share(fileName(), json()) } },
@@ -223,10 +230,11 @@ private fun CustomFoodEntity.valuesText(): String {
 
 /** Vorschau mit allem, was öffentlich wird, danach Ergebnis. Gesendet wird erst nach dem Haken und dem Tipp auf "Jetzt senden". */
 @Composable
-private fun ShareDialog(ui: ShareUi, onSend: () -> Unit, onClose: () -> Unit) {
+private fun ShareDialog(ui: ShareUi, onSend: () -> Unit, onClose: () -> Unit, onPickPhoto: () -> Unit, onRemovePhoto: () -> Unit) {
     when (ui) {
         is ShareUi.Preview -> {
             var confirmed by remember { mutableStateOf(false) }
+            var photoOk by remember(ui.photo == null) { mutableStateOf(false) }
             val f = ui.food
             AlertDialog(
                 onDismissRequest = onClose,
@@ -244,6 +252,23 @@ private fun ShareDialog(ui: ShareUi, onSend: () -> Unit, onClose: () -> Unit) {
                             ),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        // Freiwilliges Foto der Nährwerttabelle: Moderatoren prüfen damit die Werte.
+                        if (ui.photo == null) {
+                            OutlinedButton(onClick = onPickPhoto) { Text(tr("Foto der Nährwerttabelle hinzufügen (freiwillig)", "Add photo of the nutrition table (optional)")) }
+                        } else {
+                            Text(tr("Foto ausgewählt (${ui.photo.size / 1024} KB). Es wird mit gesendet und ist öffentlich.", "Photo selected (${ui.photo.size / 1024} KB). It is sent along and becomes public."), style = MaterialTheme.typography.bodySmall)
+                            TextButton(onClick = onRemovePhoto) { Text(tr("Foto entfernen", "Remove photo")) }
+                            Row(
+                                Modifier.fillMaxWidth().toggleable(photoOk, role = Role.Checkbox) { photoOk = it },
+                                verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Checkbox(checked = photoOk, onCheckedChange = null)
+                                Text(
+                                    tr("Ich habe das Foto selbst gemacht und erlaube die Veröffentlichung unter CC BY-SA 3.0.", "I took this photo myself and allow publishing it under CC BY-SA 3.0."),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                        }
                         Row(
                             Modifier.fillMaxWidth().toggleable(confirmed, role = Role.Checkbox) { confirmed = it },
                             verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -256,7 +281,7 @@ private fun ShareDialog(ui: ShareUi, onSend: () -> Unit, onClose: () -> Unit) {
                         }
                     }
                 },
-                confirmButton = { TextButton(onClick = onSend, enabled = confirmed) { Text(tr("Jetzt senden", "Send now")) } },
+                confirmButton = { TextButton(onClick = onSend, enabled = confirmed && (ui.photo == null || photoOk)) { Text(tr("Jetzt senden", "Send now")) } },
                 dismissButton = { TextButton(onClick = onClose) { Text(tr("Abbrechen", "Cancel")) } },
             )
         }
@@ -268,10 +293,10 @@ private fun ShareDialog(ui: ShareUi, onSend: () -> Unit, onClose: () -> Unit) {
         )
         is ShareUi.Done -> {
             val (title, text) = when (val r = ui.result) {
-                ShareResult.Created -> tr("Gesendet", "Sent") to tr(
+                is ShareResult.Created -> tr("Gesendet", "Sent") to tr(
                     "${ui.food.name} ist jetzt bei Open Food Facts. In Stickpump erscheint es für alle erst mit dem nächsten Datenexport und App-Update. Dein eigener Eintrag bleibt bis dahin bestehen.",
                     "${ui.food.name} is now on Open Food Facts. In Stickpump it will show up for everyone after the next data export and app update. Your own entry stays until then.",
-                )
+                ) + (if (r.photoFailed) " " + tr("Das Foto konnte nicht hochgeladen werden.", "The photo could not be uploaded.") else "")
                 ShareResult.Exists -> tr("Schon vorhanden", "Already there") to tr(
                     "Diesen Barcode gibt es bei Open Food Facts bereits. Bestehende Einträge werden nicht überschrieben.",
                     "This barcode already exists on Open Food Facts. Existing entries are never overwritten.",

@@ -22,6 +22,20 @@ import platform.Foundation.NSURL
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.create
 import platform.Foundation.writeToFile
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.useContents
+import kotlinx.cinterop.usePinned
+import platform.CoreGraphics.CGRectMake
+import platform.CoreGraphics.CGSizeMake
+import platform.UIKit.UIGraphicsImageRenderer
+import platform.UIKit.UIImage
+import platform.UIKit.UIImageJPEGRepresentation
+import platform.UIKit.UIImagePickerController
+import platform.UIKit.UIImagePickerControllerDelegateProtocol
+import platform.UIKit.UIImagePickerControllerOriginalImage
+import platform.UIKit.UIImagePickerControllerSourceType
+import platform.UIKit.UINavigationControllerDelegateProtocol
+import platform.posix.memcpy
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIDocumentPickerDelegateProtocol
@@ -137,6 +151,58 @@ actual fun rememberPickVideo(onPicked: (uri: String) -> Unit): () -> Unit {
     val scope = rememberCoroutineScope()
     val picked by rememberUpdatedState(onPicked)
     return { scope.launch { Videos.pick()?.let { picked(it) } } }
+}
+
+@Composable
+actual fun rememberPickPhoto(onPicked: (jpeg: ByteArray) -> Unit): () -> Unit {
+    val scope = rememberCoroutineScope()
+    val result by rememberUpdatedState(onPicked)
+    return remember(scope) { { scope.launch { pickPhotoJpeg()?.let(result) } } }
+}
+
+private const val MAX_PHOTO_EDGE = 1600.0
+
+/** Zeigt die Fotoauswahl und liefert das Bild verkleinert als JPEG. Null bei Abbruch. */
+@OptIn(ExperimentalForeignApi::class)
+private suspend fun pickPhotoJpeg(): ByteArray? = withContext(Dispatchers.Main) {
+    var delegate: NSObject? = null // UIKit hält den Delegate nur schwach
+    val image: UIImage? = try {
+        suspendCancellableCoroutine { cont ->
+            val picker = UIImagePickerController()
+            picker.sourceType = UIImagePickerControllerSourceType.UIImagePickerControllerSourceTypePhotoLibrary
+            val handler = object : NSObject(), UIImagePickerControllerDelegateProtocol, UINavigationControllerDelegateProtocol {
+                override fun imagePickerController(picker: UIImagePickerController, didFinishPickingMediaWithInfo: Map<Any?, *>) {
+                    picker.dismissViewControllerAnimated(true, completion = null)
+                    if (cont.isActive) cont.resume(didFinishPickingMediaWithInfo[UIImagePickerControllerOriginalImage] as? UIImage)
+                }
+
+                override fun imagePickerControllerDidCancel(picker: UIImagePickerController) {
+                    picker.dismissViewControllerAnimated(true, completion = null)
+                    if (cont.isActive) cont.resume(null)
+                }
+            }
+            delegate = handler
+            picker.delegate = handler
+            topViewController()?.presentViewController(picker, animated = true, completion = null) ?: cont.resume(null)
+        }
+    } finally {
+        delegate = null
+    }
+    image?.let { jpegOf(it) }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun jpegOf(image: UIImage): ByteArray? {
+    val (w, h) = image.size.useContents { width to height }
+    val scale = minOf(1.0, MAX_PHOTO_EDGE / maxOf(w, h))
+    val small = if (scale < 1.0) {
+        val size = CGSizeMake(w * scale, h * scale)
+        UIGraphicsImageRenderer(size = size).imageWithActions { image.drawInRect(CGRectMake(0.0, 0.0, size.useContents { width }, size.useContents { height })) }
+    } else image
+    val data = UIImageJPEGRepresentation(small, 0.8) ?: return null
+    val bytes = ByteArray(data.length.toInt())
+    if (bytes.isNotEmpty()) bytes.usePinned { memcpy(it.addressOf(0), data.bytes, data.length) }
+    return bytes
 }
 
 @Composable

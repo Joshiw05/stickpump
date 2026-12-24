@@ -51,6 +51,19 @@ class FoodShareClientTest {
         assertEquals(o.getString("appUuid"), JSONObject(poster.lastBody).getString("appUuid"))
     }
 
+    @Test fun photoIsSentAsBase64OnlyWhenGiven() = runBlocking {
+        val poster = FakePoster { HttpReply(200, """{"status":"created","photo":"failed","message":"m"}""") }
+        val client = FoodShareClient(poster, MemStore())
+        val r = client.send(food, "4.8.0", byteArrayOf(1, 2, 3))
+        assertEquals(ShareResult.Created(photoFailed = true), r)
+        val o = JSONObject(poster.lastBody)
+        assertEquals("AQID", o.getString("photoJpegBase64"))
+        assertEquals(true, o.getBoolean("photoConfirmed"))
+        client.send(food, "4.8.0")
+        assertEquals(false, JSONObject(poster.lastBody).has("photoJpegBase64"))
+        assertIs<ShareResult.Rejected>(client.send(food, "4.8.0", ByteArray(1_000_001)))
+    }
+
     @Test fun invalidFoodIsRejectedWithoutNetwork() = runBlocking {
         val poster = FakePoster { reply("created") }
         val r = FoodShareClient(poster, MemStore()).send(food.copy(barcode = null), "4.8.0")

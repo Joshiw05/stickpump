@@ -8,6 +8,9 @@ if (str_starts_with($path, '/api/v2/product/')) {
 } elseif ($path === '/cgi/product_jqm2.pl') {
     file_put_contents(getenv('MOCK_LOG'), json_encode($_POST) . "\n", FILE_APPEND);
     echo json_encode(($_POST['code'] ?? '') === '4000000000013' ? ['status' => 0, 'status_verbose' => 'nope'] : ['status' => 1, 'status_verbose' => 'fields saved']);
+} elseif ($path === '/cgi/product_image_upload.pl') {
+    file_put_contents(getenv('MOCK_LOG'), 'IMAGE ' . json_encode(array_keys($_FILES)) . ' ' . ($_POST['imagefield'] ?? '') . "\n", FILE_APPEND);
+    echo json_encode(['status' => 'status ok', 'imgid' => 1]);
 } else {
     http_response_code(404);
 }

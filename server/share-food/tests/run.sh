@@ -23,7 +23,7 @@ r=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS -H 'Origin: https://app.st
 r=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS -H 'Origin: https://evil.example' $U); check "Fremder Origin" 403 "$r"
 r=$(curl -s -o /dev/null -w '%{http_code}' $U); check "GET verboten" 405 "$r"
 r=$(curl -s -D - -o /dev/null -X OPTIONS -H 'Origin: https://app.stickpump.de' $U | grep -ci 'access-control-allow-origin: https://app.stickpump.de'); check "CORS-Header" 1 "$r"
-check "Neu angelegt" '{"status":"created","message":"Das Lebensmittel wurde bei Open Food Facts angelegt."} 200' "$(post "$(body $U1 4337182012344 Skyr)")" || true
+r=$(post "$(body $U1 4337182012344 Skyr)"); check "Neu angelegt" 200 "${r##* }"; case "$r" in *'"created"'*'"photo":"none"'*) echo "ok   status created";; *) echo "FAIL created: $r"; fail=1;; esac
 r=$(post "$(body $U1 4006381333931 Skyr)"); check "Schon vorhanden" 200 "${r##* }"; case "$r" in *'"exists"'*) echo "ok   status exists";; *) echo "FAIL exists: $r"; fail=1;; esac
 r=$(post "$(body $U1 1234567890123 Skyr)"); check "Ungültiger Barcode" 400 "${r##* }"
 r=$(post "$(body $U1 4006381333931 'x')"); check "Name zu kurz" 400 "${r##* }"
@@ -35,6 +35,13 @@ r=$(post "$(body $U2 4000000000013 Skyr)"); check "OFF lehnt ab" 502 "${r##* }"
 grep -q '"user_id":"u"' "$T/off.log" && grep -q 'secret-pw' "$T/off.log" && echo "ok   Konto wird an OFF gesendet"
 grep -q "$U1" "$T/off.log" && { echo "FAIL Roh-ID an OFF gesendet"; fail=1; } || echo "ok   Installations-ID gesalzen"
 grep -q 'nutriment_energy-kcal' "$T/off.log" && echo "ok   Nährwerte übergeben"
+# Foto: gültiges JPEG wird an OFF weitergereicht, ungültiges abgelehnt
+php -r '$im=imagecreatetruecolor(800,400); imagejpeg($im,"'$T'/p.jpg");'
+PH=$(base64 -w0 "$T/p.jpg")
+pbody() { php -r '$d=json_decode($argv[1],true); $d["photoJpegBase64"]=$argv[2]; $d["photoConfirmed"]=true; echo json_encode($d);' "$1" "$2"; }
+r=$(post "$(pbody "$(body $U2 4337182012344 Skyr)" "$PH")"); case "$r" in *'"photo":"uploaded"'*) echo "ok   Foto hochgeladen";; *) echo "FAIL Foto: $r"; fail=1;; esac
+grep -q 'IMAGE \["imgupload_nutrition"\] nutrition' "$T/off.log" && echo "ok   Foto an OFF" || { echo "FAIL kein Foto bei OFF"; fail=1; }
+r=$(post "$(pbody "$(body $U2 4337182012344 Skyr)" "bm90IGEganBlZw==")"); check "Ungültiges Foto" 400 "${r##* }"
 # Limit je Installations-ID (4/Tag): U3 darf 4 mal, dann 429
 for i in 1 2 3 4; do post "$(body $U3 4337182012344 Skyr)" >/dev/null; done
 r=$(post "$(body $U3 4337182012344 Skyr)"); check "Limit je ID" 429 "${r##* }"

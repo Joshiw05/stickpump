@@ -17,7 +17,7 @@ function reply(int $code, string $status, string $message): never
 }
 
 /** Ruft Open Food Facts auf. Gibt [HTTP-Code, dekodierte JSON-Antwort|null] zurück, bei Netzfehler [0, null]. */
-function off_call(array $cfg, string $method, string $path, ?array $fields = null): array
+function off_call(array $cfg, string $method, string $path, ?array $fields = null, bool $multipart = false): array
 {
     // 'off_base' gibt es nur für lokale Tests mit einem Attrappen-Server (tests/run.sh), nie in der Produktion.
     $base = $cfg['off_base'] ?? ($cfg['environment'] === 'live' ? 'https://world.openfoodfacts.org' : 'https://world.openfoodfacts.net');
@@ -34,7 +34,7 @@ function off_call(array $cfg, string $method, string $path, ?array $fields = nul
     }
     if ($method === 'POST') {
         curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($fields ?? []));
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $multipart ? ($fields ?? []) : http_build_query($fields ?? []));
     }
     $body = curl_exec($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
@@ -100,8 +100,9 @@ if (!$cfg['enabled'] || is_file($dataDir . '/DISABLED')) {
 if (!str_starts_with(strtolower($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json')) {
     reply(415, 'rejected', 'Erwartet wird JSON.');
 }
-$raw = file_get_contents('php://input', false, null, 0, 4097);
-if ($raw === false || strlen($raw) > 4096) {
+// Ohne Foto reichen 4 KB, mit Foto (Base64 eines JPEG bis 1 MB) 1,5 MB.
+$raw = file_get_contents('php://input', false, null, 0, 1_500_001);
+if ($raw === false || strlen($raw) > 1_500_000 || (strlen($raw) > 4096 && !str_contains($raw, '"photoJpegBase64"'))) {
     reply(413, 'rejected', 'Die Anfrage ist zu groß.');
 }
 [$problem, $data] = validate_request(json_decode($raw, true, 8));
@@ -136,5 +137,17 @@ if ($code !== 200 || ($res['status'] ?? 0) !== 1) {
     log_line($dataDir, 'error ' . $data['barcode'] . ' http=' . $code . ' ' . substr((string) ($res['status_verbose'] ?? ''), 0, 80));
     reply(502, 'error', 'Open Food Facts hat den Eintrag nicht angenommen. Bitte später erneut senden.');
 }
-log_line($dataDir, 'created ' . $data['barcode']);
-reply(200, 'created', 'Das Lebensmittel wurde bei Open Food Facts angelegt.');
+$photo = 'none';
+if ($data['photo'] !== null) {
+    // Das Foto ist freiwillig: scheitert es, bleibt das Produkt trotzdem angelegt.
+    $tmp = tempnam(sys_get_temp_dir(), 'sp');
+    file_put_contents($tmp, $data['photo']);
+    $fields = build_off_image_fields($data, (string) $cfg['off_user'], (string) $cfg['off_password'], (string) $cfg['salt']);
+    $fields['imgupload_nutrition'] = new CURLFile($tmp, 'image/jpeg', 'nutrition.jpg');
+    [$icode, $ires] = off_call($cfg, 'POST', '/cgi/product_image_upload.pl', $fields, true);
+    @unlink($tmp);
+    $photo = ($icode === 200 && ($ires['status'] ?? '') === 'status ok') ? 'uploaded' : 'failed';
+}
+log_line($dataDir, 'created ' . $data['barcode'] . ' photo=' . $photo);
+http_response_code(200);
+echo json_encode(['status' => 'created', 'photo' => $photo, 'message' => 'Das Lebensmittel wurde bei Open Food Facts angelegt.'], JSON_UNESCAPED_UNICODE);

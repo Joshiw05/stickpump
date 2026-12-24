@@ -9,6 +9,7 @@ declare(strict_types=1);
 const MAX_KCAL_PER_100 = 900.0;
 const MAX_MACROS_PER_100 = 102.0;
 const MAX_PORTION_G = 5000.0;
+const MAX_PHOTO_BYTES = 1_000_000;
 
 /** Prüft EAN-8, UPC-A, EAN-13, GTIN-14 samt Prüfziffer. Liefert die Form wie in der App (8 oder 13 Stellen) oder null. */
 function normalize_barcode(mixed $raw): ?string
@@ -96,8 +97,22 @@ function validate_request(mixed $in): array
         }
         $portion = round((float) $portion, 1);
     }
+    $photo = null;
+    if (($in['photoJpegBase64'] ?? null) !== null) {
+        if (($in['photoConfirmed'] ?? null) !== true) {
+            return ['Die Erlaubnis zum Foto fehlt.', null];
+        }
+        $photo = is_string($in['photoJpegBase64']) ? base64_decode($in['photoJpegBase64'], true) : false;
+        if ($photo === false || $photo === '' || strlen($photo) > MAX_PHOTO_BYTES || !str_starts_with($photo, "\xFF\xD8\xFF")) {
+            return ['Das Foto ist ungültig oder zu groß.', null];
+        }
+        $info = @getimagesizefromstring($photo);
+        if ($info === false || $info[2] !== IMAGETYPE_JPEG || $info[0] > 4000 || $info[1] > 4000 || $info[0] < 100 || $info[1] < 100) {
+            return ['Das Foto ist ungültig oder zu groß.', null];
+        }
+    }
     return [null, [
-        'uuid' => $uuid, 'version' => $version, 'lang' => $lang, 'barcode' => $barcode,
+        'photo' => $photo, 'uuid' => $uuid, 'version' => $version, 'lang' => $lang, 'barcode' => $barcode,
         'name' => $name, 'nutrients' => $n, 'portionG' => $portion,
     ]];
 }
@@ -173,4 +188,18 @@ function build_off_fields(array $d, string $user, string $password, string $salt
         $f['serving_size'] = rtrim(rtrim(number_format($d['portionG'], 1, '.', ''), '0'), '.') . ' g';
     }
     return $f;
+}
+
+/** Parameter für cgi/product_image_upload.pl (Foto der Nährwerttabelle). Die Datei selbst hängt der Aufrufer als CURLFile an. */
+function build_off_image_fields(array $d, string $user, string $password, string $salt): array
+{
+    return [
+        'code' => $d['barcode'],
+        'user_id' => $user,
+        'password' => $password,
+        'imagefield' => 'nutrition',
+        'app_name' => 'Stickpump',
+        'app_version' => $d['version'],
+        'app_uuid' => substr(hash_hmac('sha256', $d['uuid'], $salt), 0, 32),
+    ];
 }

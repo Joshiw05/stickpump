@@ -8,7 +8,7 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 
 ## 4.8.0 Beta (in Vorbereitung)
 
-Neu: Eigene Lebensmittel mit Barcode lassen sich unter Einstellungen > Eigene Lebensmittel an Open Food Facts senden. Vorschau „Das wird öffentlich“, Haken, dass die Werte von der Verpackung stammen, dann „Jetzt senden“. Ergebnis: gesendet, schon vorhanden (nichts wird überschrieben) oder nicht gesendet mit „Später erneut senden“. Ohne Barcode gibt es kein Teilen. Die App sendet an einen kleinen Vermittler auf stickpump.de (`server/share-food`), der das Produkt bei Open Food Facts einträgt. Datenschutztext ergänzt. Die Funktion geht erst, wenn der Vermittler auf stickpump.de eingerichtet ist.
+Neu: Eigene Lebensmittel mit Barcode lassen sich unter Einstellungen > Eigene Lebensmittel an Open Food Facts senden. Vorschau „Das wird öffentlich“, Haken, dass die Werte von der Verpackung stammen, dann „Jetzt senden“. Ergebnis: gesendet, schon vorhanden (nichts wird überschrieben) oder nicht gesendet mit „Später erneut senden“. Optional kannst du ein Foto der Nährwerttabelle aus der Galerie mitschicken (mit Bestätigung, dass du es selbst gemacht hast, CC BY-SA 3.0). Ohne Barcode gibt es kein Teilen. Die App sendet an einen kleinen Vermittler auf stickpump.de (`server/share-food`), der das Produkt bei Open Food Facts einträgt. Datenschutztext ergänzt. Die Funktion geht erst, wenn der Vermittler auf stickpump.de eingerichtet ist.
 
 ## 4.7.2 Beta (2026-12-24, in Vorbereitung)
 
