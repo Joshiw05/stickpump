@@ -983,3 +983,6 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 
 ## Bau: Spiegel für Maven Central (24.12.2026)
 - Maven Central wies die CI mehrfach mit 429 ab. Vor `mavenCentral()` steht jetzt Googles Spiegel (`maven-central.storage-download.googleapis.com`), in beiden Gradle-Bauten. Was dort fehlt, kommt weiter vom Original. Mit leerem Gradle-Speicher geprüft.
+
+## iosApp entfernt
+- Der Ordner `iosApp/` (Xcode-Hülle, wird seit 5.0 nicht mehr ausgeliefert) ist gelöscht, im Git-Verlauf bleibt er. Der handgestartete iOS-Job in `ci.yml` führt nur noch die iOS-Tests des gemeinsamen Codes aus.
