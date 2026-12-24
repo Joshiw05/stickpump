@@ -32,7 +32,8 @@ object ContributorKey {
     /** r und s (je 32 Bytes) als DER-Folge, wie Java und Apple sie erwarten. */
     internal fun derSignature(raw: ByteArray): ByteArray {
         fun int(bytes: ByteArray): ByteArray {
-            val trimmed = bytes.dropWhile { it == 0.toByte() }.toByteArray().ifEmpty { byteArrayOf(0) }
+            val stripped = bytes.dropWhile { it == 0.toByte() }.toByteArray()
+            val trimmed = if (stripped.isEmpty()) byteArrayOf(0) else stripped
             val body = if (trimmed[0] < 0) byteArrayOf(0) + trimmed else trimmed
             return byteArrayOf(0x02, body.size.toByte()) + body
         }
