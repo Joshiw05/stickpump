@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "^(_lib\.php|.*\.example\.php)$">
+  Require all denied
+</FilesMatch>
