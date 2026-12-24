@@ -21,6 +21,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CADisableMinimumFrameDurationOnPhone: true
         UILaunchScreen: {}
+        # Nur Apples eigene Verschlüsselung (HTTPS): keine Exportunterlagen nötig.
+        ITSAppUsesNonExemptEncryption: false
         # Geteilte Pläne (.stickpump, Inhalt ist JSON): "Öffnen mit Stickpump" und das Teilen-Blatt.
         CFBundleDocumentTypes:
           - CFBundleTypeName: Stickpump-Plan

@@ -1,0 +1,84 @@
+# Baut die App signiert und lädt sie zu TestFlight (App Store Connect) hoch. Nur von Hand: Actions > TestFlight > Run workflow.
+# Braucht ein bezahltes Apple-Developer-Konto und diese Secrets (Repository > Settings > Secrets and variables > Actions):
+#   APPLE_TEAM_ID   Team-ID (developer.apple.com > Mitgliedschaft)
+#   ASC_KEY_ID      Schlüssel-ID des App-Store-Connect-API-Schlüssels (Rolle Admin, wegen der automatischen Zertifikate)
+#   ASC_ISSUER_ID   Issuer-ID (steht über der Schlüsselliste)
+#   ASC_KEY_P8      kompletter Inhalt der .p8-Datei
+# Ohne diese Secrets bricht der Ablauf gleich am Anfang ab. Es wird nichts zur Prüfung eingereicht, das geschieht von Hand in App Store Connect.
+name: TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, Tag oder Commit
+        default: main
+        required: true
+      runner:
+        description: Mac-Rechner (Xcode 26 nötig, Apple verlangt das SDK seit 28.04.2026)
+        type: choice
+        default: macos-26
+        options: [macos-26, macos-latest]
+permissions:
+  contents: read
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 90
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - name: Secrets vorhanden?
+        env:
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for v in TEAM_ID ASC_KEY_ID ASC_ISSUER_ID KEY; do
+            [ -n "${!v:-}" ] || { echo "::error::Secret für $v fehlt"; exit 1; }
+          done
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      - run: mkdir -p ~/.gradle && echo "org.gradle.jvmargs=-Xmx4500m -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
+      - run: brew install xcodegen
+      - run: xcodebuild -version
+      - name: API-Schlüssel ablegen (nur auf dem Runner)
+        env:
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
+          chmod 600 "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
+      - name: Archivieren und hochladen
+        working-directory: iosApp
+        run: |
+          set -euo pipefail
+          APP_VERSION=$(grep -m1 versionName ../app/build.gradle.kts | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          export APP_VERSION
+          # Build-Nummer muss je Version steigen: die Laufnummer des Ablaufs.
+          BUILD=${{ github.run_number }}
+          xcodegen generate
+          sed "s/TEAM_ID_PLACEHOLDER/$TEAM_ID/" ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
+          AUTH=(-allowProvisioningUpdates
+                -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
+                -authenticationKeyID "$ASC_KEY_ID"
+                -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild archive -project Stickpump.xcodeproj -scheme Stickpump -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Stickpump.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD" "${AUTH[@]}" -quiet
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Stickpump.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" "${AUTH[@]}"
+          echo "Version $APP_VERSION ($BUILD) zu TestFlight hochgeladen" >> "$GITHUB_STEP_SUMMARY"
+      - name: Schlüssel löschen
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"

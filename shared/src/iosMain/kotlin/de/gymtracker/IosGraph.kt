@@ -70,7 +70,8 @@ internal object IosUi : PlatformUi {
     override val healthRevokePath = "Health > Profilbild > Apps > Stickpump"
     override val healthMissingHint = "Manche Sideloading-Tools entfernen beim Signieren das Recht dafür."
     override val folderExamples = "iCloud Drive, Google Drive, Nextcloud oder auf dem iPhone selbst"
-    override val updater: Updater = IosUpdater
+    /** Nur bei Installation über AltStore (Profil liegt in der App). TestFlight und App Store aktualisieren selbst. */
+    override val updater: Updater? = if (NSBundle.mainBundle.pathForResource("embedded", "mobileprovision") != null) IosUpdater else null
     override val canScan get() = AVCaptureDevice.defaultDeviceWithMediaType(AVMediaTypeVideo) != null
 
     @Composable override fun BarcodeCamera(active: Boolean, onCode: suspend (String) -> Unit, denied: @Composable (openSettings: () -> Unit) -> Unit) =
