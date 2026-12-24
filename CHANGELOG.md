@@ -6,6 +6,12 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.1.1 Beta (2026-12-24)
+
+Geändert:
+- **Ernährung:** Der große Plus-Knopf in der Leiste entfällt, „Heute“, „Coach“ und „Mehr“ sind gleichmäßig verteilt. Zum Eintragen tippst du auf das Plus an der jeweiligen Mahlzeit.
+- **Mahlzeiten:** Alle Karten beginnen am gleichen linken Rand, der Pfeil zum Aufklappen steht rechts neben den Kalorien.
+
 ## 5.1.0 Beta (2026-12-24)
 
 Neu:

@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.1.1", listOf(
+            tr("Ernährung: ohne großen Plus-Knopf in der Leiste. Eintragen über das Plus an der Mahlzeit", "Nutrition: no large plus button in the bar. Add food with the plus on each meal"),
+            tr("Mahlzeiten beginnen alle am gleichen linken Rand, der Pfeil steht rechts neben den Kalorien", "All meals start at the same left edge, the arrow sits to the right of the calories"),
+        )),
         ReleaseNote("5.1.0", listOf(
             tr("Mehr zeigt in Workout und Ernährung direkt die Einstellungen", "More shows the settings directly, in workout and nutrition"),
             tr("Eigene Lebensmittel löschen (mit Rückgängig), Hersteller eintragen, Liste nach geteilt und nicht geteilt getrennt", "Delete custom foods (with undo), add a brand, list split into shared and not shared"),
