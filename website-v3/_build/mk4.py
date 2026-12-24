@@ -60,13 +60,13 @@ def row(cls,h2,p,img,en,alt,pose):
     return (f'<section class="row {cls} reveal"><div class="rt">{fig(pose,"fsm")}<h2>{h2}</h2><p>{p}</p></div>'
             f'<img class="phone" src="assets/shots/{img}.jpg" data-en="assets/shots/en/{img}.jpg" width="540" height="1220" alt="{alt}" loading="lazy"></section>')
 body=('<section class="hero4"><div class="h4t"><h1>Dein Training.<br>Deine Ernährung.<br><em>Deine Daten.</em></h1>'
- '<p class="lead">Kraft und Kalorien tracken, offline, ohne Konto, ohne Werbung.</p><div class="cta">'+btns+'</div>'+price+'</div>'
+ '<p class="lead">Kraft und Kalorien tracken, offline, ohne Konto, ohne Werbung.</p><div class="cta">'+btns.replace('<a class="btn alt"','<a class="btn alt demo-link" href="index.html#demo">Demo ausprobieren</a><a class="btn alt"',1)+'</div>'+price+'</div>'
  '<div class="hfig">'+fig('cheer','hero-fig')+'</div></section>\n'
  +gal+'\n'
  +row('','Dein Fortschritt auf einen Blick.','Trainingswoche, Gewichtstrend und Steigerungsvorschläge, die dir sagen, warum. Gewicht, Wiederholungen und RIR trägst du direkt im Training ein.','dashboard','','Dashboard mit Trainingswoche und Gewichtstrend','thumb')+'\n'
  +row('flip','Essen loggen, Ziel im Blick.','Kalorien und Makros pro Tag, mit Lebensmitteldatenbank und Barcode-Scan. Beides funktioniert ohne Internet.','ampel','','Ernährung: Tagesbilanz mit Mahlzeiten','cheer')+'\n'
  +row('','Der Coach schlägt vor, du entscheidest.','Einmal pro Woche prüft Floribär dein Gewicht und dein Tagebuch und schlägt ein neues Kalorienziel vor. Es gilt erst, wenn du es bestätigst.','coach','','Coach Floribär mit Wochen-Check-in','think')+'\n'
- +'<section class="try reveal"><div class="rt"><h2>Probier es selbst aus.</h2><p>Die Demo läuft hier im Browser mit Beispieldaten.</p></div>'
+ +'<section class="try reveal" id="demo"><div class="rt"><h2>Probier es selbst aus.</h2><p>Die Demo läuft hier im Browser mit Beispieldaten.</p></div>'
  '<div class="demo"><iframe class="demoframe" src="demo.html" title="Interaktive Demo der Stickpump-App" loading="lazy"></iframe><div class="note">Demo mit eingeschränkten Funktionen</div></div></section>\n'
  +'<section class="buy reveal">'+fig('cheer','fbuy')+'<h2>Jetzt ausprobieren.</h2><p>Kein Konto. Deine Daten liegen auf deinem Gerät. Eine Sicherung in die Cloud gibt es nur, wenn du sie selbst einschaltest.</p>'+btns+sub+'</section>\n')
 wr('index.html',head+'\n'+body+tail)
@@ -75,7 +75,7 @@ EN={'Der Coach schlägt vor, du entscheidest.':'The coach suggests, you decide.'
 'Einmal pro Woche prüft Floribär dein Gewicht und dein Tagebuch und schlägt ein neues Kalorienziel vor. Es gilt erst, wenn du es bestätigst.':'Once a week Floribär checks your weight and your diary and suggests a new calorie target. It only applies once you confirm it.',
 'Coach Floribär mit Wochen-Check-in':'Coach Floribär with the weekly check-in',
 'Probier es selbst aus.':'Try it yourself.',
-'Die Demo läuft hier im Browser mit Beispieldaten.':'The demo runs here in your browser with sample data.'}
+'Demo ausprobieren':'Try the demo','Demo':'Demo','Die Demo läuft hier im Browser mit Beispieldaten.':'The demo runs here in your browser with sample data.'}
 j=rd('i18n.js'); j=j.replace('var EN={','var EN={'+''.join(json.dumps(k,ensure_ascii=False)+':'+json.dumps(v,ensure_ascii=False)+',' for k,v in EN.items()),1)
 j=j.replace('Young Serif und Instrument Sans','Roboto Flex').replace('Young Serif and Instrument Sans','Roboto Flex')
 wr('i18n.js',j)
@@ -84,5 +84,11 @@ for f in os.listdir(dst):
         x=rd(f).replace('Young Serif und Instrument Sans','Roboto Flex').replace('<link rel="preload" href="assets/fonts/ys.woff2" as="font" type="font/woff2" crossorigin>','<link rel="preload" href="assets/fonts/rf.woff2" as="font" type="font/woff2" crossorigin>')
         x=re.sub(r'<link rel="preload" href="assets/fonts/(is-n|ys|is-i)\.woff2"[^>]*>','',x) if 'rf.woff2' in x else re.sub(r'<link rel="preload" href="assets/fonts/(is-n|is-i)\.woff2"[^>]*>','',x).replace('assets/fonts/ys.woff2','assets/fonts/rf.woff2')
         x=re.sub(r'<p><span class="todo">.*?</span></p>\n?','',x,flags=re.S)
+        wr(f,x)
+for f in os.listdir(dst):
+    if f.endswith(('.html','.php')):
+        x=rd(f)
+        if '<nav><a href="funktionen.html">' in x and 'index.html#demo' not in x.split('</nav>')[0]:
+            x=x.replace('<nav><a href="funktionen.html">','<nav><a class="navdemo" href="index.html#demo">Demo</a><a href="funktionen.html">',1)
         wr(f,x)
 print('built',dst)
