@@ -67,6 +67,7 @@ class FoodShareClient(private val poster: JsonPoster, private val prefs: KeyValu
         put("food", buildJsonObject {
             put("barcode", FoodShare.barcodeFor(food.barcode))
             put("name", food.name.trim())
+            put("brands", food.brand?.trim())
             put("kcal", food.per100.kcal)
             put("proteinG", food.per100.proteinG)
             put("carbsG", food.per100.carbsG)
@@ -78,7 +79,7 @@ class FoodShareClient(private val poster: JsonPoster, private val prefs: KeyValu
     /** [photoJpeg]: freiwilliges Foto der Nährwerttabelle, als JPEG unter 1 MB. */
     suspend fun send(food: CustomFoodEntity, appVersion: String, photoJpeg: ByteArray? = null): ShareResult {
         if (photoJpeg != null && photoJpeg.size > MAX_PHOTO_BYTES) return ShareResult.Rejected(tr("Das Foto ist zu groß.", "The photo is too large."))
-        FoodShare.problem(food.barcode, food.name, food.per100, food.portionG)?.let { return ShareResult.Rejected(it) }
+        FoodShare.problem(food.barcode, food.name, food.brand, food.per100, food.portionG)?.let { return ShareResult.Rejected(it) }
         val reply = try {
             poster.post(endpoint, requestBody(food, appVersion, photoJpeg))
         } catch (e: NetworkException) {

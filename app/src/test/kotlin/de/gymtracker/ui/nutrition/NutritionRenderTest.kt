@@ -35,6 +35,7 @@ import de.gymtracker.core.time.today as currentDay
 import de.gymtracker.data.db.entity.BodyMetricEntity
 import de.gymtracker.data.db.entity.CalorieTargetEntity
 import de.gymtracker.data.db.entity.CustomFoodEntity
+import de.gymtracker.data.db.entity.ShareStatus
 import de.gymtracker.data.db.entity.FoodEntryEntity
 import de.gymtracker.data.db.entity.MetricSource
 import de.gymtracker.data.db.entity.TargetSource
@@ -180,6 +181,9 @@ class NutritionRenderTest {
             CustomFoodEntity(1, "Erdnussmus grob", Nutrients(618.0, 27.0, 12.0, 50.0), barcode = "96385074"),
             CustomFoodEntity(2, "Omas Linsensuppe", Nutrients(74.0, 4.8, 9.6, 1.7), portionG = 400.0),
             CustomFoodEntity(3, "Proteinriegel Kakao", Nutrients(362.0, 33.0, 31.0, 12.0), barcode = "4001724819806"),
+            CustomFoodEntity(4, "Rühls Bestes Hähnchen", Nutrients(371.0, 74.0, 6.6, 6.2), barcode = "4255773600087", brand = "Rühl", shareStatus = ShareStatus.CREATED, sharedDay = 20_446),
+            CustomFoodEntity(5, "Skyr Natur", Nutrients(63.0, 11.0, 4.0, 0.2), barcode = "4006381333931", brand = "Ehrmann", shareStatus = ShareStatus.EXISTS, sharedDay = 20_446),
+            CustomFoodEntity(6, "Wiegeware", Nutrients(120.0, 5.0, 20.0, 2.0), barcode = "0484144626812"),
         )
         CustomFoodsContent(CustomFoodsState(foods, setOf(2)), {}, {}, {}, {}, {}, {})
     }

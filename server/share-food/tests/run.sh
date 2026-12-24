@@ -15,7 +15,7 @@ sleep 1
 fail=0
 check() { if [ "$2" != "$3" ]; then echo "FAIL $1: erwartet '$2', erhalten '$3'"; fail=1; else echo "ok   $1"; fi; }
 U=http://127.0.0.1:8990
-body() { echo "{\"v\":1,\"appVersion\":\"4.8.0\",\"appUuid\":\"$1\",\"lang\":\"de\",\"confirmedFromPackage\":true,\"food\":{\"barcode\":\"$2\",\"name\":\"$3\",\"kcal\":63,\"proteinG\":11,\"carbsG\":4,\"fatG\":0.2,\"portionG\":150}}"; }
+body() { echo "{\"v\":1,\"appVersion\":\"4.8.0\",\"appUuid\":\"$1\",\"lang\":\"de\",\"confirmedFromPackage\":true,\"food\":{\"barcode\":\"$2\",\"name\":\"$3\",\"brands\":\"Ehrmann\",\"kcal\":63,\"proteinG\":11,\"carbsG\":4,\"fatG\":0.2,\"portionG\":150}}"; }
 post() { curl -s -w ' %{http_code}' -H 'Content-Type: application/json' -d "$1" "${@:2}" $U; }
 U1=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; U2=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; U3=cccccccccccccccccccccccccccccccc
 
@@ -27,6 +27,10 @@ r=$(post "$(body $U1 4337182012344 Skyr)"); check "Neu angelegt" 200 "${r##* }";
 r=$(post "$(body $U1 4006381333931 Skyr)"); check "Schon vorhanden" 200 "${r##* }"; case "$r" in *'"exists"'*) echo "ok   status exists";; *) echo "FAIL exists: $r"; fail=1;; esac
 r=$(post "$(body $U1 1234567890123 Skyr)"); check "Ungültiger Barcode" 400 "${r##* }"
 r=$(post "$(body $U1 4006381333931 'x')"); check "Name zu kurz" 400 "${r##* }"
+for code in 0484144626812 2000000000008 9800000000007 0400000000008; do
+  r=$(post "$(body $U1 $code Skyr)"); case "$r" in *'Interner Barcode'*400) echo "ok   interner Barcode $code";; *) echo "FAIL interner Barcode $code: $r"; fail=1;; esac
+done
+r=$(post "$(body $U1 4337182012344 Skyr | sed 's/\"brands\":\"Ehrmann\",//')"); case "$r" in *'Hersteller fehlt'*400) echo "ok   Hersteller Pflicht (alte App)";; *) echo "FAIL ohne Hersteller: $r"; fail=1;; esac
 r=$(post '{"v":1}'); check "Unvollständig" 400 "${r##* }"
 r=$(curl -s -w ' %{http_code}' -H 'Content-Type: text/plain' -d x $U); check "Falscher Typ" 415 "${r##* }"
 r=$(post "$(body bad 4337182012344 Skyr)"); check "Ungültige ID" 400 "${r##* }"

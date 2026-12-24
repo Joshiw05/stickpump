@@ -8,6 +8,7 @@ import de.gymtracker.core.nutrition.Nutrients
 import de.gymtracker.core.nutrition.QualityLevel
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.CustomFoodEntity
+import de.gymtracker.data.db.entity.ShareStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -114,7 +115,7 @@ class FoodRepositoryTest {
         assertEquals("Riegel \"Kakao\"", bar.getString("name"))
         assertEquals(33.5, bar.getDouble("proteinG"))
         assertEquals("4001724819806", bar.getString("barcode"))
-        assertEquals(setOf("name", "kcal", "proteinG", "carbsG", "fatG", "portionG", "barcode"), bar.keys().asSequence().toSet())
+        assertEquals(setOf("name", "brand", "kcal", "proteinG", "carbsG", "fatG", "portionG", "barcode"), bar.keys().asSequence().toSet())
     }
 
     @Test
@@ -123,5 +124,22 @@ class FoodRepositoryTest {
         for (bad in listOf(ok.copy(name = " "), ok.copy(per100 = Nutrients(4000.0)), ok.copy(portionG = 0.0), ok.copy(barcode = "123"))) {
             assertFailsWith<IllegalArgumentException> { runBlocking { repo.saveCustom(bad) } }
         }
+    }
+
+    @Test
+    fun brandIsTrimmedAndShownAndStatusSurvivesDeleteAndUndo() = runBlocking {
+        val id = repo.saveCustom(CustomFoodEntity(name = "Hähnchen", per100 = Nutrients(371.0, 74.0, 6.6, 6.2), barcode = "4255773600087", brand = "  Rühl "))
+        val saved = repo.observeCustom().first().single()
+        assertEquals("Rühl", saved.brand)
+        assertEquals("Rühl", assertIs<BarcodeResult.Found>(repo.byBarcode("4255773600087")).item.brand)
+        repo.saveCustom(saved.copy(brand = "  "))
+        assertEquals(null, repo.observeCustom().first().single().brand)
+        repo.markShared(saved, ShareStatus.CREATED, 20_000)
+        val shared = repo.observeCustom().first().single()
+        assertEquals(ShareStatus.CREATED, shared.shareStatus)
+        repo.deleteCustom(id)
+        assertEquals(0, repo.observeCustom().first().size)
+        repo.restoreCustom(shared)
+        assertEquals(shared, repo.observeCustom().first().single())
     }
 }

@@ -9,7 +9,7 @@ Nimmt ein neues Produkt mit Barcode aus der Stickpump-App an und trägt es bei O
 
 ```json
 {"v":1,"appVersion":"4.8.0","appUuid":"<32 Hex, zufällig je Installation>","lang":"de","confirmedFromPackage":true,
- "food":{"barcode":"4006381333931","name":"Skyr Natur","kcal":63,"proteinG":11,"carbsG":4,"fatG":0.2,"portionG":150}}
+ "food":{"barcode":"4006381333931","name":"Skyr Natur","brands":"Ehrmann","kcal":63,"proteinG":11,"carbsG":4,"fatG":0.2,"portionG":150}}
 ```
 
 Antwort immer `{"status": ..., "message": "..."}`:
@@ -27,6 +27,7 @@ CORS: nur `https://app.stickpump.de` (Preflight `OPTIONS` wird beantwortet). And
 
 ## Schutz
 
+- `food.brands` (Hersteller, 1 bis 100 Zeichen) ist Pflicht; Apps bis 5.0.0 senden es nicht und bekommen `rejected` mit „Hersteller fehlt, bitte App aktualisieren“. Interne Barcodes (GS1: 020-029, 040-059, 200-299, 0000000, 980-999, bei EAN-8 mit 2 am Anfang) werden abgelehnt.
 - Prüfung von Barcode (Prüfziffer), Name, Nährwerten wie in der App (`core/nutrition/FoodShare.kt`). Rohdaten werden nie durchgereicht, OFF bekommt eine feste Feldliste.
 - Nur neue Produkte: Der Vermittler fragt vorher bei OFF nach dem Barcode.
 - Limits: je IP 10 pro Stunde, je Installations-ID 20 pro Tag, insgesamt 200 pro Tag (änderbar in der Konfiguration). Gezählt wird mit Hashes, nicht mit Klartext.

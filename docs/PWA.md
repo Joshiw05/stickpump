@@ -13,7 +13,7 @@ Voraussetzung ist iOS 18.2 (WebAssembly mit Speicherbereinigung).
 | Dashboard, Levels, Körperkarte, Volumen, Kalender, Verlauf bearbeiten | geht | gemeinsamer Code |
 | Ernährung, Coach Floribär, eigene Lebensmittel | geht | gemeinsamer Code |
 | Lebensmitteldatenbank | geht | wird beim ersten Öffnen der Ernährung einmalig geladen (14 MB), danach offline |
-| Eigene Lebensmittel mit Barcode an Open Food Facts teilen, mit Foto | geht | über den Vermittler auf stickpump.de |
+| Eigene Lebensmittel mit Barcode an Open Food Facts teilen, mit Hersteller und Foto; Liste nach Status, Löschen mit Rückgängig | geht | über den Vermittler auf stickpump.de |
 | Barcode-Scan | geht | Kamera im Browser, Auswertung auf dem Gerät |
 | Start ohne Internet | geht | nach dem ersten Start |
 | Deutsch und Englisch, hell und dunkel, kg und lb | geht | |

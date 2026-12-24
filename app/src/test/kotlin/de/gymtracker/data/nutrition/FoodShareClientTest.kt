@@ -40,7 +40,7 @@ class FoodShareClientTest {
         override suspend fun post(url: String, body: String): HttpReply { calls++; lastBody = body; return reply() }
     }
 
-    private val food = CustomFoodEntity(1, "Skyr Natur", Nutrients(63.0, 11.0, 4.0, 0.2), 150.0, "4006381333931")
+    private val food = CustomFoodEntity(1, "Skyr Natur", Nutrients(63.0, 11.0, 4.0, 0.2), 150.0, "4006381333931", brand = "Ehrmann")
     private fun reply(status: String, code: Int = 200) = HttpReply(code, """{"status":"$status","message":"m"}""")
 
     @Test fun sendsOnlyTheShownFieldsAndStableInstallationId() = runBlocking<Unit> {
@@ -49,7 +49,7 @@ class FoodShareClientTest {
         assertIs<ShareResult.Created>(client.send(food, "4.8.0"))
         val o = JSONObject(poster.lastBody)
         assertEquals(setOf("v", "appVersion", "appUuid", "lang", "confirmedFromPackage", "food"), o.keys().asSequence().toSet())
-        assertEquals(setOf("barcode", "name", "kcal", "proteinG", "carbsG", "fatG", "portionG"), o.getJSONObject("food").keys().asSequence().toSet())
+        assertEquals(setOf("barcode", "name", "brands", "kcal", "proteinG", "carbsG", "fatG", "portionG"), o.getJSONObject("food").keys().asSequence().toSet())
         assertEquals("4006381333931", o.getJSONObject("food").getString("barcode"))
         assertEquals(32, o.getString("appUuid").length)
         client.send(food, "4.8.0")
@@ -73,6 +73,12 @@ class FoodShareClientTest {
         val poster = FakePoster { reply("created") }
         val r = FoodShareClient(poster, MemStore()).send(food.copy(barcode = null), "4.8.0")
         assertIs<ShareResult.Rejected>(r)
+        assertEquals(0, poster.calls)
+    }
+
+    @Test fun missingBrandIsRejectedWithoutNetwork() = runBlocking<Unit> {
+        val poster = FakePoster { reply("created") }
+        assertIs<ShareResult.Rejected>(FoodShareClient(poster, MemStore()).send(food.copy(brand = null), "5.0.1"))
         assertEquals(0, poster.calls)
     }
 

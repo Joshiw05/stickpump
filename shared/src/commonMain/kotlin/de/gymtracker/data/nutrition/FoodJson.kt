@@ -22,6 +22,7 @@ object FoodJson {
             foods.forEach { f ->
                 addJsonObject {
                     put("name", f.name)
+                    put("brand", f.brand)
                     put("kcal", f.per100.kcal)
                     put("proteinG", f.per100.proteinG)
                     put("carbsG", f.per100.carbsG)
