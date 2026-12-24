@@ -1,5 +1,7 @@
 package de.gymtracker.data.backup
 
+import de.gymtracker.core.i18n.tr
+
 import de.gymtracker.core.backup.AutoBackupPlanner
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -45,7 +47,7 @@ class AutoBackupRunner(
         } catch (e: Exception) {
             // Unvollständige Datei nicht liegen lassen, sonst könnte sie später als Sicherung erscheinen.
             created?.let { runCatching { folder.delete(it) } }
-            val message = (e as? BackupException)?.message ?: "Automatische Sicherung fehlgeschlagen: ${e.message ?: e::class.simpleName}"
+            val message = (e as? BackupException)?.message ?: tr("Automatische Sicherung fehlgeschlagen: ${e.message ?: e::class.simpleName}", "Automatic backup failed: ${e.message ?: e::class.simpleName}")
             store.recordError(message)
             AutoBackupResult.Failed(message)
         }
@@ -62,7 +64,7 @@ class AutoBackupRunner(
 
     /** Vorhandene automatische Sicherungen im Ordner, neueste zuerst. */
     suspend fun listBackups(): List<FolderEntry> =
-        listBackups(store.current.folderUri ?: throw BackupException("Kein Sicherungsordner gewählt."))
+        listBackups(store.current.folderUri ?: throw BackupException(tr("Kein Sicherungsordner gewählt.", "No backup folder selected.")))
 
     /** Wie [listBackups], aber für ein Ziel, das (noch) nicht eingerichtet ist, z. B. beim Wiederherstellen im Onboarding. */
     suspend fun listBackups(uri: String): List<FolderEntry> {
@@ -72,7 +74,7 @@ class AutoBackupRunner(
 
     /** Stellt aus einer Sicherung im Ordner wieder her (strenge Prüfung und before-restore.zip im [BackupService]). */
     suspend fun restoreFrom(entry: FolderEntry): BackupInfo =
-        restoreFrom(store.current.folderUri ?: throw BackupException("Kein Sicherungsordner gewählt."), entry)
+        restoreFrom(store.current.folderUri ?: throw BackupException(tr("Kein Sicherungsordner gewählt.", "No backup folder selected.")), entry)
 
     suspend fun restoreFrom(uri: String, entry: FolderEntry): BackupInfo = lock.withLock {
         folderOf(uri).restore(entry)

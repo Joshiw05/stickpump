@@ -95,6 +95,55 @@ object ExerciseGrouping {
      * Maschinen werden nach ihrem Bewegungsmuster gruppiert: "Brustpresse" ist die Übung,
      * Hoist, Hammer Strength oder Gym80 sind nur die Variante (welche Maschine).
      */
+    /** Anzeigename einer Maschinen-Grundübung; die deutschen Namen in den Tabellen bleiben Schlüssel und Standard. */
+    private fun machineBaseName(de: String): String = if (!AppLocale.isEnglish) de else when (de) {
+        "Ab Swing" -> "Ab swing"
+        "Abduktoren-Maschine" -> "Hip abductor machine"
+        "Adduktoren-Maschine" -> "Hip adductor machine"
+        "Bankdrücken an der Maschine" -> "Machine bench press"
+        "Bauchmaschine (Crunch)" -> "Ab crunch machine"
+        "Beinbeuger kniend" -> "Kneeling leg curl"
+        "Beinbeuger liegend" -> "Lying leg curl"
+        "Beinbeuger sitzend" -> "Seated leg curl"
+        "Beinbeuger stehend" -> "Standing leg curl"
+        "Beinpresse" -> "Leg press"
+        "Beinstrecker" -> "Leg extension"
+        "Belt Squat" -> "Belt squat"
+        "Bizepscurl an der Maschine" -> "Machine biceps curl"
+        "Brust-Crossover sitzend" -> "Seated chest crossover"
+        "Brustpresse" -> "Chest press"
+        "Butterfly" -> "Pec fly"
+        "Dips an der Maschine" -> "Machine dips"
+        "Flys liegend an der Maschine" -> "Lying machine fly"
+        "Glute Kickback an der Maschine" -> "Machine glute kickback"
+        "Glute-Ham / Reverse Hyper" -> "Glute-ham / reverse hyper"
+        "Glute-Ham-Raise" -> "Glute-ham raise"
+        "Hackenschmidt-Kniebeuge" -> "Hack squat"
+        "Hip Thrust an der Maschine" -> "Machine hip thrust"
+        "Hüftmaschine stehend" -> "Standing hip machine"
+        "Klimmzug/Dip mit Unterstützung" -> "Assisted pull-up/dip"
+        "Kniebeuge an der Maschine" -> "Machine squat"
+        "Latzug" -> "Lat pulldown"
+        "Nackenmaschine" -> "Neck machine"
+        "Negativ-Brustpresse" -> "Decline chest press"
+        "Pullover-Maschine" -> "Pullover machine"
+        "Reverse Butterfly" -> "Reverse pec fly"
+        "Rudern an der Maschine" -> "Machine row"
+        "Rudern von oben (High Row)" -> "High row"
+        "Rudern von unten (Low Row)" -> "Low row"
+        "Rumpfrotation an der Maschine" -> "Torso rotation machine"
+        "Rückenstrecker" -> "Back extension"
+        "Schrägbankpresse" -> "Incline chest press"
+        "Schulterpresse" -> "Shoulder press"
+        "Seitheben an der Maschine" -> "Machine lateral raise"
+        "Shrugs an der Maschine" -> "Machine shrugs"
+        "T-Bar-Rudern" -> "T-bar row"
+        "Trizeps an der Maschine" -> "Machine triceps extension"
+        "Wadenheben sitzend" -> "Seated calf raise"
+        "Wadenheben stehend" -> "Standing calf raise"
+        else -> de
+    }
+
     private val MACHINE_BASES: Map<String, Pair<String, String>> by lazy { BASES_PLAIN + EXTRA_BASES }
 
     /** Hoist-ROC-IT-Varianten (mit Schaukelschlitten) gruppieren wie ihr Grundmuster. */
@@ -244,7 +293,7 @@ object ExerciseGrouping {
             MACHINE_BASES[machinePattern]?.let { (k, label) ->
                 val brand = BRAND.matchEntire(name.trim())
                 val variant = brand?.let { m -> "${m.groupValues[1]} · ${m.groupValues[2].trim()} (${m.groupValues[3]})" } ?: name.trim()
-                return ExerciseVariant("machine:$k", label, variant, brand = brand?.let { variant }, motion = motionOf(machinePattern!!))
+                return ExerciseVariant("machine:$k", machineBaseName(label), variant, brand = brand?.let { variant }, motion = motionOf(machinePattern!!))
             }
         }
         BRAND.matchEntire(name.trim())?.let { m ->

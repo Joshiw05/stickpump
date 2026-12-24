@@ -19,6 +19,8 @@ data class WatchState(
     val protocol: Int = WatchCodec.PROTOCOL,
     /** Version der Handy-App, "4.3.0". Ist sie neuer als die der Uhr, bietet die Uhr ihr Update an. */
     val appVersion: String = "",
+    /** Sprache der Handy-App ("de", "en"), die Uhr übernimmt sie. Leer bei älteren Handy-Apps: dann gilt die Sprache der Uhr. */
+    val language: String = "",
     val unit: WeightUnit = WeightUnit.KG,
     val showRir: Boolean = false,
     val restSeconds: Int = 120,

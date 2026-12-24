@@ -36,7 +36,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.DatePeriod
-import org.jetbrains.compose.resources.stringResource
+import de.gymtracker.ui.common.stringResource
 
 /** Schritte aus dem Gesundheitsdienst. [Hidden][StepsState.Hidden] zeichnet nichts. */
 @Composable

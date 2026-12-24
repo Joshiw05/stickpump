@@ -185,7 +185,7 @@ private fun PhaseChartCard(state: BodyAnalysisState, unit: WeightUnit) {
     val measurer = rememberTextMeasurer()
     AppCard(Modifier.fillMaxWidth()) {
         Text(tr("Gewicht und Phasen", "Weight and phases"), style = MaterialTheme.typography.titleMedium)
-        Text("7-Tage-Schnitt", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr("7-Tage-Schnitt", "7-day average"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
         val values = smooth.map { unit.fromKg(it) }
         val center = state.bandCenterKg

@@ -3,30 +3,31 @@ package de.gymtracker.core.generator
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.ForceType
 import de.gymtracker.core.model.Mechanic
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.model.Muscle
 
 /** Bewegungsmuster bzw. Übungsslot, aus dem der Generator Trainingstage baut. */
 enum class MovementPattern(val label: String, val compound: Boolean) {
-    SQUAT("Kniebeuge-Muster", true),
-    HINGE("Hüftstreckung", true),
-    SINGLE_LEG("Einbeinig", true),
-    HORIZONTAL_PUSH("Drücken horizontal", true),
-    INCLINE_PUSH("Schrägbankdrücken", true),
-    VERTICAL_PUSH("Drücken vertikal", true),
-    HORIZONTAL_PULL("Rudern", true),
-    VERTICAL_PULL("Ziehen vertikal", true),
-    CHEST_ISO("Brust isoliert", false),
-    SIDE_DELT("Seitheben", false),
-    REAR_DELT("Hintere Schulter", false),
-    BICEPS("Bizeps", false),
-    TRICEPS("Trizeps", false),
-    QUAD_ISO("Beinstrecker", false),
-    HAM_CURL("Beinbeuger", false),
-    GLUTE("Gesäß", false),
-    ADDUCTOR("Adduktoren", false),
-    CALVES("Waden", false),
-    ABS("Bauch", false),
-    TRAPS("Trapez", false),
+    SQUAT(tr("Kniebeuge-Muster", "Squat pattern"), true),
+    HINGE(tr("Hüftstreckung", "Hip hinge"), true),
+    SINGLE_LEG(tr("Einbeinig", "Single-leg"), true),
+    HORIZONTAL_PUSH(tr("Drücken horizontal", "Horizontal press"), true),
+    INCLINE_PUSH(tr("Schrägbankdrücken", "Incline press"), true),
+    VERTICAL_PUSH(tr("Drücken vertikal", "Vertical press"), true),
+    HORIZONTAL_PULL(tr("Rudern", "Row"), true),
+    VERTICAL_PULL(tr("Ziehen vertikal", "Vertical pull"), true),
+    CHEST_ISO(tr("Brust isoliert", "Chest isolation"), false),
+    SIDE_DELT(tr("Seitheben", "Lateral raise"), false),
+    REAR_DELT(tr("Hintere Schulter", "Rear delts"), false),
+    BICEPS(tr("Bizeps", "Biceps"), false),
+    TRICEPS(tr("Trizeps", "Triceps"), false),
+    QUAD_ISO(tr("Beinstrecker", "Leg extension"), false),
+    HAM_CURL(tr("Beinbeuger", "Leg curl"), false),
+    GLUTE(tr("Gesäß", "Glutes"), false),
+    ADDUCTOR(tr("Adduktoren", "Adductors"), false),
+    CALVES(tr("Waden", "Calves"), false),
+    ABS(tr("Bauch", "Abs"), false),
+    TRAPS(tr("Trapez", "Traps"), false),
 }
 
 /** Übung, aus der der Generator wählen darf (bereits nach Gym-Equipment gefiltert). */
