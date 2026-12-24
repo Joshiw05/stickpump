@@ -84,7 +84,7 @@ abstract class FoodDatabase : RoomDatabase() {
 
     companion object {
         /** Bei neuen Daten zusammen mit `--version` von `build_foods.py` erhöhen, dann wird die alte Kopie ersetzt. */
-        const val VERSION = 2
+        const val VERSION = 3
     }
 }
 

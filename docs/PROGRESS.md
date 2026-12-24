@@ -919,3 +919,10 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Liste in „Noch nicht geteilt“ und „Bereits bei Open Food Facts“, Löschen mit Bestätigung und Snackbar „Rückgängig“.
 - Tests: `FoodShareTest` (Präfixe, EAN-8, Hersteller), `MigrationTest` (8 nach 9), `FoodRepositoryTest` (Hersteller, Löschen und Rückgängig), `FoodShareClientTest`, Sicherungstest für alle älteren Versionen (läuft jetzt auch mit 8), `server/share-food/tests/run.sh` (lokal grün). Android-Build und CI-Lauf stehen aus; nie auf einem Gerät gelaufen.
 - Offen: `shared/schemas/…/9.json` wird erst beim ersten Gradle-Lauf erzeugt und muss dann mit eingecheckt werden.
+
+## Fehlende Produktnamen in der Lebensmitteldatenbank (24.12.2026)
+- Ursache (Fall Rühls Bestes, 4255773600087): In der CSV von Open Food Facts ist `product_name` leer (Name nur in `product_name_de` der JSON-Datei), `build_foods.py` warf solche Produkte als „Name fehlt“ weg. 5.047 deutsche Produkte mit gültigem Barcode waren betroffen.
+- Fix: `pick_name` (product_name, dann abbreviated_product_name, dann generic_name, dann `--names`). `scripts/off_missing_names.py` liest den deutschen Namen aus dem JSON-Export (12.419 Produkte ohne CSV-Namen). Tests: `scripts/test_build_foods.py`, `FoodRepositoryTest` (echte Datenbank).
+- Ergebnis, gleiche CSV vom 24.12. einmal ohne und einmal mit Namen gebaut: 245.454 auf 248.869 Einträge (+3.415 Produkte), 26,5 auf 26,9 MB (+0,35 MB). Die Zahl der Produkte gegenüber der Datenbank von 5.0.0 (245.118) steigt zusätzlich durch den neueren Export.
+- `FoodDatabase.VERSION` 3 (Schema unverändert, `3.json` kopiert), damit die App ihre Kopie ersetzt. Der Scan bleibt offline.
+- Nie auf einem Gerät gelaufen.

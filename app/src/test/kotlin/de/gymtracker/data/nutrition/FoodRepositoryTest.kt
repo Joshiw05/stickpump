@@ -142,4 +142,12 @@ class FoodRepositoryTest {
         repo.restoreCustom(shared)
         assertEquals(shared, repo.observeCustom().first().single())
     }
+
+    /** In der CSV von Open Food Facts hat dieses Produkt keinen product_name, der Name kommt aus dem JSON-Export. */
+    @Test
+    fun productWithoutCsvNameIsInTheBundledDatabase() = runBlocking {
+        val item = assertIs<BarcodeResult.Found>(repo.byBarcode("4255773600087")).item
+        assertEquals("Whey Protein Konzentrat, Milchschokolade", item.name)
+        assertEquals("Rühls Bestes", item.brand)
+    }
 }

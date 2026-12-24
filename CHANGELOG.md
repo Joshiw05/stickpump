@@ -13,6 +13,8 @@ Neu:
 - **Teilen nur mit geeignetem Barcode:** Wer keinen, einen ungültigen oder einen internen Barcode hat (Waage, Hausnummer, Gutschein), sieht den Grund statt „Teilen“.
 - **Liste getrennt:** „Noch nicht geteilt“ und „Bereits bei Open Food Facts“ (mit Datum oder „Gab es dort schon“). Einträge lassen sich löschen, mit „Rückgängig“. Mahlzeiten behalten ihre Werte, bei Open Food Facts bleibt das Produkt bestehen.
 
+- **Scan findet mehr Produkte:** Rund 3.400 Produkte, bei denen Open Food Facts nur einen deutschen Namen führt, sind jetzt in der Lebensmitteldatenbank (etwa Rühls Bestes). Sie wächst dadurch um etwa 0,35 MB.
+
 Außerdem: Die Datenbank hat Version 9 (neue Spalten, bestehende Einträge und Sicherungen bleiben lesbar). Der Vermittler auf stickpump.de braucht dafür die neue `share-food-lib.php`.
 
 ## 5.0.0 Beta (2026-12-24)
