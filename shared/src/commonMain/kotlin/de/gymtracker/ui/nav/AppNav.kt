@@ -247,6 +247,9 @@ fun AppNav() {
                     onOpenSession = { navController.navigate("today/session/$it") },
                 )
             }
+            composable("today/steps") {
+                de.gymtracker.ui.training.StepsScreen(onBack = { navController.popBackStack() })
+            }
             composable("body/composition") {
                 ZoomTarget(this, ZOOM_COMPOSITION) {
                     de.gymtracker.ui.body.BodyCompositionScreen(onBack = { navController.popBackStack() })
@@ -279,6 +282,7 @@ fun AppNav() {
                         onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
                         onOpenBody = { navController.navigate("body") },
                         onOpenComposition = { navController.navigate("body/composition") },
+                        onOpenSteps = { navController.navigate("today/steps") },
                         onOpenHistory = { navController.navigate("today/history") },
                     )
                 }

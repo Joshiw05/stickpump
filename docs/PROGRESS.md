@@ -837,6 +837,10 @@ Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf 
 ## Beta 4.7.1 (in Vorbereitung, PR gegen main)
 Ursache der gemischten Sprache auf dem Handy: Compose-Ressourcen (`stringResource`) folgen `Locale.getDefault()`, das Android bei Konfigurationsänderungen zurücksetzt. Jetzt `ui/common/ResourceStrings.kt` (`stringResource` nach `AppLocale`) mit generierter Tabelle `ResourceTexts` aus beiden strings.xml; `ResourceTextsTest` prüft Tabelle, Platzhalter und beide Sprachkombinationen (Gerät de/App en und umgekehrt). Uhr: `WatchState.language`. Bildertest läuft jetzt mit deutschem Gerät. Nie auf einem Gerät geprüft.
 
+## Beta 4.7.0 (24.12.2026, PR 40)
+Schritte-Seite und einstellbares Schritteziel, versionCode 39.
+Schritte-Karte öffnet `ui/training/StepsScreen.kt` (Woche/Monat/3 Monate, Balken antippen, Kennzahlen). Kennzahlen und Grenzen in `core/health/Steps.kt` (Tests in `StepsTest`), `StepsRepository.loadHistory` liest 30 Tage, mit Verlaufs-Berechtigung 90; ohne sie bietet die Seite die Freigabe an. Tagesziel einstellbar (`HealthSettings.stepsGoal`, 1.000 bis 50.000, Vorgabe 10.000) im Onboarding (Seite Gesundheit) und in den Einstellungen, mit Hinweis auf reinen Import (`StepsGoalCard`). Weißer Punkt am Balken: `drawStopIndicator = {}`. Entscheidung: Durchschnitt zählt heute mit, wie die Karte. NICHT kompiliert und nicht getestet (Hosts für Gradle-Abhängigkeiten gesperrt). iOS: `AppleHealthGateway` liefert noch keine Schritte, die Karte und Seite bleiben dort verborgen, bis das ergänzt ist.
+
 ## Beta 4.6.1 (24.12.2026)
 Nachbesserung Englisch: Tausenderkomma und Dezimalpunkt in `NumberInput.formatGrouped/formatDecimals` und im Coach, Texte in StackDialog, StartWorkoutSheet, MoreScreen, Fehlermeldungen. versionCode 38. Variantennamen: `ExerciseGrouping.displayLabel` übersetzt nur die Anzeige. iOS: Sprachwechsel gilt erst nach echtem Neustart (`BackupService.restartsProcess`), weil Enum-Texte und andere einmal gebaute Texte pro Prozess fest sind; Android startet den Prozess neu.
 

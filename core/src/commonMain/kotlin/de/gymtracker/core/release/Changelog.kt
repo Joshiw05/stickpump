@@ -35,6 +35,11 @@ object Changelog {
             tr("Wochentage in Kürzeln, Benachrichtigungen des Pausentimers und die Uhr-App folgen der App-Sprache; die Uhr übernimmt sie vom Handy", "Weekday abbreviations, rest timer notifications and the watch app follow the app language; the watch takes it from the phone"),
             tr("Varianten wie „Einarmig“ erscheinen auf Englisch, iPhone: Sprachwechsel gilt nach dem Neuöffnen der App", "Variants like “Single-arm” appear in English; iPhone: a language change applies after reopening the app"),
         )),
+        ReleaseNote("4.7.0", listOf(
+            tr("Die Schritte-Karte öffnet eine eigene Seite mit Woche, Monat und 3 Monaten: Balken antippen zeigt den Tageswert, dazu Durchschnitt, bester Tag, erreichte Ziele und Summe", "The steps card opens its own page with week, month and 3 months: tap a bar for the daily value, plus average, best day, goal days and total"),
+            tr("Tagesziel für Schritte einstellbar, im Onboarding und unter Einstellungen > Gesundheit (Stickpump zählt keine Schritte selbst, sie kommen aus dem Gesundheitsdienst)", "Daily step goal is adjustable, in onboarding and under Settings > Health (Stickpump does not count steps itself, they come from the health service)"),
+            tr("Behoben: weißer Punkt am Ende des Fortschrittsbalkens bei 0 Schritten", "Fixed: white dot at the end of the progress bar at 0 steps"),
+        )),
         ReleaseNote("4.6.1", listOf(
             tr("Englisch: Zahlen mit Tausenderkomma und Dezimalpunkt auch im Kalorienziel und Coach, Fenster zum Gewichtsstapel, Training starten, Körperdaten-Eintrag und Sicherungs-Fehlermeldungen übersetzt", "English: numbers with thousands comma and decimal point also in the calorie target and coach, weight stack dialog, start workout, body data entry and backup error messages translated"),
         )),

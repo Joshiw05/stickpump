@@ -1,5 +1,6 @@
 package de.gymtracker.data.health
 
+import de.gymtracker.core.health.Steps
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.health.BodyMetrics
 import de.gymtracker.data.KeyValueStore
@@ -43,6 +44,16 @@ class HealthSettings(private val prefs: KeyValueStore) {
         get() = prefs.getLong(KEY_LAST_WORKOUT_EXPORT, 0L).takeIf { it > 0 }
         set(v) { prefs.edit { putLong(KEY_LAST_WORKOUT_EXPORT, v ?: 0L) } }
 
+    private val _stepsGoal = MutableStateFlow(Steps.clampGoal(prefs.getInt(KEY_STEPS_GOAL, Steps.DEFAULT_GOAL)))
+    /** Tagesziel für Schritte; die App zählt nicht selbst, das Ziel dient nur der Anzeige. */
+    val stepsGoal: StateFlow<Int> = _stepsGoal.asStateFlow()
+
+    fun setStepsGoal(goal: Int) {
+        val v = Steps.clampGoal(goal)
+        prefs.edit { putInt(KEY_STEPS_GOAL, v) }
+        _stepsGoal.value = v
+    }
+
     fun setAdoptWeight(on: Boolean) {
         prefs.edit { putBoolean(KEY_ADOPT, on) }
         _adoptWeight.value = on
@@ -63,6 +74,7 @@ class HealthSettings(private val prefs: KeyValueStore) {
         private const val KEY_ADOPT = "adoptWeight"
         private const val KEY_LAST_SYNC = "lastSyncMs"
         private const val KEY_FULL_HISTORY = "fullHistoryDone"
+        private const val KEY_STEPS_GOAL = "stepsGoal"
         private const val KEY_WRITE_WORKOUTS = "writeWorkouts"
         private const val KEY_LAST_WORKOUT_EXPORT = "lastWorkoutExportMs"
     }

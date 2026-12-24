@@ -284,6 +284,7 @@ fun HealthSection(vm: HealthViewModel = appViewModel()) {
                 )
             }
         }
+        de.gymtracker.ui.training.StepsGoalCard(name)
         Text(
             tr("Gelesene Daten bleiben auf dem Gerät. Zum Trennen: ${platform.healthRevokePath} (Zugriff entziehen).", "Data that is read stays on the device. To disconnect: ${platform.healthRevokePath} (revoke access)."),
             style = MaterialTheme.typography.bodySmall,
