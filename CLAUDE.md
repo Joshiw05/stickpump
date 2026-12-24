@@ -14,7 +14,7 @@ Volumenberechnung) liegt im Kotlin-Multiplatform-Modul `:core` (Android/JVM und 
 (deutsche Datumstexte: `core/time/GermanDate`). Vor jedem PR auch `gradle :core:compileKotlinIosArm64` laufen lassen (geht unter Linux).
 iOS-Plan: `docs/IOS-PLAN.md`.
 Module: `:core` (Domain, reine Logik), `:shared` (Datenbank, Repositories, ViewModels, alle Bildschirme und Texte für Android und iOS),
-`:app` (Android-Hülle: Health Connect, WorkManager, Drive, Update, Kamera-Scan, Trainings-Dienst), `:wear` (Uhr-App für Wear OS, nutzt nur `:core`), `iosApp/` (iOS-Hülle, Xcode-Projekt per XcodeGen)
+`:app` (Android-Hülle: Health Connect, WorkManager, Drive, Update, Kamera-Scan, Trainings-Dienst), `:wear` (Uhr-App für Wear OS, nutzt nur `:core`)
 und `web/` (Web-App fürs iPhone, eigener Gradle-Bau: `gradle -p web wasmJsBrowserDistribution`, dann `scripts/build_pwa.py`; Funktionsvergleich und Regeln in `docs/PWA.md`).
 Gemeinsamer Code muss auch im Browser laufen: kein `runBlocking` und keine Android- oder iOS-Annahmen in `:shared`. Room-Änderungen in `:shared` auch mit `gradle -p web compileKotlinWasmJs` prüfen.
 Uhren-Plan und Regeln des Abgleichs: `docs/UHR-PLAN.md`.
@@ -136,7 +136,7 @@ E6. Coach Floribär: Check-in, Posen, Verlauf. (erledigt) Danach Feinschliff, RE
 
 Release-Reihenfolge (gilt für jede Version): Die Android-App wird veröffentlicht, sobald die Android-Prüfungen grün sind, ohne auf iOS zu warten.
 Aufs iPhone kommt Stickpump seit 5.0 als Web-App (`docs/PWA.md`): Der Release-Workflow hängt das ZIP an jedes Release, Joshua lädt es auf `app.stickpump.de`.
-Eine IPA gibt es nicht mehr. `iosApp/` bleibt als Quelle liegen, das Repo "Stickpump iOS" dient nur noch als Dokumentation.
+Eine IPA gibt es nicht mehr. Der Ordner `iosApp/` ist entfernt (im Git-Verlauf vor Dezember 2026 noch vorhanden), das Repo "Stickpump iOS" dient nur noch als Dokumentation.
 
 Release-Signatur: Der Schlüssel liegt NICHT im Repo, sondern in `../signing/` (neben dem Projektordner,
 `keystore.properties` mit storeFile/storePassword/keyAlias/keyPassword). Ohne diese Datei entsteht ein unsignierter Release-APK.
