@@ -175,4 +175,12 @@ class EnglishRenderTest {
             de.gymtracker.ui.training.WeekTiles(List(14) { it % 3 == 0 }, Color.White, Color.DarkGray)
         }
     }
+
+    @Test
+    fun more() = render("more") { de.gymtracker.ui.nav.MoreScreen({}, {}, {}, {}) }
+
+    @Test
+    fun stepsPermission() = render("steps-permission") {
+        Column(Modifier.padding(20.dp)) { de.gymtracker.ui.training.StepsCard(de.gymtracker.ui.training.StepsState.NeedsPermission, today, "Health Connect", {}) }
+    }
 }
