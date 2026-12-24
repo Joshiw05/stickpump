@@ -64,13 +64,25 @@ fun StepsScreen(onBack: () -> Unit, viewModel: StepsViewModel = appViewModel()) 
     val platform = LocalAppGraph.current.platform
     val launcher = platform.rememberHealthPermissions { viewModel.refresh() }
     LaunchedEffect(Unit) { viewModel.refresh() }
-    StepsContent(history, loaded, remember { today() }, platform.healthService, onBack) { launcher(setOf(it)) }
+    StepsContent(
+        history, loaded, remember { today() }, platform.healthService, onBack,
+        goalCard = { StepsGoalCard(platform.healthService) },
+        onUnlock = { launcher(setOf(it)) },
+    )
 }
 
 /** Die Seite ohne ViewModel, damit sie sich mit Beispieldaten zeichnen lässt. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StepsContent(h: StepsHistory?, loaded: Boolean, today: LocalDate, service: String, onBack: () -> Unit, onUnlock: (String) -> Unit) {
+fun StepsContent(
+    h: StepsHistory?,
+    loaded: Boolean,
+    today: LocalDate,
+    service: String,
+    onBack: () -> Unit,
+    goalCard: @Composable () -> Unit = {},
+    onUnlock: (String) -> Unit,
+) {
     var range by remember { mutableStateOf(StepsRange.WEEK) }
 
     Scaffold(
@@ -109,6 +121,7 @@ fun StepsContent(h: StepsHistory?, loaded: Boolean, today: LocalDate, service: S
                 item(key = active) { StepsChartCard(summary, today, service) }
                 item { StepsFigures(summary, active.days) }
             }
+            item { goalCard() }
             h.unlockPermission?.let { permission ->
                 item {
                     AppCard(Modifier.fillMaxWidth()) {
