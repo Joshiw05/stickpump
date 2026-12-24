@@ -10,14 +10,14 @@
   --color-error: oklch(72% 0.15 27); --color-success: oklch(76% 0.13 150);
   --container: 1200px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(15% 0.012 60); --color-paper-2: oklch(19% 0.014 58); --color-paper-3: oklch(24% 0.02 50);
-  --color-ink: oklch(93% 0.022 85); --color-ink-2: oklch(84% 0.022 78); --color-muted: oklch(67% 0.02 70);
-  --color-rule: oklch(31% 0.016 60);
+  --color-paper: oklch(14% 0.004 60); --color-paper-2: oklch(18% 0.005 60); --color-paper-3: oklch(23% 0.006 60);
+  --color-ink: oklch(96% 0.006 70); --color-ink-2: oklch(84% 0.006 70); --color-muted: oklch(67% 0.006 70);
+  --color-rule: oklch(30% 0.006 60);
   --color-accent: oklch(74% 0.15 40); --color-accent-2: oklch(83% 0.11 42); --color-accent-ink: oklch(15% 0.012 60); --color-focus: oklch(83% 0.11 42); --site-w: 1200px;
-  --font-display: "Young Serif", Georgia, serif; --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-outlier: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Roboto Flex", system-ui, sans-serif; --font-body: "Roboto Flex", system-ui, sans-serif;
+  --font-outlier: "Roboto Flex", system-ui, sans-serif;
   --radius-card: 14px; --radius-pill: 999px; --rule-hair: 1px;
   --shadow-card: 0 16px 40px oklch(8% 0.01 60 / 0.4);
-  --tracking-display: -0.012em;
-  --grain: 0.15; --display-weight: 400;
+  --tracking-display: -0.025em;
+  --grain: 0.15; --display-weight: 700;
 }
