@@ -1,0 +1,32 @@
+# Regeln für app.stickpump.de (Ordner public_html/app). Erzeugt aus web/server/htaccess im App-Repo.
+Options -Indexes
+DirectoryIndex index.html
+
+RewriteEngine On
+# Der Ordner ist auch unter stickpump.de/app erreichbar. Browserdaten hängen an der Adresse, deshalb gibt es nur eine.
+RewriteCond %{HTTP_HOST} !^app\.stickpump\.de(:\d+)?$ [NC]
+RewriteRule ^(.*)$ https://app.stickpump.de/$1 [R=301,L]
+# Ohne HTTPS gibt es weder Offline-Start noch Datenbank. Hinter einem Proxy steht das Protokoll im Kopf X-Forwarded-Proto.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^(.*)$ https://app.stickpump.de/$1 [R=301,L]
+
+AddType application/wasm .wasm
+AddType text/javascript .js .mjs
+AddType application/manifest+json .webmanifest
+AddType application/octet-stream .bin
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE application/wasm text/javascript application/json text/css text/html application/manifest+json
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Immer nachfragen, ob sich etwas geändert hat. Den Offline-Start übernimmt der Service Worker.
+  Header set Cache-Control "no-cache"
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "no-referrer"
+  Header set X-Frame-Options "DENY"
+  Header set Permissions-Policy "camera=(self), microphone=(), geolocation=()"
+  # Die App darf nur mit der eigenen Adresse sprechen. wasm-unsafe-eval braucht der Browser zum Übersetzen von WebAssembly.
+  Header set Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+</IfModule>

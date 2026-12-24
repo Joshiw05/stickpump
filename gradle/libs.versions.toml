@@ -20,7 +20,10 @@ camerax = "1.4.2"
 zxing = "3.5.3"
 kotlinxDatetime = "0.8.0"
 composeMultiplatform = "1.10.3"
+composeWeb = "1.12.2"
 sqlite = "2.6.2"
+room3 = "3.0.3"
+sqliteWeb = "2.7.1"
 playServicesWearable = "19.0.0"
 wearCompose = "1.5.6"
 wearOngoing = "1.1.0"
@@ -74,6 +77,9 @@ cmp-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "comp
 cmp-material3 = { module = "org.jetbrains.compose.material3:material3", version = "1.9.0" }
 cmp-material-icons = { module = "org.jetbrains.compose.material:material-icons-extended", version = "1.7.3" }
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+room3-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room3" }
+room3-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room3" }
+sqlite-web = { module = "androidx.sqlite:sqlite-web", version.ref = "sqliteWeb" }
 
 [plugins]
 android-library = { id = "com.android.library", version.ref = "agp" }

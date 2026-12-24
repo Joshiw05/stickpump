@@ -113,8 +113,8 @@ fun SettingsScreen(
             tr("Start: ${settings.startArea.label}, ${settings.unit.symbol}", "Start: ${settings.startArea.label}, ${settings.unit.symbol}"),
             onOpenGeneral,
         )
-        SettingsEntry(Icons.Filled.Save, tr("Daten und Sicherung", "Data and backup"), tr("Sicherung, CSV, automatische Sicherung", "Backup, CSV, automatic backup"), onOpenData)
-        SettingsEntry(Icons.Filled.FavoriteBorder, platform.healthService, tr("Gewicht, Körperfett und Trainings abgleichen", "Sync weight, body fat and workouts"), onOpenHealth)
+        SettingsEntry(Icons.Filled.Save, tr("Daten und Sicherung", "Data and backup"), if (platform.hasBackupFolder) tr("Sicherung, CSV, automatische Sicherung", "Backup, CSV, automatic backup") else tr("Sicherung, CSV, Erinnerung", "Backup, CSV, reminder"), onOpenData)
+        if (platform.hasHealth) SettingsEntry(Icons.Filled.FavoriteBorder, platform.healthService, tr("Gewicht, Körperfett und Trainings abgleichen", "Sync weight, body fat and workouts"), onOpenHealth)
         SettingsEntry(Icons.Filled.Info, tr("Lizenzen und Quellen", "Licenses and sources"), tr("Übungsdaten, Körperkarte und verwendete Bibliotheken", "Exercise data, body map and libraries used"), onOpenLicenses)
 
         Text(

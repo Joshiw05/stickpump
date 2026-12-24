@@ -17,6 +17,7 @@ import de.gymtracker.ui.nutrition.AppParts
 fun AppContent() {
     val gate: OnboardingGateViewModel = appViewModel()
     val backup = LocalAppGraph.current.backup
+    val platform = LocalAppGraph.current.platform
     val needed by gate.needed.collectAsState()
     val restored by gate.restored.collectAsState()
     val healthNeeded by gate.healthNeeded.collectAsState()
@@ -27,6 +28,6 @@ fun AppContent() {
     if (restored == null) when (needed) {
         null -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
         true -> OnboardingScreen(onFinished = gate::finished)
-        false -> if (healthNeeded) HealthConsentScreen(onDone = gate::healthDone) else AppParts()
+        false -> if (healthNeeded && platform.hasHealth) HealthConsentScreen(onDone = gate::healthDone) else AppParts()
     }
 }

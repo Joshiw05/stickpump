@@ -26,13 +26,17 @@ abstract class Updater {
     abstract val installLabel: String
     abstract val installHint: String
 
+    /** Erklärung vor der ersten Prüfung. */
+    open val checkHint: String
+        get() = tr("Prüft bei GitHub, ob es eine neuere Version gibt. Nur auf Tastendruck, nichts läuft im Hintergrund.", "Checks GitHub for a newer version. Only on tap, nothing runs in the background.")
+
     /** Holt den Text einer Adresse. Fehler kommen als [UpdateException] mit einer Meldung für den Nutzer. */
     protected abstract suspend fun get(url: String): String
 
     /** Installiert das Release oder öffnet den Download. [onProgress] bekommt 0 bis 1 oder -1, wenn die Größe unbekannt ist. */
     abstract suspend fun install(release: RemoteRelease, onProgress: (Float) -> Unit)
 
-    suspend fun check(current: String): UpdateStatus = UpdateCheck.evaluate(current, parseReleases(get("https://api.github.com/repos/${UpdateCheck.repoFor(suffix)}/releases?per_page=30"), suffix), suffix)
+    open suspend fun check(current: String): UpdateStatus = UpdateCheck.evaluate(current, parseReleases(get("https://api.github.com/repos/${UpdateCheck.repoFor(suffix)}/releases?per_page=30"), suffix), suffix)
 
     protected fun httpError(code: Int) = UpdateException(
         when (code) {

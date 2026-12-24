@@ -122,6 +122,17 @@ jobs:
           set -euo pipefail
           f="Stickpump-Uhr-${{ matrix.version }}.zip"
           if [ -f "$f" ]; then gh release upload "v${{ matrix.version }}" "$f" --clobber; fi
+      # Ein Fehler hier darf das Android-Release nicht aufhalten. Das ZIP kommt nach dem Release von Hand auf app.stickpump.de.
+      - name: Web-App bauen und an das Release hängen
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [ -d web ] || exit 0
+          gradle --no-daemon :web:wasmJsBrowserDistribution
+          python3 scripts/build_pwa.py
+          gh release upload "v${{ matrix.version }}" web/build/Stickpump-PWA-*.zip --clobber
   label:
     needs: [plan, build]
     if: always() && needs.plan.result == 'success'

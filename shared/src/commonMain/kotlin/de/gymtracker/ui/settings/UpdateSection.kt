@@ -90,7 +90,7 @@ fun UpdateSection() {
          }
          is UpdateStatus.UpToDate -> Text(tr("Du hast die neueste Version.", "You have the latest version."))
          null -> Text(
-             tr("Prüft bei GitHub, ob es eine neuere Version gibt. Nur auf Tastendruck, nichts läuft im Hintergrund.", "Checks GitHub for a newer version. Only on tap, nothing runs in the background."),
+             updater.checkHint,
              style = MaterialTheme.typography.bodySmall,
              color = MaterialTheme.colorScheme.onSurfaceVariant,
          )

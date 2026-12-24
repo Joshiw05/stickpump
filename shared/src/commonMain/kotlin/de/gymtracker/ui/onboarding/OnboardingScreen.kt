@@ -91,7 +91,7 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = ap
     val setup by nutrition.form.collectAsState()
     val preview by nutrition.preview.collectAsState()
     val platform = LocalAppGraph.current.platform
-    val pages = OnboardingFlow.pages(parts)
+    val pages = OnboardingFlow.pages(parts, platform.hasHealth)
     val current = pages[page.coerceIn(pages.indices)]
     fun go(to: Int) {
         forward = to > page
@@ -131,9 +131,9 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = ap
                     when (shown) {
                         OnboardingPage.LANGUAGE -> LanguagePage()
                         OnboardingPage.WELCOME -> WelcomePage(platform)
-                        OnboardingPage.RESTORE -> RestorePage()
+                        OnboardingPage.RESTORE -> if (platform.hasBackupFolder) RestorePage() else RestoreFilePage()
                         OnboardingPage.HEALTH -> HealthPage(viewModel)
-                        OnboardingPage.BACKUP -> BackupPage()
+                        OnboardingPage.BACKUP -> if (platform.hasBackupFolder) BackupPage() else BackupByHandPage()
                         OnboardingPage.PARTS -> PartsPage(parts, viewModel::togglePart)
                         OnboardingPage.ABOUT -> AboutPage(viewModel, onSex = { viewModel.setSex(it); nutrition.setSex(it) })
                         OnboardingPage.PLAN -> PlanPage(viewModel)
@@ -193,7 +193,8 @@ private fun WelcomePage(platform: PlatformUi) {
         style = MaterialTheme.typography.bodyLarge,
     )
     Text(
-        tr("In wenigen kurzen Schritten richten wir ein: Training und Ernährung, wie du magst, die Verbindung zu ${platform.healthService} ", "In a few short steps we set up: training and nutrition as you like, the connection to ${platform.healthService} ") +
+        tr("In wenigen kurzen Schritten richten wir ein: Training und Ernährung, wie du magst, ", "In a few short steps we set up: training and nutrition as you like, ") +
+            (if (platform.hasHealth) tr("die Verbindung zu ${platform.healthService} ", "the connection to ${platform.healthService} ") else "") +
             tr("und eine Sicherung deiner Daten. Hast du Stickpump schon benutzt, holst du im nächsten Schritt deine letzte Sicherung zurück.", "and a backup of your data. If you have used Stickpump before, you can bring back your last backup in the next step."),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

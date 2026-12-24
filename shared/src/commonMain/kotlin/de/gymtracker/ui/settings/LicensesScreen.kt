@@ -74,7 +74,11 @@ val LICENSE_ENTRIES = listOf(
     LicenseEntry("Google Play services Wearable", "Android Software Development Kit License", "Abgleich zwischen Handy und Uhr-App.", "developer.android.com/training/wearables/data/overview"),
     LicenseEntry("kotlinx-datetime 0.8.0", "Apache License 2.0", "Datum und Zeit.", "github.com/Kotlin/kotlinx-datetime"),
     LicenseEntry("ZXing (core 3.5.3)", "Apache License 2.0", "Erkennt Barcodes im Kamerabild, vollständig auf dem Gerät.", "github.com/zxing/zxing"),
-    LicenseEntry("Compose Multiplatform", "Apache License 2.0", "Gemeinsame Oberfläche für Android und iOS.", "jetbrains.com/compose-multiplatform"),
+    LicenseEntry("Compose Multiplatform", "Apache License 2.0", "Gemeinsame Oberfläche für Android, iOS und die Web-App.", "jetbrains.com/compose-multiplatform"),
+    LicenseEntry("SQLite Wasm", "SQLite gemeinfrei, Paket Apache License 2.0", "Datenbank der Web-App.", "sqlite.org/wasm"),
+    LicenseEntry("zxing-wasm mit zxing-cpp", "MIT, © 2023 Ze-Zheng Wu; zxing-cpp Apache License 2.0", "Erkennt Barcodes in der Web-App, vollständig auf dem Gerät.", "github.com/Sec-ant/zxing-wasm"),
+    LicenseEntry("fflate", "MIT, © Arjun Barrett", "Packt und liest die Sicherung in der Web-App.", "github.com/101arrowz/fflate"),
+    LicenseEntry("js-joda", "BSD-3-Clause, © Philipp Thürwächter, Pattrick Hüper, Stephen Colebourne und Michael Nascimento Santos", "Zeitzonen in der Web-App. Die vollen Lizenztexte liegen der Web-App als lizenzen.txt bei.", "github.com/js-joda/js-joda"),
     LicenseEntry("Kotlin, kotlinx.coroutines und kotlinx.serialization", "Apache License 2.0", "Programmiersprache, Nebenläufigkeit und JSON.", "kotlinlang.org"),
     LicenseEntry(
         "Kraftlevel-Tabelle",

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Stickpump</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Training und Ernährung auf deinem Gerät, ohne Konto.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1e1e" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stickpump">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app"></div>
+<main id="start">
+  <img src="icons/icon-192.png" alt="" width="96" height="96">
+  <h1>Stickpump</h1>
+  <p id="status" role="status"></p>
+  <section id="install" hidden></section>
+</main>
+<div id="progress" role="status" hidden><span></span><progress max="1"></progress></div>
+<script type="module" src="boot.js"></script>
+</body>
+</html>
