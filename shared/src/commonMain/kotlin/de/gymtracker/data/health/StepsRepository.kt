@@ -12,6 +12,12 @@ sealed interface StepsState {
     data class Data(val summary: StepsSummary) : StepsState
 }
 
+/**
+ * Schritte der letzten Wochen für die Schritte-Seite, ältester Tag zuerst, der letzte ist heute.
+ * [unlockPermission] ist gesetzt, wenn der Dienst ohne diese Berechtigung nur [Steps.FREE_HISTORY_DAYS] Tage liefert.
+ */
+data class StepsHistory(val days: List<Long>, val unlockPermission: String? = null)
+
 /** Liest die Schritte der letzten Tage frisch aus dem Gesundheitsdienst. Es wird nichts gespeichert. */
 class StepsRepository(private val gateway: HealthGateway) {
     val permission: String? get() = gateway.stepsPermission
@@ -28,6 +34,22 @@ class StepsRepository(private val gateway: HealthGateway) {
             }
         } catch (e: Exception) {
             if (gateway.isDenied(e)) StepsState.NeedsPermission else StepsState.Hidden
+        }
+    }
+
+    /** Null, wenn der Dienst keine Schritte liefern darf oder nichts gelesen werden konnte. */
+    suspend fun loadHistory(): StepsHistory? {
+        val steps = gateway.stepsPermission ?: return null
+        if (gateway.availability() != HcAvailability.AVAILABLE) return null
+        return try {
+            val granted = gateway.grantedPermissions()
+            if (steps !in granted) return null
+            val history = gateway.historyPermission
+            val full = history != null && history in granted
+            val days = gateway.readDailySteps(if (full) Steps.HISTORY_DAYS else Steps.FREE_HISTORY_DAYS)
+            if (days.isEmpty()) null else StepsHistory(days.map { it.coerceAtLeast(0L) }, history.takeIf { !full })
+        } catch (e: Exception) {
+            null
         }
     }
 }

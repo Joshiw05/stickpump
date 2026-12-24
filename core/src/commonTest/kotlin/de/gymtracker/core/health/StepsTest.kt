@@ -24,4 +24,13 @@ class StepsTest {
     }
 
     @Test fun negativeValuesAreClamped() = assertEquals(0, Steps.summarize(listOf(-5))!!.today)
+
+    @Test fun windowAndPeriodFigures() {
+        val s = Steps.summarize(listOf(12_000, 9_000, 10_000, 3_000), window = 30)!!
+        assertEquals(30, s.days.size)
+        assertEquals(34_000, s.total)
+        assertEquals(12_000, s.best)
+        assertEquals(2, s.goalDays)
+        assertEquals(3, Steps.summarize(listOf(1, 2, 3), window = 3)!!.days.size)
+    }
 }
