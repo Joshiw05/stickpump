@@ -1,5 +1,7 @@
 package de.gymtracker.data.health
 
+import de.gymtracker.core.i18n.tr
+
 import de.gymtracker.data.db.dao.SessionDao
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
 import kotlin.time.Clock
@@ -66,7 +68,7 @@ class HealthWorkoutExporter(
             return WorkoutRecord(
                 clientRecordId = clientRecordId(s.id),
                 version = end.toEpochMilliseconds(),
-                title = s.name.ifBlank { "Krafttraining" },
+                title = s.name.ifBlank { tr("Krafttraining", "Strength training") },
                 start = s.startedAt,
                 end = end,
                 manualEntry = s.isBackfilled,
