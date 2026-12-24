@@ -12,6 +12,8 @@
 | I6 Gerätetest | offen, braucht ein iPhone |
 | I7 App Store | offen, braucht ein Entwicklerkonto |
 
+> **24.12.2026:** Statt App Store und IPA kommt Stickpump als Web-App aufs iPhone (Entscheidung Joshua), siehe [PWA.md](PWA.md). `iosApp/` bleibt vorerst im Repo.
+
 ## Funktionsvergleich
 Regel: Jede Funktion gibt es auf beiden Plattformen. Bildschirme und Logik liegen in `:shared`, nur der Zugriff aufs System unterscheidet sich.
 

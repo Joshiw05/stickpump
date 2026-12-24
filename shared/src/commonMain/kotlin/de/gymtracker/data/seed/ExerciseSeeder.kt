@@ -73,9 +73,9 @@ class ExerciseSeeder(
         val de = GermanNames.load(assets)
         val deText = GermanInstructions.load(assets)
         val dao = db.exerciseDao()
-        db.withTransaction {
-            for (m in mapped) {
-                val existing = dao.getByExternalId(m.externalId) ?: continue
+        inChunks(mapped, { it.externalId }) { chunk, known ->
+            for (m in chunk) {
+                val existing = known[m.externalId] ?: continue
                 val german = de.exercises[m.externalId]
                 var updated = existing
                 val germanName = german ?: m.name
@@ -86,9 +86,11 @@ class ExerciseSeeder(
                 if (!english && germanSteps.isNotBlank() && existing.instructions.trim() == m.instructions.trim()) updated = updated.copy(instructions = germanSteps)
                 if (updated != existing) dao.update(updated)
             }
-            for (seed in machines.seeds) {
+        }
+        inChunks(machines.seeds, { it.machine.externalId }) { chunk, known ->
+            for (seed in chunk) {
                 val mc = seed.machine
-                val existing = dao.getByExternalId(mc.externalId) ?: continue
+                val existing = known[mc.externalId] ?: continue
                 val german = de.machines[mc.name]?.let { SeedNames.machineName(mc.brand, it, mc.model) }
                 var updated = existing
                 // Ausführungshinweise der Geräte: nur umstellen, was noch unverändert aus dem Katalog stammt.
@@ -112,11 +114,12 @@ class ExerciseSeeder(
         val de = GermanNames.load(assets)
         val deText = GermanInstructions.load(assets)
         val dao = db.exerciseDao()
-        return db.withTransaction {
-            var inserted = 0
-            for (m in mapped) {
+        var inserted = 0
+        inChunks(mapped, { it.externalId }) { chunk, known ->
+            val new = mutableListOf<Pair<ExerciseEntity, List<ExerciseMuscleEntity>>>()
+            for (m in chunk) {
                 val german = de.exercises[m.externalId]
-                val existing = dao.getByExternalId(m.externalId)
+                val existing = known[m.externalId]
                 val germanText = deText[m.externalId].orEmpty()
                 if (existing != null) {
                     var updated: ExerciseEntity = existing
@@ -130,15 +133,19 @@ class ExerciseSeeder(
                     continue
                 }
                 val names = SeedNames.forInsert(m.name, german)
-                dao.insertWithMuscles(m.toEntity().copy(name = names.name, nameEn = names.nameEn, instructions = SeedInstructions.forInsert(m.instructions, germanText)), m.toMuscleEntities())
-                inserted++
+                new += m.toEntity().copy(name = names.name, nameEn = names.nameEn, instructions = SeedInstructions.forInsert(m.instructions, germanText)) to m.toMuscleEntities()
             }
-            // Gerätekatalog (Hoist, Hammer Strength, Gym80) als Übungen mit Maschinen-Equipment.
-            for (seed in machines.seeds) {
+            insertAll(new)
+            inserted += new.size
+        }
+        // Gerätekatalog (Hoist, Hammer Strength, Gym80) als Übungen mit Maschinen-Equipment.
+        inChunks(machines.seeds, { it.machine.externalId }) { chunk, known ->
+            val new = mutableListOf<Pair<ExerciseEntity, List<ExerciseMuscleEntity>>>()
+            for (seed in chunk) {
                 val mc = seed.machine
                 val english = mc.exerciseName
                 val german = de.machines[mc.name]?.let { SeedNames.machineName(mc.brand, it, mc.model) }
-                val existing = dao.getByExternalId(mc.externalId)
+                val existing = known[mc.externalId]
                 if (existing != null) {
                     SeedNames.forExisting(existing.name, existing.nameEn, english, german, de.previous[mc.externalId].orEmpty())?.let {
                         // Mit dem Namen auch die (eigenen, deutschen) Ausführungshinweise des Katalogs auffrischen.
@@ -147,12 +154,30 @@ class ExerciseSeeder(
                     continue
                 }
                 val names = SeedNames.forInsert(english, german)
-                dao.insertWithMuscles(seed.toEntity().copy(name = names.name, nameEn = names.nameEn, instructions = seed.steps(AppLocale.language == AppLanguage.EN)), seed.toMuscleEntities())
-                inserted++
+                new += seed.toEntity().copy(name = names.name, nameEn = names.nameEn, instructions = seed.steps(AppLocale.language == AppLanguage.EN)) to seed.toMuscleEntities()
             }
-            removeDroppedSeedExercises(dao, mapped.map { it.externalId }.toSet() + machines.seeds.map { it.machine.externalId })
-            inserted
+            insertAll(new)
+            inserted += new.size
         }
+        db.withTransaction { removeDroppedSeedExercises(dao, mapped.map { it.externalId }.toSet() + machines.seeds.map { it.machine.externalId }) }
+        return inserted
+    }
+
+    /**
+     * Schreibt in kleinen Transaktionen, damit die Oberfläche dazwischen lesen kann. Im Browser gibt es nur eine Verbindung zur
+     * Datenbank, dort bliebe der Bildschirm sonst beim ersten Start leer. Ein abgebrochener Import macht beim nächsten Start weiter,
+     * weil vorhandene Übungen erkannt werden und die Seed-Version erst am Ende gesetzt wird.
+     */
+    private suspend fun <T> inChunks(items: List<T>, externalId: (T) -> String, block: suspend (List<T>, Map<String?, ExerciseEntity>) -> Unit) {
+        for (chunk in items.chunked(CHUNK)) db.withTransaction {
+            block(chunk, db.exerciseDao().getByExternalIds(chunk.map(externalId)).associateBy { it.externalId })
+        }
+    }
+
+    private suspend fun insertAll(new: List<Pair<ExerciseEntity, List<ExerciseMuscleEntity>>>) {
+        val dao = db.exerciseDao()
+        val ids = dao.insertAll(new.map { it.first })
+        dao.insertMuscles(new.flatMapIndexed { i, (_, muscles) -> muscles.map { it.copy(exerciseId = ids[i]) } })
     }
 
     /**
@@ -167,6 +192,7 @@ class ExerciseSeeder(
     companion object {
         const val PREFS = "seed"
         const val ASSET_FILE = "exercises.json"
+        private const val CHUNK = 40
         /** Bei neuen Seed-Daten erhöhen. Der Import ergänzt fehlende Übungen und räumt unberührte, entfernte Seed-Übungen auf. */
         const val SEED_VERSION = 13
         private const val KEY_VERSION = "exercise_seed_version"

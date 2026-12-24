@@ -18,7 +18,13 @@ Der eigene Code, die Texte, Strichfiguren und Animationen von Stickpump stehen s
 | androidx.wear.compose 1.5.6, androidx.wear:wear-ongoing 1.1.0, androidx.wear:wear-remote-interactions 1.2.0 | Oberfläche der Uhr-App, Symbol auf dem Zifferblatt, Öffnen der Uhr-App vom Handy aus | Apache License 2.0 | verwendet (Uhren-App) |
 | org.jetbrains.kotlinx:kotlinx-datetime 0.8.0 | Datum und Zeit ohne java.time, damit der Code auch auf iOS läuft | Apache License 2.0 | verwendet |
 | org.jetbrains.kotlinx:kotlinx-serialization-json 1.9.0 | Liest und schreibt JSON auf Android und iOS (statt org.json) | Apache License 2.0 | verwendet |
-| JetBrains Compose Multiplatform 1.10.3 (mit Navigation, Lifecycle, Ressourcen) | Gemeinsame Oberfläche für Android und iOS | Apache License 2.0 | verwendet |
+| JetBrains Compose Multiplatform 1.10.3, Web-App 1.13.0 (mit Navigation, Lifecycle, Ressourcen) | Gemeinsame Oberfläche für Android, iOS und die Web-App | Apache License 2.0 | verwendet |
+| SQLite Wasm (@sqlite.org/sqlite-wasm 3.55.0) | Datenbank der Web-App im Browser | SQLite gemeinfrei, Paket Apache License 2.0 | verwendet (nur Web-App) |
+| zxing-wasm 3.1.9 (enthält zxing-cpp) | Barcode-Scan der Web-App, Auswertung nur im Speicher | MIT, © 2023 Ze-Zheng Wu; zxing-cpp Apache License 2.0 | verwendet (nur Web-App) |
+| fflate 0.8.4 | Sicherungs-ZIP der Web-App packen und lesen | MIT, © Arjun Barrett | verwendet (nur Web-App) |
+| @noble/curves 2.5.2 mit @noble/hashes 2.5.1 | Prüft in der Web-App die Signatur der Mitwirkenden-Schlüssel (P-256) | MIT, © Paul Miller | verwendet (nur Web-App) |
+| DejaVu Sans, Noto Emoji, Noto Sans Symbols (Auszüge) | Symbole und Emojis in der Web-App | Bitstream-Vera-/DejaVu-Lizenz; SIL Open Font License 1.1, © Google LLC und The Noto Project Authors | verwendet (nur Web-App), Texte in `web/fonts/` |
+| js-joda | Zeitzonen für kotlinx-datetime in der Web-App | BSD-3-Clause, © Philipp Thürwächter, Pattrick Hüper, Stephen Colebourne, Michael Nascimento Santos | verwendet (nur Web-App) |
 | androidx.sqlite:sqlite-bundled 2.6.2 | Mitgelieferte SQLite-Version, nur in der iOS-App | Apache License 2.0, SQLite gemeinfrei | verwendet |
 | AndroidX/Compose/Room/WorkManager/Kotlin | Bibliotheken (siehe `gradle/libs.versions.toml`) | Apache License 2.0 | verwendet |
 | Stärkestandards (Levels) | `assets/strength_standards.json`: eigene, grobe Richtwerte (Vielfaches des Körpergewichts fürs geschätzte 1RM), keine Übernahme proprietärer Tabellen; Hantelübungen je Hantel; Frauen-Faktor 0,6 (Oberkörper) / 0,75 (Unterkörper) | selbst erstellt, frei editierbar | verwendet (Phase 9) |

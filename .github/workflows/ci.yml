@@ -42,6 +42,27 @@ jobs:
           path: app/build/ui-previews-en
           if-no-files-found: ignore
           retention-days: 14
+  # Web-App (PWA) bauen. Das ZIP lässt sich direkt auf den Webspace laden.
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      - run: gradle --no-daemon -p web :core:wasmJsNodeTest wasmJsBrowserDistribution
+      - run: python3 scripts/build_pwa.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pwa
+          path: web/build/Stickpump-PWA-*.zip
+          if-no-files-found: error
+          retention-days: 14
   # Tests und App-Start teilen sich einen Mac, weil GitHub oft zu wenige frei hat.
   ios:
     runs-on: macos-latest

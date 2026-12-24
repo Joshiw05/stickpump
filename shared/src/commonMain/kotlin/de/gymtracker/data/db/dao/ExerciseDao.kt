@@ -43,6 +43,9 @@ interface ExerciseDao {
     @Insert
     suspend fun insert(exercise: ExerciseEntity): Long
 
+    @Insert
+    suspend fun insertAll(exercises: List<ExerciseEntity>): List<Long>
+
     @Update
     suspend fun update(exercise: ExerciseEntity)
 
@@ -71,6 +74,9 @@ interface ExerciseDao {
     @Transaction
     @Query("SELECT * FROM exercise WHERE id = :id")
     suspend fun getWithMuscles(id: Long): ExerciseWithMuscles?
+
+    @Query("SELECT * FROM exercise WHERE externalId IN (:externalIds)")
+    suspend fun getByExternalIds(externalIds: List<String>): List<ExerciseEntity>
 
     @Query("SELECT * FROM exercise WHERE externalId = :externalId")
     suspend fun getByExternalId(externalId: String): ExerciseEntity?

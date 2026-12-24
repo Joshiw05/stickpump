@@ -160,11 +160,11 @@ object BackupFormat {
     /** Führt eine Abfrage aus und liefert die erste Spalte jeder Zeile. */
     fun interface Query { operator fun invoke(sql: String): List<String?> }
 
-    fun version(query: Query): Int = query("PRAGMA user_version").firstOrNull()?.toIntOrNull() ?: -1
+    fun version(query: Query): Int = query(VERSION).firstOrNull()?.toIntOrNull() ?: -1
 
     /** Null, wenn die Datei keine Room-Datenbank ist. */
     fun identityHash(query: Query): String? =
-        if ("room_master_table" in query(TABLES)) query("SELECT identity_hash FROM room_master_table WHERE id = 42").firstOrNull() else null
+        if ("room_master_table" in query(TABLES)) query(IDENTITY).firstOrNull() else null
 
     private fun tables(query: Query): Set<String> =
         query(TABLES).filterNotNull().filterNot { it.startsWith("sqlite_") || it.startsWith("android_") || it == "room_master_table" }.toSet()
@@ -176,7 +176,7 @@ object BackupFormat {
 
     /** Vergleicht die Datenbank aus der Sicherung mit der [current] geöffneten. */
     fun checkDatabase(backup: Query, current: Query) {
-        val check = backup("PRAGMA integrity_check").firstOrNull() ?: "leer"
+        val check = backup(INTEGRITY).firstOrNull() ?: "leer"
         if (check != "ok") throw BackupException(tr("Die Datenbank in der Sicherung ist beschädigt ($check).", "The database in the backup is damaged ($check)."))
         val version = version(backup)
         if (!isKnown(version)) throw BackupException(tr("Die Datenbankversion der Sicherung ($version) passt nicht zu dieser App (${GymDatabase.VERSION}).", "The database version of the backup ($version) does not match this app (${GymDatabase.VERSION})."))
@@ -190,4 +190,10 @@ object BackupFormat {
 
     private fun isKnown(version: Int) = version == GymDatabase.VERSION || version in LEGACY_IDENTITY_HASHES
     private const val TABLES = "SELECT name FROM sqlite_master WHERE type = 'table'"
+    private const val VERSION = "PRAGMA user_version"
+    private const val INTEGRITY = "PRAGMA integrity_check"
+    private const val IDENTITY = "SELECT identity_hash FROM room_master_table WHERE id = 42"
+
+    /** Alle Abfragen dieser Klasse. Im Browser antwortet die Datenbank nicht sofort, dort werden sie vorab ausgeführt. */
+    val QUERIES = listOf(TABLES, VERSION, INTEGRITY, IDENTITY)
 }

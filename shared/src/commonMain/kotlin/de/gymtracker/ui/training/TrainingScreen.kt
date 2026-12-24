@@ -50,6 +50,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import de.gymtracker.LocalAppGraph
+import de.gymtracker.ui.settings.BackupReminderCard
 import de.gymtracker.ui.settings.SigningCard
 import kotlinx.datetime.toLocalDateTime
 
@@ -69,6 +70,7 @@ fun TrainingScreen(
 ) {
     val unit = LocalWeightUnit.current
     val signing = LocalAppGraph.current.signing
+    val backupReminder = LocalAppGraph.current.backupReminder
     val running by viewModel.running.collectAsState()
     val history by viewModel.history.collectAsState()
     val nextDay by viewModel.nextDay.collectAsState()
@@ -104,6 +106,7 @@ fun TrainingScreen(
             }
         }
         signing?.let { item { SigningCard(it) } }
+        if (history.isNotEmpty()) backupReminder?.let { item { BackupReminderCard(it) } }
         item { de.gymtracker.ui.settings.SupportHintCard(history.size, running != null, onOpenSupport) }
         item {
             val r = running

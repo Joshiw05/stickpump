@@ -1,0 +1,284 @@
+/*
+ * Zugriff auf den Browser für den Kotlin-Teil (siehe `StickpumpJs` in Browser.kt). Alles bleibt auf dem Gerät:
+ * Es gibt nur Anfragen an die eigene Adresse, das erzwingt auch die Content-Security-Policy in der .htaccess.
+ */
+import { zipSync, unzipSync, strToU8, strFromU8 } from './vendor/fflate.js';
+
+const english = () => document.documentElement.lang === 'en';
+const tr = (de, en) => (english() ? en : de);
+
+// --- Datenbank-Worker ---
+
+const worker = new Worker('db-worker.js', { type: 'module' });
+const channel = new MessageChannel();
+worker.postMessage({ port: channel.port2 }, [channel.port2]);
+let nextCall = 1;
+const calls = new Map();
+channel.port1.onmessage = ({ data }) => {
+  if ('progress' in data) return showProgress(data.progress);
+  const call = calls.get(data.id);
+  calls.delete(data.id);
+  if (data.error) call.reject(new Error(data.error)); else call.resolve(data.result);
+};
+const db = (cmd, args) => new Promise((resolve, reject) => {
+  const id = nextCall++;
+  calls.set(id, { resolve, reject });
+  channel.port1.postMessage({ id, cmd, args });
+});
+
+// --- Kleine Fenster über der App ---
+
+function showProgress(value) {
+  const box = document.getElementById('progress');
+  box.hidden = value == null;
+  if (value == null) return;
+  box.querySelector('span').textContent = tr('Lebensmittel werden einmalig geladen', 'Loading foods once');
+  const bar = box.querySelector('progress');
+  if (value >= 0) bar.value = value; else bar.removeAttribute('value');
+}
+
+/** Fenster mit einem Knopf. Safari erlaubt Teilen nur direkt nach einem Tipp, die fertige Datei braucht deshalb manchmal einen zweiten. */
+function ask(text, button, action) {
+  return new Promise((resolve) => {
+    const dialog = document.createElement('dialog');
+    const p = document.createElement('p');
+    p.textContent = text;
+    const row = document.createElement('div');
+    const cancel = document.createElement('button');
+    cancel.textContent = tr('Abbrechen', 'Cancel');
+    const ok = document.createElement('button');
+    ok.textContent = button;
+    ok.className = 'primary';
+    row.append(cancel, ok);
+    dialog.append(p, row);
+    const done = (result) => { dialog.close(); dialog.remove(); resolve(result); };
+    cancel.onclick = () => done(false);
+    dialog.oncancel = (e) => { e.preventDefault(); done(false); };
+    ok.onclick = async () => { ok.disabled = true; done(await action()); };
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
+// --- Dateien ---
+
+function download(file) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = file.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+  return true;
+}
+
+const touch = matchMedia('(pointer: coarse)').matches;
+
+/** iPhone: Teilen-Blatt mit „In Dateien sichern“ (iCloud Drive). Am Computer: normaler Download. False bei Abbruch. */
+async function save(file) {
+  if (!touch || !navigator.canShare?.({ files: [file] })) return download(file);
+  const share = () => navigator.share({ files: [file] }).then(() => true);
+  try {
+    return await share();
+  } catch (e) {
+    if (e.name === 'AbortError') return false;
+  }
+  return ask(
+    tr(`„${file.name}“ ist fertig. Mit „In Dateien sichern“ landet sie zum Beispiel in iCloud Drive.`, `“${file.name}” is ready. “Save to Files” puts it in iCloud Drive, for example.`),
+    tr('Sichern oder teilen', 'Save or share'),
+    () => share().catch((e) => (e.name === 'AbortError' ? false : download(file))),
+  );
+}
+
+/** Dateiauswahl. Null bei Abbruch. */
+const pick = (accept) => new Promise((resolve) => {
+  const input = document.createElement('input');
+  input.type = 'file';
+  // iOS graut Dateien mit unbekannten Endungen aus, wenn hier ein Typ steht. Nur Videos lassen sich sinnvoll eingrenzen.
+  if (accept.startsWith('video/')) input.accept = accept;
+  input.onchange = () => resolve(input.files[0] ?? null);
+  input.oncancel = () => resolve(null);
+  input.click();
+});
+
+// --- Eigene Videos: Kopien im Browser-Speicher ---
+
+const VIDEOS = 'stickpump-videos';
+const videoKey = (uri) => '/videos/' + encodeURIComponent(uri.slice('video:'.length));
+
+async function pickVideo() {
+  const file = await pick('video/*');
+  if (!file) return null;
+  const uri = 'video:' + crypto.randomUUID();
+  await (await caches.open(VIDEOS)).put(videoKey(uri), new Response(file, { headers: { 'Content-Type': file.type || 'video/mp4' } }));
+  return uri;
+}
+
+async function playVideo(uri) {
+  const hit = await (await caches.open(VIDEOS)).match(videoKey(uri));
+  if (!hit) return;
+  const url = URL.createObjectURL(await hit.blob());
+  const dialog = document.createElement('dialog');
+  dialog.className = 'video';
+  const video = document.createElement('video');
+  Object.assign(video, { src: url, controls: true, playsInline: true, autoplay: true });
+  const close = document.createElement('button');
+  close.textContent = tr('Schließen', 'Close');
+  close.onclick = () => dialog.close();
+  dialog.onclose = () => { dialog.remove(); URL.revokeObjectURL(url); };
+  dialog.append(video, close);
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+/** Löscht Kopien, die keine Übung mehr nutzt. */
+async function deleteUnusedVideos(used) {
+  const cache = await caches.open(VIDEOS);
+  const keep = new Set(used.split('\n').filter((u) => u.startsWith('video:')).map(videoKey));
+  for (const request of await cache.keys()) if (!keep.has(new URL(request.url).pathname)) await cache.delete(request);
+}
+
+// --- Bildschirm und Ton ---
+
+let wantLock = false;
+let lock = null;
+async function updateLock() {
+  if (wantLock && !lock && document.visibilityState === 'visible') {
+    try {
+      lock = await navigator.wakeLock.request('screen');
+      lock.onrelease = () => { lock = null; };
+      if (!wantLock) lock.release();
+    } catch { /* Stromsparmodus oder nicht unterstützt */ }
+  } else if (!wantLock) {
+    lock?.release();
+  }
+}
+document.addEventListener('visibilitychange', updateLock);
+
+let audio = null;
+// Ton ist erst nach einer Berührung erlaubt. „transient“ macht Musik kurz leiser, statt sie anzuhalten.
+document.addEventListener('pointerdown', () => {
+  if (audio) { if (audio.state !== 'running') audio.resume(); return; }
+  if (!wantLock || !window.AudioContext) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'transient'; } catch { /* nur Safari */ }
+  audio = new AudioContext();
+}, { capture: true });
+
+function restFinished() {
+  navigator.vibrate?.([200, 100, 200]);
+  if (!audio) return;
+  [0, 0.22].forEach((delay, i) => {
+    const tone = audio.createOscillator();
+    const volume = audio.createGain();
+    const at = audio.currentTime + delay;
+    tone.frequency.value = i ? 1175 : 880;
+    volume.gain.setValueAtTime(0.0001, at);
+    volume.gain.exponentialRampToValueAtTime(0.5, at + 0.02);
+    volume.gain.exponentialRampToValueAtTime(0.0001, at + 0.2);
+    tone.connect(volume).connect(audio.destination);
+    tone.start(at);
+    tone.stop(at + 0.21);
+  });
+}
+
+// --- Barcode ---
+
+let decoder = null;
+async function loadDecoder() {
+  if (!decoder) {
+    const zxing = await import('./vendor/zxing/es/reader/index.js');
+    zxing.prepareZXingModule({ overrides: { locateFile: () => new URL('vendor/zxing/zxing_reader.wasm', document.baseURI).href } });
+    decoder = zxing.readBarcodes;
+  }
+  return decoder;
+}
+
+/** Zeigt die Kamera in [video] und meldet jeden gelesenen EAN-Code. Liefert die Funktion zum Beenden. */
+async function startCamera(video, onCode) {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: false, video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+  });
+  const stop = () => { running = false; stream.getTracks().forEach((t) => t.stop()); video.srcObject = null; };
+  let running = true;
+  try {
+    video.srcObject = stream;
+    await video.play();
+    const read = await loadDecoder();
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    (async () => {
+      while (running) {
+        await new Promise((r) => setTimeout(r, 120));
+        if (!running || !video.videoWidth || document.hidden) continue;
+        const scale = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight));
+        canvas.width = video.videoWidth * scale;
+        canvas.height = video.videoHeight * scale;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        try {
+          const found = await read(context.getImageData(0, 0, canvas.width, canvas.height), { formats: ['EAN-13', 'EAN-8'], tryHarder: true, maxNumberOfSymbols: 1 });
+          if (running && found[0]?.isValid) onCode(found[0].text);
+        } catch { /* nächstes Bild */ }
+      }
+    })();
+    return stop;
+  } catch (e) {
+    stop();
+    throw e;
+  }
+}
+
+// --- Mitgelieferte Texte ---
+
+const assets = new Map();
+async function loadAssets(names) {
+  await Promise.all(names.split('\n').map(async (name) => {
+    const response = await fetch('data/' + name);
+    if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
+    assets.set(name, await response.text());
+  }));
+}
+
+globalThis.stickpump = {
+  worker,
+  loadAssets,
+  asset: (name) => assets.get(name) ?? null,
+  setLanguage: (tag) => { document.documentElement.lang = tag; },
+  language: () => navigator.language,
+
+  saveText: (name, mime, text) => save(new File([text], name, { type: mime })),
+  pick,
+  readText: (file) => file.text(),
+  pickVideo,
+  playVideo,
+  deleteUnusedVideos,
+  openLink: (uri) => { window.open(uri, '_blank', 'noopener'); },
+
+  setAwake: (on) => { wantLock = on; updateLock(); },
+  restFinished,
+  startCamera,
+  hasCamera: () => !!navigator.mediaDevices?.getUserMedia,
+
+  /** Baut die Sicherung. Der Inhalt entspricht der von Android und iOS (BackupFormat). */
+  async exportBackup(manifest, preferences) {
+    const bytes = await db('export');
+    return zipSync({ 'manifest.json': strToU8(manifest), 'gymtracker.db': bytes, 'preferences.json': strToU8(preferences) });
+  },
+  saveBackup: (name, zip) => save(new File([zip], name, { type: 'application/zip' })),
+  keepSafetyCopy: (name, zip) => db('write', { name, bytes: zip }),
+  size: (bytes) => bytes.length,
+  /** [limit] prüft Name und entpackte Größe jedes Eintrags und wirft bei Verstoß. */
+  async openBackup(file, limit) {
+    const entries = unzipSync(new Uint8Array(await file.arrayBuffer()), { filter: (f) => { limit(f.name, f.originalSize); return true; } });
+    return {
+      text: (name) => (entries[name] ? strFromU8(entries[name]) : null),
+      header: (name) => (entries[name] ? strFromU8(entries[name].subarray(0, 16), true) : null),
+      size: (name) => entries[name]?.length ?? 0,
+      stage: (name) => db('stage', { bytes: entries[name] }),
+    };
+  },
+  inspect: async (fileName, queries) => JSON.stringify(await db('inspect', { fileName, queries: queries.split('\n') })),
+  unstage: () => db('unstage'),
+  commitRestore: () => db('commitRestore'),
+
+  persist: async () => !!(await navigator.storage?.persist?.()),
+  reload: () => location.reload(),
+};

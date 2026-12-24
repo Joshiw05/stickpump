@@ -1,0 +1,90 @@
+package de.gymtracker
+
+import androidx.compose.runtime.Composable
+import de.gymtracker.core.i18n.tr
+import de.gymtracker.core.backup.BackupInterval
+import de.gymtracker.data.Haptics
+import de.gymtracker.data.LocalStorageStore
+import de.gymtracker.data.RestNotifier
+import de.gymtracker.data.backup.AutoBackupStore
+import de.gymtracker.data.backup.BackupFolder
+import de.gymtracker.data.backup.BackupScheduler
+import de.gymtracker.data.backup.BackupService
+import de.gymtracker.data.backup.NoBackupFolder
+import de.gymtracker.data.backup.NoBackupScheduler
+import de.gymtracker.data.backup.WebBackup
+import de.gymtracker.data.bundledAssets
+import de.gymtracker.data.db.openFoodDatabase
+import de.gymtracker.data.db.openGymDatabase
+import de.gymtracker.data.health.HcAvailability
+import de.gymtracker.data.health.HealthGateway
+import de.gymtracker.core.release.RemoteRelease
+import de.gymtracker.data.update.Updater
+import de.gymtracker.ui.PlatformUi
+import de.gymtracker.ui.settings.AutoBackupViewModel
+import de.gymtracker.ui.training.WorkoutBanner
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+/** Ergänzt [AppGraph] um die Browser-Teile. */
+internal class WebGraph : AppGraph() {
+    override val db by lazy { openGymDatabase() }
+    override val foodDb by lazy { openFoodDatabase() }
+    override val assets = bundledAssets()
+    override val haptics = Haptics { stickpump.restFinished() }
+    override val restNotifier: RestNotifier = NoRestNotifier
+    override val backup: BackupService by lazy {
+        WebBackup(db, settings, ::prefs, platform.appVersion, onSaved = { backupStore.recordSuccess(Clock.System.now().toEpochMilliseconds()) })
+    }
+    override val backupScheduler: BackupScheduler = NoBackupScheduler
+    override fun backupFolder(uri: String): BackupFolder = NoBackupFolder
+    override val backupReminder: AutoBackupStore by lazy {
+        // Jede Sicherung braucht hier einen Handgriff, täglich wäre lästig.
+        if (!prefs(AutoBackupStore.PREFS).contains("interval")) backupStore.setInterval(BackupInterval.WEEKLY)
+        backupStore
+    }
+    override val healthGateway: HealthGateway = NoHealthGateway
+    override fun prefs(name: String) = LocalStorageStore(name)
+    override val platform: PlatformUi = WebUi
+}
+
+internal object WebUi : PlatformUi {
+    override val appVersion = APP_VERSION
+    override val healthService get() = tr("Gesundheitsdienst", "Health service")
+    override val healthRevokePath = ""
+    override val healthMissingHint get() = tr("Apple gibt Web-Apps keinen Zugriff.", "Apple gives web apps no access.")
+    override val folderExamples = "iCloud Drive"
+    override val hasUpdater get() = false
+    override val updater: Updater = NoUpdater
+    override val canScan get() = stickpump.hasCamera()
+    override val hasHealth get() = false
+    override val hasBackupFolder get() = false
+
+    @Composable override fun BarcodeCamera(active: Boolean, onCode: suspend (String) -> Unit, denied: @Composable (openSettings: () -> Unit) -> Unit) =
+        de.gymtracker.ui.nutrition.BarcodeCamera(active, onCode, denied)
+
+    @Composable override fun rememberHealthPermissions(onResult: (Set<String>) -> Unit): (Set<String>) -> Unit = {}
+    @Composable override fun rememberDriveConnect(viewModel: AutoBackupViewModel): ((forRestore: Boolean) -> Unit)? = null
+}
+
+/** Der Browser hält Timer an, sobald die App in den Hintergrund geht. Eine Mitteilung bräuchte einen Server. */
+private object NoRestNotifier : RestNotifier {
+    override fun show(banner: WorkoutBanner) = Unit
+    override fun stop() = Unit
+}
+
+private object NoHealthGateway : HealthGateway {
+    override fun availability() = HcAvailability.UNAVAILABLE
+    override val permissions = emptySet<String>()
+    override suspend fun grantedPermissions() = emptySet<String>()
+    override suspend fun read(from: Instant, to: Instant) = emptyList<de.gymtracker.core.health.BodyMetricSample>()
+}
+
+/** Neue Fassungen holt der Service Worker (`resources/sw.js`), `boot.js` wechselt beim nächsten Start um. */
+private object NoUpdater : Updater() {
+    override val suffix = ""
+    override val installLabel = ""
+    override val installHint = ""
+    override suspend fun get(url: String) = error("Nicht genutzt")
+    override suspend fun install(release: RemoteRelease, onProgress: (Float) -> Unit) = error("Nicht genutzt")
+}

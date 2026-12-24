@@ -22,8 +22,12 @@ import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.ui.common.OutlinedButton
 import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.ui.settings.AutoBackupViewModel
+import de.gymtracker.ui.settings.BackupUi
+import de.gymtracker.ui.settings.MessageDialog
+import de.gymtracker.ui.settings.SettingsViewModel
 import de.gymtracker.LocalAppGraph
 import de.gymtracker.data.backup.DRIVE_TARGET
+import de.gymtracker.ui.common.rememberOpenFile
 import de.gymtracker.ui.common.rememberPickFolder
 import de.gymtracker.ui.settings.AutoBackupUi
 import de.gymtracker.ui.settings.rememberHealthSetup
@@ -170,4 +174,52 @@ internal fun RestorePage(backup: AutoBackupViewModel = appViewModel()) {
         )
         else -> Unit
     }
+}
+
+/** Web-App: Die Sicherung kommt aus einer einzelnen Datei, auch aus der Android- oder iOS-App. */
+@Composable
+internal fun RestoreFilePage(viewModel: SettingsViewModel = appViewModel()) {
+    val state by viewModel.backupState.collectAsState()
+    val pick = rememberOpenFile(listOf("*/*"), viewModel::restore)
+    IconHeader(Icons.Outlined.CloudDownload, tr("Schon mal benutzt?", "Used it before?"))
+    OptionCard(
+        icon = Icons.Outlined.Folder,
+        title = tr("Aus einer Sicherung", "From a backup"),
+        text = tr("Pläne, Trainings und Einstellungen aus einer Sicherungsdatei von Stickpump zurückholen, auch vom Android-Handy. Die übrigen Schritte entfallen dann.", "Bring back plans, workouts and settings from a Stickpump backup file, also from an Android phone. The remaining steps are then skipped."),
+        action = tr("Datei auswählen", "Choose file"),
+        onAction = { if (state !is BackupUi.Working) pick() },
+    )
+    Text(
+        tr("Neu hier? Einfach auf „Weiter“ tippen.", "New here? Just tap “Continue”."),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (state is BackupUi.Working) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+    when (val s = state) {
+        is BackupUi.Failed -> MessageDialog(tr("Hat nicht geklappt", "That did not work"), s.message, viewModel::dismissBackupMessage)
+        is BackupUi.Restored -> androidx.compose.material3.AlertDialog(
+            onDismissRequest = viewModel::restartApp,
+            title = { Text(tr("Wiederhergestellt", "Restored")) },
+            text = { Text(s.message) },
+            confirmButton = { TextButton(onClick = viewModel::restartApp) { Text(tr("Neu starten", "Restart")) } },
+        )
+        else -> Unit
+    }
+}
+
+/** Web-App: Erklärt, warum die Sicherung hier einen Handgriff braucht. */
+@Composable
+internal fun BackupByHandPage() {
+    IconHeader(Icons.Outlined.CloudUpload, tr("Sicherung", "Backup"))
+    Text(
+        tr(
+            "Deine Daten liegen nur auf diesem Gerät. Stickpump erinnert dich einmal pro Woche im Dashboard, eine Kopie zu speichern, zum Beispiel in iCloud Drive.",
+            "Your data is only on this device. Once a week, Stickpump reminds you on the dashboard to save a copy, for example to iCloud Drive.",
+        ),
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    Text(
+        tr("Wichtig: Löschst du das Symbol vom Home-Bildschirm, löscht iOS auch deine Daten.", "Important: if you delete the icon from the Home Screen, iOS deletes your data too."),
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }

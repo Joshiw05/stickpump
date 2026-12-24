@@ -5,8 +5,8 @@ import de.gymtracker.data.update.Updater
 import de.gymtracker.ui.settings.AutoBackupViewModel
 
 /**
- * Was auf jeder Plattform anders arbeitet oder heißt. Beide Apps haben denselben Funktionsumfang, deshalb gibt es hier
- * bewusst keine Schalter zum Ausblenden. Ausnahme: [rememberDriveConnect].
+ * Was auf jeder Plattform anders arbeitet oder heißt. Android und iOS haben denselben Funktionsumfang, deshalb gibt es hier
+ * nur Schalter für das, was Apple Web-Apps verwehrt ([hasHealth], [hasBackupFolder]), und [rememberDriveConnect].
  */
 interface PlatformUi {
     /** Versionsname ohne Zusatz, z. B. "4.0.1". */
@@ -26,6 +26,15 @@ interface PlatformUi {
 
     /** Gibt es eine Kamera für den Barcode-Scan? */
     val canScan: Boolean
+
+    /** Gibt es einen Gesundheitsdienst? Nur in der Web-App nicht, dort entfallen die Seiten dazu. */
+    val hasHealth: Boolean get() = true
+
+    /** Kann die App dauerhaft in einen Ordner schreiben? Die Web-App kann es nicht und erinnert stattdessen ([de.gymtracker.AppGraph.backupReminder]). */
+    val hasBackupFolder: Boolean get() = true
+
+    /** Sucht und installiert der Nutzer Updates selbst? Die Web-App lädt neue Fassungen von allein, dort entfällt der Abschnitt. */
+    val hasUpdater: Boolean get() = true
     val updater: Updater
 
     /** Kamerabild mit [de.gymtracker.ui.nutrition.ScanFrame]. Ohne Erlaubnis erscheint [denied]. */

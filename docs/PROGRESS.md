@@ -837,6 +837,14 @@ Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf 
 ## Beta 4.7.2 (in Vorbereitung)
 `machine_instructions_en.json` (eigene Übersetzung, 248 Sätze) und `MachineInstructionsEn`; `ExerciseSeeder` legt Geräte-Hinweise in der App-Sprache an und stellt unveränderte beim Sprachwechsel um (`SEED_VERSION` 13). `MachineInstructionsEnTest` prüft, dass jeder Satz übersetzt ist. iOS: `Sources/<de|en>.lproj/InfoPlist.strings` und `CFBundleLocalizations`, nur per XcodeGen-Konfiguration, nie gebaut.
 
+## Web-App fürs iPhone (24.12.2026, noch nicht veröffentlicht)
+Joshua will statt App Store und IPA eine Web-App unter `app.stickpump.de`. Die ganze App läuft jetzt als Kotlin/Wasm im Browser, mit denselben Bildschirmen aus `:shared`. Funktionsvergleich, Aufbau und Prüfstand: `docs/PWA.md`.
+- Neu: `web/` (eigener Gradle-Bau mit Kotlin 2.4.20, Compose 1.13.0, Room 3), `scripts/build_pwa.py`, `scripts/build_foods_web.py`, CI-Job `web`, ZIP am Release.
+- In `:shared` nur Schalter für das, was Apple Web-Apps verwehrt: `PlatformUi.hasHealth`, `hasBackupFolder`, `AppGraph.backupReminder` (Erinnerung statt automatischer Sicherung). Android und iOS verhalten sich wie vorher.
+- Entscheidung: Android und iOS bleiben bei Room 2. Eine Kopie der Quellen mit ausgetauschten Namen war das kleinere Risiko als ein Umstieg beider Apps.
+- Geprüft: App-Tests 270, Uhr-Tests 17, Kern-Tests, iOS-Übersetzung, dazu Chromium und WebKitGTK. Nie auf einem iPhone gelaufen.
+- Offen: Test auf dem iPhone, Hochladen, danach wird `stickpump-ios` reine Dokumentation. README-Screenshots der Web-App folgen nach dem Test.
+
 ## Beta 4.7.1 (in Vorbereitung, PR gegen main)
 Ursache der gemischten Sprache auf dem Handy: Compose-Ressourcen (`stringResource`) folgen `Locale.getDefault()`, das Android bei Konfigurationsänderungen zurücksetzt. Jetzt `ui/common/ResourceStrings.kt` (`stringResource` nach `AppLocale`) mit generierter Tabelle `ResourceTexts` aus beiden strings.xml; `ResourceTextsTest` prüft Tabelle, Platzhalter und beide Sprachkombinationen (Gerät de/App en und umgekehrt). Uhr: `WatchState.language`. Bildertest läuft jetzt mit deutschem Gerät. Nie auf einem Gerät geprüft.
 

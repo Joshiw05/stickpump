@@ -248,11 +248,19 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
             }
         }
 
-        SectionTitle(tr("Automatische Sicherung", "Automatic backup"))
-        AutoBackupSection()
+        val reminder = LocalAppGraph.current.backupReminder
+        if (reminder != null) {
+            SectionTitle(tr("Erinnerung an die Sicherung", "Backup reminder"))
+            BackupReminderSection(reminder)
+        } else {
+            SectionTitle(tr("Automatische Sicherung", "Automatic backup"))
+            AutoBackupSection()
+        }
 
-        SectionTitle(platform.healthService)
-        HealthSection()
+        if (platform.hasHealth) {
+            SectionTitle(platform.healthService)
+            HealthSection()
+        }
     }
 
     if (confirmRestore) {

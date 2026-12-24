@@ -94,6 +94,9 @@ abstract class AppGraph {
     /** Ablauf der Signatur. Nur iOS nach Installation über AltStore, Android-Signaturen laufen nicht ab. */
     open val signing: SigningStore? = null
     abstract val backup: BackupService
+
+    /** Erinnerung an die Sicherung von Hand. Nur dort, wo es keinen Sicherungsordner gibt. */
+    open val backupReminder: AutoBackupStore? = null
     abstract val backupScheduler: BackupScheduler
     abstract val healthGateway: HealthGateway
     abstract fun prefs(name: String): KeyValueStore

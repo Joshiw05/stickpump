@@ -44,8 +44,9 @@ enum class OnboardingPage(
 /** Reine Navigationsregeln, getrennt von Compose testbar. */
 object OnboardingFlow {
     /** Seiten für die gewählten Teile. Bis einschließlich [OnboardingPage.PARTS] immer gleich, damit der Index stabil bleibt. */
-    fun pages(parts: Set<AppPart>): List<OnboardingPage> = OnboardingPage.entries.filter { p ->
+    fun pages(parts: Set<AppPart>, hasHealth: Boolean = true): List<OnboardingPage> = OnboardingPage.entries.filter { p ->
         when {
+            p == OnboardingPage.HEALTH -> hasHealth
             p == OnboardingPage.PLAN -> AppPart.WORKOUT in parts
             p.nutrition != null -> AppPart.NUTRITION in parts
             else -> true
