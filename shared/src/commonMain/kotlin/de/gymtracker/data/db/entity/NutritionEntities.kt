@@ -34,7 +34,21 @@ data class CustomFoodEntity(
     @Embedded val per100: Nutrients,
     val portionG: Double? = null,
     val barcode: String? = null,
+    /** Hersteller wie auf der Verpackung, bei Open Food Facts die Marke. Zum Teilen nötig. */
+    val brand: String? = null,
+    /** Ergebnis des Teilens mit Open Food Facts, null = noch nicht geteilt. */
+    val shareStatus: ShareStatus? = null,
+    /** Tag des Teilens (Epoch-Tag). */
+    val sharedDay: Long? = null,
 )
+
+/** Was beim Teilen mit Open Food Facts herauskam. */
+enum class ShareStatus {
+    /** Von dieser App neu angelegt. */
+    CREATED,
+    /** Gab es bei Open Food Facts schon. */
+    EXISTS,
+}
 
 enum class TargetSource {
     /** Aus der Formel, bei Einrichtung oder geändertem Ziel. */

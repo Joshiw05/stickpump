@@ -9,6 +9,7 @@ import de.gymtracker.core.i18n.tr
 object FoodShare {
     const val MIN_NAME = 2
     const val MAX_NAME = 100
+    const val MAX_BRAND = 100
     const val MAX_PORTION_G = 5000.0
 
     /** Ob ein Barcode zum Teilen taugt. Alles außer [OK] sperrt das Teilen. */
@@ -45,12 +46,15 @@ object FoodShare {
     fun canShare(barcode: String?): Boolean = barcodeCheck(barcode) == BarcodeCheck.OK
 
     /** Null = in Ordnung, sonst die Meldung für den Nutzer. */
-    fun problem(barcode: String?, name: String, per100: Nutrients, portionG: Double?): String? {
+    fun problem(barcode: String?, name: String, brand: String?, per100: Nutrients, portionG: Double?): String? {
         val n = name.trim()
+        val b = brand?.trim().orEmpty()
         return when {
             barcodeCheck(barcode) != BarcodeCheck.OK -> reason(barcodeCheck(barcode))
             n.length !in MIN_NAME..MAX_NAME -> tr("Der Name muss $MIN_NAME bis $MAX_NAME Zeichen lang sein.", "The name must be $MIN_NAME to $MAX_NAME characters long.")
             n.any { it.isISOControl() } -> tr("Der Name enthält ungültige Zeichen.", "The name contains invalid characters.")
+            b.isEmpty() -> tr("Bitte gib den Hersteller an.", "Please enter the manufacturer.")
+            b.length > MAX_BRAND || b.any { it.isISOControl() } -> tr("Der Hersteller ist ungültig (höchstens $MAX_BRAND Zeichen).", "The manufacturer is invalid (at most $MAX_BRAND characters).")
             per100.kcal <= 0.0 -> tr("Bitte gib die Kalorien an.", "Please enter the calories.")
             portionG != null && (!portionG.isFinite() || portionG <= 0 || portionG > MAX_PORTION_G) -> tr("Die Portionsgröße ist nicht plausibel.", "The serving size is not plausible.")
             else -> per100.problemPer100()

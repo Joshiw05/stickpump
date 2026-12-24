@@ -6,6 +6,15 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.0.1 Beta (in Vorbereitung)
+
+Neu:
+- **Eigene Lebensmittel:** Beim Anlegen gibt es das Feld „Hersteller“ (freiwillig). Zum Teilen ist er Pflicht und lässt sich im Teilen-Dialog nachtragen. Er erscheint in Suche und Tagebuch und wird an Open Food Facts als Marke gesendet.
+- **Teilen nur mit geeignetem Barcode:** Wer keinen, einen ungültigen oder einen internen Barcode hat (Waage, Hausnummer, Gutschein), sieht den Grund statt „Teilen“.
+- **Liste getrennt:** „Noch nicht geteilt“ und „Bereits bei Open Food Facts“ (mit Datum oder „Gab es dort schon“). Einträge lassen sich löschen, mit „Rückgängig“. Mahlzeiten behalten ihre Werte, bei Open Food Facts bleibt das Produkt bestehen.
+
+Außerdem: Die Datenbank hat Version 9 (neue Spalten, bestehende Einträge und Sicherungen bleiben lesbar). Der Vermittler auf stickpump.de braucht dafür die neue `share-food-lib.php`.
+
 ## 5.0.0 Beta (2026-12-24)
 
 **Wichtig für Android:** Die App hat ab 5.0 die neue App-ID `de.stickpump.app`. Android installiert sie deshalb **neben** der alten App, und sie startet leer. Erstelle vorher in der alten App eine Sicherung, lies sie in der neuen ein und lösche die alte App erst, wenn alles da ist. Das gilt auch für die Uhr-App. Schritt für Schritt: [Umzugsanleitung](https://github.com/Joshiw05/stickpump/blob/main/docs/UMZUG-5.0.md).

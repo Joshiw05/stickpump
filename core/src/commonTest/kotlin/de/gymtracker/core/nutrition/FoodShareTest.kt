@@ -9,12 +9,12 @@ class FoodShareTest {
     private val ok = Nutrients(kcal = 63.0, proteinG = 11.0, carbsG = 4.0, fatG = 0.2)
 
     @Test fun validFoodHasNoProblem() {
-        assertNull(FoodShare.problem("4006381333931", "Skyr Natur", ok, 150.0))
+        assertNull(FoodShare.problem("4006381333931", "Skyr Natur", "Rühl", ok, 150.0))
     }
 
     @Test fun missingOrBadBarcodeBlocksSharing() {
-        assertNotNull(FoodShare.problem(null, "Skyr", ok, null))
-        assertNotNull(FoodShare.problem("4006381333932", "Skyr", ok, null)) // falsche Prüfziffer
+        assertNotNull(FoodShare.problem(null, "Skyr", "Rühl", ok, null))
+        assertNotNull(FoodShare.problem("4006381333932", "Skyr", "Rühl", ok, null)) // falsche Prüfziffer
         assertEquals(false, FoodShare.canShare("123"))
         assertEquals(true, FoodShare.canShare("4006381333931"))
     }
@@ -24,15 +24,15 @@ class FoodShareTest {
     }
 
     @Test fun nameLengthAndControlCharsAreChecked() {
-        assertNotNull(FoodShare.problem("4006381333931", " a ", ok, null))
-        assertNotNull(FoodShare.problem("4006381333931", "x".repeat(101), ok, null))
-        assertNotNull(FoodShare.problem("4006381333931", "Skyr\nNatur", ok, null))
+        assertNotNull(FoodShare.problem("4006381333931", " a ", "Rühl", ok, null))
+        assertNotNull(FoodShare.problem("4006381333931", "x".repeat(101), "Rühl", ok, null))
+        assertNotNull(FoodShare.problem("4006381333931", "Skyr\nNatur", "Rühl", ok, null))
     }
 
     @Test fun nutritionMustBePlausible() {
-        assertNotNull(FoodShare.problem("4006381333931", "Skyr", Nutrients(0.0, 1.0, 1.0, 1.0), null))
-        assertNotNull(FoodShare.problem("4006381333931", "Skyr", Nutrients(100.0, 60.0, 60.0, 10.0), null))
-        assertNotNull(FoodShare.problem("4006381333931", "Skyr", ok, -5.0))
+        assertNotNull(FoodShare.problem("4006381333931", "Skyr", "Rühl", Nutrients(0.0, 1.0, 1.0, 1.0), null))
+        assertNotNull(FoodShare.problem("4006381333931", "Skyr", "Rühl", Nutrients(100.0, 60.0, 60.0, 10.0), null))
+        assertNotNull(FoodShare.problem("4006381333931", "Skyr", "Rühl", ok, -5.0))
     }
 
     private fun ean13(body12: String): String {
@@ -80,5 +80,13 @@ class FoodShareTest {
     @Test fun reasonsAreShort() {
         assertEquals(null, FoodShare.reason(FoodShare.BarcodeCheck.OK))
         FoodShare.BarcodeCheck.entries.drop(1).forEach { assertNotNull(FoodShare.reason(it)) }
+    }
+
+    @Test fun brandIsRequiredForSharing() {
+        assertNotNull(FoodShare.problem("4006381333931", "Skyr", null, ok, null))
+        assertNotNull(FoodShare.problem("4006381333931", "Skyr", "  ", ok, null))
+        assertNotNull(FoodShare.problem("4006381333931", "Skyr", "x".repeat(101), ok, null))
+        assertNotNull(FoodShare.problem("4006381333931", "Skyr", "Rü\nhl", ok, null))
+        assertNull(FoodShare.problem("4006381333931", "Skyr", " Rühl ", ok, null))
     }
 }

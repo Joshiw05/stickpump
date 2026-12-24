@@ -910,3 +910,12 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Der Text endet an der Trennlinie `---`, die Dateiangaben darunter erscheinen nicht mehr.
 - Tests: `ReleaseTextTest`, `ReleaseNotesTest` (mit dem neuesten Abschnitt des CHANGELOG). Nie auf einem Gerät gelaufen.
 - 4.7.2 und 5.0.0 zeigen den rohen Text weiter, dort lässt es sich nicht mehr ändern.
+
+
+## Eigene Lebensmittel: Gründe, Status, Löschen, Hersteller (24.12.2026, nach 5.0.0, wartet auf Freigabe)
+- Teilen nur mit weltweit eindeutigem Barcode: `FoodShare.barcodeCheck` (OK, MISSING, INVALID, INTERNAL) sperrt 020-029, 040-059, 200-299, 0000000, 980-999 und bei EAN-8 alle mit 2 am Anfang (GS1-Präfixliste). Statt „Teilen“ steht der kurze Grund. Dieselbe Prüfung im Vermittler (`is_internal_barcode`).
+- Datenbank Version 9: `custom_food.brand`, `shareStatus` (CREATED, EXISTS), `sharedDay` (Epoch-Tag). Entscheidung: Status in der Tabelle statt in einer Extra-Datei, damit er in der Sicherung steckt und „Rückgängig“ den Eintrag samt ID und Status in einem Schritt wiederherstellt. Hash von Version 8 in `BackupFormat`.
+- Hersteller: beim Anlegen optional, zum Teilen Pflicht (Feld im Teilen-Dialog, wird am Eintrag gespeichert). Der Vermittler verlangt `food.brands`; die installierte 5.0.0 sendet es nicht und bekommt „Der Hersteller fehlt. Bitte aktualisiere die App.“ (nichts geht verloren). `share-food-lib.php` daher erst hochladen, wenn die neue App installiert ist.
+- Liste in „Noch nicht geteilt“ und „Bereits bei Open Food Facts“, Löschen mit Bestätigung und Snackbar „Rückgängig“.
+- Tests: `FoodShareTest` (Präfixe, EAN-8, Hersteller), `MigrationTest` (8 nach 9), `FoodRepositoryTest` (Hersteller, Löschen und Rückgängig), `FoodShareClientTest`, Sicherungstest für alle älteren Versionen (läuft jetzt auch mit 8), `server/share-food/tests/run.sh` (lokal grün). Android-Build und CI-Lauf stehen aus; nie auf einem Gerät gelaufen.
+- Offen: `shared/schemas/…/9.json` wird erst beim ersten Gradle-Lauf erzeugt und muss dann mit eingecheckt werden.

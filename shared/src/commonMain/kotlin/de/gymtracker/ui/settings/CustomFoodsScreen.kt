@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -24,11 +25,17 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,7 +48,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.core.time.today
+import de.gymtracker.data.db.entity.ShareStatus
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.format
 import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.data.db.entity.CustomFoodEntity
 import de.gymtracker.data.nutrition.FoodJson
@@ -67,16 +78,22 @@ import de.gymtracker.ui.common.stringResource
 
 data class CustomFoodsState(val foods: List<CustomFoodEntity>, val excluded: Set<Long>) {
     val chosen: List<CustomFoodEntity> get() = foods.filter { it.id !in excluded }
+
+    /** Noch nicht bei Open Food Facts: hier kann geteilt werden. */
+    val notShared: List<CustomFoodEntity> get() = foods.filter { it.shareStatus == null }
+
+    /** Von dieser App hochgeladen oder dort schon vorhanden. */
+    val onOff: List<CustomFoodEntity> get() = foods.filter { it.shareStatus != null }
 }
 
 /** Stand des Teilen-Ablaufs für ein Lebensmittel: prüfen, bestätigen, senden, Ergebnis. */
 sealed interface ShareUi {
-    data class Preview(val food: CustomFoodEntity, val photo: ByteArray? = null) : ShareUi
+    data class Preview(val food: CustomFoodEntity, val photo: ByteArray? = null, val brand: String = food.brand.orEmpty()) : ShareUi
     data class Sending(val food: CustomFoodEntity, val photo: ByteArray? = null) : ShareUi
     data class Done(val food: CustomFoodEntity, val result: ShareResult, val photo: ByteArray? = null) : ShareUi
 }
 
-class CustomFoodsViewModel(foods: FoodRepository, private val share: FoodShareClient, private val appVersion: String) : ViewModel() {
+class CustomFoodsViewModel(private val foods: FoodRepository, private val share: FoodShareClient, private val appVersion: String) : ViewModel() {
     /** Null = kein Teilen-Fenster offen. */
     val sharing = MutableStateFlow<ShareUi?>(null)
 
@@ -87,21 +104,47 @@ class CustomFoodsViewModel(foods: FoodRepository, private val share: FoodShareCl
     val state: StateFlow<CustomFoodsState?> = combine(foods.observeCustom(), excluded, ::CustomFoodsState)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Zuletzt gelöschter Eintrag, solange "Rückgängig" angeboten wird. */
+    val deleted = MutableStateFlow<CustomFoodEntity?>(null)
+
+    /** Löscht nur hier. Mahlzeiten im Tagebuch behalten ihre Werte, bei Open Food Facts bleibt das Produkt bestehen. */
+    fun delete(food: CustomFoodEntity) {
+        viewModelScope.launch {
+            foods.deleteCustom(food.id)
+            deleted.value = food
+        }
+    }
+
+    /** Stellt den Eintrag mit derselben ID, demselben Hersteller und demselben Teilen-Status wieder her. */
+    fun undoDelete() {
+        val food = deleted.value ?: return
+        deleted.value = null
+        viewModelScope.launch { foods.restoreCustom(food) }
+    }
+
+    fun clearDeleted() { deleted.value = null }
+
     fun startShare(food: CustomFoodEntity) { sharing.value = ShareUi.Preview(food) }
+    fun setBrand(brand: String) { (sharing.value as? ShareUi.Preview)?.let { sharing.value = it.copy(brand = brand) } }
     fun setPhoto(jpeg: ByteArray?) { (sharing.value as? ShareUi.Preview)?.let { sharing.value = it.copy(photo = jpeg) } }
     fun closeShare() { if (sharing.value !is ShareUi.Sending) sharing.value = null }
 
     /** Sendet erst, wenn der Nutzer in der Vorschau bestätigt hat. */
     fun confirmShare() {
         val (food, photo) = when (val s = sharing.value) {
-            is ShareUi.Preview -> s.food to s.photo
+            is ShareUi.Preview -> s.food.copy(brand = s.brand.trim().ifEmpty { null }) to s.photo
             is ShareUi.Done -> s.food to s.photo
             else -> return
         }
         sharing.value = ShareUi.Sending(food, photo)
         viewModelScope.launch {
             val result = try {
-                share.send(food, appVersion, photo)
+                // Der Hersteller bleibt am Eintrag, auch wenn das Senden nicht klappt.
+                foods.saveCustom(food)
+                share.send(food, appVersion, photo).also { r ->
+                    val status = when (r) { is ShareResult.Created -> ShareStatus.CREATED; ShareResult.Exists -> ShareStatus.EXISTS; else -> null }
+                    if (status != null) foods.markShared(food, status, today().toEpochDays())
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -145,11 +188,24 @@ fun CustomFoodsScreen(onBack: () -> Unit, viewModel: CustomFoodsViewModel = appV
 
     val sharing by viewModel.sharing.collectAsState()
     val pickPhoto = rememberPickPhoto { viewModel.setPhoto(it) }
-    sharing?.let { ShareDialog(it, viewModel::confirmShare, viewModel::closeShare, pickPhoto, { viewModel.setPhoto(null) }) }
+    sharing?.let { ShareDialog(it, viewModel::confirmShare, viewModel::closeShare, pickPhoto, { viewModel.setPhoto(null) }, viewModel::setBrand) }
+    val snackbar = remember { SnackbarHostState() }
+    val deleted by viewModel.deleted.collectAsState()
+    val undoLabel = tr("Rückgängig", "Undo")
+    val deletedText = deleted?.let { tr("${it.name} gelöscht", "${it.name} deleted") }
+    LaunchedEffect(deleted) {
+        val text = deletedText ?: return@LaunchedEffect
+        when (snackbar.showSnackbar(text, undoLabel, duration = SnackbarDuration.Long)) {
+            SnackbarResult.ActionPerformed -> viewModel.undoDelete()
+            SnackbarResult.Dismissed -> viewModel.clearDeleted()
+        }
+    }
     CustomFoodsContent(
         state, onBack, viewModel::toggle, viewModel::toggleAll, onShareFood = viewModel::startShare,
         onShare = { run { share(fileName(), json()) } },
         onSave = { save(fileName()) },
+        onDelete = viewModel::delete,
+        snackbar = snackbar,
     )
     error?.let { MessageDialog(tr("Hat nicht geklappt", "That did not work"), it) { error = null } }
 }
@@ -167,8 +223,26 @@ fun CustomFoodsContent(
     onShareFood: (CustomFoodEntity) -> Unit,
     onShare: () -> Unit,
     onSave: () -> Unit,
+    onDelete: (CustomFoodEntity) -> Unit = {},
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+    var confirmDelete by remember { mutableStateOf<CustomFoodEntity?>(null) }
+    confirmDelete?.let { f ->
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text(tr("${f.name} löschen?", "Delete ${f.name}?")) },
+            text = {
+                Text(
+                    tr("Mahlzeiten behalten ihre Werte.", "Meals keep their values.") +
+                        if (f.shareStatus != null) " " + tr("Bei Open Food Facts bleibt das Produkt bestehen.", "On Open Food Facts the product stays.") else "",
+                )
+            },
+            confirmButton = { TextButton(onClick = { confirmDelete = null; onDelete(f) }) { Text(tr("Löschen", "Delete")) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(tr("Abbrechen", "Cancel")) } },
+        )
+    }
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text(tr("Eigene Lebensmittel", "Custom foods")) },
@@ -199,28 +273,53 @@ fun CustomFoodsContent(
                     Text(if (state.chosen.size == state.foods.size) tr("Keine auswählen", "Select none") else tr("Alle auswählen", "Select all"))
                 }
             }
-            items(state.foods, key = { it.id }) { f ->
-                val on = f.id !in state.excluded
-                Row(
-                    Modifier.fillMaxWidth().toggleable(on, role = Role.Checkbox) { onToggle(f.id) }.padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    Checkbox(
-                        checked = on, onCheckedChange = null,
-                        colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.secondary, checkmarkColor = MaterialTheme.colorScheme.onSecondary),
-                    )
-                    Column(Modifier.weight(1f)) {
-                        Text(f.name, style = MaterialTheme.typography.bodyLarge)
-                        Text(f.valuesText(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        f.barcode?.let { Text(tr("Barcode $it", "Barcode $it"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    }
-                    // Ohne gültigen Barcode bleibt Teilen aus: Open Food Facts kennt nur verpackte Produkte.
-                    if (FoodShare.canShare(f.barcode)) TextButton(onClick = { onShareFood(f) }) { Text(tr("Teilen", "Share")) }
-                }
-                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            if (state.notShared.isNotEmpty()) {
+                item(key = "h-open") { GroupHeader(tr("Noch nicht geteilt", "Not shared yet")) }
+                items(state.notShared, key = { it.id }) { f -> FoodRow(f, f.id !in state.excluded, onToggle, onShareFood) { confirmDelete = it } }
+            }
+            if (state.onOff.isNotEmpty()) {
+                item(key = "h-off") { GroupHeader(tr("Bereits bei Open Food Facts", "Already on Open Food Facts")) }
+                items(state.onOff, key = { it.id }) { f -> FoodRow(f, f.id !in state.excluded, onToggle, onShareFood) { confirmDelete = it } }
             }
         }
     }
+}
+
+@Composable
+private fun GroupHeader(text: String) {
+    Text(
+        text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+    )
+}
+
+@Composable
+private fun FoodRow(f: CustomFoodEntity, on: Boolean, onToggle: (Long) -> Unit, onShareFood: (CustomFoodEntity) -> Unit, onDelete: (CustomFoodEntity) -> Unit) {
+    val note = when (f.shareStatus) {
+        ShareStatus.CREATED -> tr("Hochgeladen am ${f.sharedDay?.let { LocalDate.fromEpochDays(it).format(LocalizedDate.full) }.orEmpty()}", "Uploaded on ${f.sharedDay?.let { LocalDate.fromEpochDays(it).format(LocalizedDate.full) }.orEmpty()}")
+        ShareStatus.EXISTS -> tr("Gab es dort schon", "Was already there")
+        // Ohne weltweit eindeutigen Barcode bleibt Teilen aus: Open Food Facts kennt nur verpackte Produkte.
+        null -> FoodShare.reason(FoodShare.barcodeCheck(f.barcode))
+    }
+    Row(
+        Modifier.fillMaxWidth().toggleable(on, role = Role.Checkbox) { onToggle(f.id) }.padding(start = 16.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Checkbox(
+            checked = on, onCheckedChange = null,
+            colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.secondary, checkmarkColor = MaterialTheme.colorScheme.onSecondary),
+        )
+        Column(Modifier.weight(1f)) {
+            Text(f.name, style = MaterialTheme.typography.bodyLarge)
+            f.brand?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            Text(f.valuesText(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            f.barcode?.let { Text(tr("Barcode $it", "Barcode $it"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+        if (f.shareStatus == null && FoodShare.canShare(f.barcode)) TextButton(onClick = { onShareFood(f) }) { Text(tr("Teilen", "Share")) }
+        IconButton(onClick = { onDelete(f) }) { Icon(Icons.Filled.Delete, tr("${f.name} löschen", "Delete ${f.name}")) }
+    }
+    HorizontalDivider(Modifier.padding(horizontal = 16.dp))
 }
 
 private fun CustomFoodEntity.valuesText(): String {
@@ -230,7 +329,7 @@ private fun CustomFoodEntity.valuesText(): String {
 
 /** Vorschau mit allem, was öffentlich wird, danach Ergebnis. Gesendet wird erst nach dem Haken und dem Tipp auf "Jetzt senden". */
 @Composable
-private fun ShareDialog(ui: ShareUi, onSend: () -> Unit, onClose: () -> Unit, onPickPhoto: () -> Unit, onRemovePhoto: () -> Unit) {
+private fun ShareDialog(ui: ShareUi, onSend: () -> Unit, onClose: () -> Unit, onPickPhoto: () -> Unit, onRemovePhoto: () -> Unit, onBrand: (String) -> Unit) {
     when (ui) {
         is ShareUi.Preview -> {
             var confirmed by remember { mutableStateOf(false) }
@@ -243,6 +342,12 @@ private fun ShareDialog(ui: ShareUi, onSend: () -> Unit, onClose: () -> Unit, on
                     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(tr("Barcode: ${FoodShare.barcodeFor(f.barcode)}", "Barcode: ${FoodShare.barcodeFor(f.barcode)}"))
                         Text(tr("Name: ${f.name.trim()}", "Name: ${f.name.trim()}"))
+                        // Open Food Facts führt immer den Hersteller. Er wird am Eintrag gespeichert.
+                        OutlinedTextField(
+                            ui.brand, onBrand, label = { Text(tr("Hersteller (nötig zum Teilen)", "Manufacturer (required to share)")) },
+                            supportingText = { Text(tr("Wird an deinem Eintrag gespeichert.", "Is saved with your entry.")) },
+                            singleLine = true, isError = ui.brand.isBlank(), modifier = Modifier.fillMaxWidth(),
+                        )
                         Text(f.valuesText())
                         f.portionG?.let { Text(tr("Portion: ${NumberInput.formatWeight(it).localDecimal()} g", "Serving: ${NumberInput.formatWeight(it).localDecimal()} g")) }
                         Text(
@@ -281,7 +386,7 @@ private fun ShareDialog(ui: ShareUi, onSend: () -> Unit, onClose: () -> Unit, on
                         }
                     }
                 },
-                confirmButton = { TextButton(onClick = onSend, enabled = confirmed && (ui.photo == null || photoOk)) { Text(tr("Jetzt senden", "Send now")) } },
+                confirmButton = { TextButton(onClick = onSend, enabled = confirmed && ui.brand.isNotBlank() && (ui.photo == null || photoOk)) { Text(tr("Jetzt senden", "Send now")) } },
                 dismissButton = { TextButton(onClick = onClose) { Text(tr("Abbrechen", "Cancel")) } },
             )
         }

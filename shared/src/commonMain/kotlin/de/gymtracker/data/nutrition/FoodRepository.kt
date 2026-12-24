@@ -8,6 +8,7 @@ import de.gymtracker.core.nutrition.NutrientDetails
 import de.gymtracker.core.nutrition.Nutrients
 import de.gymtracker.data.db.dao.NutritionDao
 import de.gymtracker.data.db.entity.CustomFoodEntity
+import de.gymtracker.data.db.entity.ShareStatus
 import kotlinx.coroutines.flow.Flow
 
 /** Ein Treffer aus Datenbank oder eigenen Lebensmitteln. Genau eine der beiden IDs ist gesetzt. */
@@ -59,7 +60,7 @@ class FoodRepository(private val foods: FoodDatabase, private val dao: Nutrition
         food.per100.problemPer100()?.let { throw IllegalArgumentException(it) }
         require(food.portionG.let { it == null || it > 0 }) { tr("Die Portion muss größer als 0 sein.", "The portion must be greater than 0.") }
         val code = food.barcode?.let { requireNotNull(Barcode.normalize(it)) { tr("Der Barcode ist ungültig.", "The barcode is invalid.") } }
-        val clean = food.copy(name = food.name.trim(), barcode = code)
+        val clean = food.copy(name = food.name.trim(), barcode = code, brand = food.brand?.trim()?.takeIf { it.isNotEmpty() })
         if (clean.id == 0L) return dao.insertCustomFood(clean)
         dao.updateCustomFood(clean)
         return clean.id
@@ -69,6 +70,13 @@ class FoodRepository(private val foods: FoodDatabase, private val dao: Nutrition
 
     suspend fun deleteCustom(id: Long) = dao.deleteCustomFood(id)
 
+    /** Stellt einen gelöschten Eintrag mit derselben ID und demselben Teilen-Status wieder her (Rückgängig). */
+    suspend fun restoreCustom(food: CustomFoodEntity) { dao.insertCustomFood(food) }
+
+    /** Merkt sich am Eintrag, dass er geteilt wurde, und den Hersteller, der dabei gesendet wurde. */
+    suspend fun markShared(food: CustomFoodEntity, status: ShareStatus, day: Long) =
+        dao.updateCustomFood(food.copy(shareStatus = status, sharedDay = day))
+
     private fun FoodEntity.toItem() = FoodItem(name, brand, per100, portionG?.toDouble(), foodId = id, details = details)
-    private fun CustomFoodEntity.toItem() = FoodItem(name, "", per100, portionG, customFoodId = id)
+    private fun CustomFoodEntity.toItem() = FoodItem(name, brand.orEmpty(), per100, portionG, customFoodId = id)
 }

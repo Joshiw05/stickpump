@@ -31,6 +31,23 @@ function normalize_barcode(mixed $raw): ?string
     return strlen($digits) <= 8 ? str_pad($digits, 8, '0', STR_PAD_LEFT) : str_pad($digits, 13, '0', STR_PAD_LEFT);
 }
 
+/**
+ * Nummern, die GS1 nicht weltweit vergibt: 020-029 und 200-299 (Verteilung im Land), 040-049 und 0000000 (nur in einer Firma),
+ * 050-059 (reserviert), 980-999 (Pfandbons, Gutscheine); bei EAN-8 alle mit 2 am Anfang. Erwartet die normalisierte Form.
+ * Quelle: https://www.gs1.org/standards/id-keys/company-prefix
+ */
+function is_internal_barcode(string $code): bool
+{
+    if (str_starts_with($code, '0000000')) {
+        return true;
+    }
+    if (strlen($code) === 8) {
+        return $code[0] === '2';
+    }
+    $p = (int) substr($code, 0, 3);
+    return ($p >= 20 && $p <= 29) || ($p >= 40 && $p <= 59) || ($p >= 200 && $p <= 299) || $p >= 980;
+}
+
 function clean_name(string $name): string
 {
     $name = preg_replace('/[\p{Cc}\p{Cf}]+/u', ' ', $name) ?? '';
@@ -72,10 +89,20 @@ function validate_request(mixed $in): array
     if ($barcode === null) {
         return ['Ungültiger Barcode.', null];
     }
+    if (is_internal_barcode($barcode)) {
+        return ['Interner Barcode, nicht weltweit eindeutig.', null];
+    }
     $name = is_string($food['name'] ?? null) ? clean_name($food['name']) : '';
     $len = mb_strlen($name);
     if ($len < 2 || $len > 100) {
         return ['Der Name muss 2 bis 100 Zeichen lang sein.', null];
+    }
+    $brand = is_string($food['brands'] ?? null) ? clean_name($food['brands']) : '';
+    if ($brand === '') {
+        return ['Der Hersteller fehlt. Bitte aktualisiere die App.', null];
+    }
+    if (mb_strlen($brand) > 100) {
+        return ['Der Hersteller ist zu lang.', null];
     }
     $n = [];
     foreach (['kcal', 'proteinG', 'carbsG', 'fatG'] as $k) {
@@ -113,7 +140,7 @@ function validate_request(mixed $in): array
     }
     return [null, [
         'photo' => $photo, 'uuid' => $uuid, 'version' => $version, 'lang' => $lang, 'barcode' => $barcode,
-        'name' => $name, 'nutrients' => $n, 'portionG' => $portion,
+        'name' => $name, 'brand' => $brand, 'nutrients' => $n, 'portionG' => $portion,
     ]];
 }
 
@@ -174,6 +201,7 @@ function build_off_fields(array $d, string $user, string $password, string $salt
         'lc' => $d['lang'],
         'cc' => 'de',
         'product_name' => $d['name'],
+        'brands' => $d['brand'],
         'nutrition_data_per' => '100g',
         'nutriment_energy-kcal' => $d['nutrients']['kcal'],
         'nutriment_energy-kcal_unit' => 'kcal',

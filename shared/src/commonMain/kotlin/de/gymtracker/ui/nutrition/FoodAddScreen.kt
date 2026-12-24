@@ -530,6 +530,7 @@ internal fun CustomFoodDialog(
     barcode: String? = null,
 ) {
     var name by rememberSaveable { mutableStateOf(initialName) }
+    var brand by rememberSaveable { mutableStateOf("") }
     var kcal by rememberSaveable { mutableStateOf("") }
     var protein by rememberSaveable { mutableStateOf("") }
     var carbs by rememberSaveable { mutableStateOf("") }
@@ -552,6 +553,11 @@ internal fun CustomFoodDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it; error = null }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    brand, { brand = it; error = null }, label = { Text(tr("Hersteller (optional)", "Manufacturer (optional)")) },
+                    supportingText = { Text(tr("Steht auf der Verpackung. Zum Teilen nötig.", "Printed on the package. Needed for sharing.")) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                )
                 Text(tr("Nährwerte pro 100 g oder 100 ml", "Nutrition values per 100 g or 100 ml"), style = MaterialTheme.typography.titleSmall)
                 number(tr("Kalorien (kcal)", "Calories (kcal)"), kcal) { kcal = it }
                 number(tr("Eiweiß (g)", "Protein (g)"), protein) { protein = it }
@@ -566,7 +572,7 @@ internal fun CustomFoodDialog(
                 enabled = name.isNotBlank() && values.all { it != null } && (portion.isBlank() || portionG != null),
                 onClick = {
                     val (k, p, c, f) = values.map { it ?: 0.0 }
-                    onSave(CustomFoodEntity(name = name, per100 = Nutrients(k, p, c, f), portionG = portionG, barcode = barcode)) { error = it }
+                    onSave(CustomFoodEntity(name = name, per100 = Nutrients(k, p, c, f), portionG = portionG, barcode = barcode, brand = brand)) { error = it }
                 },
             ) { Text(tr("Speichern", "Save")) }
         },
