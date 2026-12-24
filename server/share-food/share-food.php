@@ -127,9 +127,10 @@ $rl = $dataDir . '/rl';
 if (random_int(1, 50) === 1) {
     rate_cleanup($rl, $now);
 }
-if (!rate_hit($rl, 'g' . gmdate('Ymd'), 86400, (int) $cfg['limit_global_per_day'], $now)
-    || !rate_hit($rl, 'i' . $ip . $cfg['salt'], 3600, (int) $cfg['limit_ip_per_hour'], $now)
-    || !rate_hit($rl, 'u' . $data['uuid'] . $cfg['salt'], 86400, (int) $cfg['limit_uuid_per_day'], $now)) {
+// Reihenfolge: erst die engen Limits, zuletzt das globale. Sonst verbrauchen abgelehnte Anfragen eines Absenders das Tageslimit aller.
+if (!rate_hit($rl, 'i' . $ip . $cfg['salt'], 3600, (int) $cfg['limit_ip_per_hour'], $now)
+    || !rate_hit($rl, 'u' . $data['uuid'] . $cfg['salt'], 86400, (int) $cfg['limit_uuid_per_day'], $now)
+    || !rate_hit($rl, 'g' . gmdate('Ymd'), 86400, (int) $cfg['limit_global_per_day'], $now)) {
     reply(429, 'limited', 'Gerade zu viele Anfragen. Bitte später erneut senden.');
 }
 

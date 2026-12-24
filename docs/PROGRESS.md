@@ -970,3 +970,8 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Eine Sicherung, die der Browser nicht ablegen kann, heißt nicht mehr "beschädigt".
 - Android: nur der Text "Wird verarbeitet …" unter "Daten und Sicherung" (versionCode 46).
 - Nicht auf einem iPhone geprüft. Den Neustart nach dem Einlesen prüft nur Chromium, dem WebKitGTK fehlt der dauerhafte Speicher.
+
+## Härtung (Dezember 2026)
+- Vermittler: Reihenfolge der Limits angepasst (eng zuerst, global zuletzt). Neue Datei `share-food.php` muss auf den Webspace.
+- CI: Actions per Commit-Hash fixiert, Release nur bei grünen Tests.
+- Web-App: HSTS-Header in `web/server/htaccess` (neue `.htaccess` auf app.stickpump.de hochladen).
