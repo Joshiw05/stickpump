@@ -910,3 +910,7 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Der Text endet an der Trennlinie `---`, die Dateiangaben darunter erscheinen nicht mehr.
 - Tests: `ReleaseTextTest`, `ReleaseNotesTest` (mit dem neuesten Abschnitt des CHANGELOG). Nie auf einem Gerät gelaufen.
 - 4.7.2 und 5.0.0 zeigen den rohen Text weiter, dort lässt es sich nicht mehr ändern.
+
+## Entwickleroptionen mit Mitwirkenden-Schlüssel
+- Der Schlüssel steht nicht mehr auf der Spendenseite, sondern im Untermenü "Entwickleroptionen". Es erscheint erst, wenn man in "Version und Patchnotes" siebenmal auf die Versionsnummer getippt hat (`core/support/DeveloperUnlock`), ab dem vierten Tipper mit Hinweis. Für TalkBack und VoiceOver gibt es zusätzlich die Aktion "Entwickleroptionen freischalten". Im Menü blendet "Entwickleroptionen ausblenden" es wieder aus.
+- Windows: `scripts/support-key.ps1` erzeugt das Schlüsselpaar und die Schlüssel (nichts zu installieren). Der private Schlüssel liegt in `%USERPROFILE%\StickpumpKeys`, nie im Projekt. Skript nicht ausgeführt, das Format entspricht `scripts/support_key.py`.

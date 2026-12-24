@@ -386,6 +386,7 @@ fun AppNav() {
                     onOpenNutrition = { navController.navigate("settings/nutrition") },
                     onOpenCustomFoods = { navController.navigate("settings/foods") },
                     onOpenSupport = { navController.navigate("settings/support") },
+                    onOpenDeveloper = { navController.navigate("settings/developer") },
                 )
             }
             composable("settings/training") { TrainingSettingsScreen(onBack = { navController.popBackStack() }) }
@@ -402,6 +403,7 @@ fun AppNav() {
             composable("settings/foods") { CustomFoodsScreen(onBack = { navController.popBackStack() }) }
             composable("settings/version") { de.gymtracker.ui.settings.VersionScreen(onBack = { navController.popBackStack() }) }
             composable("settings/support") { de.gymtracker.ui.settings.SupportScreen(onBack = { navController.popBackStack() }) }
+            composable("settings/developer") { de.gymtracker.ui.settings.DeveloperOptionsScreen(onBack = { navController.popBackStack() }) }
             composable("settings/licenses") { LicensesScreen(onBack = { navController.popBackStack() }) }
             composable("settings/gyms") {
                 GymsScreen(
