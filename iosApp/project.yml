@@ -17,6 +17,8 @@ targets:
       properties:
         CFBundleDisplayName: Stickpump
         CFBundleDevelopmentRegion: de
+        # Die Texte der Berechtigungen stehen unten deutsch (Standard) und in Sources/<sprache>.lproj/InfoPlist.strings.
+        CFBundleLocalizations: [de, en]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CADisableMinimumFrameDurationOnPhone: true
