@@ -157,11 +157,12 @@ object NutritionCoach {
     private fun trendText(e: NeedEstimate): String {
         val kg = abs(e.trendKgPerWeek)
         if (kg < 0.05) return tr("dein Gewicht bleibt im Trend gleich.", "your weight stays the same on trend.")
-        val dir = if (e.trendKgPerWeek < 0) "sinkt" else "steigt"
+        val falling = e.trendKgPerWeek < 0
+        val dir = if (falling) tr("sinkt", "falls") else tr("steigt", "rises")
         return tr("dein Gewicht $dir im Trend um ${decimal(kg, 2)} kg (${num(abs(e.trendPercentPerWeek))} %) pro Woche.", "your weight $dir on trend by ${decimal(kg, 2)} kg (${num(abs(e.trendPercentPerWeek))} %) per week.")
     }
 
-    private fun inDays(n: Int) = if (n == 1) "morgen" else tr("in $n Tagen", "in $n days")
+    private fun inDays(n: Int) = if (n == 1) tr("morgen", "tomorrow") else tr("in $n Tagen", "in $n days")
     private fun num(v: Double) = decimal(v, 1)
 
     // Bewusst ohne String.format/Locale, damit das Paket frei von java.* bleibt (spätere iOS-Variante).

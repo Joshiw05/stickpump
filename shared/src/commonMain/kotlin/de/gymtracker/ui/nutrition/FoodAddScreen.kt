@@ -355,7 +355,7 @@ private fun FoodRow(c: FoodChoice, onClick: () -> Unit) {
     ) {
         Column(Modifier.weight(1f)) {
             Text(c.item.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val sub = c.item.brand.ifEmpty { if (c.item.customFoodId != null) "Eigenes Lebensmittel" else null }
+            val sub = c.item.brand.ifEmpty { if (c.item.customFoodId != null) tr("Eigenes Lebensmittel", "Custom food") else null }
             sub?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
         Column(horizontalAlignment = Alignment.End) {
@@ -459,7 +459,7 @@ fun AmountContent(
         details?.let { d ->
             TextButton(onClick = { showAll = !showAll }) {
                 Text(tr("Alle Nährwerte", "All nutrition values"))
-                Icon(if (showAll) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = if (showAll) "einklappen" else "ausklappen")
+                Icon(if (showAll) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = if (showAll) tr("einklappen", "collapse") else tr("ausklappen", "expand"))
             }
             if (showAll) AllNutrients(sum, d.forAmount(amount ?: 0.0))
         }
@@ -548,7 +548,7 @@ internal fun CustomFoodDialog(
     val portionG = NumberInput.parseWeight(portion)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Eigenes Lebensmittel") },
+        title = { Text(tr("Eigenes Lebensmittel", "Custom food")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it; error = null }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())

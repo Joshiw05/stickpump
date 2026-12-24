@@ -1,5 +1,7 @@
 package de.gymtracker.ui.common
 
+import de.gymtracker.core.i18n.tr
+
 import android.Manifest
 import android.content.ClipData
 import android.content.ContentResolver
@@ -27,7 +29,7 @@ private const val MAX_TEXT_BYTES = 20 * 1024 * 1024
 
 private class ContentFile(val uri: Uri, private val resolver: ContentResolver) : PickedFile {
     override suspend fun readText() = withContext(Dispatchers.IO) {
-        val input = resolver.openInputStream(uri) ?: throw IOException("Datei konnte nicht geöffnet werden.")
+        val input = resolver.openInputStream(uri) ?: throw IOException(tr("Datei konnte nicht geöffnet werden.", "The file could not be opened."))
         input.use {
             // "Öffnen mit" nimmt jede Datei an, ein Video darf den Speicher nicht füllen.
             val out = ByteArrayOutputStream()
@@ -36,14 +38,14 @@ private class ContentFile(val uri: Uri, private val resolver: ContentResolver) :
                 val n = it.read(buffer)
                 if (n < 0) break
                 out.write(buffer, 0, n)
-                if (out.size() > MAX_TEXT_BYTES) throw IOException("Die Datei ist zu groß.")
+                if (out.size() > MAX_TEXT_BYTES) throw IOException(tr("Die Datei ist zu groß.", "The file is too large."))
             }
             out.toByteArray().decodeToString()
         }
     }
 
     override suspend fun writeText(text: String) = withContext(Dispatchers.IO) {
-        val out = resolver.openOutputStream(uri, "wt") ?: throw IOException("Zieldatei konnte nicht geöffnet werden.")
+        val out = resolver.openOutputStream(uri, "wt") ?: throw IOException(tr("Zieldatei konnte nicht geöffnet werden.", "The target file could not be opened."))
         out.use { it.write(text.encodeToByteArray()) }
         true
     }
