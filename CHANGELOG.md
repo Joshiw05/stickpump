@@ -6,14 +6,17 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
-## 5.0.1 Beta (in Vorbereitung)
+## 5.1.0 Beta (2026-12-24)
 
 Neu:
-- **Eigene Lebensmittel:** Beim Anlegen gibt es das Feld „Hersteller“ (freiwillig). Zum Teilen ist er Pflicht und lässt sich im Teilen-Dialog nachtragen. Er erscheint in Suche und Tagebuch und wird an Open Food Facts als Marke gesendet.
-- **Teilen nur mit geeignetem Barcode:** Wer keinen, einen ungültigen oder einen internen Barcode hat (Waage, Hausnummer, Gutschein), sieht den Grund statt „Teilen“.
-- **Liste getrennt:** „Noch nicht geteilt“ und „Bereits bei Open Food Facts“ (mit Datum oder „Gab es dort schon“). Einträge lassen sich löschen, mit „Rückgängig“. Mahlzeiten behalten ihre Werte, bei Open Food Facts bleibt das Produkt bestehen.
+- **Mehr:** Der Tab „Mehr“ zeigt in Workout und Ernährung direkt die Einstellungen, passend zum Bereich. Kalender und Körperdaten erreichst du weiter über das Dashboard.
+- **Eigene Lebensmittel:** Sie lassen sich löschen, mit „Rückgängig“, und haben ein Feld für den Hersteller. Die Liste trennt „Noch nicht geteilt“ und „Bereits bei Open Food Facts“. Mahlzeiten behalten ihre Werte, bei Open Food Facts bleibt ein Produkt bestehen.
+- **Teilen:** Der Hersteller ist zum Teilen Pflicht und lässt sich dabei nachtragen. Ohne geeigneten Barcode (keiner, ungültig oder nur im Laden gültig, zum Beispiel von der Waage) zeigt die App den Grund statt „Teilen“.
+- **Web-App:** Am PC, am Mac, auf Android und auf dem iPhone erklärt ein Hinweis, wie du Stickpump als App installierst. In der installierten App erscheint er nicht.
+- **Update-Anzeige:** Die Änderungen einer neuen Version sind lesbar formatiert, vollständig und mit antippbaren Links.
+- **Entwickleroptionen:** Der Schlüssel für Mitwirkende liegt jetzt in einem verborgenen Untermenü, nicht mehr auf der Seite „Entwickler unterstützen“.
 
-Außerdem: Die Datenbank hat Version 9 (neue Spalten, bestehende Einträge und Sicherungen bleiben lesbar). Der Vermittler auf stickpump.de braucht dafür die neue `share-food-lib.php`.
+Außerdem: Die Datenbank hat jetzt Version 9. Vorhandene Daten und ältere Sicherungen werden übernommen.
 
 ## 5.0.0 Beta (2026-12-24)
 

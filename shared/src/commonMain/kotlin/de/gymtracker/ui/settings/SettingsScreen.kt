@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -66,8 +67,11 @@ fun SettingsScreen(
     onOpenNutrition: () -> Unit = {},
     onOpenCustomFoods: () -> Unit = {},
     onOpenSupport: () -> Unit = {},
+    onOpenDeveloper: () -> Unit = {},
     viewModel: SettingsViewModel = appViewModel(),
+    support: SupportViewModel = appViewModel(),
 ) {
+    val developerOptions by support.developerOptions.collectAsState()
     val settings by viewModel.settings.collectAsState()
     val nutrition by viewModel.nutritionSummary.collectAsState()
     val customFoods by viewModel.customFoodCount.collectAsState()
@@ -128,6 +132,14 @@ fun SettingsScreen(
                 tr("Entwickler unterstützen", "Support the developer"),
                 tr("Freiwillig, die App bleibt komplett kostenlos", "Voluntary, the app stays completely free"),
                 onOpenSupport,
+            )
+        }
+        if (developerOptions) {
+            SettingsEntry(
+                Icons.Filled.Build,
+                tr("Entwickleroptionen", "Developer options"),
+                tr("Schlüssel für Entwickler und Mitwirkende", "Key for developers and contributors"),
+                onOpenDeveloper,
             )
         }
         SettingsEntry(Icons.Filled.Info, tr("Lizenzen und Quellen", "Licenses and sources"), tr("Übungsdaten, Körperkarte und verwendete Bibliotheken", "Exercise data, body map and libraries used"), onOpenLicenses)
@@ -233,6 +245,7 @@ fun SettingsHub(nav: androidx.navigation.NavController, area: AppPart) {
         onOpenHealth = { nav.navigate("settings/health") },
         onOpenLicenses = { nav.navigate("settings/licenses") },
         onOpenVersion = { nav.navigate("settings/version") },
+        onOpenDeveloper = { nav.navigate("settings/developer") },
         onOpenNutrition = { nav.navigate("settings/nutrition") },
         onOpenCustomFoods = { nav.navigate("settings/foods") },
         onOpenSupport = { nav.navigate("settings/support") },
@@ -250,6 +263,7 @@ fun androidx.navigation.NavGraphBuilder.sharedSettingsRoutes(nav: androidx.navig
     }
     composable("settings/foods") { CustomFoodsScreen(onBack = back) }
     composable("settings/version") { VersionScreen(onBack = back) }
+    composable("settings/developer") { DeveloperOptionsScreen(onBack = back) }
     composable("settings/support") { SupportScreen(onBack = back) }
     composable("settings/licenses") { LicensesScreen(onBack = back) }
 }

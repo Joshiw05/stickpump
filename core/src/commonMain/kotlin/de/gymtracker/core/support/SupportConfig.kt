@@ -13,7 +13,7 @@ object SupportConfig {
      * Mitwirkenden-Schlüssel. Erzeugt mit `scripts/support-key.sh init`. Der private Teil bleibt außerhalb des Repos.
      * Leer = das Feld für den Mitwirkenden-Schlüssel erscheint nicht.
      */
-    const val CONTRIBUTOR_PUBLIC_KEY: String = ""
+    const val CONTRIBUTOR_PUBLIC_KEY: String = "BNdX_Of-kSg11DVQnQALQV8AZs6UuBpgam8o4hRSEKax_0HeciO0wY4-dA7iXzDAOyxEEJza-7ELo0DQ34ANI-4"
 
     val enabled: Boolean get() = SUPPORT_URL.isNotBlank()
 }
