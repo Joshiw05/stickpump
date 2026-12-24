@@ -6,6 +6,14 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.1.3 Beta (2026-12-24)
+
+Nur die Web-App ändert sich, an der Android-App nur der Hinweis „Wird verarbeitet …“ unter „Daten und Sicherung“.
+
+Behoben:
+- **iPhone:** Eine ausgewählte Sicherung kam nicht in der App an, es passierte einfach nichts. Dasselbe betraf CSV-Dateien, Pläne, Fotos und Videos.
+- **Dateien einlesen:** Währenddessen steht es jetzt auf der Seite. Klappt es nicht, nennt eine Meldung den Grund, zum Beispiel wenn die Datei noch in iCloud liegt.
+
 ## 5.1.2 Beta (2026-12-24)
 
 Nur die Web-App ändert sich, die Android-App ist gleich geblieben.

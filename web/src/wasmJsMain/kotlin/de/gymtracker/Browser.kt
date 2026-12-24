@@ -35,10 +35,11 @@ internal external interface StickpumpJs : JsAny {
     fun saveText(name: String, mime: String, text: String): Promise<JsBoolean>
     fun pick(accept: String): Promise<JsFile?>
     fun readText(file: JsFile): Promise<JsString>
-    fun pickVideo(): Promise<JsString?>
+    fun readBytes(file: JsFile): Promise<JsBytes>
+    fun keepVideo(file: JsFile): Promise<JsString>
     fun playVideo(uri: String): Promise<JsAny?>
     fun deleteUnusedVideos(used: String): Promise<JsAny?>
-    fun pickPhoto(): Promise<JsString?>
+    fun readPhoto(file: JsFile): Promise<JsString>
     fun postJson(url: String, body: String): Promise<JsString?>
     fun openLink(uri: String)
 
@@ -56,7 +57,7 @@ internal external interface StickpumpJs : JsAny {
     fun saveBackup(name: String, zip: JsBytes): Promise<JsBoolean>
     fun keepSafetyCopy(name: String, zip: JsBytes): Promise<JsAny?>
     fun size(bytes: JsBytes): Int
-    fun openBackup(file: JsFile, limit: (String, Double) -> Unit): Promise<JsBackup>
+    fun openBackup(zip: JsBytes, limit: (String, Double) -> Unit): Promise<JsBackup>
     fun inspect(fileName: String, queries: String): Promise<JsString>
     fun unstage(): Promise<JsAny?>
     fun commitRestore(): Promise<JsAny?>

@@ -962,4 +962,11 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - "The object is in an invalid state.": WebKit meldet so eine belegte OPFS-Datei. Eine Seite im Vor/Zurück-Speicher verliert ihre Sperre (Web Lock), ihr Worker hielt die Datenbank aber weiter. Er endet jetzt bei `pagehide`, die Seite lädt bei der Rückkehr neu. Gewartet wird bis zu 9 statt 3 Sekunden. Nur der Ablauf ist geprüft, nicht der iPhone-Speicher selbst.
 - Startfehler zeigen immer "Neu laden", auch wenn der Browser nichts zeichnet oder die Grafik verwirft.
 - Anleitung für Chrome, Edge und andere iPhone-Browser. Android unverändert (versionCode 45 nur wegen der gemeinsamen Version).
-- Noch nicht auf einem iPhone geprüft.
+- Auf dem iPhone 16 Pro Max (iOS 27.2.1) startet 5.1.2, auch vom Home-Bildschirm.
+
+## Beta 5.1.3 (24.12.2026): Dateien auswählen auf dem iPhone
+- Ausgewählte Dateien kamen nicht an, ohne Meldung. Das Auswahlfeld hing nicht in der Seite. WebKit räumt es dann weg, während die Dateien-App offen ist (WebKit 201289). Im WebKitGTK 2.54.3 nachgestellt. Das Feld bleibt jetzt in der Seite, bis die Datei da ist.
+- Sicherung, CSV, Plan, Foto und Video nutzen dieselbe Funktion (`rememberPick`). Sie zeigt das Einlesen an und meldet jeden Fehler, auch Fotos und Videos, die vorher still scheiterten.
+- Eine Sicherung, die der Browser nicht ablegen kann, heißt nicht mehr "beschädigt".
+- Android: nur der Text "Wird verarbeitet …" unter "Daten und Sicherung" (versionCode 46).
+- Nicht auf einem iPhone geprüft. Den Neustart nach dem Einlesen prüft nur Chromium, dem WebKitGTK fehlt der dauerhafte Speicher.

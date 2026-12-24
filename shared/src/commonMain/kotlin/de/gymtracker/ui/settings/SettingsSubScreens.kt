@@ -42,9 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import de.gymtracker.ui.common.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.shared.resources.*
@@ -227,9 +225,10 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
                     enabled = backup !is BackupUi.Working,
                     onClick = { confirmRestore = true },
                 ) { Text(tr("Wiederherstellen", "Restore")) }
-                if (backup is BackupUi.Working) {
-                    CircularProgressIndicator(Modifier.padding(start = 4.dp).semantics { contentDescription = tr("Läuft", "Running") })
-                }
+            }
+            if (backup is BackupUi.Working) Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator()
+                Text(tr("Wird verarbeitet …", "Working …"), style = MaterialTheme.typography.bodyMedium)
             }
             Text(
                 tr("CSV: der ganze Verlauf als Tabelle (ein Satz pro Zeile, Gewicht in kg). Importieren kannst du Exporte aus Strong und Hevy.", "CSV: the whole history as a table (one set per row, weight in kg). You can import exports from Strong and Hevy."),

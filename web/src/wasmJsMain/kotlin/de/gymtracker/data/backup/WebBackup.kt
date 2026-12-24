@@ -57,8 +57,9 @@ internal class WebBackup(
     override suspend fun restore(source: PickedFile): BackupInfo {
         val seen = mutableSetOf<String>()
         var rejected: BackupException? = null
+        val zip = (source as ImportFile).readBytes()
         val backup = try {
-            stickpump.openBackup((source as ImportFile).file) { name, size ->
+            stickpump.openBackup(zip) { name, size ->
                 try {
                     BackupFormat.checkEntry(name, seen)
                     if (size > if (name == BackupFormat.ENTRY_DB) BackupFormat.MAX_DB_BYTES else BackupFormat.MAX_JSON_BYTES) {
@@ -82,7 +83,10 @@ internal class WebBackup(
             stickpump.keepSafetyCopy(BackupFormat.SAFETY_COPY, zip(Clock.System.now().toString())).await<JsAny?>()
         } catch (e: Throwable) {
             stickpump.unstage().await<JsAny?>()
-            throw e as? BackupException ?: BackupException(tr("Die Datenbank in der Sicherung ist beschädigt.", "The database in the backup is damaged."), e)
+            throw e as? BackupException ?: BackupException(
+                tr("Die Sicherung ließ sich nicht im Browser ablegen, deine Daten sind unverändert. Ist genug Speicher frei?", "The backup could not be stored in the browser, your data is unchanged. Is there enough free space?") + "\n${e.message}",
+                e,
+            )
         }
         stickpump.commitRestore().await<JsAny?>()
         BackupFormat.writePreferences(contents.prefs, prefs)
