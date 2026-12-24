@@ -92,6 +92,7 @@ class AndroidGraph(private val context: Context) : AppGraph() {
         override val healthMissingHint = tr("Du kannst es später aus dem Play Store installieren und in den Einstellungen verbinden.", "You can install it from the Play Store later and connect it in Settings.")
         override val folderExamples = tr("Google Drive, Nextcloud, OneDrive oder ein Syncthing-Ordner", "Google Drive, Nextcloud, OneDrive or a Syncthing folder")
         override val updater by lazy { UpdateManager(context) }
+        override val poster: de.gymtracker.data.nutrition.JsonPoster = de.gymtracker.data.nutrition.AndroidJsonPoster
 
         // FEATURE_CAMERA heißt: Es gibt eine Kamera auf der Rückseite.
         override val canScan by lazy { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA) }

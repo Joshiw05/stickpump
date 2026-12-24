@@ -6,6 +6,10 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 4.8.0 Beta (in Vorbereitung)
+
+Neu: Eigene Lebensmittel mit Barcode lassen sich unter Einstellungen > Eigene Lebensmittel an Open Food Facts senden. Vorschau „Das wird öffentlich“, Haken, dass die Werte von der Verpackung stammen, dann „Jetzt senden“. Ergebnis: gesendet, schon vorhanden (nichts wird überschrieben) oder nicht gesendet mit „Später erneut senden“. Ohne Barcode gibt es kein Teilen. Die App sendet an einen kleinen Vermittler auf stickpump.de (`server/share-food`), der das Produkt bei Open Food Facts einträgt. Datenschutztext ergänzt. Die Funktion geht erst, wenn der Vermittler auf stickpump.de eingerichtet ist.
+
 ## 4.7.2 Beta (2026-12-24, in Vorbereitung)
 
 Englisch: Die Ausführungshinweise der Geräte (111 Geräte von Hoist, Hammer Strength und Gym80) gibt es auf Englisch. Sie wechseln mit der App-Sprache, solange du sie nicht selbst geändert hast. iPhone: Die Texte der Berechtigungen für Kamera und Health sind auf Deutsch und Englisch hinterlegt (nur auf iOS, dort nicht geprüft).

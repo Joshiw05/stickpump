@@ -71,6 +71,7 @@ internal object IosUi : PlatformUi {
     override val healthMissingHint = "Manche Sideloading-Tools entfernen beim Signieren das Recht dafür."
     override val folderExamples = "iCloud Drive, Google Drive, Nextcloud oder auf dem iPhone selbst"
     override val updater: Updater = IosUpdater
+    override val poster: de.gymtracker.data.nutrition.JsonPoster = de.gymtracker.data.nutrition.IosJsonPoster
     override val canScan get() = AVCaptureDevice.defaultDeviceWithMediaType(AVMediaTypeVideo) != null
 
     @Composable override fun BarcodeCamera(active: Boolean, onCode: suspend (String) -> Unit, denied: @Composable (openSettings: () -> Unit) -> Unit) =

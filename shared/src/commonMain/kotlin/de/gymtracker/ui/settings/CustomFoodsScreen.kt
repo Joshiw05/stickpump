@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -43,6 +46,9 @@ import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.data.db.entity.CustomFoodEntity
 import de.gymtracker.data.nutrition.FoodJson
 import de.gymtracker.data.nutrition.FoodRepository
+import de.gymtracker.data.nutrition.FoodShareClient
+import de.gymtracker.data.nutrition.ShareResult
+import de.gymtracker.core.nutrition.FoodShare
 import de.gymtracker.shared.resources.*
 import de.gymtracker.ui.common.OutlinedButton
 import de.gymtracker.ui.common.PickedFile
@@ -62,13 +68,42 @@ data class CustomFoodsState(val foods: List<CustomFoodEntity>, val excluded: Set
     val chosen: List<CustomFoodEntity> get() = foods.filter { it.id !in excluded }
 }
 
-class CustomFoodsViewModel(foods: FoodRepository) : ViewModel() {
+/** Stand des Teilen-Ablaufs für ein Lebensmittel: prüfen, bestätigen, senden, Ergebnis. */
+sealed interface ShareUi {
+    data class Preview(val food: CustomFoodEntity) : ShareUi
+    data class Sending(val food: CustomFoodEntity) : ShareUi
+    data class Done(val food: CustomFoodEntity, val result: ShareResult) : ShareUi
+}
+
+class CustomFoodsViewModel(foods: FoodRepository, private val share: FoodShareClient, private val appVersion: String) : ViewModel() {
+    /** Null = kein Teilen-Fenster offen. */
+    val sharing = MutableStateFlow<ShareUi?>(null)
+
     /** Abgewählte Einträge, alles andere wird exportiert. */
     private val excluded = MutableStateFlow(emptySet<Long>())
 
     /** Null, bis die Liste geladen ist. */
     val state: StateFlow<CustomFoodsState?> = combine(foods.observeCustom(), excluded, ::CustomFoodsState)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun startShare(food: CustomFoodEntity) { sharing.value = ShareUi.Preview(food) }
+    fun closeShare() { if (sharing.value !is ShareUi.Sending) sharing.value = null }
+
+    /** Sendet erst, wenn der Nutzer in der Vorschau bestätigt hat. */
+    fun confirmShare() {
+        val food = (sharing.value as? ShareUi.Preview)?.food ?: (sharing.value as? ShareUi.Done)?.food ?: return
+        sharing.value = ShareUi.Sending(food)
+        viewModelScope.launch {
+            val result = try {
+                share.send(food, appVersion)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ShareResult.Retry(tr("Senden fehlgeschlagen. Bitte später erneut versuchen.", "Sending failed. Please try again later."))
+            }
+            sharing.value = ShareUi.Done(food, result)
+        }
+    }
 
     fun toggle(id: Long) {
         excluded.value = excluded.value.let { if (id in it) it - id else it + id }
@@ -102,8 +137,10 @@ fun CustomFoodsScreen(onBack: () -> Unit, viewModel: CustomFoodsViewModel = appV
     val share = rememberShareFile(MIME)
     val save = rememberSaveFile(MIME) { file: PickedFile -> run { file.writeText(json()) } }
 
+    val sharing by viewModel.sharing.collectAsState()
+    sharing?.let { ShareDialog(it, viewModel::confirmShare, viewModel::closeShare) }
     CustomFoodsContent(
-        state, onBack, viewModel::toggle, viewModel::toggleAll,
+        state, onBack, viewModel::toggle, viewModel::toggleAll, onShareFood = viewModel::startShare,
         onShare = { run { share(fileName(), json()) } },
         onSave = { save(fileName()) },
     )
@@ -120,6 +157,7 @@ fun CustomFoodsContent(
     onBack: () -> Unit,
     onToggle: (Long) -> Unit,
     onToggleAll: () -> Unit,
+    onShareFood: (CustomFoodEntity) -> Unit,
     onShare: () -> Unit,
     onSave: () -> Unit,
 ) {
@@ -143,7 +181,7 @@ fun CustomFoodsContent(
             item {
                 Text(
                     if (state.foods.isEmpty()) tr("Noch keine eigenen Lebensmittel. Du legst sie in der Ernährung an, wenn die Suche oder der Barcode-Scan nichts findet.", "No custom foods yet. You create them in Nutrition when search or barcode scan finds nothing.")
-                    else tr("Exportiere deine Einträge als Datei und lade sie bei Claude hoch. Nach der Prüfung kommen sie mit einem Update in die Datenbank für alle.", "Export your entries as a file and upload it to Claude. After review they go into the database for everyone with an update."),
+                    else tr("Einträge mit Barcode kannst du mit „Teilen“ direkt an Open Food Facts senden. Alternativ exportierst du sie als Datei und lädst sie bei Claude hoch. Nach der Prüfung kommen sie mit einem Update in die Datenbank für alle.", "Entries with a barcode can be sent straight to Open Food Facts with “Share”. Alternatively export them as a file and upload it to Claude. After review they go into the database for everyone with an update."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -169,6 +207,8 @@ fun CustomFoodsContent(
                         Text(f.valuesText(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         f.barcode?.let { Text(tr("Barcode $it", "Barcode $it"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
+                    // Ohne gültigen Barcode bleibt Teilen aus: Open Food Facts kennt nur verpackte Produkte.
+                    if (FoodShare.canShare(f.barcode)) TextButton(onClick = { onShareFood(f) }) { Text(tr("Teilen", "Share")) }
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             }
@@ -179,4 +219,76 @@ fun CustomFoodsContent(
 private fun CustomFoodEntity.valuesText(): String {
     fun n(v: Double) = NumberInput.formatWeight(v).localDecimal()
     return tr("${n(per100.kcal)} kcal · ${n(per100.proteinG)} g E · ${n(per100.carbsG)} g K · ${n(per100.fatG)} g F je 100 g", "${n(per100.kcal)} kcal · ${n(per100.proteinG)} g P · ${n(per100.carbsG)} g C · ${n(per100.fatG)} g F per 100 g")
+}
+
+/** Vorschau mit allem, was öffentlich wird, danach Ergebnis. Gesendet wird erst nach dem Haken und dem Tipp auf "Jetzt senden". */
+@Composable
+private fun ShareDialog(ui: ShareUi, onSend: () -> Unit, onClose: () -> Unit) {
+    when (ui) {
+        is ShareUi.Preview -> {
+            var confirmed by remember { mutableStateOf(false) }
+            val f = ui.food
+            AlertDialog(
+                onDismissRequest = onClose,
+                title = { Text(tr("Das wird öffentlich", "This becomes public")) },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(tr("Barcode: ${FoodShare.barcodeFor(f.barcode)}", "Barcode: ${FoodShare.barcodeFor(f.barcode)}"))
+                        Text(tr("Name: ${f.name.trim()}", "Name: ${f.name.trim()}"))
+                        Text(f.valuesText())
+                        f.portionG?.let { Text(tr("Portion: ${NumberInput.formatWeight(it).localDecimal()} g", "Serving: ${NumberInput.formatWeight(it).localDecimal()} g")) }
+                        Text(
+                            tr(
+                                "Die App sendet das an stickpump.de, von dort geht es an Open Food Facts. Ein vorhandener Eintrag wird nicht überschrieben. Nicht gesendet werden Tagebuch, Gewicht, Ziele und Training. Beiträge sind bei Open Food Facts öffentlich (ODbL/DbCL) und nicht widerrufbar.",
+                                "The app sends this to stickpump.de, which passes it on to Open Food Facts. An existing entry is never overwritten. Your diary, weight, goals and training are not sent. Contributions are public on Open Food Facts (ODbL/DbCL) and cannot be withdrawn.",
+                            ),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(
+                            Modifier.fillMaxWidth().toggleable(confirmed, role = Role.Checkbox) { confirmed = it },
+                            verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Checkbox(checked = confirmed, onCheckedChange = null)
+                            Text(
+                                tr("Die Werte stammen von der Verpackung, nicht von einer anderen Website oder Datenbank.", "These values come from the package, not from another website or database."),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = onSend, enabled = confirmed) { Text(tr("Jetzt senden", "Send now")) } },
+                dismissButton = { TextButton(onClick = onClose) { Text(tr("Abbrechen", "Cancel")) } },
+            )
+        }
+        is ShareUi.Sending -> AlertDialog(
+            onDismissRequest = {},
+            title = { Text(tr("Wird gesendet …", "Sending …")) },
+            text = { Text(tr("Bitte einen Moment warten.", "Please wait a moment.")) },
+            confirmButton = {},
+        )
+        is ShareUi.Done -> {
+            val (title, text) = when (val r = ui.result) {
+                ShareResult.Created -> tr("Gesendet", "Sent") to tr(
+                    "${ui.food.name} ist jetzt bei Open Food Facts. In Stickpump erscheint es für alle erst mit dem nächsten Datenexport und App-Update. Dein eigener Eintrag bleibt bis dahin bestehen.",
+                    "${ui.food.name} is now on Open Food Facts. In Stickpump it will show up for everyone after the next data export and app update. Your own entry stays until then.",
+                )
+                ShareResult.Exists -> tr("Schon vorhanden", "Already there") to tr(
+                    "Diesen Barcode gibt es bei Open Food Facts bereits. Bestehende Einträge werden nicht überschrieben.",
+                    "This barcode already exists on Open Food Facts. Existing entries are never overwritten.",
+                )
+                is ShareResult.Rejected -> tr("Abgelehnt", "Rejected") to r.message
+                is ShareResult.Retry -> tr("Nicht gesendet", "Not sent") to (r.message + " " + tr("Dein Eintrag bleibt lokal gespeichert.", "Your entry stays stored locally."))
+            }
+            AlertDialog(
+                onDismissRequest = onClose,
+                title = { Text(title) },
+                text = { Text(text) },
+                confirmButton = {
+                    if (ui.result is ShareResult.Retry) TextButton(onClick = onSend) { Text(tr("Später erneut senden", "Send again later")) }
+                    else TextButton(onClick = onClose) { Text(tr("Fertig", "Done")) }
+                },
+                dismissButton = { if (ui.result is ShareResult.Retry) TextButton(onClick = onClose) { Text(tr("Schließen", "Close")) } },
+            )
+        }
+    }
 }
