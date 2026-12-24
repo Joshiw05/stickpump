@@ -23,7 +23,7 @@ Du brauchst Android 8 oder neuer.
 3. **Installieren** tippen. Meldet Play Protect eine unbekannte App oder empfiehlt einen Scan: Das liegt daran, dass die App nicht aus dem Play Store kommt.
 4. Stickpump öffnen und der Einrichtung folgen.
 
-**Updates:** In der App unter Mehr > Einstellungen > Stickpump (oberster Eintrag) auf **Nach Update suchen** tippen. Ab 5.0 sucht die App auch beim Start (abschaltbar) und prüft jede neue Version vor dem Installieren auf Echtheit. Deine Daten bleiben erhalten.
+**Updates:** In der App unter Mehr > Stickpump (ganz unten) auf **Nach Update suchen** tippen. Ab 5.0 sucht die App auch beim Start (abschaltbar) und prüft jede neue Version vor dem Installieren auf Echtheit. Deine Daten bleiben erhalten.
 
 **Du kommst von 4.7.2 oder älter?** Ab 5.0 ist Stickpump für Android eine neue App (App-ID `de.stickpump.app`). Sie wird neben der alten installiert und startet leer. Erstelle erst in der alten App eine Sicherung, lies sie in der neuen ein und lösche die alte App erst, wenn alles da ist: [Umzugsanleitung](docs/UMZUG-5.0.md).
 
