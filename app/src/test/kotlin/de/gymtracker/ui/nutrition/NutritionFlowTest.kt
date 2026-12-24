@@ -137,23 +137,16 @@ class NutritionFlowTest {
             waitFor("Nächster Check-in")
             scenario.shot("coach")
 
-            // Zurück geht erst zu "Heute", dann ins Workout.
-            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-            waitFor("kcal übrig")
-            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-            waitFor("Training starten")
-            rule.waitUntil(5_000) { rule.onAllNodesWithText("kcal übrig").fetchSemanticsNodes().isEmpty() }
-
+            // Mehr in der Ernährung: Einstellungen mit der Gruppe "Ernährung".
             tap("Mehr")
-            waitFor("Einstellungen")
-            tap("Einstellungen")
-            waitFor("Training und Timer")
+            waitFor("Eigene Lebensmittel")
             waitFor("Abnehmen · 181 cm")
             scenario.shot("einstellungen")
             tap("Allgemein und Einheit")
             waitFor("Beim Öffnen zeigen")
             scenario.shot("einstellungen-allgemein")
             scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            waitFor("Eigene Lebensmittel")
 
             // Eigene Lebensmittel: eins abwählen, den Rest über das Teilen-Menü weitergeben.
             waitFor("Noch keine angelegt")
@@ -179,6 +172,23 @@ class NutritionFlowTest {
             val text = ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() }
             assertTrue("Proteinriegel" in text && "Privates Rezept" !in text, text)
             assertTrue(uri.lastPathSegment!!.startsWith("Stickpump-Lebensmittel-"), uri.toString())
+
+            // Zurück geht erst zu "Heute", dann ins Workout.
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            waitFor("Eigene Lebensmittel")
+            tap("Heute")
+            waitFor("kcal übrig")
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            waitFor("Training starten")
+            rule.waitUntil(5_000) { rule.onAllNodesWithText("kcal übrig").fetchSemanticsNodes().isEmpty() }
+
+            // Mehr im Workout: Übungen und die Gruppe "Training", kein Kalender und keine Körperdaten mehr.
+            tap("Mehr")
+            waitFor("Training und Timer")
+            waitFor("Übungen")
+            assertTrue(rule.onAllNodesWithText("Kalender").fetchSemanticsNodes().isEmpty())
+            assertTrue(rule.onAllNodesWithText("Körperdaten").fetchSemanticsNodes().isEmpty())
+            scenario.shot("einstellungen-workout")
         }
     }
 }

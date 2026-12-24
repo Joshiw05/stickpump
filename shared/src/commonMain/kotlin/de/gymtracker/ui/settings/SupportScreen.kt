@@ -45,7 +45,6 @@ import de.gymtracker.ui.common.rememberOpenLink
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SupportScreen(onBack: () -> Unit, viewModel: SupportViewModel = appViewModel()) {
-    val contributor by viewModel.contributor.collectAsState()
     val openLink = rememberOpenLink()
     Scaffold(
         topBar = {
@@ -82,54 +81,7 @@ fun SupportScreen(onBack: () -> Unit, viewModel: SupportViewModel = appViewModel
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (SupportConfig.CONTRIBUTOR_PUBLIC_KEY.isNotBlank()) ContributorSection(viewModel, contributor)
         }
-    }
-}
-
-@Composable
-private fun ContributorSection(viewModel: SupportViewModel, contributor: String?) {
-    var text by remember { mutableStateOf("") }
-    var wrong by remember { mutableStateOf(false) }
-    Text(
-        tr("Entwickler und Mitwirkende", "Developers and contributors"),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 12.dp).semantics { heading() },
-    )
-    if (contributor != null) {
-        AppCard(Modifier.fillMaxWidth()) {
-            Text(tr("Schlüssel gültig: $contributor", "Key valid: $contributor"), style = MaterialTheme.typography.titleMedium)
-            Text(
-                tr("Der Hinweis auf dem Dashboard ist ausgeschaltet.", "The hint on the dashboard is switched off."),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        OutlinedButton(onClick = { viewModel.clearKey() }, modifier = Modifier.fillMaxWidth()) { Text(tr("Schlüssel entfernen", "Remove key")) }
-    } else {
-        Text(
-            tr(
-                "Du arbeitest an Stickpump mit? Mit einem Mitwirkenden-Schlüssel erscheint der Hinweis auf dem Dashboard nicht mehr. Funktionen schaltet der Schlüssel nicht frei.",
-                "Do you work on Stickpump? With a contributor key the hint on the dashboard no longer appears. The key does not unlock any feature.",
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedTextField(
-            value = text,
-            onValueChange = { text = it; wrong = false },
-            label = { Text(tr("Schlüssel einfügen", "Paste key")) },
-            isError = wrong,
-            supportingText = { if (wrong) Text(tr("Dieser Schlüssel ist ungültig.", "This key is not valid.")) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedButton(
-            onClick = { wrong = !viewModel.submitKey(text); if (!wrong) text = "" },
-            enabled = text.isNotBlank(),
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(tr("Schlüssel prüfen", "Check key")) }
     }
 }
 

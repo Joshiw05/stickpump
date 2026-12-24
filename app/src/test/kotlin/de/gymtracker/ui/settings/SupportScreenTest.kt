@@ -87,4 +87,19 @@ class SupportScreenTest {
         rule.onNodeWithText("Dafür gibt es nichts extra", substring = true).assertExists()
         shot(activity, "support-seite")
     }
+
+    @Test
+    fun developerOptionsCanBeHiddenAgain() {
+        val vm = viewModel()
+        vm.setDeveloperOptions(true)
+        var closed = false
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        activity.setContent { GymTrackerTheme { Surface { DeveloperOptionsScreen(onBack = { closed = true }, viewModel = vm) } } }
+        rule.onNodeWithText("Mitwirkenden-Schlüssel").assertExists()
+        shot(activity, "entwickleroptionen")
+        rule.onNodeWithText("Entwickleroptionen ausblenden").performClick()
+        rule.waitForIdle()
+        kotlin.test.assertTrue(closed)
+        kotlin.test.assertFalse(vm.developerOptions.value)
+    }
 }

@@ -905,8 +905,46 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Offen (alt): ~~OFF-Konto anlegen und Vermittler hochladen~~, Test auf `world.openfoodfacts.net`, dann `environment` auf `live`. Die Anmeldung per Benutzername und Passwort bleibt laut Doku erhalten, ein Abschaltdatum (1.1.2027) ist nicht bestätigt.
 
 
-## Versionstext ohne Markdown-Zeichen (24.12.2026, nach 5.0.0, wartet auf Freigabe)
+## Versionstext ohne Markdown-Zeichen (24.12.2026, mit 5.1.0)
 - Die Update-Anzeige zeigte den GitHub-Text roh (`**`, `###`, Links in Klammern) und schnitt ihn nach 600 Zeichen ab. `core/release/ReleaseText` liest Überschrift, Liste, Fettdruck, Code und https-Links, `ReleaseNotes` zeigt sie auf der Versionsseite und im Hinweis beim Start.
 - Der Text endet an der Trennlinie `---`, die Dateiangaben darunter erscheinen nicht mehr.
 - Tests: `ReleaseTextTest`, `ReleaseNotesTest` (mit dem neuesten Abschnitt des CHANGELOG). Nie auf einem Gerät gelaufen.
 - 4.7.2 und 5.0.0 zeigen den rohen Text weiter, dort lässt es sich nicht mehr ändern.
+
+## Mehr-Tab zeigt direkt die Einstellungen, in Workout und Ernährung (mit 5.1.0)
+- Der Tab "Mehr" ist in beiden Bereichen die Einstellungs-Übersicht (`SettingsHub`, ein Code für beide). Kalender und Körperdaten entfallen dort (beide sind auf dem Dashboard immer erreichbar, auch ohne Daten).
+  Workout: Übungen, Gruppe "Training", Gruppe "App". Ernährung (neuer vierter Eintrag in der Leiste): Gruppe "Ernährung", Gruppe "App". Die Version steht unten, alle Abstände sind 12 dp.
+- `MoreScreen` und das Ziel `SETTINGS` entfallen. Die gemeinsamen Unterseiten registriert `sharedSettingsRoutes` für beide Navigationen.
+- Tests angepasst (mit 5.1.0 lokal und in der CI grün, iOS-Tests nur kompiliert): `NutritionFlowTest`, `EnglishRenderTest`, `AppFlowTest` (iOS).
+
+## Hinweis zur Einrichtung der Web-App (24.12.2026, mit 5.1.0)
+- Bisher erklärte nur das iPhone beim ersten Öffnen das Hinzufügen zum Home-Bildschirm. Jetzt gibt es in jedem Browser eine Karte auf dem Dashboard (wegtippbar) und unter „Mehr“ den Eintrag „Als App installieren“, mit Anleitung für Chrome/Edge (Knopf), Firefox, Safari am Mac, iPhone und Android (Verweis auf die APK).
+- `PlatformUi.appInstall` (nur Web), Bildschirme in `InstallHint.kt`. Als App geöffnet oder in diesem Browser installiert: Beides verschwindet. Firefox und Safari melden eine Installation nicht, dort bleibt der Eintrag im normalen Tab stehen.
+- Web-App zeigt die Version ohne Zusatz („5.0.0 (Beta)“ statt „5.0.0-beta (Beta)“), wie Android. Die installierte Version ist damit auch in den Patchnotes markiert.
+
+
+## Eigene Lebensmittel: Gründe, Status, Löschen, Hersteller (24.12.2026, mit 5.1.0)
+- Teilen nur mit weltweit eindeutigem Barcode: `FoodShare.barcodeCheck` (OK, MISSING, INVALID, INTERNAL) sperrt 020-029, 040-059, 200-299, 0000000, 980-999 und bei EAN-8 alle mit 2 am Anfang (GS1-Präfixliste). Statt „Teilen“ steht der kurze Grund. Dieselbe Prüfung im Vermittler (`is_internal_barcode`).
+- Datenbank Version 9: `custom_food.brand`, `shareStatus` (CREATED, EXISTS), `sharedDay` (Epoch-Tag). Entscheidung: Status in der Tabelle statt in einer Extra-Datei, damit er in der Sicherung steckt und „Rückgängig“ den Eintrag samt ID und Status in einem Schritt wiederherstellt. Hash von Version 8 in `BackupFormat`.
+- Hersteller: beim Anlegen optional, zum Teilen Pflicht (Feld im Teilen-Dialog, wird am Eintrag gespeichert). Der Vermittler verlangt `food.brands`; die installierte 5.0.0 sendet es nicht und bekommt „Der Hersteller fehlt. Bitte aktualisiere die App.“ (nichts geht verloren). `share-food-lib.php` daher erst hochladen, wenn die neue App installiert ist.
+- Liste in „Noch nicht geteilt“ und „Bereits bei Open Food Facts“, Löschen mit Bestätigung und Snackbar „Rückgängig“.
+- Tests: `FoodShareTest` (Präfixe, EAN-8, Hersteller), `MigrationTest` (8 nach 9), `FoodRepositoryTest` (Hersteller, Löschen und Rückgängig), `FoodShareClientTest`, Sicherungstest für alle älteren Versionen (läuft jetzt auch mit 8), `server/share-food/tests/run.sh` (lokal grün). Android-Build und CI grün; nie auf einem Gerät gelaufen.
+
+## Entwickleroptionen mit Mitwirkenden-Schlüssel (mit 5.1.0)
+- Der Schlüssel steht nicht mehr auf der Spendenseite, sondern im Untermenü "Entwickleroptionen". Es erscheint erst, wenn man in "Version und Patchnotes" siebenmal auf die Versionsnummer getippt hat (`core/support/DeveloperUnlock`), ab dem vierten Tipper mit Hinweis. Für TalkBack und VoiceOver gibt es zusätzlich die Aktion "Entwickleroptionen freischalten". Im Menü blendet "Entwickleroptionen ausblenden" es wieder aus.
+- Windows: `scripts/support-key.ps1` erzeugt das Schlüsselpaar und die Schlüssel (nichts zu installieren). Der private Schlüssel liegt in `%USERPROFILE%\StickpumpKeys`, nie im Projekt. Skript nicht ausgeführt, das Format entspricht `scripts/support_key.py`.
+
+## Fehlende Produktnamen in der Lebensmitteldatenbank (24.12.2026)
+- Ursache (Fall Rühls Bestes, 4255773600087): In der CSV von Open Food Facts ist `product_name` leer (Name nur in `product_name_de` der JSON-Datei), `build_foods.py` warf solche Produkte als „Name fehlt“ weg. 5.047 deutsche Produkte mit gültigem Barcode waren betroffen.
+- Fix: `pick_name` (product_name, dann abbreviated_product_name, dann generic_name, dann `--names`). `scripts/off_missing_names.py` liest den deutschen Namen aus dem JSON-Export (12.419 Produkte ohne CSV-Namen). Tests: `scripts/test_build_foods.py`, `FoodRepositoryTest` (echte Datenbank).
+- Ergebnis, gleiche CSV vom 24.12. einmal ohne und einmal mit Namen gebaut: 245.454 auf 248.869 Einträge (+3.415 Produkte), 26,5 auf 26,9 MB (+0,35 MB). Die Zahl der Produkte gegenüber der Datenbank von 5.0.0 (245.118) steigt zusätzlich durch den neueren Export.
+- `FoodDatabase.VERSION` 3 (Schema unverändert, `3.json` kopiert), damit die App ihre Kopie ersetzt. Der Scan bleibt offline.
+- Nie auf einem Gerät gelaufen.
+
+## Beta 5.1.0 (24.12.2026)
+- Enthält die Abschnitte darüber mit dem Vermerk "mit 5.1.0" und die ergänzten Produktnamen. versionCode 43, Datenbank 9, Lebensmitteldatenbank 3.
+- Android: Alle Tests grün. Zusätzlich mit echten Daten aus 5.0.0 geprüft (nicht im Repo): Datenbank 8 auf 9 und das Wiederherstellen einer 5.0.0-Sicherung, alle Zeilen gleich.
+- Web-App: im Chromium von 5.0.0 auf 5.1.0 aktualisiert, Trainings, Tagebuch und eigene Lebensmittel erhalten, die neue Lebensmitteldatenbank wird geladen ("Rühls Bestes" findet Treffer).
+- `UpdateManager` fragt beim Lesen der APK zusätzlich `GET_SIGNATURES` ab: Vorsorge für Android 9 und 10, auf solchen Geräten nicht geprüft.
+- Nie auf einem Gerät gelaufen: alles Neue aus 5.1.0. Nur simuliert: die Installation der Web-App in Edge, Firefox und Safari.
+- Hochladen in dieser Reihenfolge: 5.1.0 auf dem Handy installieren, Web-App auf `app.stickpump.de`, erst danach `server/share-food/share-food-lib.php` (sonst kann 5.0.0 nichts mehr teilen).

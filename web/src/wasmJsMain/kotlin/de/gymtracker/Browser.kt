@@ -42,6 +42,11 @@ internal external interface StickpumpJs : JsAny {
     fun postJson(url: String, body: String): Promise<JsString?>
     fun openLink(uri: String)
 
+    /** Name aus [de.gymtracker.ui.InstallWay], null = als App geöffnet oder installiert. Jede Änderung meldet [onInstallChange]. */
+    fun installWay(): String?
+    fun onInstallChange(callback: () -> Unit)
+    fun install()
+
     fun setAwake(on: Boolean)
     fun restFinished()
     fun startCamera(video: HTMLVideoElement, onCode: (String) -> Unit): Promise<JsAny>

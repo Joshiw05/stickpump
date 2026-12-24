@@ -194,12 +194,7 @@ class AppFlowTest {
         tap("Levels")
         waitFor("Levels")
         tap("Mehr")
-        waitFor("Körperdaten")
-        tap("Körperdaten")
-        waitFor("Noch keine Körperdaten")
-        tap("Mehr")
-        tap("Kalender")
-        tap("Mehr")
+        waitFor("Training und Timer")
         tap("Übungen")
         waitFor("Brust")
     }
@@ -223,7 +218,6 @@ class AppFlowTest {
     fun settingsPagesOpen() = app(graph(), { AppParts() }) {
         waitFor("Dashboard")
         tap("Mehr")
-        tap("Einstellungen")
         waitFor("Training und Timer")
         listOf("Gym-Profile", "Training und Timer", "Volumen", "Allgemein und Einheit", "Daten und Sicherung", "Apple Health").forEach {
             // Die unteren Einträge liegen auf dem Simulator unter der Navigationsleiste. `performScrollTo` endet bei angehaltener Uhr nie.
@@ -243,8 +237,10 @@ class AppFlowTest {
         tap("Schon erneuert")
         check(onAllNodesWithText("Schon erneuert").fetchSemanticsNodes().isEmpty())
         tap("Mehr")
-        tap("Einstellungen")
         waitFor("Training und Timer")
+        // Die Versionsübersicht steht unten und liegt auf dem Simulator unter der Navigationsleiste.
+        onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> scroll(0f, 3000f) }
+        settle()
         tap("Versionsübersicht und Patchnotes")
         waitFor("noch 6 Tage")
     }

@@ -107,6 +107,7 @@ fun TrainingScreen(
         }
         signing?.let { item { SigningCard(it) } }
         if (history.isNotEmpty()) backupReminder?.let { item { BackupReminderCard(it) } }
+        if (running == null) platform.appInstall?.let { item { de.gymtracker.ui.settings.InstallHintCard(it) } }
         item { de.gymtracker.ui.settings.SupportHintCard(history.size, running != null, onOpenSupport) }
         item {
             val r = running

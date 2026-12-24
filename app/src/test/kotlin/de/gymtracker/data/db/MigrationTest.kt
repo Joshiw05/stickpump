@@ -91,4 +91,33 @@ class MigrationTest {
             db.close()
         }
     }
+
+    /** 8 -> 9: Eigene Lebensmittel aus 5.0.0 bleiben erhalten, Hersteller und Teilen-Status sind zunächst leer. */
+    @Test
+    fun customFoodsFromVersion8GetEmptyBrandAndShareStatus() {
+        OldSchema(8).create(file, exerciseName = "Kniebeuge")
+        android.database.sqlite.SQLiteDatabase.openDatabase(file.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE).use {
+            it.execSQL("INSERT INTO custom_food (name, portionG, barcode, kcal, proteinG, carbsG, fatG) VALUES ('Alt', 50.0, '4006381333931', 371.0, 74.0, 6.6, 6.2)")
+        }
+        val db = Room.databaseBuilder(ctx, GymDatabase::class.java, "migration-test.db")
+            .addMigrations(*ALL_MIGRATIONS).allowMainThreadQueries().build()
+        try {
+            runBlocking {
+                val dao = db.nutritionDao()
+                val old = dao.customFoods().single()
+                assertEquals("Alt", old.name)
+                assertEquals("4006381333931", old.barcode)
+                assertEquals(null, old.brand)
+                assertEquals(null, old.shareStatus)
+                assertEquals(null, old.sharedDay)
+                dao.updateCustomFood(old.copy(brand = "Rühl", shareStatus = de.gymtracker.data.db.entity.ShareStatus.CREATED, sharedDay = 20_000))
+                val now = dao.customFoods().single()
+                assertEquals("Rühl", now.brand)
+                assertEquals(de.gymtracker.data.db.entity.ShareStatus.CREATED, now.shareStatus)
+                assertEquals(20_000L, now.sharedDay)
+            }
+        } finally {
+            db.close()
+        }
+    }
 }

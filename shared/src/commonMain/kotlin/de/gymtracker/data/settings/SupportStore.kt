@@ -17,6 +17,15 @@ class SupportStore(private val prefs: KeyValueStore) {
     /** Name aus dem gültigen Mitwirkenden-Schlüssel, null = keiner eingetragen. */
     val contributor: StateFlow<String?> = _contributor.asStateFlow()
 
+    private val _developerOptions = MutableStateFlow(prefs.getBoolean(KEY_DEVELOPER, false))
+    /** Entwickleroptionen sind freigetippt und erscheinen in den Einstellungen. */
+    val developerOptions: StateFlow<Boolean> = _developerOptions.asStateFlow()
+
+    fun setDeveloperOptions(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_DEVELOPER, enabled) }
+        _developerOptions.value = enabled
+    }
+
     fun dismiss(finishedWorkouts: Int) {
         prefs.edit { putInt(KEY_DISMISSED_AT, finishedWorkouts) }
         _dismissedAt.value = finishedWorkouts
@@ -38,6 +47,7 @@ class SupportStore(private val prefs: KeyValueStore) {
     companion object {
         const val PREFS = "support"
         private const val KEY_DISMISSED_AT = "dismissedAt"
+        private const val KEY_DEVELOPER = "developerOptions"
         private const val KEY_TOKEN = "contributorKey"
     }
 }

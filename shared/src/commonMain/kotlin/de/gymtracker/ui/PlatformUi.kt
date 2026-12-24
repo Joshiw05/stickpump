@@ -38,6 +38,9 @@ interface PlatformUi {
     val hasUpdater: Boolean get() = true
     val updater: Updater
 
+    /** Hinweis, wie man die Web-App einrichtet. Nur im Browser, native Apps sind schon installiert. */
+    val appInstall: AppInstall? get() = null
+
     /** HTTP-POST für "Lebensmittel teilen". Wird nur auf ausdrücklichen Tipp aufgerufen. */
     val poster: JsonPoster
 

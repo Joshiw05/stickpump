@@ -144,10 +144,11 @@ class WorkoutViewModelTest {
         vm.setCompleted(set.copy(weightKg = 60.0, reps = 10), true)
         vm.session.first { s -> s?.exercises?.single()?.sets?.single()?.isCompleted == true }
 
-        var result: FinishResult? = null
-        vm.finish { result = it }
+        // Die Session ist schon beendet, bevor das Ergebnis kommt (danach wird noch der Überblick geladen). Deshalb auf beides warten.
+        val result = kotlinx.coroutines.CompletableDeferred<FinishResult>()
+        vm.finish { result.complete(it) }
+        assertEquals(FinishResult.SAVED, result.await())
         vm.session.first { it == null }
-        assertEquals(FinishResult.SAVED, result)
         assertNull(vm.restTimer.value)
         assertEquals(1, repo.observeHistory().first().size)
         collector.cancel()

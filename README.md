@@ -23,7 +23,7 @@ Du brauchst Android 8 oder neuer.
 3. **Installieren** tippen. Meldet Play Protect eine unbekannte App oder empfiehlt einen Scan: Das liegt daran, dass die App nicht aus dem Play Store kommt.
 4. Stickpump öffnen und der Einrichtung folgen.
 
-**Updates:** In der App unter Mehr > Einstellungen > Stickpump (oberster Eintrag) auf **Nach Update suchen** tippen. Ab 5.0 sucht die App auch beim Start (abschaltbar) und prüft jede neue Version vor dem Installieren auf Echtheit. Deine Daten bleiben erhalten.
+**Updates:** In der App unter Mehr > Stickpump (ganz unten) auf **Nach Update suchen** tippen. Ab 5.0 sucht die App auch beim Start (abschaltbar) und prüft jede neue Version vor dem Installieren auf Echtheit. Deine Daten bleiben erhalten.
 
 **Du kommst von 4.7.2 oder älter?** Ab 5.0 ist Stickpump für Android eine neue App (App-ID `de.stickpump.app`). Sie wird neben der alten installiert und startet leer. Erstelle erst in der alten App eine Sicherung, lies sie in der neuen ein und lösche die alte App erst, wenn alles da ist: [Umzugsanleitung](docs/UMZUG-5.0.md).
 
@@ -97,7 +97,7 @@ shell appops set de.stickpump.app REQUEST_INSTALL_PACKAGES allow
 |---|---|---|
 | <img src="docs/screenshots/exercises.jpg" width="240" alt="Übungsdatenbank nach Muskelgruppen"> | <img src="docs/screenshots/finished.jpg" width="240" alt="Training geschafft mit Zusammenfassung"> | <img src="docs/screenshots/settings.jpg" width="240" alt="Einstellungen"> |
 
-Aufgenommen mit Version 4.4.0 auf einem echten Android-Gerät. Statusleiste und persönliche Werte (Gewicht, Größe, Daten, Marken) sind durch Beispieldaten ersetzt.
+Aufgenommen mit Version 4.4.0 auf einem echten Android-Gerät, Statusleiste und persönliche Werte (Gewicht, Größe, Daten, Marken) sind durch Beispieldaten ersetzt. „Einstellungen“ zeigt Version 5.1.0, aufgenommen im Browser.
 
 | Schritte |
 |---|
@@ -115,7 +115,7 @@ Ernährung: aus der simulierten App mit Beispieldaten, nicht auf einem Gerät au
 |---|---|
 | <img src="docs/screenshots/web-app.jpg" width="240" alt="Dashboard in der Web-App"> | <img src="docs/screenshots/food-share.jpg" width="240" alt="Vorschau vor dem Senden an Open Food Facts"> |
 
-Web-App und Teilen (Version 5.0.0): im Browser mit Beispieldaten aufgenommen, nicht auf einem iPhone.
+Web-App und Teilen (Version 5.1.0): im Browser mit Beispieldaten aufgenommen, nicht auf einem iPhone.
 
 <img src="docs/screenshots/watch.png" width="720" alt="Uhr-App: Satz eintragen, Pause mit Puls, Training starten, Spindnummer">
 

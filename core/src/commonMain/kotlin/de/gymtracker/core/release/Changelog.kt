@@ -30,6 +30,15 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.1.0", listOf(
+            tr("Mehr zeigt in Workout und Ernährung direkt die Einstellungen", "More shows the settings directly, in workout and nutrition"),
+            tr("Eigene Lebensmittel löschen (mit Rückgängig), Hersteller eintragen, Liste nach geteilt und nicht geteilt getrennt", "Delete custom foods (with undo), add a brand, list split into shared and not shared"),
+            tr("Teilen nur mit geeignetem Barcode und Hersteller, sonst steht der Grund da", "Sharing needs a suitable barcode and a brand, otherwise the reason is shown"),
+            tr("Barcode-Scan: rund 3.400 Produkte mehr", "Barcode scan: about 3,400 more products"),
+            tr("Web-App: Hinweis, wie du Stickpump als App installierst", "Web app: hint on how to install Stickpump as an app"),
+            tr("Update-Anzeige: Änderungen lesbar formatiert, mit antippbaren Links", "Update view: readable changes with tappable links"),
+            tr("Schlüssel für Mitwirkende liegt in den verborgenen Entwickleroptionen", "Contributor key moved to the hidden developer options"),
+        )),
         ReleaseNote("5.0.0", listOf(
             tr("Android: neue App-ID. Die App liegt neben der alten und startet leer. Sicherung aus der alten App einlesen, die alte erst danach löschen", "Android: new app ID. The app sits next to the old one and starts empty. Restore a backup from the old app, delete the old one only afterwards"),
             tr("iPhone: Stickpump läuft als Web-App unter app.stickpump.de", "iPhone: Stickpump runs as a web app at app.stickpump.de"),
