@@ -6,12 +6,12 @@ Die alte App darf erst weg, wenn die Daten in der neuen geprüft sind.
 
 ## Was eine Sicherung enthält und was nicht
 Enthalten: die ganze Datenbank (Pläne, Trainings, Übungen, Ernährung, Körperdaten), Einstellungen (Einheit, Pausenzeiten, Landmarks, Startbereich), Profil, Körperanalyse.
-**Nicht enthalten, danach neu machen:** Berechtigungen (Health Connect, Kamera, Benachrichtigungen, App-Installation), Einstellung der automatischen Sicherung (Ordner, Intervall) und Google-Drive-Anmeldung, Kopplung/Stand der Uhr, Einrichtungs-Status (Onboarding-Hinweise), Unterstützer-Schlüssel und Hinweis-Zähler, von dir selbst angehängte Bilder/Videos zu Übungen (nur die Verweise stehen in der Datenbank, die Dateien liegen in der alten App bzw. auf dem Gerät).
+**Nicht enthalten, danach neu machen:** Berechtigungen (Health Connect, Kamera, Benachrichtigungen, App-Installation), Einstellung der automatischen Sicherung (Ordner, Intervall) und Google-Drive-Anmeldung, Kopplung/Stand der Uhr, Einrichtungs-Status (Onboarding-Hinweise), Unterstützer-Schlüssel und Hinweis-Zähler, Wochenplan-Zeiten (`schedule`). Eigene Bilder/Videos zu Übungen: nicht geprüft, ob die Dateien mitkommen (nur ZIP-Einträge Datenbank und Einstellungen).
 
 ## Schritte
-1. **Alte App:** Einstellungen > Sicherung > "Sicherung speichern", Datei an einen Ort legen, der den Umzug überlebt (Download-Ordner/Drive). Zusätzlich die Datei im Projekt `backup/` aufheben.
+1. **Alte App:** Einstellungen, Bereich Sicherung, Sicherung speichern (genaue Bezeichnung in der App prüfen), Datei an einen Ort legen, der den Umzug überlebt (Download-Ordner/Drive). Zusätzlich die Datei im Projekt `backup/` aufheben.
 2. **Neue App 5.0 installieren** (APK von GitHub). Die alte bleibt vorerst. Beim ersten Start die Einrichtung überspringen.
-3. **Wiederherstellen:** Einstellungen > Sicherung > "Wiederherstellen", die Datei aus Schritt 1 wählen. Sicherungen der alten App (`de.gymtracker`) werden vollständig gelesen, auch ältere Datenbankstände (getestet bis Datenbankversion 1).
+3. **Wiederherstellen:** dort Wiederherstellen, die Datei aus Schritt 1 wählen. Sicherungen der alten App (`de.gymtracker`) werden vollständig gelesen, auch ältere Datenbankstände (getestet bis Datenbankversion 1).
 4. **Prüfen:** Verlauf (Trainingsanzahl, letztes Training), Pläne, Ernährungstagebuch, Gewichtsverlauf, Einstellungen. Erst wenn alles stimmt, weiter.
 5. **Berechtigungen neu:** Health Connect (Berechtigungen für die neue App erteilen; bereits geschriebene Trainings bleiben in Health Connect der alten App zugeordnet), Kamera für den Barcode-Scan, Benachrichtigungen, "Apps installieren" für Updates.
 6. **Google Drive:** In der Google Cloud Console einen **neuen Android-OAuth-Client** anlegen: Paketname `de.stickpump.app`, SHA-1 des Release-Schlüssels (siehe `docs/DRIVE_SETUP.md`). Der alte Client gilt nur für die alte App. In der App neu anmelden, Sicherungsordner neu wählen.
