@@ -109,7 +109,7 @@ Schritte (Version 4.7.0) auf einem echten Android-Gerät mit Health Connect aufg
 |---|---|---|---|
 | <img src="docs/screenshots/nutrition-today.jpg" width="240" alt="Tagesbilanz mit Kalorien, Makros und aufgeklappter Mahlzeit"> | <img src="docs/screenshots/nutrition-search.jpg" width="240" alt="Lebensmittelsuche mit Barcode-Scan"> | <img src="docs/screenshots/nutrition-quality.jpg" width="240" alt="Menge eintragen mit Nährwert-Ampel, Begründung und allen Nährwerten"> | <img src="docs/screenshots/nutrition-coach.jpg" width="240" alt="Wochen-Check-in mit begründetem Vorschlag"> |
 
-Ernährung: aus der simulierten App mit Beispieldaten, nicht auf einem Gerät aufgenommen. „Heute“ zeigt Version 5.0.0.
+Ernährung: aus der simulierten App mit Beispieldaten, nicht auf einem Gerät aufgenommen. „Heute“ zeigt Version 5.1.1.
 
 | Web-App fürs iPhone | Lebensmittel teilen |
 |---|---|
