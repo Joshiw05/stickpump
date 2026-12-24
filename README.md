@@ -107,9 +107,15 @@ Schritte (Version 4.7.0) auf einem echten Android-Gerät mit Health Connect aufg
 
 | Ernährung: Heute | Lebensmittel suchen | Nährwert-Ampel | Coach Floribär |
 |---|---|---|---|
-| <img src="docs/screenshots/nutrition-today.jpg" width="240" alt="Tagesbilanz mit Kalorien, Makros und Mahlzeiten"> | <img src="docs/screenshots/nutrition-search.jpg" width="240" alt="Lebensmittelsuche mit Barcode-Scan"> | <img src="docs/screenshots/nutrition-quality.jpg" width="240" alt="Menge eintragen mit Nährwert-Ampel, Begründung und allen Nährwerten"> | <img src="docs/screenshots/nutrition-coach.jpg" width="240" alt="Wochen-Check-in mit begründetem Vorschlag"> |
+| <img src="docs/screenshots/nutrition-today.jpg" width="240" alt="Tagesbilanz mit Kalorien, Makros und aufgeklappter Mahlzeit"> | <img src="docs/screenshots/nutrition-search.jpg" width="240" alt="Lebensmittelsuche mit Barcode-Scan"> | <img src="docs/screenshots/nutrition-quality.jpg" width="240" alt="Menge eintragen mit Nährwert-Ampel, Begründung und allen Nährwerten"> | <img src="docs/screenshots/nutrition-coach.jpg" width="240" alt="Wochen-Check-in mit begründetem Vorschlag"> |
 
-Ernährung: aus der simulierten App mit Beispieldaten, noch nicht auf einem Gerät aufgenommen.
+Ernährung: aus der simulierten App mit Beispieldaten, nicht auf einem Gerät aufgenommen. „Heute“ zeigt Version 5.0.0.
+
+| Web-App fürs iPhone | Lebensmittel teilen |
+|---|---|
+| <img src="docs/screenshots/web-app.jpg" width="240" alt="Dashboard in der Web-App"> | <img src="docs/screenshots/food-share.jpg" width="240" alt="Vorschau vor dem Senden an Open Food Facts"> |
+
+Web-App und Teilen (Version 5.0.0): im Browser mit Beispieldaten aufgenommen, nicht auf einem iPhone.
 
 <img src="docs/screenshots/watch.png" width="720" alt="Uhr-App: Satz eintragen, Pause mit Puls, Training starten, Spindnummer">
 

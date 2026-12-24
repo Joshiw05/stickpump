@@ -249,7 +249,7 @@ private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Un
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (entries.isNotEmpty()) Icon(
                         if (expanded) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = if (expanded) tr("Zugeklappt", "Collapse") else tr("Aufgeklappt", "Expand"),
+                        contentDescription = if (expanded) tr("Zuklappen", "Collapse") else tr("Aufklappen", "Expand"),
                         modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(meal.label, style = MaterialTheme.typography.titleMedium)
