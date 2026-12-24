@@ -2,3 +2,8 @@ Options -Indexes
 <FilesMatch "^(_lib\.php|.*\.example\.php)$">
   Require all denied
 </FilesMatch>
+<Files "impressum.html">
+  <IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, noarchive, nosnippet"
+  </IfModule>
+</Files>
