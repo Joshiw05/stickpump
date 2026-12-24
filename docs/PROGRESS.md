@@ -969,4 +969,5 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Sicherung, CSV, Plan, Foto und Video nutzen dieselbe Funktion (`rememberPick`). Sie zeigt das Einlesen an und meldet jeden Fehler, auch Fotos und Videos, die vorher still scheiterten.
 - Eine Sicherung, die der Browser nicht ablegen kann, heißt nicht mehr "beschädigt".
 - Android: nur der Text "Wird verarbeitet …" unter "Daten und Sicherung" (versionCode 46).
-- Nicht auf einem iPhone geprüft. Den Neustart nach dem Einlesen prüft nur Chromium, dem WebKitGTK fehlt der dauerhafte Speicher.
+- Auf dem iPhone bestätigt (24.12.2026): Das Einlesen der Sicherung klappt mit 5.1.3. CSV, Plan, Foto und Video sind dort nicht geprüft.
+- Den Neustart nach dem Einlesen prüft in den eigenen Tests nur Chromium, dem WebKitGTK fehlt der dauerhafte Speicher.
