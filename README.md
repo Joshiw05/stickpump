@@ -97,7 +97,7 @@ shell appops set de.stickpump.app REQUEST_INSTALL_PACKAGES allow
 |---|---|---|
 | <img src="docs/screenshots/exercises.jpg" width="240" alt="Übungsdatenbank nach Muskelgruppen"> | <img src="docs/screenshots/finished.jpg" width="240" alt="Training geschafft mit Zusammenfassung"> | <img src="docs/screenshots/settings.jpg" width="240" alt="Einstellungen"> |
 
-Aufgenommen mit Version 4.4.0 auf einem echten Android-Gerät. Statusleiste und persönliche Werte (Gewicht, Größe, Daten, Marken) sind durch Beispieldaten ersetzt.
+Aufgenommen mit Version 4.4.0 auf einem echten Android-Gerät, Statusleiste und persönliche Werte (Gewicht, Größe, Daten, Marken) sind durch Beispieldaten ersetzt. „Einstellungen“ zeigt Version 5.1.0, aufgenommen im Browser.
 
 | Schritte |
 |---|
@@ -115,7 +115,7 @@ Ernährung: aus der simulierten App mit Beispieldaten, nicht auf einem Gerät au
 |---|---|
 | <img src="docs/screenshots/web-app.jpg" width="240" alt="Dashboard in der Web-App"> | <img src="docs/screenshots/food-share.jpg" width="240" alt="Vorschau vor dem Senden an Open Food Facts"> |
 
-Web-App und Teilen (Version 5.0.0): im Browser mit Beispieldaten aufgenommen, nicht auf einem iPhone.
+Web-App und Teilen (Version 5.1.0): im Browser mit Beispieldaten aufgenommen, nicht auf einem iPhone.
 
 <img src="docs/screenshots/watch.png" width="720" alt="Uhr-App: Satz eintragen, Pause mit Puls, Training starten, Spindnummer">
 

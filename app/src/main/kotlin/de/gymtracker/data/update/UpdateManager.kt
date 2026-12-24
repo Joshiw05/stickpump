@@ -62,7 +62,9 @@ class UpdateManager(private val context: Context) : Updater() {
             }
         }
         val pm = context.packageManager
-        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) PackageManager.GET_SIGNING_CERTIFICATES else @Suppress("DEPRECATION") PackageManager.GET_SIGNATURES
+        // Ältere Android-Versionen (9 und 10) lesen die Zertifikate einer APK-Datei vermutlich nur mit dem alten Schalter ein. Beide zusammen schaden nicht.
+        @Suppress("DEPRECATION")
+        val flags = PackageManager.GET_SIGNATURES or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) PackageManager.GET_SIGNING_CERTIFICATES else 0
 
         report(StepState(VerifyStep.HASH, StepStatus.RUNNING))
         val actual = UpdateVerification.hex(MessageDigest.getInstance("SHA-256").also { md ->
