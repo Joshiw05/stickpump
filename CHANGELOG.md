@@ -8,7 +8,7 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 
 ## 4.6.1 Beta (2026-12-24)
 
-Fehlerbehebung zur englischen Oberfläche: Zahlen erscheinen im Kalorienziel, in der Einrichtung, im Coach und bei Gewichten mit Tausenderkomma und Dezimalpunkt statt mit deutschem Tausenderpunkt. Übersetzt wurden außerdem das Fenster zum Gewichtsstapel, „Training starten“, der Eintrag „Körperdaten“ unter Mehr, die Wochenangabe der Startauswahl und die Fehlermeldungen von Sicherung, Google Drive und Lebensmitteln. Offen: Varianten-Namen wie „Einarmig“ in der Übungsliste bleiben deutsch.
+Fehlerbehebung zur englischen Oberfläche: Zahlen erscheinen im Kalorienziel, in der Einrichtung, im Coach und bei Gewichten mit Tausenderkomma und Dezimalpunkt statt mit deutschem Tausenderpunkt. Übersetzt wurden außerdem das Fenster zum Gewichtsstapel, „Training starten“, der Eintrag „Körperdaten“ unter Mehr, die Wochenangabe der Startauswahl und die Fehlermeldungen von Sicherung, Google Drive und Lebensmitteln. Varianten-Namen wie „Einarmig“ erscheinen in der Übungsliste auf Englisch, gespeichert bleibt der deutsche Wert. iPhone: Ein Sprachwechsel gilt erst nach dem vollständigen Schließen und Neuöffnen der App (iOS erlaubt keinen Neustart durch die App); die App sagt das jetzt im Hinweis.
 
 ## 4.6.0 Beta (2026-12-23)
 
