@@ -1,5 +1,7 @@
 package de.gymtracker.data.nutrition
 
+import de.gymtracker.core.i18n.tr
+
 import de.gymtracker.core.health.BodyDays
 import de.gymtracker.core.health.BodySample
 import de.gymtracker.core.health.PhaseType
@@ -91,7 +93,7 @@ class NutritionRepository(
      * beim Zielwechsel erhalten, sonst gilt die Formel.
      */
     suspend fun preview(setup: NutritionSetup, today: LocalDate = today()): CalorieTarget {
-        val p = checkNotNull(setup.toProfile(today)) { "Größe, Gewicht oder Geburtsjahr fehlen." }
+        val p = checkNotNull(setup.toProfile(today)) { tr("Größe, Gewicht oder Geburtsjahr fehlen.", "Height, weight or birth year is missing.") }
         val known = if (dao.lastCheckInDay() != null) dao.latestTarget()?.maintenanceKcal?.toDouble() else null
         return EnergyNeeds.target(p, known ?: EnergyNeeds.formulaMaintenance(p, setup.activity, setup.trainingsPerWeek), setup.goal)
     }
@@ -164,7 +166,7 @@ class NutritionRepository(
     suspend fun energyProfile(today: LocalDate = today()): EnergyProfile? =
         setupDraft().copy(weightKg = profile.bodyWeightKg).toProfile(today)
 
-    private fun requireAmount(g: Double) = require(g > 0 && g <= MAX_AMOUNT_G) { "Die Menge muss zwischen 1 g und 5 kg liegen." }
+    private fun requireAmount(g: Double) = require(g > 0 && g <= MAX_AMOUNT_G) { tr("Die Menge muss zwischen 1 g und 5 kg liegen.", "The amount must be between 1 g and 5 kg.") }
 
     private fun CalorieTarget.toEntity(day: Long, goal: PhaseType, since: Long, source: TargetSource) = CalorieTargetEntity(
         day = day, goal = goal, goalSinceDay = since, kcal = kcal, proteinG = proteinG, carbsG = carbsG, fatG = fatG,

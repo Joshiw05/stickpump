@@ -1,5 +1,7 @@
 package de.gymtracker.data.backup
 
+import de.gymtracker.core.i18n.tr
+
 import de.gymtracker.data.KeyValueStore
 import de.gymtracker.data.body.BodyAnalysisStore
 import de.gymtracker.data.db.GymDatabase
@@ -101,22 +103,22 @@ object BackupFormat {
 
     /** Merkt sich die gelesenen Einträge und lehnt fremde und doppelte ab. */
     fun checkEntry(name: String, seen: MutableSet<String>) {
-        if (name !in ENTRIES) throw BackupException("Unerwarteter Eintrag in der Sicherung: $name")
-        if (!seen.add(name)) throw BackupException("Eintrag doppelt in der Sicherung: $name")
+        if (name !in ENTRIES) throw BackupException(tr("Unerwarteter Eintrag in der Sicherung: $name", "Unexpected entry in the backup: $name"))
+        if (!seen.add(name)) throw BackupException(tr("Eintrag doppelt in der Sicherung: $name", "Duplicate entry in the backup: $name"))
     }
 
     class Contents(val createdAt: String, val appVersion: String, val prefs: Map<String, Map<String, Any>>)
 
     /** Prüft die JSON-Teile. Aus den Einstellungen kommen nur bekannte Schlüssel mit passendem Typ, alles andere wird ignoriert. */
     fun read(manifest: String?, preferences: String?, hasDatabase: Boolean): Contents {
-        val m = json(manifest ?: throw BackupException("Die Datei ist keine Stickpump-Sicherung (manifest.json fehlt)."), ENTRY_MANIFEST)
-        if (!hasDatabase) throw BackupException("In der Sicherung fehlt die Datenbank.")
+        val m = json(manifest ?: throw BackupException(tr("Die Datei ist keine Stickpump-Sicherung (manifest.json fehlt).", "The file is not a Stickpump backup (manifest.json is missing).")), ENTRY_MANIFEST)
+        if (!hasDatabase) throw BackupException(tr("In der Sicherung fehlt die Datenbank.", "The backup contains no database."))
         if (m.intOrNull("format") != FORMAT || m.stringOrNull("app") != APP_ID) {
-            throw BackupException("Die Datei stammt nicht aus dieser App oder hat ein unbekanntes Format.")
+            throw BackupException(tr("Die Datei stammt nicht aus dieser App oder hat ein unbekanntes Format.", "The file does not come from this app or has an unknown format."))
         }
         val dbVersion = m.intOrNull("dbVersion") ?: -1
-        if (dbVersion > GymDatabase.VERSION) throw BackupException("Die Sicherung stammt aus einer neueren App-Version. Bitte zuerst die App aktualisieren.")
-        if (!isKnown(dbVersion)) throw BackupException("Die Sicherung hat eine nicht unterstützte Datenbankversion ($dbVersion).")
+        if (dbVersion > GymDatabase.VERSION) throw BackupException(tr("Die Sicherung stammt aus einer neueren App-Version. Bitte zuerst die App aktualisieren.", "The backup comes from a newer app version. Please update the app first."))
+        if (!isKnown(dbVersion)) throw BackupException(tr("Die Sicherung hat eine nicht unterstützte Datenbankversion ($dbVersion).", "The backup has an unsupported database version ($dbVersion)."))
         val p = preferences?.let { json(it, ENTRY_PREFS) }
         val prefs = PREF_SCHEMA.mapValues { (file, keys) ->
             val values = p?.get(file) as? JsonObject
@@ -137,7 +139,7 @@ object BackupFormat {
     private fun json(text: String, name: String): JsonObject = try {
         parseJson(text) as JsonObject
     } catch (e: Exception) {
-        throw BackupException("$name in der Sicherung ist ungültig.", e)
+        throw BackupException(tr("$name in der Sicherung ist ungültig.", "$name in the backup is invalid."), e)
     }
 
     /** Ersetzt die gesicherten Einstellungen vollständig. */
@@ -168,22 +170,22 @@ object BackupFormat {
         query(TABLES).filterNotNull().filterNot { it.startsWith("sqlite_") || it.startsWith("android_") || it == "room_master_table" }.toSet()
 
     fun checkHeader(header: ByteArray) {
-        if (header.size < 16) throw BackupException("Die Datenbank in der Sicherung ist leer oder beschädigt.")
-        if (header.decodeToString(0, 16) != "SQLite format 3\u0000") throw BackupException("Die Datenbank in der Sicherung ist keine SQLite-Datei.")
+        if (header.size < 16) throw BackupException(tr("Die Datenbank in der Sicherung ist leer oder beschädigt.", "The database in the backup is empty or damaged."))
+        if (header.decodeToString(0, 16) != "SQLite format 3\u0000") throw BackupException(tr("Die Datenbank in der Sicherung ist keine SQLite-Datei.", "The database in the backup is not an SQLite file."))
     }
 
     /** Vergleicht die Datenbank aus der Sicherung mit der [current] geöffneten. */
     fun checkDatabase(backup: Query, current: Query) {
         val check = backup("PRAGMA integrity_check").firstOrNull() ?: "leer"
-        if (check != "ok") throw BackupException("Die Datenbank in der Sicherung ist beschädigt ($check).")
+        if (check != "ok") throw BackupException(tr("Die Datenbank in der Sicherung ist beschädigt ($check).", "The database in the backup is damaged ($check)."))
         val version = version(backup)
-        if (!isKnown(version)) throw BackupException("Die Datenbankversion der Sicherung ($version) passt nicht zu dieser App (${GymDatabase.VERSION}).")
+        if (!isKnown(version)) throw BackupException(tr("Die Datenbankversion der Sicherung ($version) passt nicht zu dieser App (${GymDatabase.VERSION}).", "The database version of the backup ($version) does not match this app (${GymDatabase.VERSION})."))
         // Ältere Sicherungen: Tabellen, die erst später dazukamen, dürfen fehlen; das Schema muss exakt dem
         // bekannten Stand dieser Version entsprechen. Die Migration passiert danach auf der Kopie.
         val missing = tables(current) - TABLE_ADDED_IN.filterValues { it > version }.keys - tables(backup)
-        if (missing.isNotEmpty()) throw BackupException("In der Sicherung fehlen Tabellen: ${missing.sorted().joinToString()}")
+        if (missing.isNotEmpty()) throw BackupException(tr("In der Sicherung fehlen Tabellen: ${missing.sorted().joinToString()}", "Tables missing in the backup: ${missing.sorted().joinToString()}"))
         val expected = if (version == GymDatabase.VERSION) identityHash(current) else LEGACY_IDENTITY_HASHES[version]
-        if (identityHash(backup) != expected) throw BackupException("Das Datenbankschema der Sicherung passt nicht zu dieser App.")
+        if (identityHash(backup) != expected) throw BackupException(tr("Das Datenbankschema der Sicherung passt nicht zu dieser App.", "The database schema of the backup does not match this app."))
     }
 
     private fun isKnown(version: Int) = version == GymDatabase.VERSION || version in LEGACY_IDENTITY_HASHES

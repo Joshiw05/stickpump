@@ -30,6 +30,9 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("4.6.1", listOf(
+            tr("Englisch: Zahlen mit Tausenderkomma und Dezimalpunkt auch im Kalorienziel und Coach, Fenster zum Gewichtsstapel, Training starten, Körperdaten-Eintrag und Sicherungs-Fehlermeldungen übersetzt", "English: numbers with thousands comma and decimal point also in the calorie target and coach, weight stack dialog, start workout, body data entry and backup error messages translated"),
+        )),
         ReleaseNote("4.6.0", listOf(
             tr("Die App gibt es jetzt auch auf Englisch: Sprache im Onboarding und in den Einstellungen wählen, beim ersten Start gilt die Gerätesprache", "The app is now also available in English: choose the language in onboarding and in Settings, on first start the device language applies"),
             tr("Übungsnamen und Anleitungen, Datumsangaben, Zahlen und Patchnotes folgen der gewählten Sprache; Lebensmittelnamen bleiben in ihrer Originalsprache", "Exercise names and instructions, dates, numbers and patch notes follow the chosen language; food names stay in their original language"),

@@ -16,4 +16,10 @@ interface BackupService {
 
     /** Nach [restore] nötig, damit alle Speicher frisch geladen werden. */
     fun restartApp()
+
+    /**
+     * Ob [restartApp] den ganzen Prozess neu startet (Android). Unter iOS baut es nur einen neuen Graphen im selben Prozess:
+     * Texte, die einmal pro Prozess entstehen (Enum-Beschriftungen, Patchnotes), bleiben dann in der alten Sprache.
+     */
+    val restartsProcess: Boolean get() = true
 }

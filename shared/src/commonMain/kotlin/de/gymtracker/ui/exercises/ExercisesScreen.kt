@@ -476,7 +476,7 @@ private fun VariantSheet(
                 ) {
                     Thumb(v.item, catalog, 48, onClick = null)
                     Column(Modifier.weight(1f)) {
-                        Text(v.label, style = MaterialTheme.typography.titleSmall)
+                        Text(de.gymtracker.core.catalog.ExerciseGrouping.displayLabel(v.label), style = MaterialTheme.typography.titleSmall)
                         if (v.label != v.item.exercise.name) {
                             Text(
                                 v.item.exercise.name + if (v.item.exercise.isCustom) tr(" · eigene", " · custom") else "",

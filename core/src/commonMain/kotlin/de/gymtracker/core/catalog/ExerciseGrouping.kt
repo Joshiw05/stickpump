@@ -1,5 +1,6 @@
 package de.gymtracker.core.catalog
 
+import de.gymtracker.core.i18n.AppLocale
 import de.gymtracker.core.model.Equipment
 
 /** Grundübung (z. B. "Bizepscurl liegend am Kabelzug") und die Variante einer konkreten Übung (z. B. "SZ-Stange"). */
@@ -19,6 +20,38 @@ data class ExerciseVariant(
  * Arbeitet auf den deutschen Anzeigenamen; reine Heuristik ohne Datenbankänderung.
  */
 object ExerciseGrouping {
+    /**
+     * Anzeigetext eines Variantennamens. Gespeichert und verglichen wird weiter der deutsche Wert (wie bei den Cardio-Namen),
+     * nur die bekannten Teile zwischen den " · " werden übersetzt; alles andere (Marken, Freitext) bleibt unverändert.
+     */
+    fun displayLabel(label: String): String = if (!AppLocale.isEnglish) label else label.split(" · ").joinToString(" · ") { part ->
+        when (part.lowercase()) {
+            "standard" -> "Default"
+            "langhantel" -> "Barbell"
+            "kurzhantel" -> "Dumbbell"
+            "sz-stange" -> "EZ bar"
+            "kettlebell" -> "Kettlebell"
+            "gerade stange" -> "Straight bar"
+            "seil" -> "Rope"
+            "v-griff" -> "V-handle"
+            "einzelgriff" -> "Single handle"
+            "band" -> "Band"
+            "hantelscheibe" -> "Weight plate"
+            "ketten" -> "Chains"
+            "zusatzgewicht" -> "Added weight"
+            "einarmig" -> "Single-arm"
+            "beidarmig" -> "Both-arm"
+            "abwechselnd" -> "Alternating"
+            "einbeinig" -> "Single-leg"
+            "obergriff" -> "Overhand grip"
+            "untergriff" -> "Underhand grip"
+            "hammergriff" -> "Hammer grip"
+            "neutralgriff" -> "Neutral grip"
+            "kammgriff" -> "Overhand grip"
+            else -> part
+        }
+    }
+
 
     /** Attachments, die für eine Grundübung am Kabelzug zusätzlich angelegt werden können. */
     val CABLE_ATTACHMENTS = listOf("Gerade Stange", "SZ-Stange", "Seil", "V-Griff", "Einzelgriff")
