@@ -45,7 +45,7 @@ class ContributorKeyJvmTest {
             }
             val token = "SP1.${b64(name)}.${b64(derToRaw(sig))}"
             assertEquals("Müller Äpfel $n", ContributorKey.verify(token, b64(pub)), "Durchlauf $n")
-            assertNull(ContributorKey.verify(token.replace("Müller", "Mueller"), b64(pub)))
+            assertNull(ContributorKey.verify("SP1.${b64("Mueller".encodeToByteArray())}.${token.substringAfterLast('.')}", b64(pub)))
         }
     }
 }
