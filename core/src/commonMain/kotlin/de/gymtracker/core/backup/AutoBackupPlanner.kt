@@ -16,7 +16,10 @@ enum class BackupInterval(val label: String, val hours: Long) {
  * Es werden nur Dateien mit dem Präfix [PREFIX] angefasst, andere Dateien im Ordner bleiben unberührt.
  */
 object AutoBackupPlanner {
-    const val PREFIX = "gymtracker-auto-"
+    const val PREFIX = "stickpump-auto-"
+
+    /** Name vor der Umbenennung (bis 4.x): wird weiter erkannt, aufgeräumt und wiederhergestellt, aber nicht mehr neu geschrieben. */
+    const val LEGACY_PREFIX = "gymtracker-auto-"
     const val EXTENSION = ".zip"
     const val DEFAULT_KEEP = 7
     val KEEP_RANGE = 1..30
@@ -27,7 +30,7 @@ object AutoBackupPlanner {
     private val STAMP = LocalDateTime.Format {
         year(); monthNumber(); day(); char('-'); hour(); minute(); second()
     }
-    private val NAME = Regex("^" + Regex.escape(PREFIX) + "(\\d{8}-\\d{6})" + Regex.escape(EXTENSION) + "$")
+    private val NAME = Regex("^(?:" + Regex.escape(PREFIX) + "|" + Regex.escape(LEGACY_PREFIX) + ")(\\d{8}-\\d{6})" + Regex.escape(EXTENSION) + "$")
 
     fun fileName(time: LocalDateTime): String = PREFIX + STAMP.format(time) + EXTENSION
 
@@ -37,7 +40,10 @@ object AutoBackupPlanner {
         NAME.find(name)?.groupValues?.get(1)?.let { runCatching { LocalDateTime.parse(it, STAMP) }.getOrNull() }
 
     /** Eigene Sicherungen, neueste zuerst (der Zeitstempel im Namen sortiert chronologisch). */
-    fun newestFirst(names: List<String>): List<String> = names.filter(::isAutoBackup).sortedDescending()
+    fun newestFirst(names: List<String>): List<String> =
+        names.filter(::isAutoBackup).sortedByDescending(::stampOf)
+
+    private fun stampOf(name: String): String = NAME.find(name)?.groupValues?.get(1).orEmpty()
 
     /** Namen, die nach dem Behalten der [keep] neuesten gelöscht werden. Fremde Dateien nie. */
     fun filesToDelete(names: List<String>, keep: Int): List<String> =

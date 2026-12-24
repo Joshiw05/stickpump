@@ -26,7 +26,10 @@ import kotlinx.serialization.json.putJsonObject
  * und `preferences.json` (Einstellungen und Profil).
  */
 object BackupFormat {
-    const val APP_ID = "de.gymtracker"
+    const val APP_ID = "de.stickpump.app"
+
+    /** Kennung in Sicherungen bis 4.x (vor der Umbenennung der App-ID): wird weiter gelesen, aber nicht mehr geschrieben. */
+    const val LEGACY_APP_ID = "de.gymtracker"
     const val ENTRY_MANIFEST = "manifest.json"
     const val ENTRY_DB = "gymtracker.db"
     const val ENTRY_PREFS = "preferences.json"
@@ -113,7 +116,7 @@ object BackupFormat {
     fun read(manifest: String?, preferences: String?, hasDatabase: Boolean): Contents {
         val m = json(manifest ?: throw BackupException(tr("Die Datei ist keine Stickpump-Sicherung (manifest.json fehlt).", "The file is not a Stickpump backup (manifest.json is missing).")), ENTRY_MANIFEST)
         if (!hasDatabase) throw BackupException(tr("In der Sicherung fehlt die Datenbank.", "The backup contains no database."))
-        if (m.intOrNull("format") != FORMAT || m.stringOrNull("app") != APP_ID) {
+        if (m.intOrNull("format") != FORMAT || m.stringOrNull("app") !in setOf(APP_ID, LEGACY_APP_ID)) {
             throw BackupException(tr("Die Datei stammt nicht aus dieser App oder hat ein unbekanntes Format.", "The file does not come from this app or has an unknown format."))
         }
         val dbVersion = m.intOrNull("dbVersion") ?: -1

@@ -1,4 +1,4 @@
-# Projekt: GymTracker (Android)
+# Projekt: Stickpump (Android)
 
 ## Rolle
 Du bist mein Senior-Android-Entwickler und Trainingswissenschafts-Sparringspartner.

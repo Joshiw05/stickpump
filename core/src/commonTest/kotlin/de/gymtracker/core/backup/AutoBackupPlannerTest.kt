@@ -11,7 +11,7 @@ class AutoBackupPlannerTest {
     @Test fun fileNameRoundTrips() {
         val t = LocalDateTime(2026, 12, 19, 7, 5, 9)
         val name = AutoBackupPlanner.fileName(t)
-        assertEquals("gymtracker-auto-20261219-070509.zip", name)
+        assertEquals("stickpump-auto-20261219-070509.zip", name)
         assertTrue(AutoBackupPlanner.isAutoBackup(name))
         assertEquals(t, AutoBackupPlanner.parseTimestamp(name))
     }
@@ -40,6 +40,15 @@ class AutoBackupPlannerTest {
             listOf("gymtracker-auto-20270101-000000.zip", "gymtracker-auto-20261231-235959.zip"),
             AutoBackupPlanner.newestFirst(listOf("gymtracker-auto-20261231-235959.zip", "x.zip", "gymtracker-auto-20270101-000000.zip")),
         )
+    }
+
+    @Test fun legacyNamesStillCountAndSortByTimestamp() {
+        val old = "gymtracker-auto-20261220-080000.zip"
+        val new = "stickpump-auto-20261221-080000.zip"
+        assertTrue(AutoBackupPlanner.isAutoBackup(old))
+        assertEquals(LocalDateTime(2026, 12, 20, 8, 0, 0), AutoBackupPlanner.parseTimestamp(old))
+        assertEquals(listOf(new, old), AutoBackupPlanner.newestFirst(listOf(old, new)))
+        assertEquals(listOf(old), AutoBackupPlanner.filesToDelete(listOf(old, new), keep = 1))
     }
 
     @Test fun dueRules() {
