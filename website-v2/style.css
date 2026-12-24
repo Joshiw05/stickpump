@@ -102,3 +102,4 @@ h1{overflow-wrap:anywhere}@media(max-width:480px){h1{font-size:2rem}}
 .gal.pinned .pan{overflow:hidden;scroll-snap-type:none;border-radius:0;background:none;will-change:transform}.gal.pinned .pan img{height:min(1000px,calc(100svh - 150px));width:auto}.gal.pinned .pbtn{display:none}
 .gal.pinned .pinstick h2{margin:0 0 10px;font-size:1.6rem}.gal.pinned .gnote{margin:12px 0 0}
 .gal.pinned .pinstick{margin-inline:calc(50% - 50vw);width:100vw}.gal.pinned .pan{width:100%;margin:0}.gal.pinned .pinstick>h2,.gal.pinned .pinstick>.gnote{padding-inline:max(24px,calc(50vw - 560px))}
+.gal.pinned .pan{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 8%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 8%,#000 78%,transparent 100%)}
