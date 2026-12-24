@@ -8,6 +8,8 @@ data class RemoteRelease(
     val fileUrl: String?,
     val fileSize: Long,
     val notes: String,
+    /** Von GitHub berechnete Prüfsumme der Datei ("sha256:…"), falls vorhanden. */
+    val fileDigest: String? = null,
 ) {
     /** "v3.2.0" wird zu "3.2.0". */
     val version: String get() = tag.removePrefix("v").removePrefix("V")

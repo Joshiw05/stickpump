@@ -30,7 +30,7 @@ Die Nutzung von Daten aus Google-APIs entspricht der [Google API Services User D
 
 ## Berechtigungen
 
-- **Internet:** für die optionale Google-Drive-Sicherung und für die Update-Suche in der Versionsübersicht. Die Update-Suche ruft nur auf Tastendruck die öffentliche Release-Liste von GitHub ab (dabei sieht GitHub deine IP-Adresse, es werden keine Daten aus der App übertragen).
+- **Internet:** für die optionale Google-Drive-Sicherung und für die Update-Suche. Unter Android fragt die App beim Start einmal die öffentliche Release-Liste von GitHub ab (abschaltbar unter Version und Patchnotes > Update, sonst nur auf Tastendruck). Dabei sieht GitHub deine IP-Adresse; es werden keine Daten aus der App übertragen. Eine neue Version wird nie ohne deine Bestätigung installiert. Vor dem Installieren prüft die App die geladene Datei: SHA-256 gegen die Angabe von GitHub, Paketname, Signaturschlüssel (muss derselbe wie der der installierten App sein) und Build-Nummer. Besteht eine Prüfung nicht, wird nichts installiert.
 - **Apps installieren:** nur, um ein von dir ausgelöstes Update aus den GitHub-Releases dieser App zu installieren. Android fragt dafür einmal nach.
 - **Kamera:** nur für den Barcode-Scan und erst nach deiner Freigabe. Die Bilder werden auf dem Gerät ausgewertet und nicht gespeichert.
 - **Benachrichtigungen, Vordergrunddienst, Vibration:** für Pausen- und Trainings-Timer.

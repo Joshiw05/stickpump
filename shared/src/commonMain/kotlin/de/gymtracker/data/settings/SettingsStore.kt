@@ -27,6 +27,7 @@ class SettingsStore(private val prefs: KeyValueStore) {
         showRestTimes = prefs.getBoolean(KEY_SHOW_REST_TIMES, false),
         restEnabledSessionId = prefs.getLong(KEY_REST_SESSION, -1L).takeIf { it >= 0 },
         startArea = StartArea.entries.firstOrNull { it.name == prefs.getString(KEY_START_AREA, null) } ?: StartArea.WORKOUT,
+        autoUpdateCheck = prefs.getBoolean(KEY_AUTO_UPDATE, true),
     )
 
     /** Die gewählte Sprache, null solange nie gewählt wurde (dann gilt die Gerätesprache). */
@@ -47,6 +48,11 @@ class SettingsStore(private val prefs: KeyValueStore) {
     var lastWasNutrition: Boolean
         get() = prefs.getBoolean(KEY_LAST_NUTRITION, false)
         set(value) = prefs.edit { putBoolean(KEY_LAST_NUTRITION, value) }
+
+    fun setAutoUpdateCheck(on: Boolean) {
+        prefs.edit { putBoolean(KEY_AUTO_UPDATE, on) }
+        state.value = state.value.copy(autoUpdateCheck = on)
+    }
 
     fun setShowRir(show: Boolean) {
         prefs.edit { putBoolean(KEY_SHOW_RIR, show) }
@@ -131,6 +137,7 @@ class SettingsStore(private val prefs: KeyValueStore) {
         private const val KEY_WARMUP_REST = "warmupRestSeconds"
         private const val KEY_SECONDARY = "secondaryWeight"
         private const val KEY_LANDMARKS = "landmarks"
+        private const val KEY_AUTO_UPDATE = "autoUpdateCheck"
         private const val KEY_SHOW_RIR = "showRir"
         private const val KEY_SHOW_REST_TIMES = "showRestTimes"
         private const val KEY_REST_SESSION = "restEnabledSessionId"
