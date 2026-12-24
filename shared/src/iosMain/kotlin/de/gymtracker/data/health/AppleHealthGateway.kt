@@ -2,6 +2,7 @@ package de.gymtracker.data.health
 
 import de.gymtracker.core.health.BodyMetricSample
 import kotlin.concurrent.Volatile
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.time.Instant
@@ -109,6 +110,7 @@ internal object AppleHealthGateway : HealthGateway {
     }
 
     /** Tagessummen der letzten [days] Kalendertage (Ortszeit), ältester zuerst. HealthKit rechnet doppelte Quellen (Uhr und iPhone) heraus. */
+    @OptIn(ExperimentalForeignApi::class)
     override suspend fun readDailySteps(days: Int): List<Long> {
         val calendar = NSCalendar.currentCalendar
         val first = calendar.dateByAddingUnit(NSCalendarUnitDay, value = -(days - 1).toLong(), toDate = calendar.startOfDayForDate(NSDate()), options = 0u)
