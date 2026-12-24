@@ -11,6 +11,8 @@ kotlin {
     if (rootProject.name == "stickpump-web") {
         @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
         wasmJs { nodejs() }
+        // Die Tests rechnen mit benannten Zeitzonen, die App nur mit der des Geräts. Darum gehören die Tabellen nicht in die App.
+        sourceSets.getByName("wasmJsTest").dependencies { implementation(npm("@js-joda/timezone", "2.22.0")) }
     }
 
     sourceSets {

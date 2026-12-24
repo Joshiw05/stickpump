@@ -39,6 +39,9 @@ for name in re.findall(r'"(.+?)"', names):
 for icon in (ROOT / "web/icons").iterdir():
     copy(icon, f"icons/{icon.name}")
 
+for font in (ROOT / "web/fonts").glob("*.ttf"):
+    copy(font, f"fonts/{font.name}")
+
 sqlite = NPM / "@sqlite.org/sqlite-wasm/dist"
 for file in [sqlite / "index.mjs", sqlite / "sqlite3.wasm", sqlite / "sqlite3-worker1-promiser.mjs", *sqlite.glob("sqlite3-bundler-friendly-*.mjs")]:
     copy(file, f"sqlite/{file.name}")
@@ -47,7 +50,8 @@ copy(NPM / "zxing-wasm/dist/es/share.js", "vendor/zxing/es/share.js")
 copy(NPM / "zxing-wasm/dist/reader/zxing_reader.wasm", "vendor/zxing/zxing_reader.wasm")
 copy(NPM / "fflate/esm/browser.js", "vendor/fflate.js")
 packages = {"fflate": "LICENSE", "zxing-wasm": "LICENSE", "@js-joda/core": "LICENSE", "@sqlite.org/sqlite-wasm": "LICENSE.md"}
-(OUT / "lizenzen.txt").write_text("\n\n".join(f"=== {name} ===\n\n{(NPM / name / file).read_text()}" for name, file in packages.items()))
+(OUT / "lizenzen.txt").write_text("\n\n".join(f"=== {name} ===\n\n{(NPM / name / file).read_text()}" for name, file in packages.items())
+                                   + "".join(f"\n\n=== {f.stem} ===\n\n{f.read_text()}" for f in sorted((ROOT / "web/fonts").glob("*.txt"))))
 
 # Der Umbau der Lebensmittel dauert, deshalb nur bei neuen Daten.
 foods = ROOT / "web/build/foods.bin"

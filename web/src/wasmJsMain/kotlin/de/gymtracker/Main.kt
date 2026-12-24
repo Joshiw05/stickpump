@@ -2,7 +2,16 @@
 
 package de.gymtracker
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.window.ComposeViewport
 import androidx.lifecycle.compose.LifecycleStartEffect
 import de.gymtracker.data.LocalStorageStore
@@ -18,6 +27,7 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.await
 import kotlinx.coroutines.launch
+import org.jetbrains.skiko.loadBytesFromPath
 import org.w3c.dom.events.Event
 
 /** Einstieg der Web-App, geladen von `resources/boot.js`. */
@@ -31,14 +41,24 @@ fun main() {
         graph.db.programDao().programCount()
         graph.start(this)
         launch { stickpump.deleteUnusedVideos(graph.db.exerciseDao().videoUris().joinToString("\n")).await<JsAny?>() }
-        ComposeViewport(document.getElementById("app")!!) {
+        val fallbackFonts = listOf("symbols", "circled", "emoji").map { FontFamily(Font(it, loadBytesFromPath("fonts/$it.ttf"))) }
+        // Compose lädt Schriften für unbekannte Zeichen sonst von Google. Die App bringt ihre eigenen mit.
+        ComposeViewport(document.getElementById("app")!!, configure = { fontFallbackUrl = null }) {
+            val fonts = LocalFontFamilyResolver.current
+            var fontsReady by remember { mutableStateOf(false) }
+            LaunchedEffect(fonts) { fallbackFonts.forEach { fonts.preload(it) }; fontsReady = true }
+            if (!fontsReady) return@ComposeViewport
             LifecycleStartEffect(graph) {
                 AppState.inForeground = true
                 graph.refresh(this@launch)
                 onStopOrDispose { AppState.inForeground = false }
             }
             AppRoot(graph) { AppContent() }
+            // Der Ladebildschirm geht erst weg, wenn die App wirklich gezeichnet hat.
+            LaunchedEffect(Unit) {
+                repeat(2) { withFrameNanos { } }
+                window.dispatchEvent(Event("stickpump-ready"))
+            }
         }
-        window.dispatchEvent(Event("stickpump-ready"))
     }
 }

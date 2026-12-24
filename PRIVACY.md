@@ -18,6 +18,10 @@ Optional und nur nach deiner Freigabe liest die App über **Health Connect** (An
 
 Mit der optionalen **Uhr-App** (Wear OS) misst deine Uhr nach deiner Freigabe während des Trainings Puls und Kalorien. Uhr und Handy tauschen Trainingsplan, Sätze, Spindnummer und diese Messwerte über die Google-Play-Dienste direkt miteinander aus. Gespeichert werden sie auf dem Handy, einen Server der App gibt es auch dafür nicht. Tippst du auf der Uhr auf **Uhr-App aktualisieren**, lädt sie die neue Version direkt von GitHub.
 
+## Web-App auf dem iPhone
+
+Die Web-App unter app.stickpump.de speichert alles im privaten Speicher des Browsers auf deinem Gerät. Der Webserver liefert nur die Dateien der App aus und bekommt keine deiner Eingaben. Wie bei jeder Webseite sieht er beim Laden und bei der Suche nach Updates deine IP-Adresse. Der Zugriff auf andere Server ist technisch gesperrt. Apple Health nutzt die Web-App nicht.
+
 ## Sicherungen
 
 Du entscheidest, ob und wohin gesichert wird:

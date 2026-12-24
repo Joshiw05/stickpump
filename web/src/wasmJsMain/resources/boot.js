@@ -22,17 +22,20 @@ if (view) {
 }
 
 /*
- * Zwei Lücken von Compose 1.12 im Browser, beide laufen über setAttribute:
+ * Zwei Lücken von Compose 1.13 im Browser, beide laufen über setAttribute:
  * - inputmode="number" gibt es nicht, das iPhone zeigt dann Buchstaben statt Ziffern.
  * - Hat ein Knopf Text und ein beschriftetes Symbol, ersetzt die Beschriftung für VoiceOver den Text ("gewählt" statt "Halten, gewählt").
  */
+function addText(element, label) {
+  const text = [...element.childNodes].filter((n) => !n.getAttribute?.('role') && !n.ariaLabel).map((n) => n.textContent.trim()).filter(Boolean);
+  // Nennt die Beschriftung den Text schon selbst, bleibt sie allein.
+  if (text.length && !label.includes(text[0].split('\n')[0])) setAttribute.call(element, 'aria-label', [...text, label].join(', '));
+}
 const setAttribute = Element.prototype.setAttribute;
 Element.prototype.setAttribute = function (name, value) {
   if (name === 'inputmode' && value === 'number') value = 'numeric';
-  if (name === 'aria-label' && value && this.style?.whiteSpace === 'pre') {
-    const text = [...this.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.data);
-    value = [...text, value].join(', ');
-  }
+  // Compose schreibt den Text erst nach der Beschriftung, deshalb danach ergänzen.
+  if (name === 'aria-label' && value && this.style?.whiteSpace === 'pre') queueMicrotask(() => addText(this, value));
   return setAttribute.call(this, name, value);
 };
 
@@ -105,8 +108,9 @@ function explainInstall() {
 }
 
 const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-const appleTouch = 'standalone' in navigator && navigator.maxTouchPoints > 1;
+const appleTouch = 'standalone' in navigator && navigator.maxTouchPoints > 0;
 
-if (!modern() || !navigator.storage?.getDirectory) fail(tr('Stickpump braucht mindestens iOS 18.2 oder einen aktuellen Browser.', 'Stickpump needs iOS 18.2 or later, or a current browser.'));
+if (!window.isSecureContext) location.replace(location.href.replace(/^http:/, 'https:')); // ohne HTTPS kein Speicher und kein Offline-Start
+else if (!modern() || !navigator.storage?.getDirectory) fail(tr('Stickpump braucht mindestens iOS 18.2 oder einen aktuellen Browser.', 'Stickpump needs iOS 18.2 or later, or a current browser.'));
 else if (appleTouch && !standalone) explainInstall();
 else run().catch((e) => fail(String(e?.message ?? e)));

@@ -28,7 +28,19 @@ Du brauchst Android 8 oder neuer.
 **Meldet Android einen Konflikt mit einer vorhandenen App?** Dann ist noch eine unsignierte Version (bis 2.2.0) installiert. Erst in der App eine Sicherung erstellen, dann deinstallieren und neu installieren.
 
 ## Installation auf dem iPhone
-Die iPhone-App hat eine eigene Seite mit Downloads und Anleitung (Sideloadly, AltStore): **[Stickpump iOS](https://github.com/Joshiw05/stickpump-ios)**. Funktionsumfang und Versionsnummer sind wie bei Android, die Veröffentlichung läuft getrennt. Der Quellcode bleibt hier.
+Auf dem iPhone läuft Stickpump als Web-App, ohne App Store und ohne Sideloading. Du brauchst iOS 18.2 oder neuer.
+
+> Testversion: Die Web-App ist in Browsern am Computer geprüft, aber noch nicht auf einem iPhone. Freigeschaltet ist sie, sobald `app.stickpump.de` erreichbar ist.
+
+1. In Safari **https://app.stickpump.de** öffnen.
+2. Auf **Teilen** tippen (das Quadrat mit dem Pfeil) und **Zum Home-Bildschirm** wählen.
+3. Stickpump über das neue Symbol öffnen und der Einrichtung folgen. Danach läuft die App auch ohne Internet.
+
+**Umzug:** Sicherungen aus der Android- und der bisherigen iPhone-App lassen sich in der Einrichtung einlesen.
+**Wichtig:** Die Daten liegen nur auf dem iPhone. Löschst du das Symbol, sind sie weg. Die App erinnert dich deshalb an Sicherungen.
+
+Apple Health und Mitteilungen bei gesperrtem Bildschirm gibt es für Web-Apps nicht: [Funktionsvergleich](docs/PWA.md#funktionsvergleich).
+Die bisherige App zum Sideloaden liegt unter [Stickpump iOS](https://github.com/Joshiw05/stickpump-ios).
 
 ## Installation auf der Uhr
 Du brauchst eine Uhr mit Wear OS 3 oder neuer (zum Beispiel Galaxy Watch 4 bis 8 oder Pixel Watch), gekoppelt mit deinem Android-Handy. Uhr und Handy müssen im selben WLAN sein. Die Menünamen gelten für Samsung.
@@ -120,6 +132,7 @@ Voraussetzungen: JDK 21, Android SDK (`scripts/setup_android_sdk.sh`), Gradle 8.
 ```
 gradle :core:jvmTest :app:testDebugUnitTest :wear:testDebugUnitTest
 gradle :app:assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
+gradle -p web wasmJsBrowserDistribution && python3 scripts/build_pwa.py   # web/build/Stickpump-PWA-….zip
 ```
 Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhalb des Repos (`-PsigningProps=/pfad/keystore.properties`). Schlüssel gehören nie ins Repository. Die Beta-APKs baut der Workflow [Release APK](.github/workflows/release.yml) automatisch mit Secrets.
 
@@ -129,6 +142,7 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 - `app/`: Android-Hülle (Package `de.gymtracker`)
 - `wear/`: Uhr-App für Wear OS, getestet auf einer Galaxy Watch 6 ([Plan](docs/UHR-PLAN.md))
 - `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Downloads: [Stickpump iOS](https://github.com/Joshiw05/stickpump-ios)
+- `web/`: Web-App fürs iPhone, eigener Gradle-Bau mit denselben Bildschirmen ([Aufbau und Vergleich](docs/PWA.md))
 - `docs/`: Fortschritt, Backlog, Datenquellen und Lizenzen
 
 ## Datenschutz
