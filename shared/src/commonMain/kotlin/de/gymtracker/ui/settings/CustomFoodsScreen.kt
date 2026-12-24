@@ -56,7 +56,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
+import de.gymtracker.ui.common.stringResource
 
 data class CustomFoodsState(val foods: List<CustomFoodEntity>, val excluded: Set<Long>) {
     val chosen: List<CustomFoodEntity> get() = foods.filter { it.id !in excluded }

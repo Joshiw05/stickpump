@@ -834,6 +834,9 @@ Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf 
 ## Animationsprüfung, Fortsetzung (23.12.2026, nach Release 4.3.0)
 - box_squat: Kasten und Bank getrennt. `box_squat` (Kasten) und `box_squat_chains` (Ketten vom Boden); `bench_squat` (Flachbank mit Beinen, Langhantel), `bench_squat_front` (Frontstange), `bench_squat_db` (Kurzhanteln hängen an den gestreckten Armen), `bench_squat_goblet` (Hantel senkrecht vor der Brust). Neu im Seed: Goblet Squat To A Bench (SEED_VERSION 12). Entfernt: Box Squat with Bands, Reverse Band Box Squat, Upright Row - With Bands (Seed jetzt 668). cable_row: Seil zum Stapel, neu `cable_row_high_kneeling` (kniend am hohen Kabel) und `cable_row_rear_delt` (stehend am Kabelturm, Seil zum Gesicht); Upright Cable Row läuft unter `upright_row` (Ellbogen nach hinten, Rolle ganz unten am Turm).
 
+## Beta 4.7.1 (in Vorbereitung, PR gegen main)
+Ursache der gemischten Sprache auf dem Handy: Compose-Ressourcen (`stringResource`) folgen `Locale.getDefault()`, das Android bei Konfigurationsänderungen zurücksetzt. Jetzt `ui/common/ResourceStrings.kt` (`stringResource` nach `AppLocale`) mit generierter Tabelle `ResourceTexts` aus beiden strings.xml; `ResourceTextsTest` prüft Tabelle, Platzhalter und beide Sprachkombinationen (Gerät de/App en und umgekehrt). Uhr: `WatchState.language`. Bildertest läuft jetzt mit deutschem Gerät. Nie auf einem Gerät geprüft.
+
 ## Beta 4.6.1 (24.12.2026)
 Nachbesserung Englisch: Tausenderkomma und Dezimalpunkt in `NumberInput.formatGrouped/formatDecimals` und im Coach, Texte in StackDialog, StartWorkoutSheet, MoreScreen, Fehlermeldungen. versionCode 38. Variantennamen: `ExerciseGrouping.displayLabel` übersetzt nur die Anzeige. iOS: Sprachwechsel gilt erst nach echtem Neustart (`BackupService.restartsProcess`), weil Enum-Texte und andere einmal gebaute Texte pro Prozess fest sind; Android startet den Prozess neu.
 

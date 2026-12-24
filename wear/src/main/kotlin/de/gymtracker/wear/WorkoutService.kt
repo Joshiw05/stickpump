@@ -43,6 +43,13 @@ import kotlinx.coroutines.launch
  * Zifferblatt erreichbar. Endet von selbst mit dem Training, auch wenn es am Handy beendet wird.
  */
 class WorkoutService : Service() {
+    /** Benachrichtigung in der Sprache der App (Handy), nicht der Systemsprache der Uhr. */
+    override fun attachBaseContext(newBase: Context) {
+        val config = android.content.res.Configuration(newBase.resources.configuration)
+            .apply { setLocale(java.util.Locale.forLanguageTag(de.gymtracker.core.i18n.AppLocale.language.tag)) }
+        super.attachBaseContext(newBase.createConfigurationContext(config))
+    }
+
     private val store get() = (application as WearApp).store
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val sensor by lazy { VitalsSensor(this) }

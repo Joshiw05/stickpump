@@ -6,6 +6,10 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 4.7.1 Beta (2026-12-24, in Vorbereitung)
+
+Fehlerbehebung zur englischen Oberfläche: Texte aus den Ressourcen (Dashboard, Mehr, Kalender, laufendes Training, Menüs, Dialoge) blieben deutsch, wenn das Handy auf Deutsch stand und die App auf Englisch. Die App liest diese Texte jetzt nach ihrer eigenen Sprache aus einer Tabelle (`scripts/gen_resource_texts.py`), nicht mehr nach der Gerätesprache. Wochentagskürzel, Benachrichtigungen des Pausentimers und die Uhr-App folgen ebenfalls der App-Sprache; die Uhr übernimmt sie vom Handy (wirkt, sobald das Handy der Uhr den nächsten Stand schickt).
+
 ## 4.6.1 Beta (2026-12-24)
 
 Fehlerbehebung zur englischen Oberfläche: Zahlen erscheinen im Kalorienziel, in der Einrichtung, im Coach und bei Gewichten mit Tausenderkomma und Dezimalpunkt statt mit deutschem Tausenderpunkt. Übersetzt wurden außerdem das Fenster zum Gewichtsstapel, „Training starten“, der Eintrag „Körperdaten“ unter Mehr, die Wochenangabe der Startauswahl und die Fehlermeldungen von Sicherung, Google Drive und Lebensmitteln. Varianten-Namen wie „Einarmig“ erscheinen in der Übungsliste auf Englisch, gespeichert bleibt der deutsche Wert. iPhone: Ein Sprachwechsel gilt erst nach dem vollständigen Schließen und Neuöffnen der App (iOS erlaubt keinen Neustart durch die App); die App sagt das jetzt im Hinweis.

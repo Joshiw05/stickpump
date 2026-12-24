@@ -31,7 +31,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.DatePeriod
-import org.jetbrains.compose.resources.stringResource
+import de.gymtracker.ui.common.stringResource
 
 /** Schritte aus dem Gesundheitsdienst. [Hidden][StepsState.Hidden] zeichnet nichts. */
 @Composable
@@ -92,10 +92,7 @@ private fun StepsData(s: StepsSummary, today: LocalDate, service: String, modifi
     }
 }
 
-private fun weekdayShort(d: DayOfWeek) = when (d) {
-    DayOfWeek.MONDAY -> "Mo"; DayOfWeek.TUESDAY -> "Di"; DayOfWeek.WEDNESDAY -> "Mi"; DayOfWeek.THURSDAY -> "Do"
-    DayOfWeek.FRIDAY -> "Fr"; DayOfWeek.SATURDAY -> "Sa"; DayOfWeek.SUNDAY -> "So"
-}
+private fun weekdayShort(d: DayOfWeek) = de.gymtracker.core.program.WeekdaySchedule.shortLabel(d)
 
 /** 7234 → "7.234" auf Deutsch, "7,234" auf Englisch (ohne Locale-API in commonMain). */
 internal fun thousands(n: Long): String = n.toString().reversed().chunked(3).joinToString(if (AppLocale.isEnglish) "," else ".").reversed()
