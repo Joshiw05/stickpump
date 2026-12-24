@@ -1,11 +1,11 @@
-<#
+﻿<#
 Mitwirkenden-Schlüssel für "Entwickler unterstützen" unter Windows (PowerShell, nichts zu installieren).
 
-  powershell -ExecutionPolicy Bypass -File scripts\support-key.ps1 init
+  powershell -ExecutionPolicy Bypass -File support-key.ps1 init
       erzeugt das Schlüsselpaar und gibt den ÖFFENTLICHEN Schlüssel aus (den darfst du weitergeben).
-  powershell -ExecutionPolicy Bypass -File scripts\support-key.ps1 issue "Name"
+  powershell -ExecutionPolicy Bypass -File support-key.ps1 issue "Name"
       gibt einen Mitwirkenden-Schlüssel für "Name" aus (1 bis 64 Bytes).
-  powershell -ExecutionPolicy Bypass -File scripts\support-key.ps1 public
+  powershell -ExecutionPolicy Bypass -File support-key.ps1 public
       gibt den öffentlichen Schlüssel noch einmal aus.
 
 Der private Schlüssel liegt standardmäßig in %USERPROFILE%\StickpumpKeys\support-private.json, also AUSSERHALB des
@@ -29,10 +29,13 @@ function LoadKey {
     if (-not (Test-Path $KeyFile)) { throw "Kein Schlüssel gefunden: $KeyFile (zuerst 'init' ausführen)." }
     $j = Get-Content -Raw $KeyFile | ConvertFrom-Json
     $p = New-Object System.Security.Cryptography.ECParameters
-    $p.Curve = [System.Security.Cryptography.ECCurve]::NamedCurves.nistP256
+    $p.Curve = [System.Security.Cryptography.ECCurve+NamedCurves]::nistP256
     $p.D = [Convert]::FromBase64String($j.d)
-    $p.Q.X = [Convert]::FromBase64String($j.x)
-    $p.Q.Y = [Convert]::FromBase64String($j.y)
+    # ECPoint ist ein Wertetyp: erst füllen, dann zuweisen, sonst ändert PowerShell nur eine Kopie.
+    $q = New-Object System.Security.Cryptography.ECPoint
+    $q.X = [Convert]::FromBase64String($j.x)
+    $q.Y = [Convert]::FromBase64String($j.y)
+    $p.Q = $q
     return $p
 }
 
@@ -43,7 +46,7 @@ switch ($Command) {
         $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
         if ((Test-Path (Join-Path $repo '.git')) -and $full.StartsWith($repo, [System.StringComparison]::OrdinalIgnoreCase)) { throw 'Der Schlüssel darf nicht im Projektordner liegen.' }
         if (Test-Path $KeyFile) { throw "Es gibt schon einen Schlüssel: $KeyFile (nichts überschrieben)." }
-        $ec = [System.Security.Cryptography.ECDsa]::Create([System.Security.Cryptography.ECCurve]::NamedCurves.nistP256)
+        $ec = [System.Security.Cryptography.ECDsa]::Create([System.Security.Cryptography.ECCurve+NamedCurves]::nistP256)
         $p = $ec.ExportParameters($true)
         New-Item -ItemType Directory -Force -Path (Split-Path $full) | Out-Null
         @{ d = [Convert]::ToBase64String($p.D); x = [Convert]::ToBase64String($p.Q.X); y = [Convert]::ToBase64String($p.Q.Y) } | ConvertTo-Json | Set-Content -Path $full -Encoding ASCII
