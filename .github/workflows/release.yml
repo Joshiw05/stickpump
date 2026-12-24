@@ -20,7 +20,7 @@ jobs:
       matrix: ${{ steps.p.outputs.matrix }}
       any: ${{ steps.p.outputs.any }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - id: p
@@ -56,18 +56,18 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ matrix.sha }}
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
           path: meta
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: 8.14.3
       - name: Build signed APK
@@ -85,9 +85,8 @@ jobs:
             "$PWD/../signing/release.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > ../signing/keystore.properties
           keytool -list -keystore ../signing/release.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1 \
             || { echo "::error::Keystore-Passwort oder Alias stimmt nicht zum Keystore"; exit 1; }
-          # Tests laufen vor dem Build. Schlagen sie fehl, erscheint eine Warnung, der Build läuft trotzdem weiter.
-          gradle --no-daemon :core:jvmTest :app:testDebugUnitTest \
-            || echo "::warning::Unit-Tests fehlgeschlagen, Details im Log und in build/reports"
+          # Tests laufen vor dem Build. Schlagen sie fehl, wird nichts veröffentlicht.
+          gradle --no-daemon :core:jvmTest :app:testDebugUnitTest
           gradle --no-daemon :app:assembleRelease
           cp app/build/outputs/apk/release/*.apk "Stickpump-${{ matrix.version }}.apk"
           # Uhr-App als ZIP: Das Update in der Handy-App nimmt die erste .apk-Datei des Releases und darf sie nicht finden.
@@ -129,7 +128,7 @@ jobs:
     steps:
       # Immer den aktuellen main-Stand holen, nicht den Commit des Auslösers. Sonst überschreibt ein
       # älterer, später fertiger Lauf die README mit einer veralteten Version.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
       - name: Titel, Kanal und APK-Hinweis an allen Releases
@@ -230,14 +229,14 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ matrix.sha }}
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: 8.14.3
       - name: Web-App bauen und an das Release hängen

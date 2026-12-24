@@ -23,6 +23,7 @@ AddType font/ttf .ttf
   # Immer nachfragen, ob sich etwas geändert hat. Den Offline-Start übernimmt der Service Worker.
   Header set Cache-Control "no-cache"
   Header set X-Content-Type-Options "nosniff"
+  Header set Strict-Transport-Security "max-age=15552000"
   Header set Referrer-Policy "no-referrer"
   Header set X-Frame-Options "DENY"
   Header set Permissions-Policy "camera=(self), microphone=(), geolocation=()"

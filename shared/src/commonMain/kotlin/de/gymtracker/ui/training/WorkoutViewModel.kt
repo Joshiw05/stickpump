@@ -49,7 +49,6 @@ import kotlinx.coroutines.launch
 /** Pausen-Vorgaben. Standard- und Aufwärmpause sind in den Einstellungen änderbar. */
 object RestDefaults {
     val PRESETS = listOf(60, 90, 120, 180, 240)
-    const val DEFAULT_SECONDS = AppSettings.DEFAULT_REST_SECONDS
     const val WARMUP_SECONDS = AppSettings.DEFAULT_WARMUP_REST_SECONDS
 }
 

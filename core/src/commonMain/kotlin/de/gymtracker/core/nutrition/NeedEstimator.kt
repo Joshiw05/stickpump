@@ -15,7 +15,6 @@ data class NeedEstimate(
     val trendKgPerWeek: Double,
     val trendPercentPerWeek: Double,
     val weighDays: Int,
-    val loggedDays: Int,
 )
 
 /** Was für eine Schätzung noch fehlt. [weighDays], [spanDays] und [loggedShare] zeigen den aktuellen Stand. */
@@ -91,7 +90,7 @@ object NeedEstimator {
         val share = FORMULA_SD * FORMULA_SD / (FORMULA_SD * FORMULA_SD + measuredVar)
         val kcal = (measured * share + formulaKcal * (1 - share)).coerceIn(restingKcal * MIN_PAL, restingKcal * MAX_PAL)
         return NeedResult.Ready(
-            NeedEstimate(kcal, share, logged.average(), slope * 7, slope * 7 / meanWeight * 100, points.size, logged.size),
+            NeedEstimate(kcal, share, logged.average(), slope * 7, slope * 7 / meanWeight * 100, points.size),
         )
     }
 }

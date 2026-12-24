@@ -972,6 +972,10 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Auf dem iPhone bestätigt (24.12.2026): Das Einlesen der Sicherung klappt mit 5.1.3. CSV, Plan, Foto und Video sind dort nicht geprüft.
 - Den Neustart nach dem Einlesen prüft in den eigenen Tests nur Chromium, dem WebKitGTK fehlt der dauerhafte Speicher.
 
+## Härtung (Dezember 2026)
+- Vermittler: Reihenfolge der Limits angepasst (eng zuerst, global zuletzt). Neue Datei `share-food.php` muss auf den Webspace.
+- CI: Actions per Commit-Hash fixiert, Release nur bei grünen Tests.
+- Web-App: HSTS-Header in `web/server/htaccess` (neue `.htaccess` auf app.stickpump.de hochladen).
 ## Schrittziel auf der Schritte-Seite (CI-geprüft, nie auf Gerät)
 - Das "Tagesziel Schritte" steht jetzt als Karte auf der Schritte-Seite (unter den Kennzahlen) und nicht mehr im Health-Abschnitt der Einstellungen. In der Einrichtung beim ersten Start bleibt die Frage.
 - Offen (Joshua entscheidet): Der Health-Connect-Block steht auch unten auf "Daten und Sicherung" und zusätzlich auf der eigenen Seite "Health Connect".
