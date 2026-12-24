@@ -47,6 +47,7 @@ import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.core.time.minusDays
 import de.gymtracker.core.time.today
+import de.gymtracker.data.health.StepsHistory
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.OutlinedButton
 import de.gymtracker.ui.common.StickFilterChip
@@ -56,7 +57,6 @@ import kotlinx.datetime.LocalDate
 private enum class StepsRange(val days: Int) { WEEK(7), MONTH(30), QUARTER(90) }
 
 /** Eigene Seite zur Schritte-Karte: Zeitraum wählen, Balken antippen, Kennzahlen darunter. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StepsScreen(onBack: () -> Unit, viewModel: StepsViewModel = appViewModel()) {
     val history by viewModel.history.collectAsState()
@@ -64,8 +64,13 @@ fun StepsScreen(onBack: () -> Unit, viewModel: StepsViewModel = appViewModel()) 
     val platform = LocalAppGraph.current.platform
     val launcher = platform.rememberHealthPermissions { viewModel.refresh() }
     LaunchedEffect(Unit) { viewModel.refresh() }
+    StepsContent(history, loaded, remember { today() }, platform.healthService, onBack) { launcher(setOf(it)) }
+}
 
-    val today = remember { today() }
+/** Die Seite ohne ViewModel, damit sie sich mit Beispieldaten zeichnen lässt. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun StepsContent(h: StepsHistory?, loaded: Boolean, today: LocalDate, service: String, onBack: () -> Unit, onUnlock: (String) -> Unit) {
     var range by remember { mutableStateOf(StepsRange.WEEK) }
 
     Scaffold(
@@ -76,7 +81,6 @@ fun StepsScreen(onBack: () -> Unit, viewModel: StepsViewModel = appViewModel()) 
             )
         },
     ) { padding ->
-        val h = history
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
@@ -85,7 +89,7 @@ fun StepsScreen(onBack: () -> Unit, viewModel: StepsViewModel = appViewModel()) 
             if (h == null) {
                 if (loaded) item {
                     Text(
-                        tr("Keine Schritte verfügbar. Prüfe die Freigabe in ${platform.healthService}.", "No steps available. Check the permission in ${platform.healthService}."),
+                        tr("Keine Schritte verfügbar. Prüfe die Freigabe in $service.", "No steps available. Check the permission in $service."),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -102,18 +106,18 @@ fun StepsScreen(onBack: () -> Unit, viewModel: StepsViewModel = appViewModel()) 
             }
             val summary = Steps.summarize(h.days, h.goal, active.days)
             if (summary != null) {
-                item(key = active) { StepsChartCard(summary, today, platform.healthService) }
+                item(key = active) { StepsChartCard(summary, today, service) }
                 item { StepsFigures(summary, active.days) }
             }
             h.unlockPermission?.let { permission ->
                 item {
                     AppCard(Modifier.fillMaxWidth()) {
                         Text(
-                            tr("Für 3 Monate braucht Stickpump Zugriff auf ältere Daten in ${platform.healthService}.", "For 3 months, Stickpump needs access to older data in ${platform.healthService}."),
+                            tr("Für 3 Monate braucht Stickpump Zugriff auf ältere Daten in $service.", "For 3 months, Stickpump needs access to older data in $service."),
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(bottom = 8.dp),
                         )
-                        OutlinedButton(onClick = { launcher(setOf(permission)) }) { Text(tr("Erlauben", "Allow")) }
+                        OutlinedButton(onClick = { onUnlock(permission) }) { Text(tr("Erlauben", "Allow")) }
                     }
                 }
             }
