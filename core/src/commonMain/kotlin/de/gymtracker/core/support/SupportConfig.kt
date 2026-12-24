@@ -6,7 +6,7 @@ package de.gymtracker.core.support
  */
 object SupportConfig {
     /** Adresse, die im Browser aufgeht, z. B. eine PayPal.me-Adresse. Leer = Eintrag, Seite und Hinweis erscheinen nicht. */
-    const val SUPPORT_URL: String = ""
+    const val SUPPORT_URL: String = "https://ko-fi.com/stickpump"
 
     /**
      * Öffentlicher Schlüssel (ECDSA P-256, unkomprimierter Punkt, 65 Bytes, base64url ohne Auffüllung) zum Prüfen der
