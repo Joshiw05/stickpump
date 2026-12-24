@@ -38,7 +38,7 @@ class FoodShareClientTest {
     private val food = CustomFoodEntity(1, "Skyr Natur", Nutrients(63.0, 11.0, 4.0, 0.2), 150.0, "4006381333931")
     private fun reply(status: String, code: Int = 200) = HttpReply(code, """{"status":"$status","message":"m"}""")
 
-    @Test fun sendsOnlyTheShownFieldsAndStableInstallationId() = runBlocking {
+    @Test fun sendsOnlyTheShownFieldsAndStableInstallationId() = runBlocking<Unit> {
         val poster = FakePoster { reply("created") }
         val client = FoodShareClient(poster, MemStore())
         assertIs<ShareResult.Created>(client.send(food, "4.8.0"))
@@ -51,7 +51,7 @@ class FoodShareClientTest {
         assertEquals(o.getString("appUuid"), JSONObject(poster.lastBody).getString("appUuid"))
     }
 
-    @Test fun photoIsSentAsBase64OnlyWhenGiven() = runBlocking {
+    @Test fun photoIsSentAsBase64OnlyWhenGiven() = runBlocking<Unit> {
         val poster = FakePoster { HttpReply(200, """{"status":"created","photo":"failed","message":"m"}""") }
         val client = FoodShareClient(poster, MemStore())
         val r = client.send(food, "4.8.0", byteArrayOf(1, 2, 3))
@@ -64,7 +64,7 @@ class FoodShareClientTest {
         assertIs<ShareResult.Rejected>(client.send(food, "4.8.0", ByteArray(1_000_001)))
     }
 
-    @Test fun invalidFoodIsRejectedWithoutNetwork() = runBlocking {
+    @Test fun invalidFoodIsRejectedWithoutNetwork() = runBlocking<Unit> {
         val poster = FakePoster { reply("created") }
         val r = FoodShareClient(poster, MemStore()).send(food.copy(barcode = null), "4.8.0")
         assertIs<ShareResult.Rejected>(r)
@@ -79,7 +79,7 @@ class FoodShareClientTest {
         assertIs<ShareResult.Retry>(FoodShareClient.parseReply(HttpReply(502, "<html>")))
     }
 
-    @Test fun noConnectionMeansRetry() = runBlocking {
+    @Test fun noConnectionMeansRetry() = runBlocking<Unit> {
         val r = FoodShareClient(FakePoster { throw NetworkException() }, MemStore()).send(food, "4.8.0")
         assertTrue(r is ShareResult.Retry)
     }
