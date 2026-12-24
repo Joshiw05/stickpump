@@ -9,6 +9,18 @@ const GYM = '/gymtracker.db';
 const STAGED = '/staged.db';
 const RESTORE_FLAG = 'restore.flag';
 
+/** Demo auf der Webseite: Alles liegt nur im Arbeitsspeicher, OPFS bleibt unberührt. */
+const DEMO = self.location.search === '?demo';
+function memoryPool(sqlite3) {
+  const names = new Set();
+  return {
+    getFileNames: () => [...names],
+    unlink: (name) => names.delete(name),
+    importDb: (name, bytes) => { sqlite3.capi.sqlite3_js_posix_create_file(name, bytes); names.add(name); },
+    OpfsSAHPoolDb: function (name) { names.add(name); return new sqlite3.oo1.DB(name, 'c'); },
+  };
+}
+
 /** Der Speicher-Bereich lässt sich nur einmal öffnen. Nach einem Neuladen hält ihn die alte Seite manchmal noch kurz. */
 async function openPool(sqlite3) {
   for (let attempt = 0; ; attempt++) {
@@ -23,8 +35,8 @@ async function openPool(sqlite3) {
 
 const ready = (async () => {
   const sqlite3 = await sqlite3InitModule({ print: () => {}, printErr: () => {} });
-  const pool = await openPool(sqlite3);
-  await finishRestore(pool);
+  const pool = DEMO ? memoryPool(sqlite3) : await openPool(sqlite3);
+  if (!DEMO) await finishRestore(pool);
   return { sqlite3, pool };
 })();
 ready.catch(() => {}); // jede Anfrage meldet den Fehler selbst

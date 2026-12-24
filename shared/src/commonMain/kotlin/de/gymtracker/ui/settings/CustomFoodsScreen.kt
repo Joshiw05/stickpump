@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.LocalAppGraph
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.foundation.layout.Arrangement
@@ -316,7 +317,7 @@ private fun FoodRow(f: CustomFoodEntity, on: Boolean, onToggle: (Long) -> Unit, 
             f.barcode?.let { Text(tr("Barcode $it", "Barcode $it"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        if (f.shareStatus == null && FoodShare.canShare(f.barcode)) TextButton(onClick = { onShareFood(f) }) { Text(tr("Teilen", "Share")) }
+        if (f.shareStatus == null && FoodShare.canShare(f.barcode) && !LocalAppGraph.current.platform.isDemo) TextButton(onClick = { onShareFood(f) }) { Text(tr("Teilen", "Share")) }
         IconButton(onClick = { onDelete(f) }) { Icon(Icons.Filled.Delete, tr("${f.name} löschen", "Delete ${f.name}")) }
     }
     HorizontalDivider(Modifier.padding(horizontal = 16.dp))

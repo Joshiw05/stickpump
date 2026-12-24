@@ -39,6 +39,7 @@ fun main() {
         val graph = WebGraph()
         // Erst öffnen, dann zeigen: Scheitert der Speicher, erklärt boot.js den Grund, statt einer leeren Oberfläche.
         graph.db.programDao().programCount()
+        if (stickpump.demo) graph.fillDemo()
         graph.start(this)
         launch { stickpump.deleteUnusedVideos(graph.db.exerciseDao().videoUris().joinToString("\n")).await<JsAny?>() }
         val fallbackFonts = listOf("symbols", "circled", "emoji").map { FontFamily(Font(it, loadBytesFromPath("fonts/$it.ttf"))) }
