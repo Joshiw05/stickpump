@@ -975,3 +975,7 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Vermittler: Reihenfolge der Limits angepasst (eng zuerst, global zuletzt). Neue Datei `share-food.php` muss auf den Webspace.
 - CI: Actions per Commit-Hash fixiert, Release nur bei grünen Tests.
 - Web-App: HSTS-Header in `web/server/htaccess` (neue `.htaccess` auf app.stickpump.de hochladen).
+## Schrittziel auf der Schritte-Seite (CI-geprüft, nie auf Gerät)
+- Das "Tagesziel Schritte" steht jetzt als Karte auf der Schritte-Seite (unter den Kennzahlen) und nicht mehr im Health-Abschnitt der Einstellungen. In der Einrichtung beim ersten Start bleibt die Frage.
+- Offen (Joshua entscheidet): Der Health-Connect-Block steht auch unten auf "Daten und Sicherung" und zusätzlich auf der eigenen Seite "Health Connect".
+- Alle Einstellungs-Unterseiten (Allgemein und Einheit, Training und Timer, Volumen, Daten und Sicherung, Health Connect) zeigen ihre Punkte als Karten mit Titel, kurzer Zeile und eigenen Knöpfen (`SettingsCard`, `SwitchRow`), überall 12 dp Abstand, gekürzte Texte (Vorschau von Joshua freigegeben). Funktionen unverändert.

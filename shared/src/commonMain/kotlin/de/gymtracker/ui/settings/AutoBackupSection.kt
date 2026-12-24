@@ -2,6 +2,7 @@ package de.gymtracker.ui.settings
 
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
@@ -53,13 +54,10 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = appViewModel()) {
     val pickFolder = rememberPickFolder(onDenied = viewModel::folderDenied, onPicked = viewModel::setFolder)
     val connectDrive = LocalAppGraph.current.platform.rememberDriveConnect(viewModel)
 
-    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            tr("Sichert automatisch in einen Ordner deiner Wahl, z. B. in ${LocalAppGraph.current.platform.folderExamples}. ", "Backs up automatically to a folder of your choice, e.g. in ${LocalAppGraph.current.platform.folderExamples}. ") +
-                tr("Es gibt keinen Server der App. Nach einer Neuinstallation denselben Ordner wählen und ", "The app has no server. After a reinstall, choose the same folder and ") +
-                tr("„Aus Ordner wiederherstellen“ antippen.", "tap “Restore from folder”.") +
-                if (connectDrive == null) "" else tr(" Optional geht es auch direkt über dein Google-Konto: Die Sicherungen liegen dann ", " Optionally it also works directly through your Google account: the backups are then stored ") +
-                    tr("in einem versteckten App-Bereich deines Google Drive, den nur diese App lesen kann. Ohne Verbindung bleibt die App offline.", "in a hidden app area of your Google Drive that only this app can read. Without a connection the app stays offline."),
+            tr("Sichert in einen Ordner deiner Wahl, z. B. in ${LocalAppGraph.current.platform.folderExamples}. Nach einer Neuinstallation denselben Ordner wählen und wiederherstellen.", "Backs up to a folder of your choice, e.g. in ${LocalAppGraph.current.platform.folderExamples}. After a reinstall, choose the same folder and restore.") +
+                if (connectDrive == null) "" else tr(" Alternativ über dein Google-Konto, in einem versteckten App-Bereich deines Drive.", " Alternatively through your Google account, in a hidden app area of your Drive."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -73,11 +71,10 @@ fun AutoBackupSection(viewModel: AutoBackupViewModel = appViewModel()) {
                 if (connectDrive != null) OutlinedButton(enabled = !busy, onClick = { connectDrive(false) }) { Text(tr("Mit Google Drive verbinden", "Connect to Google Drive")) }
             }
         } else {
-            ListItem(
-                headlineContent = { Text(if (config.folderUri == DRIVE_TARGET) tr("Sicherungsziel", "Backup destination") else tr("Sicherungsordner", "Backup folder")) },
-                supportingContent = { Text(config.folderLabel ?: config.folderUri.orEmpty()) },
-                modifier = Modifier.clickable(enabled = !busy) { if (config.folderUri == DRIVE_TARGET) connectDrive?.invoke(false) else pickFolder() },
-            )
+            Column(Modifier.fillMaxWidth().clickable(enabled = !busy) { if (config.folderUri == DRIVE_TARGET) connectDrive?.invoke(false) else pickFolder() }) {
+                Text(if (config.folderUri == DRIVE_TARGET) tr("Sicherungsziel", "Backup destination") else tr("Sicherungsordner", "Backup folder"), style = MaterialTheme.typography.bodyLarge)
+                Text(config.folderLabel ?: config.folderUri.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Text(tr("Intervall", "Interval"), style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BackupInterval.entries.forEach { i ->

@@ -8,6 +8,7 @@ import de.gymtracker.ui.common.rememberOpenFile
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Remove
 import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -43,6 +45,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import de.gymtracker.ui.common.stringResource
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import de.gymtracker.ui.common.AppCard
 import androidx.compose.ui.unit.dp
 import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.shared.resources.*
@@ -55,7 +59,7 @@ import de.gymtracker.data.settings.StartArea
 /** Unterseite der Einstellungen: Leiste mit Zurück-Pfeil, scrollbarer Inhalt. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SettingsPage(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
+internal fun SettingsPage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -64,57 +68,62 @@ internal fun SettingsPage(title: String, onBack: () -> Unit, content: @Composabl
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             content()
-            androidx.compose.foundation.layout.Spacer(Modifier.padding(bottom = 16.dp))
         }
     }
 }
 
-/** Start der App und Gewichtseinheit. */
+/** Karte einer Einstellungsseite: Titel, optional eine kurze Zeile, darunter der Inhalt mit gleichmäßigem Abstand. */
+@Composable
+internal fun SettingsCard(title: String, description: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    AppCard(Modifier.fillMaxWidth(), animateSize = false) {
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        if (description != null) {
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+        }
+        Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+    }
+}
+
+/** Start der App, Sprache und Gewichtseinheit. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GeneralSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appViewModel()) {
     val settings by viewModel.settings.collectAsState()
     SettingsPage(tr("Allgemein und Einheit", "General and unit"), onBack) {
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(tr("Beim Öffnen zeigen", "Show when opening"), style = MaterialTheme.typography.bodyLarge)
+        SettingsCard(
+            tr("Beim Öffnen zeigen", "Show when opening"),
+            tr("Läuft gerade ein Training, öffnet die App immer das Workout.", "If a workout is running, the app always opens the workout."),
+        ) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StartArea.entries.forEach { a ->
                     de.gymtracker.ui.common.StickFilterChip(selected = settings.startArea == a, onClick = { viewModel.setStartArea(a) }, label = { Text(a.label) })
                 }
             }
-            Text(
-                tr("Läuft gerade ein Training, öffnet die App immer das Workout.", "If a workout is running, the app always opens the workout."),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
-        SectionTitle(tr("Sprache / Language", "Sprache / Language"))
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LanguageChoice()
-            Text(
-                "Gilt für die ganze App. Beim Wechsel startet Stickpump neu. / Applies to the whole app. Stickpump restarts when you switch.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        SectionTitle(tr("Einheit", "Unit"))
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SettingsCard(
+            "Sprache / Language",
+            "Gilt für die ganze App, Stickpump startet beim Wechsel neu. / Applies to the whole app, Stickpump restarts when you switch.",
+        ) { LanguageChoice() }
+        SettingsCard(
+            tr("Einheit", "Unit"),
+            tr("Gespeichert wird immer in kg, die Einheit ändert nur Anzeige und Eingabe.", "Data is always stored in kg; the unit only changes display and input."),
+        ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 WeightUnit.entries.forEach { u ->
                     de.gymtracker.ui.common.StickFilterChip(selected = settings.unit == u, onClick = { viewModel.setUnit(u) }, label = { Text(u.symbol) })
                 }
             }
             Text(
-                tr("Gespeichert wird immer in kg, die Einheit ändert nur Anzeige und Eingabe. ", "Data is always stored in kg; the unit only changes display and input. ") +
-                    tr("Gym-Profile (Stange, Scheiben, Hanteln, Stapel) werden dann ebenfalls in lb angezeigt; ", "Gym profiles (bar, plates, dumbbells, stacks) are then also shown in lb; ") +
-                    tr("gerundet wird auf halbe Pfund. Bei lb am besten die Gym-Profile einmal in lb neu eingeben.", "values are rounded to half pounds. With lb it is best to re-enter the gym profiles in lb once."),
+                tr("Bei lb zeigen auch die Gym-Profile Pfund (gerundet auf halbe Pfund). Am besten gibst du sie einmal in lb neu ein.", "With lb the gym profiles also show pounds (rounded to half pounds). It is best to re-enter them in lb once."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-
     }
 }
 
@@ -123,42 +132,35 @@ fun GeneralSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = app
 fun TrainingSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appViewModel()) {
     val settings by viewModel.settings.collectAsState()
     SettingsPage(tr("Training und Timer", "Workout and timer"), onBack) {
-        SectionTitle(tr("Anzeige im Training", "Display during workouts"))
-        ListItem(
-            headlineContent = { Text(tr("RIR anzeigen", "Show RIR")) },
-            supportingContent = { Text(tr("Wiederholungen in Reserve im Training und in Plänen", "Reps in reserve in workouts and plans")) },
-            trailingContent = { de.gymtracker.ui.common.StickSwitch(checked = settings.showRir, onCheckedChange = viewModel::setShowRir) },
-        )
-        ListItem(
-            headlineContent = { Text(tr("Pausenzeiten in Plänen anzeigen", "Show rest times in plans")) },
-            trailingContent = { de.gymtracker.ui.common.StickSwitch(checked = settings.showRestTimes, onCheckedChange = viewModel::setShowRestTimes) },
-        )
-
-
-        SectionTitle(tr("Pausentimer", "Rest timer"))
-        Text(
+        SettingsCard(tr("Anzeige im Training", "Display during workouts")) {
+            SwitchRow(
+                tr("RIR anzeigen", "Show RIR"),
+                tr("Wiederholungen in Reserve im Training und in Plänen", "Reps in reserve in workouts and plans"),
+                settings.showRir, viewModel::setShowRir,
+            )
+            SwitchRow(tr("Pausenzeiten in Plänen anzeigen", "Show rest times in plans"), null, settings.showRestTimes, viewModel::setShowRestTimes)
+        }
+        SettingsCard(
+            tr("Pausentimer", "Rest timer"),
             tr("Pausen sind in jedem Training zuerst aus. Einschalten über den Timer oben im Training.", "Rests are off at the start of every workout. Switch them on with the timer at the top of the workout."),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
-        Stepper(
-            label = tr("Standardpause", "Default rest"),
-            value = formatSeconds(settings.restSeconds),
-            onMinus = { viewModel.setRestSeconds(settings.restSeconds - REST_STEP) },
-            onPlus = { viewModel.setRestSeconds(settings.restSeconds + REST_STEP) },
-            minusEnabled = settings.restSeconds > AppSettings.REST_RANGE.first,
-            plusEnabled = settings.restSeconds < AppSettings.REST_RANGE.last,
-        )
-        Stepper(
-            label = tr("Pause nach Aufwärmsätzen", "Rest after warm-up sets"),
-            value = formatSeconds(settings.warmupRestSeconds),
-            onMinus = { viewModel.setWarmupRestSeconds(settings.warmupRestSeconds - REST_STEP) },
-            onPlus = { viewModel.setWarmupRestSeconds(settings.warmupRestSeconds + REST_STEP) },
-            minusEnabled = settings.warmupRestSeconds > AppSettings.REST_RANGE.first,
-            plusEnabled = settings.warmupRestSeconds < AppSettings.REST_RANGE.last,
-        )
-
+        ) {
+            Stepper(
+                label = tr("Standardpause", "Default rest"),
+                value = formatSeconds(settings.restSeconds),
+                onMinus = { viewModel.setRestSeconds(settings.restSeconds - REST_STEP) },
+                onPlus = { viewModel.setRestSeconds(settings.restSeconds + REST_STEP) },
+                minusEnabled = settings.restSeconds > AppSettings.REST_RANGE.first,
+                plusEnabled = settings.restSeconds < AppSettings.REST_RANGE.last,
+            )
+            Stepper(
+                label = tr("Pause nach Aufwärmsätzen", "Rest after warm-up sets"),
+                value = formatSeconds(settings.warmupRestSeconds),
+                onMinus = { viewModel.setWarmupRestSeconds(settings.warmupRestSeconds - REST_STEP) },
+                onPlus = { viewModel.setWarmupRestSeconds(settings.warmupRestSeconds + REST_STEP) },
+                minusEnabled = settings.warmupRestSeconds > AppSettings.REST_RANGE.first,
+                plusEnabled = settings.warmupRestSeconds < AppSettings.REST_RANGE.last,
+            )
+        }
     }
 }
 
@@ -167,31 +169,38 @@ fun TrainingSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = ap
 fun VolumeSettingsScreen(onBack: () -> Unit, onOpenLandmarks: () -> Unit, viewModel: SettingsViewModel = appViewModel()) {
     val settings by viewModel.settings.collectAsState()
     SettingsPage(tr("Volumen", "Volume"), onBack) {
-        Stepper(
-            label = tr("Gewicht von Nebenmuskeln", "Weight of secondary muscles"),
-            value = NumberInput.formatWeight(settings.secondaryWeight).localDecimal(),
-            onMinus = { viewModel.setSecondaryWeight(settings.secondaryWeight - SECONDARY_STEP) },
-            onPlus = { viewModel.setSecondaryWeight(settings.secondaryWeight + SECONDARY_STEP) },
-            minusEnabled = settings.secondaryWeight > AppSettings.SECONDARY_RANGE.start,
-            plusEnabled = settings.secondaryWeight < AppSettings.SECONDARY_RANGE.endInclusive,
-        )
-        Text(
+        SettingsCard(
+            tr("Nebenmuskeln", "Secondary muscles"),
             tr("Ein Satz zählt für den Hauptmuskel 1, für Nebenmuskeln mit diesem Faktor. Gilt rückwirkend für die Auswertung.", "A set counts 1 for the main muscle and with this factor for secondary muscles. Applies retroactively to the analysis."),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp),
+        ) {
+            Stepper(
+                label = tr("Faktor", "Factor"),
+                value = NumberInput.formatWeight(settings.secondaryWeight).localDecimal(),
+                onMinus = { viewModel.setSecondaryWeight(settings.secondaryWeight - SECONDARY_STEP) },
+                onPlus = { viewModel.setSecondaryWeight(settings.secondaryWeight + SECONDARY_STEP) },
+                minusEnabled = settings.secondaryWeight > AppSettings.SECONDARY_RANGE.start,
+                plusEnabled = settings.secondaryWeight < AppSettings.SECONDARY_RANGE.endInclusive,
+            )
+        }
+        SettingsEntry(
+            Icons.Filled.BarChart,
+            tr("Volumen-Richtwerte", "Volume guidelines"),
+            if (settings.landmarkOverrides.isEmpty()) tr("MV, MEV, MAV, MRV je Muskel (Standardwerte)", "MV, MEV, MAV, MRV per muscle (defaults)")
+            else tr("${settings.landmarkOverrides.size} Muskeln angepasst", "${settings.landmarkOverrides.size} muscles customized"),
+            onOpenLandmarks,
         )
-        ListItem(
-            headlineContent = { Text(tr("Volumen-Richtwerte", "Volume guidelines")) },
-            supportingContent = {
-                Text(
-                    if (settings.landmarkOverrides.isEmpty()) tr("MV, MEV, MAV, MRV je Muskel (Standardwerte)", "MV, MEV, MAV, MRV per muscle (defaults)")
-                    else tr("${settings.landmarkOverrides.size} Muskeln angepasst", "${settings.landmarkOverrides.size} muscles customized"),
-                )
-            },
-            modifier = Modifier.clickable(onClick = onOpenLandmarks),
-        )
+    }
+}
 
+/** Zeile mit Titel, optionaler Erklärung und Schalter. */
+@Composable
+internal fun SwitchRow(title: String, description: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (description != null) Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        de.gymtracker.ui.common.StickSwitch(checked = checked, onCheckedChange = onChange)
     }
 }
 
@@ -208,57 +217,37 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
     var showCsvInfo by remember { mutableStateOf(false) }
 
     SettingsPage(tr("Daten und Sicherung", "Data and backup"), onBack) {
-        SectionTitle(tr("Manuelle Sicherung", "Manual backup"))
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                tr("Die Sicherung enthält alle Trainings, Pläne, eigene Übungen, Gym-Profile und Einstellungen in einer ZIP-Datei. ", "The backup contains all workouts, plans, custom exercises, gym profiles and settings in one ZIP file. ") +
-                    tr("Verlinkte eigene Bilder und Videos sind nicht enthalten.", "Linked custom images and videos are not included."),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        val working = backup is BackupUi.Working
+        SettingsCard(
+            tr("Sicherung", "Backup"),
+            tr("Alles in einer ZIP-Datei: Trainings, Pläne, Übungen, Gym-Profile, Einstellungen. Verlinkte Bilder und Videos fehlen.", "Everything in one ZIP file: workouts, plans, exercises, gym profiles, settings. Linked images and videos are not included."),
+        ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(
-                    enabled = backup !is BackupUi.Working,
-                    onClick = { createBackup("Stickpump-Sicherung-${today()}.zip") },
-                ) { Text(tr("Sicherung erstellen", "Create backup")) }
-                OutlinedButton(
-                    enabled = backup !is BackupUi.Working,
-                    onClick = { confirmRestore = true },
-                ) { Text(tr("Wiederherstellen", "Restore")) }
+                OutlinedButton(enabled = !working, onClick = { createBackup("Stickpump-Sicherung-${today()}.zip") }) { Text(tr("Sicherung erstellen", "Create backup")) }
+                OutlinedButton(enabled = !working, onClick = { confirmRestore = true }) { Text(tr("Wiederherstellen", "Restore")) }
             }
-            if (backup is BackupUi.Working) Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (working) Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator()
                 Text(tr("Wird verarbeitet …", "Working …"), style = MaterialTheme.typography.bodyMedium)
             }
-            Text(
-                tr("CSV: der ganze Verlauf als Tabelle (ein Satz pro Zeile, Gewicht in kg). Importieren kannst du Exporte aus Strong und Hevy.", "CSV: the whole history as a table (one set per row, weight in kg). You can import exports from Strong and Hevy."),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        }
+        SettingsCard(
+            tr("Verlauf als CSV", "History as CSV"),
+            tr("Ein Satz pro Zeile, Gewicht in kg. Import aus Strong und Hevy.", "One set per row, weight in kg. Import from Strong and Hevy."),
+        ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(
-                    enabled = backup !is BackupUi.Working,
-                    onClick = { createCsv("Stickpump-Verlauf-${today()}.csv") },
-                ) { Text(tr("Als CSV exportieren", "Export as CSV")) }
-                OutlinedButton(
-                    enabled = backup !is BackupUi.Working,
-                    onClick = { showCsvInfo = true },
-                ) { Text(tr("CSV importieren", "Import CSV")) }
+                OutlinedButton(enabled = !working, onClick = { createCsv("Stickpump-Verlauf-${today()}.csv") }) { Text(tr("Exportieren", "Export")) }
+                OutlinedButton(enabled = !working, onClick = { showCsvInfo = true }) { Text(tr("Importieren", "Import")) }
             }
         }
-
         val reminder = LocalAppGraph.current.backupReminder
         if (reminder != null) {
-            SectionTitle(tr("Erinnerung an die Sicherung", "Backup reminder"))
-            BackupReminderSection(reminder)
+            SettingsCard(tr("Erinnerung an die Sicherung", "Backup reminder")) { BackupReminderSection(reminder) }
         } else {
-            SectionTitle(tr("Automatische Sicherung", "Automatic backup"))
-            AutoBackupSection()
+            SettingsCard(tr("Automatische Sicherung", "Automatic backup")) { AutoBackupSection() }
         }
-
         if (platform.hasHealth) {
-            SectionTitle(platform.healthService)
-            HealthSection()
+            SettingsCard(platform.healthService) { HealthSection() }
         }
     }
 
@@ -320,6 +309,6 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
 fun HealthSettingsScreen(onBack: () -> Unit) {
     val platform = LocalAppGraph.current.platform
     SettingsPage(platform.healthService, onBack) {
-        HealthSection()
+        SettingsCard(platform.healthService) { HealthSection() }
     }
 }
