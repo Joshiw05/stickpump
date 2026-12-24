@@ -7,8 +7,11 @@ kotlin {
     jvm()
     iosArm64()
     iosSimulatorArm64()
-    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
-    wasmJs { nodejs() }
+    // Nur im eigenen Bau der Web-App (web/settings.gradle.kts), sonst lädt jeder Android-Bau die Web-Werkzeuge mit.
+    if (rootProject.name == "stickpump-web") {
+        @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+        wasmJs { nodejs() }
+    }
 
     sourceSets {
         commonMain.dependencies {

@@ -2,7 +2,7 @@
 """Baut die Lebensmitteldatenbank der Web-App aus app/src/main/assets/foods.db.
 
 SQLite im Browser kennt FTS4 nicht, deshalb bekommt die Kopie einen FTS5-Index. Die Tabelle muss genau so heißen und aussehen,
-wie Room 3 sie aus `FoodDatabase` erwartet (siehe `:web`, Task `sharedForWeb`). Das Ergebnis ist gzip-komprimiert und heißt .bin,
+wie Room 3 sie aus `FoodDatabase` erwartet (siehe web/build.gradle.kts, Task `sharedForWeb`). Das Ergebnis ist gzip-komprimiert und heißt .bin,
 damit kein Server es unterwegs auspackt.
 
 Aufruf: build_foods_web.py <foods.db> <foods.bin>

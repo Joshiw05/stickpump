@@ -21,6 +21,21 @@ if (view) {
   view.addEventListener('resize', fit);
 }
 
+/*
+ * Zwei Lücken von Compose 1.12 im Browser, beide laufen über setAttribute:
+ * - inputmode="number" gibt es nicht, das iPhone zeigt dann Buchstaben statt Ziffern.
+ * - Hat ein Knopf Text und ein beschriftetes Symbol, ersetzt die Beschriftung für VoiceOver den Text ("gewählt" statt "Halten, gewählt").
+ */
+const setAttribute = Element.prototype.setAttribute;
+Element.prototype.setAttribute = function (name, value) {
+  if (name === 'inputmode' && value === 'number') value = 'numeric';
+  if (name === 'aria-label' && value && this.style?.whiteSpace === 'pre') {
+    const text = [...this.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.data);
+    value = [...text, value].join(', ');
+  }
+  return setAttribute.call(this, name, value);
+};
+
 function fail(text) {
   start.hidden = false;
   status.className = 'error';

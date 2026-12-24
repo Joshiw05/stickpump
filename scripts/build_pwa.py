@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stellt die Web-App zusammen: web/build/pwa/ und web/build/Stickpump-PWA-<Version>.zip.
 
-Vorher: gradle :web:wasmJsBrowserDistribution
+Vorher: gradle -p web wasmJsBrowserDistribution
 Das ZIP enthält die Dateien direkt für das Startverzeichnis von app.stickpump.de.
 
 Aufruf: build_pwa.py [Ordner der fertigen Web-Dateien]
@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "web/build/dist/wasmJs/productionExecutable"
 OUT = ROOT / "web/build/pwa"
-NPM = ROOT / "build/wasm/node_modules"
+NPM = ROOT / "web/build/wasm/node_modules"
 ASSETS = ROOT / "app/src/main/assets"
 SKIP = {".map", ".txt"}
 

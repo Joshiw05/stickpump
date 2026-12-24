@@ -130,7 +130,7 @@ jobs:
         run: |
           set -euo pipefail
           [ -d web ] || exit 0
-          gradle --no-daemon :web:wasmJsBrowserDistribution
+          gradle --no-daemon -p web wasmJsBrowserDistribution
           python3 scripts/build_pwa.py
           gh release upload "v${{ matrix.version }}" web/build/Stickpump-PWA-*.zip --clobber
   label:
