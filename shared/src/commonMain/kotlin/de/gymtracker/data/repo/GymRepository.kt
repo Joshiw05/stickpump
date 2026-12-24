@@ -1,5 +1,6 @@
 package de.gymtracker.data.repo
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.data.db.withTransaction
 import de.gymtracker.core.gym.GymLoadSpec
 import de.gymtracker.core.gym.StackSpec
@@ -34,7 +35,7 @@ class GymRepository(
     /** Stellt sicher, dass es mindestens ein Profil gibt und genau eines Standard ist. */
     suspend fun ensureDefault(): GymProfileWithStacks = db.withTransaction {
         if (dao.count() == 0) {
-            dao.insert(GymProfileEntity(name = "Mein Gym", equipment = Equipment.entries.toSet(), isDefault = true))
+            dao.insert(GymProfileEntity(name = tr("Mein Gym", "My gym"), equipment = Equipment.entries.toSet(), isDefault = true))
         } else if (dao.getDefault() == null) {
             dao.firstId()?.let { dao.setDefault(it) }
         }
@@ -60,7 +61,7 @@ class GymRepository(
 
     /** Legt einen Stapel an (id == 0) oder aktualisiert ihn. Pro Profil und Übung gibt es höchstens einen. */
     suspend fun saveStack(stack: MachineStackEntity): Long = db.withTransaction {
-        require(stack.stepKg > 0 && stack.maxKg >= stack.minKg) { "Ungültiger Gewichtsstapel" }
+        require(stack.stepKg > 0 && stack.maxKg >= stack.minKg) { tr("Ungültiger Gewichtsstapel", "Invalid weight stack") }
         val existing = stack.exerciseId?.let { dao.stackFor(stack.gymProfileId, it) }
         when {
             stack.id != 0L -> { dao.updateStack(stack); stack.id }

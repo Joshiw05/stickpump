@@ -2,6 +2,7 @@
 
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.BackHandler
 import de.gymtracker.ui.common.LocalWeightUnit
@@ -163,7 +164,7 @@ Box(Modifier.animateItem()) {
                 Card(Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(log.activity, style = MaterialTheme.typography.titleMedium)
+                            Text(CardioMath.label(log.activity), style = MaterialTheme.typography.titleMedium)
                             Text(CardioMath.summary(log.activity, log.durationSeconds, log.distanceMeters))
                         }
                         IconButton(onClick = { viewModel.deleteCardio(log) }) { Icon(Icons.Filled.Delete, stringResource(Res.string.set_delete)) }
@@ -225,7 +226,7 @@ private fun EditSetRow(set: LoggedSetEntity, label: String, onChange: (LoggedSet
         OutlinedTextField(
             value = reps,
             onValueChange = { reps = it.filter(Char::isDigit); onChange(current()) },
-            label = { Text("Wdh.") },
+            label = { Text(tr("Wdh.", "Reps")) },
             modifier = Modifier.weight(1f),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

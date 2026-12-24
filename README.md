@@ -2,6 +2,7 @@
 
 Private, offline-first App für Android, iPhone und Wear-OS-Uhren zum Tracken von Krafttraining (Kraft und Muskelaufbau) und Ernährung.
 Kein Backend, kein Account, keine Cloud: Alle Daten bleiben auf dem Gerät.
+Die App gibt es auf Deutsch und Englisch (Auswahl im Onboarding und in den Einstellungen).
 
 > **Mit Claude entwickelt:** Die komplette App (Code, Tests, Dokumentation, Build- und Release-Pipeline) wird vollständig mit [Claude](https://claude.ai) von Anthropic entwickelt.
 

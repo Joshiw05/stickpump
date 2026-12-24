@@ -2,6 +2,7 @@ package de.gymtracker
 
 import android.app.Application
 import androidx.work.Configuration
+import de.gymtracker.data.settings.applyStartupLanguage
 import de.gymtracker.data.watch.openOnWear
 import de.gymtracker.data.watch.sendToWear
 import kotlinx.coroutines.CoroutineScope
@@ -20,6 +21,7 @@ class GymTrackerApp : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        applyStartupLanguage(this)
         graph.start(appScope)
         graph.refresh(appScope)
         appScope.launch { graph.watch.sendToWear(this@GymTrackerApp) }

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -52,13 +53,13 @@ fun NutritionNav() {
                         selected = route == TODAY,
                         onClick = { nav.popBackStack(TODAY, inclusive = false) },
                         icon = { Icon(Icons.Filled.WbSunny, contentDescription = null) },
-                        label = { Text("Heute") },
+                        label = { Text(tr("Heute", "Today")) },
                     )
                     Box(Modifier.weight(1f).align(Alignment.CenterVertically), contentAlignment = Alignment.Center) {
                         FilledIconButton(
                             onClick = { add(today(), Meal.forHour(Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour)) },
                             modifier = Modifier.size(56.dp),
-                        ) { Icon(Icons.Filled.Add, contentDescription = "Lebensmittel eintragen", modifier = Modifier.size(30.dp)) }
+                        ) { Icon(Icons.Filled.Add, contentDescription = tr("Lebensmittel eintragen", "Log food"), modifier = Modifier.size(30.dp)) }
                     }
                     NavigationBarItem(
                         selected = route == COACH,

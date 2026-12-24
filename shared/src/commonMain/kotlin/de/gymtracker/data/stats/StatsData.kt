@@ -1,5 +1,6 @@
 package de.gymtracker.data.stats
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.data.KeyValueStore
 import de.gymtracker.data.array
 import de.gymtracker.data.arrayOrNull
@@ -77,7 +78,7 @@ class ProfileStore(private val prefs: KeyValueStore) {
     var bodyWeightKg: Double
         get() = prefs.getFloat(KEY_WEIGHT, DEFAULT_WEIGHT.toFloat()).toDouble()
         set(value) {
-            require(value in MIN_WEIGHT..MAX_WEIGHT) { "Körpergewicht außerhalb von $MIN_WEIGHT–$MAX_WEIGHT kg" }
+            require(value in MIN_WEIGHT..MAX_WEIGHT) { tr("Körpergewicht außerhalb von $MIN_WEIGHT–$MAX_WEIGHT kg", "Body weight outside $MIN_WEIGHT–$MAX_WEIGHT kg") }
             // Manuelle Eingabe: merkt sich Zeitpunkt und Quelle, damit eine ältere Health-Connect-Messung sie nicht überschreibt.
             prefs.edit {
                 putFloat(KEY_WEIGHT, value.toFloat())
@@ -110,14 +111,14 @@ class ProfileStore(private val prefs: KeyValueStore) {
     var heightCm: Double?
         get() = prefs.getFloat(KEY_HEIGHT, 0f).toDouble().takeIf { it in EnergyProfile.HEIGHT_RANGE_CM }
         set(value) {
-            require(value != null && value in EnergyProfile.HEIGHT_RANGE_CM) { "Größe außerhalb von ${EnergyProfile.HEIGHT_RANGE_CM} cm" }
+            require(value != null && value in EnergyProfile.HEIGHT_RANGE_CM) { tr("Größe außerhalb von ${EnergyProfile.HEIGHT_RANGE_CM} cm", "Height outside ${EnergyProfile.HEIGHT_RANGE_CM} cm") }
             prefs.edit { putFloat(KEY_HEIGHT, value.toFloat()) }
         }
 
     var birthYear: Int?
         get() = prefs.getInt(KEY_BIRTH_YEAR, 0).takeIf { it > 0 }
         set(value) {
-            require(value != null && today().year - value in EnergyProfile.AGE_RANGE) { "Alter außerhalb von ${EnergyProfile.AGE_RANGE}" }
+            require(value != null && today().year - value in EnergyProfile.AGE_RANGE) { tr("Alter außerhalb von ${EnergyProfile.AGE_RANGE}", "Age outside ${EnergyProfile.AGE_RANGE}") }
             prefs.edit { putInt(KEY_BIRTH_YEAR, value) }
         }
 
@@ -129,7 +130,7 @@ class ProfileStore(private val prefs: KeyValueStore) {
     var trainingsPerWeek: Int?
         get() = prefs.getInt(KEY_TRAININGS, -1).takeIf { it in EnergyNeeds.TRAININGS_PER_WEEK }
         set(value) {
-            require(value != null && value in EnergyNeeds.TRAININGS_PER_WEEK) { "Trainings pro Woche außerhalb von ${EnergyNeeds.TRAININGS_PER_WEEK}" }
+            require(value != null && value in EnergyNeeds.TRAININGS_PER_WEEK) { tr("Trainings pro Woche außerhalb von ${EnergyNeeds.TRAININGS_PER_WEEK}", "Workouts per week outside ${EnergyNeeds.TRAININGS_PER_WEEK}") }
             prefs.edit { putInt(KEY_TRAININGS, value) }
         }
 

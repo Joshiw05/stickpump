@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -142,11 +143,11 @@ fun ExerciseStrip(
                     .width(64.dp)
                     .semantics(mergeDescendants = true) {
                         contentDescription = ex.exercise.name +
-                            (group?.let { ", Supersatz " + WorkoutMarks.supersetLetter(it) } ?: "") +
-                            if (done) ", erledigt" else ""
+                            (group?.let { tr(", Supersatz ", ", superset ") + WorkoutMarks.supersetLetter(it) } ?: "") +
+                            if (done) tr(", erledigt", ", done") else ""
                         selected = active
                     }
-                    .clickable(onClickLabel = "Übung anzeigen") { onSelect(id) },
+                    .clickable(onClickLabel = tr("Übung anzeigen", "Show exercise")) { onSelect(id) },
             ) {
                 Box(
                     Modifier

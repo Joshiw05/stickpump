@@ -14,8 +14,8 @@ android {
         applicationId = "de.gymtracker"
         minSdk = 26
         targetSdk = 35
-        versionCode = 36
-        versionName = "4.5.0-beta"
+        versionCode = 37
+        versionName = "4.6.0-beta"
     }
 
     // Signaturschlüssel liegen bewusst NICHT im Repository. Pfad zur Datei mit storeFile, storePassword,
@@ -63,6 +63,8 @@ android {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
             it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+            // Enum-Beschriftungen entstehen einmal pro JVM in der Sprache des Starts: Der englische Bildertest läuft darum allein (-PonlyEnglish).
+            if (project.hasProperty("onlyEnglish")) it.filter.includeTestsMatching("*EnglishRenderTest") else it.filter.excludeTestsMatching("*EnglishRenderTest")
         }
     }
 

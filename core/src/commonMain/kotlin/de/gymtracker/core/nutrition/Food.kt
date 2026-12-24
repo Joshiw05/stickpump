@@ -1,7 +1,9 @@
 package de.gymtracker.core.nutrition
 
+import de.gymtracker.core.i18n.tr
+
 enum class Meal(val label: String) {
-    BREAKFAST("Frühstück"), LUNCH("Mittagessen"), DINNER("Abendessen"), SNACK("Snacks");
+    BREAKFAST(tr("Frühstück", "Breakfast")), LUNCH(tr("Mittagessen", "Lunch")), DINNER(tr("Abendessen", "Dinner")), SNACK(tr("Snacks", "Snacks"));
 
     companion object {
         /** Naheliegende Mahlzeit zur Uhrzeit, Vorauswahl beim zentralen Plus. */
@@ -25,9 +27,9 @@ data class Nutrients(val kcal: Double = 0.0, val proteinG: Double = 0.0, val car
     fun problemPer100(): String? {
         val all = listOf(kcal, proteinG, carbsG, fatG)
         return when {
-            all.any { !it.isFinite() || it < 0 } -> "Nährwerte dürfen nicht negativ sein."
-            kcal > MAX_KCAL_PER_100 -> "Mehr als $MAX_KCAL_PER_100 kcal pro 100 g sind nicht möglich."
-            proteinG + carbsG + fatG > MAX_MACROS_PER_100 -> "Eiweiß, Kohlenhydrate und Fett ergeben zusammen mehr als 100 g."
+            all.any { !it.isFinite() || it < 0 } -> tr("Nährwerte dürfen nicht negativ sein.", "Nutrition values must not be negative.")
+            kcal > MAX_KCAL_PER_100 -> tr("Mehr als $MAX_KCAL_PER_100 kcal pro 100 g sind nicht möglich.", "More than $MAX_KCAL_PER_100 kcal per 100 g is not possible.")
+            proteinG + carbsG + fatG > MAX_MACROS_PER_100 -> tr("Eiweiß, Kohlenhydrate und Fett ergeben zusammen mehr als 100 g.", "Protein, carbohydrates and fat add up to more than 100 g.")
             else -> null
         }
     }

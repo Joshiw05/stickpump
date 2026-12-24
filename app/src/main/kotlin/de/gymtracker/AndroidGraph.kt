@@ -1,5 +1,6 @@
 package de.gymtracker
 
+import de.gymtracker.core.i18n.tr
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -88,8 +89,8 @@ class AndroidGraph(private val context: Context) : AppGraph() {
         }
         override val healthService = HEALTH_CONNECT
         override val healthRevokePath = HEALTH_CONNECT_REVOKE
-        override val healthMissingHint = "Du kannst es später aus dem Play Store installieren und in den Einstellungen verbinden."
-        override val folderExamples = "Google Drive, Nextcloud, OneDrive oder ein Syncthing-Ordner"
+        override val healthMissingHint = tr("Du kannst es später aus dem Play Store installieren und in den Einstellungen verbinden.", "You can install it from the Play Store later and connect it in Settings.")
+        override val folderExamples = tr("Google Drive, Nextcloud, OneDrive oder ein Syncthing-Ordner", "Google Drive, Nextcloud, OneDrive or a Syncthing folder")
         override val updater by lazy { UpdateManager(context) }
 
         // FEATURE_CAMERA heißt: Es gibt eine Kamera auf der Rückseite.

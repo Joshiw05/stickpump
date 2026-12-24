@@ -2,6 +2,7 @@
 
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -160,7 +161,7 @@ fun NutritionSetupScreen(onCancel: () -> Unit, onDone: () -> Unit = {}, viewMode
         val f = form ?: return@Surface
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = ::back) { Text(if (page == 0) "Abbrechen" else "Zurück") }
+                TextButton(onClick = ::back) { Text(if (page == 0) tr("Abbrechen", "Cancel") else tr("Zurück", "Back")) }
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) { PageDots(page, PAGES) }
             }
             AnimatedContent(
@@ -183,7 +184,7 @@ fun NutritionSetupScreen(onCancel: () -> Unit, onDone: () -> Unit = {}, viewMode
                 onClick = { if (page == PAGES - 1) viewModel.finish(onDone) else page += 1 },
                 enabled = NutritionStep.entries[page].canAdvance(f, preview),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            ) { Text(if (page == PAGES - 1) "Los geht's" else "Weiter") }
+            ) { Text(if (page == PAGES - 1) tr("Los geht's", "Let's go") else tr("Weiter", "Continue")) }
         }
     }
 }
@@ -194,7 +195,7 @@ private fun PageTitle(text: String) =
 
 @Composable
 private fun GoalPage(f: NutritionSetup, update: ((NutritionSetup) -> NutritionSetup) -> Unit) {
-    PageTitle("Was ist dein Ziel?")
+    PageTitle(tr("Was ist dein Ziel?", "What is your goal?"))
     listOf(PhaseType.CUT, PhaseType.MAINTAIN, PhaseType.BULK).forEach { g ->
         ChoiceCard(g.nutritionLabel, g.nutritionHint, selected = f.goal == g, onClick = { update { it.copy(goal = g) } })
     }
@@ -210,30 +211,30 @@ private fun BodyPage(f: NutritionSetup, update: ((NutritionSetup) -> NutritionSe
     val weightKnown = remember { f.weightKg != null }
     val thisYear = remember { today().year }
 
-    PageTitle("Über dich")
+    PageTitle(tr("Über dich", "About you"))
     Text(
-        "Daraus berechne ich deinen Kalorienbedarf. Alles bleibt auf deinem Gerät.",
+        tr("Daraus berechne ich deinen Kalorienbedarf. Alles bleibt auf deinem Gerät.", "From that I calculate your calorie need. Everything stays on your device."),
         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    NumberField("Größe (cm)", height, f.heightCm?.let { it in EnergyProfile.HEIGHT_RANGE_CM } == true, "Zwischen 120 und 230 cm") { t ->
+    NumberField(tr("Größe (cm)", "Height (cm)"), height, f.heightCm?.let { it in EnergyProfile.HEIGHT_RANGE_CM } == true, tr("Zwischen 120 und 230 cm", "Between 120 and 230 cm")) { t ->
         height = t
         update { it.copy(heightCm = NumberInput.parseWeight(t)) }
     }
     NumberField(
-        "Gewicht (${unit.symbol})", weight, f.weightKg?.let { it in EnergyProfile.WEIGHT_RANGE_KG } == true,
-        "Zwischen ${unit.display(30.0)} und ${unit.display(300.0)} ${unit.symbol}", hint = if (weightKnown) "Aus deinen Daten übernommen" else null,
+        tr("Gewicht (${unit.symbol})", "Weight (${unit.symbol})"), weight, f.weightKg?.let { it in EnergyProfile.WEIGHT_RANGE_KG } == true,
+        tr("Zwischen ${unit.display(30.0)} und ${unit.display(300.0)} ${unit.symbol}", "Between ${unit.display(30.0)} and ${unit.display(300.0)} ${unit.symbol}"), hint = if (weightKnown) tr("Aus deinen Daten übernommen", "Taken from your data") else null,
     ) { t ->
         weight = t
         update { it.copy(weightKg = unit.parse(t)) }
     }
     val years = thisYear - EnergyProfile.AGE_RANGE.last..thisYear - EnergyProfile.AGE_RANGE.first
-    NumberField("Geburtsjahr", year, f.birthYear?.let { it in years } == true, "Zwischen ${years.first} und ${years.last}", decimal = false, last = true) { t ->
+    NumberField(tr("Geburtsjahr", "Birth year"), year, f.birthYear?.let { it in years } == true, tr("Zwischen ${years.first} und ${years.last}", "Between ${years.first} and ${years.last}"), decimal = false, last = true) { t ->
         year = t
         update { it.copy(birthYear = t.trim().toIntOrNull()) }
     }
-    Text("Referenz für die Formel", style = MaterialTheme.typography.titleSmall)
+    Text(tr("Referenz für die Formel", "Reference for the formula"), style = MaterialTheme.typography.titleSmall)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(Sex.MALE to "Mann", Sex.FEMALE to "Frau").forEach { (s, label) ->
+        listOf(Sex.MALE to tr("Mann", "Male"), Sex.FEMALE to tr("Frau", "Female")).forEach { (s, label) ->
             StickFilterChip(selected = f.sex == s, onClick = { update { it.copy(sex = s) } }, label = { Text(label) })
         }
     }
@@ -269,15 +270,15 @@ private fun NumberField(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActivityPage(f: NutritionSetup, update: ((NutritionSetup) -> NutritionSetup) -> Unit) {
-    PageTitle("Wie aktiv ist dein Alltag?")
+    PageTitle(tr("Wie aktiv ist dein Alltag?", "How active is your daily life?"))
     Text(
-        "Ohne Krafttraining, das zählt unten extra.",
+        tr("Ohne Krafttraining, das zählt unten extra.", "Without strength training, that counts separately below."),
         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     ActivityLevel.entries.forEach { a ->
         ChoiceCard(a.label, a.hint, selected = f.activity == a, onClick = { update { it.copy(activity = a) } })
     }
-    Text("Krafttrainings pro Woche", style = MaterialTheme.typography.titleSmall)
+    Text(tr("Krafttrainings pro Woche", "Strength workouts per week"), style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         EnergyNeeds.TRAININGS_PER_WEEK.forEach { n ->
             StickFilterChip(selected = f.trainingsPerWeek == n, onClick = { update { it.copy(trainingsPerWeek = n) } }, label = { Text("$n") })
@@ -289,14 +290,14 @@ private fun ActivityPage(f: NutritionSetup, update: ((NutritionSetup) -> Nutriti
 private fun TargetPage(t: CalorieTarget?, animate: Boolean) {
     if (t == null) return
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Floribaer(size = 170.dp, animate = animate, description = "Floribär freut sich auf dich")
-        Text("Dein Startziel", style = MaterialTheme.typography.titleMedium)
+        Floribaer(size = 170.dp, animate = animate, description = tr("Floribär freut sich auf dich", "Floribär is looking forward to you"))
+        Text(tr("Dein Startziel", "Your starting target"), style = MaterialTheme.typography.titleMedium)
         Text("${t.kcal.grouped()} kcal", style = MaterialTheme.typography.displaySmall)
         Text(t.macroText(), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         t.limits.forEach { Text(it.text, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center) }
         Text(
-            "Das ist eine Schätzung. Nach etwa drei Wochen kann ich dir einen Wert aus deinen eigenen Daten vorschlagen. " +
-                "Trage dafür dein Essen ein und wiege dich mehrmals pro Woche.",
+            tr("Das ist eine Schätzung. Nach etwa drei Wochen kann ich dir einen Wert aus deinen eigenen Daten vorschlagen. ", "This is an estimate. After about three weeks I can suggest a value from your own data. ") +
+                tr("Trage dafür dein Essen ein und wiege dich mehrmals pro Woche.", "For that, log your food and weigh yourself several times a week."),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
         )
     }
@@ -304,22 +305,22 @@ private fun TargetPage(t: CalorieTarget?, animate: Boolean) {
 
 internal val PhaseType.nutritionLabel: String
     get() = when (this) {
-        PhaseType.CUT -> "Abnehmen"
-        PhaseType.MAINTAIN -> "Halten"
-        PhaseType.BULK -> "Aufbauen"
+        PhaseType.CUT -> tr("Abnehmen", "Lose weight")
+        PhaseType.MAINTAIN -> tr("Halten", "Hold")
+        PhaseType.BULK -> tr("Aufbauen", "Build muscle")
     }
 
 private val PhaseType.nutritionHint: String
     get() {
         val rate = NumberInput.formatDecimals(abs(GoalRate.of(this).standard), 2).trimEnd('0')
         return when (this) {
-            PhaseType.CUT -> "Etwa $rate % pro Woche, Muskeln schützen"
-            PhaseType.MAINTAIN -> "Gewicht stabil, Kraft weiter steigern"
-            PhaseType.BULK -> "Etwa $rate % pro Woche, kleiner Überschuss"
+            PhaseType.CUT -> tr("Etwa $rate % pro Woche, Muskeln schützen", "About $rate % per week, protecting muscle")
+            PhaseType.MAINTAIN -> tr("Gewicht stabil, Kraft weiter steigern", "Stable weight, keep getting stronger")
+            PhaseType.BULK -> tr("Etwa $rate % pro Woche, kleiner Überschuss", "About $rate % per week, small surplus")
         }
     }
 
 /** Ganze Zahl mit Tausenderpunkt. */
 internal fun Int.grouped(): String = NumberInput.formatGrouped(this)
 
-internal fun CalorieTarget.macroText(): String = "$proteinG g Eiweiß · $carbsG g Kohlenhydrate · $fatG g Fett"
+internal fun CalorieTarget.macroText(): String = tr("$proteinG g Eiweiß · $carbsG g Kohlenhydrate · $fatG g Fett", "$proteinG g protein · $carbsG g carbohydrates · $fatG g fat")

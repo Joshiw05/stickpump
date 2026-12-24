@@ -1,5 +1,6 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -46,13 +47,13 @@ internal fun BarcodeScanScreen(active: Boolean, onBack: () -> Unit, onCode: susp
                 Modifier.fillMaxSize().padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             ) {
-                Text("Zum Scannen braucht Stickpump die Kamera. Bilder werden nicht gespeichert.", color = Color.White, textAlign = TextAlign.Center)
-                Button(onClick = openSettings) { Text("Einstellungen öffnen") }
+                Text(tr("Zum Scannen braucht Stickpump die Kamera. Bilder werden nicht gespeichert.", "Stickpump needs the camera to scan. Images are not stored."), color = Color.White, textAlign = TextAlign.Center)
+                Button(onClick = openSettings) { Text(tr("Einstellungen öffnen", "Open settings")) }
             }
         }
         Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück", tint = Color.White) }
-            Text("Barcode scannen", style = MaterialTheme.typography.titleLarge, color = Color.White)
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Zurück", "Back"), tint = Color.White) }
+            Text(tr("Barcode scannen", "Scan barcode"), style = MaterialTheme.typography.titleLarge, color = Color.White)
         }
     }
 }

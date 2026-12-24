@@ -1,5 +1,6 @@
 package de.gymtracker.data.watch
 
+import de.gymtracker.core.i18n.tr
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -37,7 +38,7 @@ suspend fun WatchSync.openOnWear(context: Context) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w("WearLink", "Uhr-App nicht geöffnet", e)
+            Log.w("WearLink", tr("Uhr-App nicht geöffnet", "Watch app not opened"), e)
         }
     }
 }

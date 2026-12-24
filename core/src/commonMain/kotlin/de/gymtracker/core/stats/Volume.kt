@@ -1,5 +1,6 @@
 package de.gymtracker.core.stats
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.model.BodyRegion
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.time.minusDays
@@ -32,12 +33,12 @@ object VolumeMath {
 
 /** Wo eine Wochen-Satzzahl im Verhältnis zu den Volumen-Landmarks liegt. */
 enum class VolumeZone(val label: String) {
-    NONE("Kein Training"),
-    BELOW_MAINTENANCE("Unter Erhalt"),
-    MAINTENANCE("Erhalt"),
-    PRODUCTIVE("Aufbau"),
-    HIGH("Hoch"),
-    OVER("Über dem Maximum"),
+    NONE(tr("Kein Training", "No training")),
+    BELOW_MAINTENANCE(tr("Unter Erhalt", "Below maintenance")),
+    MAINTENANCE(tr("Erhalt", "Maintenance")),
+    PRODUCTIVE(tr("Aufbau", "Growth")),
+    HIGH(tr("Hoch", "High")),
+    OVER(tr("Über dem Maximum", "Above maximum")),
 }
 
 /**

@@ -1,5 +1,6 @@
 package de.gymtracker.data.watch
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.program.WeekdaySchedule
 import de.gymtracker.core.time.today
 import de.gymtracker.core.watch.WatchCodec
@@ -127,7 +128,7 @@ class WatchSync(
                 WatchDay(
                     dayId = dayId,
                     name = name,
-                    label = if (suggested && next?.scheduledToday == true) "Heute" else next?.weekdays?.get(dayId)?.let(WeekdaySchedule::longLabel).orEmpty(),
+                    label = if (suggested && next?.scheduledToday == true) tr("Heute", "Today") else next?.weekdays?.get(dayId)?.let(WeekdaySchedule::longLabel).orEmpty(),
                     suggested = suggested,
                     exercises = workouts.previewDay(dayId).mapIndexed { e, p ->
                         WatchExercise(

@@ -1,22 +1,24 @@
 package de.gymtracker.core.model
 
+import de.gymtracker.core.i18n.tr
+
 /**
  * Unterkategorien eines Muskels (z. B. obere/untere Brust) für den Übungsfilter.
  * Die Zuordnung ist eine Heuristik über den Übungsnamen (Englisch und Deutsch),
  * keine Volumenrechnung: Volumen zählt weiter nur je [Muscle].
  */
 enum class MuscleSubgroup(val muscle: Muscle, val label: String) {
-    UPPER_CHEST(Muscle.CHEST, "Obere Brust"),
-    MID_CHEST(Muscle.CHEST, "Mittlere Brust"),
-    LOWER_CHEST(Muscle.CHEST, "Untere Brust"),
-    BICEPS_LONG(Muscle.BICEPS, "Langer Kopf"),
-    BICEPS_SHORT(Muscle.BICEPS, "Kurzer Kopf"),
-    BRACHIALIS(Muscle.BICEPS, "Brachialis (Hammer)"),
-    TRICEPS_LONG(Muscle.TRICEPS, "Langer Kopf"),
-    TRICEPS_LATERAL(Muscle.TRICEPS, "Seitlicher Kopf"),
-    UPPER_ABS(Muscle.ABS, "Oberer Bauch"),
-    LOWER_ABS(Muscle.ABS, "Unterer Bauch"),
-    OBLIQUES(Muscle.ABS, "Seitlicher Bauch"),
+    UPPER_CHEST(Muscle.CHEST, tr("Obere Brust", "Upper chest")),
+    MID_CHEST(Muscle.CHEST, tr("Mittlere Brust", "Mid chest")),
+    LOWER_CHEST(Muscle.CHEST, tr("Untere Brust", "Lower chest")),
+    BICEPS_LONG(Muscle.BICEPS, tr("Langer Kopf", "Long head")),
+    BICEPS_SHORT(Muscle.BICEPS, tr("Kurzer Kopf", "Short head")),
+    BRACHIALIS(Muscle.BICEPS, tr("Brachialis (Hammer)", "Brachialis (hammer)")),
+    TRICEPS_LONG(Muscle.TRICEPS, tr("Langer Kopf", "Long head")),
+    TRICEPS_LATERAL(Muscle.TRICEPS, tr("Seitlicher Kopf", "Lateral head")),
+    UPPER_ABS(Muscle.ABS, tr("Oberer Bauch", "Upper abs")),
+    LOWER_ABS(Muscle.ABS, tr("Unterer Bauch", "Lower abs")),
+    OBLIQUES(Muscle.ABS, tr("Seitlicher Bauch", "Obliques")),
     ;
 
     companion object {

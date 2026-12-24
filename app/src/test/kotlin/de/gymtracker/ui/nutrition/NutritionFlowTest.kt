@@ -43,7 +43,7 @@ import org.robolectric.shadows.ShadowDialog
 /** Bedient die ganze App: wechseln, abbrechen, einrichten, suchen, eintragen, Coach, zurück. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w390dp-h844dp-night-xhdpi")
+@Config(sdk = [34], qualifiers = "de-w390dp-h844dp-night-xhdpi")
 class NutritionFlowTest {
     @get:Rule val rule = createEmptyComposeRule()
 

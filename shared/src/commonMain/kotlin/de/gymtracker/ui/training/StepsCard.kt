@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.AppLocale
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -96,5 +97,5 @@ private fun weekdayShort(d: DayOfWeek) = when (d) {
     DayOfWeek.FRIDAY -> "Fr"; DayOfWeek.SATURDAY -> "Sa"; DayOfWeek.SUNDAY -> "So"
 }
 
-/** 7234 → "7.234" (deutsche Schreibweise, ohne Locale-API in commonMain). */
-internal fun thousands(n: Long): String = n.toString().reversed().chunked(3).joinToString(".").reversed()
+/** 7234 → "7.234" auf Deutsch, "7,234" auf Englisch (ohne Locale-API in commonMain). */
+internal fun thousands(n: Long): String = n.toString().reversed().chunked(3).joinToString(if (AppLocale.isEnglish) "," else ".").reversed()

@@ -157,6 +157,8 @@ class AppFlowTest {
 
     @Test
     fun onboardingHasTheSameStepsAsAndroid() = app(graph(), { OnboardingScreen(onFinished = {}) }) {
+        waitFor("Sprache / Language")
+        tap("Weiter")
         waitFor("Willkommen bei Stickpump")
         tap("Weiter")
         waitFor("Ordner")

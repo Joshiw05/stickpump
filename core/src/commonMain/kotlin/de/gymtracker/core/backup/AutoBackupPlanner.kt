@@ -1,13 +1,14 @@
 package de.gymtracker.core.backup
 
+import de.gymtracker.core.i18n.tr
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
 
 
 /** Wie oft die automatische Sicherung laufen soll. */
 enum class BackupInterval(val label: String, val hours: Long) {
-    DAILY("Täglich", 24),
-    WEEKLY("Wöchentlich", 168),
+    DAILY(tr("Täglich", "Daily"), 24),
+    WEEKLY(tr("Wöchentlich", "Weekly"), 168),
 }
 
 /**

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.onboarding.HealthSetupResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import de.gymtracker.ui.common.appViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.data.health.HcAvailability
 import de.gymtracker.data.health.HealthSettings
 import de.gymtracker.data.health.HealthSyncRepository
@@ -75,7 +76,7 @@ class HealthViewModel(
 
     fun weightSourceText(): String? =
         if (profile.weightAtMs > 0L) {
-            (if (profile.weightFromHealth) service else "manuell eingegeben") + ", " + format(profile.weightAtMs)
+            (if (profile.weightFromHealth) service else tr("manuell eingegeben", "entered manually")) + ", " + format(profile.weightAtMs)
         } else null
 
     fun refresh() {
@@ -92,16 +93,16 @@ class HealthViewModel(
     fun onPermissionsResult(granted: Set<String>) {
         refresh()
         if (granted.any { it in repo.requiredPermissions }) sync()
-        else _ui.value = _ui.value.copy(message = "Keine Berechtigung erteilt. Du kannst sie später hier oder in $service freigeben.")
+        else _ui.value = _ui.value.copy(message = tr("Keine Berechtigung erteilt. Du kannst sie später hier oder in $service freigeben.", "No permission granted. You can allow it later here or in $service."))
     }
 
     fun sync() {
         viewModelScope.launch {
             val msg = when (val r = repo.sync()) {
-                is SyncResult.Success -> "${r.imported} Messungen gelesen" + if (r.adoptedWeight) ", Körpergewicht übernommen." else "."
-                SyncResult.NoPermission -> "Keine Berechtigung. Bitte zuerst verbinden."
-                is SyncResult.NotAvailable -> "$service ist nicht verfügbar."
-                is SyncResult.Failed -> "Sync fehlgeschlagen: ${r.message}"
+                is SyncResult.Success -> tr("${r.imported} Messungen gelesen", "${r.imported} measurements read") + if (r.adoptedWeight) tr(", Körpergewicht übernommen.", ", body weight imported.") else "."
+                SyncResult.NoPermission -> tr("Keine Berechtigung. Bitte zuerst verbinden.", "No permission. Please connect first.")
+                is SyncResult.NotAvailable -> tr("$service ist nicht verfügbar.", "$service is not available.")
+                is SyncResult.Failed -> tr("Sync fehlgeschlagen: ${r.message}", "Sync failed: ${r.message}")
             }
             _ui.value = _ui.value.copy(message = msg, permitted = repo.hasAnyPermission())
         }
@@ -122,7 +123,7 @@ class HealthViewModel(
         if (granted.any { it in write }) {
             setWriteWorkouts(true)
         } else {
-            _ui.value = _ui.value.copy(message = "Ohne Schreibrecht können keine Trainings in $service eingetragen werden.")
+            _ui.value = _ui.value.copy(message = tr("Ohne Schreibrecht können keine Trainings in $service eingetragen werden.", "Without write permission no workouts can be recorded in $service."))
         }
     }
 
@@ -146,9 +147,9 @@ class HealthViewModel(
         viewModelScope.launch {
             when (val r = exporter.exportPending()) {
                 is WorkoutExportResult.Written ->
-                    if (r.count > 0) _ui.value = _ui.value.copy(message = "${r.count} Trainings nach $service geschrieben.")
-                WorkoutExportResult.NoPermission -> _ui.value = _ui.value.copy(message = "Keine Schreibberechtigung für Trainings.")
-                is WorkoutExportResult.Failed -> _ui.value = _ui.value.copy(message = "Schreiben fehlgeschlagen: ${r.message}")
+                    if (r.count > 0) _ui.value = _ui.value.copy(message = tr("${r.count} Trainings nach $service geschrieben.", "${r.count} workouts written to $service."))
+                WorkoutExportResult.NoPermission -> _ui.value = _ui.value.copy(message = tr("Keine Schreibberechtigung für Trainings.", "No write permission for workouts."))
+                is WorkoutExportResult.Failed -> _ui.value = _ui.value.copy(message = tr("Schreiben fehlgeschlagen: ${r.message}", "Writing failed: ${r.message}"))
                 else -> Unit
             }
         }
@@ -157,14 +158,14 @@ class HealthViewModel(
     fun clearImported() {
         viewModelScope.launch {
             repo.clearImported()
-            _ui.value = _ui.value.copy(message = "Importierte Werte aus $service gelöscht.")
+            _ui.value = _ui.value.copy(message = tr("Importierte Werte aus $service gelöscht.", "Imported values from $service deleted."))
         }
     }
 
     fun dismissMessage() { _ui.value = _ui.value.copy(message = null) }
 
     fun format(ms: Long): String =
-        Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault()).format(GermanDate.dateTime)
+        Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault()).format(LocalizedDate.dateTime)
 }
 
 /**
@@ -216,48 +217,48 @@ fun HealthSection(vm: HealthViewModel = appViewModel()) {
 
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val status = when (ui.availability) {
-            HcAvailability.UNAVAILABLE -> "$name ist auf diesem Gerät nicht verfügbar."
-            HcAvailability.UPDATE_REQUIRED -> "$name muss aktualisiert oder installiert werden."
-            HcAvailability.AVAILABLE -> if (ui.permitted) "Verbunden: Gewicht und Körperfett werden gelesen." else "Nicht verbunden."
+            HcAvailability.UNAVAILABLE -> tr("$name ist auf diesem Gerät nicht verfügbar.", "$name is not available on this device.")
+            HcAvailability.UPDATE_REQUIRED -> tr("$name muss aktualisiert oder installiert werden.", "$name needs to be updated or installed.")
+            HcAvailability.AVAILABLE -> if (ui.permitted) tr("Verbunden: Gewicht und Körperfett werden gelesen.", "Connected: weight and body fat are read.") else tr("Nicht verbunden.", "Not connected.")
         }
         Text(status, style = MaterialTheme.typography.bodyMedium)
         if (ui.availability == HcAvailability.AVAILABLE && ui.permitted && ui.historyMissing) {
             Text(
-                "Ohne Verlaufs-Freigabe gibt $name nur die letzten 30 Tage heraus. Mit \"Gesamten Verlauf freigeben\" werden alle älteren Messungen einmalig nachgeladen.",
+                tr("Ohne Verlaufs-Freigabe gibt $name nur die letzten 30 Tage heraus. Mit \"Gesamten Verlauf freigeben\" werden alle älteren Messungen einmalig nachgeladen.", "Without history permission $name only provides the last 30 days. With \"Allow full history\" all older measurements are loaded once."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Text(
-            "Letzter Sync: " + (lastSync?.let(vm::format) ?: "noch nie"),
+            tr("Letzter Sync: ", "Last sync: ") + (lastSync?.let(vm::format) ?: tr("noch nie", "never")),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         vm.weightSourceText()?.let {
-            Text("Gespeichertes Körpergewicht: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Gespeichertes Körpergewicht: $it", "Saved body weight: $it"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             when (ui.availability) {
                 HcAvailability.AVAILABLE -> {
                     if (!ui.permitted) {
-                        OutlinedButton(onClick = { launcher(vm.permissions) }) { Text("Verbinden") }
+                        OutlinedButton(onClick = { launcher(vm.permissions) }) { Text(tr("Verbinden", "Connect")) }
                     } else {
-                        OutlinedButton(enabled = !syncing, onClick = vm::sync) { Text("Jetzt synchronisieren") }
+                        OutlinedButton(enabled = !syncing, onClick = vm::sync) { Text(tr("Jetzt synchronisieren", "Sync now")) }
                         if (ui.historyMissing) {
-                            OutlinedButton(onClick = { launcher(vm.permissions) }) { Text("Gesamten Verlauf freigeben") }
+                            OutlinedButton(onClick = { launcher(vm.permissions) }) { Text(tr("Gesamten Verlauf freigeben", "Allow full history")) }
                         }
                     }
                 }
-                HcAvailability.UPDATE_REQUIRED -> OutlinedButton(onClick = { openLink(HEALTH_CONNECT_LINK) }) { Text("Im Play Store öffnen") }
+                HcAvailability.UPDATE_REQUIRED -> OutlinedButton(onClick = { openLink(HEALTH_CONNECT_LINK) }) { Text(tr("Im Play Store öffnen", "Open in Play Store")) }
                 HcAvailability.UNAVAILABLE -> Unit
             }
-            if (syncing) CircularProgressIndicator(Modifier.padding(start = 4.dp).semantics { contentDescription = "Läuft" })
+            if (syncing) CircularProgressIndicator(Modifier.padding(start = 4.dp).semantics { contentDescription = tr("Läuft", "Running") })
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
-                Text("Körpergewicht aus $name übernehmen", style = MaterialTheme.typography.bodyMedium)
+                Text(tr("Körpergewicht aus $name übernehmen", "Import body weight from $name"), style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "Setzt das Gewicht für die Levels auf die neueste Messung. Eine neuere manuelle Eingabe wird nie überschrieben.",
+                    tr("Setzt das Gewicht für die Levels auf die neueste Messung. Eine neuere manuelle Eingabe wird nie überschrieben.", "Sets the weight for levels to the latest measurement. A newer manual entry is never overwritten."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -267,10 +268,10 @@ fun HealthSection(vm: HealthViewModel = appViewModel()) {
         if (ui.availability == HcAvailability.AVAILABLE) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text("Trainings nach $name schreiben", style = MaterialTheme.typography.bodyMedium)
+                    Text(tr("Trainings nach $name schreiben", "Write workouts to $name"), style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        "Jedes beendete Training erscheint dort als Krafttraining mit Name, Start und Ende (ohne Sätze). " +
-                            "Beim Einschalten werden die letzten ${HealthWorkoutExporter.BACKFILL_DAYS} Tage übertragen.",
+                        tr("Jedes beendete Training erscheint dort als Krafttraining mit Name, Start und Ende (ohne Sätze). ", "Every finished workout appears there as strength training with name, start and end (without sets). ") +
+                            tr("Beim Einschalten werden die letzten ${HealthWorkoutExporter.BACKFILL_DAYS} Tage übertragen.", "When you switch it on, the last ${HealthWorkoutExporter.BACKFILL_DAYS} days are transferred."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -284,13 +285,13 @@ fun HealthSection(vm: HealthViewModel = appViewModel()) {
             }
         }
         Text(
-            "Gelesene Daten bleiben auf dem Gerät. Zum Trennen: ${platform.healthRevokePath} (Zugriff entziehen).",
+            tr("Gelesene Daten bleiben auf dem Gerät. Zum Trennen: ${platform.healthRevokePath} (Zugriff entziehen).", "Data that is read stays on the device. To disconnect: ${platform.healthRevokePath} (revoke access)."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { showPrivacy = true }) { Text("Datenschutz") }
-            TextButton(onClick = { confirmClear = true }) { Text("Importierte Werte löschen") }
+            TextButton(onClick = { showPrivacy = true }) { Text(tr("Datenschutz", "Privacy")) }
+            TextButton(onClick = { confirmClear = true }) { Text(tr("Importierte Werte löschen", "Delete imported values")) }
         }
     }
 
@@ -305,7 +306,7 @@ fun HealthSection(vm: HealthViewModel = appViewModel()) {
     if (showPrivacy) {
         AlertDialog(
             onDismissRequest = { showPrivacy = false },
-            title = { Text("Datenschutz: $name") },
+            title = { Text(tr("Datenschutz: $name", "Privacy: $name")) },
             text = { Text(healthPrivacyText(name, platform.healthRevokePath)) },
             confirmButton = { TextButton(onClick = { showPrivacy = false }) { Text("OK") } },
         )
@@ -313,10 +314,10 @@ fun HealthSection(vm: HealthViewModel = appViewModel()) {
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("Importierte Werte löschen?") },
-            text = { Text("Alle aus $name importierten Gewichts- und Körperfettwerte werden lokal gelöscht. Der nächste Sync lädt sie neu.") },
-            confirmButton = { TextButton(onClick = { confirmClear = false; vm.clearImported() }) { Text("Löschen") } },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Abbrechen") } },
+            title = { Text(tr("Importierte Werte löschen?", "Delete imported values?")) },
+            text = { Text(tr("Alle aus $name importierten Gewichts- und Körperfettwerte werden lokal gelöscht. Der nächste Sync lädt sie neu.", "All weight and body fat values imported from $name are deleted locally. The next sync loads them again.")) },
+            confirmButton = { TextButton(onClick = { confirmClear = false; vm.clearImported() }) { Text(tr("Löschen", "Delete")) } },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
 }
@@ -326,15 +327,15 @@ private const val HEALTH_CONNECT_LINK = "market://details?id=com.google.android.
 
 /** Datenschutztext, auch für die Nachfrage von $service selbst. */
 fun healthPrivacyText(service: String, revokePath: String): String =
-    "Stickpump liest aus $service dein Körpergewicht und deinen Körperfettanteil. " +
-        "Die Werte erscheinen im Dashboard (Gewichtstrend), im Bereich Levels (Körpergewicht für die Stärke-Level) " +
-        "und im Fortschritt.\n\n" +
-        "Auf Android liest Stickpump außerdem deine Schritte der letzten 7 Tage und zeigt sie im Dashboard. " +
-        "Sie werden nur angezeigt und nicht gespeichert.\n\n" +
-        "Nur wenn du \"Trainings nach $service schreiben\" einschaltest, legt Stickpump für jedes beendete Training " +
-        "eine Krafttraining-Einheit an (Name, Start und Ende, keine Sätze oder Gewichte). Andere Apps mit Zugriff darauf " +
-        "können diese Einheiten sehen.\n\n" +
-        "Die gelesenen Werte bleiben auf diesem Gerät in der App-Datenbank. " +
-        "Es gibt keinen Server und kein Konto; die Daten werden nicht an Dritte weitergegeben.\n\n" +
-        "Du kannst den Zugriff jederzeit entziehen: $revokePath. " +
-        "Bereits importierte Werte lassen sich in den Stickpump-Einstellungen unter $service löschen."
+    tr("Stickpump liest aus $service dein Körpergewicht und deinen Körperfettanteil. ", "Stickpump reads your body weight and body fat from $service. ") +
+        tr("Die Werte erscheinen im Dashboard (Gewichtstrend), im Bereich Levels (Körpergewicht für die Stärke-Level) ", "The values appear in the dashboard (weight trend), in Levels (body weight for strength levels) ") +
+        tr("und im Fortschritt.\n\n", "and in Progress.\n\n") +
+        tr("Auf Android liest Stickpump außerdem deine Schritte der letzten 7 Tage und zeigt sie im Dashboard. ", "On Android, Stickpump also reads your steps of the last 7 days and shows them in the dashboard. ") +
+        tr("Sie werden nur angezeigt und nicht gespeichert.\n\n", "They are only displayed and not stored.\n\n") +
+        tr("Nur wenn du \"Trainings nach $service schreiben\" einschaltest, legt Stickpump für jedes beendete Training ", "Only if you switch on \"Write workouts to $service\", Stickpump creates for every finished workout ") +
+        tr("eine Krafttraining-Einheit an (Name, Start und Ende, keine Sätze oder Gewichte). Andere Apps mit Zugriff darauf ", "a strength training session (name, start and end, no sets or weights). Other apps with access to it ") +
+        tr("können diese Einheiten sehen.\n\n", "can see these sessions.\n\n") +
+        tr("Die gelesenen Werte bleiben auf diesem Gerät in der App-Datenbank. ", "The values read stay on this device in the app database. ") +
+        tr("Es gibt keinen Server und kein Konto; die Daten werden nicht an Dritte weitergegeben.\n\n", "There is no server and no account; the data is not passed on to third parties.\n\n") +
+        tr("Du kannst den Zugriff jederzeit entziehen: $revokePath. ", "You can revoke access at any time: $revokePath. ") +
+        tr("Bereits importierte Werte lassen sich in den Stickpump-Einstellungen unter $service löschen.", "Values already imported can be deleted in the Stickpump settings under $service.")

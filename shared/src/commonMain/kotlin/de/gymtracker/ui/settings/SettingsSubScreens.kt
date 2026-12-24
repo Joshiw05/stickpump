@@ -1,5 +1,7 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.tr
+import de.gymtracker.core.i18n.localDecimal
 import de.gymtracker.LocalAppGraph
 import de.gymtracker.ui.common.rememberSaveFile
 import de.gymtracker.ui.common.rememberOpenFile
@@ -76,21 +78,30 @@ internal fun SettingsPage(title: String, onBack: () -> Unit, content: @Composabl
 @Composable
 fun GeneralSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appViewModel()) {
     val settings by viewModel.settings.collectAsState()
-    SettingsPage("Allgemein und Einheit", onBack) {
+    SettingsPage(tr("Allgemein und Einheit", "General and unit"), onBack) {
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Beim Öffnen zeigen", style = MaterialTheme.typography.bodyLarge)
+            Text(tr("Beim Öffnen zeigen", "Show when opening"), style = MaterialTheme.typography.bodyLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StartArea.entries.forEach { a ->
                     de.gymtracker.ui.common.StickFilterChip(selected = settings.startArea == a, onClick = { viewModel.setStartArea(a) }, label = { Text(a.label) })
                 }
             }
             Text(
-                "Läuft gerade ein Training, öffnet die App immer das Workout.",
+                tr("Läuft gerade ein Training, öffnet die App immer das Workout.", "If a workout is running, the app always opens the workout."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        SectionTitle("Einheit")
+        SectionTitle(tr("Sprache / Language", "Sprache / Language"))
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LanguageChoice()
+            Text(
+                "Gilt für die ganze App. Beim Wechsel startet Stickpump neu. / Applies to the whole app. Stickpump restarts when you switch.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        SectionTitle(tr("Einheit", "Unit"))
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 WeightUnit.entries.forEach { u ->
@@ -98,9 +109,9 @@ fun GeneralSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = app
                 }
             }
             Text(
-                "Gespeichert wird immer in kg, die Einheit ändert nur Anzeige und Eingabe. " +
-                    "Gym-Profile (Stange, Scheiben, Hanteln, Stapel) werden dann ebenfalls in lb angezeigt; " +
-                    "gerundet wird auf halbe Pfund. Bei lb am besten die Gym-Profile einmal in lb neu eingeben.",
+                tr("Gespeichert wird immer in kg, die Einheit ändert nur Anzeige und Eingabe. ", "Data is always stored in kg; the unit only changes display and input. ") +
+                    tr("Gym-Profile (Stange, Scheiben, Hanteln, Stapel) werden dann ebenfalls in lb angezeigt; ", "Gym profiles (bar, plates, dumbbells, stacks) are then also shown in lb; ") +
+                    tr("gerundet wird auf halbe Pfund. Bei lb am besten die Gym-Profile einmal in lb neu eingeben.", "values are rounded to half pounds. With lb it is best to re-enter the gym profiles in lb once."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -113,28 +124,28 @@ fun GeneralSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = app
 @Composable
 fun TrainingSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appViewModel()) {
     val settings by viewModel.settings.collectAsState()
-    SettingsPage("Training und Timer", onBack) {
-        SectionTitle("Anzeige im Training")
+    SettingsPage(tr("Training und Timer", "Workout and timer"), onBack) {
+        SectionTitle(tr("Anzeige im Training", "Display during workouts"))
         ListItem(
-            headlineContent = { Text("RIR anzeigen") },
-            supportingContent = { Text("Wiederholungen in Reserve im Training und in Plänen") },
+            headlineContent = { Text(tr("RIR anzeigen", "Show RIR")) },
+            supportingContent = { Text(tr("Wiederholungen in Reserve im Training und in Plänen", "Reps in reserve in workouts and plans")) },
             trailingContent = { de.gymtracker.ui.common.StickSwitch(checked = settings.showRir, onCheckedChange = viewModel::setShowRir) },
         )
         ListItem(
-            headlineContent = { Text("Pausenzeiten in Plänen anzeigen") },
+            headlineContent = { Text(tr("Pausenzeiten in Plänen anzeigen", "Show rest times in plans")) },
             trailingContent = { de.gymtracker.ui.common.StickSwitch(checked = settings.showRestTimes, onCheckedChange = viewModel::setShowRestTimes) },
         )
 
 
-        SectionTitle("Pausentimer")
+        SectionTitle(tr("Pausentimer", "Rest timer"))
         Text(
-            "Pausen sind in jedem Training zuerst aus. Einschalten über den Timer oben im Training.",
+            tr("Pausen sind in jedem Training zuerst aus. Einschalten über den Timer oben im Training.", "Rests are off at the start of every workout. Switch them on with the timer at the top of the workout."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp),
         )
         Stepper(
-            label = "Standardpause",
+            label = tr("Standardpause", "Default rest"),
             value = formatSeconds(settings.restSeconds),
             onMinus = { viewModel.setRestSeconds(settings.restSeconds - REST_STEP) },
             onPlus = { viewModel.setRestSeconds(settings.restSeconds + REST_STEP) },
@@ -142,7 +153,7 @@ fun TrainingSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = ap
             plusEnabled = settings.restSeconds < AppSettings.REST_RANGE.last,
         )
         Stepper(
-            label = "Pause nach Aufwärmsätzen",
+            label = tr("Pause nach Aufwärmsätzen", "Rest after warm-up sets"),
             value = formatSeconds(settings.warmupRestSeconds),
             onMinus = { viewModel.setWarmupRestSeconds(settings.warmupRestSeconds - REST_STEP) },
             onPlus = { viewModel.setWarmupRestSeconds(settings.warmupRestSeconds + REST_STEP) },
@@ -157,27 +168,27 @@ fun TrainingSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = ap
 @Composable
 fun VolumeSettingsScreen(onBack: () -> Unit, onOpenLandmarks: () -> Unit, viewModel: SettingsViewModel = appViewModel()) {
     val settings by viewModel.settings.collectAsState()
-    SettingsPage("Volumen", onBack) {
+    SettingsPage(tr("Volumen", "Volume"), onBack) {
         Stepper(
-            label = "Gewicht von Nebenmuskeln",
-            value = NumberInput.formatWeight(settings.secondaryWeight).replace('.', ','),
+            label = tr("Gewicht von Nebenmuskeln", "Weight of secondary muscles"),
+            value = NumberInput.formatWeight(settings.secondaryWeight).localDecimal(),
             onMinus = { viewModel.setSecondaryWeight(settings.secondaryWeight - SECONDARY_STEP) },
             onPlus = { viewModel.setSecondaryWeight(settings.secondaryWeight + SECONDARY_STEP) },
             minusEnabled = settings.secondaryWeight > AppSettings.SECONDARY_RANGE.start,
             plusEnabled = settings.secondaryWeight < AppSettings.SECONDARY_RANGE.endInclusive,
         )
         Text(
-            "Ein Satz zählt für den Hauptmuskel 1, für Nebenmuskeln mit diesem Faktor. Gilt rückwirkend für die Auswertung.",
+            tr("Ein Satz zählt für den Hauptmuskel 1, für Nebenmuskeln mit diesem Faktor. Gilt rückwirkend für die Auswertung.", "A set counts 1 for the main muscle and with this factor for secondary muscles. Applies retroactively to the analysis."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp),
         )
         ListItem(
-            headlineContent = { Text("Volumen-Richtwerte") },
+            headlineContent = { Text(tr("Volumen-Richtwerte", "Volume guidelines")) },
             supportingContent = {
                 Text(
-                    if (settings.landmarkOverrides.isEmpty()) "MV, MEV, MAV, MRV je Muskel (Standardwerte)"
-                    else "${settings.landmarkOverrides.size} Muskeln angepasst",
+                    if (settings.landmarkOverrides.isEmpty()) tr("MV, MEV, MAV, MRV je Muskel (Standardwerte)", "MV, MEV, MAV, MRV per muscle (defaults)")
+                    else tr("${settings.landmarkOverrides.size} Muskeln angepasst", "${settings.landmarkOverrides.size} muscles customized"),
                 )
             },
             modifier = Modifier.clickable(onClick = onOpenLandmarks),
@@ -198,12 +209,12 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
     val pickCsv = rememberOpenFile(listOf("text/*", "application/csv", "application/vnd.ms-excel", "*/*"), viewModel::importCsv)
     var showCsvInfo by remember { mutableStateOf(false) }
 
-    SettingsPage("Daten und Sicherung", onBack) {
-        SectionTitle("Manuelle Sicherung")
+    SettingsPage(tr("Daten und Sicherung", "Data and backup"), onBack) {
+        SectionTitle(tr("Manuelle Sicherung", "Manual backup"))
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                "Die Sicherung enthält alle Trainings, Pläne, eigene Übungen, Gym-Profile und Einstellungen in einer ZIP-Datei. " +
-                    "Verlinkte eigene Bilder und Videos sind nicht enthalten.",
+                tr("Die Sicherung enthält alle Trainings, Pläne, eigene Übungen, Gym-Profile und Einstellungen in einer ZIP-Datei. ", "The backup contains all workouts, plans, custom exercises, gym profiles and settings in one ZIP file. ") +
+                    tr("Verlinkte eigene Bilder und Videos sind nicht enthalten.", "Linked custom images and videos are not included."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -211,17 +222,17 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
                 OutlinedButton(
                     enabled = backup !is BackupUi.Working,
                     onClick = { createBackup("Stickpump-Sicherung-${today()}.zip") },
-                ) { Text("Sicherung erstellen") }
+                ) { Text(tr("Sicherung erstellen", "Create backup")) }
                 OutlinedButton(
                     enabled = backup !is BackupUi.Working,
                     onClick = { confirmRestore = true },
-                ) { Text("Wiederherstellen") }
+                ) { Text(tr("Wiederherstellen", "Restore")) }
                 if (backup is BackupUi.Working) {
-                    CircularProgressIndicator(Modifier.padding(start = 4.dp).semantics { contentDescription = "Läuft" })
+                    CircularProgressIndicator(Modifier.padding(start = 4.dp).semantics { contentDescription = tr("Läuft", "Running") })
                 }
             }
             Text(
-                "CSV: der ganze Verlauf als Tabelle (ein Satz pro Zeile, Gewicht in kg). Importieren kannst du Exporte aus Strong und Hevy.",
+                tr("CSV: der ganze Verlauf als Tabelle (ein Satz pro Zeile, Gewicht in kg). Importieren kannst du Exporte aus Strong und Hevy.", "CSV: the whole history as a table (one set per row, weight in kg). You can import exports from Strong and Hevy."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -229,15 +240,15 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
                 OutlinedButton(
                     enabled = backup !is BackupUi.Working,
                     onClick = { createCsv("Stickpump-Verlauf-${today()}.csv") },
-                ) { Text("Als CSV exportieren") }
+                ) { Text(tr("Als CSV exportieren", "Export as CSV")) }
                 OutlinedButton(
                     enabled = backup !is BackupUi.Working,
                     onClick = { showCsvInfo = true },
-                ) { Text("CSV importieren") }
+                ) { Text(tr("CSV importieren", "Import CSV")) }
             }
         }
 
-        SectionTitle("Automatische Sicherung")
+        SectionTitle(tr("Automatische Sicherung", "Automatic backup"))
         AutoBackupSection()
 
         SectionTitle(platform.healthService)
@@ -247,49 +258,49 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
     if (confirmRestore) {
         AlertDialog(
             onDismissRequest = { confirmRestore = false },
-            title = { Text("Daten wiederherstellen?") },
+            title = { Text(tr("Daten wiederherstellen?", "Restore data?")) },
             text = {
                 Text(
                     "Alle aktuellen Daten werden durch die Sicherung ersetzt. Der jetzige Stand wird vorher als before-restore.zip " +
-                        "im App-Speicher abgelegt. Danach startet die App neu.",
+                        tr("im App-Speicher abgelegt. Danach startet die App neu.", "in the app storage. The app then restarts."),
                 )
             },
             confirmButton = {
-                TextButton(onClick = { confirmRestore = false; pickBackup() }) { Text("Datei auswählen") }
+                TextButton(onClick = { confirmRestore = false; pickBackup() }) { Text(tr("Datei auswählen", "Choose file")) }
             },
-            dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
 
     if (showCsvInfo) {
         AlertDialog(
             onDismissRequest = { showCsvInfo = false },
-            title = { Text("Verlauf aus Strong oder Hevy") },
+            title = { Text(tr("Verlauf aus Strong oder Hevy", "History from Strong or Hevy")) },
             text = {
                 Text(
-                    "Exportiere in Strong (Einstellungen > Daten exportieren) oder Hevy (Profil > Einstellungen > Daten exportieren) " +
-                        "deine Trainings als CSV und wähle die Datei hier aus. Übungen werden über den deutschen oder englischen Namen " +
-                        "zugeordnet, unbekannte als eigene Übungen angelegt. RPE wird in RIR umgerechnet (RIR = 10 − RPE). " +
-                        "Schon importierte Trainings werden übersprungen.",
+                    tr("Exportiere in Strong (Einstellungen > Daten exportieren) oder Hevy (Profil > Einstellungen > Daten exportieren) ", "Export your workouts as CSV in Strong (Settings > Export data) or Hevy (Profile > Settings > Export data) ") +
+                        tr("deine Trainings als CSV und wähle die Datei hier aus. Übungen werden über den deutschen oder englischen Namen ", "and choose the file here. Exercises are matched by their German or English name, ") +
+                        tr("zugeordnet, unbekannte als eigene Übungen angelegt. RPE wird in RIR umgerechnet (RIR = 10 − RPE). ", "unknown ones are created as custom exercises. RPE is converted to RIR (RIR = 10 − RPE). ") +
+                        tr("Schon importierte Trainings werden übersprungen.", "Workouts already imported are skipped."),
                 )
             },
             confirmButton = {
                 TextButton(onClick = { showCsvInfo = false; pickCsv() }) {
-                    Text("Datei auswählen")
+                    Text(tr("Datei auswählen", "Choose file"))
                 }
             },
-            dismissButton = { TextButton(onClick = { showCsvInfo = false }) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = { showCsvInfo = false }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
 
     when (val b = backup) {
         is BackupUi.Done -> MessageDialog(b.title, b.message, viewModel::dismissBackupMessage)
-        is BackupUi.Failed -> MessageDialog("Hat nicht geklappt", b.message, viewModel::dismissBackupMessage)
+        is BackupUi.Failed -> MessageDialog(tr("Hat nicht geklappt", "That did not work"), b.message, viewModel::dismissBackupMessage)
         is BackupUi.Restored -> AlertDialog(
             onDismissRequest = viewModel::restartApp,
-            title = { Text("Wiederhergestellt") },
+            title = { Text(tr("Wiederhergestellt", "Restored")) },
             text = { Text(b.message) },
-            confirmButton = { TextButton(onClick = viewModel::restartApp) { Text("Neu starten") } },
+            confirmButton = { TextButton(onClick = viewModel::restartApp) { Text(tr("Neu starten", "Restart")) } },
         )
         else -> Unit
     }

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.body
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.LocalAppGraph
 import de.gymtracker.core.workout.NumberInput
 import androidx.compose.foundation.Canvas
@@ -74,7 +75,7 @@ import de.gymtracker.core.health.MetricChange
 import de.gymtracker.core.health.PhaseDetector
 import de.gymtracker.core.health.PhaseType
 import de.gymtracker.core.model.WeightUnit
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.LocalWeightUnit
 import de.gymtracker.ui.theme.appColors
@@ -83,7 +84,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format
 import kotlinx.datetime.format.DateTimeFormat
 
-private fun day(d: Long, f: DateTimeFormat<LocalDate> = GermanDate.compact) = LocalDate.fromEpochDays(d).format(f)
+private fun day(d: Long, f: DateTimeFormat<LocalDate> = LocalizedDate.compact) = LocalDate.fromEpochDays(d).format(f)
 private fun num(v: Double, digits: Int = 1) = NumberInput.formatDecimals(v, digits)
 private fun signed(v: Double, digits: Int = 1) = (if (v > 0) "+" else if (v < 0) "−" else "±") + num(abs(v), digits)
 
@@ -111,8 +112,8 @@ fun BodyAnalysisScreen(onBack: () -> Unit, viewModel: BodyAnalysisViewModel = ap
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Körperanalyse") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } },
+                title = { Text(tr("Körperanalyse", "Body analysis")) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Zurück", "Back")) } },
             )
         },
     ) { padding ->
@@ -124,10 +125,10 @@ fun BodyAnalysisScreen(onBack: () -> Unit, viewModel: BodyAnalysisViewModel = ap
             if (state.loaded && state.phases.isEmpty()) {
                 item {
                     AppCard(Modifier.fillMaxWidth()) {
-                        Text("Noch zu wenige Daten", style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Noch zu wenige Daten", "Not enough data yet"), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Für die Analyse braucht es Gewichtsmessungen über mehrere Wochen. Trag dein Gewicht unter Körperdaten ein" +
-                                " oder verbinde $health.",
+                            tr("Für die Analyse braucht es Gewichtsmessungen über mehrere Wochen. Trag dein Gewicht unter Körperdaten ein", "The analysis needs weight measurements over several weeks. Enter your weight under Body data") +
+                                tr(" oder verbinde $health.", " or connect $health."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -183,7 +184,7 @@ private fun PhaseChartCard(state: BodyAnalysisState, unit: WeightUnit) {
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val measurer = rememberTextMeasurer()
     AppCard(Modifier.fillMaxWidth()) {
-        Text("Gewicht und Phasen", style = MaterialTheme.typography.titleMedium)
+        Text(tr("Gewicht und Phasen", "Weight and phases"), style = MaterialTheme.typography.titleMedium)
         Text("7-Tage-Schnitt", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
         val values = smooth.map { unit.fromKg(it) }
@@ -196,8 +197,8 @@ private fun PhaseChartCard(state: BodyAnalysisState, unit: WeightUnit) {
         val d0 = weightDays.first().day
         val d1 = weightDays.last().day
         val xTicks = remember(d0, d1) { ChartAxis.timeTicks(d0 * DAY_MS, d1 * DAY_MS, 4) }
-        val desc = state.phases.joinToString("; ") { "${it.stats.span.type.label} ${day(it.stats.span.startDay)} bis ${day(it.stats.span.endDay - 1)}" }
-        Box(Modifier.fillMaxWidth().height(190.dp).semantics { contentDescription = "Gewichtsverlauf mit Phasen: $desc" }) {
+        val desc = state.phases.joinToString("; ") { tr("${it.stats.span.type.label} ${day(it.stats.span.startDay)} bis ${day(it.stats.span.endDay - 1)}", "${it.stats.span.type.label} ${day(it.stats.span.startDay)} to ${day(it.stats.span.endDay - 1)}") }
+        Box(Modifier.fillMaxWidth().height(190.dp).semantics { contentDescription = tr("Gewichtsverlauf mit Phasen: $desc", "Weight over time with phases: $desc") }) {
             val density = LocalDensity.current
             val left = with(density) { 40.dp.toPx() }
             val bottom = with(density) { 20.dp.toPx() }
@@ -223,7 +224,7 @@ private fun PhaseChartCard(state: BodyAnalysisState, unit: WeightUnit) {
                 }
                 xTicks.forEachIndexed { i, t ->
                     val d = t / DAY_MS
-                    val layout = measurer.measure(day(d, if (d1 - d0 > 300) GermanDate.monthYear else GermanDate.dayMonth), labelStyle)
+                    val layout = measurer.measure(day(d, if (d1 - d0 > 300) LocalizedDate.monthYear else LocalizedDate.dayMonth), labelStyle)
                     val cx = x(d)
                     val lx = when (i) {
                         0 -> cx
@@ -249,7 +250,7 @@ private fun PhaseChartCard(state: BodyAnalysisState, unit: WeightUnit) {
         @OptIn(ExperimentalLayoutApi::class)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PhaseType.entries.forEach { t -> LegendDot(phaseColor(t), t.label) }
-            center?.let { LegendDot(null, "Band ${unit.display(it)} ${unit.symbol}") }
+            center?.let { LegendDot(null, tr("Band ${unit.display(it)} ${unit.symbol}", "Band ${unit.display(it)} ${unit.symbol}")) }
         }
     }
 }
@@ -275,9 +276,9 @@ private fun LegendDot(color: Color?, label: String) {
 private fun BandCard(state: BodyAnalysisState, unit: WeightUnit, vm: BodyAnalysisViewModel) {
     val center = state.bandCenterKg ?: return
     AppCard(Modifier.fillMaxWidth()) {
-        Text("Vergleichsgewicht", style = MaterialTheme.typography.titleMedium)
+        Text(tr("Vergleichsgewicht", "Comparison weight"), style = MaterialTheme.typography.titleMedium)
         Text(
-            "Verglichen werden nur Tage, an denen dein Gewicht in diesem Band lag.",
+            tr("Verglichen werden nur Tage, an denen dein Gewicht in diesem Band lag.", "Only days on which your weight was within this band are compared."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -288,7 +289,7 @@ private fun BandCard(state: BodyAnalysisState, unit: WeightUnit, vm: BodyAnalysi
                 "${unit.display(center)} ${unit.symbol}",
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f).semantics { contentDescription = "Vergleichsgewicht ${unit.display(center)} ${unit.symbol}" },
+                modifier = Modifier.weight(1f).semantics { contentDescription = tr("Vergleichsgewicht ${unit.display(center)} ${unit.symbol}", "Comparison weight ${unit.display(center)} ${unit.symbol}") },
             )
             OutlinedButton(onClick = { vm.setBand(center + 0.5, state.bandToleranceKg) }) { Text("+0,5") }
         }
@@ -300,7 +301,7 @@ private fun BandCard(state: BodyAnalysisState, unit: WeightUnit, vm: BodyAnalysi
                     label = { Text("±${unit.display(t)} ${unit.symbol}") },
                 )
             }
-            TextButton(onClick = vm::resetBandToCurrent) { Text("Aktuelles Gewicht") }
+            TextButton(onClick = vm::resetBandToCurrent) { Text(tr("Aktuelles Gewicht", "Current weight")) }
         }
     }
 }
@@ -311,16 +312,16 @@ private fun OutlierCard(state: BodyAnalysisState) {
         Modifier.fillMaxWidth().background(Color(0x33F7B731), RoundedCornerShape(16.dp)).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text("⚠ Körperfett-Ausreißer nicht gewertet", style = MaterialTheme.typography.titleSmall)
+        Text(tr("⚠ Körperfett-Ausreißer nicht gewertet", "⚠ Body fat outliers not counted"), style = MaterialTheme.typography.titleSmall)
         state.outliers.take(5).forEach { o ->
             Text(
-                "${day(o.day)}: ${num(o.value)} % (Umgebung ${num(o.reference)} %)",
+                tr("${day(o.day)}: ${num(o.value)} % (Umgebung ${num(o.reference)} %)", "${day(o.day)}: ${num(o.value)} % (surroundings ${num(o.reference)} %)"),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        if (state.outliers.size > 5) Text("und ${state.outliers.size - 5} weitere", style = MaterialTheme.typography.bodySmall)
+        if (state.outliers.size > 5) Text(tr("und ${state.outliers.size - 5} weitere", "and ${state.outliers.size - 5} more"), style = MaterialTheme.typography.bodySmall)
         Text(
-            "Mindestens ${num(de.gymtracker.core.health.BodyFatOutliers.THRESHOLD)} %-Punkte Abstand zu den Werten der umliegenden Woche. Typisch: Waagenwechsel, anderer Messmodus oder Messung nach dem Training.",
+            tr("Mindestens ${num(de.gymtracker.core.health.BodyFatOutliers.THRESHOLD)} %-Punkte Abstand zu den Werten der umliegenden Woche. Typisch: Waagenwechsel, anderer Messmodus oder Messung nach dem Training.", "At least ${num(de.gymtracker.core.health.BodyFatOutliers.THRESHOLD)} percentage points away from the values of the surrounding week. Typical causes: switching scales, a different measuring mode or measuring after a workout."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -336,8 +337,8 @@ private fun PhaseListCard(
     onReset: () -> Unit,
 ) {
     AppCard(Modifier.fillMaxWidth()) {
-        Text("Phasen", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-        Text("Zwei Phasen zum Vergleichen anhaken.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr("Phasen", "Phases"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        Text(tr("Zwei Phasen zum Vergleichen anhaken.", "Tick two phases to compare."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         state.phases.forEachIndexed { i, row ->
             if (i > 0) HorizontalDivider()
             val s = row.stats
@@ -351,37 +352,37 @@ private fun PhaseListCard(
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "${s.span.type.label} · ${day(s.span.startDay)} – ${day(s.span.endDay - 1)} · ${s.span.days / 7} Wo.",
+                        tr("${s.span.type.label} · ${day(s.span.startDay)} – ${day(s.span.endDay - 1)} · ${s.span.days / 7} Wo.", "${s.span.type.label} · ${day(s.span.startDay)} – ${day(s.span.endDay - 1)} · ${s.span.days / 7} wk"),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                     )
                     Text(
-                        "${unit.display(s.startWeightKg)} → ${unit.display(s.endWeightKg)} ${unit.symbol} · ${signed(s.ratePercentPerWeek, 2)} %/Wo." +
-                            (s.meanBodyFat?.let { " · Fett Ø ${num(it)} % (${s.bodyFatCount})" } ?: " · kein Körperfett"),
+                        tr("${unit.display(s.startWeightKg)} → ${unit.display(s.endWeightKg)} ${unit.symbol} · ${signed(s.ratePercentPerWeek, 2)} %/Wo.", "${unit.display(s.startWeightKg)} → ${unit.display(s.endWeightKg)} ${unit.symbol} · ${signed(s.ratePercentPerWeek, 2)} %/wk") +
+                            (s.meanBodyFat?.let { tr(" · Fett Ø ${num(it)} % (${s.bodyFatCount})", " · fat avg ${num(it)} % (${s.bodyFatCount})") } ?: tr(" · kein Körperfett", " · no body fat")),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         row.band?.let { b ->
-                            "Im Band: ${day(b.firstDay)} – ${day(b.lastDay)}, " +
-                                (b.bodyFatMean?.let { "Fett ${num(it)} % (${b.bodyFatCount})" } ?: "ohne Körperfett")
-                        } ?: "Erreicht das Vergleichsgewicht nicht",
+                            tr("Im Band: ${day(b.firstDay)} – ${day(b.lastDay)}, ", "In band: ${day(b.firstDay)} – ${day(b.lastDay)}, ") +
+                                (b.bodyFatMean?.let { tr("Fett ${num(it)} % (${b.bodyFatCount})", "fat ${num(it)} % (${b.bodyFatCount})") } ?: tr("ohne Körperfett", "without body fat"))
+                        } ?: tr("Erreicht das Vergleichsgewicht nicht", "Does not reach the comparison weight"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                IconButton(onClick = { onEdit(i) }) { Icon(Icons.Filled.Edit, "Phase ${s.span.type.label} ab ${day(s.span.startDay)} bearbeiten") }
+                IconButton(onClick = { onEdit(i) }) { Icon(Icons.Filled.Edit, tr("Phase ${s.span.type.label} ab ${day(s.span.startDay)} bearbeiten", "Edit phase ${s.span.type.label} from ${day(s.span.startDay)}")) }
             }
         }
         Spacer(Modifier.height(6.dp))
         if (state.manual) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Von Hand bearbeitet.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                TextButton(onClick = onReset) { Text("Automatisch neu erkennen") }
+                Text(tr("Von Hand bearbeitet.", "Edited by hand."), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                TextButton(onClick = onReset) { Text(tr("Automatisch neu erkennen", "Detect again automatically")) }
             }
         } else {
             Text(
-                "Automatisch erkannt aus den Wendepunkten im 7-Tage-Schnitt. Über den Stift änderst du Typ und Grenzen.",
+                tr("Automatisch erkannt aus den Wendepunkten im 7-Tage-Schnitt. Über den Stift änderst du Typ und Grenzen.", "Detected automatically from the turning points in the 7-day average. Use the pencil to change type and limits."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -394,9 +395,9 @@ private fun PhaseListCard(
 private fun LoadCard(state: BodyAnalysisState, unit: WeightUnit) {
     val maxKg = state.loads.maxOf { it.kgPerWeek }.coerceAtLeast(1.0)
     AppCard(Modifier.fillMaxWidth()) {
-        Text("Bewegtes Gewicht je Phase", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        Text(tr("Bewegtes Gewicht je Phase", "Weight moved per phase"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Text(
-            "Summe aus Gewicht × Wiederholungen aller Arbeitssätze, pro Woche gerechnet.",
+            tr("Summe aus Gewicht × Wiederholungen aller Arbeitssätze, pro Woche gerechnet.", "Sum of weight × reps of all working sets, calculated per week."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -428,15 +429,15 @@ private fun LoadCard(state: BodyAnalysisState, unit: WeightUnit) {
                     )
                 }
                 Text(
-                    if (l.sessions == 0) "Kein Training in dieser Phase"
-                    else "${unit.formatTonnage(l.kgPerWeek)}/Wo. · ${num(l.sessionsPerWeek)} Trainings/Wo. · Ø ${unit.formatTonnage(l.kgPerSession ?: 0.0)} je Training · ${l.sessions} Trainings gesamt",
+                    if (l.sessions == 0) tr("Kein Training in dieser Phase", "No training in this phase")
+                    else tr("${unit.formatTonnage(l.kgPerWeek)}/Wo. · ${num(l.sessionsPerWeek)} Trainings/Wo. · Ø ${unit.formatTonnage(l.kgPerSession ?: 0.0)} je Training · ${l.sessions} Trainings gesamt", "${unit.formatTonnage(l.kgPerWeek)}/wk · ${num(l.sessionsPerWeek)} workouts/wk · avg ${unit.formatTonnage(l.kgPerSession ?: 0.0)} per workout · ${l.sessions} workouts in total"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
         Text(
-            "Prozent: Änderung des Wochenvolumens zur Phase davor (erst ab 1 Woche Länge). Kein Urteil über gut oder schlecht: in der Diät ist weniger Volumen normal.",
+            tr("Prozent: Änderung des Wochenvolumens zur Phase davor (erst ab 1 Woche Länge). Kein Urteil über gut oder schlecht: in der Diät ist weniger Volumen normal.", "Percent: change of weekly volume compared with the phase before (from 1 week in length). Not a judgment of good or bad: less volume is normal on a diet."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -458,9 +459,9 @@ private fun StatusChip(status: ChangeStatus, text: String) {
             MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
     }
     val suffix = when (status) {
-        ChangeStatus.BETTER -> ", besser"
-        ChangeStatus.WORSE -> ", schlechter"
-        ChangeStatus.WITHIN_NOISE -> ", unter Messrauschen"
+        ChangeStatus.BETTER -> tr(", besser", ", better")
+        ChangeStatus.WORSE -> tr(", schlechter", ", worse")
+        ChangeStatus.WITHIN_NOISE -> tr(", unter Messrauschen", ", below measurement noise")
         ChangeStatus.INSUFFICIENT -> ""
     }
     Text(
@@ -482,34 +483,34 @@ private fun ComparisonCard(c: BodyComparison, unit: WeightUnit, state: BodyAnaly
     val center = state.bandCenterKg ?: return
     val (a, b) = state.selected.sorted().map { state.phases[it] }
     AppCard(Modifier.fillMaxWidth()) {
-        Text("Vergleich bei ${unit.display(center)} ${unit.symbol}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        Text(tr("Vergleich bei ${unit.display(center)} ${unit.symbol}", "Comparison at ${unit.display(center)} ${unit.symbol}"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(6.dp))
         CompareHeader(
-            "${a.stats.span.type.label}\n${day(c.before.firstDay, GermanDate.dayMonth)}–${day(c.before.lastDay)}",
-            "${b.stats.span.type.label}\n${day(c.after.firstDay, GermanDate.dayMonth)}–${day(c.after.lastDay)}",
+            "${a.stats.span.type.label}\n${day(c.before.firstDay, LocalizedDate.dayMonth)}–${day(c.before.lastDay)}",
+            "${b.stats.span.type.label}\n${day(c.after.firstDay, LocalizedDate.dayMonth)}–${day(c.after.lastDay)}",
         )
-        CompareRow("Gewicht im Band", "${unit.display(c.before.weightMeanKg)} ${unit.symbol}", "${unit.display(c.after.weightMeanKg)} ${unit.symbol}", null)
-        CompareRow("Körperfett", c.bodyFat.before?.let { num(it) + " %" }, c.bodyFat.after?.let { num(it) + " %" }) {
+        CompareRow(tr("Gewicht im Band", "Weight in band"), "${unit.display(c.before.weightMeanKg)} ${unit.symbol}", "${unit.display(c.after.weightMeanKg)} ${unit.symbol}", null)
+        CompareRow(tr("Körperfett", "Body fat"), c.bodyFat.before?.let { num(it) + " %" }, c.bodyFat.after?.let { num(it) + " %" }) {
             metricChip(c.bodyFat) { d -> "${arrow(d)} ${num(abs(d))} %-Pkt." }
         }
-        CompareRow("Fettmasse", c.fatMass.before?.let { unit.display(it) + " " + unit.symbol }, c.fatMass.after?.let { unit.display(it) + " " + unit.symbol }) {
+        CompareRow(tr("Fettmasse", "Fat mass"), c.fatMass.before?.let { unit.display(it) + " " + unit.symbol }, c.fatMass.after?.let { unit.display(it) + " " + unit.symbol }) {
             metricChip(c.fatMass) { d -> "${arrow(d)} ${unit.display(abs(d))} ${unit.symbol}" }
         }
-        CompareRow("Fettfreie Masse", c.leanMass.before?.let { unit.display(it) + " " + unit.symbol }, c.leanMass.after?.let { unit.display(it) + " " + unit.symbol }) {
+        CompareRow(tr("Fettfreie Masse", "Fat-free mass"), c.leanMass.before?.let { unit.display(it) + " " + unit.symbol }, c.leanMass.after?.let { unit.display(it) + " " + unit.symbol }) {
             metricChip(c.leanMass) { d -> "${arrow(d)} ${unit.display(abs(d))} ${unit.symbol}" }
         }
-        CompareRow("Kraft (Median)", null, null) {
+        CompareRow(tr("Kraft (Median)", "Strength (median)"), null, null) {
             val m = c.strength.medianPercent
-            StatusChip(c.strength.status, if (m == null) "keine Daten" else "${arrow(m)} ${num(abs(m))} %")
+            StatusChip(c.strength.status, if (m == null) tr("keine Daten", "no data") else "${arrow(m)} ${num(abs(m))} %")
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            "Ergebnis: ${c.verdict}",
+            tr("Ergebnis: ${c.verdict}", "Result: ${c.verdict}"),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
         )
         Text(
-            "Körperfettmessungen im Band: ${c.before.bodyFatCount} bzw. ${c.after.bodyFatCount}. Fett- und fettfreie Masse sind aus Gewicht und Körperfett der Waage geschätzt.",
+            tr("Körperfettmessungen im Band: ${c.before.bodyFatCount} bzw. ${c.after.bodyFatCount}. Fett- und fettfreie Masse sind aus Gewicht und Körperfett der Waage geschätzt.", "Body fat measurements in the band: ${c.before.bodyFatCount} and ${c.after.bodyFatCount}. Fat and fat-free mass are estimated from the scale's weight and body fat."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -520,8 +521,8 @@ private fun ComparisonCard(c: BodyComparison, unit: WeightUnit, state: BodyAnaly
 private fun metricChip(m: MetricChange, text: (Double) -> String) {
     val d = m.delta
     when {
-        d == null -> StatusChip(ChangeStatus.INSUFFICIENT, "keine Daten")
-        m.status == ChangeStatus.INSUFFICIENT -> StatusChip(ChangeStatus.INSUFFICIENT, "zu wenige Messungen")
+        d == null -> StatusChip(ChangeStatus.INSUFFICIENT, tr("keine Daten", "no data"))
+        m.status == ChangeStatus.INSUFFICIENT -> StatusChip(ChangeStatus.INSUFFICIENT, tr("zu wenige Messungen", "too few measurements"))
         else -> StatusChip(m.status, text(d))
     }
 }
@@ -532,7 +533,7 @@ private fun CompareHeader(a: String, b: String) {
         Spacer(Modifier.weight(1.2f))
         Text(a, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
         Text(b, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, modifier = Modifier.weight(1f).padding(start = 4.dp))
-        Text("Änderung", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, modifier = Modifier.weight(1.3f))
+        Text(tr("Änderung", "Change"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, modifier = Modifier.weight(1.3f))
     }
 }
 
@@ -550,30 +551,30 @@ private fun CompareRow(label: String, a: String?, b: String?, chip: (@Composable
 @Composable
 private fun StrengthCard(c: BodyComparison, unit: WeightUnit, hasTrainingData: Boolean) {
     AppCard(Modifier.fillMaxWidth()) {
-        Text("Kraft je Übung", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-        Text("Bester geschätzter 1RM im Zeitraum der Band-Tage", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr("Kraft je Übung", "Strength per exercise"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        Text(tr("Bester geschätzter 1RM im Zeitraum der Band-Tage", "Best estimated 1RM in the period of the band days"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (c.strength.exercises.isEmpty()) {
             Spacer(Modifier.height(6.dp))
             Text(
-                if (hasTrainingData) "Keine Übung wurde in beiden Zeiträumen an mindestens ${BodyComparisons.MIN_SESSIONS} Tagen trainiert."
-                else "Keine Trainingsdaten. Trainings kannst du auch nachträglich eintragen.",
+                if (hasTrainingData) tr("Keine Übung wurde in beiden Zeiträumen an mindestens ${BodyComparisons.MIN_SESSIONS} Tagen trainiert.", "No exercise was trained on at least ${BodyComparisons.MIN_SESSIONS} days in both periods.")
+                else tr("Keine Trainingsdaten. Trainings kannst du auch nachträglich eintragen.", "No training data. You can also add workouts afterwards."),
                 style = MaterialTheme.typography.bodyMedium,
             )
             return@AppCard
         }
         Spacer(Modifier.height(4.dp))
-        CompareHeader("Vorher", "Nachher")
+        CompareHeader(tr("Vorher", "Before"), tr("Nachher", "After"))
         c.strength.exercises.forEach { e ->
             CompareRow(e.name, "${unit.display(e.beforeKg)} ${unit.symbol}", "${unit.display(e.afterKg)} ${unit.symbol}") {
                 StatusChip(e.status, "${arrow(e.changePercent)} ${num(abs(e.changePercent))} %")
             }
         }
         c.strength.medianPercent?.let { m ->
-            CompareRow("Gesamt (Median)", null, null) { StatusChip(c.strength.status, "${arrow(m)} ${num(abs(m))} %") }
+            CompareRow(tr("Gesamt (Median)", "Overall (median)"), null, null) { StatusChip(c.strength.status, "${arrow(m)} ${num(abs(m))} %") }
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            "Nur Übungen mit mindestens ${BodyComparisons.MIN_SESSIONS} Trainingstagen auf beiden Seiten. Gesamt = Median der Einzelübungen.",
+            tr("Nur Übungen mit mindestens ${BodyComparisons.MIN_SESSIONS} Trainingstagen auf beiden Seiten. Gesamt = Median der Einzelübungen.", "Only exercises with at least ${BodyComparisons.MIN_SESSIONS} training days on both sides. Overall = median of the individual exercises."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -584,18 +585,18 @@ private fun StrengthCard(c: BodyComparison, unit: WeightUnit, hasTrainingData: B
 @Composable
 private fun LegendCard() {
     AppCard(Modifier.fillMaxWidth()) {
-        Text("So lesen sich die Farben", style = MaterialTheme.typography.titleSmall)
+        Text(tr("So lesen sich die Farben", "How to read the colors"), style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            StatusChip(ChangeStatus.BETTER, "▲▼ besser")
-            StatusChip(ChangeStatus.WORSE, "▲▼ schlechter")
-            StatusChip(ChangeStatus.WITHIN_NOISE, "unter Messrauschen")
+            StatusChip(ChangeStatus.BETTER, tr("▲▼ besser", "▲▼ better"))
+            StatusChip(ChangeStatus.WORSE, tr("▲▼ schlechter", "▲▼ worse"))
+            StatusChip(ChangeStatus.WITHIN_NOISE, tr("unter Messrauschen", "below measurement noise"))
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            "Grün oder Rot nur, wenn die Änderung über dem Messrauschen liegt: Körperfett ${num(BodyComparisons.BODY_FAT_NOISE)} %-Punkt " +
-                "(Tag-zu-Tag-Fehler einer Impedanzwaage ca. 1 %-Punkt), Kraft ${num(BodyComparisons.STRENGTH_NOISE_PERCENT)} %. " +
-                "Ein Urteil zum Körperfett erst ab ${BodyComparisons.MIN_BODY_FAT_COUNT} Messungen je Phase. Vergleichbar ist nur, was unter gleichen Bedingungen gemessen wurde (morgens, nüchtern).",
+            tr("Grün oder Rot nur, wenn die Änderung über dem Messrauschen liegt: Körperfett ${num(BodyComparisons.BODY_FAT_NOISE)} %-Punkt ", "Green or red only if the change is above the measurement noise: body fat ${num(BodyComparisons.BODY_FAT_NOISE)} percentage point ") +
+                tr("(Tag-zu-Tag-Fehler einer Impedanzwaage ca. 1 %-Punkt), Kraft ${num(BodyComparisons.STRENGTH_NOISE_PERCENT)} %. ", "(day-to-day error of an impedance scale about 1 percentage point), strength ${num(BodyComparisons.STRENGTH_NOISE_PERCENT)} %. ") +
+                tr("Ein Urteil zum Körperfett erst ab ${BodyComparisons.MIN_BODY_FAT_COUNT} Messungen je Phase. Vergleichbar ist nur, was unter gleichen Bedingungen gemessen wurde (morgens, nüchtern).", "A verdict on body fat only from ${BodyComparisons.MIN_BODY_FAT_COUNT} measurements per phase. Only values measured under the same conditions are comparable (morning, fasted)."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -619,31 +620,31 @@ private fun PhaseEditDialog(
     var splitType by remember(span) { mutableStateOf(PhaseType.MAINTAIN) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Phase bearbeiten") },
+        title = { Text(tr("Phase bearbeiten", "Edit phase")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("${day(span.startDay)} – ${day(span.endDay - 1)}", style = MaterialTheme.typography.bodyMedium)
-                Text("Typ", style = MaterialTheme.typography.titleSmall)
+                Text(tr("Typ", "Type"), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PhaseType.entries.forEach { t -> de.gymtracker.ui.common.StickFilterChip(selected = span.type == t, onClick = { onType(t) }, label = { Text(t.label) }) }
                 }
                 if (!isLast) {
-                    Text("Ende verschieben", style = MaterialTheme.typography.titleSmall)
+                    Text(tr("Ende verschieben", "Move end"), style = MaterialTheme.typography.titleSmall)
                     DayStepper(end - 1, onChange = { end = it + 1 }, min = span.startDay, max = null)
-                    if (end != span.endDay) TextButton(onClick = { onMoveEnd(end) }) { Text("Ende auf ${day(end - 1)} setzen") }
+                    if (end != span.endDay) TextButton(onClick = { onMoveEnd(end) }) { Text(tr("Ende auf ${day(end - 1)} setzen", "Set end to ${day(end - 1)}")) }
                 }
                 if (span.days >= 2) {
-                    Text("Teilen", style = MaterialTheme.typography.titleSmall)
+                    Text(tr("Teilen", "Split"), style = MaterialTheme.typography.titleSmall)
                     DayStepper(splitAt, onChange = { splitAt = it }, min = span.startDay + 1, max = span.endDay - 1)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PhaseType.entries.forEach { t -> de.gymtracker.ui.common.StickFilterChip(selected = splitType == t, onClick = { splitType = t }, label = { Text("danach ${t.label}") }) }
+                        PhaseType.entries.forEach { t -> de.gymtracker.ui.common.StickFilterChip(selected = splitType == t, onClick = { splitType = t }, label = { Text(tr("danach ${t.label}", "then ${t.label}")) }) }
                     }
-                    TextButton(onClick = { onSplit(splitAt, splitType) }) { Text("Ab ${day(splitAt)} teilen") }
+                    TextButton(onClick = { onSplit(splitAt, splitType) }) { Text(tr("Ab ${day(splitAt)} teilen", "Split from ${day(splitAt)}")) }
                 }
-                if (!isLast) OutlinedButton(onClick = onMerge) { Text("Mit nächster Phase zusammenführen") }
+                if (!isLast) OutlinedButton(onClick = onMerge) { Text(tr("Mit nächster Phase zusammenführen", "Merge with next phase")) }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Fertig") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Fertig", "Done")) } },
     )
 }
 

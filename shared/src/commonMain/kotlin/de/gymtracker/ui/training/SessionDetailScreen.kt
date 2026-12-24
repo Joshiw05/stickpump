@@ -87,7 +87,7 @@ fun SessionDetailScreen(
             items(f.cardio.sortedBy { it.performedAt }, key = { "cardio-${it.id}" }) { log ->
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(log.activity, style = MaterialTheme.typography.titleMedium)
+                        Text(CardioMath.label(log.activity), style = MaterialTheme.typography.titleMedium)
                         Text(CardioMath.summary(log.activity, log.durationSeconds, log.distanceMeters))
                     }
                 }

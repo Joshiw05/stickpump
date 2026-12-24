@@ -1,5 +1,6 @@
 package de.gymtracker.ui.common
 
+import de.gymtracker.core.i18n.tr
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -29,9 +30,9 @@ import kotlin.math.sin
 
 /** Haltung von Floribär: Jubel nach dem Training, Daumen hoch und Nachdenken beim Ernährungs-Coach. */
 enum class FloribaerPose(val description: String) {
-    CHEER("Floribär jubelt stolz über dein Training"),
-    THUMB("Floribär zeigt Daumen hoch"),
-    THINK("Floribär denkt nach"),
+    CHEER(tr("Floribär jubelt stolz über dein Training", "Floribär cheers proudly about your workout")),
+    THUMB(tr("Floribär zeigt Daumen hoch", "Floribär gives a thumbs up")),
+    THINK(tr("Floribär denkt nach", "Floribär is thinking")),
 }
 
 /**

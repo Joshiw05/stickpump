@@ -1,11 +1,13 @@
 package de.gymtracker.core.health
 
+import de.gymtracker.core.i18n.tr
+
 /** Zeitraum für die Körperdaten-Ansicht. */
 enum class BodyRange(val label: String, val days: Int?) {
-    DAYS_30("30 Tage", 30),
-    DAYS_90("90 Tage", 90),
-    YEAR("1 Jahr", 365),
-    ALL("Alles", null),
+    DAYS_30(tr("30 Tage", "30 days"), 30),
+    DAYS_90(tr("90 Tage", "90 days"), 90),
+    YEAR(tr("1 Jahr", "1 year"), 365),
+    ALL(tr("Alles", "All"), null),
 }
 
 /** Ein Messpunkt (Zeit in ms, Wert z. B. kg oder %). */

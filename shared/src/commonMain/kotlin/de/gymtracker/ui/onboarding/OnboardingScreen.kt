@@ -2,6 +2,7 @@
 
 package de.gymtracker.ui.onboarding
 
+import de.gymtracker.core.i18n.tr
 import de.gymtracker.LocalAppGraph
 import de.gymtracker.ui.PlatformUi
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -68,7 +69,7 @@ import de.gymtracker.core.glossary.GlossaryTerm
 import de.gymtracker.core.machines.MotionLibrary
 import de.gymtracker.core.machines.Prop
 import de.gymtracker.core.model.ProgramGoal
-import de.gymtracker.core.time.GermanDate
+import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.ui.common.LabelWithInfo
 import de.gymtracker.ui.common.MotionAnimation
 import de.gymtracker.ui.nutrition.AppPart
@@ -111,7 +112,7 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = ap
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 PageDots(page, pages.size, Modifier.weight(1f))
-                if (OnboardingFlow.showSkip(current)) TextButton(onClick = { go(page + 1) }) { Text("Überspringen") }
+                if (OnboardingFlow.showSkip(current)) TextButton(onClick = { go(page + 1) }) { Text(tr("Überspringen", "Skip")) }
             }
             AnimatedContent(
                 targetState = page,
@@ -128,6 +129,7 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = ap
                 ) {
                     val shown = pages[p.coerceIn(pages.indices)]
                     when (shown) {
+                        OnboardingPage.LANGUAGE -> LanguagePage()
                         OnboardingPage.WELCOME -> WelcomePage(platform)
                         OnboardingPage.RESTORE -> RestorePage()
                         OnboardingPage.HEALTH -> HealthPage(viewModel)
@@ -142,12 +144,12 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = ap
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (page > 0) OutlinedButton(onClick = { go(page - 1) }, modifier = Modifier.weight(1f)) { Text("Zurück") }
+                if (page > 0) OutlinedButton(onClick = { go(page - 1) }, modifier = Modifier.weight(1f)) { Text(tr("Zurück", "Back")) }
                 Button(
                     onClick = { if (current.isLast) finish() else go(page + 1) },
                     enabled = current.nutrition?.canAdvance(setup, preview) ?: OnboardingFlow.canAdvance(current, sexChosen = sex != null),
                     modifier = Modifier.weight(1f),
-                ) { Text(if (current.isLast) "Los geht's" else "Weiter") }
+                ) { Text(if (current.isLast) tr("Los geht's", "Let's go") else tr("Weiter", "Continue")) }
             }
         }
     }
@@ -169,19 +171,30 @@ internal fun PageDots(page: Int, count: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun LanguagePage() {
+    Text(tr("Sprache / Language", "Sprache / Language"), style = MaterialTheme.typography.headlineMedium)
+    Text(
+        tr("Vorausgewählt nach der Sprache deines Geräts. Du kannst sie später in den Einstellungen ändern.", "Preselected from your device language. You can change it later in Settings."),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    de.gymtracker.ui.settings.LanguageChoice()
+}
+
+@Composable
 private fun WelcomePage(platform: PlatformUi) {
     val spec = remember { MotionLibrary.all.getValue("squat").copy(prop = Prop.BARBELL) }
     Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
-        MotionAnimation(spec, Modifier.size(220.dp), animate = true, contentDescription = "Strichmännchen bei der Kniebeuge")
+        MotionAnimation(spec, Modifier.size(220.dp), animate = true, contentDescription = tr("Strichmännchen bei der Kniebeuge", "Stick figure doing a squat"))
     }
-    Text("Willkommen bei Stickpump", style = MaterialTheme.typography.headlineMedium)
+    Text(tr("Willkommen bei Stickpump", "Welcome to Stickpump"), style = MaterialTheme.typography.headlineMedium)
     Text(
-        "Dein privates Tagebuch für Krafttraining und Ernährung. Alles bleibt auf deinem Gerät, ohne Konto und ohne Cloud-Zwang.",
+        tr("Dein privates Tagebuch für Krafttraining und Ernährung. Alles bleibt auf deinem Gerät, ohne Konto und ohne Cloud-Zwang.", "Your private log for strength training and nutrition. Everything stays on your device, with no account and no cloud required."),
         style = MaterialTheme.typography.bodyLarge,
     )
     Text(
-        "In wenigen kurzen Schritten richten wir ein: Training und Ernährung, wie du magst, die Verbindung zu ${platform.healthService} " +
-            "und eine Sicherung deiner Daten. Hast du Stickpump schon benutzt, holst du im nächsten Schritt deine letzte Sicherung zurück.",
+        tr("In wenigen kurzen Schritten richten wir ein: Training und Ernährung, wie du magst, die Verbindung zu ${platform.healthService} ", "In a few short steps we set up: training and nutrition as you like, the connection to ${platform.healthService} ") +
+            tr("und eine Sicherung deiner Daten. Hast du Stickpump schon benutzt, holst du im nächsten Schritt deine letzte Sicherung zurück.", "and a backup of your data. If you have used Stickpump before, you can bring back your last backup in the next step."),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -189,27 +202,27 @@ private fun WelcomePage(platform: PlatformUi) {
 
 @Composable
 fun PartsPage(parts: Set<AppPart>, onToggle: (AppPart) -> Unit) {
-    Text("Was möchtest du einrichten?", style = MaterialTheme.typography.headlineSmall)
+    Text(tr("Was möchtest du einrichten?", "What do you want to set up?"), style = MaterialTheme.typography.headlineSmall)
     Text(
-        "Was du jetzt weglässt, richtest du beim ersten Wechsel dorthin ein.",
+        tr("Was du jetzt weglässt, richtest du beim ersten Wechsel dorthin ein.", "Whatever you skip now, you set up the first time you switch there."),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    ChoiceCard("Workout", "Pläne, Training und Kraft-Levels", AppPart.WORKOUT in parts, { onToggle(AppPart.WORKOUT) }, icon = AppPart.WORKOUT.icon)
-    ChoiceCard("Ernährung", "Kalorien, Makros und Coach Floribär", AppPart.NUTRITION in parts, { onToggle(AppPart.NUTRITION) }, icon = AppPart.NUTRITION.icon)
+    ChoiceCard("Workout", tr("Pläne, Training und Kraft-Levels", "Plans, workouts and strength levels"), AppPart.WORKOUT in parts, { onToggle(AppPart.WORKOUT) }, icon = AppPart.WORKOUT.icon)
+    ChoiceCard(tr("Ernährung", "Nutrition"), tr("Kalorien, Makros und Coach Floribär", "Calories, macros and Coach Floribär"), AppPart.NUTRITION in parts, { onToggle(AppPart.NUTRITION) }, icon = AppPart.NUTRITION.icon)
 }
 
 @Composable
 private fun AboutPage(viewModel: OnboardingViewModel, onSex: (de.gymtracker.core.stats.Sex) -> Unit) {
     val sex by viewModel.sex.collectAsState()
-    Text("Über dich", style = MaterialTheme.typography.headlineSmall)
+    Text(tr("Über dich", "About you"), style = MaterialTheme.typography.headlineSmall)
     Text(
-        "Damit die Kraft-Levels passend eingeordnet werden und die Körperkarte die richtige Figur zeigt.",
+        tr("Damit die Kraft-Levels passend eingeordnet werden und die Körperkarte die richtige Figur zeigt.", "So your strength levels are rated correctly and the body map shows the right figure."),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        listOf(de.gymtracker.core.stats.Sex.MALE to "Mann", de.gymtracker.core.stats.Sex.FEMALE to "Frau").forEach { (value, label) ->
+        listOf(de.gymtracker.core.stats.Sex.MALE to tr("Mann", "Male"), de.gymtracker.core.stats.Sex.FEMALE to tr("Frau", "Female")).forEach { (value, label) ->
             ChoiceCard(
                 title = label,
                 text = null,
@@ -220,8 +233,8 @@ private fun AboutPage(viewModel: OnboardingViewModel, onSex: (de.gymtracker.core
         }
     }
     Text(
-        if (sex == null) "Bitte wähle eins aus, damit es weitergeht. Lässt sich später im Tab Levels unter „Referenz“ ändern."
-        else "Lässt sich später im Tab Levels unter „Referenz“ ändern.",
+        if (sex == null) tr("Bitte wähle eins aus, damit es weitergeht. Lässt sich später im Tab Levels unter „Referenz“ ändern.", "Please choose one to continue. You can change it later in the Levels tab under “Reference”.")
+        else tr("Lässt sich später im Tab Levels unter „Referenz“ ändern.", "You can change it later in the Levels tab under “Reference”."),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -232,9 +245,9 @@ private fun AboutPage(viewModel: OnboardingViewModel, onSex: (de.gymtracker.core
 private fun PlanPage(viewModel: OnboardingViewModel) {
     val form by viewModel.form.collectAsState()
     val plan by viewModel.plan.collectAsState()
-    Text("Dein Trainingsplan", style = MaterialTheme.typography.headlineSmall)
+    Text(tr("Dein Trainingsplan", "Your training plan"), style = MaterialTheme.typography.headlineSmall)
     Text(
-        "Wie soll dein erster Plan entstehen? Du kannst ihn danach jederzeit frei bearbeiten.",
+        tr("Wie soll dein erster Plan entstehen? Du kannst ihn danach jederzeit frei bearbeiten.", "How should your first plan be created? You can edit it freely afterwards."),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -243,11 +256,11 @@ private fun PlanPage(viewModel: OnboardingViewModel) {
     }
     when (form.mode) {
         PlanMode.TEMPLATE -> {
-            Text("Vorlage", style = MaterialTheme.typography.titleSmall)
+            Text(tr("Vorlage", "Template"), style = MaterialTheme.typography.titleSmall)
             de.gymtracker.core.program.ProgramTemplates.ALL.forEach { t ->
                 ChoiceCard(
                     title = t.name,
-                    text = "${t.level.label} · ${t.daysPerWeek} Tage pro Woche\n${t.description}",
+                    text = tr("${t.level.label} · ${t.daysPerWeek} Tage pro Woche\n${t.description}", "${t.level.label} · ${t.daysPerWeek} days per week\n${t.description}"),
                     selected = form.templateId == t.id,
                     onClick = { viewModel.update { it.copy(templateId = t.id) } },
                 )
@@ -255,11 +268,11 @@ private fun PlanPage(viewModel: OnboardingViewModel) {
         }
         PlanMode.CUSTOM -> {
             Text(
-                "Es wird ein leerer Plan „${OnboardingViewModel.CUSTOM_NAME}“ angelegt. Nach der Einrichtung öffnet sich der Plan-Editor, dort fügst du Tage und Übungen hinzu.",
+                tr("Es wird ein leerer Plan „${OnboardingViewModel.CUSTOM_NAME}“ angelegt. Nach der Einrichtung öffnet sich der Plan-Editor, dort fügst du Tage und Übungen hinzu.", "An empty plan “${OnboardingViewModel.CUSTOM_NAME}” is created. After setup the plan editor opens, where you add days and exercises."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            LabelWithInfo("Ziel", goalTerm(form.goal))
+            LabelWithInfo(tr("Ziel", "Goal"), goalTerm(form.goal))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProgramGoal.entries.forEach { g ->
                     de.gymtracker.ui.common.StickFilterChip(selected = form.goal == g, onClick = { viewModel.update { it.copy(goal = g) } }, label = { Text(g.label()) })
@@ -267,30 +280,30 @@ private fun PlanPage(viewModel: OnboardingViewModel) {
             }
         }
         PlanMode.GENERATE -> {
-            LabelWithInfo("Erfahrung", GlossaryTerm.EXPERIENCE)
+            LabelWithInfo(tr("Erfahrung", "Experience"), GlossaryTerm.EXPERIENCE)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Experience.entries.forEach { e ->
                     de.gymtracker.ui.common.StickFilterChip(selected = form.experience == e, onClick = { viewModel.update { it.copy(experience = e) } }, label = { Text(e.label) })
                 }
             }
             Text(form.experience.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            LabelWithInfo("Ziel", goalTerm(form.goal))
+            LabelWithInfo(tr("Ziel", "Goal"), goalTerm(form.goal))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProgramGoal.entries.forEach { g ->
                     de.gymtracker.ui.common.StickFilterChip(selected = form.goal == g, onClick = { viewModel.update { it.copy(goal = g) } }, label = { Text(g.label()) })
                 }
             }
-            LabelWithInfo("Trainingstage pro Woche", GlossaryTerm.SPLIT)
+            LabelWithInfo(tr("Trainingstage pro Woche", "Training days per week"), GlossaryTerm.SPLIT)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 (2..6).forEach { d -> de.gymtracker.ui.common.StickFilterChip(selected = form.days == d, onClick = { viewModel.update { it.copy(days = d) } }, label = { Text("$d") }) }
             }
-            Text("Dauer pro Training", style = MaterialTheme.typography.titleSmall)
+            Text(tr("Dauer pro Training", "Duration per workout"), style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(45, 60, 75, 90).forEach { m ->
-                    de.gymtracker.ui.common.StickFilterChip(selected = form.minutes == m, onClick = { viewModel.update { it.copy(minutes = m) } }, label = { Text("$m min") })
+                    de.gymtracker.ui.common.StickFilterChip(selected = form.minutes == m, onClick = { viewModel.update { it.copy(minutes = m) } }, label = { Text(tr("$m min", "$m min")) })
                 }
             }
-            LabelWithInfo("Fokus-Muskeln (optional, bis zu ${OnboardingPlanForm.MAX_FOCUS})", GlossaryTerm.FOCUS)
+            LabelWithInfo(tr("Fokus-Muskeln (optional, bis zu ${OnboardingPlanForm.MAX_FOCUS})", "Focus muscles (optional, up to ${OnboardingPlanForm.MAX_FOCUS})"), GlossaryTerm.FOCUS)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 de.gymtracker.core.model.Muscle.entries.filter { it != de.gymtracker.core.model.Muscle.NECK }.forEach { m ->
                     de.gymtracker.ui.common.StickFilterChip(
@@ -307,19 +320,19 @@ private fun PlanPage(viewModel: OnboardingViewModel) {
         PlanState.Idle -> Button(onClick = { viewModel.createPlan() }, enabled = form.ready, modifier = Modifier.fillMaxWidth()) {
             Text(
                 when (form.mode) {
-                    PlanMode.TEMPLATE -> if (form.ready) "Vorlage übernehmen" else "Vorlage wählen"
-                    PlanMode.CUSTOM -> "Leeren Plan anlegen"
-                    PlanMode.GENERATE -> "Plan erstellen"
+                    PlanMode.TEMPLATE -> if (form.ready) tr("Vorlage übernehmen", "Use template") else tr("Vorlage wählen", "Choose template")
+                    PlanMode.CUSTOM -> tr("Leeren Plan anlegen", "Create empty plan")
+                    PlanMode.GENERATE -> tr("Plan erstellen", "Create plan")
                 },
             )
         }
         PlanState.Busy -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         is PlanState.Created -> Done(
-            if (p.openBuilder) "Plan „${p.name}“ angelegt. Der Editor öffnet sich nach der Einrichtung." else "Plan „${p.name}“ erstellt und aktiviert.",
+            if (p.openBuilder) tr("Plan „${p.name}“ angelegt. Der Editor öffnet sich nach der Einrichtung.", "Plan “${p.name}” created. The editor opens after setup.") else tr("Plan „${p.name}“ erstellt und aktiviert.", "Plan “${p.name}” created and activated."),
         )
         is PlanState.Failed -> {
             Text(p.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            Button(onClick = { viewModel.createPlan() }) { Text("Nochmal versuchen") }
+            Button(onClick = { viewModel.createPlan() }) { Text(tr("Nochmal versuchen", "Try again")) }
         }
     }
 }
@@ -342,7 +355,7 @@ internal fun ChoiceCard(title: String, text: String?, selected: Boolean, onClick
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (selected) Icon(Icons.Filled.CheckCircle, contentDescription = "gewählt", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+            if (selected) Icon(Icons.Filled.CheckCircle, contentDescription = tr("gewählt", "selected"), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -364,12 +377,12 @@ private fun DonePage(viewModel: OnboardingViewModel, parts: Set<AppPart>) {
             Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(96.dp))
         }
     }
-    Text("Alles bereit", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    Text(tr("Alles bereit", "All set"), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     Text(
-        if (AppPart.WORKOUT !in parts) "Dein Tagesziel steht. Tippe auf das Plus unten, um dein erstes Essen einzutragen."
-        else if ((plan as? PlanState.Created)?.openBuilder == true) "Gleich öffnet sich dein leerer Plan im Editor. Füge dort Tage und Übungen hinzu."
-        else if (plan is PlanState.Created) "Dein Plan wartet auf der Startseite. Tippe auf das Plus unten, um dein erstes Training zu starten."
-        else "Einen Plan kannst du jederzeit unter „Pläne“ erstellen oder aus einer Vorlage wählen.",
+        if (AppPart.WORKOUT !in parts) tr("Dein Tagesziel steht. Tippe auf das Plus unten, um dein erstes Essen einzutragen.", "Your daily target is set. Tap the plus below to log your first meal.")
+        else if ((plan as? PlanState.Created)?.openBuilder == true) tr("Gleich öffnet sich dein leerer Plan im Editor. Füge dort Tage und Übungen hinzu.", "Your empty plan opens in the editor next. Add days and exercises there.")
+        else if (plan is PlanState.Created) tr("Dein Plan wartet auf der Startseite. Tippe auf das Plus unten, um dein erstes Training zu starten.", "Your plan is waiting on the home screen. Tap the plus below to start your first workout.")
+        else tr("Einen Plan kannst du jederzeit unter „Pläne“ erstellen oder aus einer Vorlage wählen.", "You can create a plan any time under “Plans” or pick one from a template."),
         style = MaterialTheme.typography.bodyLarge,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
