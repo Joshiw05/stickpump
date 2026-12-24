@@ -224,6 +224,15 @@ function share_config_candidates(): array
     if (($home = getenv('HOME')) !== false && $home !== '') {
         $c[] = rtrim($home, '/') . '/' . CONFIG_NAME;
     }
+    if (function_exists('posix_getpwuid') && function_exists('posix_geteuid') && ($pw = @posix_getpwuid(posix_geteuid())) && !empty($pw['dir'])) {
+        $c[] = rtrim($pw['dir'], '/') . '/' . CONFIG_NAME;
+    }
+    // Hetzner: Webordner unter /usr/www/users/<name>/, FTP-Home unter /usr/home/<name>/.
+    foreach ([$docRoot !== '' ? (realpath($docRoot) ?: $docRoot) : '', realpath(__DIR__) ?: __DIR__] as $path) {
+        if (preg_match('#^/usr/www/users/([^/]+)/#', $path . '/', $m)) {
+            $c[] = '/usr/home/' . $m[1] . '/' . CONFIG_NAME;
+        }
+    }
     return array_values(array_unique($c));
 }
 

@@ -53,7 +53,7 @@ Die Antwort bei 503 enthält ein Feld `reason` (nie Pfade oder Zugangsdaten):
 
 | reason | Bedeutung |
 |---|---|
-| `config_not_found` | Die Konfigurationsdatei wurde an keinem der erwarteten Orte gefunden. Sie muss `stickpump-private/share-food.config.php` heißen und im selben Ordner liegen wie `public_html` (nicht darin). Gesucht wird neben `DOCUMENT_ROOT`, neben dem echten Pfad des Webordners und unter `$HOME`. |
+| `config_not_found` | Die Konfigurationsdatei wurde an keinem der erwarteten Orte gefunden. Sie muss `stickpump-private/share-food.config.php` heißen und im selben Ordner liegen wie `public_html` (nicht darin). Gesucht wird neben `DOCUMENT_ROOT`, neben dem echten Pfad des Webordners, unter `$HOME`, im Home laut Systembenutzer und bei Hetzner unter `/usr/home/<name>/`, abgeleitet aus `/usr/www/users/<name>/`. |
 | `config_unreadable` | Datei da, aber nicht lesbar: Dateirechte auf 640 oder 644 setzen. |
 | `config_in_webroot` | Die Datei liegt im Webordner und wird bewusst nicht benutzt. |
 | `config_invalid` | Die Datei liefert kein Array (Tippfehler, `return [` fehlt, `<?php` fehlt). |
