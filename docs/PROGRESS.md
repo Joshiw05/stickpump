@@ -976,3 +976,6 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Das "Tagesziel Schritte" steht jetzt als Karte auf der Schritte-Seite (unter den Kennzahlen) und nicht mehr im Health-Abschnitt der Einstellungen. In der Einrichtung beim ersten Start bleibt die Frage.
 - Offen (Joshua entscheidet): Der Health-Connect-Block steht auch unten auf "Daten und Sicherung" und zusätzlich auf der eigenen Seite "Health Connect".
 - Alle Einstellungs-Unterseiten (Allgemein und Einheit, Training und Timer, Volumen, Daten und Sicherung, Health Connect) zeigen ihre Punkte als Karten mit Titel, kurzer Zeile und eigenen Knöpfen (`SettingsCard`, `SwitchRow`), überall 12 dp Abstand, gekürzte Texte (Vorschau von Joshua freigegeben). Funktionen unverändert.
+
+## Bau: Spiegel für Maven Central (24.12.2026)
+- Maven Central wies die CI mehrfach mit 429 ab. Vor `mavenCentral()` steht jetzt Googles Spiegel (`maven-central.storage-download.googleapis.com`), in beiden Gradle-Bauten. Was dort fehlt, kommt weiter vom Original. Mit leerem Gradle-Speicher geprüft.
