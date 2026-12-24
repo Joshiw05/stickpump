@@ -840,6 +840,9 @@ Nur kompiliert: Öffnen der Uhr-App vom Handy aus, Installation des Updates auf 
 ## Beta 4.7.1 (in Vorbereitung, PR gegen main)
 Ursache der gemischten Sprache auf dem Handy: Compose-Ressourcen (`stringResource`) folgen `Locale.getDefault()`, das Android bei Konfigurationsänderungen zurücksetzt. Jetzt `ui/common/ResourceStrings.kt` (`stringResource` nach `AppLocale`) mit generierter Tabelle `ResourceTexts` aus beiden strings.xml; `ResourceTextsTest` prüft Tabelle, Platzhalter und beide Sprachkombinationen (Gerät de/App en und umgekehrt). Uhr: `WatchState.language`. Bildertest läuft jetzt mit deutschem Gerät. Nie auf einem Gerät geprüft.
 
+## Schritte-Seite auf dem Gerät (24.12.2026)
+Joshua hat die Schritte-Seite (Version 4.7.0, Health Connect) auf seinem Android-Gerät geöffnet und einen Screenshot geschickt: Woche, Ziellinie, Kennzahlen und Pfeil an der Karte laufen auf dem echten Handy, der Stopp-Punkt am Balken war nicht mehr zu sehen. Als `docs/screenshots/steps.jpg` ins README aufgenommen (Statusleiste abgeschnitten, ohne Metadaten). Monat, 3 Monate, die Freigabe für ältere Daten, das Ziel im Onboarding und in den Einstellungen sowie iOS sind weiter nicht auf einem Gerät geprüft.
+
 ## Beta 4.7.0 (24.12.2026, PR 40)
 Schritte-Seite und einstellbares Schritteziel, versionCode 39.
 Schritte-Karte öffnet `ui/training/StepsScreen.kt` (Woche/Monat/3 Monate, Balken antippen, Kennzahlen). Kennzahlen und Grenzen in `core/health/Steps.kt` (Tests in `StepsTest`), `StepsRepository.loadHistory` liest 30 Tage, mit Verlaufs-Berechtigung 90; ohne sie bietet die Seite die Freigabe an. Tagesziel einstellbar (`HealthSettings.stepsGoal`, 1.000 bis 50.000, Vorgabe 10.000) im Onboarding (Seite Gesundheit) und in den Einstellungen, mit Hinweis auf reinen Import (`StepsGoalCard`). Weißer Punkt am Balken: `drawStopIndicator = {}`. Entscheidung: Durchschnitt zählt heute mit, wie die Karte. NICHT kompiliert und nicht getestet (Hosts für Gradle-Abhängigkeiten gesperrt). iOS: `AppleHealthGateway` liefert noch keine Schritte, die Karte und Seite bleiben dort verborgen, bis das ergänzt ist.
@@ -862,6 +865,13 @@ Ab jetzt wird Android sofort veröffentlicht. iOS wird getrennt im eigenen Repo 
 
 ## Lizenz: Alle Rechte vorbehalten (2026-12-23)
 - LICENSE, README, Lizenzseite und DATA_SOURCES.md auf „Alle Rechte vorbehalten“ umgestellt (Joshua). Bis 4.4.0 veröffentlichte Stände bleiben MIT (`docs/LICENSE-MIT-bis-4.4.0.txt`), Git-Verlauf unverändert. Drittlizenzen unberührt. Nicht kompiliert (nur eine Textzeile in `LicensesScreen.kt`).
+
+## Entwickler unterstützen (Android, ungebaut)
+- Neu: Eintrag "Entwickler unterstützen" in den Einstellungen, Seite mit Link zu Ko-fi (frei wählbarer Betrag im Browser), Hinweis auf dem Dashboard nach je 5 abgeschlossenen Trainings (nur ✕, nie im laufenden Training), Mitwirkenden-Schlüssel schaltet den Hinweis aus. Nichts wird freigeschaltet.
+- Logik in `:core/support` (`SupportPrompt`, `ContributorKey`, `SupportConfig`) ohne `java.*` in commonMain. Signaturprüfung ECDSA P-256 ohne Zusatzbibliothek: `expect` in commonMain, `actual` über `java.security` (jvm) und Security-Framework (iOS).
+- Schlüssel erzeugen: `scripts/support_key.py init <Ordner außerhalb des Repos>`, danach `issue <Ordner> <Name>`. Den öffentlichen Schlüssel in `SupportConfig.CONTRIBUTOR_PUBLIC_KEY` eintragen.
+- `SupportConfig.SUPPORT_URL` zeigt auf https://ko-fi.com/stickpump (von Joshua bestätigt). `CONTRIBUTOR_PUBLIC_KEY` ist leer, bis Joshua den Schlüssel erzeugt hat. Solange bleibt das Schlüsselfeld ausgeblendet. Datenschutztext (PRIVACY.md) nennt den externen Link.
+- Stand: nicht kompiliert und Tests nicht gelaufen (Maven-Spiegel in der Sandbox liefert zufällig 404). Format von Schlüssel und DER-Umwandlung mit openssl gegengeprüft. iOS-Teil nie kompiliert.
 
 ## Lebensmittel an Open Food Facts teilen (24.12.2026, Branch claude/project-thread-uje5k4)
 Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermittler auf stickpump.de mit gemeinsamem App-Konto bei Open Food Facts (laut deren API-Doku für Apps ohne Nutzerkonten vorgesehen: `app_name`, `app_version`, `app_uuid`). Foto der Nährwerttabelle: freiwillig, aus der Galerie (`rememberPickPhoto`, auf 1600 px und JPEG 80 verkleinert), Upload über `cgi/product_image_upload.pl` mit `imagefield=nutrition`; scheitert er, bleibt das Produkt angelegt (`photo:"failed"`). Nur neue Produkte mit Barcode, nie Überschreiben.
