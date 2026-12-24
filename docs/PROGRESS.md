@@ -904,3 +904,9 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Noch nicht getestet: Senden aus der App selbst (Android, iPhone), das Foto aus der Galerie, die Web-App. Offen: Joshua legt das echte OFF-Konto an und stellt auf `live`.
 - Offen (alt): ~~OFF-Konto anlegen und Vermittler hochladen~~, Test auf `world.openfoodfacts.net`, dann `environment` auf `live`. Die Anmeldung per Benutzername und Passwort bleibt laut Doku erhalten, ein Abschaltdatum (1.1.2027) ist nicht bestätigt.
 
+
+## Versionstext ohne Markdown-Zeichen (24.12.2026, nach 5.0.0, wartet auf Freigabe)
+- Die Update-Anzeige zeigte den GitHub-Text roh (`**`, `###`, Links in Klammern) und schnitt ihn nach 600 Zeichen ab. `core/release/ReleaseText` liest Überschrift, Liste, Fettdruck, Code und https-Links, `ReleaseNotes` zeigt sie auf der Versionsseite und im Hinweis beim Start.
+- Der Text endet an der Trennlinie `---`, die Dateiangaben darunter erscheinen nicht mehr.
+- Tests: `ReleaseTextTest`, `ReleaseNotesTest` (mit dem neuesten Abschnitt des CHANGELOG). Nie auf einem Gerät gelaufen.
+- 4.7.2 und 5.0.0 zeigen den rohen Text weiter, dort lässt es sich nicht mehr ändern.
