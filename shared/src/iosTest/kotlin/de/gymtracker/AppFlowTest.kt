@@ -58,6 +58,7 @@ import platform.CoreFoundation.kCFRunLoopDefaultMode
 import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSUUID
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
@@ -69,6 +70,16 @@ import kotlin.time.TimeSource
 /** Bedient die echte Oberfläche im iOS-Simulator, Gegenstück zum `NutritionFlowTest` unter Android. */
 @OptIn(ExperimentalTestApi::class, ExperimentalForeignApi::class)
 class AppFlowTest {
+    /**
+     * Die Tests suchen deutsche Texte, der Simulator steht aber auf Englisch. Deshalb Deutsch festlegen: für die App-Texte
+     * ([AppLocale]) und für die Ressourcen, die iOS über "AppleLanguages" bestimmt (wie in `applyLanguage` der App).
+     */
+    @BeforeTest
+    fun german() {
+        de.gymtracker.core.i18n.AppLocale.language = de.gymtracker.core.i18n.AppLanguage.DE
+        platform.Foundation.NSUserDefaults.standardUserDefaults.setObject(listOf("de"), "AppleLanguages")
+    }
+
     private class TestGraph(signingEnds: Instant? = null) : AppGraph() {
         private val folder = NSProcessInfo.processInfo.environment["ASSETS"] as String
         private val run = NSUUID().UUIDString
