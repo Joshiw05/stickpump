@@ -100,7 +100,7 @@ fun StepsScreen(onBack: () -> Unit, viewModel: StepsViewModel = appViewModel()) 
                     }
                 }
             }
-            val summary = Steps.summarize(h.days, window = active.days)
+            val summary = Steps.summarize(h.days, h.goal, active.days)
             if (summary != null) {
                 item(key = active) { StepsChartCard(summary, today, platform.healthService) }
                 item { StepsFigures(summary, active.days) }

@@ -19,6 +19,12 @@ data class StepsSummary(val days: List<Long>, val goal: Int = Steps.DEFAULT_GOAL
 
 object Steps {
     const val DEFAULT_GOAL = 10_000
+    const val MIN_GOAL = 1_000
+    const val MAX_GOAL = 50_000
+    const val GOAL_STEP = 500
+
+    /** Hält ein eingegebenes oder gespeichertes Tagesziel im sinnvollen Bereich. */
+    fun clampGoal(goal: Int): Int = goal.coerceIn(MIN_GOAL, MAX_GOAL)
     const val WINDOW_DAYS = 7
 
     /** Ohne Berechtigung für ältere Daten liefert der Gesundheitsdienst nur etwa 30 Tage. */

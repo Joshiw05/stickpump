@@ -33,4 +33,10 @@ class StepsTest {
         assertEquals(2, s.goalDays)
         assertEquals(3, Steps.summarize(listOf(1, 2, 3), window = 3)!!.days.size)
     }
+
+    @Test fun goalIsClamped() {
+        assertEquals(1_000, Steps.clampGoal(0))
+        assertEquals(50_000, Steps.clampGoal(1_000_000))
+        assertEquals(12_000, Steps.clampGoal(12_000))
+    }
 }

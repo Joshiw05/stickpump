@@ -6,6 +6,10 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## Unveröffentlicht
+
+Neu: Die Schritte-Karte öffnet eine eigene Seite. Dort wechselst du zwischen Woche, Monat und 3 Monaten, tippst einen Balken für den Tageswert an und siehst Durchschnitt, besten Tag, erreichte Ziele und Summe. 3 Monate braucht bei Health Connect die Freigabe für ältere Daten, die Seite bietet sie an. Das Tagesziel (Vorgabe 10.000) stellst du im Onboarding und unter Einstellungen > Gesundheit ein, mit dem Hinweis, dass Stickpump keine Schritte selbst zählt. Behoben: Bei 0 Schritten saß ein weißer Punkt am Ende des Fortschrittsbalkens.
+
 ## 4.6.0 Beta (2026-12-23, in Vorbereitung)
 
 Neu: Die App ist zusätzlich auf Englisch verfügbar, einstellbar im Onboarding (erste Seite) und unter Einstellungen > Allgemein. Beim ersten Start gilt die Gerätesprache, sonst Deutsch. Nach einem Wechsel startet die App neu. Übungsnamen und Anleitungen, Datumsformate, Dezimaltrennzeichen, Patchnotes, Cardio-Namen und Texte der Uhr-App sind übersetzt, Lebensmittelnamen bleiben in der Originalsprache, die Lizenzseite bleibt deutsch.

@@ -16,10 +16,10 @@ sealed interface StepsState {
  * Schritte der letzten Wochen für die Schritte-Seite, ältester Tag zuerst, der letzte ist heute.
  * [unlockPermission] ist gesetzt, wenn der Dienst ohne diese Berechtigung nur [Steps.FREE_HISTORY_DAYS] Tage liefert.
  */
-data class StepsHistory(val days: List<Long>, val unlockPermission: String? = null)
+data class StepsHistory(val days: List<Long>, val unlockPermission: String? = null, val goal: Int = Steps.DEFAULT_GOAL)
 
 /** Liest die Schritte der letzten Tage frisch aus dem Gesundheitsdienst. Es wird nichts gespeichert. */
-class StepsRepository(private val gateway: HealthGateway) {
+class StepsRepository(private val gateway: HealthGateway, private val goal: () -> Int = { Steps.DEFAULT_GOAL }) {
     val permission: String? get() = gateway.stepsPermission
 
     suspend fun load(): StepsState {
@@ -28,7 +28,7 @@ class StepsRepository(private val gateway: HealthGateway) {
         return try {
             val granted = gateway.grantedPermissions()
             when {
-                steps in granted -> Steps.summarize(gateway.readDailySteps(Steps.WINDOW_DAYS))?.let(StepsState::Data) ?: StepsState.Hidden
+                steps in granted -> Steps.summarize(gateway.readDailySteps(Steps.WINDOW_DAYS), goal())?.let(StepsState::Data) ?: StepsState.Hidden
                 granted.any { it in gateway.permissions } -> StepsState.NeedsPermission
                 else -> StepsState.Hidden
             }
@@ -47,7 +47,7 @@ class StepsRepository(private val gateway: HealthGateway) {
             val history = gateway.historyPermission
             val full = history != null && history in granted
             val days = gateway.readDailySteps(if (full) Steps.HISTORY_DAYS else Steps.FREE_HISTORY_DAYS)
-            if (days.isEmpty()) null else StepsHistory(days.map { it.coerceAtLeast(0L) }, history.takeIf { !full })
+            if (days.isEmpty()) null else StepsHistory(days.map { it.coerceAtLeast(0L) }, history.takeIf { !full }, goal())
         } catch (e: Exception) {
             null
         }
