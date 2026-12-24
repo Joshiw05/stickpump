@@ -64,8 +64,6 @@ data class Suggestion(
     val targetRir: Int?,
     /** Begründung auf Deutsch, für die Anzeige. */
     val reason: String,
-    /** Geschätztes 1RM aus dem letzten Training (Epley, RIR eingerechnet), falls bestimmbar. */
-    val estimated1RmKg: Double? = null,
 ) {
     val sets: Int get() = reps.size
 }
