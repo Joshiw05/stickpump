@@ -5,6 +5,7 @@ import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -130,8 +133,19 @@ fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, viewModel: TodayViewModel = ap
 
 @Composable
 fun TodayContent(state: TodayState, onMove: (Int) -> Unit, onAdd: (Meal) -> Unit, onEdit: (FoodEntryEntity) -> Unit) {
+    val swipeThreshold = with(LocalDensity.current) { 64.dp.toPx() }
     LazyColumn(
-        Modifier.fillMaxSize(),
+        // Nach rechts wischen = vorheriger Tag, nach links = nächster Tag (wie die Pfeile oben).
+        Modifier.fillMaxSize().pointerInput(onMove, swipeThreshold) {
+            var dragX = 0f
+            detectHorizontalDragGestures(
+                onDragStart = { dragX = 0f },
+                onDragEnd = {
+                    if (dragX > swipeThreshold) onMove(-1) else if (dragX < -swipeThreshold) onMove(1)
+                },
+                onHorizontalDrag = { _, delta -> dragX += delta },
+            )
+        },
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
