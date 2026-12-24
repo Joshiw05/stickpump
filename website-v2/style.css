@@ -99,6 +99,6 @@ h1{overflow-wrap:anywhere}@media(max-width:480px){h1{font-size:2rem}}
 @media(max-width:410px){.demo{width:auto!important;max-width:100%}.hero{grid-template-columns:minmax(0,1fr)}}@media(max-width:380px){#ph{zoom:.8}}
 
 .gal.pinned .pinwrap{position:relative}.gal.pinned .pinstick{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-.gal.pinned .pan{overflow:hidden;scroll-snap-type:none;border-radius:0;background:none;will-change:transform}.gal.pinned .pan img{height:min(640px,calc(100svh - 190px));width:auto}.gal.pinned .pbtn{display:none}
-.gal.pinned .pinstick h2{margin:0 0 14px}.gal.pinned .gnote{margin:12px 0 0}
+.gal.pinned .pan{overflow:hidden;scroll-snap-type:none;border-radius:0;background:none;will-change:transform}.gal.pinned .pan img{height:min(1000px,calc(100svh - 150px));width:auto}.gal.pinned .pbtn{display:none}
+.gal.pinned .pinstick h2{margin:0 0 10px;font-size:1.6rem}.gal.pinned .gnote{margin:12px 0 0}
 .gal.pinned .pinstick{margin-inline:calc(50% - 50vw);width:100vw}.gal.pinned .pan{width:100%;margin:0}.gal.pinned .pinstick>h2,.gal.pinned .pinstick>.gnote{padding-inline:max(24px,calc(50vw - 560px))}
