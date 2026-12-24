@@ -5,6 +5,7 @@ import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -40,6 +47,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -130,8 +139,19 @@ fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, viewModel: TodayViewModel = ap
 
 @Composable
 fun TodayContent(state: TodayState, onMove: (Int) -> Unit, onAdd: (Meal) -> Unit, onEdit: (FoodEntryEntity) -> Unit) {
+    val swipeThreshold = with(LocalDensity.current) { 64.dp.toPx() }
     LazyColumn(
-        Modifier.fillMaxSize(),
+        // Nach rechts wischen = vorheriger Tag, nach links = nächster Tag (wie die Pfeile oben).
+        Modifier.fillMaxSize().pointerInput(onMove, swipeThreshold) {
+            var dragX = 0f
+            detectHorizontalDragGestures(
+                onDragStart = { dragX = 0f },
+                onDragEnd = {
+                    if (dragX > swipeThreshold) onMove(-1) else if (dragX < -swipeThreshold) onMove(1)
+                },
+                onHorizontalDrag = { _, delta -> dragX += delta },
+            )
+        },
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -212,16 +232,34 @@ private fun Bar(share: Float, color: Color, height: Dp, modifier: Modifier = Mod
     }
 }
 
+/** Trennt "Name (Marke)" in Name und Marke. Ohne Klammer am Ende bleibt die Marke leer. */
+private fun splitBrand(name: String): Pair<String, String?> {
+    val i = name.lastIndexOf(" (")
+    return if (name.endsWith(")") && i > 0) name.substring(0, i) to name.substring(i + 2, name.length - 1) else name to null
+}
+
 /** Mahlzeit mit Summe. Tippen klappt die einzelnen Lebensmittel zum Ändern auf. */
 @Composable
 private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Unit, onEdit: (FoodEntryEntity) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
+    val expanded = open && entries.isNotEmpty()
     AppCard(Modifier.fillMaxWidth(), onClick = if (entries.isEmpty()) onAdd else ({ open = !open })) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(1f)) {
-                Text(meal.label, style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (entries.isNotEmpty()) Icon(
+                        if (expanded) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = if (expanded) tr("Zugeklappt", "Collapse") else tr("Aufgeklappt", "Expand"),
+                        modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(meal.label, style = MaterialTheme.typography.titleMedium)
+                }
                 Text(
-                    if (entries.isEmpty()) tr("Noch nichts eingetragen", "Nothing logged yet") else entries.joinToString { it.name },
+                    when {
+                        entries.isEmpty() -> tr("Noch nichts eingetragen", "Nothing logged yet")
+                        expanded -> tr("${entries.size} Lebensmittel", "${entries.size} items")
+                        else -> entries.joinToString { splitBrand(it.name).first }
+                    },
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
@@ -229,16 +267,29 @@ private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Un
             if (entries.isNotEmpty()) Text("${entries.total().kcal.roundToInt().grouped()} kcal")
             FilledTonalIconButton(onClick = onAdd) { Icon(Icons.Filled.Add, contentDescription = tr("${meal.label}: Lebensmittel eintragen", "${meal.label}: log food")) }
         }
-        if (open) entries.forEach { e ->
-            Row(
-                Modifier.fillMaxWidth().clickable(onClickLabel = tr("Menge ändern", "Change amount")) { onEdit(e) }.heightIn(min = 48.dp).padding(vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(e.name, style = MaterialTheme.typography.bodyMedium)
-                    Text("${NumberInput.formatWeight(e.amountG).localDecimal()} g", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (expanded) Column(
+            Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 12.dp),
+        ) {
+            entries.forEachIndexed { i, e ->
+                if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                val (name, brand) = splitBrand(e.name)
+                val n = e.per100.forAmount(e.amountG)
+                val g = NumberInput.formatWeight(e.amountG).localDecimal()
+                val detail = listOfNotNull(brand, "$g g", tr("${n.proteinG.roundToInt()} g Eiweiß", "${n.proteinG.roundToInt()} g protein")).joinToString(" · ")
+                Row(
+                    Modifier.fillMaxWidth().clickable(onClickLabel = tr("Menge ändern", "Change amount")) { onEdit(e) }.heightIn(min = 48.dp).padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(name, style = MaterialTheme.typography.bodyMedium)
+                        Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text(
+                        "${n.kcal.roundToInt()} kcal", style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.End, modifier = Modifier.padding(start = 8.dp).widthIn(min = 64.dp),
+                    )
                 }
-                Text("${e.per100.forAmount(e.amountG).kcal.roundToInt()} kcal", style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
