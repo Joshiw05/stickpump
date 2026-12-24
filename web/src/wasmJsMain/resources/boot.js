@@ -103,10 +103,17 @@ function watchGraphics() {
     };
   }
   return () => {
-    app.shadowRoot?.addEventListener('webglcontextlost', lost, true);
-    app.addEventListener('webglcontextlost', lost, true);
+    findCanvas(document.body)?.addEventListener('webglcontextlost', lost);
     setTimeout(() => { if (!drawn) lost(); }, 4000);
   };
+}
+/** Die Zeichenfläche liegt in einem Schatten-DOM von Compose, `querySelector` allein findet sie nicht. */
+function findCanvas(root) {
+  for (const element of root.querySelectorAll('*')) {
+    const found = element.tagName === 'CANVAS' ? element : element.shadowRoot && findCanvas(element.shadowRoot);
+    if (found) return found;
+  }
+  return null;
 }
 function lost() {
   fail(tr('Dein Browser zeigt die App gerade nicht an. Deine Daten sind gespeichert. Lade neu, und installiere ein iOS-Update, falls das nicht hilft.', 'Your browser is not showing the app right now. Your data is saved. Reload, and install an iOS update if that does not help.'));

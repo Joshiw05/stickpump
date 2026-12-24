@@ -956,3 +956,10 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 ## Beta 5.1.1 (24.12.2026)
 - Enthält nur die Ernährungsleiste ohne großen Plus-Knopf und die bündigen Mahlzeiten (PR 58). versionCode 44, Datenbank unverändert (Version 9), der Vermittler `server/share-food` auch.
 - 5.1.0 läuft auf einem Android-Handy. 5.1.1 ist das erste Update ab 5.1.0 und lief noch auf keinem Gerät.
+
+## Beta 5.1.2 (24.12.2026): Web-App unter iOS 27.2
+- Weiße Seite: Fehler in Safari 27.2 (WebKit 329421). Ruft Wasm eine JavaScript-Funktion auf, die per Endaufruf wieder in Wasm springt, kommen Kommazahlen falsch an. So ruft Compose Skia auf. Nachgestellt mit WebKitGTK 2.54.3, dort war 5.1.0 ebenso weiß. `wasm-fix.js` legt eine Funktion ohne Endaufruf dazwischen. SQLite ist nicht betroffen (kein Aufruf dieser Form mit Kommazahlen).
+- "The object is in an invalid state.": WebKit meldet so eine belegte OPFS-Datei. Eine Seite im Vor/Zurück-Speicher verliert ihre Sperre (Web Lock), ihr Worker hielt die Datenbank aber weiter. Er endet jetzt bei `pagehide`, die Seite lädt bei der Rückkehr neu. Gewartet wird bis zu 9 statt 3 Sekunden. Nur der Ablauf ist geprüft, nicht der iPhone-Speicher selbst.
+- Startfehler zeigen immer "Neu laden", auch wenn der Browser nichts zeichnet oder die Grafik verwirft.
+- Anleitung für Chrome, Edge und andere iPhone-Browser. Android unverändert (versionCode 45 nur wegen der gemeinsamen Version).
+- Noch nicht auf einem iPhone geprüft.
