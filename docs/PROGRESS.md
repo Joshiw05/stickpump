@@ -948,3 +948,7 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - `UpdateManager` fragt beim Lesen der APK zusätzlich `GET_SIGNATURES` ab: Vorsorge für Android 9 und 10, auf solchen Geräten nicht geprüft.
 - Nie auf einem Gerät gelaufen: alles Neue aus 5.1.0. Nur simuliert: die Installation der Web-App in Edge, Firefox und Safari.
 - Hochladen in dieser Reihenfolge: 5.1.0 auf dem Handy installieren, Web-App auf `app.stickpump.de`, erst danach `server/share-food/share-food-lib.php` (sonst kann 5.0.0 nichts mehr teilen).
+
+## Ernährung: Leiste ohne großen Plus-Knopf, Mahlzeiten bündig (Vorschau B, CI-geprüft, nie auf Gerät)
+- Die Leiste der Ernährung zeigt Heute, Coach und Mehr gleichmäßig. Eintragen läuft über die Plus-Knöpfe an den Mahlzeiten (Suche, Scan und eigene Lebensmittel liegen in der Eintragen-Seite). Die Mahlzeit nach Uhrzeit entfällt.
+- Mahlzeiten-Karten: Der Auf-/Zuklapp-Pfeil sitzt rechts neben der kcal-Zahl, Titel und Untertitel beginnen bei allen Karten am gleichen linken Rand.

@@ -246,14 +246,7 @@ private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Un
     AppCard(Modifier.fillMaxWidth(), onClick = if (entries.isEmpty()) onAdd else ({ open = !open })) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (entries.isNotEmpty()) Icon(
-                        if (expanded) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = if (expanded) tr("Zuklappen", "Collapse") else tr("Aufklappen", "Expand"),
-                        modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(meal.label, style = MaterialTheme.typography.titleMedium)
-                }
+                Text(meal.label, style = MaterialTheme.typography.titleMedium)
                 Text(
                     when {
                         entries.isEmpty() -> tr("Noch nichts eingetragen", "Nothing logged yet")
@@ -264,7 +257,15 @@ private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Un
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (entries.isNotEmpty()) Text("${entries.total().kcal.roundToInt().grouped()} kcal")
+            if (entries.isNotEmpty()) {
+                Text("${entries.total().kcal.roundToInt().grouped()} kcal")
+                // Der Pfeil sitzt rechts, damit Titel und Untertitel aller Karten am gleichen linken Rand beginnen.
+                Icon(
+                    if (expanded) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = if (expanded) tr("Zuklappen", "Collapse") else tr("Aufklappen", "Expand"),
+                    modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             FilledTonalIconButton(onClick = onAdd) { Icon(Icons.Filled.Add, contentDescription = tr("${meal.label}: Lebensmittel eintragen", "${meal.label}: log food")) }
         }
         if (expanded) Column(
