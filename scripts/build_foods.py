@@ -46,6 +46,17 @@ def barcode(text):
     return int(text) if (10 - total % 10) % 10 == int(text[-1]) and int(text) > 0 else None
 
 
+def pick_name(main, abbreviated, generic, extra):
+    """Name eines Produkts. Manche Einträge haben nur einen deutschen oder gar keinen `product_name` in der CSV
+    (Beispiel: 4255773600087, nur `product_name_de` gefüllt). Reihenfolge: product_name, Kurzname, generic_name,
+    dann der Name aus der Zusatzdatei `--names` (aus dem JSON-Export, siehe scripts/off_missing_names.py)."""
+    for candidate in (main, abbreviated, generic, extra):
+        name = clean(candidate, 120)
+        if len(name) >= 2:
+            return name
+    return ""
+
+
 def plausible(kcal, protein, carbs, fat):
     values = (kcal, protein, carbs, fat)
     if any(v is None or v < 0 for v in values) or kcal > 900 or protein + carbs + fat > 102:
@@ -93,7 +104,8 @@ def details(carbs, fat, sugar, saturated, fiber, salt):
     return ok(sugar, carbs + 1), ok(saturated, fat + 0.5), ok(fiber, 100), ok(salt, 100)
 
 
-def off_rows(path):
+def off_rows(path, names=None):
+    names = names or {}
     stream = sys.stdin if path == "-" else open(path, encoding="utf-8", errors="replace")
     reader = csv.reader((line.replace("\0", "") for line in stream), delimiter="\t", quoting=csv.QUOTE_NONE)
     head = {name: i for i, name in enumerate(next(reader))}
@@ -102,7 +114,8 @@ def off_rows(path):
         countries = get("countries_tags").split(",")
         if "en:germany" not in countries:
             continue
-        code, name = barcode(get("code")), clean(get("product_name"), 120)
+        code = barcode(get("code"))
+        name = pick_name(get("product_name"), get("abbreviated_product_name"), get("generic_name"), names.get(get("code")))
         values = [num(get(k)) for k in ("energy-kcal_100g", "proteins_100g", "carbohydrates_100g", "fat_100g")]
         if code is None or len(name) < 2 or not plausible(*values):
             continue
@@ -150,8 +163,13 @@ def main():
     p.add_argument("--off", required=True)
     p.add_argument("--bls", required=True)
     p.add_argument("--version", type=int, required=True)
+    p.add_argument("--names", help="TSV mit Barcode und Name für Produkte ohne product_name (optional, scripts/off_missing_names.py)")
     p.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "../app/src/main/assets/foods.db"))
     a = p.parse_args()
+    names = {}
+    if a.names:
+        with open(a.names, encoding="utf-8") as f:
+            names = dict(line.rstrip("\n").split("\t", 1) for line in f if "\t" in line)
     if os.path.exists(a.out):
         os.remove(a.out)
     db = sqlite3.connect(a.out)
@@ -164,7 +182,7 @@ def main():
     )
     db.execute("CREATE VIRTUAL TABLE `food_fts` USING FTS4(`name` TEXT NOT NULL, `brand` TEXT NOT NULL, tokenize=unicode61, content=`food`)")
     counts = {}
-    for label, rows in (("BLS", bls_rows(a.bls)), ("Open Food Facts", off_rows(a.off))):
+    for label, rows in (("BLS", bls_rows(a.bls)), ("Open Food Facts", off_rows(a.off, names))):
         before = db.execute("SELECT count(*) FROM food").fetchone()[0]
         db.executemany(
             "INSERT OR IGNORE INTO food VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",

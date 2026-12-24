@@ -34,6 +34,7 @@ object Changelog {
             tr("Mehr zeigt in Workout und Ernährung direkt die Einstellungen", "More shows the settings directly, in workout and nutrition"),
             tr("Eigene Lebensmittel löschen (mit Rückgängig), Hersteller eintragen, Liste nach geteilt und nicht geteilt getrennt", "Delete custom foods (with undo), add a brand, list split into shared and not shared"),
             tr("Teilen nur mit geeignetem Barcode und Hersteller, sonst steht der Grund da", "Sharing needs a suitable barcode and a brand, otherwise the reason is shown"),
+            tr("Barcode-Scan: rund 3.400 Produkte mehr", "Barcode scan: about 3,400 more products"),
             tr("Web-App: Hinweis, wie du Stickpump als App installierst", "Web app: hint on how to install Stickpump as an app"),
             tr("Update-Anzeige: Änderungen lesbar formatiert, mit antippbaren Links", "Update view: readable changes with tappable links"),
             tr("Schlüssel für Mitwirkende liegt in den verborgenen Entwickleroptionen", "Contributor key moved to the hidden developer options"),

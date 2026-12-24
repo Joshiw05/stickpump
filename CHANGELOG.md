@@ -15,6 +15,7 @@ Neu:
 - **Web-App:** Am PC, am Mac, auf Android und auf dem iPhone erklärt ein Hinweis, wie du Stickpump als App installierst. In der installierten App erscheint er nicht.
 - **Update-Anzeige:** Die Änderungen einer neuen Version sind lesbar formatiert, vollständig und mit antippbaren Links.
 - **Entwickleroptionen:** Der Schlüssel für Mitwirkende liegt jetzt in einem verborgenen Untermenü, nicht mehr auf der Seite „Entwickler unterstützen“.
+- **Barcode-Scan:** Rund 3.400 Produkte mehr. Es sind Einträge, bei denen Open Food Facts nur einen deutschen Namen führt, etwa Rühls Bestes.
 
 Außerdem: Die Datenbank hat jetzt Version 9. Vorhandene Daten und ältere Sicherungen werden übernommen.
 
