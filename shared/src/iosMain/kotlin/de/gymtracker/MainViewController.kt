@@ -44,7 +44,7 @@ private fun newGraph(): IosGraph = IosGraph(scope, onRestart = {
     // Der alte Graph hat keine Datenbank mehr, seine Arbeit endet hier.
     scope.cancel()
     scope = newScope()
-    applyLanguage()
+    // Die Sprache bleibt bis zum nächsten echten Start gleich: Texte, die einmal pro Prozess entstehen, ließen sich nicht umstellen.
     graph = newGraph()
 }).also { g ->
     g.start(scope)

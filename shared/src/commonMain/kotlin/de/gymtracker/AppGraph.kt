@@ -182,7 +182,9 @@ abstract class AppGraph {
         initializer { GymEditViewModel(createSavedStateHandle(), gyms) }
 
         initializer { TrainingViewModel(workouts, programs, gyms, weekdays) }
-        initializer { DashboardViewModel(profile, db.bodyMetricDao(), StepsRepository(healthGateway)) }
+        initializer { DashboardViewModel(profile, db.bodyMetricDao(), StepsRepository(healthGateway) { healthSettings.stepsGoal.value }) }
+        initializer { de.gymtracker.ui.training.StepsGoalViewModel(healthSettings) }
+        initializer { de.gymtracker.ui.training.StepsViewModel(StepsRepository(healthGateway) { healthSettings.stepsGoal.value }) }
         initializer { WorkoutViewModel(workouts, haptics, progression, restNotifier, settings, exercises, machines, liveWorkout) }
         initializer { MotionLookupViewModel(machines) }
         initializer { PlateCalcViewModel(gyms) }

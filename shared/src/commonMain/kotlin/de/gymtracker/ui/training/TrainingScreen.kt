@@ -61,6 +61,7 @@ fun TrainingScreen(
     onOpenCalendar: () -> Unit = {},
     onOpenBody: () -> Unit = {},
     onOpenComposition: () -> Unit = {},
+    onOpenSteps: () -> Unit = {},
     onOpenHistory: () -> Unit = {},
     viewModel: TrainingViewModel = appViewModel(),
     dashboard: DashboardViewModel = appViewModel(),
@@ -208,6 +209,7 @@ fun TrainingScreen(
             StepsCard(
                 state = stepsState, today = today, service = platform.healthService,
                 onAllow = { dashboard.stepsPermission?.let { stepsLauncher(setOf(it)) } },
+                onOpen = onOpenSteps,
             )
         }
         item {
