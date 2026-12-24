@@ -6,10 +6,15 @@ import de.gymtracker.data.db.entity.CustomFoodEntity
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = android.app.Application::class)
 class FoodShareClientTest {
     private class MemStore : KeyValueStore, KeyValueStore.Editor {
         val map = mutableMapOf<String, Any>()
