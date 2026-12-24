@@ -84,3 +84,5 @@ main.wide{max-width:none}
 .cform .btn:disabled{opacity:.5;cursor:not-allowed}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 @media(max-width:560px){nav{display:flex;flex-wrap:wrap;gap:4px 14px}nav a{margin:0}}
+
+.sub{display:inline-block;margin:0 0 8px 4px;padding:14px 4px;color:var(--muted,#aaa);font-size:.9rem;text-decoration:underline}.sub:hover{color:var(--text)}
