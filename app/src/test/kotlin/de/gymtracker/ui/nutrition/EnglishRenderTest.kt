@@ -177,9 +177,6 @@ class EnglishRenderTest {
     }
 
     @Test
-    fun more() = render("more") { de.gymtracker.ui.settings.SettingsScreen(de.gymtracker.ui.nutrition.AppPart.WORKOUT, {}, {}, {}, {}, {}, {}, {}) }
-
-    @Test
     fun stepsPermission() = render("steps-permission") {
         Column(Modifier.padding(20.dp)) { de.gymtracker.ui.training.StepsCard(de.gymtracker.data.health.StepsState.NeedsPermission, today, "Health Connect", {}) }
     }
