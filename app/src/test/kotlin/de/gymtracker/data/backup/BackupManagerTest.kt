@@ -166,6 +166,19 @@ class BackupManagerTest {
     }
 
     @Test
+    fun backupFromOldAppIdIsRestoredAndNewBackupsUseNewId() {
+        addExercise("Alt")
+        val good = entries(exportBytes())
+        val manifest = org.json.JSONObject(String(good.getValue("manifest.json")))
+        assertEquals("de.stickpump.app", manifest.getString("app"))
+        val legacy = zipOf(good + ("manifest.json" to manifest.put("app", "de.gymtracker").toString().toByteArray()))
+        addExercise("Neu")
+        restore(legacy)
+        db = openDb()
+        assertEquals(listOf("Alt"), names(db))
+    }
+
+    @Test
     fun wrongUserVersionIsRejected() {
         val good = entries(exportBytes())
         val tmp = File(ctx.cacheDir, "v.db").apply { writeBytes(good.getValue("gymtracker.db")) }

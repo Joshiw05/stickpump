@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // Der Wearable Data Layer verbindet nur Apps mit gleicher App-ID und gleicher Signatur.
-        applicationId = "de.gymtracker"
+        applicationId = "de.stickpump.app"
         minSdk = 30
         targetSdk = 35
         versionCode = phone("versionCode = (\\d+)").toInt()

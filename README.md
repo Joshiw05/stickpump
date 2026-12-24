@@ -70,7 +70,7 @@ Der Kopplungsport steht unter "Neues Gerät koppeln", der andere Port eine Seite
 
 Zeigt die Uhr diese Erlaubnis nicht an, hilft einmalig dieser Befehl, am Computer mit `adb` davor oder in Wear Installer 2 über **Send**:
 ```
-shell appops set de.gymtracker REQUEST_INSTALL_PACKAGES allow
+shell appops set de.stickpump.app REQUEST_INSTALL_PACKAGES allow
 ```
 Von 4.2.0 aus klappt das noch nicht: Installiere die neue ZIP einmal wie in Schritt 2 und 3, ohne die alte Uhr-App zu löschen.
 
@@ -132,7 +132,7 @@ Ein signierter Release-Build braucht eine eigene `keystore.properties` außerhal
 ## Aufbau
 - `core/`: reines Kotlin/JVM (Domain, Regeln, Progression, Plangenerator, Tests)
 - `shared/`: gemeinsame Bildschirme, Datenbank und Texte für Android und iOS (Compose Multiplatform, Room)
-- `app/`: Android-Hülle (Package `de.gymtracker`)
+- `app/`: Android-Hülle (Code-Package `de.gymtracker`, App-ID `de.stickpump.app`)
 - `wear/`: Uhr-App für Wear OS, getestet auf einer Galaxy Watch 6 ([Plan](docs/UHR-PLAN.md))
 - `iosApp/`: iOS-Hülle, gleicher Funktionsumfang ([Vergleich](docs/IOS-PLAN.md#funktionsvergleich)). Downloads: [Stickpump iOS](https://github.com/Joshiw05/stickpump-ios)
 - `docs/`: Fortschritt, Backlog, Datenquellen und Lizenzen
