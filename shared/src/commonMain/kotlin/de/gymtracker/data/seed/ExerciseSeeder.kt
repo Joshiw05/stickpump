@@ -26,6 +26,7 @@ import de.gymtracker.data.strings
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import de.gymtracker.core.seed.SeedInstructions
 import de.gymtracker.core.seed.SeedNames
 import de.gymtracker.core.i18n.AppLanguage
@@ -58,6 +59,12 @@ class ExerciseSeeder(
      * den Text der anderen Sprache tragen, werden geändert; selbst umbenannte Übungen und eigene Texte bleiben.
      * Läuft nur, wenn sich Sprache oder Seed-Version seit dem letzten Mal geändert haben.
      */
+    private val machineStepsEn: Map<String, String> by lazy { MachineInstructionsEn.load(assets) }
+
+    /** Ausführungshinweise eines Geräts als Text; die Katalogsprache ist Deutsch, Englisch kommt aus `machine_instructions_en.json`. */
+    private fun MachineSeed.steps(english: Boolean): String =
+        instructions.joinToString("\n") { if (english) machineStepsEn[it] ?: it else it }
+
     suspend fun applyLanguage(language: AppLanguage) {
         val marker = "${language.name}:$SEED_VERSION"
         if (prefs.getString(KEY_LANGUAGE, null) == marker) return
@@ -82,10 +89,17 @@ class ExerciseSeeder(
             for (seed in machines.seeds) {
                 val mc = seed.machine
                 val existing = dao.getByExternalId(mc.externalId) ?: continue
-                val german = de.machines[mc.name]?.let { SeedNames.machineName(mc.brand, it, mc.model) } ?: continue
+                val german = de.machines[mc.name]?.let { SeedNames.machineName(mc.brand, it, mc.model) }
                 var updated = existing
-                if (english && existing.name == german) updated = updated.copy(name = mc.exerciseName)
-                if (!english && existing.name == mc.exerciseName) updated = updated.copy(name = german)
+                // Ausführungshinweise der Geräte: nur umstellen, was noch unverändert aus dem Katalog stammt.
+                val stepsDe = seed.steps(false)
+                val stepsEn = seed.steps(true)
+                if (english && existing.instructions == stepsDe) updated = updated.copy(instructions = stepsEn)
+                if (!english && existing.instructions == stepsEn) updated = updated.copy(instructions = stepsDe)
+                if (german != null) {
+                    if (english && existing.name == german) updated = updated.copy(name = mc.exerciseName)
+                    if (!english && existing.name == mc.exerciseName) updated = updated.copy(name = german)
+                }
                 if (updated != existing) dao.update(updated)
             }
         }
@@ -128,12 +142,12 @@ class ExerciseSeeder(
                 if (existing != null) {
                     SeedNames.forExisting(existing.name, existing.nameEn, english, german, de.previous[mc.externalId].orEmpty())?.let {
                         // Mit dem Namen auch die (eigenen, deutschen) Ausführungshinweise des Katalogs auffrischen.
-                        dao.update(existing.copy(name = it.name, nameEn = it.nameEn, instructions = seed.instructions.joinToString("\n")))
+                        dao.update(existing.copy(name = it.name, nameEn = it.nameEn, instructions = seed.steps(AppLocale.language == AppLanguage.EN)))
                     }
                     continue
                 }
                 val names = SeedNames.forInsert(english, german)
-                dao.insertWithMuscles(seed.toEntity().copy(name = names.name, nameEn = names.nameEn), seed.toMuscleEntities())
+                dao.insertWithMuscles(seed.toEntity().copy(name = names.name, nameEn = names.nameEn, instructions = seed.steps(AppLocale.language == AppLanguage.EN)), seed.toMuscleEntities())
                 inserted++
             }
             removeDroppedSeedExercises(dao, mapped.map { it.externalId }.toSet() + machines.seeds.map { it.machine.externalId })
@@ -154,7 +168,7 @@ class ExerciseSeeder(
         const val PREFS = "seed"
         const val ASSET_FILE = "exercises.json"
         /** Bei neuen Seed-Daten erhöhen. Der Import ergänzt fehlende Übungen und räumt unberührte, entfernte Seed-Übungen auf. */
-        const val SEED_VERSION = 12
+        const val SEED_VERSION = 13
         private const val KEY_VERSION = "exercise_seed_version"
         private const val KEY_LANGUAGE = "exercise_language"
 
@@ -239,4 +253,13 @@ object GermanInstructions {
 
     fun load(assets: AssetSource): Map<String, List<String>> =
         runCatching { parse(assets.text(ASSET)) }.getOrElse { emptyMap() }
+}
+
+/** Englische Ausführungshinweise der Geräte aus `machine_instructions_en.json` (eigene Übersetzung): deutscher Satz -> Englisch. */
+object MachineInstructionsEn {
+    const val ASSET = "machine_instructions_en.json"
+
+    fun parse(json: String): Map<String, String> = parseJson(json).jsonObject.mapValues { it.value.jsonPrimitive.content }
+
+    fun load(assets: AssetSource): Map<String, String> = runCatching { parse(assets.text(ASSET)) }.getOrElse { emptyMap() }
 }

@@ -6,6 +6,10 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 4.7.2 Beta (2026-12-24, in Vorbereitung)
+
+Englisch: Die Ausführungshinweise der Geräte (111 Geräte von Hoist, Hammer Strength und Gym80) gibt es auf Englisch. Sie wechseln mit der App-Sprache, solange du sie nicht selbst geändert hast. iPhone: Die Texte der Berechtigungen für Kamera und Health sind auf Deutsch und Englisch hinterlegt (nur auf iOS, dort nicht geprüft).
+
 ## 4.7.1 Beta (2026-12-24, in Vorbereitung)
 
 Fehlerbehebung zur englischen Oberfläche: Texte aus den Ressourcen (Dashboard, Mehr, Kalender, laufendes Training, Menüs, Dialoge) blieben deutsch, wenn das Handy auf Deutsch stand und die App auf Englisch. Die App liest diese Texte jetzt nach ihrer eigenen Sprache aus einer Tabelle (`scripts/gen_resource_texts.py`), nicht mehr nach der Gerätesprache. Wochentagskürzel, Benachrichtigungen des Pausentimers und die Uhr-App folgen ebenfalls der App-Sprache; die Uhr übernimmt sie vom Handy (wirkt, sobald das Handy der Uhr den nächsten Stand schickt).
