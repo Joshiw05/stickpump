@@ -6,12 +6,16 @@ Die alte App darf erst weg, wenn die Daten in der neuen geprüft sind.
 
 ## Was eine Sicherung enthält und was nicht
 Enthalten: die ganze Datenbank (Pläne, Trainings, Übungen, Ernährung, Körperdaten), Einstellungen (Einheit, Pausenzeiten, Landmarks, Startbereich), Profil, Körperanalyse.
-**Nicht enthalten, danach neu machen:** Berechtigungen (Health Connect, Kamera, Benachrichtigungen, App-Installation), Einstellung der automatischen Sicherung (Ordner, Intervall) und Google-Drive-Anmeldung, Kopplung/Stand der Uhr, Einrichtungs-Status (Onboarding-Hinweise), Unterstützer-Schlüssel und Hinweis-Zähler, Wochenplan-Zeiten (`schedule`). Eigene Bilder/Videos zu Übungen: nicht geprüft, ob die Dateien mitkommen (nur ZIP-Einträge Datenbank und Einstellungen).
+**Nicht enthalten, danach neu machen:** Berechtigungen (Health Connect, Kamera, Benachrichtigungen, App-Installation), Einstellung der automatischen Sicherung (Ordner, Intervall) und Google-Drive-Anmeldung, Kopplung/Stand der Uhr, Einrichtungs-Status (Onboarding-Hinweise), Unterstützer-Schlüssel und Hinweis-Zähler, **die Wochentags-Zuordnung der Trainingstage** (Ablage `schedule`: welcher Plan-Tag auf welchen Wochentag fällt, Anzeige und Uhr), **eigene Übungsbilder und -videos** (siehe unten) und der Abgleichsstand der Uhr (`watch`, nur technisch).
+
+### Eigene Bilder und Videos
+Die Sicherung enthält nur die Verweise (Content-URIs), nie die Dateien. Die App sagt das selbst: "Verlinkte eigene Bilder und Videos sind nicht enthalten." Die URI-Freigabe gehört zusätzlich der alten App und gilt in der neuen nicht. Nach dem Umzug zeigen eigene Bilder und lokale Videos ins Leere und müssen je Übung neu ausgewählt werden. Die Dateien selbst bleiben auf dem Handy. https-Links bleiben gültig. Mitgelieferte Übungsbilder sind nicht betroffen.
+Vorher notieren oder fotografieren, bei welchen eigenen Übungen du Medien hinterlegt hast. **Wochentags-Zuordnung vorher notieren** (Plan, Tag, Wochentag), oder sie nach dem Umzug neu setzen.
 
 ## Schritte
-1. **Alte App:** Einstellungen, Bereich Sicherung, Sicherung speichern (genaue Bezeichnung in der App prüfen), Datei an einen Ort legen, der den Umzug überlebt (Download-Ordner/Drive). Zusätzlich die Datei im Projekt `backup/` aufheben.
+1. **Alte App:** Einstellungen > "Daten und Sicherung" > "Manuelle Sicherung" > "Sicherung erstellen", Datei an einen Ort legen, der den Umzug überlebt (Download-Ordner/Drive). Zusätzlich die Datei im Projekt `backup/` aufheben.
 2. **Neue App 5.0 installieren** (APK von GitHub). Die alte bleibt vorerst. Beim ersten Start die Einrichtung überspringen.
-3. **Wiederherstellen:** dort Wiederherstellen, die Datei aus Schritt 1 wählen. Sicherungen der alten App (`de.gymtracker`) werden vollständig gelesen, auch ältere Datenbankstände (getestet bis Datenbankversion 1).
+3. **Wiederherstellen:** dort "Wiederherstellen" > "Datei auswählen", die Datei aus Schritt 1 wählen. Sicherungen der alten App (`de.gymtracker`) werden vollständig gelesen, auch ältere Datenbankstände (Test deckt alle älteren Datenbankversionen ab).
 4. **Prüfen:** Verlauf (Trainingsanzahl, letztes Training), Pläne, Ernährungstagebuch, Gewichtsverlauf, Einstellungen. Erst wenn alles stimmt, weiter.
 5. **Berechtigungen neu:** Health Connect (Berechtigungen für die neue App erteilen; bereits geschriebene Trainings bleiben in Health Connect der alten App zugeordnet), Kamera für den Barcode-Scan, Benachrichtigungen, "Apps installieren" für Updates.
 6. **Google Drive:** In der Google Cloud Console einen **neuen Android-OAuth-Client** anlegen: Paketname `de.stickpump.app`, SHA-1 des Release-Schlüssels (siehe `docs/DRIVE_SETUP.md`). Der alte Client gilt nur für die alte App. In der App neu anmelden, Sicherungsordner neu wählen.
