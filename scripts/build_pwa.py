@@ -60,6 +60,9 @@ if not foods.exists() or foods.stat().st_mtime < max((ASSETS / "foods.db").stat(
     subprocess.run([sys.executable, script, ASSETS / "foods.db", foods], check=True)
 copy(foods, "foods.bin")
 
+# `wasm-fix.js` erkennt Skia an diesem Namen. Heißt es nach einem Update anders, bliebe die App unter iOS 27.2 wieder weiß.
+assert '"./skiko.mjs"' in (OUT / "stickpump.js").read_text(), "wasm-fix.js an den neuen Namen von Skia anpassen"
+
 (OUT / "version.json").write_text(json.dumps({"version": version}))
 copy(ROOT / "web/server/htaccess", ".htaccess")
 

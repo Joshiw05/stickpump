@@ -1,7 +1,7 @@
 # Web-App (PWA) fürs iPhone
 
 Die Web-App ersetzt die IPA: kein App Store, kein Entwicklerkonto, keine Neu-Signierung nach sieben Tagen. Sie läuft unter `https://app.stickpump.de` und wird
-in Safari über „Teilen > Zum Home-Bildschirm“ installiert. Alle Daten liegen auf dem Gerät, der Server liefert nur die Dateien der App aus.
+im Browser über „Teilen > Zum Home-Bildschirm“ installiert (Safari, seit iOS 16.4 auch Chrome und andere). Alle Daten liegen auf dem Gerät, der Server liefert nur die Dateien der App aus.
 Voraussetzung ist iOS 18.2 (WebAssembly mit Speicherbereinigung).
 
 ## Funktionsvergleich
@@ -30,13 +30,15 @@ Voraussetzung ist iOS 18.2 (WebAssembly mit Speicherbereinigung).
 | Mitteilungen bei geschlossener App, Live-Aktivität, Widget | geht nicht | Mitteilungen für Web-Apps brauchen einen Server, den es bewusst nicht gibt |
 | Uhr | geht nicht | Uhr-App gibt es nur für Wear OS |
 
-**Wichtig für Nutzer:** Wer das Symbol vom Home-Bildschirm löscht, löscht auch die Daten. Safari und das Symbol haben getrennte Speicher.
+**Wichtig für Nutzer:** Wer das Symbol vom Home-Bildschirm löscht, löscht auch die Daten. Der Browser und das Symbol haben getrennte Speicher.
 
 ## Aufbau
 - `web/` ist ein eigener Gradle-Bau (`web/settings.gradle.kts`), weil er neuere Versionen von Kotlin und Compose braucht als Android und iOS. Erst Compose 1.13 beschreibt die Oberfläche im Browser vollständig für Bildschirmleser. Der Bau der beiden Apps bleibt davon unberührt.
 - Bildschirme, Regeln und Texte kommen unverändert aus `:shared` und `:core`. Room 2 kennt keinen Browser, deshalb übersetzt der Bau eine Kopie der gemeinsamen Quellen mit Room 3 (Task `sharedForWeb`). Das Datenbankschema ist gleich, der Identitätswert von Room auch.
 - `resources/db-worker.js`: SQLite in einem Worker, Datei im privaten Speicher des Browsers (OPFS). Eine Wiederherstellung wird erst geprüft und beim nächsten Start getauscht, ein Abbruch lässt den alten oder den neuen Stand übrig, nie einen halben.
 - `resources/sw.js`: Offline-Start und Update. Eine neue Version wird vollständig geladen, bevor sie gilt. Nutzerdaten liegen nicht in diesem Cache.
+- `resources/wasm-fix.js`: Umgehung für einen Fehler in Safari 27.2 (WebKit 329421), der die App in allen Browsern auf iOS 27.2 weiß ließ. Entfernen, sobald niemand mehr iOS 27.2 nutzt.
+- `resources/boot.js`: Start und Startfehler. Gibt die Datenbank frei, sobald die Seite in den Vor/Zurück-Speicher des Browsers wandert, und meldet, wenn der Browser nichts zeichnet.
 - `resources/platform.js`: Dateien, Teilen, Kamera, Ton, Bildschirm an.
 - `server/htaccess`: Umleitung auf die eine richtige Adresse und Sicherheitsregeln. Die App darf nur mit ihrem eigenen Server und dem Vermittler für „Lebensmittel teilen“ sprechen (Content-Security-Policy). Neue Dienste müssen dort bei `connect-src` eingetragen werden.
 - `fonts/`: Symbole und Emojis, die Compose sonst von Google nachladen würde.
@@ -56,4 +58,5 @@ Zum Aktualisieren `sw.js` zuletzt hochladen, damit niemand eine halbe Version l�
 - Chromium (Größe eines iPhones): Einrichtung, Training mit Neustart mittendrin, Lebensmittelsuche, Barcode aus einem Testvideo, CSV, Sprachwechsel, Start bei abgeschaltetem Server, Update von einer alten auf eine neue Version mit Daten, zweites Fenster.
 - Sicherungen: eine echte aus Version 2.2.0 (Datenbank 4) und eine aus dem aktuellen Android-Code (Datenbank 8) eingelesen, eine aus der Web-App mit dem Android-Code eingelesen. iOS schreibt dasselbe Format, eine Datei von einem iPhone lag nicht vor.
 - WebKitGTK 2.52 (Grundlage von Safari): Einrichtung, Texteingabe und Training. Der dauerhafte Speicher fehlt in der Linux-Fassung und war dort ersetzt.
-- iPhone: Joshua hat 4.7.2 am 24.12.2026 als installierte Web-App benutzt und meldet, dass sie super funktioniert. Einzelheiten sind nicht festgehalten. Einzeln ungeprüft: VoiceOver, Neustart nach Tagen, Foto-Auswahl und Senden beim Teilen von Lebensmitteln.
+- WebKitGTK 2.54.3 (hat den Fehler von Safari 27.2, in einer eigenen Ubuntu-Umgebung): 5.1.0 blieb weiß wie auf dem iPhone, 5.1.2 zeigt Einrichtung, Dashboard, Lebensmittelsuche und Eintragen. Der dauerhafte Speicher war auch hier ersetzt.
+- iPhone: 5.1.0 blieb am 24.12.2026 auf einem iPhone 16 Pro Max weiß. Mit der Behebung ist die Web-App noch nicht auf einem iPhone geprüft. 4.7.2 lief als installierte Web-App nur auf Android.

@@ -1,4 +1,6 @@
 /* Startet die Web-App: prüft den Browser, erklärt auf dem iPhone das Hinzufügen zum Home-Bildschirm und lädt dann die App. */
+import { patchWebAssembly } from './wasm-fix.js';
+
 const en = navigator.language.toLowerCase().startsWith('en');
 const tr = (de, english) => (en ? english : de);
 const status = document.getElementById('status');
@@ -62,6 +64,59 @@ function fail(text) {
   start.hidden = false;
   status.className = 'error';
   status.textContent = text;
+  offerReload();
+}
+
+function offerReload() {
+  if (document.getElementById('reload')) return;
+  const button = Object.assign(document.createElement('button'), { id: 'reload', textContent: tr('Neu laden', 'Reload') });
+  button.onclick = () => location.reload();
+  status.after(button);
+}
+
+/** Erklärt einen Fehler beim Start. Der private Modus wird nur genannt, wenn der Browser den Speicher ganz verweigert. */
+function explain(reason) {
+  const detail = String(reason?.message ?? reason);
+  // So melden WebKit („The object is in an invalid state.“) und Chrome („Access Handle…“) einen belegten Speicher.
+  if (/invalid state|access handle/i.test(detail)) {
+    return tr('Eine andere Stickpump-Seite hält den Speicher noch fest. Schließe andere Tabs mit Stickpump und lade neu.', 'Another Stickpump page is still using the storage. Close other tabs with Stickpump and reload.') + '\n' + detail;
+  }
+  const denied = /not support|security|not allowed|denied|unknown transient/i.test(detail);
+  return tr('Stickpump konnte nicht starten.', 'Stickpump could not start.')
+    + (denied ? ' ' + tr('In einem privaten Tab geht es nicht.', 'It does not work in a private tab.') : '') + '\n' + detail;
+}
+
+/**
+ * Meldet, wenn die App läuft, aber nichts zu sehen ist: Der Browser zeichnet nicht (so äußert sich ein Fehler in Safari 27.2)
+ * oder er hat die Grafik verworfen. Liefert die Funktion, die nach dem Start prüft.
+ */
+function watchGraphics() {
+  const gl = window.WebGL2RenderingContext?.prototype;
+  const names = ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements'].filter((name) => gl?.[name]);
+  const original = Object.fromEntries(names.map((name) => [name, gl[name]]));
+  let drawn = names.length === 0;
+  for (const name of names) {
+    gl[name] = function (...args) {
+      drawn = true;
+      Object.assign(gl, original); // ab jetzt ohne Umweg
+      return original[name].apply(this, args);
+    };
+  }
+  return () => {
+    findCanvas(document.body)?.addEventListener('webglcontextlost', lost);
+    setTimeout(() => { if (!drawn) lost(); }, 4000);
+  };
+}
+/** Die Zeichenfläche liegt in einem Schatten-DOM von Compose, `querySelector` allein findet sie nicht. */
+function findCanvas(root) {
+  for (const element of root.querySelectorAll('*')) {
+    const found = element.tagName === 'CANVAS' ? element : element.shadowRoot && findCanvas(element.shadowRoot);
+    if (found) return found;
+  }
+  return null;
+}
+function lost() {
+  fail(tr('Dein Browser zeigt die App gerade nicht an. Deine Daten sind gespeichert. Lade neu, und installiere ein iOS-Update, falls das nicht hilft.', 'Your browser is not showing the app right now. Your data is saved. Reload, and install an iOS update if that does not help.'));
 }
 
 /** Kleinstes Modul mit WasmGC. Safari kann das ab iOS 18.2. */
@@ -85,31 +140,55 @@ async function run() {
   if (await switchVersion().catch(() => false)) return;
 
   let started = false;
+  const slow = setTimeout(() => {
+    status.textContent = tr('Das dauert ungewöhnlich lange. Beim ersten Start lädt Stickpump einige Megabyte.', 'This is taking unusually long. On the first start Stickpump loads several megabytes.');
+    offerReload();
+  }, 45_000);
+  patchWebAssembly();
+  const checkGraphics = watchGraphics();
   const onError = (event) => {
     if (started) return;
-    const reason = event.reason ?? event.error ?? event.message;
-    fail(tr('Stickpump konnte nicht starten. Im privaten Modus von Safari geht es nicht.', 'Stickpump could not start. It does not work in Safari private browsing.') + '\n' + (reason?.message ?? reason));
+    clearTimeout(slow);
+    fail(explain(event.reason ?? event.error ?? event.message));
   };
   window.addEventListener('unhandledrejection', onError);
   window.addEventListener('error', onError);
   window.addEventListener('stickpump-ready', () => {
     started = true;
+    clearTimeout(slow);
     start.hidden = true;
+    checkGraphics();
     globalThis.stickpump.persist().catch(() => {});
   }, { once: true });
   await import('./platform.js');
+  // Wer vor oder zurück geht, lässt die Seite im Speicher des Browsers stehen. Ihr Worker hielte die Datenbank dort weiter fest,
+  // und die nächste Stickpump-Seite könnte nicht starten. Er endet deshalb hier; kommt die Seite wieder, startet sie frisch.
+  window.addEventListener('pagehide', (event) => { if (event.persisted) globalThis.stickpump.worker.terminate(); });
+  window.addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
   const script = document.createElement('script');
   script.src = 'stickpump.js';
   script.onerror = () => fail(tr('Keine Verbindung. Beim ersten Start braucht Stickpump Internet.', 'No connection. Stickpump needs the internet for the first start.'));
   document.head.append(script);
 }
 
-/** Safari und die App auf dem Home-Bildschirm haben getrennte Speicher. Wer hier anfängt, fängt dort wieder bei null an. */
+/** Der Browser und die App auf dem Home-Bildschirm haben getrennte Speicher. Wer hier anfängt, fängt dort wieder bei null an. */
 function explainInstall() {
   const box = document.getElementById('install');
+  // Seit iOS 16.4 können das auch Chrome, Edge und andere. Sie nennen sich in der Kennung CriOS, EdgiOS, FxiOS …
+  const safari = !/(CriOS|EdgiOS|FxiOS|OPT|DuckDuckGo|GSA)\//.test(navigator.userAgent);
   const steps = tr(
-    ['Tippe unten (oder oben) auf „Teilen“, das Quadrat mit dem Pfeil.', 'Wähle „Zum Home-Bildschirm“.', 'Öffne Stickpump über das neue Symbol.'],
-    ['Tap “Share”, the square with the arrow.', 'Choose “Add to Home Screen”.', 'Open Stickpump from the new icon.'],
+    [
+      safari ? 'Tippe auf „Teilen“, das Quadrat mit dem Pfeil. Siehst du es nicht, liegt es im Menü neben der Adresse (drei Striche oder drei Punkte).'
+        : 'Tippe auf „Teilen“, das Quadrat mit dem Pfeil in der Adresszeile oder im Menü deines Browsers.',
+      'Wähle „Zum Home-Bildschirm“. Der Eintrag steht weiter unten, manchmal erst nach dem Aufklappen der Liste.',
+      'Öffne Stickpump über das neue Symbol.',
+    ],
+    [
+      safari ? 'Tap “Share”, the square with the arrow. If you do not see it, look in the menu next to the address (three lines or three dots).'
+        : 'Tap “Share”, the square with the arrow in the address bar or in your browser’s menu.',
+      'Choose “Add to Home Screen”. It is further down, sometimes only after expanding the list.',
+      'Open Stickpump from the new icon.',
+    ],
   );
   const title = document.createElement('h2');
   title.textContent = tr('So kommt Stickpump auf dein iPhone', 'Get Stickpump on your iPhone');
@@ -117,11 +196,11 @@ function explainInstall() {
   for (const step of steps) list.append(Object.assign(document.createElement('li'), { textContent: step }));
   const note = document.createElement('p');
   note.textContent = tr(
-    'Danach läuft die App auch ohne Internet. Deine Daten bleiben auf dem iPhone. Safari und das Symbol speichern getrennt, fang deshalb am besten gleich mit dem Symbol an.',
-    'After that the app works offline. Your data stays on your iPhone. Safari and the icon store data separately, so it is best to start with the icon.',
+    'Danach läuft die App auch ohne Internet. Deine Daten bleiben auf dem iPhone. Der Browser und das Symbol speichern getrennt, fang deshalb am besten gleich mit dem Symbol an.',
+    'After that the app works offline. Your data stays on your iPhone. The browser and the icon store data separately, so it is best to start with the icon.',
   );
   const anyway = document.createElement('button');
-  anyway.textContent = tr('Nur kurz in Safari ansehen', 'Just take a look in Safari');
+  anyway.textContent = tr('Nur kurz im Browser ansehen', 'Just take a look in the browser');
   anyway.onclick = run;
   box.append(title, list, note, anyway);
   box.hidden = false;

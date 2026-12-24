@@ -115,8 +115,8 @@ private fun steps(way: InstallWay): List<String> = when (way) {
         tr("Öffne Stickpump über das neue Symbol.", "Open Stickpump from the new icon."),
     )
     InstallWay.IPHONE -> listOf(
-        tr("Tippe in Safari auf „Teilen“, das Quadrat mit dem Pfeil.", "In Safari tap “Share”, the square with the arrow."),
-        tr("Wähle „Zum Home-Bildschirm“.", "Choose “Add to Home Screen”."),
+        tr("Tippe auf „Teilen“, das Quadrat mit dem Pfeil. Siehst du es nicht, liegt es im Menü deines Browsers neben der Adresse.", "Tap “Share”, the square with the arrow. If you do not see it, look in your browser’s menu next to the address."),
+        tr("Wähle „Zum Home-Bildschirm“. Der Eintrag steht weiter unten, manchmal erst nach dem Aufklappen der Liste.", "Choose “Add to Home Screen”. It is further down, sometimes only after expanding the list."),
         tr("Öffne Stickpump über das neue Symbol.", "Open Stickpump from the new icon."),
     )
     InstallWay.ANDROID -> listOf(
@@ -127,7 +127,7 @@ private fun steps(way: InstallWay): List<String> = when (way) {
 private fun notes(way: InstallWay): List<String> {
     val own = tr("Danach hat Stickpump ein eigenes Fenster und Symbol. Deine Daten bleiben auf diesem Gerät.", "Stickpump then has its own window and icon. Your data stays on this device.")
     val otherBrowser = tr("Jeder Browser speichert getrennt. Hast du hier schon Daten, nimm sie über „Daten und Sicherung“ mit.", "Each browser stores data separately. If you already have data here, take it along via “Data and backup”.")
-    val safari = tr("Safari und das Symbol speichern getrennt. Hast du hier schon Daten, nimm sie über „Daten und Sicherung“ mit.", "Safari and the icon store data separately. If you already have data here, take it along via “Data and backup”.")
+    val iconSeparate = tr("Der Browser und das Symbol speichern getrennt. Hast du hier schon Daten, nimm sie über „Daten und Sicherung“ mit.", "The browser and the icon store data separately. If you already have data here, take it along via “Data and backup”.")
     return when (way) {
         InstallWay.PROMPT -> listOf(own)
         InstallWay.ADDRESS_BAR -> listOf(
@@ -138,7 +138,7 @@ private fun notes(way: InstallWay): List<String> {
             tr("Kein Symbol da? Dann kann dein Browser es nicht. Das geht nur mit Firefox ab Version 143 unter Windows. Öffne app.stickpump.de sonst in Edge oder Chrome.", "No icon? Then your browser does not support it. It only works with Firefox 143 or later on Windows. Otherwise open app.stickpump.de in Edge or Chrome."),
             otherBrowser,
         )
-        InstallWay.SAFARI_MAC, InstallWay.IPHONE -> listOf(safari)
+        InstallWay.SAFARI_MAC, InstallWay.IPHONE -> listOf(iconSeparate)
         InstallWay.ANDROID -> listOf(
             tr("Die Web-App lässt sich auch installieren: im Browser-Menü „Zum Startbildschirm hinzufügen“ oder „App installieren“.", "You can also install the web app: in the browser menu choose “Add to Home screen” or “Install app”."),
         )
