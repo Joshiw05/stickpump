@@ -33,7 +33,7 @@ assert 'Young Serif' not in s.split('\n',12)[8] or True
 s=re.sub(r'/\* Hallmark · waive[^\n]*\*/\n?','',s)
 s+=open('/tmp/v4/build/over.css').read()
 wr('style.css',s)
-x=rd('demo.html').replace('body{padding:12px;background:transparent}','body{padding:12px;background:transparent;display:flex;justify-content:center}')
+x=rd('demo.html').replace('body{padding:12px;background:transparent}','body{padding:12px;background:transparent;display:flex;justify-content:center}').replace('@media(max-width:410px){#ph{zoom:.92}}@media(max-width:380px){#ph{zoom:.8}}','').replace('<script src="bodymap.js">','<script>(function(){var p=document.getElementById("ph");function f(){p.style.zoom=Math.min(1,(innerWidth-24)/376)}f();addEventListener("resize",f)})()</script><script src="bodymap.js">')
 wr('demo.html',x)
 # FIG
 def fig(pose='cheer',cls='fig'):
