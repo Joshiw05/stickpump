@@ -9,7 +9,7 @@ $tok = cfg_ok() ? make_token() : '';
 <main>
 <h1>Kontakt</h1>
 <p>Schreib uns über das Formular oder direkt per E-Mail an <a href="mailto:kontakt@stickpump.de">kontakt@stickpump.de</a>.</p>
-<?php if ($tok === ''): ?><p><span class="todo">Das Formular ist noch nicht eingerichtet (Konfigurationsdatei fehlt).</span></p><?php endif; ?>
+<?php if ($tok === ''): ?><p><span class="todo">Das Formular ist gerade nicht verfügbar. Bitte schreib uns direkt per E-Mail.</span></p><?php endif; ?>
 <form class="cform" method="post" action="senden.php" accept-charset="utf-8" onsubmit="this.lang.value=document.documentElement.lang">
 <input type="hidden" name="t" value="<?= h($tok) ?>"><input type="hidden" name="lang" value="de">
 <div class="hp" aria-hidden="true"><label>Webseite<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>

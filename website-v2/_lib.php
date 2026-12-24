@@ -2,12 +2,30 @@
 declare(strict_types=1);
 // Gemeinsame Funktionen für das Kontaktformular. Wird nie direkt aufgerufen (siehe .htaccess).
 
+function cfg_paths(): array {
+    // Feste, wenige Orte, alle außerhalb des Webordners. Nichts davon wird ausgegeben.
+    $f = '/stickpump-config.php';
+    $p = [];
+    if (($e = getenv('STICKPUMP_CONFIG')) !== false && $e !== '') $p[] = $e;
+    $p[] = dirname(__DIR__) . $f;
+    $dr = (string)($_SERVER['DOCUMENT_ROOT'] ?? '');
+    if ($dr !== '') $p[] = dirname(rtrim($dr, '/')) . $f;
+    if (($h = getenv('HOME')) !== false && $h !== '') $p[] = rtrim($h, '/') . $f;
+    // Hetzner: Webordner unter /usr/www/users/NAME, Home unter /usr/home/NAME (Name zur Laufzeit abgeleitet)
+    if (preg_match('#^/usr/www/users/([^/]+)/#', __DIR__ . '/', $m)) $p[] = '/usr/home/' . $m[1] . $f;
+    return array_values(array_unique($p));
+}
 function cfg(): array {
     static $c = null;
     if ($c !== null) return $c;
-    $path = getenv('STICKPUMP_CONFIG') ?: dirname(__DIR__) . '/stickpump-config.php';
-    $c = is_file($path) ? (require $path) : [];
-    return is_array($c) ? $c : [];
+    $c = [];
+    foreach (cfg_paths() as $path) {
+        if (@is_file($path) && @is_readable($path)) {
+            $r = @include $path;
+            if (is_array($r)) { $c = $r; break; }
+        }
+    }
+    return $c;
 }
 function cfg_ok(): bool {
     $c = cfg();
