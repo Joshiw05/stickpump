@@ -1009,6 +1009,11 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Version und Changelog-Eintrag folgen mit dem Release, das Joshua mit den anderen neuen Sachen bündelt.
 
 
+
+## Seitliches Rumpfheben und Dragon Flag (Dezember 2026, in PR 71)
+- 7 neue Übungen (`SP_…` in `exercises.json`, Seed 668 auf 675, DE und EN für Namen und Anleitungen): Seitliches Rumpfheben an der 45°-Bank (ohne Gewicht, mit Hantelscheibe, mit Kurzhantel) und Dragon Flag in vier Stufen (1 Tuck, 2 ein Bein gestreckt, 3 Negativ, 4 voll gestreckt), mit "Dragonfly" im Namen für die Suche. Die Stufe steht im Namen, weil die App keine Schwierigkeitsstufen kennt; `ExerciseGrouping` fasst sie unter einer Grundübung zusammen. Gegrätscht fehlt bewusst (in der Seitenansicht nicht von voll zu unterscheiden).
+- Animationen in `FreeMotions`: `side_bend_45`, `_plate`, `_db` (neu `MotionSpec.sideLying`: Vorderansicht der Figur, in der Bildebene gedreht, Beine fest auf dem Polster) und `dragon_flag_tuck`, `_one_leg`, `dragon_flag` (Hände am Bankende, Kopf auf der Bank, Zehen in Schienbeinrichtung). Neu in der Engine: `Prop.PLATE`, `farFootB/farFootMid`, `headOffset`, `footAlongShin`. Name-Zuordnung in `MotionResolver`, Test `sideBendAndDragonFlagResolveByNameInBothLanguages`.
+- Nie auf einem Gerät gelaufen. `:core:jvmTest` und `:core:compileKotlinIosArm64` grün, `:app`/`:shared` nur über die CI.
 ## Volumen-Richtwerte: vordere Schulter u. a. (Dezember 2026)
 - Vordere Schulter, Nacken, Gesäß, Adduktoren und Abduktoren hatten MEV 0, ein einzelner Nebenmuskel-Satz (z. B. 2 Sätze Brustpresse x 0,5) galt sofort als "Aufbau". Neue MEV: 2, 2, 4, 3, 3 Sätze (Quelle und Einordnung siehe DATA_SOURCES.md). Eigene Werte in den Einstellungen bleiben unberührt.
 - Katalog-Lücken (Dezember 2026): Hammer-Curl-Varianten ohne Unterarme (Hammer Curls, Incline Hammer Curls, Cable Hammer Curls) zählen jetzt Unterarme als Nebenmuskel wie die übrigen Curls. "Butterfly" (Maschine) zählt die vordere Schulter wie die Geräte aus dem Katalog. "shoulders" bei Flyes und Crossovers geht auf die vordere statt die seitliche Schulter. Betrifft zunächst neu importierte Übungen; bereits vorhandene Übungen behalten ihre Muskeln.
