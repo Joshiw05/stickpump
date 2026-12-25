@@ -1,26 +1,32 @@
 package de.gymtracker.phototest
 
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class FoodMatchTest {
-    private fun pick(q: String, vararg names: String) = FoodMatch.pick(q, names.map { it to "" })?.let { names[it] }
+    private val lines = File("src/phototest/assets/food_alias.tsv").readLines()
+    private val aliases = FoodMatch.loadAliases(lines.asSequence())
+    private fun same(a: String, b: String) = assertEquals(assertNotNull(FoodMatch.find(b, aliases), b), FoodMatch.find(a, aliases), a)
 
-    @Test fun parsesLines() {
-        val r = FoodMatch.parse("Braten | 1 | 200\nKlöße | 3 | 150\nRotkohl (gekocht) | 0 | 150 g\nunsinn")
-        assertEquals(listOf("Braten", "Klöße", "Rotkohl"), r.map { it.name })
-        assertEquals(listOf(200, 150, 150), r.map { it.grams })
-        assertEquals(3, r[1].count)
+    @Test fun parsesBothFormats() {
+        val r = FoodMatch.parse("Braten | 200\n- Klöße | 3 | 150 g\n2. Rotkohl (gekocht) | 100-150 g\nunsinn\nReis | viel\nBraten | 200")
+        assertEquals(listOf("Braten" to 200, "Klöße" to 150, "Rotkohl" to 125), r.map { it.name to it.grams })
     }
-    @Test fun simpleNameBeatsComposedDish() =
-        assertEquals("Nudeln, gekocht", pick("Nudeln", "Nudel - Frikadellen - Pfanne", "Nudeln, gekocht"))
-    @Test fun noSilentVariantForGenericName() =
-        assertNull(pick("Soße", "Soße Hollandaise", "Soße zu Braten"))
-    @Test fun cookedBeatsRaw() =
-        assertEquals("Rotkohl, gekocht", pick("Rotkohl", "Rotkohl, roh", "Rotkohl, gekocht"))
-    @Test fun brandedNeverMatches() =
-        assertNull(FoodMatch.pick("Fett", listOf("Fett Burner" to "Marke")))
-    @Test fun fishCakeIsNotFish() =
-        assertNull(pick("Fisch, gebraten", "Fischfrikadellen mit Seelachs gebraten"))
+    @Test fun everydayNamesAreFound() = listOf("Sauerbraten", "Rotkohl", "Kartoffelklöße", "Soße", "Spaghetti", "Tomatensoße", "Parmesan", "Hähnchenschnitzel",
+        "Nudeln, gekocht", "Fisch, gebraten", "Pizza", "Rührei", "Pommes", "Reis").forEach { assertNotNull(FoodMatch.find(it, aliases), it) }
+    @Test fun preparationAndCaseDoNotMatter() { same("Kartoffelklöße, gekocht", "kartoffelklöße"); same("Gurkenscheiben", "gurkenscheiben") }
+    @Test fun sauceSpellings() = same("Tomatensauce", "Tomatensoße")
+    @Test fun pieceEndings() = same("Kürbisstücke", "Kürbis")
+    @Test fun turnedAroundNames() { same("Brot, Vollkorn", "Vollkornbrot"); same("Kartoffeln, frittiert", "Pommes frites"); same("Karotten, geraspelt", "Karotten roh") }
+    @Test fun creamySauceIsNotGravy() = assertTrue(FoodMatch.find("Soße, cremige", aliases) != FoodMatch.find("Soße, braun", aliases))
+    @Test fun nonsenseIsNotFound() { assertNull(FoodMatch.find("Dunkles Etwas", aliases)); assertNull(FoodMatch.find("", aliases)) }
+    @Test fun tableIsWellFormed() {
+        assertTrue(lines.filter { it.isNotEmpty() }.all { it.split('\t').size == 4 })
+        assertTrue(aliases.values.all { it.foodId >= 100_000_000_000_000L && it.portionG in 1..1500 && it.pieceG in 0..1500 })
+        assertTrue(aliases.keys.all { it == FoodMatch.normalize(it) })
+    }
 }

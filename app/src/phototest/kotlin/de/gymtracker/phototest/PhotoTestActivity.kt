@@ -2,6 +2,8 @@ package de.gymtracker.phototest
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -19,7 +21,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import de.gymtracker.GymTrackerApp
 import de.gymtracker.data.nutrition.FoodItem
-import org.json.JSONArray
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -40,11 +41,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 
 /**
- * Test-Werkzeug (nur Build-Typ "phototest"): Foto wählen, lokales Modell (Gemma 4 E2B über LiteRT-LM) nennt
+ * Test-Werkzeug (nur Build-Typ "phototest"): Foto wählen, lokales Modell (Gemma 4 E4B über LiteRT-LM) nennt
  * die Lebensmittel mit geschätzten Gramm. Misst Ladezeit und Antwortzeit. Gehört nicht zur ausgelieferten App.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,25 +52,38 @@ class PhotoTestActivity : ComponentActivity() {
     private val modelFile by lazy { File(filesDir, "model-e4b.litertlm") }
     private var engine: Engine? = null
 
-    // Zweischritt (im Vergleich auf 29 Testtellern der beste Kompromiss aus Treffern und Tempo): erst nennen, dann prüfen und auflisten.
-    private val promptNames = "Das Foto zeigt eine Mahlzeit. Nenne in einer Zeile alle Lebensmittel, die du sicher erkennst."
-    private val promptList = "Prüfe die Liste noch einmal am Foto und streiche, was du nicht deutlich siehst. " +
-        "Schreibe dann für jedes verbliebene Lebensmittel eine Zeile im Format: Name | Anzahl Stücke (0 wenn nicht zählbar) | Gramm. " +
-        "Einfache deutsche Namen wie in einer Nährwerttabelle, keine Klammern. " +
-        "Ein Teller hat etwa 26 cm, eine volle Portion Beilage wiegt etwa 150 bis 250 g, eine Handvoll Salat etwa 40 g. Nur die Zeilen."
-
-    /** Ein erkanntes Lebensmittel: Name vom Modell, Treffer aus der Datenbank (falls gefunden), Menge. */
-    private class Entry(val detected: String, food: FoodItem?, grams: Int) {
+    private fun prompt(hint: String) = PhotoPrompt.build(hint)
+    /** Ein erkanntes Lebensmittel: Name vom Modell, Treffer aus der Datenbank (falls gefunden), Menge und übliche Portion. */
+    private class Entry(val detected: String, food: FoodItem?, grams: Int, val portionG: Int? = null) {
         var food by mutableStateOf(food)
         var grams by mutableStateOf(grams)
     }
 
-    /** Datenbank-Treffer zum erkannten Namen, nur wenn eindeutig (siehe [FoodMatch.pick]). */
-    private suspend fun lookup(name: String): FoodItem? {
+    private val aliases by lazy { assets.open("food_alias.tsv").bufferedReader().useLines(FoodMatch::loadAliases) }
+    /** Merkt sich, welchen Eintrag der Nutzer für einen erkannten Namen ausgewählt hat. Bleibt auf dem Handy. */
+    private val corrections by lazy { getSharedPreferences("photo_corrections", MODE_PRIVATE) }
+
+    private suspend fun toEntry(d: FoodMatch.Detected): Entry {
         val repo = (application as GymTrackerApp).graph.foods
-        val key = name.split(' ', ',').firstOrNull { it.length >= 3 } ?: return null
-        val hits = (repo.search(name, 40) + repo.search(key, 40)).distinctBy { it.foodId to it.customFoodId }
-        return FoodMatch.pick(name, hits.map { it.name to it.brand })?.let { hits[it] }
+        val target = FoodMatch.find(d.name, aliases)
+        val own = corrections.getLong(FoodMatch.normalize(d.name), 0L).takeIf { it != 0L }?.let { repo.byId(it) }
+        return Entry(d.name, own ?: target?.let { repo.byId(it.foodId) }, d.grams, target?.portionG)
+    }
+
+    /** Lädt das Foto aufrecht (Handys speichern die Drehung oft nur als Vermerk) und auf höchstens [max] Pixel verkleinert. */
+    private fun loadUpright(uri: Uri, max: Int): Bitmap {
+        val bytes = contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }.also { BitmapFactory.decodeByteArray(bytes, 0, bytes.size, it) }
+        val options = BitmapFactory.Options().apply { inSampleSize = 1; while (maxOf(bounds.outWidth, bounds.outHeight) / (inSampleSize * 2) >= max) inSampleSize *= 2 }
+        val raw = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)) { "Das Bild lässt sich nicht lesen." }
+        val degrees = when (ExifInterface(bytes.inputStream()).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+            else -> 0f
+        }
+        val scale = minOf(1f, max.toFloat() / maxOf(raw.width, raw.height))
+        return Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, Matrix().apply { postScale(scale, scale); postRotate(degrees) }, true)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -94,6 +106,8 @@ class PhotoTestActivity : ComponentActivity() {
         var busy by remember { mutableStateOf(false) }
         var waiting by remember { mutableStateOf(false) }
         var preview by remember { mutableStateOf<Bitmap?>(null) }
+        var photo by remember { mutableStateOf<Uri?>(null) }
+        var hint by remember { mutableStateOf("") }
         var info by remember { mutableStateOf("") }
         var hasModel by remember { mutableStateOf(modelFile.exists()) }
         val entries = remember { mutableStateListOf<Entry>() }
@@ -114,26 +128,18 @@ class PhotoTestActivity : ComponentActivity() {
             lifecycleScope.launch {
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
-                        val bmp = contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it) }
-                        val scale = 1024f / maxOf(bmp.width, bmp.height)
-                        val small = if (scale < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt(), (bmp.height * scale).toInt(), true) else bmp
-                        withContext(Dispatchers.Main) { preview = small }
-                        val img = File(cacheDir, "meal.jpg").also { f -> f.outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 90, it) } }
+                        val full = loadUpright(uri, 1024)
+                        withContext(Dispatchers.Main) { preview = full }
+                        val img = File(cacheDir, "meal.jpg").also { f -> f.outputStream().use { full.compress(Bitmap.CompressFormat.JPEG, 90, it) } }
                         val t0 = System.currentTimeMillis()
                         if (engine == null) {
                             engine = Engine(EngineConfig(modelPath = modelFile.absolutePath, backend = Backend.CPU(), visionBackend = Backend.CPU(), cacheDir = cacheDir.absolutePath))
                                 .also { it.initialize() }
                         }
-                        val answer = engine!!.createConversation(ConversationConfig(samplerConfig = SamplerConfig(1, 1.0, 0.0, 42))).use { c ->
-                            c.sendMessage(Contents.of(Content.ImageFile(img.absolutePath), Content.Text(promptNames)))
-                            c.sendMessage(promptList).toString()
+                        val answer = engine!!.createConversation(ConversationConfig(samplerConfig = SamplerConfig(1, 1.0, 0.0, 42), maxOutputToken = 300)).use { c ->
+                            c.sendMessage(Contents.of(Content.ImageFile(img.absolutePath), Content.Text(PhotoPrompt.build(hint)))).toString()
                         }
-                        val list = FoodMatch.parse(answer).map { d ->
-                            val food = lookup(d.name)
-                            // Zählbares: Anzahl mal Portionsgewicht aus der Datenbank, sonst die Schätzung des Modells.
-                            val piece = food?.portionG
-                            Entry(d.name, food, if (d.count > 0 && piece != null && piece > 0) (d.count * piece).toInt() else d.grams)
-                        }
+                        val list = FoodMatch.parse(answer).map { toEntry(it) }
                         val sec = (System.currentTimeMillis() - t0) / 1000
                         list to (if (list.isEmpty()) "Nichts erkannt. Antwort des Modells: $answer" else "Erkannt in $sec s. Rohantwort des Modells: ${answer.replace("\n", " ").take(600)}")
                     }.getOrElse { emptyList<Entry>() to "Fehler: ${it::class.simpleName}: ${it.message}" }
@@ -142,7 +148,12 @@ class PhotoTestActivity : ComponentActivity() {
             }
         }
 
-        val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let(::analyze) }
+        val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) {
+                photo = uri; entries.clear(); info = ""
+                lifecycleScope.launch { preview = withContext(Dispatchers.IO) { runCatching { loadUpright(uri, 1024) }.getOrNull() } }
+            }
+        }
         val pickModel = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
             if (uri != null) { busy = true; lifecycleScope.launch {
                 withContext(Dispatchers.IO) { contentResolver.openInputStream(uri)!!.use { i -> modelFile.outputStream().use { i.copyTo(it) } } }
@@ -167,6 +178,12 @@ class PhotoTestActivity : ComponentActivity() {
             } else {
                 Button(onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = !busy) { Text("Foto einer Mahlzeit wählen") }
                 preview?.let { Image(it.asImageBitmap(), contentDescription = "Gewähltes Foto", modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp)) }
+                photo?.let { uri ->
+                    OutlinedTextField(hint, { hint = it.take(200) }, enabled = !busy, modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Hinweis (freiwillig)") }, placeholder = { Text("z. B. Pizza, 30 cm") },
+                        supportingText = { Text("Hilft beim Erkennen und Schätzen: Gericht, Größe, Gewicht oder was man nicht sieht.") })
+                    Button(onClick = { analyze(uri) }, enabled = !busy) { Text(if (entries.isEmpty()) "Foto auswerten" else "Neu auswerten") }
+                }
                 if (waiting) Waiting()
                 if (info.isNotEmpty()) Text(info, style = MaterialTheme.typography.bodySmall)
                 if (entries.isNotEmpty()) {
@@ -203,11 +220,23 @@ class PhotoTestActivity : ComponentActivity() {
             }
             ModalBottomSheet(onDismissRequest = { editing = null }) {
                 Column(Modifier.padding(16.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Menge", style = MaterialTheme.typography.titleMedium)
+                    OutlinedTextField(if (e.grams == 0) "" else e.grams.toString(), { t -> e.grams = t.filter(Char::isDigit).take(4).toIntOrNull() ?: 0 },
+                        suffix = { Text("g") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
+                    e.portionG?.let { p -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("Klein" to p * 2 / 3, "Mittel" to p, "Groß" to p * 3 / 2).forEach { (label, g) ->
+                            FilterChip(selected = e.grams == g, onClick = { e.grams = g }, label = { Text("$label, $g g") })
+                        }
+                    } }
                     Text("Was ist das wirklich?", style = MaterialTheme.typography.titleMedium)
                     OutlinedTextField(q, { q = it }, label = { Text("Datenbank durchsuchen") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
                         hits.forEach { f ->
-                            Row(Modifier.fillMaxWidth().clickable { e.food = f; editing = null }.padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Row(Modifier.fillMaxWidth().clickable {
+                                e.food = f; editing = null
+                                f.foodId?.let { id -> if (e.detected.isNotBlank()) corrections.edit().putLong(FoodMatch.normalize(e.detected), id).apply() }
+                            }.padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(f.name + if (f.brand.isNotBlank()) " (${f.brand})" else "", Modifier.weight(1f))
                                 Text("${f.per100.kcal.toInt()} kcal/100 g", style = MaterialTheme.typography.bodySmall)
                             }

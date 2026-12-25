@@ -50,6 +50,9 @@ class FoodRepository(private val foods: FoodDatabase, private val dao: Nutrition
         return item?.let { BarcodeResult.Found(it) } ?: BarcodeResult.Unknown(code)
     }
 
+    /** Ein Datenbankeintrag über seine ID, null wenn es ihn (nach einem Datenbank-Update) nicht mehr gibt. */
+    suspend fun byId(foodId: Long): FoodItem? = foods.foodDao().byId(foodId)?.toItem()
+
     /** Weitere Nährwerte zu Datenbankeinträgen, z. B. für die zuletzt gegessenen Lebensmittel. */
     suspend fun details(foodIds: Collection<Long>): Map<Long, NutrientDetails> =
         foods.foodDao().byIds(foodIds.distinct()).associate { it.id to it.details }
