@@ -856,9 +856,10 @@ private fun SetRow(
 
     val canComplete = (NumberInput.parseReps(reps) ?: 0) > 0
 
+    val doneGreen = MaterialTheme.appColors.green
     // Abgeschlossene Sätze bekommen eine sanft eingeblendete Markierung, der Haken federt kurz nach.
     val doneTint by androidx.compose.animation.animateColorAsState(
-        if (set.isCompleted) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent,
+        if (set.isCompleted) doneGreen.copy(alpha = 0.13f) else Color.Transparent,
         animationSpec = androidx.compose.animation.core.tween(220),
         label = "set-done",
     )
@@ -1014,6 +1015,7 @@ private fun SetRow(
             Checkbox(
                 checked = set.isCompleted,
                 enabled = canComplete,
+                colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = doneGreen, checkmarkColor = Color(0xFF00210F)),
                 onCheckedChange = { vm.setCompleted(current(), it) },
                 modifier = Modifier.width(CHECK_WIDTH)
                     .graphicsLayer { scaleX = checkScale.value; scaleY = checkScale.value }
