@@ -25,5 +25,5 @@ Das Dashboard prüft vor der Freigabe zusätzlich selbst, ob die CI bestanden is
 
 ## Grenzen
 
-- Das Protokoll des Vermittlers (Zeit, Ergebnis, Barcode, auch abgelehnte Versuche) liest das Dashboard über eine Nur-Lese-Adresse am Vermittler (`LOG_URL`, `LOG_KEY`), nicht per SFTP. Ohne diese beiden Variablen zeigt das Dashboard nur die Übersicht des letzten Update-Laufs. Die Adresse baut der Lebensmittel-Thread am Vermittler, sie ist noch nicht live. Namen schlägt das Dashboard bei Open Food Facts nach (öffentlich, ohne Login).
+- Das Protokoll des Vermittlers (Zeit, Ergebnis, Barcode; abgelehnte Versuche stehen dort nicht) liest das Dashboard über eine Nur-Lese-Adresse am Vermittler (`LOG_URL`, `LOG_KEY`), nicht per SFTP. Ohne diese beiden Variablen zeigt das Dashboard nur die Übersicht des letzten Update-Laufs. Die Adresse baut der Lebensmittel-Thread am Vermittler, sie ist noch nicht live. Namen schlägt das Dashboard bei Open Food Facts nach (öffentlich, ohne Login).
 - Das Dashboard lief nie gegen das echte GitHub. Der Freigabe-Workflow lief noch nie, der erste Lauf sollte mit einem echten Update-PR beobachtet werden.

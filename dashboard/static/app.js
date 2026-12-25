@@ -58,7 +58,7 @@ function render() {
     }
     c1.append(T);
   }
-  const lg = el("div", { class: "card" }, el("h2", {}, "Alle Versuche laut Protokoll des Vermittlers"));
+  const lg = el("div", { class: "card" }, el("h2", {}, "Gesendet laut Protokoll des Vermittlers"));
   if (state.logError) lg.append(el("p", { class: "er" }, state.logError));
   else if (!state.log) lg.append(el("p", { class: "mu" }, "Noch nicht eingerichtet (LOG_URL und LOG_KEY, siehe README)."));
   else {
