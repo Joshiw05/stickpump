@@ -138,7 +138,7 @@ abstract class AppGraph {
 
     protected val backupStore by lazy { AutoBackupStore(prefs(AutoBackupStore.PREFS)) }
     protected val backupRunner by lazy { AutoBackupRunner(backupStore, folderOf = ::backupFolder) }
-    private val install by lazy { InstallStore(prefs(InstallStore.PREFS), freshInstall) }
+    private val install by lazy { InstallStore(prefs(InstallStore.PREFS), freshInstall, platform.appVersion) }
 
     private val healthSettings by lazy { HealthSettings(prefs(HealthSettings.PREFS)) }
     val healthSync by lazy { HealthSyncRepository(healthGateway, db.bodyMetricDao(), healthSettings, profile) }
@@ -183,6 +183,7 @@ abstract class AppGraph {
         initializer { OnboardingGateViewModel(onboarding, install, db.sessionDao(), db.programDao(), db, ::wipe) }
         initializer { AutoBackupViewModel(backupStore, backupRunner, backupScheduler, backup, install, ::releaseFolder) }
         initializer { HealthViewModel(healthSync, healthSettings, profile, healthWorkouts, platform.healthService) }
+        initializer { de.gymtracker.ui.settings.WhatsNewViewModel(install, platform.appVersion) }
         initializer { SettingsViewModel(settings, backup, csv, nutrition, foods) }
         initializer { CustomFoodsViewModel(foods, foodShare, platform.appVersion) }
         initializer { de.gymtracker.ui.settings.SupportViewModel(support) }

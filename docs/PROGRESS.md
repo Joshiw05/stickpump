@@ -1002,6 +1002,14 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Enthält PR 62 und 67 (alle Einstellungsseiten als Karten, Schrittziel auf der Schritte-Seite), 64 (Härtung, HSTS), 65 (iosApp entfernt), 66 (Demo). versionCode 47.
 - Beim Webspace muss die neue `.htaccess` aus dem ZIP mit hoch. Nie auf einem Gerät gelaufen.
 
+## Neuerungen-Pop-up nach dem Update (nur Web-App, noch nicht veröffentlicht)
+- `core/release/WhatsNew` wählt die Versionen aus dem Changelog (neuer als die zuletzt gesehene, höchstens 3), `WhatsNewTest` ist grün. `InstallStore` merkt sich die gesehene Version in den Install-Prefs, die nicht in Sicherungen landen.
+- `WhatsNewPrompt` (`:shared`) erscheint in `AppParts` vor dem Update-Dialog, nur wenn `platform.hasUpdater` falsch ist, also in der Web-App. Android zeigt die Änderungen schon im Update-Dialog.
+- Kompiliert: `:shared:compileDebugKotlinAndroid`, `:shared:compileTestKotlinIosArm64`, `:core:compileKotlinIosArm64`, `-p web compileKotlinWasmJs`. Nie im Browser oder auf einem Gerät gelaufen, kein UI-Test.
+- Version und Changelog-Eintrag folgen mit dem Release, das Joshua mit den anderen neuen Sachen bündelt.
+
+
+
 ## Seitliches Rumpfheben und Dragon Flag (Dezember 2026, in PR 71)
 - 7 neue Übungen (`SP_…` in `exercises.json`, Seed 668 auf 675, DE und EN für Namen und Anleitungen): Seitliches Rumpfheben an der 45°-Bank (ohne Gewicht, mit Hantelscheibe, mit Kurzhantel) und Dragon Flag in vier Stufen (1 Tuck, 2 ein Bein gestreckt, 3 Negativ, 4 voll gestreckt), mit "Dragonfly" im Namen für die Suche. Die Stufe steht im Namen, weil die App keine Schwierigkeitsstufen kennt; `ExerciseGrouping` fasst sie unter einer Grundübung zusammen. Gegrätscht fehlt bewusst (in der Seitenansicht nicht von voll zu unterscheiden).
 - Animationen in `FreeMotions`: `side_bend_45`, `_plate`, `_db` (neu `MotionSpec.sideLying`: Vorderansicht der Figur, in der Bildebene gedreht, Beine fest auf dem Polster) und `dragon_flag_tuck`, `_one_leg`, `dragon_flag` (Hände am Bankende, Kopf auf der Bank, Zehen in Schienbeinrichtung). Neu in der Engine: `Prop.PLATE`, `farFootB/farFootMid`, `headOffset`, `footAlongShin`. Name-Zuordnung in `MotionResolver`, Test `sideBendAndDragonFlagResolveByNameInBothLanguages`.
