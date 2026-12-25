@@ -142,7 +142,7 @@ object SeedMapping {
     }
 
     private val REAR_HINTS = listOf(
-        "rear", "reverse fly", "reverse flye", "face pull", "back fly", "back flye",
+        "rear", "reverse fly", "reverse flye", "reverse machine fly", "face pull", "back fly", "back flye",
         "pull apart", "external rotation", "internal rotation", "crucifix",
     )
     private val FRONT_FLY_HINTS = listOf("fly", "flye", "crossover")
