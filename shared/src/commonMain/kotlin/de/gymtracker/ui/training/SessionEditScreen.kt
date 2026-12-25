@@ -23,7 +23,10 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.produceState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -75,17 +78,24 @@ fun SessionEditScreen(
     var showCardio by remember { mutableStateOf(false) }
     // Welche Übung gerade über den Übungsbrowser neu gewählt wird; überlebt den Wechsel in den Browser.
     var transferFrom by rememberSaveable { mutableStateOf<Long?>(null) }
+    var transferTarget by rememberSaveable { mutableStateOf<Long?>(null) }
+    val lastTransfer by viewModel.lastTransfer.collectAsState()
+    val undoLabel = stringResource(Res.string.session_transfer_undo)
+    val movedText = stringResource(Res.string.session_transfer_done)
 
     LaunchedEffect(error) {
         error?.let { snackbar.showSnackbar(it); viewModel.consumeError() }
     }
     LaunchedEffect(pickedExerciseId) {
         if (pickedExerciseId != null) {
-            val from = transferFrom
-            val se = full?.exercises?.firstOrNull { it.sessionExercise.id == from }?.sessionExercise
-            if (se != null) viewModel.transferSets(se, pickedExerciseId) else viewModel.addExercise(pickedExerciseId)
-            transferFrom = null
+            if (transferFrom == null) viewModel.addExercise(pickedExerciseId) else transferTarget = pickedExerciseId
             onPickedConsumed()
+        }
+    }
+    LaunchedEffect(lastTransfer) {
+        if (lastTransfer != null) {
+            val res = snackbar.showSnackbar(movedText, actionLabel = undoLabel)
+            if (res == SnackbarResult.ActionPerformed) viewModel.undoTransfer() else viewModel.lastTransfer.value = null
         }
     }
     val leave = { viewModel.finish { kept -> onClose(kept) } }
@@ -205,6 +215,24 @@ Box(Modifier.animateItem()) {
                 )
             }
         }
+    }
+    val tFrom = full?.exercises?.firstOrNull { it.sessionExercise.id == transferFrom }
+    val tTarget = transferTarget
+    if (tFrom != null && tTarget != null) {
+        val targetName by produceState("", tTarget) { value = viewModel.exerciseName(tTarget) }
+        val done = tFrom.sets.size
+        AlertDialog(
+            onDismissRequest = { transferFrom = null; transferTarget = null },
+            title = { Text(stringResource(Res.string.session_transfer_title, targetName)) },
+            text = { Text(stringResource(Res.string.session_transfer_text, done, tFrom.exercise.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.transferSets(tFrom.sessionExercise, tTarget)
+                    transferFrom = null; transferTarget = null
+                }) { Text(stringResource(Res.string.session_transfer_confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { transferFrom = null; transferTarget = null }) { Text(stringResource(Res.string.cancel)) } },
+        )
     }
     if (showCardio) {
         CardioDialog(onDismiss = { showCardio = false }, onSave = { a, s, m -> viewModel.addCardio(a, s, m); showCardio = false })

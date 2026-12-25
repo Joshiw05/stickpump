@@ -1010,5 +1010,5 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 
 ## Sätze auf andere Übung übertragen (Dezember 2026)
 - Training bearbeiten: Menü pro Übung "Auf andere Übung übertragen" öffnet den Übungsbrowser, die Sätze (Gewicht, Wdh., RIR, Teilwdh., Typ, Notizen) werden verschoben. Gibt es die Zielübung schon, werden sie hinten angehängt; die alte Übung entfällt. Logik: `WorkoutRepository.transferSets`, Tests in `SessionToolsRepositoryTest`.
-- Entscheidung: Verschieben statt Kopieren (Annahme, noch nicht von Joshua bestätigt). Kein Rückgängig, kein Bestätigungsdialog (zurückübertragen geht genauso).
+- Entscheidung: Verschieben statt Kopieren (Annahme, noch nicht von Joshua bestätigt). Bestätigungsdialog und "Rückgängig" (Snackbar) sind dabei.
 - Liegt in `:shared`, gilt damit für Android und Web-App. Nicht kompiliert und nicht getestet (kein Android SDK/Maven-Zugriff in der Sandbox).

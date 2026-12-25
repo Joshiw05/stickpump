@@ -95,6 +95,11 @@
     <string name="session_edit_title">Training bearbeiten</string>
     <string name="more_options">Mehr Optionen</string>
     <string name="session_transfer_sets">Auf andere Übung übertragen</string>
+    <string name="session_transfer_title">Auf „%1$s“ übertragen?</string>
+    <string name="session_transfer_text">%1$d Sätze werden von „%2$s“ verschoben und stehen dort nicht mehr. Hat die Zielübung schon Sätze, kommen sie hinten dran.</string>
+    <string name="session_transfer_confirm">Übertragen</string>
+    <string name="session_transfer_done">Sätze übertragen</string>
+    <string name="session_transfer_undo">Rückgängig</string>
     <string name="session_edit_done">Fertig</string>
     <string name="session_backfill">Training nachtragen</string>
     <string name="session_backfill_title">Training nachtragen</string>

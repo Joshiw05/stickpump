@@ -70,7 +70,7 @@ class SessionToolsRepositoryTest {
         val wrong = exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
         val right = exercise("Schrägbank", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
         val (s, se) = sessionWith(wrong, 80.0, 8)
-        assertEquals(1, repo.transferSets(se, right))
+        assertNotNull(repo.transferSets(se, right))
         val exs = db.sessionDao().exercisesOf(s)
         assertEquals(listOf(right), exs.map { it.exerciseId })
         assertEquals(80.0, sets(exs.single().id).single().weightKg)
@@ -83,7 +83,7 @@ class SessionToolsRepositoryTest {
         val (s, se) = sessionWith(wrong, 80.0, 8)
         val target = repo.addExercise(s, right)
         repo.updateSet(sets(target).single().copy(weightKg = 60.0, reps = 10))
-        repo.transferSets(se, right)
+        val r = repo.transferSets(se, right)!!
         val exs = db.sessionDao().exercisesOf(s)
         assertEquals(listOf(right), exs.map { it.exerciseId })
         assertEquals(listOf(60.0, 80.0), sets(target).map { it.weightKg })
@@ -91,10 +91,25 @@ class SessionToolsRepositoryTest {
     }
 
     @Test
+    fun undoTransferRestoresBothCases() = runTest {
+        val wrong = exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val right = exercise("Schrägbank", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val (s, se) = sessionWith(wrong, 80.0, 8)
+        repo.undoTransfer(repo.transferSets(se, right)!!)
+        assertEquals(listOf(wrong), db.sessionDao().exercisesOf(s).map { it.exerciseId })
+
+        val target = repo.addExercise(s, right)
+        repo.undoTransfer(repo.transferSets(se, right)!!)
+        assertEquals(setOf(wrong, right), db.sessionDao().exercisesOf(s).map { it.exerciseId }.toSet())
+        assertEquals(1, sets(se).size)
+        assertEquals(1, sets(target).size)
+    }
+
+    @Test
     fun transferToSameExerciseDoesNothing() = runTest {
         val ex = exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
         val (_, se) = sessionWith(ex, 80.0, 8)
-        assertEquals(0, repo.transferSets(se, ex))
+        assertNull(repo.transferSets(se, ex))
         assertEquals(1, sets(se).size)
     }
 

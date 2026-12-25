@@ -250,15 +250,24 @@ class WorkoutRepository(
         seId
     }
 
+    /** Merkt sich, wie ein Übertragen aussah, damit [undoTransfer] es zurücknehmen kann. */
+    class TransferResult(
+        val source: SessionExerciseEntity,
+        val sets: List<LoggedSetEntity>,
+        /** Bestehende Zielübung, an die angehängt wurde; null = die Übung selbst wurde getauscht. */
+        val mergedInto: Long?,
+    )
+
+    suspend fun exerciseName(id: Long): String? = db.exerciseDao().getWithMuscles(id)?.exercise?.name
+
     /**
      * Verschiebt alle Sätze einer Übung auf eine andere Übung desselben Trainings (falsche Übung eingetragen).
      * Gibt es die Zielübung schon, werden die Sätze hinten angehängt, sonst ersetzt die Zielübung die alte an
-     * derselben Stelle. Die alte Übung entfällt. Gleiche Übung = keine Änderung.
-     * @return Anzahl der verschobenen Sätze.
+     * derselben Stelle. Die alte Übung entfällt. Gleiche Übung oder unbekannte Übung = null, keine Änderung.
      */
-    suspend fun transferSets(sessionExerciseId: Long, targetExerciseId: Long): Int = db.withTransaction {
-        val src = dao.getSessionExercise(sessionExerciseId) ?: return@withTransaction 0
-        if (src.exerciseId == targetExerciseId) return@withTransaction 0
+    suspend fun transferSets(sessionExerciseId: Long, targetExerciseId: Long): TransferResult? = db.withTransaction {
+        val src = dao.getSessionExercise(sessionExerciseId) ?: return@withTransaction null
+        if (src.exerciseId == targetExerciseId) return@withTransaction null
         val sets = dao.setsOf(sessionExerciseId)
         val existing = dao.exercisesOf(src.sessionId).firstOrNull { it.exerciseId == targetExerciseId && it.id != src.id }
         if (existing == null) {
@@ -268,7 +277,17 @@ class WorkoutRepository(
             sets.forEach { dao.updateSet(it.copy(sessionExerciseId = existing.id, position = offset + it.position)) }
             dao.deleteSessionExercise(src)
         }
-        sets.size
+        TransferResult(src, sets, existing?.id)
+    }
+
+    /** Nimmt [transferSets] zurück: Übung und Sätze stehen danach wieder wie vorher. */
+    suspend fun undoTransfer(r: TransferResult) = db.withTransaction {
+        if (r.mergedInto == null) {
+            dao.updateSessionExercise(r.source)
+        } else {
+            dao.insertSessionExercise(r.source)
+            r.sets.forEach { dao.updateSet(it) }
+        }
     }
 
     /** Speichert einen Satz eines beendeten Trainings. Er zählt, sobald Wiederholungen eingetragen sind. */
