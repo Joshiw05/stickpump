@@ -1,0 +1,67 @@
+# Freigabe des monatlichen Datenbank-PRs durch das Dashboard (dashboard/): mergt nur, wenn alles passt, und startet danach das Release.
+# Pflicht vor dem Mergen: PR offen, vom Workflow "Datenbank-Update" (Titel, Branch, Autor), nur erlaubte Dateien,
+# Kopf-Commit ist genau der, den du im Dashboard gesehen hast, und alle Prüfungen (CI) dieses Commits sind bestanden.
+# Das Dashboard braucht dafür nur das Recht, diesen Workflow zu starten, nicht zu mergen.
+name: Datenbank-Freigabe
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Nummer des Update-PRs"
+        required: true
+      sha:
+        description: "Kopf-Commit des PRs, den du freigibst (volle SHA)"
+        required: true
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  actions: write
+concurrency:
+  group: foods-approve
+  cancel-in-progress: false
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ inputs.pr }}
+      SHA: ${{ inputs.sha }}
+    steps:
+      - name: Prüfen und mergen
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          [[ "$PR" =~ ^[0-9]+$ ]] || fail "PR-Nummer ungültig"
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || fail "SHA ungültig"
+          repo="$GITHUB_REPOSITORY"
+          pr=$(gh api "repos/$repo/pulls/$PR")
+          j() { echo "$pr" | jq -r "$1"; }
+          [ "$(j .state)" = open ] || fail "PR ist nicht offen"
+          [ "$(j .draft)" = false ] || fail "PR ist ein Entwurf"
+          [ "$(j .user.login)" = "github-actions[bot]" ] || fail "PR stammt nicht vom Update-Workflow"
+          [ "$(j .head.repo.full_name)" = "$repo" ] || fail "PR kommt aus einem Fork"
+          [ "$(j .base.ref)" = main ] || fail "PR zielt nicht auf main"
+          [[ "$(j .head.ref)" == foods-update/* ]] || fail "Branch heißt nicht foods-update/..."
+          [[ "$(j .title)" =~ ^Stickpump\ [0-9]+\.[0-9]+\.[0-9]+:\ Monatliches\ Datenbank-Update$ ]] || fail "Titel passt nicht"
+          [ "$(j .head.sha)" = "$SHA" ] || fail "Kopf-Commit hat sich geändert, bitte im Dashboard neu prüfen"
+          # Nur Dateien, die das Update anfassen darf.
+          bad=$(gh api --paginate "repos/$repo/pulls/$PR/files" --jq '.[].filename' | grep -Ev '^(app/src/main/assets/foods\.db|app/build\.gradle\.kts|CHANGELOG\.md|docs/|shared/|core/)' || true)
+          [ -z "$bad" ] || fail "Unerlaubte Dateien im PR: $bad"
+          # Prüfungen: warten, bis alle fertig sind (höchstens 25 Minuten), dann müssen alle bestanden sein.
+          for i in $(seq 1 50); do
+            runs=$(gh api "repos/$repo/commits/$SHA/check-runs?per_page=100" --jq '.check_runs')
+            total=$(echo "$runs" | jq length)
+            open=$(echo "$runs" | jq '[.[]|select(.status!="completed")]|length')
+            if [ "$total" -gt 0 ] && [ "$open" = 0 ]; then break; fi
+            echo "Warte auf Prüfungen ($total gefunden, $open offen)"; sleep 30
+          done
+          [ "$total" -gt 0 ] || fail "Keine Prüfungen für diesen Commit gefunden"
+          [ "$open" = 0 ] || fail "Prüfungen sind nach 25 Minuten nicht fertig"
+          notok=$(echo "$runs" | jq -r '.[]|select(.conclusion!="success" and .conclusion!="skipped" and .conclusion!="neutral")|.name+": "+.conclusion')
+          [ -z "$notok" ] || fail "Prüfungen nicht bestanden: $notok"
+          gh pr merge "$PR" --squash --match-head-commit "$SHA"
+          # Ein Merge mit dem Workflow-Token startet keinen weiteren Workflow, deshalb das Release ausdrücklich anstoßen.
+          gh workflow run release.yml --ref main
+          echo "Gemergt und Release gestartet." >> "$GITHUB_STEP_SUMMARY"

@@ -1007,3 +1007,7 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 ## 5.2.0: Einstellungen im neuen Design (Dezember 2026)
 - Enthält PR 62 und 67 (alle Einstellungsseiten als Karten, Schrittziel auf der Schritte-Seite), 64 (Härtung, HSTS), 65 (iosApp entfernt), 66 (Demo). versionCode 47.
 - Beim Webspace muss die neue `.htaccess` aus dem ZIP mit hoch. Nie auf einem Gerät gelaufen.
+
+## Dashboard und Freigabe der Datenbank (Dezember 2026)
+- Neu: `dashboard/` (Python, Docker, für den Proxmox) und `.github/workflows/foods-approve.yml` (Freigabe: mergt den Update-PR nur bei bestandener CI und startet das Release). Siehe `dashboard/README.md`.
+- Getestet: Dashboard-Server mit Attrappe von GitHub (6 Tests). Nicht getestet: Workflow gegen echtes GitHub, Dashboard auf dem Proxmox, `log.txt` des Vermittlers (offen).
