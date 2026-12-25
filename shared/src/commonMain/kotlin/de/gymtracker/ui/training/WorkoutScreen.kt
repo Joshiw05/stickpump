@@ -44,6 +44,8 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.WbSunny
+import de.gymtracker.LocalAppGraph
+import de.gymtracker.ui.SYSTEM_TIMER_SHORTCUT
 import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -395,6 +397,17 @@ private fun WorkoutTopBar(
             // oder bei laufender Pause -15/+15 Sekunden und Überspringen. Ersetzt die frühere Leiste unten.
             val finished = timer?.isFinished(nowMs) == true
             var restMenu by remember { mutableStateOf(false) }
+            var systemTimerHelp by remember { mutableStateOf(false) }
+            val platform = LocalAppGraph.current.platform
+            if (systemTimerHelp) AlertDialog(
+                onDismissRequest = { systemTimerHelp = false },
+                title = { Text(tr("Systemtimer", "System timer")) },
+                text = { Text(systemTimerHelpText()) },
+                confirmButton = {
+                    TextButton(onClick = { platform.startSystemTimer((timer?.remainingSeconds(nowMs) ?: restDefault).coerceAtLeast(1)); systemTimerHelp = false }) { Text(tr("Starten", "Start")) }
+                },
+                dismissButton = { TextButton(onClick = { systemTimerHelp = false }) { Text(tr("Abbrechen", "Cancel")) } },
+            )
             Box {
                 Row(
                     Modifier
@@ -428,6 +441,10 @@ private fun WorkoutTopBar(
                         DropdownMenuItem(text = { Text("-15 s") }, onClick = { onAdjustRest(-15) })
                         DropdownMenuItem(text = { Text("+15 s") }, onClick = { onAdjustRest(15) })
                         DropdownMenuItem(text = { Text(stringResource(Res.string.rest_skip)) }, onClick = { onSkipRest(); restMenu = false })
+                        if (platform.hasSystemTimer) DropdownMenuItem(
+                            text = { Text(tr("Systemtimer starten (Kurzbefehl)", "Start system timer (Shortcut)")) },
+                            onClick = { systemTimerHelp = true; restMenu = false },
+                        )
                     } else {
                         RestDefaults.PRESETS.forEach { s ->
                             DropdownMenuItem(
@@ -1061,3 +1078,9 @@ internal fun CardioDialog(onDismiss: () -> Unit, onSave: (String, Int, Double?) 
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }
+
+/** Erklärung zum Kurzbefehl für den Systemtimer (iPhone, Web-App). */
+fun systemTimerHelpText() = tr(
+    "Bei gesperrtem iPhone kann Stickpump nicht klingeln. Der Timer des Systems kann es. Dafür brauchst du einmal einen Kurzbefehl namens „${SYSTEM_TIMER_SHORTCUT}“ in der Kurzbefehle-App: Aktion „Timer starten“, Dauer aus „Kurzbefehleingabe“, Einheit Sekunden. Beim Start öffnet sich kurz die Kurzbefehle-App. Fehlt der Kurzbefehl, passiert nichts.",
+    "Stickpump cannot ring while the iPhone is locked, but the system timer can. You need a shortcut named “${SYSTEM_TIMER_SHORTCUT}” in the Shortcuts app once: action “Start Timer”, duration from “Shortcut Input”, unit seconds. The Shortcuts app opens briefly when it starts. If the shortcut is missing, nothing happens.",
+)

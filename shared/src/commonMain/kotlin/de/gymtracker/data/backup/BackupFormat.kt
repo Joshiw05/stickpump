@@ -36,6 +36,12 @@ object BackupFormat {
     const val SAFETY_COPY = "before-restore.zip"
     const val MAX_DB_BYTES = 512L * 1024 * 1024
     const val MAX_JSON_BYTES = 1L * 1024 * 1024
+
+    /** Eigene Übungsvideos liegen unter `videos/<Name>`. Der Name steht auch in der Adresse der Übung. */
+    const val VIDEO_PREFIX = "videos/"
+    const val MAX_VIDEO_BYTES = 1024L * 1024 * 1024
+    const val MAX_VIDEOS = 200
+    private val VIDEO_NAME = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
     private const val FORMAT = 1
     private const val MAX_PREF_STRING = 8_192
     private val ENTRIES = setOf(ENTRY_MANIFEST, ENTRY_DB, ENTRY_PREFS)
@@ -50,10 +56,11 @@ object BackupFormat {
         6 to "50277e5286b991c78d8300bc9bf36589",
         7 to "0b7f0f67d0d3b4cffb703e1074c9367e",
         8 to "6f30c32fe6be359cdec6bc2037aa9f1a",
+        9 to "8a1c6ce0db152d38069f6e3a6c922133",
     )
 
     /** Tabellen mit der Version, in der sie hinzukamen. In älteren Sicherungen dürfen sie fehlen. */
-    private val TABLE_ADDED_IN = mapOf("body_metric" to 2, "food_entry" to 6, "custom_food" to 6, "calorie_target" to 6, "session_vitals" to 7)
+    private val TABLE_ADDED_IN = mapOf("body_metric" to 2, "food_entry" to 6, "custom_food" to 6, "calorie_target" to 6, "session_vitals" to 7, "meal_template" to 10, "meal_template_item" to 10)
 
     private enum class PrefType { STRING, INT, FLOAT }
 
@@ -107,9 +114,19 @@ object BackupFormat {
 
     /** Merkt sich die gelesenen Einträge und lehnt fremde und doppelte ab. */
     fun checkEntry(name: String, seen: MutableSet<String>) {
+        if (isVideoEntry(name)) {
+            if (!seen.add(name)) throw BackupException(tr("Eintrag doppelt in der Sicherung: $name", "Duplicate entry in the backup: $name"))
+            if (seen.count { isVideoEntry(it) } > MAX_VIDEOS) throw BackupException(tr("Die Sicherung enthält zu viele Videos.", "The backup contains too many videos."))
+            return
+        }
         if (name !in ENTRIES) throw BackupException(tr("Unerwarteter Eintrag in der Sicherung: $name", "Unexpected entry in the backup: $name"))
         if (!seen.add(name)) throw BackupException(tr("Eintrag doppelt in der Sicherung: $name", "Duplicate entry in the backup: $name"))
     }
+
+    /** Ein Video der Sicherung. Der Name darf nur aus Buchstaben, Ziffern, Punkt und Strich bestehen, damit er nie aus dem Ordner hinausführt. */
+    fun isVideoEntry(name: String) = name.startsWith(VIDEO_PREFIX) && name.removePrefix(VIDEO_PREFIX).let { it.matches(VIDEO_NAME) && ".." !in it }
+
+    fun videoFileName(entry: String) = entry.removePrefix(VIDEO_PREFIX)
 
     class Contents(val createdAt: String, val appVersion: String, val prefs: Map<String, Map<String, Any>>)
 
