@@ -98,7 +98,7 @@ data class VolumeLandmarks(val mv: Double, val mev: Double, val mav: Double, val
             Muscle.BICEPS to VolumeLandmarks(4.0, 8.0, 16.0, 26.0),
             Muscle.TRICEPS to VolumeLandmarks(4.0, 6.0, 12.0, 18.0),
             Muscle.FOREARMS to VolumeLandmarks(0.0, 2.0, 8.0, 16.0),
-            Muscle.ABS to VolumeLandmarks(0.0, 2.0, 12.0, 22.0),
+            Muscle.ABS to VolumeLandmarks(0.0, 4.0, 12.0, 22.0),
             Muscle.QUADS to VolumeLandmarks(6.0, 8.0, 14.0, 20.0),
             Muscle.HAMSTRINGS to VolumeLandmarks(4.0, 6.0, 12.0, 18.0),
             Muscle.GLUTES to VolumeLandmarks(0.0, 4.0, 8.0, 16.0),
