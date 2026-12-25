@@ -100,5 +100,27 @@ class ServerTest(Base):
         self.assertEqual(self.req("/api/login", {"password": "correct-horse-battery"})[0], 401)
 
 
+class LogTest(unittest.TestCase):
+    def test_shared_log_names_and_missing_setup(self):
+        seen = []
+
+        class R(io.BytesIO):
+            def __enter__(self): return self
+            def __exit__(self, *a): pass
+
+        def opener(req, timeout=0):
+            seen.append((req.full_url, req.get_header("Authorization")))
+            if "openfoodfacts" in req.full_url:
+                return R(json.dumps({"product": {"product_name": "Skyr", "brands": "Ehrmann"}}).encode())
+            return R(json.dumps({"entries": [{"t": 1, "result": "created", "barcode": "4006381333931"},
+                                             {"t": 2, "result": "rejected", "barcode": "123"}]}).encode())
+        self.assertIsNone(server.shared_log(None, None, {}))
+        out = server.shared_log("https://x/log", "key", {}, opener)
+        self.assertEqual(out[0]["name"], "Skyr")
+        self.assertEqual(out[1]["name"], "")
+        self.assertEqual(seen[0], ("https://x/log", "Bearer key"))
+        self.assertEqual(len(seen), 2)  # abgelehnte Einträge werden nicht nachgeschlagen
+
+
 if __name__ == "__main__":
     unittest.main()

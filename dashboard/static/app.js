@@ -58,8 +58,21 @@ function render() {
     }
     c1.append(T);
   }
+  const lg = el("div", { class: "card" }, el("h2", {}, "Alle Versuche laut Protokoll des Vermittlers"));
+  if (state.logError) lg.append(el("p", { class: "er" }, state.logError));
+  else if (!state.log) lg.append(el("p", { class: "mu" }, "Noch nicht eingerichtet (LOG_URL und LOG_KEY, siehe README)."));
+  else {
+    const R = { created: ["angelegt", "ok"], exists: ["schon vorhanden", "mu"], rejected: ["abgelehnt", "er"], limited: ["Limit", "wa"], error: ["Fehler", "er"] };
+    const T = el("table", {}, el("tr", {}, ...["Zeit", "Barcode", "Name", "Ergebnis"].map((h) => el("th", {}, h))));
+    for (const e of state.log) {
+      const r = R[e.result] || [e.result, "mu"];
+      T.append(el("tr", {}, el("td", {}, date(new Date(e.t * 1000).toISOString())), el("td", {}, e.barcode), el("td", {}, [e.name, e.brands].filter(Boolean).join(" · ")), el("td", { class: r[1] }, r[0])));
+    }
+    lg.append(T);
+  }
+  b.append(lg);
   c1.append(el("p", { class: "mu" }, "Quelle: Übersicht des letzten Datenbank-Laufs (" + (o ? date(o._createdAt) : "–") + ")."));
-  b.append(c1);
+  b.prepend(c1);
 
   const c = $("c"); c.replaceChildren();
   const steps = el("div", { class: "card" }, el("h2", {}, "Ablauf"));

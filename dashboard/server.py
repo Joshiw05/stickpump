@@ -92,9 +92,54 @@ def runs_of(gh, workflow, n=5):
              "url": r["html_url"], "title": r.get("display_title", "")} for r in out]
 
 
-def build_state(gh):
-    return {"pr": update_pr(gh), "overview": latest_overview(gh), "updateRuns": runs_of(gh, UPDATE_WORKFLOW),
-            "approveRuns": runs_of(gh, APPROVE_WORKFLOW, 3), "releaseRuns": runs_of(gh, RELEASE_WORKFLOW, 3)}
+def fetch_json(url, headers=None, opener=urllib.request.urlopen):
+    req = urllib.request.Request(url, headers={"User-Agent": "stickpump-dashboard", **(headers or {})})
+    with opener(req, timeout=15) as r:
+        return json.loads(r.read(2_000_000))
+
+
+_NAMES = {}
+
+
+def product_name(barcode, opener=urllib.request.urlopen):
+    """Name und Marke eines Barcodes bei Open Food Facts (öffentlich, ohne Login), je Barcode nur einmal."""
+    if not re.fullmatch(r"\d{8,14}", barcode):
+        return None
+    if barcode not in _NAMES:
+        try:
+            p = fetch_json(f"https://world.openfoodfacts.org/api/v2/product/{barcode}?fields=product_name,brands", opener=opener).get("product") or {}
+            _NAMES[barcode] = {"name": p.get("product_name") or "", "brands": p.get("brands") or ""}
+        except (urllib.error.URLError, ValueError, OSError):
+            return None
+    return _NAMES[barcode]
+
+
+def shared_log(log_url, log_key, known, opener=urllib.request.urlopen):
+    """Protokoll des Vermittlers (Zeit, Ergebnis, Barcode), Namen aus der Übersicht oder von Open Food Facts. None = nicht eingerichtet."""
+    if not log_url or not log_key:
+        return None
+    entries = fetch_json(log_url, {"Authorization": f"Bearer {log_key}"}, opener)["entries"][:200]
+    looked = 0
+    for e in entries:
+        k = known.get(e.get("barcode"))
+        if not k and e.get("result") in ("created", "exists") and looked < 30:
+            looked += 1
+            k = product_name(str(e.get("barcode")), opener)
+        e["name"], e["brands"] = (k or {}).get("name", ""), (k or {}).get("brands", "")
+    return entries
+
+
+def build_state(gh, log_url=None, log_key=None):
+    overview = latest_overview(gh)
+    known = {e["barcode"]: e for e in (overview or {}).get("stickpumpEntries", [])}
+    try:
+        log = shared_log(log_url, log_key, known)
+        log_error = None
+    except (urllib.error.URLError, KeyError, ValueError) as e:
+        log, log_error = None, f"Protokoll nicht lesbar: {e}"
+    return {"pr": update_pr(gh), "overview": overview, "log": log, "logError": log_error,
+            "updateRuns": runs_of(gh, UPDATE_WORKFLOW), "approveRuns": runs_of(gh, APPROVE_WORKFLOW, 3),
+            "releaseRuns": runs_of(gh, RELEASE_WORKFLOW, 3)}
 
 
 class Sessions:
@@ -125,7 +170,7 @@ class Sessions:
         return False
 
 
-def make_handler(gh, sessions, secure_cookie=False):
+def make_handler(gh, sessions, secure_cookie=False, log_url=None, log_key=None):
     class Handler(BaseHTTPRequestHandler):
         server_version = "stickpump-dashboard"
 
@@ -169,7 +214,7 @@ def make_handler(gh, sessions, secure_cookie=False):
                 if not self.authed():
                     return self.send(401, {"error": "login"})
                 try:
-                    return self.send(200, build_state(gh))
+                    return self.send(200, build_state(gh, log_url, log_key))
                 except (urllib.error.URLError, KeyError, ValueError) as e:
                     return self.send(502, {"error": f"GitHub: {e}"})
             self.send(404, {"error": "not found"})
@@ -222,7 +267,8 @@ def main():
     repo = repo or "Joshiw05/stickpump"
     if not token or not pw or len(pw) < 12:
         raise SystemExit("GITHUB_TOKEN und DASHBOARD_PASSWORD (mindestens 12 Zeichen) müssen gesetzt sein.")
-    handler = make_handler(GitHub(token, repo), Sessions(pw), os.environ.get("COOKIE_SECURE") == "1")
+    handler = make_handler(GitHub(token, repo), Sessions(pw), os.environ.get("COOKIE_SECURE") == "1",
+                           os.environ.get("LOG_URL"), os.environ.get("LOG_KEY"))
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "8080"))), handler).serve_forever()
 
 
