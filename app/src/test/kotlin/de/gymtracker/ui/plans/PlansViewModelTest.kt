@@ -99,7 +99,7 @@ class PlansViewModelTest {
         assertEquals("Mein Plan", vm.incoming.value?.name)
         assertEquals(1, repo.observePrograms(false).first().size) // noch nichts gespeichert
         vm.confirmImport()
-        assertEquals(2, repo.observePrograms(false).first().size)
+        repo.observePrograms(false).first { it.size == 2 } // Room speichert auf eigenem Thread
         assertEquals(null, vm.incoming.value)
 
         vm.import(object : de.gymtracker.ui.common.PickedFile {

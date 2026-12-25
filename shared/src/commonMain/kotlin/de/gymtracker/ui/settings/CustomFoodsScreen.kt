@@ -202,7 +202,7 @@ fun CustomFoodsScreen(onBack: () -> Unit, viewModel: CustomFoodsViewModel = appV
         }
     }
     CustomFoodsContent(
-        state, onBack, viewModel::toggle, viewModel::toggleAll, onShareFood = viewModel::startShare,
+        state, onBack, viewModel::toggle, viewModel::toggleAll, onShareFood = if (LocalAppGraph.current.platform.isDemo) null else viewModel::startShare,
         onShare = { run { share(fileName(), json()) } },
         onSave = { save(fileName()) },
         onDelete = viewModel::delete,
@@ -221,7 +221,8 @@ fun CustomFoodsContent(
     onBack: () -> Unit,
     onToggle: (Long) -> Unit,
     onToggleAll: () -> Unit,
-    onShareFood: (CustomFoodEntity) -> Unit,
+    /** null blendet „Teilen“ aus (Demo). */
+    onShareFood: ((CustomFoodEntity) -> Unit)?,
     onShare: () -> Unit,
     onSave: () -> Unit,
     onDelete: (CustomFoodEntity) -> Unit = {},
@@ -295,7 +296,7 @@ private fun GroupHeader(text: String) {
 }
 
 @Composable
-private fun FoodRow(f: CustomFoodEntity, on: Boolean, onToggle: (Long) -> Unit, onShareFood: (CustomFoodEntity) -> Unit, onDelete: (CustomFoodEntity) -> Unit) {
+private fun FoodRow(f: CustomFoodEntity, on: Boolean, onToggle: (Long) -> Unit, onShareFood: ((CustomFoodEntity) -> Unit)?, onDelete: (CustomFoodEntity) -> Unit) {
     val note = when (f.shareStatus) {
         ShareStatus.CREATED -> tr("Hochgeladen am ${f.sharedDay?.let { LocalDate.fromEpochDays(it).format(LocalizedDate.full) }.orEmpty()}", "Uploaded on ${f.sharedDay?.let { LocalDate.fromEpochDays(it).format(LocalizedDate.full) }.orEmpty()}")
         ShareStatus.EXISTS -> tr("Gab es dort schon", "Was already there")
@@ -317,7 +318,7 @@ private fun FoodRow(f: CustomFoodEntity, on: Boolean, onToggle: (Long) -> Unit, 
             f.barcode?.let { Text(tr("Barcode $it", "Barcode $it"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        if (f.shareStatus == null && FoodShare.canShare(f.barcode) && !LocalAppGraph.current.platform.isDemo) TextButton(onClick = { onShareFood(f) }) { Text(tr("Teilen", "Share")) }
+        if (onShareFood != null && f.shareStatus == null && FoodShare.canShare(f.barcode)) TextButton(onClick = { onShareFood(f) }) { Text(tr("Teilen", "Share")) }
         IconButton(onClick = { onDelete(f) }) { Icon(Icons.Filled.Delete, tr("${f.name} löschen", "Delete ${f.name}")) }
     }
     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
