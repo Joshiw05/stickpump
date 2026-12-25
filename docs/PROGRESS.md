@@ -1056,6 +1056,10 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Geprüft: CI auf main grün (Tests, Android, iOS-Kompilierung), Web-Bau, Pop-up im Chromium. Weiter-Leiste, Sperrbildschirm-Mitteilung und graue Seite nie auf einem iPhone gelaufen, nichts davon auf einem Android-Gerät.
 - README-Screenshots nicht neu aufgenommen (keine Geräteaufnahme möglich).
 
+## Monatliches Datenbank-Update (25.12.2026, wartet auf Freigabe)
+- `foods-update.yml` (monatlich und per `workflow_dispatch`), `scripts/foods_monthly.py` (Tests: `scripts/test_foods_monthly.py`), Beschreibung in `docs/FOODS-UPDATE.md`. Das Ergebnis ist ein PR mit Titel „Stickpump X.Y.Z: …“, der nach dem Mergen das Release auslöst.
+- Das Konto `stickpump` hat im Export vom 24.12. noch keine Produkte (Test lief gegen `creator`).
+- Der Workflow selbst lief noch nie (nur die Skripte lokal). Erster Lauf: von Hand mit `dry_run`. Einschalten nötig: „Allow GitHub Actions to create and approve pull requests“.
 ## Wadenheben: nur noch Maschinen (Dezember 2026)
 - Neue Animationen (von Joshua freigegeben): Gym80 Sygnum 3018 stehend (Polster auf den Schultern, Hebel oben zum Gewichtsstack, kein Griff, Plattform leicht erhöht) mit einbeiniger Variante und neues Gerät Hoist ROC-IT Plate Loaded RPL-5363 Seated Calf Raise (Hebel mit Scheibe, Fußplattform erhöht, einbeinig wählbar). Beide Füße bleiben auf den Zehenspitzen, nur die Fersen gehen hoch und runter (neues Feld `MotionSpec.toeAnchor`).
 - Entfernt (10 Übungen, nur im Seed, genutzte bleiben durch die Seeder-Bereinigung): Balance Board, Calf Raise On A Dumbbell, Calf Raises - With Bands, Donkey Calf Raises, Rocking Standing Calf Raise, Standing Barbell Calf Raise, Standing Dumbbell Calf Raise, Calf-Machine Shoulder Shrug, Calf Press, Standing Calf Raises. Seed 665 Übungen, `SEED_VERSION` 16, 115 Geräte.

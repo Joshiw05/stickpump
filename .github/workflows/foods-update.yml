@@ -1,0 +1,100 @@
+# Monatliches Datenbank-Update: baut foods.db aus dem neuesten Open-Food-Facts-Export und öffnet einen PR,
+# dessen Titel "Stickpump X.Y.Z: ..." heißt. Nach dem Mergen veröffentlicht release.yml die Android-App und hängt das Web-App-ZIP an.
+# Läuft am 1. jedes Monats und von Hand oder per API (Actions > Datenbank-Update > Run workflow).
+# Die Übersicht liegt als docs/foods-updates/<version>.json im PR (für das Dashboard) und als Text im PR.
+name: Datenbank-Update
+on:
+  schedule:
+    - cron: "0 4 1 * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Nur bauen und prüfen, keinen PR öffnen"
+        type: boolean
+        default: false
+      off_user:
+        description: "Open-Food-Facts-Konto, dessen Produkte aufgelistet werden"
+        default: stickpump
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+concurrency:
+  group: foods-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OFF_USER: ${{ inputs.off_user || 'stickpump' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Offener Update-PR?
+        id: open
+        run: |
+          n=$(gh pr list --state open --search "Monatliches Datenbank-Update in:title" --json number --jq 'length')
+          echo "open=$n" >> "$GITHUB_OUTPUT"
+          [ "$n" = "0" ] || echo "Es gibt schon einen offenen Update-PR, nichts zu tun."
+      - name: Pakete
+        if: steps.open.outputs.open == '0'
+        run: pip install openpyxl
+      - name: Daten laden
+        if: steps.open.outputs.open == '0'
+        run: |
+          set -euo pipefail
+          mkdir -p work
+          curl -fsSL -o work/off.csv.gz https://openfoodfacts-ds.s3.eu-west-3.amazonaws.com/en.openfoodfacts.org.products.csv.gz
+          # BLS: Der Link auf der Download-Seite trägt ein Token, das sich ändern kann.
+          href=$(curl -fsSL https://blsdb.de/download | grep -o 'href="[^"]*BLS[^"]*\.zip[^"]*"' | head -1 | sed 's/^href="//; s/"$//; s/&#47;/\//g; s/&#95;/_/g; s/&#46;/./g; s/&amp;/\&/g')
+          curl -fsSL -o work/bls.zip "https://blsdb.de${href}"
+          unzip -qo work/bls.zip -d work/bls
+          # Deutsche Namen für Produkte ohne product_name aus dem JSON-Export (groß, wird als Strom gelesen).
+          curl -fsSL https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz | gunzip | python3 scripts/off_missing_names.py work/names.tsv
+          wc -l work/names.tsv
+      - name: Datenbank bauen
+        if: steps.open.outputs.open == '0'
+        run: |
+          set -euo pipefail
+          python3 -I scripts/test_build_foods.py
+          python3 -I scripts/test_foods_monthly.py
+          cp app/src/main/assets/foods.db work/old.db
+          version=$(python3 scripts/foods_monthly.py bump)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          dbv=$(grep -o 'const val VERSION = [0-9]*' shared/src/commonMain/kotlin/de/gymtracker/data/nutrition/FoodDatabase.kt | grep -o '[0-9]*$')
+          bls=$(find work/bls -name 'BLS_4_0_Daten_*_DE.xlsx' | head -1)
+          gunzip -c work/off.csv.gz | python3 scripts/build_foods.py --off - --bls "$bls" --version "$dbv" --names work/names.tsv --out app/src/main/assets/foods.db
+          python3 scripts/foods_monthly.py creator work/off.csv.gz --user "$OFF_USER" > work/stick.json
+          date=$(date -u +%F)
+          python3 scripts/foods_monthly.py summary work/old.db app/src/main/assets/foods.db --stick work/stick.json \
+            --version "$version" --date "$date" --out work/pr.md --json-out "docs/foods-updates/$version.json"
+      - name: Übersicht
+        if: steps.open.outputs.open == '0'
+        run: cat work/pr.md >> "$GITHUB_STEP_SUMMARY"
+      - name: PR öffnen
+        if: steps.open.outputs.open == '0' && !inputs.dry_run
+        run: |
+          set -euo pipefail
+          branch="foods-update/$(date -u +%Y-%m)-$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add app/src/main/assets/foods.db app/build.gradle.kts shared CHANGELOG.md core docs
+          git commit -q -m "Stickpump $VERSION: Monatliches Datenbank-Update"
+          git push -q origin "$branch"
+          url=$(gh pr create --base main --head "$branch" --title "Stickpump $VERSION: Monatliches Datenbank-Update" --body-file work/pr.md)
+          echo "$url" > work/pr-url.txt
+          # PRs, die mit dem Workflow-Token entstehen, starten die Prüfungen nicht von selbst.
+          gh workflow run ci.yml --ref "$branch"
+      - name: Übersicht für das Dashboard
+        if: steps.open.outputs.open == '0' && always()
+        run: |
+          url=""; [ -f work/pr-url.txt ] && url=$(cat work/pr-url.txt)
+          python3 scripts/foods_monthly.py overview "docs/foods-updates/$VERSION.json" --pr-url "$url" --out work/overview.json
+      - uses: actions/upload-artifact@v4
+        if: steps.open.outputs.open == '0' && always()
+        with:
+          name: db-overview
+          path: work/overview.json
+          retention-days: 90
