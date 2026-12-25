@@ -1061,3 +1061,8 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Entfernt (10 Übungen, nur im Seed, genutzte bleiben durch die Seeder-Bereinigung): Balance Board, Calf Raise On A Dumbbell, Calf Raises - With Bands, Donkey Calf Raises, Rocking Standing Calf Raise, Standing Barbell Calf Raise, Standing Dumbbell Calf Raise, Calf-Machine Shoulder Shrug, Calf Press, Standing Calf Raises. Seed 665 Übungen, `SEED_VERSION` 16, 115 Geräte.
 - Aufgeräumt: Plan-Generator-Listen für Waden, Programmvorlagen (Wadenheben sitzend statt stehend), Stärkestandards (Standing_Calf_Raises, Standing_Dumbbell_Calf_Raise), Demo-Daten der Web-App. `machines.json` verweist weiter auf die Bilder von Standing_Calf_Raises (nur Pfad).
 - Nicht kompiliert mit Gradle und Tests nicht gelaufen (Sandbox ohne Android SDK); `:core` wurde mit dem Kotlin-Compiler direkt geprüft, die Animationen als GIF in der Sandbox gerendert. Die CI muss grün sein.
+
+## Protokoll-Abfrage für das Dashboard (25.12.2026)
+- Neu am Vermittler: `share-food-log.php` (`GET ?limit=200`, höchstens 1000). Nur mit `Authorization: Bearer <log_read_key>`, Schlüssel (mind. 32 Zeichen) in der Server-Konfiguration; ohne ihn 404. Antwort nur `t`, `result` (created, exists, error) und `barcode`, neueste zuerst, nie IP oder ID. Fehlversuche: 401, nach 10 je IP und Stunde 429.
+- Test: `server/share-food/tests/run.sh` (lokal grün, 37 Prüfungen). Nie gegen den echten Server gelaufen.
+- Hochladen: `share-food-log.php` und `share-food-lib.php`, dazu `log_read_key` in `share-food.config.php`. `share-food.php` bleibt unverändert.

@@ -292,3 +292,31 @@ function find_config_file(array $candidates, ?string $docRoot = null): array
     }
     return ['file' => null, 'reason' => $reason];
 }
+
+/**
+ * Liest log.txt (Zeilen "<ISO-Zeit> created|exists|error <Barcode> ..."). Gibt die Einträge in Dateireihenfolge zurück,
+ * nur Zeit, Ergebnis und Barcode, nie mehr. Unbekannte oder kaputte Zeilen werden übersprungen.
+ * @return list<array{t: int, result: string, barcode: string}>
+ */
+function parse_share_log(string $text): array
+{
+    $out = [];
+    foreach (explode("\n", $text) as $line) {
+        if (preg_match('/^(\S+) (created|exists|error) ([0-9]{8,14})(?: |$)/', $line, $m) && ($t = strtotime($m[1])) !== false) {
+            $out[] = ['t' => $t, 'result' => $m[2], 'barcode' => $m[3]];
+        }
+    }
+    return $out;
+}
+
+/** Der Schlüssel zum Lesen des Protokolls: mindestens 32 Zeichen in der Konfiguration, Vergleich zeitkonstant. */
+function log_key_valid(?string $configured, string $authorizationHeader): bool
+{
+    if ($configured === null || strlen($configured) < 32) {
+        return false;
+    }
+    if (!preg_match('/^Bearer (\S+)$/', trim($authorizationHeader), $m)) {
+        return false;
+    }
+    return hash_equals($configured, $m[1]);
+}

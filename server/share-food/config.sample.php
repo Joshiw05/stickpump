@@ -9,6 +9,9 @@ return [
     'off_password' => 'HIER-DAS-PASSWORT',
     // Zufälliger Text, mind. 32 Zeichen, z. B. mit:  php -r "echo bin2hex(random_bytes(24));"
     'salt' => 'ZUFALLSWERT',
+    // Optional: Schlüssel für die Protokoll-Abfrage share-food-log.php (Dashboard), mind. 32 Zeichen, z. B. php -r "echo bin2hex(random_bytes(24));".
+    // Ohne diesen Eintrag antwortet die Adresse mit 404.
+    // 'log_read_key' => 'ZUFALLSWERT-MIND-32-ZEICHEN',
     'allowed_origins' => ['https://app.stickpump.de'],
     'limit_ip_per_hour' => 5,
     'limit_uuid_per_day' => 10,

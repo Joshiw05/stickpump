@@ -6,11 +6,12 @@ T=$(mktemp -d); trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$T"' EXIT
 mkdir -p "$T/data"
 cat > "$T/config.php" <<PHP
 <?php return ['environment'=>'test','off_user'=>'u','off_password'=>'secret-pw','salt'=>'salt-salt-salt-salt-salt-salt-salt',
- 'off_base'=>'http://127.0.0.1:8991','data_dir'=>'$T/data','limit_ip_per_hour'=>6,'limit_uuid_per_day'=>4,'limit_global_per_day'=>50];
+ 'off_base'=>'http://127.0.0.1:8991','data_dir'=>'$T/data','limit_ip_per_hour'=>6,'limit_uuid_per_day'=>4,'limit_global_per_day'=>50,'log_read_key'=>'abcdefghijklmnopqrstuvwxyz0123456789ABCD'];
 PHP
 export STICKPUMP_SHARE_CONFIG="$T/config.php" MOCK_LOG="$T/off.log"
 php -S 127.0.0.1:8991 tests/mock-off.php >/dev/null 2>&1 &
 php -S 127.0.0.1:8990 share-food.php >/dev/null 2>&1 &
+php -S 127.0.0.1:8993 share-food-log.php >/dev/null 2>&1 &
 sleep 1
 fail=0
 check() { if [ "$2" != "$3" ]; then echo "FAIL $1: erwartet '$2', erhalten '$3'"; fail=1; else echo "ok   $1"; fi; }
@@ -35,6 +36,15 @@ r=$(post '{"v":1}'); check "Unvollständig" 400 "${r##* }"
 r=$(curl -s -w ' %{http_code}' -H 'Content-Type: text/plain' -d x $U); check "Falscher Typ" 415 "${r##* }"
 r=$(post "$(body bad 4337182012344 Skyr)"); check "Ungültige ID" 400 "${r##* }"
 r=$(post "$(body $U2 4000000000013 Skyr)"); check "OFF lehnt ab" 502 "${r##* }"
+# Protokoll lesen (share-food-log.php): nur mit Schlüssel, nur Zeit, Ergebnis und Barcode, neueste zuerst
+L=http://127.0.0.1:8993; K='abcdefghijklmnopqrstuvwxyz0123456789ABCD'
+r=$(curl -s -o /dev/null -w '%{http_code}' $L); check "Log ohne Schlüssel" 401 "$r"
+r=$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer falsch' $L); check "Log falscher Schlüssel" 401 "$r"
+r=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $K" $L); check "Log nur GET" 404 "$r"
+r=$(curl -s -H "Authorization: Bearer $K" "$L?limit=500"); echo "$r" | php -r '$d=json_decode(stream_get_contents(STDIN),true); $e=$d["entries"]??[]; $ok=count($e)>=2; foreach($e as $x){ if(array_keys($x)!==["t","result","barcode"]) $ok=false; } for($i=1;$i<count($e);$i++){ if($e[$i-1]["t"]<$e[$i]["t"]) $ok=false; } exit($ok?0:1);' && echo "ok   Log: drei Felder, neueste zuerst" || { echo "FAIL Log-Format: $r"; fail=1; }
+case "$r" in *"$U1"*|*127.0.0.1*|*uuid*) echo "FAIL Log enthält IP oder ID"; fail=1;; *) echo "ok   Log ohne IP und ID";; esac
+n=$(curl -s -H "Authorization: Bearer $K" "$L?limit=1" | php -r '$d=json_decode(stream_get_contents(STDIN),true); echo count($d["entries"]);'); check "Log limit=1" 1 "$n"
+for i in $(seq 1 11); do code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer x' $L); done; check "Fehlversuche begrenzt" 429 "$code"
 # Geheimnis und gesalzene ID bei OFF
 grep -q '"user_id":"u"' "$T/off.log" && grep -q 'secret-pw' "$T/off.log" && echo "ok   Konto wird an OFF gesendet"
 grep -q "$U1" "$T/off.log" && { echo "FAIL Roh-ID an OFF gesendet"; fail=1; } || echo "ok   Installations-ID gesalzen"
@@ -57,4 +67,9 @@ HOME=$T/nohome STICKPUMP_SHARE_CONFIG=$T/nope.php php -S 127.0.0.1:8992 share-fo
 sleep 1; r=$(curl -s -w ' %{http_code}' -H 'Content-Type: application/json' -d '{"v":1}' http://127.0.0.1:8992)
 case "$r" in *'"reason":"config_not_found"'*503) echo "ok   fehlende Konfiguration erkennbar";; *) echo "FAIL ohne Config: $r"; fail=1;; esac
 case "$r" in */*home*|*"$T"*) echo "FAIL Pfad in Antwort"; fail=1;; esac
+cat > "$T/config-nokey.php" <<PHP
+<?php return ['environment'=>'test','off_user'=>'u','off_password'=>'p','salt'=>'salt-salt-salt-salt-salt-salt-salt','data_dir'=>'$T/data'];
+PHP
+STICKPUMP_SHARE_CONFIG="$T/config-nokey.php" php -S 127.0.0.1:8994 share-food-log.php >/dev/null 2>&1 &
+sleep 1; r=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $K" http://127.0.0.1:8994); check "Ohne Schlüssel in der Konfiguration: 404" 404 "$r"
 exit $fail

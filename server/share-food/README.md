@@ -69,3 +69,14 @@ Die Antwort bei 503 enthält ein Feld `reason` (nie Pfade oder Zugangsdaten):
 ## Wenn OFF die Anmeldung ändert
 
 OFF will `user_id`/`password` langfristig durch OAuth ersetzen (laut Doku bleibt das alte Verfahren „für Rückwärtskompatibilität“ erhalten, ein Datum ist nicht bestätigt). Dann ändert sich nur `off_call` und `build_off_fields` in `share-food.php`, die App bleibt gleich.
+
+## Protokoll lesen (Dashboard)
+
+`GET /api/share-food-log.php?limit=200` (höchstens 1000), nur mit `Authorization: Bearer <log_read_key>`. Den Schlüssel (mindestens 32 Zeichen) trägst du in der Konfiguration als `log_read_key` ein; ohne ihn antwortet die Adresse mit 404. Antwort, neueste zuerst, nur diese drei Felder (nie IP oder Installations-ID):
+
+```json
+{"entries":[{"t":1798200000,"result":"created","barcode":"4337182012344"}]}
+```
+
+`result` ist `created`, `exists` oder `error`. Abgelehnte und begrenzte Anfragen stehen nicht im Protokoll. Falsche Schlüssel: 401, nach 10 Fehlversuchen je IP und Stunde 429. Gelesen werden `log.txt` und die ältere `log.txt.old`.
+Reicht der Server den Header `Authorization` nicht durch (CGI/FastCGI), hilft in der `.htaccess` die Zeile `SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1`.
