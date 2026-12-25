@@ -357,10 +357,31 @@ object MotionLibrary {
             handA = p(57, 46), handB = p(57, 46), footA = p(61, 67.5f), footB = p(61, 64), stackX = null,
             shapes = seat(legSeat, -95f, back = false) + listOf(pad(53, 47.8f, 64, 47.8f, Follow.FOOT), line(64, 47.8f, 66, 68, 1.6), pad(61, 68.6f, 68, 68.6f, w = 2.0)),
         )
+        // Hoist RPL-5363 Seated Calf Raise (Scheibenbelastung): sitzend, das Polster liegt auf den Oberschenkeln, Griffe oben am Polster,
+        // der Hebel trägt vorn unten eine Scheibe auf einem Horn. Ballen auf der Fußplatte, Fersen heben Polster, Hebel und Scheibe.
         list += MotionSpec(
-            id = "calf_standing", focus = Focus.LEG, hip = p(46, 38.5), hipB = p(46, 34.5), torso = -90f,
-            handA = p(50, 17), handB = p(50, 13), footA = p(47, 67.5f), footB = p(47, 63.5f), stackX = 12f,
-            shapes = listOf(pad(43, 15.5f, 50, 15.5f, Follow.HIP), line(50, 15.5f, 60, 15.5f, 1.6, Follow.HIP), line(60, 10, 60, 68, 2.2), pad(46, 68.6f, 54, 68.6f, w = 2.0)),
+            id = "hoist_calf_seated_plate", focus = Focus.LEG, hip = legSeat, torso = -95f,
+            handA = p(58, 42), handB = p(58, 36.5f), footA = p(61, 66.7f), footB = p(61, 61.5f), toeAnchor = p(65.5f, 65.2f), stackX = null,
+            shapes = seat(legSeat, -95f, back = false) + listOf(
+                pad(51, 47.8f, 65, 47.8f, Follow.FOOT, w = 4.2f), line(58, 41, 58, 46, 2.4, Follow.FOOT), dot(58, 41, 1.9, Follow.FOOT),
+                line(58, 49.5f, 84, 57, 2.4, Follow.FOOT),
+                MotionShape(ShapeKind.DOT, 80f, 56f, 0f, 0f, Follow.FOOT, 7.2f), MotionShape(ShapeKind.DOT, 80f, 56f, 0f, 0f, Follow.FOOT, 1.8f),
+                dot(86, 60, 2.0), line(86, 60, 86, 68, 2.4),
+                pad(58, 66f, 70, 66f, w = 2.4f), line(64, 66, 64, 68, 2.4), line(32, 68, 90, 68, 2.4),
+            ),
+        )
+        // Gym80 Sygnum 3018 Standing Calf Raise Machine: kein Handgriff. Das Polster liegt auf den Schultern, ein Hebel läuft von oben
+        // am Rahmen zum Gewichtsstapel. Die Plattform steht etwas über dem Boden, damit die Fersen beim Absenken tiefer als der Ballen kommen.
+        list += MotionSpec(
+            id = "calf_standing", focus = Focus.LEG, hip = p(43, 37.8f), hipB = p(43, 33.2f), torso = -78f,
+            handA = p(46, 19.5f), handB = p(46, 14.9f), footA = p(44.6f, 66.7f), footB = p(44.6f, 62.5f), toeAnchor = p(48.5f, 65.7f),
+            restFoot = p(35, 47), stackX = 72f, stackRope = p(66, 14),
+            shapes = listOf(
+                line(90, 10, 90, 68, 2.4), dot(90, 15.5f, 2.2),
+                MotionShape(ShapeKind.LINK, 90f, 15.5f, 3f, -22.5f, Follow.HIP, 2.4f),
+                pad(38, 15.3f, 46, 15.3f, Follow.HIP, w = 4.6f),
+                pad(34, 67f, 49.5f, 67f, w = 2.6f),
+            ),
         )
         list += MotionSpec(
             id = "glute_kick", focus = Focus.LEG, hip = p(44, 40), torso = -18f,

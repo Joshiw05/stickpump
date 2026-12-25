@@ -38,7 +38,7 @@ private val START_WEIGHTS = mapOf(
     "Barbell_Bench_Press_-_Medium_Grip" to 80.0, "Bent_Over_Barbell_Row" to 70.0, "Standing_Military_Press" to 45.0,
     "Wide-Grip_Lat_Pulldown" to 60.0, "Side_Lateral_Raise" to 10.0, "Barbell_Curl" to 30.0, "Triceps_Pushdown" to 30.0,
     "Barbell_Squat" to 100.0, "Romanian_Deadlift" to 90.0, "Leg_Press" to 160.0, "Lying_Leg_Curls" to 40.0,
-    "Standing_Calf_Raises" to 80.0, "Hanging_Leg_Raise" to 0.0, "Incline_Dumbbell_Press" to 28.0, "Pullups" to 0.0,
+    "Seated_Calf_Raise" to 80.0, "Hanging_Leg_Raise" to 0.0, "Incline_Dumbbell_Press" to 28.0, "Pullups" to 0.0,
     "Seated_Dumbbell_Press" to 22.0, "Seated_Cable_Rows" to 60.0, "Cable_Crossover" to 15.0, "Hammer_Curls" to 14.0,
     "Cable_Rope_Overhead_Triceps_Extension" to 25.0, "Barbell_Deadlift" to 125.0, "Hack_Squat" to 90.0,
     "Barbell_Hip_Thrust" to 110.0, "Seated_Leg_Curl" to 45.0, "Leg_Extensions" to 50.0, "Seated_Calf_Raise" to 45.0,

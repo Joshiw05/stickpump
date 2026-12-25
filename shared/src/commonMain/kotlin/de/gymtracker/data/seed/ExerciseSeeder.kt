@@ -223,7 +223,7 @@ class ExerciseSeeder(
         const val ASSET_FILE = "exercises.json"
         private const val CHUNK = 40
         /** Bei neuen Seed-Daten erhöhen. Der Import ergänzt fehlende Übungen und räumt unberührte, entfernte Seed-Übungen auf. */
-        const val SEED_VERSION = 15
+        const val SEED_VERSION = 16
         private const val KEY_VERSION = "exercise_seed_version"
         /** Eigene Zählung für Korrekturen an den Muskeln vorhandener Seed-Übungen, damit sie nicht an [SEED_VERSION] hängt. */
         private const val KEY_MUSCLE_FIX = "exercise_muscle_fix"
