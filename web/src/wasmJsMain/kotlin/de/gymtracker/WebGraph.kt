@@ -46,7 +46,7 @@ internal class WebGraph : AppGraph() {
     override val foodDb by lazy { openFoodDatabase() }
     override val assets = bundledAssets()
     override val haptics = Haptics { stickpump.restFinished() }
-    override val restNotifier: RestNotifier = NoRestNotifier
+    override val restNotifier: RestNotifier = WebRestNotifier
     override val backup: BackupService by lazy {
         WebBackup(db, settings, ::prefs, platform.appVersion, onSaved = { backupStore.recordSuccess(Clock.System.now().toEpochMilliseconds()) })
     }
@@ -89,10 +89,13 @@ internal object WebUi : PlatformUi {
     @Composable override fun rememberDriveConnect(viewModel: AutoBackupViewModel): ((forRestore: Boolean) -> Unit)? = null
 }
 
-/** Der Browser hält Timer an, sobald die App in den Hintergrund geht. Eine Mitteilung bräuchte einen Server. */
-private object NoRestNotifier : RestNotifier {
-    override fun show(banner: WorkoutBanner) = Unit
-    override fun stop() = Unit
+/**
+ * Der Browser hält Timer an, sobald die App in den Hintergrund geht. Ohne Server bleibt nur eine feste Mitteilung für den Sperrbildschirm
+ * (Übung und nächster Satz, ein Tipp öffnet die App): kein Countdown, kein Signal am Pausenende.
+ */
+private object WebRestNotifier : RestNotifier {
+    override fun show(banner: WorkoutBanner) = stickpump.workoutNotice(banner.title, banner.text)
+    override fun stop() = stickpump.closeWorkoutNotice()
 }
 
 private object NoHealthGateway : HealthGateway {

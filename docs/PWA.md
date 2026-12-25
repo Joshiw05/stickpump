@@ -30,6 +30,7 @@ Voraussetzung ist iOS 18.2 (WebAssembly mit Speicherbereinigung).
 | VoiceOver | eingeschränkt | Beschriftungen, Rollen und Zustände sind da. Eingabefelder ohne eigene Beschriftung nennen nur ihren Inhalt. Auf einem iPhone ungeprüft |
 | Apple Health, Schritte, Trainings an Health | geht nicht | Apple gibt Web-Apps keinen Zugriff. Gewicht und Körperfett lassen sich von Hand eintragen, der Verlauf aus einer Sicherung bleibt |
 | Google Drive direkt | geht nicht | bräuchte eine Anmeldung bei Google in der Web-App. Ersatz: Teilen-Blatt |
+| Mitteilung im Training (Sperrbildschirm) | eingeschränkt | Nur in der installierten App, nach einmaliger Erlaubnis beim ersten Tippen im Training. Zeigt Übung und nächsten Satz, ein Tipp öffnet die App. Ohne Server kein mitlaufender Timer, kein Signal am Pausenende, nicht fest angeheftet (wegwischbar) |
 | Mitteilungen bei geschlossener App, Live-Aktivität, Widget | geht nicht | Mitteilungen für Web-Apps brauchen einen Server, den es bewusst nicht gibt |
 | Uhr | geht nicht | Uhr-App gibt es nur für Wear OS |
 

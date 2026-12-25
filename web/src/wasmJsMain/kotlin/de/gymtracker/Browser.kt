@@ -61,6 +61,8 @@ internal external interface StickpumpJs : JsAny {
 
     fun setAwake(on: Boolean)
     fun restFinished()
+    fun workoutNotice(title: String, text: String)
+    fun closeWorkoutNotice()
     fun startCamera(video: HTMLVideoElement, onCode: (String) -> Unit): Promise<JsAny>
     fun hasCamera(): Boolean
 
