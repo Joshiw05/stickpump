@@ -1002,9 +1002,9 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Enthält PR 62 und 67 (alle Einstellungsseiten als Karten, Schrittziel auf der Schritte-Seite), 64 (Härtung, HSTS), 65 (iosApp entfernt), 66 (Demo). versionCode 47.
 - Beim Webspace muss die neue `.htaccess` aus dem ZIP mit hoch. Nie auf einem Gerät gelaufen.
 
-## Dashboard und Freigabe der Datenbank (Dezember 2026)
-- Neu: `dashboard/` (Python, Docker, für den Proxmox) und `.github/workflows/foods-approve.yml` (Freigabe: mergt den Update-PR nur bei bestandener CI und startet das Release). Siehe `dashboard/README.md`.
-- Getestet: Dashboard-Server mit Attrappe von GitHub (6 Tests). Nicht getestet: Workflow gegen echtes GitHub, Dashboard auf dem Proxmox, `log.txt` des Vermittlers (offen).
+## Freigabe der Datenbank per Knopf (Dezember 2026)
+- Neu: `.github/workflows/foods-approve.yml` (Workflow `Datenbank-Freigabe`): mergt den monatlichen Update-PR nur, wenn Titel, Branch, Autor, Dateien und Kopf-Commit passen und alle Prüfungen bestanden sind, und startet danach das Release. Gestartet wird er vom Dashboard, das in einem privaten Repo liegt.
+- Nicht getestet: Workflow gegen echtes GitHub (läuft zum ersten Mal beim ersten Update-PR).
 
 ## Gym80 3036 Dipmaschine und 3041 Brustpresse Dual (Dezember 2026)
 - Gerätekatalog 111 auf 114: Hoist ROC-IT Plate Loaded RPL-5301A Chest Press (Muster `hoist_chest_press_plate`: Pressarm oben hinten am Turm gelagert, Scheiben auf Dornen am Rahmen, Schaukelschlitten; beidarmig, einarmig, wechselnd laut Schild), Gym80 Sygnum 3036 Dip Machine (Muster `dip_rear`: Hebel hinter der Lehne gelagert) und 3041 Chest Press Dual (Muster `chest_press_dual`: Hebel unten neben dem Sitz gelagert), bei beiden Gewichtsstapel hinter der Lehne am Hebel, Hebellänge konstant; Texte wie die bestehenden Muster, deutsche Namen "Dipmaschine" und "Brustpresse doppelt". `ExerciseSeeder.SEED_VERSION` 14 auf 15, damit bestehende Installationen die Geräte beim Start bekommen. Animationen von Joshua anhand von Vorschau-GIFs freigegeben. Nie auf einem Gerät gelaufen.

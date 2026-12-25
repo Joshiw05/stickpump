@@ -1,4 +1,4 @@
-# Freigabe des monatlichen Datenbank-PRs durch das Dashboard (dashboard/): mergt nur, wenn alles passt, und startet danach das Release.
+# Freigabe des monatlichen Datenbank-PRs durch das Dashboard (privates Repo): mergt nur, wenn alles passt, und startet danach das Release.
 # Pflicht vor dem Mergen: PR offen, vom Workflow "Datenbank-Update" (Titel, Branch, Autor), nur erlaubte Dateien,
 # Kopf-Commit ist genau der, den du im Dashboard gesehen hast, und alle Prüfungen (CI) dieses Commits sind bestanden.
 # Das Dashboard braucht dafür nur das Recht, diesen Workflow zu starten, nicht zu mergen.
