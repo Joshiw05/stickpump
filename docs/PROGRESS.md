@@ -1070,3 +1070,7 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Neu am Vermittler: `share-food-log.php` (`GET ?limit=200`, höchstens 1000). Nur mit `Authorization: Bearer <log_read_key>`, Schlüssel (mind. 32 Zeichen) in der Server-Konfiguration; ohne ihn 404. Antwort nur `t`, `result` (created, exists, error) und `barcode`, neueste zuerst, nie IP oder ID. Fehlversuche: 401, nach 10 je IP und Stunde 429.
 - Test: `server/share-food/tests/run.sh` (lokal grün, 37 Prüfungen). Nie gegen den echten Server gelaufen.
 - Hochladen: `share-food-log.php` und `share-food-lib.php`, dazu `log_read_key` in `share-food.config.php`. `share-food.php` bleibt unverändert.
+
+## Datenbank-Update: BLS-Link entkodieren (25.12.2026)
+- Der erste Probelauf scheiterte in „Daten laden“: Die Seite blsdb.de/download kodiert den Link als HTML (`&#46;zip`), das Suchmuster fand ihn nicht. Jetzt wird die Seite erst entkodiert, bei fehlendem Link bricht der Schritt mit einer klaren Meldung ab. Gegen die echte Seite geprüft, der Workflow selbst lief danach noch nicht.
+- „Übersicht für das Dashboard“ läuft nur noch, wenn eine Version gesetzt wurde (sonst Folgefehler `docs/foods-updates/.json`).
