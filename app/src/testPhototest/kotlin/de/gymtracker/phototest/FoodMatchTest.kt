@@ -66,4 +66,25 @@ class FoodMatchTest {
         assertEquals(true, FoodMatch.find("Butter, zum Braten", aliases)?.exact)
         assertNull(FoodMatch.find("Eierplatte", aliases))
     }
+
+    @Test fun `small typos are corrected`() {
+        same("Hänchenschnitzel, gebraten", "Hähnchenschnitzel"); same("Hänchen Döner", "Hähnchendöner"); same("Spagetti", "Spaghetti"); same("Kartofelsalat", "Kartoffelsalat")
+        assertEquals(true, FoodMatch.find("Hänchenschnitzel, gebraten", aliases)?.exact)
+    }
+    @Test fun `a topping is not remembered for a dish`() {
+        assertTrue(FoodMatch.isToppingOnly("Sucuk Pizza, gebacken", "Sucuk"))
+        listOf("Pizza Salami", "Lahmacun").forEach { assertTrue(!FoodMatch.isToppingOnly("Sucuk Pizza, gebacken", it), it) }
+        assertTrue(!FoodMatch.isToppingOnly("Sucuk", "Sucuk")); assertTrue(!FoodMatch.isToppingOnly("Hähnchenbrust, gebraten", "Hähnchenbrust"))
+    }
+    private fun plate(answer: String) = FoodMatch.withoutDoubleSauce(FoodMatch.parse(answer).map { it to FoodMatch.find(it.name, aliases) })
+    @Test fun `sauce on its own line is not counted twice`() {
+        val roast = plate("Sauerbraten, geschmort | 250 Gramm\nRotkohl, geschmort | 150 Gramm\nKartoffelklöße | 200 Gramm\nSoße, Bratensauce | 100 Gramm")
+        assertEquals(4, roast.size)
+        assertEquals(FoodMatch.find("Rinderbraten", aliases)?.target?.foodId, roast[0].second?.target?.foodId)
+        assertEquals(listOf(false, true), listOf(roast[0].second?.exact, roast[3].second?.exact))
+        assertEquals(listOf("Gulasch" to 350, "Nudeln" to 200), plate("Gulasch | 250 g\nNudeln | 200 g\nBraune Soße | 100 g").map { it.first.name to it.first.grams })
+        val alone = plate("Sauerbraten | 250 g\nRotkohl | 150 g")
+        assertEquals(FoodMatch.find("Sauerbraten", aliases)?.target, alone[0].second?.target)
+        assertEquals(3, plate("Gulasch | 250 g\nSalat | 100 g\nJoghurtsoße | 30 g").size)
+    }
 }

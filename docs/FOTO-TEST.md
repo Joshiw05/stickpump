@@ -9,6 +9,9 @@ App-ID `de.stickpump.app.phototest`, läuft neben Stickpump mit eigenen Daten.
 3. `FoodMatch.kt` ordnet die Namen über `food_alias.tsv` den BLS-Einträgen zu. Pizzen zeigen auf typische Handelsprodukte, weil die BLS-Rezepte deutlich weniger Kohlenhydrate und mehr Fett haben (Salami: 16 g und 16 g je 100 g, Median von 168 Produkten: 28 g und 9 g). Die Nährwerte kommen aus der Stickpump-Datenbank.
    Es zählt das Gericht, nie der Belag („Sucuk Pizza“ ist eine Pizza). Gibt es nur einen ähnlichen Eintrag, zeigt die App „Ersatz für …“.
 4. Der Nutzer korrigiert Lebensmittel und Menge. Ausgetauschte Lebensmittel merkt sich die App je Name, nur auf dem Handy.
+   Gemerktes ist in der Liste gekennzeichnet und dort löschbar. Ein Belag wird nie für ein Gericht gemerkt („Sucuk“ für „Sucuk Pizza“).
+
+Steht Soße neben einem Gericht, dessen Eintrag sie schon enthält, zählt sie nur einmal (`withoutDoubleSauce`). Wörter mit einem Tippfehler werden ab 7 Buchstaben korrigiert.
 
 Bei „Pizza, 30 cm“ rechnet die App den Durchmesser in Gramm um (Faustwert 0,6 g je cm²), weil das Modell das nicht kann.
 Der Download läuft als Vordergrunddienst weiter, wenn das Display sperrt, und setzt nach einem Abbruch fort.

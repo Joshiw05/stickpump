@@ -56,23 +56,49 @@ class PhotoTestActivity : ComponentActivity() {
 
     private fun prompt(hint: String) = PhotoPrompt.build(hint)
     /** Ein erkanntes Lebensmittel: Name vom Modell, Treffer aus der Datenbank (falls gefunden), Menge und übliche Portion. */
-    private class Entry(val detected: String, food: FoodItem?, grams: Int, val portionG: Int? = null, substitute: Boolean = false) {
+    private class Entry(val detected: String, food: FoodItem?, grams: Int, val portionG: Int? = null, substitute: Boolean = false, remembered: Boolean = false) {
         /** Nur ein ähnlicher Eintrag, bis der Nutzer selbst einen auswählt. */
         var substitute by mutableStateOf(substitute)
+        /** Aus einer früheren Auswahl des Nutzers. */
+        var remembered by mutableStateOf(remembered)
         var food by mutableStateOf(food)
         var grams by mutableStateOf(grams)
     }
 
     private val aliases by lazy { assets.open("food_alias.tsv").bufferedReader().useLines(FoodMatch::loadAliases) }
-    /** Merkt sich, welchen Eintrag der Nutzer für einen erkannten Namen ausgewählt hat. Bleibt auf dem Handy. */
+    /** Merkt sich, welchen Eintrag der Nutzer für einen erkannten Namen ausgewählt hat. Bleibt auf dem Handy, je Name in der Liste löschbar. */
     private val corrections by lazy { getSharedPreferences("photo_corrections", MODE_PRIVATE) }
 
-    private suspend fun toEntry(d: FoodMatch.Detected): Entry {
+    private suspend fun remembered(name: String): FoodItem? {
+        val key = FoodMatch.normalize(name)
+        val food = corrections.getLong(key, 0L).takeIf { it != 0L }?.let { (application as GymTrackerApp).graph.foods.byId(it) } ?: return null
+        // Aus früheren Fassungen kann hier noch ein Belag statt des Gerichts stehen.
+        if (FoodMatch.isToppingOnly(name, food.name)) { corrections.edit().remove(key).apply(); return null }
+        return food
+    }
+
+    private fun remember(name: String, food: FoodItem) {
+        val id = food.foodId ?: return
+        if (name.isNotBlank() && !FoodMatch.isToppingOnly(name, food.name)) corrections.edit().putLong(FoodMatch.normalize(name), id).apply()
+    }
+
+    private suspend fun toEntries(found: List<FoodMatch.Detected>): List<Entry> {
         val repo = (application as GymTrackerApp).graph.foods
-        val match = FoodMatch.find(d.name, aliases)
-        val target = match?.target
-        val own = corrections.getLong(FoodMatch.normalize(d.name), 0L).takeIf { it != 0L }?.let { repo.byId(it) }
-        return Entry(d.name, own ?: target?.let { repo.byId(it.foodId) }, d.grams, target?.portionG, substitute = own == null && match?.exact == false)
+        val own = found.associateWith { remembered(it.name) }
+        // Selbst gewählte Lebensmittel bleiben unangetastet.
+        val auto = FoodMatch.withoutDoubleSauce(found.map { it to if (own[it] == null) FoodMatch.find(it.name, aliases) else null })
+        return auto.map { (d, match) ->
+            val chosen = own[d]
+            Entry(d.name, chosen ?: match?.let { repo.byId(it.target.foodId) }, d.grams, match?.target?.portionG, substitute = match?.exact == false, remembered = chosen != null)
+        }
+    }
+
+    /** Vergisst die gemerkte Auswahl und nimmt wieder den Vorschlag der App. */
+    private suspend fun forget(e: Entry) {
+        corrections.edit().remove(FoodMatch.normalize(e.detected)).apply()
+        val match = FoodMatch.find(e.detected, aliases)
+        e.food = match?.let { (application as GymTrackerApp).graph.foods.byId(it.target.foodId) }
+        e.substitute = match?.exact == false; e.remembered = false
     }
 
     private val engineState by lazy { getSharedPreferences("photo_engine", MODE_PRIVATE) }
@@ -162,7 +188,7 @@ class PhotoTestActivity : ComponentActivity() {
                             c.sendMessage(Contents.of(Content.ImageFile(img.absolutePath), Content.Text(PhotoPrompt.build(hint)))).toString()
                         }
                         engineState.edit().remove(FAST_PENDING).apply()
-                        val list = FoodMatch.parse(answer).map { toEntry(it) }
+                        val list = toEntries(FoodMatch.parse(answer))
                         val sec = (System.currentTimeMillis() - t0) / 1000
                         list to (if (list.isEmpty()) "Nichts erkannt. Antwort des Modells: $answer" else "Erkannt in $sec s. Rohantwort des Modells: ${answer.replace("\n", " ").take(600)}")
                     }.getOrElse { emptyList<Entry>() to "Fehler: ${it::class.simpleName}: ${it.message}" }
@@ -203,7 +229,7 @@ class PhotoTestActivity : ComponentActivity() {
                 preview?.let { Image(it.asImageBitmap(), contentDescription = "Gewähltes Foto", modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp)) }
                 photo?.let { uri ->
                     OutlinedTextField(hint, { hint = it.take(200) }, enabled = !busy, modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Hinweis (freiwillig)") }, placeholder = { Text("z. B. Pizza, 30 cm") },
+                        label = { Text("Hinweis (freiwillig)") }, placeholder = { Text("z. B. Pizza, 30 cm oder Braten, 3 Klöße") },
                         supportingText = { Text("Hilft beim Erkennen und Schätzen: Gericht, Größe, Gewicht oder was man nicht sieht.") })
                     Button(onClick = { analyze(uri) }, enabled = !busy) { Text(if (entries.isEmpty()) "Foto auswerten" else "Neu auswerten") }
                 }
@@ -217,6 +243,7 @@ class PhotoTestActivity : ComponentActivity() {
                             Column(Modifier.weight(1f).clickable { editing = e }) {
                                 Text(e.food?.name ?: "Nicht gefunden: ${e.detected}", style = MaterialTheme.typography.titleSmall)
                                 if (e.substitute && e.food != null) Text("Ersatz für „${e.detected}“, bitte prüfen", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                                if (e.remembered) Text("Deine gemerkte Auswahl für „${e.detected}“", style = MaterialTheme.typography.bodySmall)
                                 Text(if (n != null) "${n.kcal.toInt()} kcal · ${n.proteinG.toInt()} g Eiweiß" else "Tippen und in der Datenbank suchen", style = MaterialTheme.typography.bodySmall)
                             }
                             OutlinedButton(onClick = { e.grams = (e.grams - 10).coerceAtLeast(10) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(40.dp)) { Text("−") }
@@ -253,13 +280,14 @@ class PhotoTestActivity : ComponentActivity() {
                             FilterChip(selected = e.grams == g, onClick = { e.grams = g }, label = { Text("$label, $g g") })
                         }
                     } }
+                    if (e.remembered) TextButton(onClick = { editing = null; lifecycleScope.launch { forget(e) } }) { Text("Gemerkte Auswahl löschen und Vorschlag der App nehmen") }
                     Text("Was ist das wirklich?", style = MaterialTheme.typography.titleMedium)
                     OutlinedTextField(q, { q = it }, label = { Text("Datenbank durchsuchen") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
                         hits.forEach { f ->
                             Row(Modifier.fillMaxWidth().clickable {
-                                e.food = f; e.substitute = false; editing = null
-                                f.foodId?.let { id -> if (e.detected.isNotBlank()) corrections.edit().putLong(FoodMatch.normalize(e.detected), id).apply() }
+                                e.food = f; e.substitute = false; e.remembered = false; editing = null
+                                remember(e.detected, f)
                             }.padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(f.name + if (f.brand.isNotBlank()) " (${f.brand})" else "", Modifier.weight(1f))
                                 Text("${f.per100.kcal.toInt()} kcal/100 g", style = MaterialTheme.typography.bodySmall)

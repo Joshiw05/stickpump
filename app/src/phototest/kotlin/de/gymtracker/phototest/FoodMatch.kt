@@ -72,23 +72,81 @@ object FoodMatch {
         val full = normalize(name)
         if (full.isEmpty()) return null
         exact(name, full, aliases)?.let { return Match(it, true) }
+        val spelled = fixTypos(name, aliases)
+        if (spelled != name) return find(spelled, aliases)
         val related = similar.entries.fold(full) { acc, (a, b) -> acc.replace(a, b) }
         if (related != full) exact(related, related, aliases)?.let { return Match(it, false) }
 
         val parts = name.replace(Regex("\\([^)]*\\)"), "").split(',', '/').filter { p -> p.any { it.isLetter() } }
         // Nach dem Komma steht nur eine Beschreibung ("Butter, zum Braten") oder die genauere Sorte ("Brot, Fladenbrot").
         val base = normalize(parts.firstOrNull() ?: return null)
-        parts.drop(1).map { normalize(it) }.firstOrNull { it.length > base.length && it.endsWith(base) && it in aliases }?.let { return Match(aliases.getValue(it), true) }
+        parts.drop(1).map { normalize(it) }
+            .firstOrNull { it.length > base.length && it.replace("sauce", "sosse").endsWith(base.replace("sauce", "sosse")) && it in aliases }?.let { return Match(aliases.getValue(it), true) }
         if (parts.drop(1).none { it.trim().first().isUpperCase() }) aliases[base]?.let { return Match(it, true) }
         return parts.firstNotNullOfOrNull { byHeadNoun(normalize(it).split(' '), aliases) }?.let { Match(it, false) }
+    }
+
+    private fun dishIndex(words: List<String>): Int = words.indexOfLast { it.endsWith("pizza") }.takeIf { it >= 0 }
+        ?: words.indexOfLast { w -> dishes.any { w.endsWith(it) } }
+
+    /** Hat jemand für ein Gericht nur dessen Belag ausgewählt ("Sucuk" für "Sucuk Pizza")? Das merkt sich die App nicht. */
+    fun isToppingOnly(detected: String, foodName: String): Boolean {
+        val words = normalize(detected).split(' ')
+        val dish = words.getOrNull(dishIndex(words)) ?: return false
+        val food = normalize(foodName).split(' ').filter { it.isNotEmpty() }
+        return food.isNotEmpty() && food.none { w -> dishes.any { dish.endsWith(it) && w.endsWith(it) } } && food.all { w -> words.any { w in it } }
+    }
+
+    private var vocabulary: Pair<Map<String, Target>, Map<Int, List<String>>>? = null
+
+    /**
+     * Verbessert unbekannte Wörter mit genau einem Tippfehler ("Hänchenschnitzel"). Nur ab 7 Buchstaben und nur, wenn genau ein bekanntes Wort passt:
+     * Bei kurzen Wörtern liegt sonst schnell ein anderes Lebensmittel daneben.
+     */
+    private fun fixTypos(text: String, aliases: Map<String, Target>): String {
+        val known = vocabulary?.takeIf { it.first === aliases }?.second
+            ?: aliases.keys.flatMap { it.split(' ') }.distinct().groupBy { it.length }.also { vocabulary = aliases to it }
+        return text.replace(Regex("\\p{L}+")) { m ->
+            val word = normalize(m.value)
+            val better = if (word.length < 7 || word in fillers || word in known[word.length].orEmpty()) null
+                else (word.length - 1..word.length + 1).flatMap { known[it].orEmpty() }.filter { it[0] == word[0] && oneEditApart(word, it) }.singleOrNull()
+            // Großschreibung bleibt: Daran erkennt [find] nach dem Komma eine Sorte.
+            better?.let { if (m.value[0].isUpperCase()) it.replaceFirstChar(Char::uppercase) else it } ?: m.value
+        }
+    }
+
+    /** Ein Buchstabe zu viel, zu wenig, falsch oder zwei benachbarte vertauscht. */
+    private fun oneEditApart(a: String, b: String): Boolean {
+        val start = a.commonPrefixWith(b).length
+        val x = a.substring(start); val y = b.substring(start)
+        return x.drop(1) == y.drop(1) || x.drop(1) == y || x == y.drop(1) ||
+            (x.length >= 2 && y.length >= 2 && x[0] == y[1] && x[1] == y[0] && x.drop(2) == y.drop(2))
+    }
+
+    /** Einträge "mit Sauce" und derselbe Braten ohne. Für Sauerbraten hat die Datenbank keinen, Rinderbraten ist am nächsten. */
+    private val withoutSauce = mapOf(100074081237943L to 100074081192582L, 100074081189991L to 100074081192582L, 100074200490678L to 100074200491974L)
+    /** Gerichte, deren Eintrag die Soße enthält, ohne Gegenstück ohne Soße: Gulasch, Roulade, Klopse, Hackbraten, Jägerschnitzel, Geschnetzeltes, Frikassee, Wildgulasch. */
+    private val saucyDishes = setOf(100074077832091L, 100074079511670L, 100074015922207L, 100074015920875L, 100074197136702L, 100074138343591L, 100074323195959L, 100074313119631L)
+    private val warmSauce = Regex("(braten|rahm|sahne|pilz|jäger|pfeffer|wild|champignon|zwiebel|rotwein|kapern)?(sosse|sauce)")
+
+    /**
+     * Zählt Soße nicht doppelt, wenn sie neben einem Gericht "mit Sauce" noch einmal als eigene Zeile steht: Braten nimmt dann den Eintrag ohne Sauce.
+     * Gibt es den nicht, wandert die Menge der Soße in das Gericht und ihre Zeile entfällt.
+     */
+    fun withoutDoubleSauce(rows: List<Pair<Detected, Match?>>): List<Pair<Detected, Match?>> {
+        val sauce = rows.firstOrNull { (d, _) -> normalize(d.name).split(' ').takeWhile { it !in prepositions }.filter { it !in fillers }.any(warmSauce::matches) } ?: return rows
+        val dish = rows.firstOrNull { it !== sauce && it.second?.target?.foodId.let { id -> id in withoutSauce || id in saucyDishes } } ?: return rows
+        val match = dish.second!!
+        val dry = withoutSauce[match.target.foodId]
+        return if (dry != null) rows.map { if (it === dish) it.first to Match(match.target.copy(foodId = dry, portionG = 150), match.exact && dry != 100074081192582L) else it }
+        else rows.filter { it !== sauce }.map { if (it === dish) it.first.copy(grams = it.first.grams + sauce.first.grams) to match else it }
     }
 
     private fun byHeadNoun(all: List<String>, aliases: Map<String, Target>): Target? {
         val phrase = all.dropWhile { it in prepositions }.takeWhile { it !in prepositions }
         aliases[phrase.joinToString(" ")]?.let { return it }
         val segment = phrase.filter { it !in fillers }.ifEmpty { return null }
-        val head = segment.indexOfLast { it.endsWith("pizza") }.takeIf { it >= 0 }
-            ?: segment.indexOfLast { w -> dishes.any { w.endsWith(it) } }.takeIf { it >= 0 } ?: segment.lastIndex
+        val head = dishIndex(segment).takeIf { it >= 0 } ?: segment.lastIndex
         // Teile des Namens, die das Hauptwort enthalten: lange zuerst, bei gleicher Länge die mit dem Hauptwort am Ende.
         for (n in segment.size downTo 1) for (i in minOf(head, segment.size - n) downTo maxOf(0, head - n + 1)) {
             val part = segment.subList(i, i + n)
