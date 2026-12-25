@@ -49,17 +49,14 @@ import java.net.URL
  */
 @OptIn(ExperimentalMaterial3Api::class)
 class PhotoTestActivity : ComponentActivity() {
-    private val modelUrl = "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm"
-    private val modelFile by lazy { File(filesDir, "model.litertlm") }
+    private val modelUrl = "https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm"
+    private val modelFile by lazy { File(filesDir, "model-e4b.litertlm") }
     private var engine: Engine? = null
 
-    private val prompt = "Du siehst das Foto einer Mahlzeit. Nenne nur die Lebensmittel, die du auf dem Teller als eigene Teile siehst, " +
-        "mit allgemeinem deutschen Namen und Zubereitung (z. B. \"Brokkoli, gekocht\"). " +
-        "Nenne keine Zutaten, die in einem anderen Teil stecken, und keine Hinweise in Klammern. Vergiss keine Beilage und keine Soße. " +
-        "Gib bei Zählbarem die Anzahl an (sonst 0) und schätze die Menge in Gramm. " +
-        "Antworte nur mit einer kurzen JSON-Liste: [{\"name\":\"...\",\"anzahl\":0,\"gramm\":0}]."
-
-    private class Detected(val name: String, val count: Int, val grams: Int)
+    private val prompt = "Das Foto zeigt eine Mahlzeit auf einem Teller. Gehe den Teller Stück für Stück durch: Fleisch oder Fisch, Beilagen, Gemüse, Soße, Käse. " +
+        "Schreibe für jedes sichtbare Teil eine Zeile im Format: Name | Anzahl Stücke (0 wenn nicht zählbar) | Gramm. " +
+        "Nenne das Fleisch oder Gericht beim üblichen Namen, wenn du es erkennst (z. B. Schnitzel, Braten, Frikadelle). " +
+        "Einfache deutsche Namen wie in einer Nährwerttabelle, keine Klammern. Nur die Zeilen."
 
     /** Ein erkanntes Lebensmittel: Name vom Modell, Treffer aus der Datenbank (falls gefunden), Menge. */
     private class Entry(val detected: String, food: FoodItem?, grams: Int) {
@@ -67,32 +64,12 @@ class PhotoTestActivity : ComponentActivity() {
         var grams by mutableStateOf(grams)
     }
 
-    private fun parse(answer: String): List<Detected> {
-        val start = answer.indexOf('['); val end = answer.lastIndexOf(']')
-        if (start < 0 || end < start) return emptyList()
-        val arr = JSONArray(answer.substring(start, end + 1))
-        return (0 until arr.length()).mapNotNull { i ->
-            val o = arr.optJSONObject(i) ?: return@mapNotNull null
-            val n = o.optString("name").replace(Regex("\\s*\\([^)]*\\)"), "").trim(); if (n.isEmpty()) null
-            else Detected(n, o.optInt("anzahl", 0).coerceIn(0, 50), o.optDouble("gramm", 100.0).toInt().coerceIn(5, 2000))
-        }
-    }
-
-    private val cooked = listOf("gekocht", "gegart", "gedünstet", "gebraten", "gebacken", "geschmort", "gegrillt", "zubereitet", "gedämpft")
-
-    /** Bei Tellergerichten gewinnen zubereitete Einträge vor rohen. */
-    private fun rank(f: FoodItem): Int {
-        val n = f.name.lowercase()
-        return (if (cooked.any { it in n }) 0 else 1) + (if (" roh" in n || n.endsWith("roh") || "frisch" in n) 2 else 0)
-    }
-
-    /** Nur Treffer ohne Marke und mit dem Hauptwort des Namens. Alles andere bleibt "Nicht gefunden". */
+    /** Datenbank-Treffer zum erkannten Namen, nur wenn eindeutig (siehe [FoodMatch.pick]). */
     private suspend fun lookup(name: String): FoodItem? {
         val repo = (application as GymTrackerApp).graph.foods
-        val key = name.split(' ', ',').firstOrNull { it.length >= 3 }?.lowercase()?.take(5) ?: return null
-        fun good(l: List<FoodItem>) = l.filter { it.brand.isBlank() && key in it.name.lowercase() }
-        val hits = good(repo.search(name, 30)).ifEmpty { good(repo.search(key, 30)) }
-        return hits.minByOrNull { rank(it) }
+        val key = name.split(' ', ',').firstOrNull { it.length >= 3 } ?: return null
+        val hits = (repo.search(name, 40) + repo.search(key, 40)).distinctBy { it.foodId to it.customFoodId }
+        return FoodMatch.pick(name, hits.map { it.name to it.brand })?.let { hits[it] }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -164,7 +141,7 @@ class PhotoTestActivity : ComponentActivity() {
                         val answer = engine!!.createConversation(ConversationConfig(samplerConfig = SamplerConfig(1, 1.0, 0.0, 42))).use { c ->
                             c.sendMessage(Contents.of(Content.ImageFile(img.absolutePath), Content.Text(prompt))).toString()
                         }
-                        val list = parse(answer).map { d ->
+                        val list = FoodMatch.parse(answer).map { d ->
                             val food = lookup(d.name)
                             // Zählbares: Anzahl mal Portionsgewicht aus der Datenbank, sonst die Schätzung des Modells.
                             val piece = food?.portionG
@@ -188,12 +165,12 @@ class PhotoTestActivity : ComponentActivity() {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Mahlzeit per Foto (Test)", style = MaterialTheme.typography.headlineSmall)
             if (!hasModel) {
-                Text("Für die Foto-Erkennung lädt die App einmalig ein KI-Modell (ca. 2,6 GB) auf dein Handy.")
+                Text("Für die Foto-Erkennung lädt die App einmalig ein KI-Modell (ca. 3,7 GB) auf dein Handy.")
                 Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Bitte beachten", style = MaterialTheme.typography.titleSmall)
                     Text("Die Erkennung läuft komplett auf deinem Handy, deine Fotos werden nicht gesendet. Das Ergebnis ist eine Schätzung. Wie schnell sie geht und ob sie auf deinem Gerät läuft, hängt vom Handy ab: Ältere oder schwächere Geräte brauchen länger. Prüfe die Liste immer, vor allem Gerichte und Mengen.", style = MaterialTheme.typography.bodySmall)
                 } }
-                Text("Am besten im WLAN laden. Speicher nötig: ca. 3 GB.", style = MaterialTheme.typography.bodySmall)
+                Text("Am besten im WLAN laden. Speicher nötig: ca. 4,5 GB.", style = MaterialTheme.typography.bodySmall)
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (status.isNotEmpty()) Text(status)
                 Button(onClick = ::download, enabled = !busy) { Text("Modell laden") }
