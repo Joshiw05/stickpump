@@ -131,6 +131,7 @@ object MotionResolver {
 
     /** Gewicht/Griff passend zum Equipment; Maschinenmuster behalten ihr eigenes Gerät. */
     fun withProp(spec: MotionSpec, equipment: Equipment): MotionSpec {
+        if (spec.id.startsWith("side_bend_45")) return spec // Gewicht (Scheibe/Kurzhantel) steckt im Muster selbst
         if (spec.id == "biceps") return spec // eine Bizepsmaschine (Gym80), auch für die neutrale Übung
         if (spec.id in MACHINE_DRAWN) {
             // Maschinenmuster für Kabel/freie Gewichte: Gerät bleibt, Turm nur bei Maschine/Kabel.
@@ -191,6 +192,16 @@ object MotionResolver {
             else -> Unit
         }
         return when {
+            has(n, "dragon flag", "dragonflag", "dragonfly", "dragon fly") -> when {
+                has(n, "tuck", "angewinkelt") -> "dragon_flag_tuck"
+                has(n, "one leg", "single leg", "ein bein", "einbein") -> "dragon_flag_one_leg"
+                else -> "dragon_flag"
+            }
+            has(n, "hyperextension side bend", "rumpfheben") -> when {
+                has(n, "plate", "scheibe") -> "side_bend_45_plate"
+                has(n, "dumbbell", "kurzhantel") -> "side_bend_45_db"
+                else -> "side_bend_45"
+            }
             has(n, "farmer", "carry", "yoke", "walk", "sled", "suitcase") -> "carry"
             has(n, "leg press") -> "leg_press"
             has(n, "hack squat") -> "hack"

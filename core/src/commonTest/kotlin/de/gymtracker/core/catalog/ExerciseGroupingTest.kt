@@ -80,4 +80,22 @@ class ExerciseGroupingTest {
         assertEquals("SZ-Stange", v.variantLabel)
         assertEquals("Standard", g("Klimmzüge", Equipment.BODYWEIGHT).variantLabel)
     }
+
+    @Test
+    fun dragonFlagLevelsAndSideBendVariantsShareOneBase() {
+        val lv = listOf(
+            "Dragon Flag – Stufe 1: Tuck, Beine angewinkelt (Dragonfly)", "Dragon Flag – Stufe 2: ein Bein gestreckt (Dragonfly)",
+            "Dragon Flag – Stufe 3: Negativ, nur ablassen (Dragonfly)", "Dragon Flag – Stufe 4: voll gestreckt (Dragonfly)",
+        ).map { g(it, Equipment.BODYWEIGHT) }
+        assertEquals(1, lv.map { it.baseKey }.toSet().size)
+        assertEquals("Dragon Flag", lv[0].baseName)
+        assertEquals("Stufe 1: Tuck, Beine angewinkelt", lv[0].variantLabel)
+        val sb = listOf(
+            g("Seitliches Rumpfheben an der 45°-Bank", Equipment.OTHER),
+            g("Seitliches Rumpfheben an der 45°-Bank mit Hantelscheibe", Equipment.OTHER),
+            g("Seitliches Rumpfheben an der 45°-Bank mit Kurzhantel", Equipment.DUMBBELL),
+        )
+        assertEquals(1, sb.map { it.baseKey }.toSet().size, sb.toString())
+        assertEquals(listOf("Standard", "Hantelscheibe", "Kurzhantel"), sb.map { it.variantLabel })
+    }
 }
