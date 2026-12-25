@@ -105,11 +105,11 @@ Aufgenommen mit Version 4.4.0 auf einem echten Android-Gerät, Statusleiste und 
 
 Schritte (Version 4.7.0) auf einem echten Android-Gerät mit Health Connect aufgenommen, Statusleiste abgeschnitten. Seit 5.2.0 steht das Tagesziel als Karte darunter.
 
-| Ernährung: Heute | Lebensmittel suchen | Nährwert-Ampel | Coach Floribär |
-|---|---|---|---|
-| <img src="docs/screenshots/nutrition-today.jpg" width="240" alt="Tagesbilanz mit Kalorien, Makros und aufgeklappter Mahlzeit"> | <img src="docs/screenshots/nutrition-search.jpg" width="240" alt="Lebensmittelsuche mit Barcode-Scan"> | <img src="docs/screenshots/nutrition-quality.jpg" width="240" alt="Menge eintragen mit Nährwert-Ampel, Begründung und allen Nährwerten"> | <img src="docs/screenshots/nutrition-coach.jpg" width="240" alt="Wochen-Check-in mit begründetem Vorschlag"> |
+| Ernährung: Heute | Lebensmittel suchen | Nährwert-Ampel | Menge in Gramm oder Portion | Coach Floribär |
+|---|---|---|---|---|
+| <img src="docs/screenshots/nutrition-today.jpg" width="240" alt="Tagesbilanz mit Kalorien, Makros und aufgeklappter Mahlzeit"> | <img src="docs/screenshots/nutrition-search.jpg" width="240" alt="Lebensmittelsuche mit Barcode-Scan"> | <img src="docs/screenshots/nutrition-quality.jpg" width="240" alt="Menge eintragen mit Nährwert-Ampel, Begründung und allen Nährwerten"> | <img src="docs/screenshots/nutrition-amount.jpg" width="240" alt="Menge eintragen mit Umschalter Gramm oder Portion"> | <img src="docs/screenshots/nutrition-coach.jpg" width="240" alt="Wochen-Check-in mit begründetem Vorschlag"> |
 
-Ernährung: aus der simulierten App mit Beispieldaten, nicht auf einem Gerät aufgenommen. „Heute“ zeigt Version 5.1.1.
+Ernährung: aus der simulierten App mit Beispieldaten, nicht auf einem Gerät aufgenommen. „Heute“ und „Menge“ zeigen Version 5.3.0 (Vortag übernehmen, Vorlagen-Stern, Gramm oder Portion). Das Training mit dem Haken beim Satz ist noch das Foto von 4.4.0, es lässt sich nicht aus der simulierten App erzeugen.
 
 | Web-App fürs iPhone | Lebensmittel teilen |
 |---|---|
