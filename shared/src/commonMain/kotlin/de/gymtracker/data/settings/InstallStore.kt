@@ -15,6 +15,16 @@ class InstallStore(
 
     val known: Boolean get() = prefs.getBoolean(KEY_KNOWN, false)
 
+    /** Ob es die Installation schon vor diesem Start gab. Wird beim Anlegen gelesen, bevor [markKnown] sie als bekannt vermerkt. */
+    val knownAtStart: Boolean = prefs.getBoolean(KEY_KNOWN, false)
+
+    /** Version, für die das Neuerungen-Pop-up zuletzt gezeigt (oder bei frischer Installation übersprungen) wurde. */
+    val whatsNewSeenVersion: String? get() = prefs.getString(KEY_WHATS_NEW, null)
+
+    fun markWhatsNewSeen(version: String) {
+        prefs.edit { putString(KEY_WHATS_NEW, version) }
+    }
+
     fun markKnown() {
         prefs.edit { putBoolean(KEY_KNOWN, true) }
     }
@@ -32,6 +42,7 @@ class InstallStore(
     companion object {
         const val PREFS = "install"
         private const val KEY_KNOWN = "known"
+        private const val KEY_WHATS_NEW = "whatsNewSeen"
         private const val KEY_HEALTH = "healthConsentPending"
     }
 }
