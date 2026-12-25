@@ -32,6 +32,8 @@ import androidx.lifecycle.lifecycleScope
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Contents
+import com.google.ai.edge.litertlm.ConversationConfig
+import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import kotlinx.coroutines.Dispatchers
@@ -52,8 +54,12 @@ class PhotoTestActivity : ComponentActivity() {
     private var engine: Engine? = null
 
     private val prompt = "Du siehst das Foto einer Mahlzeit. Nenne jedes erkennbare Lebensmittel als allgemeinen deutschen Namen, " +
-        "wie in einer Nährwerttabelle (z. B. \"Rotkohl\", \"Kartoffelklöße\", \"Rindfleisch\"), mit geschätzter Menge in Gramm. " +
-        "Antworte nur als JSON-Liste ohne weiteren Text: [{\"name\":\"...\",\"gramm\":Zahl}]. Nenne nur, was sichtbar ist."
+        "wie in einer Nährwerttabelle, und gib an, ob es gekocht, gebraten oder roh ist (z. B. \"Rotkohl, gekocht\", \"Kartoffelklöße, gekocht\", \"Rindfleisch, geschmort\"). " +
+        "Vergiss nichts: auch Soße, Beilagen, Salat, Brot und sichtbares Fett gehören in die Liste. " +
+        "Gib bei Dingen, die man zählen kann (Klöße, Eier, Brötchen, Scheiben), die Anzahl an (sonst 0), und schätze die Menge in Gramm. " +
+        "Antworte nur als JSON-Liste ohne weiteren Text: [{\"name\":\"...\",\"anzahl\":Zahl,\"gramm\":Zahl}]."
+
+    private class Detected(val name: String, val count: Int, val grams: Int)
 
     /** Ein erkanntes Lebensmittel: Name vom Modell, Treffer aus der Datenbank (falls gefunden), Menge. */
     private class Entry(val detected: String, food: FoodItem?, grams: Int) {
@@ -61,20 +67,32 @@ class PhotoTestActivity : ComponentActivity() {
         var grams by mutableStateOf(grams)
     }
 
-    private fun parse(answer: String): List<Pair<String, Int>> {
+    private fun parse(answer: String): List<Detected> {
         val start = answer.indexOf('['); val end = answer.lastIndexOf(']')
         if (start < 0 || end < start) return emptyList()
         val arr = JSONArray(answer.substring(start, end + 1))
         return (0 until arr.length()).mapNotNull { i ->
             val o = arr.optJSONObject(i) ?: return@mapNotNull null
-            val n = o.optString("name").trim(); if (n.isEmpty()) null else n to o.optDouble("gramm", 100.0).toInt().coerceIn(5, 2000)
+            val n = o.optString("name").trim(); if (n.isEmpty()) null
+            else Detected(n, o.optInt("anzahl", 0).coerceIn(0, 50), o.optDouble("gramm", 100.0).toInt().coerceIn(5, 2000))
         }
+    }
+
+    private val cooked = listOf("gekocht", "gegart", "gedünstet", "gebraten", "gebacken", "geschmort", "gegrillt", "zubereitet", "gedämpft")
+
+    /** Bei Tellergerichten gewinnen zubereitete Einträge vor rohen. */
+    private fun rank(f: FoodItem): Int {
+        val n = f.name.lowercase()
+        return (if (cooked.any { it in n }) 0 else 1) + (if (" roh" in n || n.endsWith("roh") || "frisch" in n) 2 else 0)
     }
 
     private suspend fun lookup(name: String): FoodItem? {
         val repo = (application as GymTrackerApp).graph.foods
-        // Erst der ganze Name, dann das erste Wort (z. B. "Rindfleisch, gebraten" -> "Rindfleisch").
-        return repo.search(name, 1).firstOrNull() ?: name.split(' ', ',').firstOrNull()?.let { repo.search(it, 1).firstOrNull() }
+        val hits = repo.search(name, 20).ifEmpty {
+            // Dann nur das erste Wort (z. B. "Rindfleisch, gebraten" -> "Rindfleisch").
+            name.split(' ', ',').firstOrNull()?.let { repo.search(it, 20) }.orEmpty()
+        }
+        return hits.minByOrNull { rank(it) }  // minByOrNull behält bei Gleichstand die bessere Reihenfolge der Suche
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -143,12 +161,17 @@ class PhotoTestActivity : ComponentActivity() {
                             engine = Engine(EngineConfig(modelPath = modelFile.absolutePath, backend = Backend.CPU(), visionBackend = Backend.CPU(), cacheDir = cacheDir.absolutePath))
                                 .also { it.initialize() }
                         }
-                        val answer = engine!!.createConversation().use { c ->
+                        val answer = engine!!.createConversation(ConversationConfig(samplerConfig = SamplerConfig(1, 1.0, 0.0, 42))).use { c ->
                             c.sendMessage(Contents.of(Content.ImageFile(img.absolutePath), Content.Text(prompt))).toString()
                         }
-                        val list = parse(answer).map { (n, g) -> Entry(n, lookup(n), g) }
+                        val list = parse(answer).map { d ->
+                            val food = lookup(d.name)
+                            // Zählbares: Anzahl mal Portionsgewicht aus der Datenbank, sonst die Schätzung des Modells.
+                            val piece = food?.portionG
+                            Entry(d.name, food, if (d.count > 0 && piece != null && piece > 0) (d.count * piece).toInt() else d.grams)
+                        }
                         val sec = (System.currentTimeMillis() - t0) / 1000
-                        list to (if (list.isEmpty()) "Nichts erkannt. Antwort des Modells: $answer" else "Erkannt in $sec s.")
+                        list to (if (list.isEmpty()) "Nichts erkannt. Antwort des Modells: $answer" else "Erkannt in $sec s. Rohantwort des Modells: ${answer.replace("\n", " ").take(600)}")
                     }.getOrElse { emptyList<Entry>() to "Fehler: ${it::class.simpleName}: ${it.message}" }
                 }
                 entries.addAll(result.first); info = result.second; waiting = false; busy = false
