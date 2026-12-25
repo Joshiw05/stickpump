@@ -445,7 +445,7 @@ internal object FreeMotions {
             val ctrl = p(2 * hM.x - (hA.x + hB.x) / 2f, 2 * hM.y - (hA.y + hB.y) / 2f)
             fun at(o: Pt, k: Float, dd: Pt = d) = p(o.x + dd.x * k, o.y + dd.y * k)
             // Großes Hüftpolster direkt unter dem seitlich liegenden Körper, Fußrolle über den Knöcheln, Rahmen parallel zu den Beinen.
-            val padA = at(at(hip, 10.2f, n), -3f); val padB = at(at(hip, 10.2f, n), 15f)
+            val padA = at(at(hip, 10.2f, n), 1f); val padB = at(at(hip, 10.2f, n), 16f)
             val under = at(ankle, 12f, n)
             val frameTop = at(at(hip, 15f, n), 17f)
             val plateC = at(ankle, 7f); val rollA = at(plateC, 10f, n); val rollB = at(plateC, -10f, n)

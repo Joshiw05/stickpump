@@ -641,7 +641,9 @@ object MotionEngine {
         val d = unit(p.hip, p.ankle) // zu den Füßen
         val torso = limbRole(spec, Focus.TORSO, false)
         val sl = at(p.shoulder, w, HALF_SHOULDER * 0.9f); val sr = at(p.shoulder, w, -HALF_SHOULDER * 0.9f)
-        val hl = at(p.hip, w, HALF_HIP); val hr = at(p.hip, w, -HALF_HIP)
+        // Becken und Beine liegen fest auf dem Polster (quer zur Beinachse), nur der Oberkörper dreht sich um die Hüfte.
+        val wl = Pt(d.y, -d.x)
+        val hl = at(p.hip, wl, -HALF_HIP); val hr = at(p.hip, wl, HALF_HIP)
         val far = limbRole(spec, Focus.LEG, true)
         val near = limbRole(spec, Focus.LEG, false)
         // Beine: unteres (auf dem Polster) und oberes Bein nebeneinander, gestreckt.
