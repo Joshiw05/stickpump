@@ -60,11 +60,30 @@ const app = document.getElementById('app');
 const view = window.visualViewport;
 if (view) {
   // iOS blendet über dem Ziffernblock eine schwebende Leiste (Pfeile, Haken) ein. Sie zählt nicht zum visualViewport und verdeckt sonst die Zeile.
-  const accessory = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 56 : 0;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const accessory = ios ? 56 : 0;
+  // „Weiter“-Leiste: Der iOS-Ziffernblock hat keine Weiter-Taste. Sie schickt Enter ans Feld (wie „Weiter“ auf Android) und lässt die Tastatur offen.
+  const next = document.createElement('button');
+  next.id = 'next-field';
+  next.hidden = true;
+  next.type = 'button';
+  next.textContent = tr('Weiter', 'Next');
+  const keep = (e) => e.preventDefault();
+  for (const type of ['pointerdown', 'mousedown', 'touchstart']) next.addEventListener(type, keep, { passive: false });
+  next.addEventListener('click', () => {
+    const field = document.activeElement;
+    if (!field?.matches?.('input')) return;
+    for (const type of ['keydown', 'keyup']) field.dispatchEvent(new KeyboardEvent(type, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+  });
+  document.body.append(next);
+  const barHeight = 52;
   const fit = () => {
     const keyboard = window.innerHeight - view.height > 120;
     app.classList.toggle('keyboard', keyboard);
-    const height = view.height - (keyboard && document.activeElement?.matches?.('input, textarea') ? accessory : 0);
+    const editing = keyboard && document.activeElement?.matches?.('input[inputmode=numeric], input[inputmode=decimal]');
+    const height = view.height - (editing ? accessory + (ios ? barHeight : 0) : 0);
+    next.hidden = !(ios && editing);
+    next.style.bottom = `${window.innerHeight - view.offsetTop - view.height + accessory + 6}px`;
     app.style.height = keyboard ? `calc(${height}px - env(safe-area-inset-top) - var(--bar))` : '';
     if (view.scale === 1) window.scrollTo(0, 0);
     window.dispatchEvent(new CustomEvent('resize', { detail: 'keyboard' }));
@@ -72,6 +91,7 @@ if (view) {
   view.addEventListener('resize', fit);
   // Wechselt der Fokus bei offener Tastatur (Pfeile, Weiter), ändert sich das Viewport nicht, die Höhe aber ggf. doch.
   document.addEventListener('focusin', () => { if (app.classList.contains('keyboard')) fit(); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (app.classList.contains('keyboard')) fit(); }, 50));
 }
 
 /*
