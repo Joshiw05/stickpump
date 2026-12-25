@@ -414,14 +414,30 @@ internal object MachineMotions {
             l += rocked(b("chest_press"), "hoist_chest_press", r) { it.copy(handB = p(sB.x + 20.5f, sB.y - 2)) }
             // Plate-Loaded RPL-5301A: gleiche Bewegung, Gewichtsscheiben am hinteren Ende des Hebelarms statt Gewichtsturm.
             val rc = l.last()
+            // Pressarm: oben hinten am Turm gelagert, Drehpunkt gleich weit von Start- und Endgriff (Hebellänge bleibt gleich).
+            val ha = rc.handA; val hb = rc.handB
+            val mx = (ha.x + hb.x) / 2f; val my = (ha.y + hb.y) / 2f
+            val dx = -(hb.y - ha.y); val dy = hb.x - ha.x
+            val k = (9f - my) / dy
+            val pv = p(mx + k * dx, 9f)
+            val armLen = hypot(ha.x - pv.x, ha.y - pv.y)
+            val ux = (ha.x - pv.x) / armLen; val uy = (ha.y - pv.y) / armLen
+            val cw = p(pv.x - ux * 9f, pv.y - uy * 9f) // Gegengewicht am rückwärtigen Ende des Arms
+            val foot = rc.footA
             l += rc.copy(
                 id = "hoist_chest_press_plate", stackX = null,
-                // Turm hinten, Pressarme oben am Turm gelagert (Bogen nach vorn zu den Griffen), Scheiben unten am hinteren Rahmen
-                shapes = rc.shapes.filter { it.follow != Follow.HAND } + listOf(
-                    line(24f, 66f, 22f, 10f, 2.4), line(22f, 10f, 30f, 8f, 2.0), dot(30f, 8f, 2.2f),
-                    link(30f, 8f, Follow.HAND, 2.0), dot(30f, 8f, 1.2f),
-                    line(10f, 64f, 40f, 66f, 2.2), dot(13f, 58f, 6.2f), dot(13f, 58f, 1.2f), dot(22f, 59f, 5.6f), dot(22f, 59f, 1.2f),
-                    dot(10f, 44f, 6.2f), dot(10f, 44f, 1.2f),
+                shapes = rc.shapes.filter { it.follow != Follow.HAND && !(it.kind == ShapeKind.LINE && maxOf(it.y1, it.y2) <= 12f) } + listOf(
+                    // Rahmen hinten mit zwei Pfosten, Scheiben stecken auf Dornen
+                    line(16f, 66f, 16f, 36f, 2.6), line(16f, 36f, pv.x, pv.y + 1f, 2.6), line(26f, 66f, 26f, 59f, 2.0),
+                    line(12f, 66f, 44f, 66f, 2.2),
+                    dot(16f, 58f, 6.2f), dot(16f, 58f, 1.4f), dot(16f, 45f, 6.2f), dot(16f, 45f, 1.4f), dot(26f, 59f, 5.6f), dot(26f, 59f, 1.4f),
+                    // Pressarm mit Gegengewicht, Seil zur Umlenkrolle am Schlitten
+                    dot(pv.x, pv.y, 2.2f), link(pv.x, pv.y, Follow.HAND, 2.2f), dot(rc.handA.x, rc.handA.y, 2.0f, Follow.HAND),
+                    line(pv.x, pv.y, cw.x, cw.y, 2.2), dot(cw.x, cw.y, 4.2f),
+                    line(cw.x, cw.y + 2f, cw.x, 58f, 0.8), dot(cw.x, 58f, 2.4f),
+                    // Fußstützen vorn am Schlitten, schaukeln mit
+                    line(44f, 62f, foot.x - 3f, foot.y + 2.5f, 2.0).copy(rocks = true),
+                    pad(foot.x - 4f, foot.y + 2.5f, foot.x + 5f, foot.y + 2.5f, Follow.NONE, w = 2.4f).copy(rocks = true),
                 ),
             )
         }
