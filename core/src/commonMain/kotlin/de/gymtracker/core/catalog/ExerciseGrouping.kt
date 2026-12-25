@@ -148,7 +148,7 @@ object ExerciseGrouping {
 
     /** Hoist-ROC-IT-Varianten (mit Schaukelschlitten) gruppieren wie ihr Grundmuster. */
     private val ROC_IT = mapOf(
-        "hoist_chest_press" to "chest_press", "hoist_shoulder_press" to "shoulder_press", "hoist_dip" to "dip",
+        "hoist_chest_press" to "chest_press", "hoist_chest_press_plate" to "chest_press", "chest_press_dual" to "chest_press", "dip_rear" to "dip", "hoist_shoulder_press" to "shoulder_press", "hoist_dip" to "dip",
         "hoist_pulldown" to "pulldown", "hoist_low_back" to "low_back", "hoist_leg_ext" to "leg_ext",
         "hoist_leg_curl" to "leg_curl_seated", "hoist_leg_press" to "leg_press", "hoist_pec_fly" to "fly_straight",
         "hoist_lateral_raise" to "lateral_raise", "hoist_inner_thigh" to "adductor", "hoist_outer_thigh" to "abductor",
