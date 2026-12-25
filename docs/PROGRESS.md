@@ -1010,4 +1010,4 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 
 ## Training: Eintragen ohne Tastaturwechsel (Dezember 2026)
 - Die Tastatur bleibt offen: Gewicht, Weiter springt in die Wiederholungen, Weiter dort in das Gewicht des nächsten Satzes, nach dem letzten Satz in den ersten Satz der nächsten Übung. Im Supersatz wechselt der Fokus je Satz zwischen den Übungen (A1, B1, A2, B2 ...), erst danach geht es zur nächsten Übung.
-- Der Satz wird dabei nicht automatisch abgehakt (wie bisher per Haken, damit die Pause erst dann startet). Reine UI-Änderung in `WorkoutScreen.kt`, gilt für Android und Web. `:shared:compileKotlinIosArm64` ist grün; nicht auf einem Gerät oder im Browser geprüft.
+- Bestätigen der Wiederholungen mit der Tastatur hakt den Satz ab (Pause startet wie beim Haken, falls eingeschaltet); ein leerer Satz bleibt offen, ein fertiger bleibt beim Korrigieren fertig. Der Haken fertiger Sätze ist grün. Reine UI-Änderung in `WorkoutScreen.kt`, gilt für Android und Web. `:shared:compileKotlinIosArm64` ist grün; nicht auf einem Gerät oder im Browser geprüft.

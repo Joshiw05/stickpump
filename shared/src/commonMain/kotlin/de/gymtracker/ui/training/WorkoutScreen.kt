@@ -984,7 +984,11 @@ private fun SetRow(
                 modifier = Modifier.weight(1f),
                 placeholder = auto?.reps?.toString(),
                 focusRequester = repsFocus,
-                onNext = { onRepsDone(set.id) },
+                onNext = {
+                    // Bestätigen der Wiederholungen hakt den Satz ab (Pause wie beim Haken); leere Sätze bleiben offen, fertige bleiben fertig.
+                    if (canComplete && !set.isCompleted) vm.setCompleted(current(), true)
+                    onRepsDone(set.id)
+                },
             )
             if (LocalShowRir.current) Box(Modifier.width(RIR_WIDTH), contentAlignment = Alignment.Center) {
                 Box(
