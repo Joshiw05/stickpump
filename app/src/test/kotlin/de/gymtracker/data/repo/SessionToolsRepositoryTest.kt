@@ -66,6 +66,54 @@ class SessionToolsRepositoryTest {
     private suspend fun sets(se: Long) = db.sessionDao().setsOf(se)
 
     @Test
+    fun transferMovesSetsToNewExerciseKeepingValues() = runTest {
+        val wrong = exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val right = exercise("Schrägbank", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val (s, se) = sessionWith(wrong, 80.0, 8)
+        assertNotNull(repo.transferSets(se, right))
+        val exs = db.sessionDao().exercisesOf(s)
+        assertEquals(listOf(right), exs.map { it.exerciseId })
+        assertEquals(80.0, sets(exs.single().id).single().weightKg)
+    }
+
+    @Test
+    fun transferAppendsToExistingTargetAndRemovesSource() = runTest {
+        val wrong = exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val right = exercise("Schrägbank", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val (s, se) = sessionWith(wrong, 80.0, 8)
+        val target = repo.addExercise(s, right)
+        repo.updateSet(sets(target).single().copy(weightKg = 60.0, reps = 10))
+        val r = repo.transferSets(se, right)!!
+        val exs = db.sessionDao().exercisesOf(s)
+        assertEquals(listOf(right), exs.map { it.exerciseId })
+        assertEquals(listOf(60.0, 80.0), sets(target).map { it.weightKg })
+        assertEquals(listOf(0, 1), sets(target).map { it.position })
+    }
+
+    @Test
+    fun undoTransferRestoresBothCases() = runTest {
+        val wrong = exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val right = exercise("Schrägbank", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val (s, se) = sessionWith(wrong, 80.0, 8)
+        repo.undoTransfer(repo.transferSets(se, right)!!)
+        assertEquals(listOf(wrong), db.sessionDao().exercisesOf(s).map { it.exerciseId })
+
+        val target = repo.addExercise(s, right)
+        repo.undoTransfer(repo.transferSets(se, right)!!)
+        assertEquals(setOf(wrong, right), db.sessionDao().exercisesOf(s).map { it.exerciseId }.toSet())
+        assertEquals(1, sets(se).size)
+        assertEquals(1, sets(target).size)
+    }
+
+    @Test
+    fun transferToSameExerciseDoesNothing() = runTest {
+        val ex = exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val (_, se) = sessionWith(ex, 80.0, 8)
+        assertNull(repo.transferSets(se, ex))
+        assertEquals(1, sets(se).size)
+    }
+
+    @Test
     fun warmupsAreInsertedBeforeWorkingSetsWithContiguousPositions() = runTest {
         val bench = exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
         val (_, se) = sessionWith(bench, 100.0)

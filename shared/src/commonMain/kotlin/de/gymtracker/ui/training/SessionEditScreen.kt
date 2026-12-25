@@ -21,7 +21,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import de.gymtracker.ui.common.UndoToast
+import androidx.compose.runtime.produceState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -63,6 +68,7 @@ fun SessionEditScreen(
     pickedExerciseId: Long?,
     onPickedConsumed: () -> Unit,
     onAddExercise: () -> Unit,
+    onTransfer: () -> Unit,
     onClose: (kept: Boolean) -> Unit,
     viewModel: SessionEditViewModel = appViewModel(),
 ) {
@@ -70,13 +76,19 @@ fun SessionEditScreen(
     val error by viewModel.error.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     var showCardio by remember { mutableStateOf(false) }
+    // Welche Übung gerade über den Übungsbrowser neu gewählt wird; überlebt den Wechsel in den Browser.
+    var transferFrom by rememberSaveable { mutableStateOf<Long?>(null) }
+    var transferTarget by rememberSaveable { mutableStateOf<Long?>(null) }
+    val lastTransfer by viewModel.lastTransfer.collectAsState()
+    val undoLabel = stringResource(Res.string.session_transfer_undo)
+    val movedText = stringResource(Res.string.session_transfer_done)
 
     LaunchedEffect(error) {
         error?.let { snackbar.showSnackbar(it); viewModel.consumeError() }
     }
     LaunchedEffect(pickedExerciseId) {
         if (pickedExerciseId != null) {
-            viewModel.addExercise(pickedExerciseId)
+            if (transferFrom == null) viewModel.addExercise(pickedExerciseId) else transferTarget = pickedExerciseId
             onPickedConsumed()
         }
     }
@@ -96,8 +108,9 @@ fun SessionEditScreen(
         val f = full ?: return@Scaffold
         val start = f.session.startedAt
         val minutes = f.session.endedAt?.let { (it - start).inWholeMinutes.toInt() } ?: 60
+        Box(Modifier.padding(padding)) {
         LazyColumn(
-            Modifier.padding(padding),
+            Modifier,
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -139,6 +152,16 @@ Box(Modifier.animateItem()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(ex.exercise.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            var menu by remember { mutableStateOf(false) }
+                            Box {
+                                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(Res.string.more_options)) }
+                                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(Res.string.session_transfer_sets)) },
+                                        onClick = { menu = false; transferFrom = ex.sessionExercise.id; onTransfer() },
+                                    )
+                                }
+                            }
                             IconButton(onClick = { viewModel.deleteExercise(ex.sessionExercise) }) {
                                 Icon(Icons.Filled.Delete, stringResource(Res.string.workout_remove_exercise))
                             }
@@ -187,6 +210,34 @@ Box(Modifier.animateItem()) {
                 )
             }
         }
+        if (lastTransfer != null) {
+            UndoToast(
+                movedText, undoLabel,
+                onUndo = { viewModel.undoTransfer() },
+                onTimeout = { viewModel.lastTransfer.value = null },
+                key = lastTransfer!!,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
+        }
+    }
+    val tFrom = full?.exercises?.firstOrNull { it.sessionExercise.id == transferFrom }
+    val tTarget = transferTarget
+    if (tFrom != null && tTarget != null) {
+        val targetName by produceState("", tTarget) { value = viewModel.exerciseName(tTarget) }
+        val done = tFrom.sets.size
+        AlertDialog(
+            onDismissRequest = { transferFrom = null; transferTarget = null },
+            title = { Text(stringResource(Res.string.session_transfer_title, targetName)) },
+            text = { Text(stringResource(Res.string.session_transfer_text, done, tFrom.exercise.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.transferSets(tFrom.sessionExercise, tTarget)
+                    transferFrom = null; transferTarget = null
+                }) { Text(stringResource(Res.string.session_transfer_confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { transferFrom = null; transferTarget = null }) { Text(stringResource(Res.string.cancel)) } },
+        )
     }
     if (showCardio) {
         CardioDialog(onDismiss = { showCardio = false }, onSave = { a, s, m -> viewModel.addCardio(a, s, m); showCardio = false })
