@@ -6,7 +6,7 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
-## Unveröffentlicht
+## 5.3.0 Beta (2026-12-25)
 
 Neu:
 - **Tagebuch:** „Vom Vortag übernehmen“ für leere Mahlzeiten (mit „Rückgängig“), Mahlzeiten als Vorlage speichern und mit einem Tipp eintragen, die Menge einer Vorlage in halben Portionen ändern.
@@ -14,6 +14,17 @@ Neu:
 - **Scan:** Nach dem Anlegen eines unbekannten Produkts fragt die App, ob du es mit Open Food Facts teilst, und sagt dabei klar, dass die Angaben ins Internet gehen. Eine Taschenlampe hilft im dunklen Regal.
 - **Sicherung:** Eigene Übungsvideos sind jetzt Teil der Sicherung. Videos, die du auswählst, kopiert die App in ihren eigenen Speicher.
 - **Web-App:** Hinweis, wenn eine neue Version geladen ist, Anzeige, ob der Browser die Daten schützt, und ein Versuch mit dem Systemtimer auf dem iPhone (braucht einen selbst angelegten Kurzbefehl).
+
+- **Training:** Beim Eintragen bleibt die Tastatur offen: „Weiter“ springt von Gewicht zu Wiederholungen und zum nächsten Satz, Bestätigen hakt den Satz ab.
+- **Training bearbeiten:** Sätze einer Übung lassen sich auf eine andere Übung übertragen (mit „Rückgängig“).
+- **Übungen und Geräte:** Seitliches Rumpfheben und Dragon Flag, dazu die Geräte Gym80 3036 Dipmaschine, Gym80 3041 Brustpresse Dual und Hoist RPL-5301A mit Animationen.
+- **Web-App:** Mitteilung im Training auf dem Sperrbildschirm (Tipp öffnet die App), Weiter-Leiste über der iPhone-Tastatur, und nach einem Update das Pop-up „Neu in Stickpump“.
+
+Geändert:
+- **Volumen-Richtwerte:** Die vordere Schulter, Nacken, Gesäß, Adduktoren und Abduktoren stehen nicht mehr schon nach einem Satz auf „Aufbau“ (neue Standard-Untergrenzen, eigene Werte bleiben).
+
+Behoben:
+- **Web-App:** Nach dem Entsperren des iPhones bleibt die Seite nicht mehr grau, die Grafik wird wiederhergestellt.
 
 Außerdem: Die Datenbank hat jetzt Version 10. Vorhandene Daten und ältere Sicherungen werden übernommen.
 

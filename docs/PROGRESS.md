@@ -1046,3 +1046,8 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 ## Training: Eintragen ohne Tastaturwechsel (Dezember 2026)
 - Die Tastatur bleibt offen: Gewicht, Weiter springt in die Wiederholungen, Weiter dort in das Gewicht des nächsten Satzes, nach dem letzten Satz in den ersten Satz der nächsten Übung. Im Supersatz wechselt der Fokus je Satz zwischen den Übungen (A1, B1, A2, B2 ...), erst danach geht es zur nächsten Übung.
 - Bestätigen der Wiederholungen mit der Tastatur hakt den Satz ab (Pause startet wie beim Haken, falls eingeschaltet); ein leerer Satz bleibt offen, ein fertiger bleibt beim Korrigieren fertig. Der Haken fertiger Sätze ist grün. Reine UI-Änderung in `WorkoutScreen.kt`, gilt für Android und Web. `:shared:compileKotlinIosArm64` ist grün; nicht auf einem Gerät oder im Browser geprüft.
+
+## 5.3.0: Sammelrelease vom 25.12.2026
+- Enthält PR 69 bis 79: Sätze übertragen, Tagebuch-Vorlagen und Vortag, Videos in der Sicherung, Tastatur-Fluss im Training, Volumen-Richtwerte, Trainings-Mitteilung und Weiter-Leiste und graue Seite in der Web-App, Pop-up „Neu in Stickpump“, neue Übungen und drei Geräte. versionCode 48.
+- Geprüft: CI auf main grün (Tests, Android, iOS-Kompilierung), Web-Bau, Pop-up im Chromium. Weiter-Leiste, Sperrbildschirm-Mitteilung und graue Seite nie auf einem iPhone gelaufen, nichts davon auf einem Android-Gerät.
+- README-Screenshots nicht neu aufgenommen (keine Geräteaufnahme möglich).
