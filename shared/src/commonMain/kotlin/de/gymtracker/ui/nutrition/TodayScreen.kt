@@ -18,11 +18,27 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.OutlinedTextField
+import de.gymtracker.ui.common.AlertDialog
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -31,6 +47,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -90,7 +107,12 @@ data class TodayState(
     val today: LocalDate,
     val entries: List<FoodEntryEntity> = emptyList(),
     val target: CalorieTargetEntity? = null,
-)
+    /** Einträge des Vortags, Quelle für "Vom Vortag übernehmen". */
+    val previous: List<FoodEntryEntity> = emptyList(),
+) {
+    /** Mahlzeiten, die der Vortag füllt und die heute noch leer sind. Gefüllte Mahlzeiten bleiben unberührt. */
+    val copyable: Set<Meal> get() = previous.map { it.meal }.toSet() - entries.map { it.meal }.toSet()
+}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayViewModel(private val repo: NutritionRepository) : ViewModel() {
@@ -98,7 +120,7 @@ class TodayViewModel(private val repo: NutritionRepository) : ViewModel() {
     private val days = MutableStateFlow(today().let { it to it })
 
     val state: StateFlow<TodayState> = days.flatMapLatest { (day, today) ->
-        combine(repo.observeDay(day), repo.observeTarget(day)) { e, t -> TodayState(day, today, e, t) }
+        combine(repo.observeDay(day), repo.observeTarget(day), repo.observeDay(day.minusDays(1))) { e, t, p -> TodayState(day, today, e, t, p) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), days.value.let { TodayState(it.first, it.second) })
 
     /** Nach Mitternacht springt die Ansicht mit, außer es ist gerade ein älterer Tag offen. */
@@ -113,6 +135,35 @@ class TodayViewModel(private val repo: NutritionRepository) : ViewModel() {
         if (next <= today) days.value = next to today
     }
 
+    /** IDs der zuletzt übernommenen Einträge, solange "Rückgängig" angeboten wird. */
+    val copied = MutableStateFlow<List<Long>>(emptyList())
+
+    fun copyFromPrevious(meals: Set<Meal>) {
+        val day = days.value.first
+        if (meals.isEmpty()) return
+        viewModelScope.launch { copied.value = repo.copyDay(day.minusDays(1), day, meals) }
+    }
+
+    fun undoCopy() {
+        val ids = copied.value
+        copied.value = emptyList()
+        viewModelScope.launch { repo.deleteAll(ids) }
+    }
+
+    fun clearCopied() { copied.value = emptyList() }
+
+    /** Speichert die Einträge einer Mahlzeit als Vorlage. [onDone] bekommt null bei Erfolg, sonst die Meldung. */
+    fun saveTemplate(name: String, entries: List<FoodEntryEntity>, onDone: (String?) -> Unit) {
+        viewModelScope.launch {
+            try {
+                repo.saveTemplate(name, entries)
+                onDone(null)
+            } catch (e: IllegalArgumentException) {
+                onDone(e.message)
+            }
+        }
+    }
+
     fun update(entry: FoodEntryEntity) = viewModelScope.launch { repo.update(entry) }
     fun delete(id: Long) = viewModelScope.launch { repo.delete(id) }
 }
@@ -122,11 +173,43 @@ class TodayViewModel(private val repo: NutritionRepository) : ViewModel() {
 fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, viewModel: TodayViewModel = appViewModel()) {
     val state by viewModel.state.collectAsState()
     var editing by remember { mutableStateOf<FoodEntryEntity?>(null) }
+    var savingTemplate by remember { mutableStateOf<List<FoodEntryEntity>?>(null) }
     LifecycleResumeEffect(Unit) {
         viewModel.refreshToday()
         onPauseOrDispose { }
     }
-    TodayContent(state, onMove = viewModel::move, onAdd = { onAdd(state.day, it) }, onEdit = { editing = it })
+    val snackbar = remember { SnackbarHostState() }
+    val copied by viewModel.copied.collectAsState()
+    val copiedText = if (copied.isEmpty()) null else tr("${copied.size} Einträge übernommen", "${copied.size} entries copied")
+    val undoLabel = tr("Rückgängig", "Undo")
+    LaunchedEffect(copied) {
+        val text = copiedText ?: return@LaunchedEffect
+        when (snackbar.showSnackbar(text, undoLabel, duration = SnackbarDuration.Long)) {
+            SnackbarResult.ActionPerformed -> viewModel.undoCopy()
+            SnackbarResult.Dismissed -> viewModel.clearCopied()
+        }
+    }
+    Box(Modifier.fillMaxSize()) {
+        TodayContent(state, onMove = viewModel::move, onAdd = { onAdd(state.day, it) }, onEdit = { editing = it }, onCopy = viewModel::copyFromPrevious, onSaveTemplate = { savingTemplate = it })
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+    }
+    savingTemplate?.let { entries ->
+        var name by remember { mutableStateOf("") }
+        var error by remember { mutableStateOf<String?>(null) }
+        var checked by remember { mutableStateOf(entries.map { it.id }.toSet()) }
+        AlertDialog(
+            onDismissRequest = { savingTemplate = null },
+            title = { Text(tr("Als Vorlage speichern", "Save as template")) },
+            text = { TemplateSaveContent(entries, checked, { id -> checked = if (id in checked) checked - id else checked + id }, name, { name = it; error = null }, error) },
+            confirmButton = {
+                TextButton(
+                    enabled = checked.isNotEmpty(),
+                    onClick = { viewModel.saveTemplate(name, entries.filter { it.id in checked }) { err -> if (err == null) savingTemplate = null else error = err } },
+                ) { Text(tr("Speichern", "Save")) }
+            },
+            dismissButton = { TextButton(onClick = { savingTemplate = null }) { Text(tr("Abbrechen", "Cancel")) } },
+        )
+    }
     editing?.let { e ->
         AmountSheet(
             name = e.name, brand = "", per100 = e.per100, initialG = e.amountG, choices = emptyList(), confirm = tr("Speichern", "Save"),
@@ -138,7 +221,7 @@ fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, viewModel: TodayViewModel = ap
 }
 
 @Composable
-fun TodayContent(state: TodayState, onMove: (Int) -> Unit, onAdd: (Meal) -> Unit, onEdit: (FoodEntryEntity) -> Unit) {
+fun TodayContent(state: TodayState, onMove: (Int) -> Unit, onAdd: (Meal) -> Unit, onEdit: (FoodEntryEntity) -> Unit, onCopy: (Set<Meal>) -> Unit = {}, onSaveTemplate: (List<FoodEntryEntity>) -> Unit = {}) {
     val swipeThreshold = with(LocalDensity.current) { 64.dp.toPx() }
     LazyColumn(
         // Nach rechts wischen = vorheriger Tag, nach links = nächster Tag (wie die Pfeile oben).
@@ -176,12 +259,29 @@ fun TodayContent(state: TodayState, onMove: (Int) -> Unit, onAdd: (Meal) -> Unit
                         }
                     }
                 }
+                if (state.copyable.isNotEmpty()) {
+                    var menu by remember { mutableStateOf(false) }
+                    Box(Modifier.align(Alignment.Top)) {
+                        IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Mehr", "More")) }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(tr("Leere Mahlzeiten vom Vortag übernehmen", "Copy empty meals from the day before")) },
+                                onClick = { menu = false; onCopy(state.copyable) },
+                            )
+                        }
+                    }
+                }
                 PartSwitchButton(AppPart.WORKOUT, Modifier.align(Alignment.Top))
             }
         }
         state.target?.let { t -> item { BalanceCard(state.entries, t) } }
         items(Meal.entries, key = { it.name }) { meal ->
-            MealCard(meal, state.entries.filter { it.meal == meal }, onAdd = { onAdd(meal) }, onEdit = onEdit)
+            MealCard(
+                meal, state.entries.filter { it.meal == meal }, onAdd = { onAdd(meal) }, onEdit = onEdit,
+                copyCount = if (meal in state.copyable) state.previous.count { it.meal == meal } else 0,
+                onCopy = { onCopy(setOf(meal)) },
+                onSaveTemplate = { onSaveTemplate(state.entries.filter { it.meal == meal }) },
+            )
         }
     }
 }
@@ -240,7 +340,7 @@ private fun splitBrand(name: String): Pair<String, String?> {
 
 /** Mahlzeit mit Summe. Tippen klappt die einzelnen Lebensmittel zum Ändern auf. */
 @Composable
-private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Unit, onEdit: (FoodEntryEntity) -> Unit) {
+private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Unit, onEdit: (FoodEntryEntity) -> Unit, copyCount: Int = 0, onCopy: () -> Unit = {}, onSaveTemplate: () -> Unit = {}) {
     var open by rememberSaveable { mutableStateOf(false) }
     val expanded = open && entries.isNotEmpty()
     AppCard(Modifier.fillMaxWidth(), onClick = if (entries.isEmpty()) onAdd else ({ open = !open })) {
@@ -266,7 +366,13 @@ private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Un
                     modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (entries.isNotEmpty()) IconButton(onClick = onSaveTemplate) {
+                Icon(Icons.Filled.StarBorder, contentDescription = tr("${meal.label} als Vorlage speichern", "Save ${meal.label} as template"))
+            }
             FilledTonalIconButton(onClick = onAdd) { Icon(Icons.Filled.Add, contentDescription = tr("${meal.label}: Lebensmittel eintragen", "${meal.label}: log food")) }
+        }
+        if (copyCount > 0) TextButton(onClick = onCopy) {
+            Text(tr("Vom Vortag übernehmen ($copyCount)", "Copy from the day before ($copyCount)"))
         }
         if (expanded) Column(
             Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp))
@@ -290,6 +396,38 @@ private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Un
                         "${n.kcal.roundToInt()} kcal", style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.End, modifier = Modifier.padding(start = 8.dp).widthIn(min = 64.dp),
                     )
+                }
+            }
+        }
+    }
+}
+
+/** Inhalt des Dialogs "Als Vorlage speichern": Name und Liste der Lebensmittel zum Anhaken. Nur Angehaktes kommt in die Vorlage. */
+@Composable
+fun TemplateSaveContent(
+    entries: List<FoodEntryEntity>,
+    checked: Set<Long>,
+    onToggle: (Long) -> Unit,
+    name: String,
+    onName: (String) -> Unit,
+    error: String? = null,
+) {
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = name, onValueChange = onName, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            label = { Text(tr("Name der Vorlage", "Template name")) }, isError = error != null,
+            supportingText = error?.let { { Text(it) } },
+        )
+        Text(tr("Das kommt in die Vorlage:", "Included in the template:"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        entries.forEach { e ->
+            Row(
+                Modifier.fillMaxWidth().toggleable(value = e.id in checked, role = Role.Checkbox, onValueChange = { onToggle(e.id) }),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(checked = e.id in checked, onCheckedChange = null, modifier = Modifier.padding(end = 12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(e.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text("${NumberInput.formatWeight(e.amountG).localDecimal()} g · ${e.per100.forAmount(e.amountG).kcal.roundToInt().grouped()} kcal", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

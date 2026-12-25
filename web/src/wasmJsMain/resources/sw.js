@@ -37,3 +37,13 @@ self.addEventListener('fetch', (event) => {
     return hit ?? fetch(event.request);
   })());
 });
+
+// Tipp auf die Trainings-Mitteilung: bestehendes Fenster nach vorn, sonst die App öffnen.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (windows.length) return windows[0].focus();
+    return self.clients.openWindow('./');
+  })());
+});

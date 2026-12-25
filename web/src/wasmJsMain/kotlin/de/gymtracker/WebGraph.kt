@@ -26,10 +26,13 @@ import de.gymtracker.data.nutrition.JsonPoster
 import de.gymtracker.data.nutrition.NetworkException
 import de.gymtracker.data.update.Updater
 import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.js.JsBoolean
 import kotlin.js.JsString
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.await
 import de.gymtracker.ui.AppInstall
+import de.gymtracker.ui.AppUpdate
+import de.gymtracker.ui.SYSTEM_TIMER_SHORTCUT
 import de.gymtracker.ui.InstallWay
 import de.gymtracker.ui.PlatformUi
 import de.gymtracker.ui.settings.AutoBackupViewModel
@@ -43,7 +46,7 @@ internal class WebGraph : AppGraph() {
     override val foodDb by lazy { openFoodDatabase() }
     override val assets = bundledAssets()
     override val haptics = Haptics { stickpump.restFinished() }
-    override val restNotifier: RestNotifier = NoRestNotifier
+    override val restNotifier: RestNotifier = WebRestNotifier
     override val backup: BackupService by lazy {
         WebBackup(db, settings, ::prefs, platform.appVersion, onSaved = { backupStore.recordSuccess(Clock.System.now().toEpochMilliseconds()) })
     }
@@ -70,6 +73,10 @@ internal object WebUi : PlatformUi {
     override val updater: Updater = NoUpdater
     override val isDemo get() = stickpump.demo
     override val appInstall: AppInstall? = if (stickpump.demo) null else WebInstall
+    override val appUpdate: AppUpdate? = if (stickpump.demo) null else WebUpdate
+    override val hasSystemTimer get() = stickpump.isIphone()
+    override fun startSystemTimer(seconds: Int) = stickpump.runShortcut(SYSTEM_TIMER_SHORTCUT, seconds.toString())
+    override suspend fun storageProtected(): Boolean? = runCatching { stickpump.persist().await<JsBoolean>().toBoolean() }.getOrNull()
     override val poster: JsonPoster = WebPoster
     override val canScan get() = !stickpump.demo && stickpump.hasCamera()
     override val hasHealth get() = false
@@ -82,10 +89,13 @@ internal object WebUi : PlatformUi {
     @Composable override fun rememberDriveConnect(viewModel: AutoBackupViewModel): ((forRestore: Boolean) -> Unit)? = null
 }
 
-/** Der Browser hält Timer an, sobald die App in den Hintergrund geht. Eine Mitteilung bräuchte einen Server. */
-private object NoRestNotifier : RestNotifier {
-    override fun show(banner: WorkoutBanner) = Unit
-    override fun stop() = Unit
+/**
+ * Der Browser hält Timer an, sobald die App in den Hintergrund geht. Ohne Server bleibt nur eine feste Mitteilung für den Sperrbildschirm
+ * (Übung und nächster Satz, ein Tipp öffnet die App): kein Countdown, kein Signal am Pausenende.
+ */
+private object WebRestNotifier : RestNotifier {
+    override fun show(banner: WorkoutBanner) = stickpump.workoutNotice(banner.title, banner.text)
+    override fun stop() = stickpump.closeWorkoutNotice()
 }
 
 private object NoHealthGateway : HealthGateway {
@@ -109,6 +119,14 @@ private object WebInstall : AppInstall {
     }
 
     override fun install() = stickpump.install()
+}
+
+private object WebUpdate : AppUpdate {
+    override val ready = MutableStateFlow(stickpump.updateReady())
+
+    init { stickpump.onUpdateReady { ready.value = true } }
+
+    override fun apply() = stickpump.applyUpdate()
 }
 
 private object WebPoster : JsonPoster {

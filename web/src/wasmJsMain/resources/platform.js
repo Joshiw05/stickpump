@@ -161,6 +161,39 @@ async function playVideo(uri) {
   dialog.showModal();
 }
 
+const VIDEO_TYPES = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' };
+
+/** Alle Videokopien als Einträge `videos/<Kennung>.<Endung>` für die Sicherung. Videos sind schon komprimiert, daher ohne Kompression abgelegt. */
+async function readVideos() {
+  const cache = await caches.open(VIDEOS);
+  const files = {};
+  for (const request of await cache.keys()) {
+    const id = decodeURIComponent(new URL(request.url).pathname.slice('/videos/'.length));
+    const response = await cache.match(request);
+    if (!response || !/^[A-Za-z0-9-]{1,100}$/.test(id)) continue;
+    const type = response.headers.get('Content-Type') || 'video/mp4';
+    const extension = Object.keys(VIDEO_TYPES).find((e) => VIDEO_TYPES[e] === type) || 'mp4';
+    files[`videos/${id}.${extension}`] = [new Uint8Array(await response.arrayBuffer()), { level: 0 }];
+  }
+  return files;
+}
+
+/** Videos der zuletzt geöffneten Sicherung, bis [commitRestore] sie in den Speicher legt. */
+let pendingVideos = [];
+
+async function restoreVideos() {
+  const cache = await caches.open(VIDEOS);
+  for (const [name, bytes] of pendingVideos) {
+    const file = name.slice('videos/'.length);
+    const dot = file.lastIndexOf('.');
+    if (dot <= 0) continue;
+    const uri = 'video:' + file.slice(0, dot);
+    const type = VIDEO_TYPES[file.slice(dot + 1)] || 'video/mp4';
+    await cache.put(videoKey(uri), new Response(bytes, { headers: { 'Content-Type': type } }));
+  }
+  pendingVideos = [];
+}
+
 /** Löscht Kopien, die keine Übung mehr nutzt. */
 async function deleteUnusedVideos(used) {
   if (demo) return;
@@ -195,6 +228,33 @@ document.addEventListener('pointerdown', () => {
   audio = new AudioContext();
 }, { capture: true });
 
+// --- Mitteilung beim Training ---
+// Ohne Server geht nur eine Mitteilung, die die offene App selbst über den Service Worker zeigt (iOS ab 16.4, nur als installierte App).
+// Sie steht auf dem Sperrbildschirm, solange das Training läuft; ein Tipp öffnet die App. Sie zählt nicht mit und meldet kein Pausenende.
+let lastNotice = '';
+const noticeAllowed = () => !demo && 'Notification' in window && Notification.permission === 'granted' && !!navigator.serviceWorker;
+// Die Abfrage ist nur nach einer Berührung erlaubt. Sie kommt einmal, beim ersten Tippen im Training.
+document.addEventListener('pointerup', () => {
+  if (wantLock && !demo && 'Notification' in window && Notification.permission === 'default' && installWay() === null) {
+    try { Notification.requestPermission(); } catch { /* alte Browser */ }
+  }
+}, { capture: true });
+async function workoutNotice(title, text) {
+  if (!noticeAllowed() || lastNotice === title + '\n' + text) return;
+  lastNotice = title + '\n' + text;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    await reg.showNotification(title, { body: text, tag: 'workout', icon: 'icons/icon-192.png', silent: true, data: { open: './' } });
+  } catch { /* Mitteilung ist nur ein Zusatz */ }
+}
+async function closeWorkoutNotice() {
+  lastNotice = '';
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    for (const n of await reg?.getNotifications({ tag: 'workout' }) ?? []) n.close();
+  } catch { /* nichts zu schließen */ }
+}
+
 function restFinished() {
   navigator.vibrate?.([200, 100, 200]);
   if (!audio) return;
@@ -224,16 +284,43 @@ async function loadDecoder() {
   return decoder;
 }
 
+/** Taschenlampe, nur wo die Kamera sie meldet (meist Android-Chrome, nicht Safari). Der Knopf sitzt rechts oben im Kamerabild. */
+function addTorchButton(video, track) {
+  if (!track?.getCapabilities?.().torch || !video.parentElement) return null;
+  const german = (document.documentElement.lang || navigator.language || '').startsWith('de');
+  const label = german ? 'Taschenlampe' : 'Flashlight';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = '\u{1F526}';
+  button.setAttribute('aria-label', label);
+  button.setAttribute('aria-pressed', 'false');
+  button.style.cssText = 'position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:56px;height:56px;border-radius:28px;border:2px solid #fff;' +
+    'background:rgba(0,0,0,.5);color:#fff;font-size:22px;line-height:1;cursor:pointer;z-index:2';
+  let on = false;
+  button.addEventListener('click', async () => {
+    try {
+      await track.applyConstraints({ advanced: [{ torch: !on }] });
+      on = !on;
+      button.setAttribute('aria-pressed', String(on));
+      button.style.background = on ? '#d9503f' : 'rgba(0,0,0,.5)';
+    } catch { /* Lampe nicht verfügbar: Knopf bleibt aus */ }
+  });
+  video.parentElement.append(button);
+  return button;
+}
+
 /** Zeigt die Kamera in [video] und meldet jeden gelesenen EAN-Code. Liefert die Funktion zum Beenden. */
 async function startCamera(video, onCode) {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: false, video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
   });
-  const stop = () => { running = false; stream.getTracks().forEach((t) => t.stop()); video.srcObject = null; };
+  let torchButton = null;
+  const stop = () => { running = false; torchButton?.remove(); stream.getTracks().forEach((t) => t.stop()); video.srcObject = null; };
   let running = true;
   try {
     video.srcObject = stream;
     await video.play();
+    torchButton = addTorchButton(video, stream.getVideoTracks()[0]);
     const read = await loadDecoder();
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d', { willReadFrequently: true });
@@ -314,15 +401,33 @@ globalThis.stickpump = {
   onInstallChange: (callback) => addEventListener('stickpump-install', () => callback()),
   install: () => window.stickpumpInstall.offer?.prompt(),
 
+  isIphone: () => /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+  /** Startet einen Kurzbefehl der Kurzbefehle-App mit [text] als Eingabe. */
+  runShortcut: (name, text) => {
+    location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(name) + '&input=text&text=' + encodeURIComponent(text);
+  },
+
+  updateReady: () => !!window.stickpumpUpdate?.ready,
+  onUpdateReady: (callback) => addEventListener('stickpump-update', () => callback()),
+  /** Schaltet die fertig geladene Fassung frei und lädt neu. Ist keine da, lädt es nur neu. */
+  applyUpdate: async () => {
+    const waiting = (await navigator.serviceWorker?.getRegistration())?.waiting;
+    if (!waiting) { location.reload(); return; }
+    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+    waiting.postMessage('activate');
+  },
+
   setAwake: (on) => { wantLock = on; updateLock(); },
   restFinished,
+  workoutNotice,
+  closeWorkoutNotice,
   startCamera,
   hasCamera: () => !!navigator.mediaDevices?.getUserMedia,
 
   /** Baut die Sicherung. Der Inhalt entspricht der von Android und iOS (BackupFormat). */
   async exportBackup(manifest, preferences) {
     const bytes = await db('export');
-    return zipSync({ 'manifest.json': strToU8(manifest), 'gymtracker.db': bytes, 'preferences.json': strToU8(preferences) });
+    return zipSync({ 'manifest.json': strToU8(manifest), 'gymtracker.db': bytes, 'preferences.json': strToU8(preferences), ...(await readVideos()) });
   },
   saveBackup: (name, zip) => save(new File([zip], name, { type: 'application/zip' })),
   keepSafetyCopy: (name, zip) => db('write', { name, bytes: zip }),
@@ -330,6 +435,7 @@ globalThis.stickpump = {
   /** [limit] prüft Name und entpackte Größe jedes Eintrags und wirft bei Verstoß. */
   async openBackup(bytes, limit) {
     const entries = unzipSync(bytes, { filter: (f) => { limit(f.name, f.originalSize); return true; } });
+    pendingVideos = Object.entries(entries).filter(([name]) => name.startsWith('videos/'));
     return {
       text: (name) => (entries[name] ? strFromU8(entries[name]) : null),
       header: (name) => (entries[name] ? strFromU8(entries[name].subarray(0, 16), true) : null),
@@ -338,8 +444,8 @@ globalThis.stickpump = {
     };
   },
   inspect: async (fileName, queries) => JSON.stringify(await db('inspect', { fileName, queries: queries.split('\n') })),
-  unstage: () => db('unstage'),
-  commitRestore: () => db('commitRestore'),
+  unstage: () => { pendingVideos = []; return db('unstage'); },
+  commitRestore: async () => { await db('commitRestore'); await restoreVideos(); },
 
   persist: async () => !!(await navigator.storage?.persist?.()),
   reload: () => location.reload(),

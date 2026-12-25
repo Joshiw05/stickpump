@@ -130,4 +130,72 @@ class NutritionRepositoryTest {
         assertEquals(accepted.maintenanceKcal, maintain.kcal)
         assertEquals(CheckInStatus.NOT_DUE, repo.checkIn(today.plusDays(9), zone)!!.status)
     }
+
+    @Test
+    fun copyDayCopiesOnlyChosenMealsAndUndoRemovesExactlyThose() = runTest {
+        repo.add(start, Meal.BREAKFAST, oats, 80.0)
+        repo.add(start, Meal.BREAKFAST, oats.copy(name = "Milch"), 250.0)
+        repo.add(start, Meal.DINNER, oats.copy(name = "Reis"), 200.0)
+        val next = start.plusDays(1)
+        repo.add(next, Meal.DINNER, oats.copy(name = "Pasta"), 150.0)
+
+        val ids = repo.copyDay(start, next, setOf(Meal.BREAKFAST))
+
+        assertEquals(2, ids.size)
+        val copied = repo.observeDay(next).first()
+        assertEquals(listOf("Hafer Flocken", "Milch", "Pasta"), copied.sortedBy { it.meal }.map { it.name })
+        assertEquals(80.0, copied.first { it.name == "Hafer Flocken" }.amountG, 0.0)
+        assertEquals(348.0, copied.first { it.name == "Hafer Flocken" }.per100.kcal, 0.0)
+        assertEquals(3, repo.observeDay(start).first().size, "der Quelltag bleibt unverändert")
+
+        repo.deleteAll(ids)
+        assertEquals(listOf("Pasta"), repo.observeDay(next).first().map { it.name })
+    }
+
+    @Test
+    fun templateKeepsIngredientsAndScalesAmounts() = runTest {
+        repo.add(start, Meal.BREAKFAST, oats.copy(name = "Whey"), 40.0)
+        repo.add(start, Meal.BREAKFAST, oats.copy(name = "Milch"), 300.0)
+        val entries = repo.observeDay(start).first()
+        val id = repo.saveTemplate("  Mein Shake ", entries)
+
+        val saved = repo.observeTemplates().first().single()
+        assertEquals("Mein Shake", saved.template.name)
+        assertEquals(listOf("Whey", "Milch"), saved.items.map { it.name })
+        assertEquals(340.0 * 3.48, saved.total.kcal, 0.01)
+
+        val next = start.plusDays(1)
+        val ids = repo.addTemplate(next, Meal.SNACK, id, 1.5)
+        assertEquals(2, ids.size)
+        val logged = repo.observeDay(next).first()
+        assertEquals(listOf(60.0, 450.0), logged.map { it.amountG })
+        assertEquals(setOf(Meal.SNACK), logged.map { it.meal }.toSet())
+    }
+
+    @Test
+    fun templateRejectsEmptyNameEmptyMealAndHugeFactor() = runTest {
+        repo.add(start, Meal.BREAKFAST, oats, 50.0)
+        val entries = repo.observeDay(start).first()
+        assertFailsWith<IllegalArgumentException> { repo.saveTemplate("   ", entries) }
+        assertFailsWith<IllegalArgumentException> { repo.saveTemplate("x".repeat(61), entries) }
+        assertFailsWith<IllegalArgumentException> { repo.saveTemplate("Leer", emptyList()) }
+        val id = repo.saveTemplate("Hafer", entries)
+        assertFailsWith<IllegalArgumentException> { repo.addTemplate(start, Meal.LUNCH, id, 0.0) }
+        assertFailsWith<IllegalArgumentException> { repo.addTemplate(start, Meal.LUNCH, id, 11.0) }
+        // 5 kg Obergrenze je Zutat gilt auch beim Skalieren
+        repo.add(start, Meal.LUNCH, oats, 1_000.0)
+        val big = repo.saveTemplate("Viel", repo.observeDay(start).first().filter { it.meal == Meal.LUNCH })
+        assertFailsWith<IllegalArgumentException> { repo.addTemplate(start, Meal.LUNCH, big, 6.0) }
+    }
+
+    @Test
+    fun deletingTemplateRemovesItsIngredientsButNotLoggedMeals() = runTest {
+        repo.add(start, Meal.BREAKFAST, oats, 50.0)
+        val id = repo.saveTemplate("Hafer", repo.observeDay(start).first())
+        repo.addTemplate(start.plusDays(1), Meal.BREAKFAST, id, 1.0)
+        repo.deleteTemplate(id)
+        assertEquals(emptyList(), repo.observeTemplates().first())
+        assertEquals(1, repo.observeDay(start.plusDays(1)).first().size)
+        assertEquals(0, db.openHelper.readableDatabase.query("SELECT COUNT(*) FROM meal_template_item").use { it.moveToFirst(); it.getInt(0) })
+    }
 }
