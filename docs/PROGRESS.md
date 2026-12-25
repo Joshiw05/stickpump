@@ -1007,3 +1007,9 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 ## 5.2.0: Einstellungen im neuen Design (Dezember 2026)
 - Enthält PR 62 und 67 (alle Einstellungsseiten als Karten, Schrittziel auf der Schritte-Seite), 64 (Härtung, HSTS), 65 (iosApp entfernt), 66 (Demo). versionCode 47.
 - Beim Webspace muss die neue `.htaccess` aus dem ZIP mit hoch. Nie auf einem Gerät gelaufen.
+
+## Neuerungen-Pop-up nach dem Update (nur Web-App, noch nicht veröffentlicht)
+- `core/release/WhatsNew` wählt die Versionen aus dem Changelog (neuer als die zuletzt gesehene, höchstens 3), `WhatsNewTest` ist grün. `InstallStore` merkt sich die gesehene Version in den Install-Prefs, die nicht in Sicherungen landen.
+- `WhatsNewPrompt` (`:shared`) erscheint in `AppParts` vor dem Update-Dialog, nur wenn `platform.hasUpdater` falsch ist, also in der Web-App. Android zeigt die Änderungen schon im Update-Dialog.
+- Kompiliert: `:shared:compileDebugKotlinAndroid`, `:shared:compileTestKotlinIosArm64`, `:core:compileKotlinIosArm64`, `-p web compileKotlinWasmJs`. Nie im Browser oder auf einem Gerät gelaufen, kein UI-Test.
+- Version und Changelog-Eintrag folgen mit dem Release, das Joshua mit den anderen neuen Sachen bündelt.

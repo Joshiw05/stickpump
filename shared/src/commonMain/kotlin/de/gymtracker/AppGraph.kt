@@ -183,6 +183,7 @@ abstract class AppGraph {
         initializer { OnboardingGateViewModel(onboarding, install, db.sessionDao(), db.programDao(), db, ::wipe) }
         initializer { AutoBackupViewModel(backupStore, backupRunner, backupScheduler, backup, install, ::releaseFolder) }
         initializer { HealthViewModel(healthSync, healthSettings, profile, healthWorkouts, platform.healthService) }
+        initializer { de.gymtracker.ui.settings.WhatsNewViewModel(install, platform.appVersion) }
         initializer { SettingsViewModel(settings, backup, csv, nutrition, foods) }
         initializer { CustomFoodsViewModel(foods, foodShare, platform.appVersion) }
         initializer { de.gymtracker.ui.settings.SupportViewModel(support) }
