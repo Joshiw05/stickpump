@@ -422,8 +422,8 @@ internal object FreeMotions {
         // der Oberkörper beugt sich seitlich nach unten und hebt sich bis in die Verlängerung der Beine. Gewicht: keins, Scheibe vor der
         // Brust oder Kurzhantel am gestreckten Arm (Hand über dem Kopf in der Verlängerung des Rumpfes).
         for ((id, load) in listOf("side_bend_45" to Prop.NONE, "side_bend_45_plate" to Prop.PLATE, "side_bend_45_db" to Prop.DUMBBELL)) {
-            val hip = p(50, 39)
-            val tA = 25f; val tB = -56f
+            val hip = p(50, 34)
+            val tA = 10f; val tB = -56f
             val inv = 0.70710678f
             val d = p(-inv, inv) // vom Hüftgelenk zu den Füßen
             val n = p(inv, inv)  // senkrecht dazu, zur Bankseite
@@ -435,7 +435,7 @@ internal object FreeMotions {
                 return when (load) {
                     // Scheibe an die Brust gedrückt
                     Prop.PLATE -> p(hip.x + u.x * 14f, hip.y + u.y * 14f)
-                    // Arm gestreckt über dem Kopf, knapp neben dem Rumpfachse
+                    // (Arme werden in drawSideLying gezeichnet: oberer Arm am Körper, unterer hängt mit der Hantel nach unten)
                     Prop.DUMBBELL -> p(s0.x + u.x * 21.5f + u.y * 4f, s0.y + u.y * 21.5f - u.x * 4f)
                     // Ohne Gewicht: Hände vor der Brust verschränkt
                     else -> p(hip.x + u.x * 15f, hip.y + u.y * 15f)

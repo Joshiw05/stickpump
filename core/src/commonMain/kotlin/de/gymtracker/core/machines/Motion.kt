@@ -531,6 +531,8 @@ object MotionEngine {
     private fun alternatingArms(spec: MotionSpec) = spec.limbMode == LimbMode.ALTERNATING && spec.limbForMode == Limb.ARM
 
     private fun drawProp(out: MutableList<DrawItem>, spec: MotionSpec, pose: Pose) {
+        // Seitlich liegend mit Kurzhantel: die Hantel wird an der unteren Hand gezeichnet (drawSideLying).
+        if (spec.sideLying && spec.prop == Prop.DUMBBELL) return
         val hands = when {
             spec.view == MotionView.FRONT && singleArm(spec) -> listOf(pose.hand)
             spec.view == MotionView.FRONT -> listOf(pose.hand, Pt(2 * pose.hip.x - pose.farHand.x, pose.farHand.y))
@@ -660,13 +662,21 @@ object MotionEngine {
         val gap = if (spec.prop == Prop.DUMBBELL) 0f else 3.2f
         val cross = spec.prop == Prop.NONE
         for ((sh, side) in listOf(sl to 1f, sr to -1f)) {
-            val target = at(c, w, side * gap * (if (cross) -1f else 1f))
+            val target = if (spec.prop == Prop.DUMBBELL) {
+                // Kurzhantel: oberer Arm liegt am Körper an (Hand an der Hüfte), unterer Arm hängt gestreckt mit der Hantel nach unten.
+                if (side > 0) at(p.hip, w, 6f) else Pt(sh.x, sh.y + UPPER_ARM + FOREARM)
+            } else at(c, w, side * gap * (if (cross) -1f else 1f))
             val a = ik(sh, target, UPPER_ARM, FOREARM, 1); val b = ik(sh, target, UPPER_ARM, FOREARM, -1)
             val dot = { e: Pt -> (e.x - sh.x) * w.x * side + (e.y - sh.y) * w.y * side }
             val (elbow, hand) = if (dot(a.first) >= dot(b.first)) a else b
             val role = if (side > 0) DrawRole.BODY else DrawRole.BODY_FAR
             seg(sh, elbow, 3.2f, role); seg(elbow, hand, 2.9f, role)
             out += DrawItem.Dot(hand.x, hand.y, 1.7f, role)
+            if (spec.prop == Prop.DUMBBELL && side < 0) {
+                out += DrawItem.Seg(hand.x - 2.6f, hand.y, hand.x + 2.6f, hand.y, 1.0f, DrawRole.MACHINE_MOVING)
+                out += DrawItem.Dot(hand.x - 2.8f, hand.y, 1.9f, DrawRole.MACHINE_MOVING)
+                out += DrawItem.Dot(hand.x + 2.8f, hand.y, 1.9f, DrawRole.MACHINE_MOVING)
+            }
         }
     }
 
