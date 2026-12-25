@@ -279,7 +279,11 @@ internal object MachineMotions {
             val seatOnly = cp.shapes.filter { minOf(it.y1, it.y2) > 12f && it.follow == Follow.NONE }
             l += cp.copy(
                 id = "chest_press_dual", handA = a, handB = b, handMid = p(2 * m.x - (a.x + b.x) / 2f, 2 * m.y - (a.y + b.y) / 2f),
-                shapes = seatOnly + listOf(dot(pivot.x, pivot.y, 2.2f), link(pivot.x, pivot.y, Follow.HAND, 2.0), dot(a.x, a.y, 2.0f, Follow.HAND)),
+                shapes = seatOnly + listOf(
+                    dot(pivot.x, pivot.y, 2.2f), link(pivot.x, pivot.y, Follow.HAND, 2.0), dot(a.x, a.y, 2.0f, Follow.HAND),
+                    line(pivot.x, pivot.y, 28f, pivot.y - 1f, 2.0),
+                ),
+                stackX = 21f, stackRope = p(28, pivot.y - 1f),
             )
         }
         // 3036 Dip Machine: der Hebel ist hinter der Lehne gelagert und führt seitlich nach vorn zu den Griffen neben der Hüfte;
@@ -293,7 +297,11 @@ internal object MachineMotions {
             val seatOnly = dp.shapes.filter { it.follow == Follow.NONE }
             l += dp.copy(
                 id = "dip_rear", handMid = p(2 * m.x - (a.x + b.x) / 2f, 2 * m.y - (a.y + b.y) / 2f),
-                shapes = seatOnly + listOf(dot(pivot.x, pivot.y, 2.2f), link(pivot.x, pivot.y, Follow.HAND, 2.0), dot(a.x, a.y, 2.0f, Follow.HAND)),
+                shapes = seatOnly + listOf(
+                    dot(pivot.x, pivot.y, 2.2f), link(pivot.x, pivot.y, Follow.HAND, 2.0), dot(a.x, a.y, 2.0f, Follow.HAND),
+                    line(pivot.x, pivot.y, 27f, pivot.y, 2.0),
+                ),
+                stackX = 20f, stackRope = p(27, pivot.y),
             )
         }
         // 3005 Gluteus Kick Radial: stehend, Brust am Polster, Hebelpolster hinter dem Oberschenkel, Drehpunkt auf Hüfthöhe.
@@ -407,8 +415,14 @@ internal object MachineMotions {
             // Plate-Loaded RPL-5301A: gleiche Bewegung, Gewichtsscheiben am hinteren Ende des Hebelarms statt Gewichtsturm.
             val rc = l.last()
             l += rc.copy(
-                id = "hoist_chest_press_plate",
-                shapes = rc.shapes + listOf(line(6f, 6f, 18f, 6f, 2.2), dot(14f, 6f, 5.2f), dot(8.5f, 6f, 4.2f)),
+                id = "hoist_chest_press_plate", stackX = null,
+                // Turm hinten, Pressarme oben am Turm gelagert (Bogen nach vorn zu den Griffen), Scheiben unten am hinteren Rahmen
+                shapes = rc.shapes.filter { it.follow != Follow.HAND } + listOf(
+                    line(24f, 66f, 22f, 10f, 2.4), line(22f, 10f, 30f, 8f, 2.0), dot(30f, 8f, 2.2f),
+                    link(30f, 8f, Follow.HAND, 2.0), dot(30f, 8f, 1.2f),
+                    line(10f, 64f, 40f, 66f, 2.2), dot(13f, 58f, 6.2f), dot(13f, 58f, 1.2f), dot(22f, 59f, 5.6f), dot(22f, 59f, 1.2f),
+                    dot(10f, 44f, 6.2f), dot(10f, 44f, 1.2f),
+                ),
             )
         }
         // Schulterpresse RS-2501: rückwärts schaukelnd, Griffe enden über der Rumpfmitte.
