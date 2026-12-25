@@ -151,6 +151,8 @@ P.update({
    ["Bäuchlings auflegen, Knie an der Drehachse.", "Knöchel unter die Rollen, Griffe fassen.", "Fersen zum Gesäß beugen, der Oberkörper taucht mit ab.", "Langsam strecken."]),
  "hoist_rotary_calf": ("Seated_Calf_Raise", ["CALVES"], [], "ISOLATION", "PUSH",
    ["Sitz auf die Beinlänge einstellen, Ballen auf die Platten.", "Beine fast gestreckt.", "Platten mit den Ballen wegdrücken.", "Langsam zurück in die Dehnung."]),
+ "hoist_calf_seated_plate": ("Seated_Calf_Raise", ["CALVES"], [], "ISOLATION", "PUSH",
+   ["Setz dich, das Polster liegt knapp über den Knien auf den Oberschenkeln, Griffe fassen.", "Ballen auf die Fußplatte, Fersen tief sinken lassen (Dehnung).", "Auf die Zehenspitzen drücken, das Polster hebt Hebel und Scheibe.", "Oben kurz halten, kontrolliert zurück."]),
  "hoist_abdominals": ("Ab_Crunch_Machine", ["ABS"], [], "ISOLATION", "PULL",
    ["Rücken an die Lehne, Füße hinter die Rollen.", "Griffe über dem Kopf fassen.", "Griffe nach unten ziehen und die Knie anheben.", "Kontrolliert zurück."]),
 })
@@ -204,6 +206,7 @@ for model, name, pat in [("PL-4W","4-Way Neck","neck"),("PL-TBR-01","T-Bar Row",
     M.append(m(HS, "Plate-Loaded", "PLATE", name, pat, model, id_model=""))
 # Hoist ROC-IT Plate Loaded (Modell laut hoistfitness.com und Typenschild)
 M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Chest Press", "hoist_chest_press_plate", "RPL-5301A"))
+M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Seated Calf Raise", "hoist_calf_seated_plate", "RPL-5363"))
 # Gym80 Sygnum (Weight Stack) – Nummern laut gym80.de
 for model, name, pat in [
  ("3001","Leg Extension","leg_ext"),("3002","Lying Leg Curl","leg_curl_lying"),("3003","Seated Leg Curl","leg_curl_seated"),
