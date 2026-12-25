@@ -53,11 +53,11 @@ class PhotoTestActivity : ComponentActivity() {
     private val modelFile by lazy { File(filesDir, "model.litertlm") }
     private var engine: Engine? = null
 
-    private val prompt = "Du siehst das Foto einer Mahlzeit. Nenne jedes erkennbare Lebensmittel als allgemeinen deutschen Namen, " +
-        "wie in einer Nährwerttabelle, und gib an, ob es gekocht, gebraten oder roh ist (z. B. \"Rotkohl, gekocht\", \"Kartoffelklöße, gekocht\", \"Rindfleisch, geschmort\"). " +
-        "Vergiss nichts: auch Soße, Beilagen, Salat, Brot und sichtbares Fett gehören in die Liste. " +
-        "Gib bei Dingen, die man zählen kann (Klöße, Eier, Brötchen, Scheiben), die Anzahl an (sonst 0), und schätze die Menge in Gramm. " +
-        "Antworte nur als JSON-Liste ohne weiteren Text: [{\"name\":\"...\",\"anzahl\":Zahl,\"gramm\":Zahl}]."
+    private val prompt = "Du siehst das Foto einer Mahlzeit. Nenne nur die Lebensmittel, die du auf dem Teller als eigene Teile siehst, " +
+        "mit allgemeinem deutschen Namen und Zubereitung (z. B. \"Brokkoli, gekocht\"). " +
+        "Nenne keine Zutaten, die in einem anderen Teil stecken, und keine Hinweise in Klammern. Vergiss keine Beilage und keine Soße. " +
+        "Gib bei Zählbarem die Anzahl an (sonst 0) und schätze die Menge in Gramm. " +
+        "Antworte nur mit einer kurzen JSON-Liste: [{\"name\":\"...\",\"anzahl\":0,\"gramm\":0}]."
 
     private class Detected(val name: String, val count: Int, val grams: Int)
 
@@ -73,7 +73,7 @@ class PhotoTestActivity : ComponentActivity() {
         val arr = JSONArray(answer.substring(start, end + 1))
         return (0 until arr.length()).mapNotNull { i ->
             val o = arr.optJSONObject(i) ?: return@mapNotNull null
-            val n = o.optString("name").trim(); if (n.isEmpty()) null
+            val n = o.optString("name").replace(Regex("\\s*\\([^)]*\\)"), "").trim(); if (n.isEmpty()) null
             else Detected(n, o.optInt("anzahl", 0).coerceIn(0, 50), o.optDouble("gramm", 100.0).toInt().coerceIn(5, 2000))
         }
     }
@@ -86,13 +86,13 @@ class PhotoTestActivity : ComponentActivity() {
         return (if (cooked.any { it in n }) 0 else 1) + (if (" roh" in n || n.endsWith("roh") || "frisch" in n) 2 else 0)
     }
 
+    /** Nur Treffer ohne Marke und mit dem Hauptwort des Namens. Alles andere bleibt "Nicht gefunden". */
     private suspend fun lookup(name: String): FoodItem? {
         val repo = (application as GymTrackerApp).graph.foods
-        val hits = repo.search(name, 20).ifEmpty {
-            // Dann nur das erste Wort (z. B. "Rindfleisch, gebraten" -> "Rindfleisch").
-            name.split(' ', ',').firstOrNull()?.let { repo.search(it, 20) }.orEmpty()
-        }
-        return hits.minByOrNull { rank(it) }  // minByOrNull behält bei Gleichstand die bessere Reihenfolge der Suche
+        val key = name.split(' ', ',').firstOrNull { it.length >= 3 }?.lowercase()?.take(5) ?: return null
+        fun good(l: List<FoodItem>) = l.filter { it.brand.isBlank() && key in it.name.lowercase() }
+        val hits = good(repo.search(name, 30)).ifEmpty { good(repo.search(key, 30)) }
+        return hits.minByOrNull { rank(it) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -213,8 +213,9 @@ class PhotoTestActivity : ComponentActivity() {
                                 Text(if (n != null) "${n.kcal.toInt()} kcal · ${n.proteinG.toInt()} g Eiweiß" else "Tippen und in der Datenbank suchen", style = MaterialTheme.typography.bodySmall)
                             }
                             OutlinedButton(onClick = { e.grams = (e.grams - 10).coerceAtLeast(10) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(40.dp)) { Text("−") }
-                            Text("${e.grams} g", Modifier.width(64.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            Text("${e.grams} g", Modifier.width(56.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                             OutlinedButton(onClick = { e.grams += 10 }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(40.dp)) { Text("+") }
+                            TextButton(onClick = { entries.remove(e) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(40.dp)) { Text("✕") }
                         }
                         HorizontalDivider()
                     }
