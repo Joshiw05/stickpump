@@ -94,5 +94,5 @@ Die Übungen `SP_Side_Bend_45…` und `SP_Dragon_Flag…` haben frei selbst gesc
 - Modell Gemma 4 E4B in der Fassung `litert-community/gemma-4-E4B-it-litert-lm` (Hugging Face), Apache-2.0. Wird auf dem Handy geladen, liegt nicht im Repo.
 - LiteRT-LM (`com.google.ai.edge.litertlm:litertlm-android`), Google, Apache-2.0.
 - `app/src/phototest/assets/food_alias.tsv`: eigene Tabelle (Alltagsname, Eintrag im BLS 4.0, Stück- und Portionsgewicht). Die Gewichte sind eigene Schätzwerte.
-  Die Kennungen verweisen auf den Bundeslebensmittelschlüssel (CC BY 4.0, siehe oben).
+  Die Kennungen verweisen auf den Bundeslebensmittelschlüssel (CC BY 4.0, siehe oben), bei Pizzen auf Open Food Facts (ODbL, siehe oben).
 - Testfotos für die Messung, nicht im Repo: Nutrition5k (Google, CC BY 4.0), Flavoria (CC BY 4.0), January Food Benchmark (CC BY 4.0, Code MIT).

@@ -6,7 +6,7 @@ App-ID `de.stickpump.app.phototest`, läuft neben Stickpump mit eigenen Daten.
 ## Ablauf
 1. Foto wählen, freiwilliger Hinweis (Gericht, Größe, Gewicht), dann auswerten.
 2. Gemma 4 E4B (Apache-2.0, ca. 3,7 GB, LiteRT-LM, CPU) nennt Lebensmittel und Gramm (`PhotoPrompt.kt`). Es liefert keine Nährwerte.
-3. `FoodMatch.kt` ordnet die Namen über `food_alias.tsv` den BLS-Einträgen zu. Die Nährwerte kommen aus der Stickpump-Datenbank.
+3. `FoodMatch.kt` ordnet die Namen über `food_alias.tsv` den BLS-Einträgen zu. Pizzen zeigen auf typische Handelsprodukte, weil die BLS-Rezepte deutlich weniger Kohlenhydrate und mehr Fett haben (Salami: 16 g und 16 g je 100 g, Median von 168 Produkten: 28 g und 9 g). Die Nährwerte kommen aus der Stickpump-Datenbank.
    Es zählt das Gericht, nie der Belag („Sucuk Pizza“ ist eine Pizza). Gibt es nur einen ähnlichen Eintrag, zeigt die App „Ersatz für …“.
 4. Der Nutzer korrigiert Lebensmittel und Menge. Ausgetauschte Lebensmittel merkt sich die App je Name, nur auf dem Handy.
 

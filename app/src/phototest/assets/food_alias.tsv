@@ -240,17 +240,17 @@ falafel im brot|falafel dürüm|falafeldürüm|falafel sandwich|falafel wrap|fal
 wrap|hähnchen wrap|hähnchenwrap|chicken wrap|wrap mit hähnchen|wraps|gefüllter wrap|caesar wrap	100074328468086	220	220
 burrito|burritos|enchilada|enchiladas|burrito mit hackfleisch|chimichanga	100072394995456	250	250
 vegetarischer burrito|veggie burrito|bohnen burrito|vegetarischer wrap|gemüse wrap|gemüsewrap	100072394995492	250	250
-pizza|pizza margherita|margherita|käsepizza|pizza margarita|pizza mit käse|pizzastück|pizza mit tomaten und mozzarella|stück pizza|tiefkühlpizza|pizzaschnitte|pizza mozzarella|pizza caprese|pizza mit rucola	100072379785711	100	350
-pizza salami|salamipizza|pizza mit salami|pizza salame|pizza pepperoni|pepperoni pizza|pizza diavolo|pizza diavola|peperoni pizza|pizza peperoni	100072379880319	100	350
-pizza prosciutto|schinkenpizza|pizza schinken|pizza mit schinken|pizza mit parmaschinken	100072379790822	100	350
-pizza funghi|pizza al funghi|pilzpizza|pizza mit pilzen|pizza mit champignons|champignonpizza	100072379787007	100	350
-pizza hawaii|pizza hawai|hawaii pizza|pizza mit ananas|hawaiipizza	100072395042148	100	350
-pizza spezial|pizza speciale|pizza mit schinken und salami|calzone|pizza calzone|pizza mit hackfleisch	100072395042184	100	350
-pizza tonno|thunfischpizza|pizza mit thunfisch|pizza thunfisch	100072379928271	100	350
-pizza quattro formaggi|vier käse pizza|pizza vier käse|käse pizza	100072379788303	100	350
-pizza quattro stagioni|pizza vier jahreszeiten|pizza capricciosa	100072379881615	100	350
-pizza frutti di mare|pizza mit meeresfrüchten|pizza marinara	100072379929567	100	350
-gemüsepizza|pizza mit gemüse|pizza vegetaria|pizza vegetariana|vegetarische pizza|vollkornpizza|pizza verdura|pizza mit spinat	100072379740278	100	350
+pizza|pizza margherita|margherita|käsepizza|pizza margarita|pizza mit käse|pizzastück|pizza mit tomaten und mozzarella|stück pizza|tiefkühlpizza|pizzaschnitte|pizza mozzarella|pizza caprese|pizza mit rucola	4104420244160	100	350
+pizza salami|salamipizza|pizza mit salami|pizza salame|pizza pepperoni|pepperoni pizza|pizza diavolo|pizza diavola|peperoni pizza|pizza peperoni	4305720013122	100	350
+pizza prosciutto|schinkenpizza|pizza schinken|pizza mit schinken|pizza mit parmaschinken	4061458048194	100	350
+pizza funghi|pizza al funghi|pilzpizza|pizza mit pilzen|pizza mit champignons|champignonpizza	4061463647481	100	350
+pizza hawaii|pizza hawai|hawaii pizza|pizza mit ananas|hawaiipizza	4047247029421	100	350
+pizza spezial|pizza speciale|pizza mit schinken und salami|calzone|pizza calzone|pizza mit hackfleisch	4337256591737	100	350
+pizza tonno|thunfischpizza|pizza mit thunfisch|pizza thunfisch	4337256168663	100	350
+pizza quattro formaggi|vier käse pizza|pizza vier käse|käse pizza	4337256336345	100	350
+pizza quattro stagioni|pizza vier jahreszeiten|pizza capricciosa	4260342990940	100	350
+pizza frutti di mare|pizza mit meeresfrüchten|pizza marinara	4305720077469	100	350
+gemüsepizza|pizza mit gemüse|pizza vegetaria|pizza vegetariana|vegetarische pizza|vollkornpizza|pizza verdura	4026813330215	100	350
 pizza napoli|pizza mit sardellen	100072379789707	100	350
 flammkuchen|flammkuchen elsässer art|elsässer flammkuchen|flammkuchen mit speck|flammkuchen mit speck und zwiebeln|tarte flamb e	100072383243366	0	250
 vegetarischer flammkuchen|flammkuchen mit gemüse|flammkuchen mit käse|flammkuchen mit ziegenkäse	100072395042112	0	250
@@ -1330,3 +1330,4 @@ tofu würfel|räuchertofuwürfel|tofustücke	100037499153690	8	120
 schinkenwürfel|kochschinkenwürfel	100069902445602	1	30
 eihälfte|eihälften|eierhälften|halbes ei|ei halbiert|halbiertes ei|halbierte eier	100074440585154	28	55
 eierscheiben|eischeiben|eierscheibe	100030537146558	7	30
+pizza spinaci|spinatpizza|pizza mit spinat|pizza spinat	4061458048149	100	350

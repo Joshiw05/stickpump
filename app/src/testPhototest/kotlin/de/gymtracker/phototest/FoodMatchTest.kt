@@ -26,7 +26,7 @@ class FoodMatchTest {
     @Test fun nonsenseIsNotFound() { assertNull(FoodMatch.find("Dunkles Etwas", aliases)); assertNull(FoodMatch.find("", aliases)) }
     @Test fun tableIsWellFormed() {
         assertTrue(lines.filter { it.isNotEmpty() }.all { it.split('\t').size == 4 })
-        assertTrue(aliases.values.all { it.foodId >= 100_000_000_000_000L && it.portionG in 1..1500 && it.pieceG in 0..1500 })
+        assertTrue(aliases.values.all { it.foodId > 0 && it.portionG in 1..1500 && it.pieceG in 0..1500 })
         assertTrue(aliases.keys.all { it == FoodMatch.normalize(it) })
     }
 
