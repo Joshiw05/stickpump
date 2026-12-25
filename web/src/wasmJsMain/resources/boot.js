@@ -87,17 +87,21 @@ if (view) {
   next.textContent = tr('Weiter', 'Next');
   const keep = (e) => e.preventDefault();
   for (const type of ['pointerdown', 'mousedown', 'touchstart']) next.addEventListener(type, keep, { passive: false });
-  next.addEventListener('click', () => {
-    const field = document.activeElement;
-    if (!field?.matches?.('input')) return;
-    for (const type of ['keydown', 'keyup']) field.dispatchEvent(new KeyboardEvent(type, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+  // Ein preventDefault auf touchstart unterdrückt den Klick, darum zählt das Loslassen.
+  next.addEventListener('pointerup', () => {
+    const field = focused();
+    if (!field?.matches?.('[inputmode]')) return;
+    for (const type of ['keydown', 'keyup']) field.dispatchEvent(new KeyboardEvent(type, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, composed: true, cancelable: true }));
   });
   document.body.append(next);
   const barHeight = 52;
+  /** Das Eingabefeld von Compose ist ein <span contenteditable> in einem Shadow-DOM, `document.activeElement` liefert nur den Rahmen. */
+  const focused = () => { let a = document.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement; return a; };
+  const numeric = () => focused()?.matches?.('[inputmode=numeric], [inputmode=decimal]');
   const fit = () => {
     const keyboard = window.innerHeight - view.height > 120;
     app.classList.toggle('keyboard', keyboard);
-    const editing = keyboard && document.activeElement?.matches?.('input[inputmode=numeric], input[inputmode=decimal]');
+    const editing = keyboard && numeric();
     const height = view.height - (editing ? accessory + (ios ? barHeight : 0) : 0);
     next.hidden = !(ios && editing);
     next.style.bottom = `${window.innerHeight - view.offsetTop - view.height + accessory + 6}px`;
