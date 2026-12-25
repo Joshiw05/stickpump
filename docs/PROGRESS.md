@@ -1009,4 +1009,4 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Beim Webspace muss die neue `.htaccess` aus dem ZIP mit hoch. Nie auf einem Gerät gelaufen.
 
 ## Volumen-Richtwerte: vordere Schulter u. a. (Dezember 2026)
-- Vordere Schulter, Nacken, Gesäß, Adduktoren und Abduktoren hatten MEV 0, ein einzelner Nebenmuskel-Satz (z. B. 2 Sätze Brustpresse x 0,5) galt sofort als "Aufbau". Neue MEV: 3, 2, 4, 3, 3 Sätze. Eigene Werte in den Einstellungen bleiben unberührt.
+- Vordere Schulter, Nacken, Gesäß, Adduktoren und Abduktoren hatten MEV 0, ein einzelner Nebenmuskel-Satz (z. B. 2 Sätze Brustpresse x 0,5) galt sofort als "Aufbau". Neue MEV: 2, 2, 4, 3, 3 Sätze (Quelle und Einordnung siehe DATA_SOURCES.md). Eigene Werte in den Einstellungen bleiben unberührt.

@@ -91,7 +91,7 @@ data class VolumeLandmarks(val mv: Double, val mev: Double, val mav: Double, val
             Muscle.UPPER_BACK to VolumeLandmarks(6.0, 8.0, 14.0, 22.0),
             Muscle.TRAPS to VolumeLandmarks(0.0, 2.0, 8.0, 16.0),
             Muscle.LOWER_BACK to VolumeLandmarks(0.0, 2.0, 6.0, 10.0),
-            Muscle.FRONT_DELTS to VolumeLandmarks(0.0, 3.0, 8.0, 12.0),
+            Muscle.FRONT_DELTS to VolumeLandmarks(0.0, 2.0, 8.0, 12.0),
             Muscle.SIDE_DELTS to VolumeLandmarks(0.0, 8.0, 16.0, 26.0),
             Muscle.REAR_DELTS to VolumeLandmarks(0.0, 6.0, 14.0, 24.0),
             Muscle.NECK to VolumeLandmarks(0.0, 2.0, 4.0, 10.0),
