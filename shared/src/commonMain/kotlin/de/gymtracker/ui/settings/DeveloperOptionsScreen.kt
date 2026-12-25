@@ -41,24 +41,8 @@ import de.gymtracker.ui.common.appViewModel
 @Composable
 fun DeveloperOptionsScreen(onBack: () -> Unit, viewModel: SupportViewModel = appViewModel()) {
     val contributor by viewModel.contributor.collectAsState()
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(tr("Entwickleroptionen", "Developer options")) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Zurück", "Back")) } },
-            )
-        },
-    ) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                tr("Mitwirkenden-Schlüssel", "Contributor key"),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.semantics { heading() },
-            )
+    SettingsPage(tr("Entwickleroptionen", "Developer options"), onBack) {
+        SettingsCard(tr("Mitwirkenden-Schlüssel", "Contributor key")) {
             if (SupportConfig.CONTRIBUTOR_PUBLIC_KEY.isBlank()) {
                 Text(
                     tr("In dieser Version ist noch kein öffentlicher Schlüssel hinterlegt, Schlüssel lassen sich deshalb nicht prüfen.", "This version has no public key yet, so keys cannot be checked."),
@@ -68,11 +52,11 @@ fun DeveloperOptionsScreen(onBack: () -> Unit, viewModel: SupportViewModel = app
             } else {
                 ContributorSection(viewModel, contributor)
             }
-            OutlinedButton(
-                onClick = { viewModel.setDeveloperOptions(false); onBack() },
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            ) { Text(tr("Entwickleroptionen ausblenden", "Hide developer options")) }
         }
+        OutlinedButton(
+            onClick = { viewModel.setDeveloperOptions(false); onBack() },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(tr("Entwickleroptionen ausblenden", "Hide developer options")) }
     }
 }
 
@@ -81,14 +65,12 @@ private fun ContributorSection(viewModel: SupportViewModel, contributor: String?
     var text by remember { mutableStateOf("") }
     var wrong by remember { mutableStateOf(false) }
     if (contributor != null) {
-        AppCard(Modifier.fillMaxWidth()) {
-            Text(tr("Schlüssel gültig: $contributor", "Key valid: $contributor"), style = MaterialTheme.typography.titleMedium)
-            Text(
-                tr("Der Spendenhinweis auf dem Dashboard ist ausgeschaltet.", "The donation hint on the dashboard is switched off."),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Text(tr("Schlüssel gültig: $contributor", "Key valid: $contributor"), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            tr("Der Spendenhinweis auf dem Dashboard ist ausgeschaltet.", "The donation hint on the dashboard is switched off."),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         OutlinedButton(onClick = { viewModel.clearKey() }, modifier = Modifier.fillMaxWidth()) { Text(tr("Schlüssel entfernen", "Remove key")) }
     } else {
         Text(

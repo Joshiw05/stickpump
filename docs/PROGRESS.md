@@ -986,3 +986,8 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 
 ## iosApp entfernt
 - Der Ordner `iosApp/` (Xcode-Hülle, wird seit 5.0 nicht mehr ausgeliefert) ist gelöscht, im Git-Verlauf bleibt er. Der handgestartete iOS-Job in `ci.yml` führt nur noch die iOS-Tests des gemeinsamen Codes aus.
+
+## Einstellungen: restliche Seiten im Kartenmuster (Dezember 2026)
+- Support, Lizenzen, Version und Patchnotes (mit Update- und Signierungs-Karte), Volumen-Richtwerte, Gym-Profile und Entwickleroptionen nutzen jetzt `SettingsPage`, `SettingsCard` bzw. `AppCard`.
+- Daten und Sicherung: "Wiederherstellen" brach mitten im Wort um, die Tasten stehen jetzt in einer `FlowRow`.
+- `SettingsPagesRenderTest` rendert Hub und alle Workout-Unterseiten nach `app/build/ui-previews/settings-*.png`.

@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.appViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,8 +72,8 @@ fun GymsScreen(
             }
             items(profiles, key = { it.profile.id }) { g ->
 Box(Modifier.animateItem()) {
-                Card(Modifier.fillMaxWidth().clickable { onOpen(g.profile.id) }) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                AppCard(Modifier.fillMaxWidth(), onClick = { onOpen(g.profile.id) }) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(g.profile.name, style = MaterialTheme.typography.titleMedium)
                         Text(
                             tr("${g.profile.equipment.size} Equipment-Arten · ${g.stacks.size} Gewichtsstapel", "${g.profile.equipment.size} equipment types · ${g.stacks.size} weight stacks"),

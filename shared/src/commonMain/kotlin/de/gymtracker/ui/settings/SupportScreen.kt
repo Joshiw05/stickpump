@@ -46,33 +46,19 @@ import de.gymtracker.ui.common.rememberOpenLink
 @Composable
 fun SupportScreen(onBack: () -> Unit, viewModel: SupportViewModel = appViewModel()) {
     val openLink = rememberOpenLink()
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(tr("Entwickler unterstützen", "Support the developer")) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Zurück", "Back")) } },
-            )
-        },
-    ) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+    SettingsPage(tr("Entwickler unterstützen", "Support the developer"), onBack) {
+        SettingsCard(
+            tr("Stickpump bleibt kostenlos", "Stickpump stays free"),
+            tr(
+                "Stickpump wird von einer einzelnen Person gebaut, ohne Werbung, ohne Konto und ohne Datensammlung. Wenn dir die App beim Training hilft, freue ich mich über eine freiwillige Unterstützung. Dafür gibt es nichts extra: Alle Funktionen sind für alle da.",
+                "Stickpump is built by a single person, with no ads, no account and no data collection. If the app helps your training, I'd be glad about a voluntary contribution. It unlocks nothing: every feature is available to everyone.",
+            ),
         ) {
-            Text(
-                tr("Stickpump bleibt kostenlos", "Stickpump stays free"),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                tr(
-                    "Stickpump wird von einer einzelnen Person gebaut, ohne Werbung, ohne Konto und ohne Datensammlung. Wenn dir die App beim Training hilft, freue ich mich über eine freiwillige Unterstützung. Dafür gibt es nichts extra: Alle Funktionen sind für alle da.",
-                    "Stickpump is built by a single person, with no ads, no account and no data collection. If the app helps your training, I'd be glad about a voluntary contribution. It unlocks nothing: every feature is available to everyone.",
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-            )
             Button(onClick = { openLink(SupportConfig.SUPPORT_URL) }, modifier = Modifier.fillMaxWidth()) {
                 Text(tr("Freiwillig unterstützen", "Support voluntarily"))
             }
+        }
+        SettingsCard(tr("Gut zu wissen", "Good to know")) {
             Text(
                 tr(
                     "Der Betrag ist frei wählbar und wird im Browser eingegeben. Das ist keine Spende im steuerlichen Sinn, es gibt keine Spendenquittung. Kein Beitrag? Auch gut: Weitersagen oder einen Fehler melden hilft genauso.",
