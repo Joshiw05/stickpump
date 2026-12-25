@@ -969,7 +969,6 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Sicherung, CSV, Plan, Foto und Video nutzen dieselbe Funktion (`rememberPick`). Sie zeigt das Einlesen an und meldet jeden Fehler, auch Fotos und Videos, die vorher still scheiterten.
 - Eine Sicherung, die der Browser nicht ablegen kann, heißt nicht mehr "beschädigt".
 - Android: nur der Text "Wird verarbeitet …" unter "Daten und Sicherung" (versionCode 46).
-<<<<<<< HEAD
 - Auf dem iPhone bestätigt (24.12.2026): Das Einlesen der Sicherung klappt mit 5.1.3. CSV, Plan, Foto und Video sind dort nicht geprüft.
 - Den Neustart nach dem Einlesen prüft in den eigenen Tests nur Chromium, dem WebKitGTK fehlt der dauerhafte Speicher.
 
@@ -977,15 +976,10 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Vermittler: Reihenfolge der Limits angepasst (eng zuerst, global zuletzt). Neue Datei `share-food.php` muss auf den Webspace.
 - CI: Actions per Commit-Hash fixiert, Release nur bei grünen Tests.
 - Web-App: HSTS-Header in `web/server/htaccess` (neue `.htaccess` auf app.stickpump.de hochladen).
-=======
-- Nicht auf einem iPhone geprüft. Den Neustart nach dem Einlesen prüft nur Chromium, dem WebKitGTK fehlt der dauerhafte Speicher.
-
->>>>>>> d3ead09fb6db9ad689c6b76022264938a3c4a0e7
 ## Schrittziel auf der Schritte-Seite (CI-geprüft, nie auf Gerät)
 - Das "Tagesziel Schritte" steht jetzt als Karte auf der Schritte-Seite (unter den Kennzahlen) und nicht mehr im Health-Abschnitt der Einstellungen. In der Einrichtung beim ersten Start bleibt die Frage.
 - Offen (Joshua entscheidet): Der Health-Connect-Block steht auch unten auf "Daten und Sicherung" und zusätzlich auf der eigenen Seite "Health Connect".
 - Alle Einstellungs-Unterseiten (Allgemein und Einheit, Training und Timer, Volumen, Daten und Sicherung, Health Connect) zeigen ihre Punkte als Karten mit Titel, kurzer Zeile und eigenen Knöpfen (`SettingsCard`, `SwitchRow`), überall 12 dp Abstand, gekürzte Texte (Vorschau von Joshua freigegeben). Funktionen unverändert.
-<<<<<<< HEAD
 
 ## Bau: Spiegel für Maven Central (24.12.2026)
 - Maven Central wies die CI mehrfach mit 429 ab. Vor `mavenCentral()` steht jetzt Googles Spiegel (`maven-central.storage-download.googleapis.com`), in beiden Gradle-Bauten. Was dort fehlt, kommt weiter vom Original. Mit leerem Gradle-Speicher geprüft.
@@ -1001,12 +995,26 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Support, Lizenzen, Version und Patchnotes (mit Update- und Signierungs-Karte), Volumen-Richtwerte, Gym-Profile und Entwickleroptionen nutzen jetzt `SettingsPage`, `SettingsCard` bzw. `AppCard`.
 - Daten und Sicherung: "Wiederherstellen" brach mitten im Wort um, die Tasten stehen jetzt in einer `FlowRow`.
 - `SettingsPagesRenderTest` rendert Hub und alle Workout-Unterseiten nach `app/build/ui-previews/settings-*.png`.
-=======
->>>>>>> d3ead09fb6db9ad689c6b76022264938a3c4a0e7
 
 ## 5.2.0: Einstellungen im neuen Design (Dezember 2026)
 - Enthält PR 62 und 67 (alle Einstellungsseiten als Karten, Schrittziel auf der Schritte-Seite), 64 (Härtung, HSTS), 65 (iosApp entfernt), 66 (Demo). versionCode 47.
 - Beim Webspace muss die neue `.htaccess` aus dem ZIP mit hoch. Nie auf einem Gerät gelaufen.
+
+## Phase A und B nach der Ideenliste (25.12.2026, noch nicht veröffentlicht, nie auf einem Gerät gelaufen)
+Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, dazu Portionen mit + und − und eigene Videos in der Sicherung. Nicht übernommen: A3 (Zucker, Ballaststoffe, Salz als Tagessumme), B9 (VoiceOver), B11 (Prüfung auf dem iPhone).
+- **Tag kopieren (A1):** `NutritionRepository.copyDay` kopiert die Einträge ausgewählter Mahlzeiten vom Vortag. Nur leere Mahlzeiten werden gefüllt (`TodayState.copyable`), gefüllte bleiben unberührt, es entstehen keine Doppelten. Knopf „Vom Vortag übernehmen (n)“ je leerer Mahlzeit und ⋮-Menü oben. „Rückgängig“ löscht genau die neuen IDs.
+- **Scan unbekannt (A2):** Das Anlegen nach dem Scan gab es schon (Nachfrage „Selbst anlegen“, Barcode vorbelegt). Neu ist die Frage nach dem Teilen, wenn der Barcode weltweit eindeutig ist (`FoodShare.canShare`). Der Text sagt, dass Name, Hersteller, Barcode und Nährwerte (auf Wunsch ein Foto) an die öffentliche Datenbank Open Food Facts im Internet gehen. „Teilen ansehen“ öffnet die bestehende Vorschau (`ShareDialog`, jetzt `internal`), gesendet wird erst nach deren Bestätigung.
+- **Taschenlampe (A4):** Android: `TorchButton` in `BarcodeCamera` über `LifecycleCameraController.enableTorch`, nur bei Kamera mit Blitz. Web: `addTorchButton` in `platform.js`, nur wo `track.getCapabilities().torch` meldet. Auf dem iPhone-Safari meist nicht verfügbar.
+- **Mahlzeiten-Vorlagen (A5):** Datenbank Version 10 (`meal_template`, `meal_template_item`, Migration 9 auf 10, Hash von Version 9 in `BackupFormat`). „Als Vorlage speichern“ in der aufgeklappten Mahlzeit, Vorlagen stehen in der Suche über „Zuletzt gegessen“, Eintragen mit Faktor in halben Schritten (höchstens 10, Obergrenze 5 kg je Zutat bleibt). Name und Nährwerte werden kopiert wie bei Tagebucheinträgen. Löschen mit Bestätigung, schon eingetragene Mahlzeiten bleiben.
+- **Portionen (Wunsch Joshua):** `AmountContent(portionG)`: zweiter Regler, der um eine ganze Portion springt, wenn das Lebensmittel eine Portionsgröße hat. In der Mengenänderung eines Tagebucheintrags gibt es ihn nicht, weil der Eintrag die Portionsgröße nicht speichert.
+- **Eigene Videos in der Sicherung (Wunsch Joshua):** Die Übungen selbst waren schon in der Datenbank der Sicherung. Es fehlten die Videodateien. Format: `videos/<Name>` in der ZIP (Name nur Buchstaben, Ziffern, Punkt, Strich, höchstens 200 Videos, je 1 GB). Android: Gewählte Videos werden in `files/videos` kopiert und über den FileProvider (`content://<id>.updates/videos/<Name>`) geöffnet (`VideoFiles`). Ältere Verweise auf Dateien des Geräts werden beim nächsten Sichern kopiert (`adoptVideos`), ist die Datei nicht mehr lesbar, bleibt der Verweis. Beim Start löscht `deleteUnused` Kopien, die keine Übung nutzt. Beim Wiederherstellen werden die Videos neben die vorhandenen gelegt. Web: `readVideos` und `restoreVideos` in `platform.js` über den Cache-Speicher, die Adressen `video:<id>` bleiben gleich. iOS: nicht geändert, ignoriert Videos in Sicherungen.
+- **Update-Hinweis (B6, nur Web):** `boot.js` meldet eine fertig geladene neue Fassung (`stickpump-update`), `UpdateReadyCard` auf dem Dashboard (nicht im Training) mit „Jetzt neu starten“. Beim Start wechselt `switchVersion` weiter von allein.
+- **Speicherstatus (B7, nur Web):** `StorageStatus` unter „Daten und Sicherung“ nach `navigator.storage.persist()`. Bei „nicht geschützt“ mit Knopf „Jetzt sichern“.
+- **Systemtimer (B10, nur iPhone, Versuch):** Eintrag im Pausen-Menü, Anleitung und Start des Kurzbefehls „Stickpump Timer“ über `shortcuts://run-shortcut`. Ob das aus der installierten Web-App zuverlässig öffnet, ist offen. Der Kurzbefehl muss von Hand angelegt werden.
+- **`wasm-fix.js` (B12):** `build_pwa.py` warnt, wenn Compose von 1.13.0 abweicht (`WASM_FIX_CHECKED_COMPOSE`). Eintrag im Backlog.
+- **Tests:** `NutritionRepositoryTest` (Kopieren, Vorlagen, Grenzen, Löschen), `MigrationTest` (9 auf 10), `BackupManagerTest` (Videos hin und zurück, ungenutzte und Web-Links, alte Verweise, ungültige Namen, Aufräumen), `NewFeaturesPreviewTest` zeichnet die Vorschaubilder nach `app/build/ui-previews/neu`.
+- **Nach Freigabe überarbeitet:** Menge mit Umschalter Gramm/Portion statt zweitem Regler, Taschenlampe ein Knopf unten in der Mitte, Stern an der Mahlzeit mit Auswahl zum Anhaken für Vorlagen.
+- **Offen:** Version und Release (mit dem Pop-up „Neuerungen“), Web-Bau (`wasmJsBrowserDistribution`) und Browser-Prüfung der neuen JavaScript-Teile, iOS-Kompilierung, Prüfung auf Geräten.
 
 ## Sätze auf andere Übung übertragen (Dezember 2026)
 - Training bearbeiten: Menü pro Übung "Auf andere Übung übertragen" öffnet den Übungsbrowser, die Sätze (Gewicht, Wdh., RIR, Teilwdh., Typ, Notizen) werden verschoben. Gibt es die Zielübung schon, werden sie hinten angehängt; die alte Übung entfällt. Logik: `WorkoutRepository.transferSets`, Tests in `SessionToolsRepositoryTest`.

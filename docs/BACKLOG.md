@@ -21,3 +21,4 @@
 
 - Schritte auf dem iPhone: `AppleHealthGateway.readDailySteps` und `stepsPermission` (StepCount) ergänzen, Android hat die Karte seit der Schritte-Funktion. Erst sinnvoll, wenn Apple Health mit freier Apple-ID geprüft ist.
 - Schrittziel einstellbar machen (bisher fest 10.000).
+- `web/.../wasm-fix.js` (Umgehung für WebKit-Bug 329421, iOS 27.2) entfernen, sobald WebKit den Fehler behebt oder niemand mehr iOS 27.2 nutzt. `scripts/build_pwa.py` warnt, wenn Compose steigt (`WASM_FIX_CHECKED_COMPOSE`).

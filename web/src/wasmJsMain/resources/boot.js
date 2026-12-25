@@ -35,10 +35,27 @@ if (demo) {
 }
 
 if (!demo && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(watchForUpdate).catch(() => {});
   // Das iPhone hält die App oft tagelang im Hintergrund. Darum auch bei jeder Rückkehr nach einer neuen Fassung fragen.
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState === 'visible') (await navigator.serviceWorker.getRegistration())?.update().catch(() => {});
+  });
+}
+
+/*
+ * Wird eine neue Fassung fertig geladen, während die App offen ist, sagt die App es an (AppUpdate) und wechselt erst auf Wunsch.
+ * Beim Start wechselt switchVersion von allein. Die allererste Installation gilt nicht als Update (noch kein Controller).
+ */
+window.stickpumpUpdate = { ready: false };
+function watchForUpdate(registration) {
+  registration.addEventListener('updatefound', () => {
+    const worker = registration.installing;
+    worker?.addEventListener('statechange', () => {
+      if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+        window.stickpumpUpdate.ready = true;
+        window.dispatchEvent(new Event('stickpump-update'));
+      }
+    });
   });
 }
 

@@ -63,6 +63,14 @@ copy(foods, "foods.bin")
 # `wasm-fix.js` erkennt Skia an diesem Namen. Heißt es nach einem Update anders, bliebe die App unter iOS 27.2 wieder weiß.
 assert '"./skiko.mjs"' in (OUT / "stickpump.js").read_text(), "wasm-fix.js an den neuen Namen von Skia anpassen"
 
+# `wasm-fix.js` ist eine Umgehung für WebKit-Bug 329421 (iOS 27.2). Steigt Compose, soll jemand prüfen, ob sie noch nötig ist.
+# Nach der Prüfung (Umgehung entfernt oder bewusst behalten) die Version hier nachziehen.
+WASM_FIX_CHECKED_COMPOSE = "1.13.0"
+compose = re.search(r'version\("composeMultiplatform", "([^"]+)"\)', (ROOT / "web/settings.gradle.kts").read_text())
+if compose and compose.group(1) != WASM_FIX_CHECKED_COMPOSE:
+    print(f"WARNUNG: Compose ist {compose.group(1)}, `wasm-fix.js` wurde mit {WASM_FIX_CHECKED_COMPOSE} geprüft. "
+          "Prüfen, ob der WebKit-Fehler 329421 umgangen werden muss, sonst die Datei entfernen. Danach WASM_FIX_CHECKED_COMPOSE anpassen.")
+
 (OUT / "version.json").write_text(json.dumps({"version": version}))
 copy(ROOT / "web/server/htaccess", ".htaccess")
 

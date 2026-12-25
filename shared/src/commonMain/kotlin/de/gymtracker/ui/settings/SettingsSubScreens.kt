@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -222,7 +223,7 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
         val working = backup is BackupUi.Working
         SettingsCard(
             tr("Sicherung", "Backup"),
-            tr("Alles in einer ZIP-Datei: Trainings, Pläne, Übungen, Gym-Profile, Einstellungen. Verlinkte Bilder und Videos fehlen.", "Everything in one ZIP file: workouts, plans, exercises, gym profiles, settings. Linked images and videos are not included."),
+            tr("Alles in einer ZIP-Datei: Trainings, Pläne, Übungen mit eigenen Videos, Gym-Profile, Einstellungen. Links auf Videos im Netz sind nur Links.", "Everything in one ZIP file: workouts, plans, exercises with your own videos, gym profiles, settings. Links to videos on the web stay links."),
         ) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(enabled = !working, onClick = { createBackup("Stickpump-Sicherung-${today()}.zip") }) { Text(tr("Sicherung erstellen", "Create backup")) }
@@ -233,6 +234,7 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
                 Text(tr("Wird verarbeitet …", "Working …"), style = MaterialTheme.typography.bodyMedium)
             }
         }
+        StorageStatusCard(working) { createBackup("Stickpump-Sicherung-${today()}.zip") }
         SettingsCard(
             tr("Verlauf als CSV", "History as CSV"),
             tr("Ein Satz pro Zeile, Gewicht in kg. Import aus Strong und Hevy.", "One set per row, weight in kg. Import from Strong and Hevy."),
@@ -312,5 +314,31 @@ fun HealthSettingsScreen(onBack: () -> Unit) {
     val platform = LocalAppGraph.current.platform
     SettingsPage(platform.healthService, onBack) {
         SettingsCard(platform.healthService) { HealthSection() }
+    }
+}
+
+/** Nur Web: sagt, ob der Browser die Daten dauerhaft schützt. Wenn nicht, steht hier die Sicherung als Ausweg. */
+@Composable
+private fun StorageStatusCard(working: Boolean, onBackup: () -> Unit) {
+    val platform = LocalAppGraph.current.platform
+    var protected by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(platform) { protected = platform.storageProtected() }
+    StorageStatus(protected, working, onBackup)
+}
+
+@Composable
+fun StorageStatus(protected: Boolean?, working: Boolean, onBackup: () -> Unit) {
+    when (protected) {
+        true -> SettingsCard(tr("Speicher", "Storage"), tr("Der Browser schützt die Daten von Stickpump: Er räumt sie nicht von selbst auf.", "The browser protects Stickpump's data: it will not clear it on its own.")) {}
+        false -> SettingsCard(
+            tr("Speicher nicht geschützt", "Storage not protected"),
+            tr(
+                "Der Browser darf die Daten von Stickpump löschen, wenn der Speicher knapp wird oder du die Website lange nicht öffnest. Eine Sicherung schützt dich davor.",
+                "The browser may delete Stickpump's data when storage runs low or if you do not open the site for a long time. A backup protects you from that.",
+            ),
+        ) {
+            OutlinedButton(enabled = !working, onClick = onBackup) { Text(tr("Jetzt sichern", "Back up now")) }
+        }
+        null -> Unit
     }
 }

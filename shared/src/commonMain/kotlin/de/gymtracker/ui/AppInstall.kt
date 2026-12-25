@@ -27,3 +27,11 @@ interface AppInstall {
     /** Öffnet die Rückfrage des Browsers, nur bei [InstallWay.PROMPT]. */
     fun install()
 }
+
+/** Neue Fassung der Web-App, die schon geladen ist und beim nächsten Start gilt. */
+interface AppUpdate {
+    val ready: StateFlow<Boolean>
+
+    /** Schaltet die neue Fassung frei und lädt die App neu. Ein laufendes Training steht in der Datenbank und bleibt erhalten. */
+    fun apply()
+}
