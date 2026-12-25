@@ -35,6 +35,9 @@ s+=open('/tmp/v4/build/over.css').read()
 wr('style.css',s)
 x=rd('demo.html').replace('body{padding:12px;background:transparent}','body{padding:12px;background:transparent;display:flex;justify-content:center}').replace('@media(max-width:410px){#ph{zoom:.92}}@media(max-width:380px){#ph{zoom:.8}}','').replace('<script src="bodymap.js">','<script>(function(){var p=document.getElementById("ph");function f(){p.style.zoom=Math.min(1,(innerWidth-24)/376)}f();addEventListener("resize",f)})()</script><script src="bodymap.js">')
 wr('demo.html',x)
+for _f in ('demo.html','demo.css','demo.js','bodymap.js'):
+    _p=os.path.join(dst,_f)
+    if os.path.exists(_p): os.remove(_p)
 # FIG
 def fig(pose='cheer',cls='fig'):
     L=lambda *p:'<path d="M'+' L'.join(f'{x} {y}' for x,y in p)+'"/>'
@@ -66,8 +69,12 @@ body=('<section class="hero4"><div class="h4t"><h1>Dein Training.<br>Deine Ernä
  +row('','Dein Fortschritt auf einen Blick.','Trainingswoche, Gewichtstrend und Steigerungsvorschläge, die dir sagen, warum. Gewicht, Wiederholungen und RIR trägst du direkt im Training ein.','dashboard','','Dashboard mit Trainingswoche und Gewichtstrend','thumb')+'\n'
  +row('flip','Essen loggen, Ziel im Blick.','Kalorien und Makros pro Tag, mit Lebensmitteldatenbank und Barcode-Scan. Beides funktioniert ohne Internet.','ampel','','Ernährung: Tagesbilanz mit Mahlzeiten','cheer')+'\n'
  +row('','Der Coach schlägt vor, du entscheidest.','Einmal pro Woche prüft Floribär dein Gewicht und dein Tagebuch und schlägt ein neues Kalorienziel vor. Es gilt erst, wenn du es bestätigst.','coach','','Coach Floribär mit Wochen-Check-in','think')+'\n'
- +'<section class="try reveal" id="demo"><div class="rt"><h2>Probier es selbst aus.</h2><p>Die Demo läuft hier im Browser mit Beispieldaten.</p></div>'
- '<div class="demo"><iframe class="demoframe" src="demo.html" title="Interaktive Demo der Stickpump-App" loading="lazy"></iframe><div class="note">Demo mit eingeschränkten Funktionen</div></div></section>\n'
+ +'<section class="try reveal" id="demo"><div class="rt"><h2>Probier es selbst aus.</h2><p>Die Demo ist die echte Web-App mit Beispieldaten. Du kannst alles antippen.</p>'
+ '<p class="dn">Beim ersten Start lädt sie etwa 8 MB. Es wird nichts gespeichert, beim Neuladen sind wieder die Beispieldaten da.</p>'
+ '<p><a class="btn" href="demo/" target="_blank" rel="noopener">Demo in eigenem Fenster öffnen</a></p></div>'
+ '<div class="demo"><div class="dframe" id="dframe"><button class="dstart" type="button"><img src="assets/shots/dashboard.jpg" data-en="assets/shots/en/dashboard.jpg" width="540" height="1220" alt="" loading="lazy"><span class="dgo">Demo starten</span></button></div>'
+ '<div class="note">Demo mit Beispieldaten, nichts wird gespeichert.</div></div>'
+ '<script>(function(){var f=document.getElementById("dframe"),b=f&&f.querySelector(".dstart");if(!b)return;b.addEventListener("click",function(){var i=document.createElement("iframe");i.src="demo/";i.title=document.documentElement.lang==="en"?"Stickpump demo":"Stickpump-Demo";i.loading="eager";f.textContent="";f.appendChild(i);i.focus()})})()</script></section>\n'
  +'<section class="buy reveal">'+fig('cheer','fbuy')+'<h2>Jetzt ausprobieren.</h2><p>Kein Konto. Deine Daten liegen auf deinem Gerät. Eine Sicherung in die Cloud gibt es nur, wenn du sie selbst einschaltest.</p>'+btns+sub+'</section>\n')
 wr('index.html',head+'\n'+body+tail)
 # i18n pairs
@@ -75,7 +82,7 @@ EN={'Der Coach schlägt vor, du entscheidest.':'The coach suggests, you decide.'
 'Einmal pro Woche prüft Floribär dein Gewicht und dein Tagebuch und schlägt ein neues Kalorienziel vor. Es gilt erst, wenn du es bestätigst.':'Once a week Floribär checks your weight and your diary and suggests a new calorie target. It only applies once you confirm it.',
 'Coach Floribär mit Wochen-Check-in':'Coach Floribär with the weekly check-in',
 'Probier es selbst aus.':'Try it yourself.',
-'Demo ausprobieren':'Try the demo','Demo':'Demo','Die Demo läuft hier im Browser mit Beispieldaten.':'The demo runs here in your browser with sample data.'}
+'Demo ausprobieren':'Try the demo','Demo':'Demo','Die Demo ist die echte Web-App mit Beispieldaten. Du kannst alles antippen.':'The demo is the real web app with sample data. You can tap everything.','Beim ersten Start lädt sie etwa 8 MB. Es wird nichts gespeichert, beim Neuladen sind wieder die Beispieldaten da.':'The first start loads about 8 MB. Nothing is saved; reloading brings back the sample data.','Demo in eigenem Fenster öffnen':'Open the demo in its own window','Demo starten':'Start demo','Demo mit Beispieldaten, nichts wird gespeichert.':'Demo with sample data, nothing is saved.'}
 j=rd('i18n.js'); j=j.replace('var EN={','var EN={'+''.join(json.dumps(k,ensure_ascii=False)+':'+json.dumps(v,ensure_ascii=False)+',' for k,v in EN.items()),1)
 j=j.replace('Young Serif und Instrument Sans','Roboto Flex').replace('Young Serif and Instrument Sans','Roboto Flex')
 wr('i18n.js',j)
@@ -83,7 +90,7 @@ for f in os.listdir(dst):
     if f.endswith(('.html','.php')):
         x=rd(f).replace('Young Serif und Instrument Sans','Roboto Flex').replace('<link rel="preload" href="assets/fonts/ys.woff2" as="font" type="font/woff2" crossorigin>','<link rel="preload" href="assets/fonts/rf.woff2" as="font" type="font/woff2" crossorigin>')
         x=re.sub(r'<link rel="preload" href="assets/fonts/(is-n|ys|is-i)\.woff2"[^>]*>','',x) if 'rf.woff2' in x else re.sub(r'<link rel="preload" href="assets/fonts/(is-n|is-i)\.woff2"[^>]*>','',x).replace('assets/fonts/ys.woff2','assets/fonts/rf.woff2')
-        x=re.sub(r'<p><span class="todo">.*?</span></p>\n?','',x,flags=re.S)
+        x=re.sub(r'<p><span class="todo">.*?</span><br><span class="todo">.*?</span></p>\n?','',x,flags=re.S) if f=='impressum.html' else x
         wr(f,x)
 
 # --- Funktionsvergleich + iPhone-Hinweis
@@ -114,20 +121,26 @@ ROWS=[('Training, Pläne, Auswertung, Ernährung und Coach','Ja','Ja'),
 ('Barcode-Scan','Ja','Ja, mit der Kamera im Browser'),
 ('Ohne Internet nutzbar','Ja','Ja, nach dem ersten Laden'),
 ('Kein Konto, keine Werbung, kein Tracking','Ja','Ja'),
-('Sicherung von Hand, Wiederherstellen','Ja','Ja, über das Teilen-Blatt'),
-('Automatische Sicherung','Ja','Nein'),
+('Sicherung von Hand, Wiederherstellen','Ja','Ja, über das Teilen-Blatt, gleiches Format'),
+('Automatische Sicherung','Ja, in einen Ordner','Nur eine Erinnerung, gesichert wird von Hand'),
 ('Direkt mit Google Drive verbinden','Ja','Nein'),
-('Gesundheitsdaten (Gewicht, Körperzusammensetzung)','Health Connect','Nein'),
-('Schritte im Dashboard','Health Connect','Nein'),
-('Pausen-Timer','Mitteilung mit Countdown, auch bei geschlossener App','Ton, nur bei geöffneter App'),
+('Gesundheitsdaten und Schritte','Health Connect','Nein, Gewicht und Körperfett trägst du von Hand ein'),
+('Pausen-Timer','Mitteilung mit Countdown, auch bei geschlossener App','Ton nur bei offener App, keine Mitteilung, keine Vibration'),
 ('Bildschirm bleibt im Training an','Ja','Ja'),
-('Plan-Datei per Antippen öffnen','Ja','Ja, über „Importieren“ in der App'),
+('Plan teilen und importieren','Datei antippen genügt','Ja, aber nur über „Importieren“ in der App'),
+('Eigene Videos','Verweis auf die Datei','Im Speicher des Browsers, nicht in der Sicherung'),
 ('Uhr-App','Wear OS','Nein'),
 ('Updates','Von Hand über die App','Automatisch im Hintergrund'),
-('Wo die Daten liegen','Im Speicher der App','Im Speicher des Browsers oder Symbols')]
-# mark: Plan-Datei: iPhone ist "Nein" laut Support-Seite (Antippen öffnet dort den Import nicht)
-ROWS[11]=('Plan-Datei per Antippen öffnen','Ja','Nein, stattdessen „Importieren“ in der App')
-V_EN['Nein, stattdessen „Importieren“ in der App']='No, use “Import” in the app instead'
+('Wo die Daten liegen','Im Speicher der App','Im Speicher des Browsers oder Symbols, getrennt'),
+('Voraussetzung','Android 8 oder neuer','iOS 18.2 oder neuer')]
+V_EN.update({'Ja, über das Teilen-Blatt, gleiches Format':'Yes, via the share sheet, same format','Ja, in einen Ordner':'Yes, into a folder','Nur eine Erinnerung, gesichert wird von Hand':'Only a reminder, you back up by hand',
+'Gesundheitsdaten und Schritte':'Health data and steps','Nein, Gewicht und Körperfett trägst du von Hand ein':'No, you enter weight and body fat by hand',
+'Ton nur bei offener App, keine Mitteilung, keine Vibration':'Sound only while the app is open, no notification, no vibration',
+'Plan teilen und importieren':'Share and import a plan','Datei antippen genügt':'Tapping the file is enough','Ja, aber nur über „Importieren“ in der App':'Yes, but only via “Import” in the app',
+'Eigene Videos':'Own videos','Verweis auf die Datei':'Link to the file','Im Speicher des Browsers, nicht in der Sicherung':'In browser storage, not part of the backup',
+'Im Speicher des Browsers oder Symbols, getrennt':'In browser or icon storage, kept separate','Voraussetzung':'Requirement','Android 8 oder neuer':'Android 8 or newer','iOS 18.2 oder neuer':'iOS 18.2 or newer',
+'Stand: Dezember 2026, Web-App 5.1.3. Die Liste wächst mit den Versionen, die Android-App bleibt der volle Umfang.':'As of December 2026, web app 5.1.3. The list changes with new versions; the Android app remains the full scope.'})
+V_EN['Ja, in einen Ordner']='Yes, into a folder'
 sup=rd('support.html')
 pre=sup[:sup.index('<main>')+6]
 pre=pre.replace('<title>Support: Stickpump</title>','<title>Funktionsvergleich: Stickpump</title>').replace('content="Hilfe, häufige Fragen und Kontakt zu Stickpump."','content="Was die Android-App und die Web-App auf dem iPhone können: Funktionsvergleich von Stickpump."')
@@ -136,7 +149,7 @@ tbl=''.join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>' for a,b
 V_EN['Was die Android-App und die Web-App auf dem iPhone können: Funktionsvergleich von Stickpump.']='What the Android app and the web app on the iPhone can do: feature comparison of Stickpump.'
 page=(pre+'\n<h1>Android oder iPhone: was geht wo?</h1><p class="lead">Auf dem Android-Handy ist Stickpump eine richtige App. Auf dem iPhone läuft sie als Web-App im Browser und auf dem Home-Bildschirm. Sie sieht gleich aus und rechnet gleich. Was ein Browser nicht erlaubt, fehlt dort.</p>'
  '<div class="tw"><table class="cmp"><thead><tr><th scope="col">Funktion</th><th scope="col">Android</th><th scope="col">iPhone (Web-App)</th></tr></thead><tbody>'+tbl+'</tbody></table></div>'
- '<p>Stand: Dezember 2026. Die Liste wächst mit den Versionen, die Android-App bleibt der volle Umfang.</p><p><a class="btn alt" href="installation.html">So installierst du Stickpump</a></p>\n'+post)
+ '<p>Stand: Dezember 2026, Web-App 5.1.3. Die Liste wächst mit den Versionen, die Android-App bleibt der volle Umfang.</p><p><a class="btn alt" href="installation.html">So installierst du Stickpump</a></p>\n'+post)
 wr('vergleich.html',page)
 # Hinweise
 def ins(f,fn):
