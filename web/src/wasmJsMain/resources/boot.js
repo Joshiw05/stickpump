@@ -151,6 +151,7 @@ function revive() {
     const last = Number(sessionStorage.getItem('stickpump-revive') ?? 0);
     if (Date.now() - last < 10_000) return lost(); // keine Schleife
     sessionStorage.setItem('stickpump-revive', String(Date.now()));
+    sessionStorage.setItem('stickpump-resume', '1'); // die App springt danach zurück ins laufende Training
     location.reload();
   }, 400);
 }
