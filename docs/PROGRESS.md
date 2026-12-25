@@ -1008,6 +1008,11 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Enthält PR 62 und 67 (alle Einstellungsseiten als Karten, Schrittziel auf der Schritte-Seite), 64 (Härtung, HSTS), 65 (iosApp entfernt), 66 (Demo). versionCode 47.
 - Beim Webspace muss die neue `.htaccess` aus dem ZIP mit hoch. Nie auf einem Gerät gelaufen.
 
+## Sätze auf andere Übung übertragen (Dezember 2026)
+- Training bearbeiten: Menü pro Übung "Auf andere Übung übertragen" öffnet den Übungsbrowser, die Sätze (Gewicht, Wdh., RIR, Teilwdh., Typ, Notizen) werden verschoben. Gibt es die Zielübung schon, werden sie hinten angehängt; die alte Übung entfällt. Logik: `WorkoutRepository.transferSets`, Tests in `SessionToolsRepositoryTest`.
+- Entscheidung: Verschieben statt Kopieren (Annahme, noch nicht von Joshua bestätigt). Bestätigungsdialog und "Rückgängig" (Snackbar) sind dabei.
+- Liegt in `:shared`, gilt damit für Android und Web-App. Nicht kompiliert und nicht getestet (kein Android SDK/Maven-Zugriff in der Sandbox).
+
 ## Training: Eintragen ohne Tastaturwechsel (Dezember 2026)
 - Die Tastatur bleibt offen: Gewicht, Weiter springt in die Wiederholungen, Weiter dort in das Gewicht des nächsten Satzes, nach dem letzten Satz in den ersten Satz der nächsten Übung. Im Supersatz wechselt der Fokus je Satz zwischen den Übungen (A1, B1, A2, B2 ...), erst danach geht es zur nächsten Übung.
 - Bestätigen der Wiederholungen mit der Tastatur hakt den Satz ab (Pause startet wie beim Haken, falls eingeschaltet); ein leerer Satz bleibt offen, ein fertiger bleibt beim Korrigieren fertig. Der Haken fertiger Sätze ist grün. Reine UI-Änderung in `WorkoutScreen.kt`, gilt für Android und Web. `:shared:compileKotlinIosArm64` ist grün; nicht auf einem Gerät oder im Browser geprüft.
