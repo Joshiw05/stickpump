@@ -195,6 +195,33 @@ document.addEventListener('pointerdown', () => {
   audio = new AudioContext();
 }, { capture: true });
 
+// --- Mitteilung beim Training ---
+// Ohne Server geht nur eine Mitteilung, die die offene App selbst über den Service Worker zeigt (iOS ab 16.4, nur als installierte App).
+// Sie steht auf dem Sperrbildschirm, solange das Training läuft; ein Tipp öffnet die App. Sie zählt nicht mit und meldet kein Pausenende.
+let lastNotice = '';
+const noticeAllowed = () => !demo && 'Notification' in window && Notification.permission === 'granted' && !!navigator.serviceWorker;
+// Die Abfrage ist nur nach einer Berührung erlaubt. Sie kommt einmal, beim ersten Tippen im Training.
+document.addEventListener('pointerup', () => {
+  if (wantLock && !demo && 'Notification' in window && Notification.permission === 'default' && installWay() === null) {
+    try { Notification.requestPermission(); } catch { /* alte Browser */ }
+  }
+}, { capture: true });
+async function workoutNotice(title, text) {
+  if (!noticeAllowed() || lastNotice === title + '\n' + text) return;
+  lastNotice = title + '\n' + text;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    await reg.showNotification(title, { body: text, tag: 'workout', icon: 'icons/icon-192.png', silent: true, data: { open: './' } });
+  } catch { /* Mitteilung ist nur ein Zusatz */ }
+}
+async function closeWorkoutNotice() {
+  lastNotice = '';
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    for (const n of await reg?.getNotifications({ tag: 'workout' }) ?? []) n.close();
+  } catch { /* nichts zu schließen */ }
+}
+
 function restFinished() {
   navigator.vibrate?.([200, 100, 200]);
   if (!audio) return;
@@ -316,6 +343,8 @@ globalThis.stickpump = {
 
   setAwake: (on) => { wantLock = on; updateLock(); },
   restFinished,
+  workoutNotice,
+  closeWorkoutNotice,
   startCamera,
   hasCamera: () => !!navigator.mediaDevices?.getUserMedia,
 
