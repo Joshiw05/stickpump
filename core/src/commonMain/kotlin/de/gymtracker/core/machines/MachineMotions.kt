@@ -68,7 +68,7 @@ internal object MachineMotions {
     fun build(base: Map<String, MotionSpec>): List<MotionSpec> {
         val l = mutableListOf<MotionSpec>()
         hammer(l)
-        gym80(l)
+        gym80(l, base)
         hoist(l, base)
         return l
     }
@@ -266,7 +266,20 @@ internal object MachineMotions {
         )
     }
 
-    private fun gym80(l: MutableList<MotionSpec>) {
+    private fun gym80(l: MutableList<MotionSpec>, base: Map<String, MotionSpec>) {
+        // 3041 Chest Press Dual: Griffe auf Brusthöhe, die Hebel drehen hinter dem Rücken auf Schulterhöhe und schwingen nach vorn.
+        run {
+            val cp = base.getValue("chest_press")
+            val sh = shoulderOf(SEAT_HIP, -95f)
+            val seatOnly = cp.shapes.filter { minOf(it.y1, it.y2) > 12f && it.follow == Follow.NONE }
+            l += cp.copy(
+                id = "chest_press_dual",
+                shapes = seatOnly + listOf(
+                    dot(sh.x - 9f, sh.y + 5f, 1.8f), link(sh.x - 9f, sh.y + 5f, Follow.HAND, 1.8),
+                    dot(sh.x + 5f, sh.y + 5f, 2.0f, Follow.HAND),
+                ),
+            )
+        }
         // 3005 Gluteus Kick Radial: stehend, Brust am Polster, Hebelpolster hinter dem Oberschenkel, Drehpunkt auf Hüfthöhe.
         run {
             val hip = p(46, 38)
@@ -375,6 +388,12 @@ internal object MachineMotions {
             val r = Rock(SEAT_PIVOT, 0f, 15f)
             val sB = rockedShoulder(SEAT_HIP, -95f, r)
             l += rocked(b("chest_press"), "hoist_chest_press", r) { it.copy(handB = p(sB.x + 20.5f, sB.y - 2)) }
+            // Plate-Loaded RPL-5301A: gleiche Bewegung, Gewichtsscheiben am hinteren Ende des Hebelarms statt Gewichtsturm.
+            val rc = l.last()
+            l += rc.copy(
+                id = "hoist_chest_press_plate",
+                shapes = rc.shapes + listOf(line(6f, 6f, 18f, 6f, 2.2), dot(14f, 6f, 5.2f), dot(8.5f, 6f, 4.2f)),
+            )
         }
         // Schulterpresse RS-2501: rückwärts schaukelnd, Griffe enden über der Rumpfmitte.
         run {

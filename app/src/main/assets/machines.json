@@ -2481,7 +2481,7 @@
    "Leverage_Chest_Press/1.webp"
   ],
   "demoRef": "Leverage_Chest_Press",
-  "pattern": "chest_press"
+  "pattern": "chest_press_dual"
  },
  {
   "id": "gym80-pure-kraft-4018-t-bar-row",
@@ -3082,7 +3082,7 @@
    "Leverage_Chest_Press/1.webp"
   ],
   "demoRef": "Leverage_Chest_Press",
-  "pattern": "hoist_chest_press"
+  "pattern": "hoist_chest_press_plate"
  },
  {
   "id": "gym80-sygnum-4116-lat-pulldown-station",

@@ -156,7 +156,7 @@ P.update({
 })
 # Hoist-ROC-IT-Varianten mit Schaukelschlitten teilen Muskeln/Texte mit ihrem Grundmuster.
 BASE = {
- "hoist_chest_press": "chest_press", "hoist_shoulder_press": "shoulder_press", "hoist_dip": "dip", "hoist_pulldown": "pulldown",
+ "hoist_chest_press": "chest_press", "hoist_chest_press_plate": "chest_press", "chest_press_dual": "chest_press", "hoist_shoulder_press": "shoulder_press", "hoist_dip": "dip", "hoist_pulldown": "pulldown",
  "hoist_low_back": "low_back", "hoist_leg_ext": "leg_ext", "hoist_leg_curl": "leg_curl_seated", "hoist_leg_press": "leg_press",
  "hoist_pec_fly": "fly_straight", "hoist_lateral_raise": "lateral_raise", "hoist_inner_thigh": "adductor",
  "hoist_outer_thigh": "abductor", "hoist_glute_master": "glute_kick",
@@ -203,7 +203,7 @@ for model, name, pat in [("PL-4W","4-Way Neck","neck"),("PL-TBR-01","T-Bar Row",
  ("PL-XSQ","Pendulum-X Squat","pendulum_squat"),("PL-SSP","Super Squat Press","squat_press_lever"),("PL-RVSQ","Reverse V-Squat","reverse_v_squat"),("PL-BSQ","Belt Squat","belt_squat")]:
     M.append(m(HS, "Plate-Loaded", "PLATE", name, pat, model, id_model=""))
 # Hoist ROC-IT Plate Loaded (Modell laut hoistfitness.com und Typenschild)
-M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Chest Press", "hoist_chest_press", "RPL-5301A"))
+M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Chest Press", "hoist_chest_press_plate", "RPL-5301A"))
 # Gym80 Sygnum (Weight Stack) – Nummern laut gym80.de
 for model, name, pat in [
  ("3001","Leg Extension","leg_ext"),("3002","Lying Leg Curl","leg_curl_lying"),("3003","Seated Leg Curl","leg_curl_seated"),
@@ -213,7 +213,7 @@ for model, name, pat in [
  ("3014","Chest Crossover Machine","chest_lever_seated"),("3016","Seated Chest Press","chest_press"),
  ("3017","Kneeling / Chinning-Dipping Machine","assist_dip_chin"),("3018","Standing Calf Raise Machine","calf_standing"),
  ("3020","Lat Pulldown Machine","pulldown"),("3021","Butterfly with Pads","fly"),("3022","Butterfly","fly_straight"),("3023N","Incline Chest Press","incline_press"),
- ("3036","Dip Machine","dip"),("3041","Chest Press Dual","chest_press")]:
+ ("3036","Dip Machine","dip"),("3041","Chest Press Dual","chest_press_dual")]:
     M.append(m(G, "Sygnum", "STACK", name, pat, model))
 # Gym80 Pure Kraft (Plate-Loaded)
 for model, name, pat in [
