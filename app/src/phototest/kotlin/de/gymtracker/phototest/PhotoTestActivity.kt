@@ -267,7 +267,7 @@ class PhotoTestActivity : ComponentActivity() {
                 drawLine(green, o(22f, bar + 14f), o(98f, bar + 14f), 6f * u, StrokeCap.Round)
                 drawCircle(Color(0xFF555555), 8f * u, o(22f, bar + 14f)); drawCircle(Color(0xFF555555), 8f * u, o(98f, bar + 14f))
             }
-            Text("Foto wird analysiert … das dauert je nach Handy 15 bis 30 Sekunden.", style = MaterialTheme.typography.bodySmall)
+            Text("Foto wird analysiert … das kann je nach Handy bis zu einer Minute dauern.", style = MaterialTheme.typography.bodySmall)
             LinearProgressIndicator(Modifier.fillMaxWidth())
         }
     }

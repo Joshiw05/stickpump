@@ -29,4 +29,9 @@ class FoodMatchTest {
         assertTrue(aliases.values.all { it.foodId >= 100_000_000_000_000L && it.portionG in 1..1500 && it.pieceG in 0..1500 })
         assertTrue(aliases.keys.all { it == FoodMatch.normalize(it) })
     }
+
+    @Test fun `seasoning lines are dropped but foods with similar names stay`() {
+        val names = FoodMatch.parse("Salz, zum Würzen | 1 g\nSchwarzer Pfeffer | 1 g\nKräuter, gehackt | 2 g\nSalzkartoffeln | 200 g\nKräuterbutter | 10 g\nOlivenöl | 5 g").map { it.name }
+        assertEquals(listOf("Salzkartoffeln", "Kräuterbutter", "Olivenöl"), names)
+    }
 }

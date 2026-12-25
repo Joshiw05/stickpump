@@ -9,6 +9,9 @@ object FoodMatch {
 
     private val number = Regex("(\\d+)(?:[.,]\\d+)?")
 
+    /** Gewürze liefern keine nennenswerten Nährwerte und stören nur in der Liste. */
+    private val seasoning = Regex("^(schwarzer |weißer )?(salz|pfeffer|gewürze?|gewürzmischung|kräuter)(?=[ ,]|$)", RegexOption.IGNORE_CASE)
+
     /**
      * Zeilen "Name | Gramm" oder "Name | Anzahl | Gramm"; die letzte Spalte zählt. Bei Spannen ("100-150 g") gilt die Mitte.
      * Doppelte Namen werden zusammengezählt, weil kleine Modelle Zeilen gern wiederholen: identische Zeilen zählen nur einmal.
@@ -19,7 +22,7 @@ object FoodMatch {
             if (p.size < 2) return@mapNotNull null
             val name = p[0].replace(Regex("\\s*\\([^)]*\\)"), "").trim(' ', '-', '*', '•', '.', '\t').replace(Regex("^\\d+[.)]\\s*"), "")
             val nums = number.findAll(p.last()).map { it.groupValues[1].toLong() }.take(2).toList()
-            if (name.none { it.isLetter() } || nums.isEmpty()) return@mapNotNull null
+            if (name.none { it.isLetter() } || nums.isEmpty() || seasoning.containsMatchIn(name)) return@mapNotNull null
             val grams = if (nums.size == 2 && Regex("\\d\\s*(-|–|bis)\\s*\\d").containsMatchIn(p.last())) nums.sum() / 2 else nums[0]
             Detected(name, grams.coerceIn(1, 3000).toInt())
         }
