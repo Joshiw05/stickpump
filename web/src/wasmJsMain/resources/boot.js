@@ -130,9 +130,29 @@ function watchGraphics() {
     };
   }
   return () => {
-    findCanvas(document.body)?.addEventListener('webglcontextlost', lost);
+    const canvas = findCanvas(document.body);
+    // preventDefault erlaubt dem Browser, die Grafik später wiederherzustellen. Ohne Ereignis auf dem iPhone prüft revive() beim Zurückkehren.
+    canvas?.addEventListener('webglcontextlost', (event) => { event.preventDefault(); if (document.visibilityState === 'visible') revive(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revive(); });
     setTimeout(() => { if (!drawn) lost(); }, 4000);
   };
+}
+/**
+ * Nach dem Entsperren hat iOS die Grafik der Seite oft verworfen: Die Seite bleibt grau, bis die App neu startet.
+ * Erst wird ein Neuzeichnen angestoßen. Ist die Grafik wirklich weg, lädt die Seite einmal neu (Daten liegen in der Datenbank).
+ */
+function revive() {
+  const canvas = findCanvas(document.body);
+  if (!canvas) return;
+  window.dispatchEvent(new CustomEvent('resize', { detail: 'revive' }));
+  setTimeout(() => {
+    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+    if (!gl?.isContextLost()) return;
+    const last = Number(sessionStorage.getItem('stickpump-revive') ?? 0);
+    if (Date.now() - last < 10_000) return lost(); // keine Schleife
+    sessionStorage.setItem('stickpump-revive', String(Date.now()));
+    location.reload();
+  }, 400);
 }
 /** Die Zeichenfläche liegt in einem Schatten-DOM von Compose, `querySelector` allein findet sie nicht. */
 function findCanvas(root) {
