@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <application android:label="Foto-Test">
+    <application android:label="Foto-Test" tools:replace="android:label">
         <!-- Die normale Startseite verliert hier ihr Launcher-Symbol, sonst zeigt Xiaomi nur sie und nicht den Foto-Test. -->
         <activity
             android:name="de.gymtracker.MainActivity"
