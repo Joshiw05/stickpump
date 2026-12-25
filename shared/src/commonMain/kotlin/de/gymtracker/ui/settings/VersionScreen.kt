@@ -38,6 +38,8 @@ import de.gymtracker.LocalAppGraph
 import de.gymtracker.core.release.Changelog
 import de.gymtracker.core.release.ReleaseChannel
 import de.gymtracker.core.support.DeveloperUnlock
+import androidx.compose.foundation.layout.fillMaxWidth
+import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.appViewModel
 import kotlinx.coroutines.launch
 
@@ -73,62 +75,35 @@ fun VersionScreen(onBack: () -> Unit, support: SupportViewModel = appViewModel()
             }
         }
     }
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
-        topBar = {
-            TopAppBar(
-                title = { Text(tr("Version und Patchnotes", "Version and patch notes")) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Zurück", "Back")) } },
-            )
-        },
-    ) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                "Stickpump $current",
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier
-                    .clickable(onClick = onVersionTap)
-                    .semantics {
-                        // Für TalkBack und VoiceOver: statt siebenmal doppeltippen genügt eine Aktion.
-                        if (!unlocked) {
-                            customActions = listOf(
-                                CustomAccessibilityAction(tr("Entwickleroptionen freischalten", "Unlock developer options")) {
-                                    support.setDeveloperOptions(true)
-                                    scope.launch { snackbar.showSnackbar(tr("Entwickleroptionen sind jetzt freigeschaltet", "Developer options are now unlocked")) }
-                                    true
-                                },
-                            )
-                        }
-                    },
-            )
-            Text(
-                tr("Stand: ${Changelog.channelOf(current).label}. Kein volles Release. Alpha war alles vor der Signierung, Beta ist alles ab Version ${Changelog.FIRST_BETA}.", "Status: ${Changelog.channelOf(current).label}. Not a full release. Alpha was everything before signing, beta is everything from version ${Changelog.FIRST_BETA}."),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            LocalAppGraph.current.signing?.let { SigningSection(it) }
-            if (LocalAppGraph.current.platform.hasUpdater) UpdateSection()
-            HorizontalDivider()
-            Changelog.releases.forEach { r ->
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row {
-                        Text(
-                            tr("Version ${r.version}", "Version ${r.version}") + if (r.version == current) tr(" (installiert)", " (installed)") else "",
-                            style = MaterialTheme.typography.titleSmall,
-                            modifier = Modifier.weight(1f).semantics { heading() },
-                        )
-                        Text(
-                            r.channel.label,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (r.channel == ReleaseChannel.BETA) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+    SettingsPage(tr("Version und Patchnotes", "Version and patch notes"), onBack, snackbarHost = { SnackbarHost(snackbar) }) {
+        SettingsCard(
+            "Stickpump $current",
+            tr("Stand: ${Changelog.channelOf(current).label}. Kein volles Release. Alpha war alles vor der Signierung, Beta ist alles ab Version ${Changelog.FIRST_BETA}.", "Status: ${Changelog.channelOf(current).label}. Not a full release. Alpha was everything before signing, beta is everything from version ${Changelog.FIRST_BETA}."),
+            modifier = Modifier
+                .clickable(onClick = onVersionTap)
+                .semantics {
+                    // Für TalkBack und VoiceOver: statt siebenmal doppeltippen genügt eine Aktion.
+                    if (!unlocked) {
+                        customActions = listOf(
+                            CustomAccessibilityAction(tr("Entwickleroptionen freischalten", "Unlock developer options")) {
+                                support.setDeveloperOptions(true)
+                                scope.launch { snackbar.showSnackbar(tr("Entwickleroptionen sind jetzt freigeschaltet", "Developer options are now unlocked")) }
+                                true
+                            },
                         )
                     }
-                    r.notes.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
-                }
-                HorizontalDivider()
+                },
+        ) {}
+        LocalAppGraph.current.signing?.let { AppCard(Modifier.fillMaxWidth(), animateSize = false) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { SigningSection(it) } } }
+        if (LocalAppGraph.current.platform.hasUpdater) AppCard(Modifier.fillMaxWidth(), animateSize = false) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { UpdateSection() } }
+        Changelog.releases.forEach { r ->
+            SettingsCard(tr("Version ${r.version}", "Version ${r.version}") + if (r.version == current) tr(" (installiert)", " (installed)") else "") {
+                Text(
+                    r.channel.label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (r.channel == ReleaseChannel.BETA) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                r.notes.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
             }
         }
     }

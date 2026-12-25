@@ -144,8 +144,7 @@ fun UpdateSection() {
         }
     }
 
-    HorizontalDivider()
-    Text(tr("Update", "Update"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+    Text(tr("Update", "Update"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
     when (val st = status) {
         is UpdateStatus.Available -> {
             Text(tr("Neue Version ${st.release.version} verfügbar (installiert: ${st.current}).", "New version ${st.release.version} available (installed: ${st.current})."))

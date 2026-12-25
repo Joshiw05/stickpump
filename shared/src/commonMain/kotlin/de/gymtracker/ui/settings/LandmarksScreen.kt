@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import de.gymtracker.ui.common.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.shared.resources.*
 import de.gymtracker.core.model.Muscle
@@ -56,32 +57,32 @@ fun LandmarksScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appViewMo
                 title = { Text(tr("Volumen-Richtwerte", "Volume guidelines")) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } },
                 actions = {
-                    TextButton(onClick = { confirmReset = true }, enabled = settings.landmarkOverrides.isNotEmpty()) { Text(tr("Alle zurücksetzen", "Reset all")) }
+                    TextButton(onClick = { confirmReset = true }, enabled = settings.landmarkOverrides.isNotEmpty()) { Text(tr("Zurücksetzen", "Reset")) }
                 },
             )
         },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 16.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                Text(
+                AppCard(Modifier.fillMaxWidth(), animateSize = false) { Text(
                     tr("Gewichtete Sätze pro Muskel und Woche. MV: Erhaltung, MEV: Minimum für Wachstum, MAV: oberes Ende des produktiven Bereichs, ", "Weighted sets per muscle per week. MV: maintenance, MEV: minimum for growth, MAV: upper end of the productive range, ") +
                         tr("MRV: maximal erholbar. Die Standardwerte sind grobe Näherungen und individuell sehr verschieden.", "MRV: maximum recoverable. The defaults are rough approximations and vary a lot between people."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp),
-                )
+                ) }
             }
             items(Muscle.entries, key = { it.name }) { m ->
                 val lm = settings.landmarks(m)
                 val custom = m in settings.landmarkOverrides
-                ListItem(
-                    headlineContent = { Text(m.label) },
-                    supportingContent = {
-                        Text("MV ${fmt(lm.mv)} · MEV ${fmt(lm.mev)} · MAV ${fmt(lm.mav)} · MRV ${fmt(lm.mrv)}" + if (custom) tr(" · angepasst", " · customized") else "")
-                    },
-                    modifier = Modifier.clickable { editing = m },
-                )
-                HorizontalDivider()
+                AppCard(Modifier.fillMaxWidth(), onClick = { editing = m }, animateSize = false) {
+                    Text(m.label, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "MV ${fmt(lm.mv)} · MEV ${fmt(lm.mev)} · MAV ${fmt(lm.mav)} · MRV ${fmt(lm.mrv)}" + if (custom) tr(" · angepasst", " · customized") else "",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
             }
         }
     }

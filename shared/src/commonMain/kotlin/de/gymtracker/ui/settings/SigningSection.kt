@@ -71,8 +71,7 @@ fun SigningCard(store: SigningStore) {
 @Composable
 fun SigningSection(store: SigningStore) {
     val expiry by store.expiry.collectAsState()
-    HorizontalDivider()
-    Text(tr("Signierung", "Signing"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+    Text(tr("Signierung", "Signing"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
     Text(validityText(expiry, Clock.System.now(), TimeZone.currentSystemDefault()))
     Text(
         tr("Die App merkt eine Erneuerung in AltStore eventuell nicht selbst. Dann hier „Schon erneuert“ antippen.", "The app may not notice a renewal in AltStore by itself. Then tap “Already renewed” here."),
