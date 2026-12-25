@@ -50,8 +50,37 @@ class ExerciseSeeder(
             inserted = seed()
             prefs.edit { putInt(KEY_VERSION, SEED_VERSION) }
         }
+        if (prefs.getInt(KEY_MUSCLE_FIX, 0) < MUSCLE_FIX_VERSION) {
+            refreshMuscles()
+            prefs.edit { putInt(KEY_MUSCLE_FIX, MUSCLE_FIX_VERSION) }
+        }
         applyLanguage(AppLocale.language)
         return inserted
+    }
+
+    /**
+     * Stellt die Muskeln mitgelieferter Übungen auf die korrigierte Zuordnung um (Hammer Curls, Butterfly, Flyes und
+     * Crossovers). Nur Übungen, deren Muskeln noch genau der alten Zuordnung entsprechen, werden geändert: Was der Nutzer
+     * angepasst hat, bleibt. Neu importierte Übungen haben die neue Zuordnung schon. Unabhängig von [SEED_VERSION].
+     */
+    suspend fun refreshMuscles() {
+        val seeds = parse(assets.text(ASSET_FILE))
+        val changed = seeds.mapNotNull { seed ->
+            val old = SeedMapping.map(seed, corrected = false)
+            val new = SeedMapping.map(seed)
+            if (old.primary == new.primary && old.secondary == new.secondary) null else Triple(seed.id, old, new)
+        }
+        if (changed.isEmpty()) return
+        val dao = db.exerciseDao()
+        db.withTransaction {
+            val known = dao.getByExternalIds(changed.map { it.first }).filter { !it.isCustom }.associateBy { it.externalId }
+            for ((id, old, new) in changed) {
+                val exercise = known[id] ?: continue
+                val current = dao.getWithMuscles(exercise.id) ?: continue
+                if (current.primary.toSet() != old.primary.toSet() || current.secondary.toSet() != old.secondary.toSet()) continue
+                dao.updateWithMuscles(exercise, new.toMuscleEntities())
+            }
+        }
     }
 
     /**
@@ -194,8 +223,11 @@ class ExerciseSeeder(
         const val ASSET_FILE = "exercises.json"
         private const val CHUNK = 40
         /** Bei neuen Seed-Daten erhöhen. Der Import ergänzt fehlende Übungen und räumt unberührte, entfernte Seed-Übungen auf. */
-        const val SEED_VERSION = 14
+        const val SEED_VERSION = 13
         private const val KEY_VERSION = "exercise_seed_version"
+        /** Eigene Zählung für Korrekturen an den Muskeln vorhandener Seed-Übungen, damit sie nicht an [SEED_VERSION] hängt. */
+        private const val KEY_MUSCLE_FIX = "exercise_muscle_fix"
+        private const val MUSCLE_FIX_VERSION = 1
         private const val KEY_LANGUAGE = "exercise_language"
 
         fun parse(json: String): List<SeedExercise> =
