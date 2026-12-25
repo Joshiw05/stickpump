@@ -97,30 +97,14 @@ class PhotoTestActivity : ComponentActivity() {
         val entries = remember { mutableStateListOf<Entry>() }
         var editing by remember { mutableStateOf<Entry?>(null) }
 
+        val dl by ModelDownloadService.state.collectAsState()
+        LaunchedEffect(dl.finished) { if (dl.finished && modelFile.exists()) { hasModel = true; status = "" } }
+        val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
         fun download() {
-            busy = true
-            lifecycleScope.launch {
-                val ok = withContext(Dispatchers.IO) {
-                    runCatching {
-                        val tmp = File(filesDir, "model.part")
-                        val c = URL(modelUrl).openConnection() as HttpURLConnection
-                        c.instanceFollowRedirects = true
-                        val total = c.contentLengthLong
-                        var last = 0L
-                        c.inputStream.use { i -> tmp.outputStream().use { o ->
-                            val buf = ByteArray(1 shl 16); var n: Int; var done = 0L
-                            while (i.read(buf).also { n = it } > 0) {
-                                o.write(buf, 0, n); done += n
-                                if (done - last > 20_000_000) { last = done; val pct = if (total > 0) done * 100 / total else -1
-                                    withContext(Dispatchers.Main) { status = "Lade Modell … ${done / 1_000_000} MB ($pct %)" } }
-                            }
-                        } }
-                        tmp.renameTo(modelFile)
-                    }.fold({ true }, { e -> withContext(Dispatchers.Main) { status = "Download fehlgeschlagen: ${e.message}" }; false })
-                }
-                busy = false
-                if (ok) { hasModel = true; status = "" }
-            }
+            // Ohne Benachrichtigungserlaubnis läuft der Dienst trotzdem, nur die Anzeige fehlt.
+            if (android.os.Build.VERSION.SDK_INT >= 33) notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            ModelDownloadService.start(this@PhotoTestActivity, modelUrl, modelFile)
         }
 
         fun analyze(uri: Uri) {
@@ -171,9 +155,11 @@ class PhotoTestActivity : ComponentActivity() {
                     Text("Die Erkennung läuft komplett auf deinem Handy, deine Fotos werden nicht gesendet. Das Ergebnis ist eine Schätzung. Wie schnell sie geht und ob sie auf deinem Gerät läuft, hängt vom Handy ab: Ältere oder schwächere Geräte brauchen länger. Prüfe die Liste immer, vor allem Gerichte und Mengen.", style = MaterialTheme.typography.bodySmall)
                 } }
                 Text("Am besten im WLAN laden. Speicher nötig: ca. 4,5 GB.", style = MaterialTheme.typography.bodySmall)
-                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                if (status.isNotEmpty()) Text(status)
-                Button(onClick = ::download, enabled = !busy) { Text("Modell laden") }
+                if (busy || dl.running) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (dl.running || dl.message.isNotEmpty()) Text(dl.message)
+                if (File(filesDir, "model-e4b.litertlm.part").exists() && !dl.running) Text("Angefangener Download vorhanden, er wird fortgesetzt.", style = MaterialTheme.typography.bodySmall)
+                Text("Der Download läuft weiter, auch wenn das Display sich sperrt. Bei einem Abbruch geht er an der gleichen Stelle weiter.", style = MaterialTheme.typography.bodySmall)
+                Button(onClick = ::download, enabled = !busy && !dl.running) { Text(if (File(filesDir, "model-e4b.litertlm.part").exists()) "Download fortsetzen" else "Modell laden") }
                 OutlinedButton(onClick = { pickModel.launch("*/*") }, enabled = !busy) { Text("Oder .litertlm-Datei wählen") }
             } else {
                 Button(onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = !busy) { Text("Foto einer Mahlzeit wählen") }
