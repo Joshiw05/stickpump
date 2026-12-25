@@ -41,6 +41,19 @@ interface PlatformUi {
     /** Hinweis, wie man die Web-App einrichtet. Nur im Browser, native Apps sind schon installiert. */
     val appInstall: AppInstall? get() = null
 
+    /** Nur Web: eine neue Fassung wartet darauf, freigeschaltet zu werden. */
+    val appUpdate: AppUpdate? get() = null
+
+    /** Nur Web: ob der Browser die Daten dauerhaft schützt (true), räumen darf (false). Null auf Plattformen ohne diese Frage. */
+    suspend fun storageProtected(): Boolean? = null
+
+    /**
+     * Nur Web auf dem iPhone: Der Browser kann bei gesperrtem Bildschirm nicht klingeln. Ein Kurzbefehl mit dem Namen
+     * [SYSTEM_TIMER_SHORTCUT] startet den Timer des Systems. Ein Versuch, ob das aus der Web-App zuverlässig öffnet.
+     */
+    val hasSystemTimer: Boolean get() = false
+    fun startSystemTimer(seconds: Int) {}
+
     /** HTTP-POST für "Lebensmittel teilen". Wird nur auf ausdrücklichen Tipp aufgerufen. */
     val poster: JsonPoster
 
@@ -53,3 +66,6 @@ interface PlatformUi {
     /** Verbindet direkt mit Google Drive und meldet das Ergebnis an [viewModel]. Null, wenn die Plattform dafür keine Anmeldung hat. */
     @Composable fun rememberDriveConnect(viewModel: AutoBackupViewModel): ((forRestore: Boolean) -> Unit)?
 }
+
+/** Name des Kurzbefehls, den der Systemtimer auf dem iPhone braucht ([PlatformUi.startSystemTimer]). */
+const val SYSTEM_TIMER_SHORTCUT = "Stickpump Timer"

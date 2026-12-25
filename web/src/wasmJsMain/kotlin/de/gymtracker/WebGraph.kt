@@ -26,10 +26,13 @@ import de.gymtracker.data.nutrition.JsonPoster
 import de.gymtracker.data.nutrition.NetworkException
 import de.gymtracker.data.update.Updater
 import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.js.JsBoolean
 import kotlin.js.JsString
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.await
 import de.gymtracker.ui.AppInstall
+import de.gymtracker.ui.AppUpdate
+import de.gymtracker.ui.SYSTEM_TIMER_SHORTCUT
 import de.gymtracker.ui.InstallWay
 import de.gymtracker.ui.PlatformUi
 import de.gymtracker.ui.settings.AutoBackupViewModel
@@ -68,6 +71,10 @@ internal object WebUi : PlatformUi {
     override val hasUpdater get() = false
     override val updater: Updater = NoUpdater
     override val appInstall: AppInstall = WebInstall
+    override val appUpdate: AppUpdate = WebUpdate
+    override val hasSystemTimer get() = stickpump.isIphone()
+    override fun startSystemTimer(seconds: Int) = stickpump.runShortcut(SYSTEM_TIMER_SHORTCUT, seconds.toString())
+    override suspend fun storageProtected(): Boolean? = runCatching { stickpump.persist().await<JsBoolean>().toBoolean() }.getOrNull()
     override val poster: JsonPoster = WebPoster
     override val canScan get() = stickpump.hasCamera()
     override val hasHealth get() = false
@@ -107,6 +114,14 @@ private object WebInstall : AppInstall {
     }
 
     override fun install() = stickpump.install()
+}
+
+private object WebUpdate : AppUpdate {
+    override val ready = MutableStateFlow(stickpump.updateReady())
+
+    init { stickpump.onUpdateReady { ready.value = true } }
+
+    override fun apply() = stickpump.applyUpdate()
 }
 
 private object WebPoster : JsonPoster {

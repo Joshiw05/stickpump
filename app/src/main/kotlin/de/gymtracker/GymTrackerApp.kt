@@ -23,6 +23,7 @@ class GymTrackerApp : Application(), Configuration.Provider {
         super.onCreate()
         applyStartupLanguage(this)
         graph.start(appScope)
+        appScope.launch { runCatching { de.gymtracker.ui.common.VideoFiles.deleteUnused(this@GymTrackerApp, graph.db.exerciseDao().videoUris()) } }
         graph.refresh(appScope)
         appScope.launch { graph.watch.sendToWear(this@GymTrackerApp) }
         appScope.launch { graph.watch.openOnWear(this@GymTrackerApp) }

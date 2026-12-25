@@ -329,7 +329,7 @@ private fun CustomFoodEntity.valuesText(): String {
 
 /** Vorschau mit allem, was öffentlich wird, danach Ergebnis. Gesendet wird erst nach dem Haken und dem Tipp auf "Jetzt senden". */
 @Composable
-private fun ShareDialog(ui: ShareUi, onSend: () -> Unit, onClose: () -> Unit, onPickPhoto: () -> Unit, onRemovePhoto: () -> Unit, onBrand: (String) -> Unit) {
+internal fun ShareDialog(ui: ShareUi, onSend: () -> Unit, onClose: () -> Unit, onPickPhoto: () -> Unit, onRemovePhoto: () -> Unit, onBrand: (String) -> Unit) {
     when (ui) {
         is ShareUi.Preview -> {
             var confirmed by remember { mutableStateOf(false) }

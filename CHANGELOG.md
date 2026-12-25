@@ -6,6 +6,17 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## Unveröffentlicht
+
+Neu:
+- **Tagebuch:** „Vom Vortag übernehmen“ für leere Mahlzeiten (mit „Rückgängig“), Mahlzeiten als Vorlage speichern und mit einem Tipp eintragen, die Menge einer Vorlage in halben Portionen ändern.
+- **Menge:** Ein zweiter Regler ändert die Menge in ganzen Portionen, wenn das Lebensmittel eine Portionsgröße hat.
+- **Scan:** Nach dem Anlegen eines unbekannten Produkts fragt die App, ob du es mit Open Food Facts teilst, und sagt dabei klar, dass die Angaben ins Internet gehen. Eine Taschenlampe hilft im dunklen Regal.
+- **Sicherung:** Eigene Übungsvideos sind jetzt Teil der Sicherung. Videos, die du auswählst, kopiert die App in ihren eigenen Speicher.
+- **Web-App:** Hinweis, wenn eine neue Version geladen ist, Anzeige, ob der Browser die Daten schützt, und ein Versuch mit dem Systemtimer auf dem iPhone (braucht einen selbst angelegten Kurzbefehl).
+
+Außerdem: Die Datenbank hat jetzt Version 10. Vorhandene Daten und ältere Sicherungen werden übernommen.
+
 ## 5.1.3 Beta (2026-12-24)
 
 Nur die Web-App ändert sich, an der Android-App nur der Hinweis „Wird verarbeitet …“ unter „Daten und Sicherung“.
