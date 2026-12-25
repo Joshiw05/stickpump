@@ -10,6 +10,15 @@ object PhotoPrompt {
     /** [hint] ist der freiwillige Hinweis des Nutzers, zum Beispiel "Pizza, 30 cm". */
     fun build(hint: String): String {
         val clean = hint.replace('"', ' ').replace(Regex("\\s+"), " ").trim()
-        return if (clean.isEmpty()) BASE else "$BASE Der Nutzer gibt dazu an: \"$clean\". Nutze das für Namen und Mengen."
+        return if (clean.isEmpty()) BASE else "$BASE Der Nutzer gibt dazu an: \"$clean\". Nutze das für Namen und Mengen.${pizza(clean)}"
+    }
+
+    private val size = Regex("(\\d{2})\\s*(?:cm|zentimeter)", RegexOption.IGNORE_CASE)
+
+    /** Das Modell kann den Durchmesser nicht in Gramm umrechnen (20 cm: 350 g, 30 cm: 450 g). Faustwert: 0,6 g je cm², also rund 420 g bei 30 cm. */
+    private fun pizza(hint: String): String {
+        val cm = size.find(hint)?.groupValues?.get(1)?.toInt()?.takeIf { it in 15..60 && hint.contains("pizza", ignoreCase = true) } ?: return ""
+        val grams = (Math.PI * cm * cm / 4 * 0.6 / 10).toInt() * 10
+        return " Eine ganze Pizza mit $cm cm wiegt samt Belag etwa $grams Gramm. Schreibe sie in eine einzige Zeile, ohne den Belag extra aufzuführen."
     }
 }

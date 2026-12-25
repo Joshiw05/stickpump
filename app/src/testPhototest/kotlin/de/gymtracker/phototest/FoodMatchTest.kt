@@ -34,4 +34,16 @@ class FoodMatchTest {
         val names = FoodMatch.parse("Salz, zum Würzen | 1 g\nSchwarzer Pfeffer | 1 g\nKräuter, gehackt | 2 g\nSalzkartoffeln | 200 g\nKräuterbutter | 10 g\nOlivenöl | 5 g").map { it.name }
         assertEquals(listOf("Salzkartoffeln", "Kräuterbutter", "Olivenöl"), names)
     }
+
+    @Test fun `rows with a comma instead of a bar are read`() {
+        val r = FoodMatch.parse("Sauerbraten, 250 Gramm\nHähnchenbrust, gebraten, ca. 150 g\nSoße: 50-100 g\nHier sind die Lebensmittel, die ich sehe:")
+        assertEquals(listOf("Sauerbraten" to 250, "Hähnchenbrust, gebraten" to 150, "Soße" to 75), r.map { it.name to it.grams })
+    }
+
+    @Test fun `pizza size in the hint becomes a weight`() {
+        assertTrue("etwa 420 Gramm" in PhotoPrompt.build("Pizza, 30 cm"))
+        assertTrue("etwa 180 Gramm" in PhotoPrompt.build("kleine Pizza 20cm"))
+        assertTrue("wiegt" !in PhotoPrompt.build("Pizza") && "wiegt" !in PhotoPrompt.build("Teller 27 cm"))
+        same("Pizza, 30 cm", "Pizza")
+    }
 }

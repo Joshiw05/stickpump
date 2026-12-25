@@ -9,6 +9,8 @@ object FoodMatch {
 
     private val number = Regex("(\\d+)(?:[.,]\\d+)?")
 
+    private val commaRow = Regex("^(.*\\p{L}.*?)\\s*[,:–-]\\s*((?:ca\\.?\\s*)?\\d[\\d.,\\s–-]*(?:g|gramm)\\b.*)$", RegexOption.IGNORE_CASE)
+
     /** Gewürze liefern keine nennenswerten Nährwerte und stören nur in der Liste. */
     private val seasoning = Regex("^(schwarzer |weißer )?(salz|pfeffer|gewürze?|gewürzmischung|kräuter)(?=[ ,]|$)", RegexOption.IGNORE_CASE)
 
@@ -18,7 +20,9 @@ object FoodMatch {
      */
     fun parse(answer: String): List<Detected> {
         val rows = answer.lines().mapNotNull { line ->
-            val p = line.split('|').map { it.trim() }.filter { it.isNotEmpty() }
+            // Mit einem Hinweis im Auftrag schreibt das Modell manchmal "Name, 250 Gramm" statt "Name | 250 Gramm".
+            val row = if ('|' in line) line else line.replace(commaRow, "$1|$2")
+            val p = row.split('|').map { it.trim() }.filter { it.isNotEmpty() }
             if (p.size < 2) return@mapNotNull null
             val name = p[0].replace(Regex("\\s*\\([^)]*\\)"), "").trim(' ', '-', '*', '•', '.', '\t').replace(Regex("^\\d+[.)]\\s*"), "")
             val nums = number.findAll(p.last()).map { it.groupValues[1].toLong() }.take(2).toList()

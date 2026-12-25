@@ -35,6 +35,8 @@ import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.SamplerConfig
+import com.google.ai.edge.litertlm.SpeculativeDecodingConfig
+import com.google.ai.edge.litertlm.SpeculativeDecodingMode
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import kotlinx.coroutines.Dispatchers
@@ -68,6 +70,24 @@ class PhotoTestActivity : ComponentActivity() {
         val target = FoodMatch.find(d.name, aliases)
         val own = corrections.getLong(FoodMatch.normalize(d.name), 0L).takeIf { it != 0L }?.let { repo.byId(it) }
         return Entry(d.name, own ?: target?.let { repo.byId(it.foodId) }, d.grams, target?.portionG)
+    }
+
+    private val engineState by lazy { getSharedPreferences("photo_engine", MODE_PRIVATE) }
+
+    /**
+     * Öffnet das Modell mit "Speculative Decoding" (gleiche Antwort, schneller). Stürzt die App dabei ab oder schlägt das Öffnen fehl,
+     * steht [FAST_PENDING] beim nächsten Mal noch und das Modell läuft dauerhaft ohne diese Beschleunigung.
+     */
+    private fun openEngine(): Engine {
+        fun open(fast: Boolean) = Engine(EngineConfig(modelPath = modelFile.absolutePath, backend = Backend.CPU(), visionBackend = Backend.CPU(), cacheDir = cacheDir.absolutePath,
+            speculativeDecodingConfig = SpeculativeDecodingConfig(if (fast) SpeculativeDecodingMode.ON else SpeculativeDecodingMode.OFF))).also { it.initialize() }
+        if (engineState.getBoolean(FAST_PENDING, false)) engineState.edit().putBoolean(FAST_BROKEN, true).remove(FAST_PENDING).commit()
+        if (engineState.getBoolean(FAST_BROKEN, false)) return open(false)
+        engineState.edit().putBoolean(FAST_PENDING, true).commit()
+        return runCatching { open(true) }.getOrElse {
+            engineState.edit().putBoolean(FAST_BROKEN, true).remove(FAST_PENDING).commit()
+            open(false)
+        }
     }
 
     /** Lädt das Foto aufrecht (Handys speichern die Drehung oft nur als Vermerk) und auf höchstens [max] Pixel verkleinert. */
@@ -133,12 +153,12 @@ class PhotoTestActivity : ComponentActivity() {
                         val img = File(cacheDir, "meal.jpg").also { f -> f.outputStream().use { full.compress(Bitmap.CompressFormat.JPEG, 90, it) } }
                         val t0 = System.currentTimeMillis()
                         if (engine == null) {
-                            engine = Engine(EngineConfig(modelPath = modelFile.absolutePath, backend = Backend.CPU(), visionBackend = Backend.CPU(), cacheDir = cacheDir.absolutePath))
-                                .also { it.initialize() }
+                            engine = openEngine()
                         }
                         val answer = engine!!.createConversation(ConversationConfig(samplerConfig = SamplerConfig(1, 1.0, 0.0, 42), maxOutputToken = 300)).use { c ->
                             c.sendMessage(Contents.of(Content.ImageFile(img.absolutePath), Content.Text(PhotoPrompt.build(hint)))).toString()
                         }
+                        engineState.edit().remove(FAST_PENDING).apply()
                         val list = FoodMatch.parse(answer).map { toEntry(it) }
                         val sec = (System.currentTimeMillis() - t0) / 1000
                         list to (if (list.isEmpty()) "Nichts erkannt. Antwort des Modells: $answer" else "Erkannt in $sec s. Rohantwort des Modells: ${answer.replace("\n", " ").take(600)}")
@@ -272,3 +292,6 @@ class PhotoTestActivity : ComponentActivity() {
         }
     }
 }
+
+private const val FAST_PENDING = "fast_pending"
+private const val FAST_BROKEN = "fast_broken"
