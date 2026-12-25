@@ -104,6 +104,8 @@ data class MotionSpec(
     val footMid: Pt? = null,
     /** SIDE: Fußziel der fernen Körperseite, falls sie still steht (einbeinige Übungen). */
     val farFoot: Pt? = null,
+    /** SIDE: Fußballen bleibt an diesem Punkt (Wadenheben): der nahe Fuß reicht vom Knöchel bis dorthin, nur die Ferse hebt sich. */
+    val toeAnchor: Pt? = null,
     /** SIDE: Zielpunkt der fernen Seite in Pose B (und Kontrollpunkt), wenn auch das freie Bein mitwandert (Dragon Flag, ein Bein gestreckt). */
     val farFootB: Pt? = null,
     val farFootMid: Pt? = null,
@@ -698,7 +700,7 @@ object MotionEngine {
         }
         seg(p.hip, p.farKnee, 3.4f, legFar, offF)
         seg(p.farKnee, p.farAnkle, 3.2f, legFar, offF)
-        seg(p.farAnkle, toe(p.farKnee, p.farAnkle), 2.8f, legFar, offF)
+        seg(p.farAnkle, spec.toeAnchor?.takeIf { p.farAnkle == p.ankle } ?: toe(p.farKnee, p.farAnkle), 2.8f, legFar, offF)
         seg(p.farShoulder, p.farElbow, 2.9f, armFar, if (spec.sideLying) 0f else -off)
         seg(p.farElbow, p.farHand, 2.6f, armFar, if (spec.sideLying) 0f else -off)
         // Rumpf und Kopf
@@ -711,7 +713,7 @@ object MotionEngine {
         val arm = limbRole(spec, Focus.ARM, false)
         seg(p.hip, p.knee, 3.8f, leg)
         seg(p.knee, p.ankle, 3.4f, leg)
-        seg(p.ankle, toe(p.knee, p.ankle), 3.0f, leg)
+        seg(p.ankle, spec.toeAnchor ?: toe(p.knee, p.ankle), 3.0f, leg)
         seg(p.shoulder, p.elbow, 3.2f, arm)
         seg(p.elbow, p.hand, 2.9f, arm)
         out += DrawItem.Dot(p.hand.x, p.hand.y, 1.7f, arm)

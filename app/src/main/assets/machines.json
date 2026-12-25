@@ -3085,6 +3085,32 @@
   "pattern": "hoist_chest_press_plate"
  },
  {
+  "id": "hoist-roc-it-plate-loaded-rpl-5363-seated-calf-raise",
+  "brand": "Hoist",
+  "line": "ROC-IT Plate Loaded",
+  "type": "PLATE",
+  "model": "RPL-5363",
+  "name": "Seated Calf Raise",
+  "primary": [
+   "CALVES"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Setz dich, das Polster liegt knapp über den Knien auf den Oberschenkeln, Griffe fassen.",
+   "Ballen auf die Fußplatte, Fersen tief sinken lassen (Dehnung).",
+   "Auf die Zehenspitzen drücken, das Polster hebt Hebel und Scheibe.",
+   "Oben kurz halten, kontrolliert zurück."
+  ],
+  "images": [
+   "Seated_Calf_Raise/0.webp",
+   "Seated_Calf_Raise/1.webp"
+  ],
+  "demoRef": "Seated_Calf_Raise",
+  "pattern": "hoist_calf_seated_plate"
+ },
+ {
   "id": "gym80-sygnum-4116-lat-pulldown-station",
   "brand": "Gym80",
   "line": "Sygnum",
