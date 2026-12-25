@@ -11,6 +11,8 @@ class InstallStore(
     private val prefs: KeyValueStore,
     /** Frisch installiert (kein Update einer älteren Version). Nur dann können Daten aus einer Systemsicherung stammen. */
     val freshInstall: Boolean,
+    /** Installierte Version. Eine frische Installation vermerkt sie sofort als gesehen, damit das Neuerungen-Pop-up sie nie als Update zeigt. */
+    private val version: String? = null,
 ) {
 
     val known: Boolean get() = prefs.getBoolean(KEY_KNOWN, false)
@@ -26,6 +28,7 @@ class InstallStore(
     }
 
     fun markKnown() {
+        if (!knownAtStart && version != null && whatsNewSeenVersion == null) markWhatsNewSeen(version)
         prefs.edit { putBoolean(KEY_KNOWN, true) }
     }
 

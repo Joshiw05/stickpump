@@ -138,7 +138,7 @@ abstract class AppGraph {
 
     protected val backupStore by lazy { AutoBackupStore(prefs(AutoBackupStore.PREFS)) }
     protected val backupRunner by lazy { AutoBackupRunner(backupStore, folderOf = ::backupFolder) }
-    private val install by lazy { InstallStore(prefs(InstallStore.PREFS), freshInstall) }
+    private val install by lazy { InstallStore(prefs(InstallStore.PREFS), freshInstall, platform.appVersion) }
 
     private val healthSettings by lazy { HealthSettings(prefs(HealthSettings.PREFS)) }
     val healthSync by lazy { HealthSyncRepository(healthGateway, db.bodyMetricDao(), healthSettings, profile) }
