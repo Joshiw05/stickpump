@@ -320,6 +320,7 @@ fun AppNav() {
                     pickedExerciseId = picked,
                     onPickedConsumed = { entry.savedStateHandle["picked"] = null },
                     onAddExercise = { navController.navigate("today/pick") },
+                    onTransfer = { navController.navigate("today/pick") },
                     onClose = { kept ->
                         // Wurde ein leeres Training gelöscht, gibt es die Detailseite nicht mehr.
                         if (!kept) navController.popBackStack("today", false) else navController.popBackStack()

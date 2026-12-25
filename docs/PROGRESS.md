@@ -1015,3 +1015,8 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - **Tests:** `NutritionRepositoryTest` (Kopieren, Vorlagen, Grenzen, Löschen), `MigrationTest` (9 auf 10), `BackupManagerTest` (Videos hin und zurück, ungenutzte und Web-Links, alte Verweise, ungültige Namen, Aufräumen), `NewFeaturesPreviewTest` zeichnet die Vorschaubilder nach `app/build/ui-previews/neu`.
 - **Nach Freigabe überarbeitet:** Menge mit Umschalter Gramm/Portion statt zweitem Regler, Taschenlampe ein Knopf unten in der Mitte, Stern an der Mahlzeit mit Auswahl zum Anhaken für Vorlagen.
 - **Offen:** Version und Release (mit dem Pop-up „Neuerungen“), Web-Bau (`wasmJsBrowserDistribution`) und Browser-Prüfung der neuen JavaScript-Teile, iOS-Kompilierung, Prüfung auf Geräten.
+
+## Sätze auf andere Übung übertragen (Dezember 2026)
+- Training bearbeiten: Menü pro Übung "Auf andere Übung übertragen" öffnet den Übungsbrowser, die Sätze (Gewicht, Wdh., RIR, Teilwdh., Typ, Notizen) werden verschoben. Gibt es die Zielübung schon, werden sie hinten angehängt; die alte Übung entfällt. Logik: `WorkoutRepository.transferSets`, Tests in `SessionToolsRepositoryTest`.
+- Entscheidung: Verschieben statt Kopieren (Annahme, noch nicht von Joshua bestätigt). Bestätigungsdialog und "Rückgängig" (Snackbar) sind dabei.
+- Liegt in `:shared`, gilt damit für Android und Web-App. Nicht kompiliert und nicht getestet (kein Android SDK/Maven-Zugriff in der Sandbox).
