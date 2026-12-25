@@ -28,7 +28,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -71,6 +75,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -227,6 +232,32 @@ fun WorkoutScreen(
             selected = selectedId,
         )
         val current = exercises.firstOrNull { it.sessionExercise.id == currentId }
+        // Tastatur bleibt offen: Gewicht → Wiederholungen → nächster Satz → erster Satz der nächsten Übung.
+        val focusTarget = remember { mutableStateOf<SetFocusTarget?>(null) }
+        val onRepsDone: (Long) -> Unit = { setId ->
+            val cur = exercises.firstOrNull { it.sessionExercise.id == currentId }
+            val group = cur?.sessionExercise?.supersetGroup
+            // Supersatz: abwechselnd A1, B1, A2, B2 … bis beide fertig sind; sonst nur die Sätze dieser Übung.
+            val members = if (cur == null) emptyList() else if (group == null) listOf(cur) else exercises.filter { it.sessionExercise.supersetGroup == group }
+            val sorted = members.map { m -> m to m.sets.sortedBy { it.position } }
+            val rounds = sorted.maxOfOrNull { it.second.size } ?: 0
+            val sequence = (0 until rounds).flatMap { r -> sorted.mapNotNull { (m, sets) -> sets.getOrNull(r)?.let { m to it } } }
+            val at = sequence.indexOfFirst { it.second.id == setId }
+            val next = sequence.getOrNull(at + 1)
+            if (at >= 0 && next != null) {
+                focusTarget.value = SetFocusTarget(next.second.id, reps = false)
+                if (next.first.sessionExercise.id != currentId) viewModel.select(next.first.sessionExercise.id)
+            } else if (members.isNotEmpty()) {
+                // Ende der Übung bzw. des Supersatzes: erster Satz der nächsten Übung.
+                val lastIdx = exercises.indexOfFirst { it.sessionExercise.id == members.last().sessionExercise.id }
+                val nextEx = exercises.getOrNull(lastIdx + 1)
+                val first = nextEx?.sets.orEmpty().minByOrNull { it.position }
+                if (nextEx != null && first != null) {
+                    focusTarget.value = SetFocusTarget(first.id, reps = false)
+                    viewModel.select(nextEx.sessionExercise.id)
+                }
+            }
+        }
         Column(Modifier.fillMaxSize().padding(padding)) {
             ExerciseStrip(
                 exercises = exercises,
@@ -256,6 +287,8 @@ fun WorkoutScreen(
                                 onAddExercise()
                             },
                             viewModel = viewModel,
+                            focusTarget = focusTarget,
+                            onRepsDone = onRepsDone,
                         )
                     }
                 } else {
@@ -482,6 +515,8 @@ private fun ExerciseCard(
     catalog: de.gymtracker.data.machines.MachineCatalog,
     onPickFromLibrary: () -> Unit,
     viewModel: WorkoutViewModel,
+    focusTarget: MutableState<SetFocusTarget?>,
+    onRepsDone: (Long) -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
     var showSwap by remember { mutableStateOf(false) }
@@ -696,7 +731,7 @@ private fun ExerciseCard(
                 SetType.WORKING -> (++workingIndex).toString()
             }
             val auto = if (set.setType == SetType.WORKING) previous.filter { it.setType == SetType.WORKING }.getOrNull(workingIndex - 1) else null
-            key(set.id, revision) { SetRow(set, label, auto, records[set.id].orEmpty(), viewModel) }
+            key(set.id, revision) { SetRow(set, label, auto, records[set.id].orEmpty(), viewModel, focusTarget, onRepsDone) }
         }
         TextButton(onClick = { viewModel.addSet(ex.sessionExercise.id) }) {
             Icon(Icons.Filled.Add, null)
@@ -704,6 +739,9 @@ private fun ExerciseCard(
         }
     }
 }
+
+/** Welches Feld als Nächstes den Fokus bekommen soll (Gewicht oder Wiederholungen eines Satzes). */
+private data class SetFocusTarget(val setId: Long, val reps: Boolean)
 
 private val AUTO_WIDTH = 92.dp
 private val SET_WIDTH = 40.dp
@@ -739,18 +777,21 @@ private fun SetCell(
     description: String,
     modifier: Modifier,
     placeholder: String? = null,
+    focusRequester: FocusRequester? = null,
+    onNext: () -> Unit = {},
 ) {
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard, imeAction = if (focusRequester != null) ImeAction.Next else ImeAction.Default),
+        keyboardActions = KeyboardActions(onNext = { onNext() }),
         textStyle = MaterialTheme.typography.titleMedium.copy(
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         ),
         cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
-        modifier = modifier.semantics { contentDescription = description },
+        modifier = (if (focusRequester != null) modifier.focusRequester(focusRequester) else modifier).semantics { contentDescription = description },
         decorationBox = { inner ->
             Box(
                 Modifier
@@ -783,6 +824,8 @@ private fun SetRow(
     auto: SetHistoryRow?,
     records: Set<de.gymtracker.core.stats.RecordType>,
     vm: WorkoutViewModel,
+    focusTarget: MutableState<SetFocusTarget?>,
+    onRepsDone: (Long) -> Unit,
 ) {
     // Eingaben leben lokal, damit Tippen nicht durch Datenbank-Updates gestört wird.
     val unit = LocalWeightUnit.current
@@ -792,6 +835,17 @@ private fun SetRow(
     var rir by remember(set.id) { mutableStateOf(set.rir) }
     var menu by remember { mutableStateOf(false) }
     var rirMenu by remember { mutableStateOf(false) }
+    val weightFocus = remember { FocusRequester() }
+    val repsFocus = remember { FocusRequester() }
+    val target = focusTarget.value
+    LaunchedEffect(target) {
+        if (target != null && target.setId == set.id) {
+            // Erst nach dem nächsten Frame, damit das Feld sicher im Layout hängt.
+            androidx.compose.runtime.withFrameNanos { }
+            runCatching { (if (target.reps) repsFocus else weightFocus).requestFocus() }
+            if (focusTarget.value == target) focusTarget.value = null
+        }
+    }
 
     fun current() = set.copy(
         weightKg = unit.parse(weight) ?: 0.0,
@@ -918,6 +972,8 @@ private fun SetRow(
                 description = tr("Gewicht in ${unit.symbol}, Satz $label", "Weight in ${unit.symbol}, set $label"),
                 modifier = Modifier.weight(1.2f),
                 placeholder = auto?.let { unit.format(it.weightKg) },
+                focusRequester = weightFocus,
+                onNext = { repsFocus.requestFocus() },
             )
             SetCell(
                 value = reps,
@@ -926,6 +982,8 @@ private fun SetRow(
                 description = tr("Wiederholungen, Satz $label", "Reps, set $label"),
                 modifier = Modifier.weight(1f),
                 placeholder = auto?.reps?.toString(),
+                focusRequester = repsFocus,
+                onNext = { onRepsDone(set.id) },
             )
             if (LocalShowRir.current) Box(Modifier.width(RIR_WIDTH), contentAlignment = Alignment.Center) {
                 Box(
