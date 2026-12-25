@@ -1007,3 +1007,6 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 ## 5.2.0: Einstellungen im neuen Design (Dezember 2026)
 - Enthält PR 62 und 67 (alle Einstellungsseiten als Karten, Schrittziel auf der Schritte-Seite), 64 (Härtung, HSTS), 65 (iosApp entfernt), 66 (Demo). versionCode 47.
 - Beim Webspace muss die neue `.htaccess` aus dem ZIP mit hoch. Nie auf einem Gerät gelaufen.
+
+## Gym80 3036 Dipmaschine und 3041 Brustpresse Dual (Dezember 2026)
+- Gerätekatalog 111 auf 113: Gym80 Sygnum 3036 Dip Machine (Muster `dip`) und 3041 Chest Press Dual (Muster `chest_press`), Texte und Bilder wie die bestehenden Muster, deutsche Namen "Dipmaschine" und "Brustpresse doppelt". `ExerciseSeeder.SEED_VERSION` 13 auf 14, damit bestehende Installationen die Geräte beim Start bekommen. Nie auf einem Gerät gelaufen.

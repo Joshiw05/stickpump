@@ -210,7 +210,8 @@ for model, name, pat in [
  ("3011","Triceps Extension","triceps"),("3012N","Pull Over Machine","pullover"),("3013","Standing Leg Curl","leg_curl_standing"),
  ("3014","Chest Crossover Machine","chest_lever_seated"),("3016","Seated Chest Press","chest_press"),
  ("3017","Kneeling / Chinning-Dipping Machine","assist_dip_chin"),("3018","Standing Calf Raise Machine","calf_standing"),
- ("3020","Lat Pulldown Machine","pulldown"),("3021","Butterfly with Pads","fly"),("3022","Butterfly","fly_straight"),("3023N","Incline Chest Press","incline_press")]:
+ ("3020","Lat Pulldown Machine","pulldown"),("3021","Butterfly with Pads","fly"),("3022","Butterfly","fly_straight"),("3023N","Incline Chest Press","incline_press"),
+ ("3036","Dip Machine","dip"),("3041","Chest Press Dual","chest_press")]:
     M.append(m(G, "Sygnum", "STACK", name, pat, model))
 # Gym80 Pure Kraft (Plate-Loaded)
 for model, name, pat in [
