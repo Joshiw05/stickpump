@@ -976,6 +976,8 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Vermittler: Reihenfolge der Limits angepasst (eng zuerst, global zuletzt). Neue Datei `share-food.php` muss auf den Webspace.
 - CI: Actions per Commit-Hash fixiert, Release nur bei grünen Tests.
 - Web-App: HSTS-Header in `web/server/htaccess` (neue `.htaccess` auf app.stickpump.de hochladen).
+- Nicht auf einem iPhone geprüft. Den Neustart nach dem Einlesen prüft nur Chromium, dem WebKitGTK fehlt der dauerhafte Speicher.
+
 ## Schrittziel auf der Schritte-Seite (CI-geprüft, nie auf Gerät)
 - Das "Tagesziel Schritte" steht jetzt als Karte auf der Schritte-Seite (unter den Kennzahlen) und nicht mehr im Health-Abschnitt der Einstellungen. In der Einrichtung beim ersten Start bleibt die Frage.
 - Offen (Joshua entscheidet): Der Health-Connect-Block steht auch unten auf "Daten und Sicherung" und zusätzlich auf der eigenen Seite "Health Connect".
@@ -1000,6 +1002,11 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Enthält PR 62 und 67 (alle Einstellungsseiten als Karten, Schrittziel auf der Schritte-Seite), 64 (Härtung, HSTS), 65 (iosApp entfernt), 66 (Demo). versionCode 47.
 - Beim Webspace muss die neue `.htaccess` aus dem ZIP mit hoch. Nie auf einem Gerät gelaufen.
 
+## Volumen-Richtwerte: vordere Schulter u. a. (Dezember 2026)
+- Vordere Schulter, Nacken, Gesäß, Adduktoren und Abduktoren hatten MEV 0, ein einzelner Nebenmuskel-Satz (z. B. 2 Sätze Brustpresse x 0,5) galt sofort als "Aufbau". Neue MEV: 2, 2, 4, 3, 3 Sätze (Quelle und Einordnung siehe DATA_SOURCES.md). Eigene Werte in den Einstellungen bleiben unberührt.
+- Katalog-Lücken (Dezember 2026): Hammer-Curl-Varianten ohne Unterarme (Hammer Curls, Incline Hammer Curls, Cable Hammer Curls) zählen jetzt Unterarme als Nebenmuskel wie die übrigen Curls. "Butterfly" (Maschine) zählt die vordere Schulter wie die Geräte aus dem Katalog. "shoulders" bei Flyes und Crossovers geht auf die vordere statt die seitliche Schulter. Betrifft zunächst neu importierte Übungen; bereits vorhandene Übungen behalten ihre Muskeln.
+- Vorhandene Installationen: `ExerciseSeeder.refreshMuscles()` stellt beim nächsten Start (eigener Zähler `exercise_muscle_fix`, unabhängig von SEED_VERSION) die Muskeln der betroffenen Seed-Übungen um, aber nur wenn sie noch genau der alten Zuordnung entsprechen. Vom Nutzer geänderte Muskeln und eigene Übungen bleiben.
+- Bauch: MEV von 2 auf 4 gesetzt (Aufbau ab 4 gewichteten Sätzen pro Woche). Gilt auch für bestehende Installationen, solange in den Einstellungen kein eigener Wert für Bauch gespeichert ist (es werden nur Abweichungen vom Standard gespeichert).
 ## Phase A und B nach der Ideenliste (25.12.2026, noch nicht veröffentlicht, nie auf einem Gerät gelaufen)
 Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, dazu Portionen mit + und − und eigene Videos in der Sicherung. Nicht übernommen: A3 (Zucker, Ballaststoffe, Salz als Tagessumme), B9 (VoiceOver), B11 (Prüfung auf dem iPhone).
 - **Tag kopieren (A1):** `NutritionRepository.copyDay` kopiert die Einträge ausgewählter Mahlzeiten vom Vortag. Nur leere Mahlzeiten werden gefüllt (`TodayState.copyable`), gefüllte bleiben unberührt, es entstehen keine Doppelten. Knopf „Vom Vortag übernehmen (n)“ je leerer Mahlzeit und ⋮-Menü oben. „Rückgängig“ löscht genau die neuen IDs.
