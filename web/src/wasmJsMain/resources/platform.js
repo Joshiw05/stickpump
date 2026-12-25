@@ -7,6 +7,9 @@ import { zipSync, unzipSync, strToU8, strFromU8 } from './vendor/fflate.js';
 const english = () => document.documentElement.lang === 'en';
 const tr = (de, en) => (english() ? en : de);
 
+/** Demo auf der Webseite: kein eigener Speicher, kein Teilen (siehe boot.js). */
+const demo = 'demo' in document.documentElement.dataset;
+
 // --- Einrichtung als App ---
 
 /** Name aus `InstallWay` (Kotlin). `boot.js` hält das Angebot des Browsers fest, es kommt oft vor dem Start der App. */
@@ -23,7 +26,7 @@ function installWay() {
 
 // --- Datenbank-Worker ---
 
-const worker = new Worker('db-worker.js', { type: 'module' });
+const worker = new Worker(demo ? 'db-worker.js?demo' : 'db-worker.js', { type: 'module' });
 const channel = new MessageChannel();
 worker.postMessage({ port: channel.port2 }, [channel.port2]);
 let nextCall = 1;
@@ -135,6 +138,7 @@ const VIDEOS = 'stickpump-videos';
 const videoKey = (uri) => '/videos/' + encodeURIComponent(uri.slice('video:'.length));
 
 async function keepVideo(file) {
+  if (demo) throw new Error(tr('Die Demo speichert keine Videos.', 'The demo does not store videos.'));
   const uri = 'video:' + crypto.randomUUID();
   await (await caches.open(VIDEOS)).put(videoKey(uri), new Response(file, { headers: { 'Content-Type': file.type || 'video/mp4' } }));
   return uri;
@@ -192,6 +196,7 @@ async function restoreVideos() {
 
 /** Löscht Kopien, die keine Übung mehr nutzt. */
 async function deleteUnusedVideos(used) {
+  if (demo) return;
   const cache = await caches.open(VIDEOS);
   const keep = new Set(used.split('\n').filter((u) => u.startsWith('video:')).map(videoKey));
   for (const request of await cache.keys()) if (!keep.has(new URL(request.url).pathname)) await cache.delete(request);
@@ -337,6 +342,7 @@ async function readPhoto(file) {
 
 /** Liefert `Statuscode`, Zeilenumbruch und Antwort, oder null ohne Verbindung. */
 async function postJson(url, body) {
+  if (demo) return null;
   try {
     const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(60_000) });
     return response.status + '\n' + await response.text();
@@ -363,6 +369,7 @@ globalThis.stickpump = {
   postJson,
   openLink: (uri) => { window.open(uri, '_blank', 'noopener'); },
 
+  demo,
   installWay,
   onInstallChange: (callback) => addEventListener('stickpump-install', () => callback()),
   install: () => window.stickpumpInstall.offer?.prompt(),

@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.2.0", listOf(
+            tr("Einstellungen: alle Unterseiten im neuen Design mit Karten und kürzeren Texten", "Settings: all pages in the new card design with shorter texts"),
+            tr("Schritte: Das Tagesziel stellst du jetzt direkt auf der Schritte-Seite ein", "Steps: set your daily goal right on the steps page"),
+        )),
         ReleaseNote("5.1.3", listOf(
             tr("Web-App: Sicherungen, CSV-Dateien, Pläne, Fotos und Videos lassen sich jetzt auch auf dem iPhone auswählen", "Web app: backups, CSV files, plans, photos and videos can now be chosen on the iPhone too"),
             tr("Web-App: Beim Einlesen steht der Stand auf der Seite, Fehler nennen den Grund", "Web app: reading a file shows its status, errors name the reason"),

@@ -124,9 +124,9 @@ fun SettingsScreen(
             tr("Start: ${settings.startArea.label}, ${settings.unit.symbol}", "Start: ${settings.startArea.label}, ${settings.unit.symbol}"),
             onOpenGeneral,
         )
-        SettingsEntry(Icons.Filled.Save, tr("Daten und Sicherung", "Data and backup"), if (platform.hasBackupFolder) tr("Sicherung, CSV, automatische Sicherung", "Backup, CSV, automatic backup") else tr("Sicherung, CSV, Erinnerung", "Backup, CSV, reminder"), onOpenData)
+        if (!platform.isDemo) SettingsEntry(Icons.Filled.Save, tr("Daten und Sicherung", "Data and backup"), if (platform.hasBackupFolder) tr("Sicherung, CSV, automatische Sicherung", "Backup, CSV, automatic backup") else tr("Sicherung, CSV, Erinnerung", "Backup, CSV, reminder"), onOpenData)
         if (platform.hasHealth) SettingsEntry(Icons.Filled.FavoriteBorder, platform.healthService, tr("Gewicht, Körperfett und Trainings abgleichen", "Sync weight, body fat and workouts"), onOpenHealth)
-        if (de.gymtracker.core.support.SupportConfig.enabled) {
+        if (de.gymtracker.core.support.SupportConfig.enabled && !platform.isDemo) {
             SettingsEntry(
                 Icons.Filled.Favorite,
                 tr("Entwickler unterstützen", "Support the developer"),

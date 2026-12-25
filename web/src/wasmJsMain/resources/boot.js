@@ -7,7 +7,34 @@ const status = document.getElementById('status');
 const start = document.getElementById('start');
 if (en) document.documentElement.lang = 'en';
 
-if ('serviceWorker' in navigator) {
+/*
+ * Demo für die Webseite (scripts/build_demo.py setzt `data-demo`): Beispieldaten, alles nur im Arbeitsspeicher.
+ * Auch der localStorage ist dann eine Attrappe, die Demo hinterlässt nichts auf dem Gerät.
+ */
+const demo = 'demo' in document.documentElement.dataset;
+if (demo) {
+  const values = new Map();
+  const storage = {
+    get length() { return values.size; },
+    key: (i) => [...values.keys()][i] ?? null,
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => { values.set(key, String(value)); },
+    removeItem: (key) => { values.delete(key); },
+  };
+  // Kotlin liest die Werte wie Eigenschaften, `localStorage[key]`.
+  Object.defineProperty(window, 'localStorage', { value: new Proxy(storage, { get: (target, key) => (key in target ? target[key] : values.get(key)) }) });
+  // Im Telefonrahmen der Webseite steht der Hinweis daneben, allein geöffnet braucht ihn die Demo selbst.
+  if (window.top === window) {
+    const bar = Object.assign(document.createElement('aside'), { id: 'demo' });
+    // Die Startseite bietet beides an: die APK für Android und die Web-App fürs iPhone.
+    const link = Object.assign(document.createElement('a'), { href: '../', textContent: tr('Zur echten App', 'Get the real app') });
+    bar.append(Object.assign(document.createElement('span'), { textContent: tr('Demo, nichts wird gespeichert', 'Demo, nothing is saved') }), link);
+    document.body.prepend(bar);
+    document.body.classList.add('demo');
+  }
+}
+
+if (!demo && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(watchForUpdate).catch(() => {});
   // Das iPhone hält die App oft tagelang im Hintergrund. Darum auch bei jeder Rückkehr nach einer neuen Fassung fragen.
   document.addEventListener('visibilitychange', async () => {
@@ -52,7 +79,7 @@ if (view) {
   const fit = () => {
     const keyboard = window.innerHeight - view.height > 120;
     app.classList.toggle('keyboard', keyboard);
-    app.style.height = keyboard ? `calc(${view.height}px - env(safe-area-inset-top))` : '';
+    app.style.height = keyboard ? `calc(${view.height}px - env(safe-area-inset-top) - var(--bar))` : '';
     if (view.scale === 1) window.scrollTo(0, 0);
     window.dispatchEvent(new CustomEvent('resize', { detail: 'keyboard' }));
   };
@@ -133,7 +160,7 @@ function findCanvas(root) {
   return null;
 }
 function lost() {
-  fail(tr('Dein Browser zeigt die App gerade nicht an. Deine Daten sind gespeichert. Lade neu, und installiere ein iOS-Update, falls das nicht hilft.', 'Your browser is not showing the app right now. Your data is saved. Reload, and install an iOS update if that does not help.'));
+  fail(demo ? tr('Dein Browser zeigt die Demo gerade nicht an. Lade sie neu.', 'Your browser is not showing the demo right now. Please reload it.') : tr('Dein Browser zeigt die App gerade nicht an. Deine Daten sind gespeichert. Lade neu, und installiere ein iOS-Update, falls das nicht hilft.', 'Your browser is not showing the app right now. Your data is saved. Reload, and install an iOS update if that does not help.'));
 }
 
 /** Kleinstes Modul mit WasmGC. Safari kann das ab iOS 18.2. */
@@ -141,10 +168,10 @@ const modern = () => WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0,
 
 async function run() {
   document.getElementById('install').hidden = true;
-  status.textContent = tr('Wird geladen …', 'Loading …');
+  status.textContent = demo ? tr('Demo wird geladen …', 'Loading the demo …') : tr('Wird geladen …', 'Loading …');
   // Eine zweite offene Seite könnte die Datenbank nicht öffnen. Beim Neuladen gibt die alte Seite die Sperre erst nach einem Moment frei.
   const free = await new Promise((resolve) => {
-    if (!navigator.locks) return resolve(true);
+    if (demo || !navigator.locks) return resolve(true); // die Demo teilt keinen Speicher
     const abort = new AbortController();
     const timer = setTimeout(() => { abort.abort(); resolve(false); }, 3000);
     navigator.locks.request('stickpump', { signal: abort.signal }, () => {
@@ -154,7 +181,7 @@ async function run() {
     }).catch(() => {});
   });
   if (!free) return fail(tr('Stickpump ist schon in einem anderen Fenster offen. Bitte schließe es und lade diese Seite neu.', 'Stickpump is already open in another window. Please close it and reload this page.'));
-  if (await switchVersion().catch(() => false)) return;
+  if (!demo && await switchVersion().catch(() => false)) return;
 
   let started = false;
   const slow = setTimeout(() => {
@@ -175,7 +202,7 @@ async function run() {
     clearTimeout(slow);
     start.hidden = true;
     checkGraphics();
-    globalThis.stickpump.persist().catch(() => {});
+    if (!demo) globalThis.stickpump.persist().catch(() => {});
   }, { once: true });
   await import('./platform.js');
   // Wer vor oder zurück geht, lässt die Seite im Speicher des Browsers stehen. Ihr Worker hielte die Datenbank dort weiter fest,
@@ -243,6 +270,6 @@ window.addEventListener('appinstalled', () => {
 });
 
 if (!window.isSecureContext) location.replace(location.href.replace(/^http:/, 'https:')); // ohne HTTPS kein Speicher und kein Offline-Start
-else if (!modern() || !navigator.storage?.getDirectory) fail(tr('Stickpump braucht mindestens iOS 18.2 oder einen aktuellen Browser.', 'Stickpump needs iOS 18.2 or later, or a current browser.'));
-else if (appleTouch && !standalone) explainInstall();
+else if (!modern() || !(demo || navigator.storage?.getDirectory)) fail(tr('Stickpump braucht mindestens iOS 18.2 oder einen aktuellen Browser.', 'Stickpump needs iOS 18.2 or later, or a current browser.'));
+else if (appleTouch && !standalone && !demo) explainInstall();
 else run().catch((e) => fail(String(e?.message ?? e)));

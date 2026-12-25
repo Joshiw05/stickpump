@@ -10,12 +10,22 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 
 Neu:
 - **Tagebuch:** „Vom Vortag übernehmen“ für leere Mahlzeiten (mit „Rückgängig“), Mahlzeiten als Vorlage speichern und mit einem Tipp eintragen, die Menge einer Vorlage in halben Portionen ändern.
-- **Menge:** Ein zweiter Regler ändert die Menge in ganzen Portionen, wenn das Lebensmittel eine Portionsgröße hat.
+- **Menge:** Ein Umschalter wechselt zwischen Gramm und Portionen, wenn das Lebensmittel eine Portionsgröße hat.
 - **Scan:** Nach dem Anlegen eines unbekannten Produkts fragt die App, ob du es mit Open Food Facts teilst, und sagt dabei klar, dass die Angaben ins Internet gehen. Eine Taschenlampe hilft im dunklen Regal.
 - **Sicherung:** Eigene Übungsvideos sind jetzt Teil der Sicherung. Videos, die du auswählst, kopiert die App in ihren eigenen Speicher.
 - **Web-App:** Hinweis, wenn eine neue Version geladen ist, Anzeige, ob der Browser die Daten schützt, und ein Versuch mit dem Systemtimer auf dem iPhone (braucht einen selbst angelegten Kurzbefehl).
 
 Außerdem: Die Datenbank hat jetzt Version 10. Vorhandene Daten und ältere Sicherungen werden übernommen.
+
+## 5.2.0 Beta (2026-12-25)
+
+Geändert:
+- **Einstellungen:** Alle Unterseiten haben das neue Design mit Karten, einheitlichen Abständen und kürzeren Texten, auch Gym-Profile, Volumen-Richtwerte, Version und Patchnotes, Lizenzen und „Entwickler unterstützen“.
+- **Schritte:** Das Tagesziel stellst du jetzt direkt auf der Schritte-Seite ein.
+- **Web-App:** Browser rufen `app.stickpump.de` nur noch verschlüsselt auf. Dafür gehört die neue `.htaccess` aus dem ZIP mit auf den Webspace.
+
+Behoben:
+- **Daten und Sicherung:** Der Knopf „Wiederherstellen“ bricht nicht mehr mitten im Wort um.
 
 ## 5.1.3 Beta (2026-12-24)
 

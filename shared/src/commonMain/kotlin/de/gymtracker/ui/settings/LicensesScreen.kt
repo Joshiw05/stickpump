@@ -132,30 +132,17 @@ private const val APACHE_NOTE =
 fun LicensesScreen(onBack: () -> Unit) {
     val assets = LocalAppGraph.current.assets
     val mit = remember { runCatching { assets.text("bodymap_LICENSE.txt").trim() }.getOrDefault("") }
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Lizenzen und Quellen") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } },
-            )
-        },
-    ) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            LICENSE_ENTRIES.forEach { e ->
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(e.name, style = MaterialTheme.typography.titleSmall)
-                    Text(e.license, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-                    Text(e.usage, style = MaterialTheme.typography.bodySmall)
-                    e.source?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                }
-                HorizontalDivider()
+    SettingsPage("Lizenzen und Quellen", onBack) {
+        LICENSE_ENTRIES.forEach { e ->
+            SettingsCard(e.name) {
+                Text(e.license, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                Text(e.usage, style = MaterialTheme.typography.bodySmall)
+                e.source?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
-            Text(APACHE_NOTE, style = MaterialTheme.typography.bodySmall)
-            if (mit.isNotBlank()) {
-                Text("MIT-Lizenz (react-native-body-highlighter)", style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+        }
+        SettingsCard("Apache License 2.0") { Text(APACHE_NOTE, style = MaterialTheme.typography.bodySmall) }
+        if (mit.isNotBlank()) {
+            SettingsCard("MIT-Lizenz (react-native-body-highlighter)") {
                 Text(mit, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

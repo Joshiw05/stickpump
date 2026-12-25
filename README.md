@@ -8,7 +8,7 @@ Die App gibt es auf Deutsch und Englisch (Auswahl im Onboarding und in den Einst
 
 ## Download
 <!-- latest-start -->
-**[Neueste Beta-APK 5.1.3 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 5.1.3 Beta vom 2026-12-24, signiert, Android 8 oder neuer)
+**[Neueste Beta-APK 5.2.0 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 5.2.0 Beta vom 2026-12-25, signiert, Android 8 oder neuer)
 <!-- latest-end -->
 
 Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases).
@@ -97,13 +97,13 @@ shell appops set de.stickpump.app REQUEST_INSTALL_PACKAGES allow
 |---|---|---|
 | <img src="docs/screenshots/exercises.jpg" width="240" alt="Übungsdatenbank nach Muskelgruppen"> | <img src="docs/screenshots/finished.jpg" width="240" alt="Training geschafft mit Zusammenfassung"> | <img src="docs/screenshots/settings.jpg" width="240" alt="Einstellungen"> |
 
-Aufgenommen mit Version 4.4.0 auf einem echten Android-Gerät, Statusleiste und persönliche Werte (Gewicht, Größe, Daten, Marken) sind durch Beispieldaten ersetzt. „Einstellungen“ zeigt Version 5.1.0, aufgenommen im Browser.
+Aufgenommen mit Version 4.4.0 auf einem echten Android-Gerät, Statusleiste und persönliche Werte (Gewicht, Größe, Daten, Marken) sind durch Beispieldaten ersetzt. „Einstellungen“ und „Daten und Sicherung“ zeigen Version 5.2.0 aus der simulierten App.
 
-| Schritte |
-|---|
-| <img src="docs/screenshots/steps.jpg" width="240" alt="Schritte-Seite mit Wochenverlauf, Ziellinie und Kennzahlen"> |
+| Schritte | Daten und Sicherung |
+|---|---|
+| <img src="docs/screenshots/steps.jpg" width="240" alt="Schritte-Seite mit Wochenverlauf, Ziellinie und Kennzahlen"> | <img src="docs/screenshots/settings-data.jpg" width="240" alt="Daten und Sicherung mit Karten für Sicherung, CSV und automatische Sicherung"> |
 
-Schritte (Version 4.7.0) auf einem echten Android-Gerät mit Health Connect aufgenommen, Statusleiste abgeschnitten.
+Schritte (Version 4.7.0) auf einem echten Android-Gerät mit Health Connect aufgenommen, Statusleiste abgeschnitten. Seit 5.2.0 steht das Tagesziel als Karte darunter.
 
 | Ernährung: Heute | Lebensmittel suchen | Nährwert-Ampel | Coach Floribär |
 |---|---|---|---|

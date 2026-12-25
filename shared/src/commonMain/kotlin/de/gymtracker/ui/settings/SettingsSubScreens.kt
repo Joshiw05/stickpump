@@ -60,8 +60,9 @@ import de.gymtracker.data.settings.StartArea
 /** Unterseite der Einstellungen: Leiste mit Zurück-Pfeil, scrollbarer Inhalt. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SettingsPage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+internal fun SettingsPage(title: String, onBack: () -> Unit, snackbarHost: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     Scaffold(
+        snackbarHost = snackbarHost,
         topBar = {
             TopAppBar(
                 title = { Text(title) },
@@ -80,8 +81,8 @@ internal fun SettingsPage(title: String, onBack: () -> Unit, content: @Composabl
 
 /** Karte einer Einstellungsseite: Titel, optional eine kurze Zeile, darunter der Inhalt mit gleichmäßigem Abstand. */
 @Composable
-internal fun SettingsCard(title: String, description: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    AppCard(Modifier.fillMaxWidth(), animateSize = false) {
+internal fun SettingsCard(title: String, description: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    AppCard(modifier.fillMaxWidth(), animateSize = false) {
         Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         if (description != null) {
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
@@ -206,6 +207,7 @@ internal fun SwitchRow(title: String, description: String?, checked: Boolean, on
 }
 
 /** Manuelle Sicherung, CSV und automatische Sicherung. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appViewModel()) {
     val backup by viewModel.backupState.collectAsState()
@@ -223,7 +225,7 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
             tr("Sicherung", "Backup"),
             tr("Alles in einer ZIP-Datei: Trainings, Pläne, Übungen mit eigenen Videos, Gym-Profile, Einstellungen. Links auf Videos im Netz sind nur Links.", "Everything in one ZIP file: workouts, plans, exercises with your own videos, gym profiles, settings. Links to videos on the web stay links."),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(enabled = !working, onClick = { createBackup("Stickpump-Sicherung-${today()}.zip") }) { Text(tr("Sicherung erstellen", "Create backup")) }
                 OutlinedButton(enabled = !working, onClick = { confirmRestore = true }) { Text(tr("Wiederherstellen", "Restore")) }
             }

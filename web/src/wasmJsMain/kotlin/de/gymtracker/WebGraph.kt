@@ -52,7 +52,8 @@ internal class WebGraph : AppGraph() {
     }
     override val backupScheduler: BackupScheduler = NoBackupScheduler
     override fun backupFolder(uri: String): BackupFolder = NoBackupFolder
-    override val backupReminder: AutoBackupStore by lazy {
+    override val backupReminder: AutoBackupStore? by lazy {
+        if (stickpump.demo) return@lazy null
         // Jede Sicherung braucht hier einen Handgriff, täglich wäre lästig.
         if (!prefs(AutoBackupStore.PREFS).contains("interval")) backupStore.setInterval(BackupInterval.WEEKLY)
         backupStore
@@ -70,13 +71,14 @@ internal object WebUi : PlatformUi {
     override val folderExamples = "iCloud Drive"
     override val hasUpdater get() = false
     override val updater: Updater = NoUpdater
-    override val appInstall: AppInstall = WebInstall
-    override val appUpdate: AppUpdate = WebUpdate
+    override val isDemo get() = stickpump.demo
+    override val appInstall: AppInstall? = if (stickpump.demo) null else WebInstall
+    override val appUpdate: AppUpdate? = if (stickpump.demo) null else WebUpdate
     override val hasSystemTimer get() = stickpump.isIphone()
     override fun startSystemTimer(seconds: Int) = stickpump.runShortcut(SYSTEM_TIMER_SHORTCUT, seconds.toString())
     override suspend fun storageProtected(): Boolean? = runCatching { stickpump.persist().await<JsBoolean>().toBoolean() }.getOrNull()
     override val poster: JsonPoster = WebPoster
-    override val canScan get() = stickpump.hasCamera()
+    override val canScan get() = !stickpump.demo && stickpump.hasCamera()
     override val hasHealth get() = false
     override val hasBackupFolder get() = false
 

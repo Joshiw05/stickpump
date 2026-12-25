@@ -54,6 +54,15 @@ python3 scripts/build_pwa.py        # web/build/Stickpump-PWA-<Version>.zip
 Der Inhalt des ZIP gehört direkt in den Ordner der Subdomain (`public_html/app`), einschließlich der versteckten Datei `.htaccess`. Alte Dateien dürfen liegen bleiben.
 Zum Aktualisieren `sw.js` zuletzt hochladen, damit niemand eine halbe Version lädt. Die CI baut das ZIP bei jedem Pull Request, der Release-Workflow hängt es an jedes Release.
 
+## Demo auf der Webseite
+`python3 scripts/build_demo.py` macht aus der fertigen Web-App den Ordner `web/build/demo` für `stickpump.de/demo`. Es ist dieselbe App mit `data-demo` in der `index.html`:
+- Beispieldaten aus `DemoData.kt`, bei jedem Aufruf neu und bis heute. Keine Einrichtung.
+- Alles liegt nur im Arbeitsspeicher: Datenbank, Einstellungen, Lebensmittel. Kein Service Worker, kein Eintrag in OPFS, localStorage oder Cache. Neu laden setzt alles zurück.
+- Ohne Sicherung, Spenden- und Einrichtungshinweis, Kamera, Videos und Teilen an Open Food Facts. Eine eigene Content-Security-Policy verbietet Anfragen an andere Adressen.
+- Einbettbar nur auf stickpump.de (`server/htaccess-demo`). Direkt geöffnet steht oben „Demo, nichts wird gespeichert“ mit Link zur Startseite. Im Rahmen der Webseite fehlt der Balken, dort steht der Hinweis daneben.
+- Etwa 7,5 MB beim ersten Aufruf, dazu 0,6 MB Lebensmittel (rund 12.000 statt 249.000) erst beim Eintragen.
+Den Ordner nimmt der Webseiten-Bau auf, das Web-ZIP der App enthält ihn nicht.
+
 ## Geprüft
 - Erster Start (Chromium, 4-fach gebremste CPU, 20 Mbit): Inhalt nach etwa 4 Sekunden, die Übungen sind nach etwa 9 Sekunden vollständig. Folgestarts 0,4 bis 2,2 Sekunden.
 - Kern-Tests laufen auch als Wasm in Node, lokal und in der CI.

@@ -1,0 +1,23 @@
+# Regeln für stickpump.de/demo. Erzeugt aus web/server/htaccess-demo im App-Repo. Weiterleitungen regelt die Webseite darüber.
+Options -Indexes
+DirectoryIndex index.html
+
+AddType application/wasm .wasm
+AddType text/javascript .js .mjs
+AddType application/octet-stream .bin
+AddType font/ttf .ttf
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE application/wasm text/javascript application/json text/css text/html font/ttf
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-cache"
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "no-referrer"
+  # Einbetten darf die Demo nur die eigene Webseite.
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # Anders als die App spricht die Demo mit niemandem, auch nicht mit dem Vermittler für „Lebensmittel teilen“.
+  Header set Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+</IfModule>
