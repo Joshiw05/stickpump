@@ -6,6 +6,16 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.2.0 Beta (2026-12-25)
+
+Geändert:
+- **Einstellungen:** Alle Unterseiten haben das neue Design mit Karten, einheitlichen Abständen und kürzeren Texten, auch Gym-Profile, Volumen-Richtwerte, Version und Patchnotes, Lizenzen und „Entwickler unterstützen“.
+- **Schritte:** Das Tagesziel stellst du jetzt direkt auf der Schritte-Seite ein.
+- **Web-App:** Browser rufen `app.stickpump.de` nur noch verschlüsselt auf. Dafür gehört die neue `.htaccess` aus dem ZIP mit auf den Webspace.
+
+Behoben:
+- **Daten und Sicherung:** Der Knopf „Wiederherstellen“ bricht nicht mehr mitten im Wort um.
+
 ## 5.1.3 Beta (2026-12-24)
 
 Nur die Web-App ändert sich, an der Android-App nur der Hinweis „Wird verarbeitet …“ unter „Daten und Sicherung“.

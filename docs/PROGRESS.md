@@ -1003,3 +1003,7 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - `SettingsPagesRenderTest` rendert Hub und alle Workout-Unterseiten nach `app/build/ui-previews/settings-*.png`.
 =======
 >>>>>>> d3ead09fb6db9ad689c6b76022264938a3c4a0e7
+
+## 5.2.0: Einstellungen im neuen Design (Dezember 2026)
+- Enthält PR 62 und 67 (alle Einstellungsseiten als Karten, Schrittziel auf der Schritte-Seite), 64 (Härtung, HSTS), 65 (iosApp entfernt), 66 (Demo). versionCode 47.
+- Beim Webspace muss die neue `.htaccess` aus dem ZIP mit hoch. Nie auf einem Gerät gelaufen.
