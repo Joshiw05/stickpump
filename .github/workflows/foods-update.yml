@@ -47,8 +47,12 @@ jobs:
           mkdir -p work
           curl -fsSL -o work/off.csv.gz https://openfoodfacts-ds.s3.eu-west-3.amazonaws.com/en.openfoodfacts.org.products.csv.gz
           # BLS: Der Link auf der Download-Seite trägt ein Token, das sich ändern kann.
-          href=$(curl -fsSL https://blsdb.de/download | grep -o 'href="[^"]*BLS[^"]*\.zip[^"]*"' | head -1 | sed 's/^href="//; s/"$//; s/&#47;/\//g; s/&#95;/_/g; s/&#46;/./g; s/&amp;/\&/g')
-          curl -fsSL -o work/bls.zip "https://blsdb.de${href}"
+          # Die Seite kodiert den Link als HTML (auch Punkt und Schrägstriche), deshalb erst entkodieren.
+          page=$(curl -fsSL https://blsdb.de/download | python3 -c 'import html,sys; print(html.unescape(sys.stdin.read()))')
+          href=$(printf '%s\n' "$page" | grep -o 'href="[^"]*BLS[^"]*\.zip[^"]*"' | head -1 | sed 's/^href="//; s/"$//' || true)
+          if [ -z "$href" ]; then echo "::error::Auf blsdb.de/download wurde kein BLS-Link gefunden. Hat sich die Seite geändert?"; exit 1; fi
+          case "$href" in http*) url="$href" ;; *) url="https://blsdb.de${href}" ;; esac
+          curl -fsSL -o work/bls.zip "$url"
           unzip -qo work/bls.zip -d work/bls
           # Deutsche Namen für Produkte ohne product_name aus dem JSON-Export (groß, wird als Strom gelesen).
           curl -fsSL https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz | gunzip | python3 scripts/off_missing_names.py work/names.tsv
@@ -88,12 +92,12 @@ jobs:
           # PRs, die mit dem Workflow-Token entstehen, starten die Prüfungen nicht von selbst.
           gh workflow run ci.yml --ref "$branch"
       - name: Übersicht für das Dashboard
-        if: steps.open.outputs.open == '0' && always()
+        if: steps.open.outputs.open == '0' && always() && env.VERSION != ''
         run: |
           url=""; [ -f work/pr-url.txt ] && url=$(cat work/pr-url.txt)
           python3 scripts/foods_monthly.py overview "docs/foods-updates/$VERSION.json" --pr-url "$url" --out work/overview.json
       - uses: actions/upload-artifact@v4
-        if: steps.open.outputs.open == '0' && always()
+        if: steps.open.outputs.open == '0' && always() && env.VERSION != ''
         with:
           name: db-overview
           path: work/overview.json
