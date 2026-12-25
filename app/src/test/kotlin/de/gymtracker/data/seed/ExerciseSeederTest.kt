@@ -7,6 +7,7 @@ import de.gymtracker.data.assetSource
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.ExerciseCategory
 import de.gymtracker.core.model.Muscle
+import de.gymtracker.core.seed.SeedMapping
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.CardioLogEntity
@@ -64,7 +65,7 @@ class ExerciseSeederTest {
     @Test
     fun parsesAllSeedExercises() {
         val seeds = ExerciseSeeder.parse(context.assets.open("exercises.json").bufferedReader().readText())
-        assertEquals(668, seeds.size)
+        assertEquals(665, seeds.size)
         assertEquals(seeds.size, seeds.map { it.id }.toSet().size)
     }
 
@@ -232,6 +233,34 @@ class ExerciseSeederTest {
     }
 
     @Test
+    fun refreshMusclesFixesUntouchedOldSeedAndKeepsUserEdits() = runTest {
+        seeder.seed()
+        val dao = db.exerciseDao()
+        val all = ExerciseSeeder.parse(context.assets.open("exercises.json").bufferedReader().readText()).associateBy { it.id }
+        fun idOf(name: String) = all.values.first { it.name == name }.id
+        val hammer = assertNotNull(dao.getByExternalId(idOf("Incline Hammer Curls")))
+        val butterfly = assertNotNull(dao.getByExternalId(idOf("Butterfly")))
+        // Alter Stand: so war die Zuordnung vor der Korrektur.
+        val oldHammer = SeedMapping.map(all.getValue(idOf("Incline Hammer Curls")), corrected = false)
+        dao.updateWithMuscles(hammer, oldHammer.primary.map { de.gymtracker.data.db.entity.ExerciseMuscleEntity(0, it, de.gymtracker.core.model.MuscleRole.PRIMARY) } +
+            oldHammer.secondary.map { de.gymtracker.data.db.entity.ExerciseMuscleEntity(0, it, de.gymtracker.core.model.MuscleRole.SECONDARY) })
+        // Butterfly hat der Nutzer selbst angepasst (Trizeps als Nebenmuskel).
+        dao.updateWithMuscles(butterfly, listOf(
+            de.gymtracker.data.db.entity.ExerciseMuscleEntity(0, Muscle.CHEST, de.gymtracker.core.model.MuscleRole.PRIMARY),
+            de.gymtracker.data.db.entity.ExerciseMuscleEntity(0, Muscle.TRICEPS, de.gymtracker.core.model.MuscleRole.SECONDARY),
+        ))
+        assertTrue(Muscle.FOREARMS !in assertNotNull(dao.getWithMuscles(hammer.id)).secondary)
+
+        seeder.refreshMuscles()
+
+        assertTrue(Muscle.FOREARMS in assertNotNull(dao.getWithMuscles(hammer.id)).secondary)
+        assertEquals(listOf(Muscle.TRICEPS), assertNotNull(dao.getWithMuscles(butterfly.id)).secondary)
+        // Zweiter Lauf ändert nichts mehr.
+        seeder.refreshMuscles()
+        assertEquals(listOf(Muscle.TRICEPS), assertNotNull(dao.getWithMuscles(butterfly.id)).secondary)
+    }
+
+    @Test
     fun repositorySavesCustomExerciseAndUpdates() = runTest {
         val repo = ExerciseRepository(db.exerciseDao())
         val id = repo.save(
@@ -310,5 +339,5 @@ class ExerciseSeederTest {
         job.coroutineContext[kotlinx.coroutines.Job]?.cancel()
     }
 
-    private val TOTAL get() = 668 + de.gymtracker.data.machines.MachineCatalog(context).seeds.size
+    private val TOTAL get() = 665 + de.gymtracker.data.machines.MachineCatalog(context).seeds.size
 }

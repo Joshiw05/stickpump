@@ -14,8 +14,8 @@ android {
         applicationId = "de.stickpump.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 47
-        versionName = "5.2.0-beta"
+        versionCode = 48
+        versionName = "5.3.0-beta"
     }
 
     // Signaturschlüssel liegen bewusst NICHT im Repository. Pfad zur Datei mit storeFile, storePassword,

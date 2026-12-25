@@ -969,7 +969,6 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Sicherung, CSV, Plan, Foto und Video nutzen dieselbe Funktion (`rememberPick`). Sie zeigt das Einlesen an und meldet jeden Fehler, auch Fotos und Videos, die vorher still scheiterten.
 - Eine Sicherung, die der Browser nicht ablegen kann, heißt nicht mehr "beschädigt".
 - Android: nur der Text "Wird verarbeitet …" unter "Daten und Sicherung" (versionCode 46).
-<<<<<<< HEAD
 - Auf dem iPhone bestätigt (24.12.2026): Das Einlesen der Sicherung klappt mit 5.1.3. CSV, Plan, Foto und Video sind dort nicht geprüft.
 - Den Neustart nach dem Einlesen prüft in den eigenen Tests nur Chromium, dem WebKitGTK fehlt der dauerhafte Speicher.
 
@@ -977,15 +976,12 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Vermittler: Reihenfolge der Limits angepasst (eng zuerst, global zuletzt). Neue Datei `share-food.php` muss auf den Webspace.
 - CI: Actions per Commit-Hash fixiert, Release nur bei grünen Tests.
 - Web-App: HSTS-Header in `web/server/htaccess` (neue `.htaccess` auf app.stickpump.de hochladen).
-=======
 - Nicht auf einem iPhone geprüft. Den Neustart nach dem Einlesen prüft nur Chromium, dem WebKitGTK fehlt der dauerhafte Speicher.
 
->>>>>>> d3ead09fb6db9ad689c6b76022264938a3c4a0e7
 ## Schrittziel auf der Schritte-Seite (CI-geprüft, nie auf Gerät)
 - Das "Tagesziel Schritte" steht jetzt als Karte auf der Schritte-Seite (unter den Kennzahlen) und nicht mehr im Health-Abschnitt der Einstellungen. In der Einrichtung beim ersten Start bleibt die Frage.
 - Offen (Joshua entscheidet): Der Health-Connect-Block steht auch unten auf "Daten und Sicherung" und zusätzlich auf der eigenen Seite "Health Connect".
 - Alle Einstellungs-Unterseiten (Allgemein und Einheit, Training und Timer, Volumen, Daten und Sicherung, Health Connect) zeigen ihre Punkte als Karten mit Titel, kurzer Zeile und eigenen Knöpfen (`SettingsCard`, `SwitchRow`), überall 12 dp Abstand, gekürzte Texte (Vorschau von Joshua freigegeben). Funktionen unverändert.
-<<<<<<< HEAD
 
 ## Bau: Spiegel für Maven Central (24.12.2026)
 - Maven Central wies die CI mehrfach mit 429 ab. Vor `mavenCentral()` steht jetzt Googles Spiegel (`maven-central.storage-download.googleapis.com`), in beiden Gradle-Bauten. Was dort fehlt, kommt weiter vom Original. Mit leerem Gradle-Speicher geprüft.
@@ -1001,8 +997,6 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Support, Lizenzen, Version und Patchnotes (mit Update- und Signierungs-Karte), Volumen-Richtwerte, Gym-Profile und Entwickleroptionen nutzen jetzt `SettingsPage`, `SettingsCard` bzw. `AppCard`.
 - Daten und Sicherung: "Wiederherstellen" brach mitten im Wort um, die Tasten stehen jetzt in einer `FlowRow`.
 - `SettingsPagesRenderTest` rendert Hub und alle Workout-Unterseiten nach `app/build/ui-previews/settings-*.png`.
-=======
->>>>>>> d3ead09fb6db9ad689c6b76022264938a3c4a0e7
 
 ## 5.2.0: Einstellungen im neuen Design (Dezember 2026)
 - Enthält PR 62 und 67 (alle Einstellungsseiten als Karten, Schrittziel auf der Schritte-Seite), 64 (Härtung, HSTS), 65 (iosApp entfernt), 66 (Demo). versionCode 47.
@@ -1011,3 +1005,59 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 ## Dashboard und Freigabe der Datenbank (Dezember 2026)
 - Neu: `dashboard/` (Python, Docker, für den Proxmox) und `.github/workflows/foods-approve.yml` (Freigabe: mergt den Update-PR nur bei bestandener CI und startet das Release). Siehe `dashboard/README.md`.
 - Getestet: Dashboard-Server mit Attrappe von GitHub (6 Tests). Nicht getestet: Workflow gegen echtes GitHub, Dashboard auf dem Proxmox, `log.txt` des Vermittlers (offen).
+
+## Gym80 3036 Dipmaschine und 3041 Brustpresse Dual (Dezember 2026)
+- Gerätekatalog 111 auf 114: Hoist ROC-IT Plate Loaded RPL-5301A Chest Press (Muster `hoist_chest_press_plate`: Pressarm oben hinten am Turm gelagert, Scheiben auf Dornen am Rahmen, Schaukelschlitten; beidarmig, einarmig, wechselnd laut Schild), Gym80 Sygnum 3036 Dip Machine (Muster `dip_rear`: Hebel hinter der Lehne gelagert) und 3041 Chest Press Dual (Muster `chest_press_dual`: Hebel unten neben dem Sitz gelagert), bei beiden Gewichtsstapel hinter der Lehne am Hebel, Hebellänge konstant; Texte wie die bestehenden Muster, deutsche Namen "Dipmaschine" und "Brustpresse doppelt". `ExerciseSeeder.SEED_VERSION` 14 auf 15, damit bestehende Installationen die Geräte beim Start bekommen. Animationen von Joshua anhand von Vorschau-GIFs freigegeben. Nie auf einem Gerät gelaufen.
+## Neuerungen-Pop-up nach dem Update (nur Web-App, noch nicht veröffentlicht)
+- `core/release/WhatsNew` wählt die Versionen aus dem Changelog (neuer als die zuletzt gesehene, höchstens 3), `WhatsNewTest` ist grün. `InstallStore` merkt sich die gesehene Version in den Install-Prefs, die nicht in Sicherungen landen.
+- `WhatsNewPrompt` (`:shared`) erscheint in `AppParts` vor dem Update-Dialog, nur wenn `platform.hasUpdater` falsch ist, also in der Web-App. Android zeigt die Änderungen schon im Update-Dialog.
+- Kompiliert: `:shared:compileDebugKotlinAndroid`, `:shared:compileTestKotlinIosArm64`, `:core:compileKotlinIosArm64`, `-p web compileKotlinWasmJs`. Nie im Browser oder auf einem Gerät gelaufen, kein UI-Test.
+- Version und Changelog-Eintrag folgen mit dem Release, das Joshua mit den anderen neuen Sachen bündelt.
+
+
+
+## Seitliches Rumpfheben und Dragon Flag (Dezember 2026, in PR 71)
+- 7 neue Übungen (`SP_…` in `exercises.json`, Seed 668 auf 675, DE und EN für Namen und Anleitungen): Seitliches Rumpfheben an der 45°-Bank (ohne Gewicht, mit Hantelscheibe, mit Kurzhantel) und Dragon Flag in vier Stufen (1 Tuck, 2 ein Bein gestreckt, 3 Negativ, 4 voll gestreckt), mit "Dragonfly" im Namen für die Suche. Die Stufe steht im Namen, weil die App keine Schwierigkeitsstufen kennt; `ExerciseGrouping` fasst sie unter einer Grundübung zusammen. Gegrätscht fehlt bewusst (in der Seitenansicht nicht von voll zu unterscheiden).
+- Animationen in `FreeMotions`: `side_bend_45`, `_plate`, `_db` (neu `MotionSpec.sideLying`: Vorderansicht der Figur, in der Bildebene gedreht, Beine fest auf dem Polster) und `dragon_flag_tuck`, `_one_leg`, `dragon_flag` (Hände am Bankende, Kopf auf der Bank, Zehen in Schienbeinrichtung). Neu in der Engine: `Prop.PLATE`, `farFootB/farFootMid`, `headOffset`, `footAlongShin`. Name-Zuordnung in `MotionResolver`, Test `sideBendAndDragonFlagResolveByNameInBothLanguages`.
+- Nie auf einem Gerät gelaufen. `:core:jvmTest` und `:core:compileKotlinIosArm64` grün, `:app`/`:shared` nur über die CI.
+- Geräte-Animationen geprüft: 3036 Dip Machine (Muster `dip`, unverändert), 3041 Chest Press Dual neues Muster `chest_press_dual` (Hebel drehen hinter dem Rücken auf Schulterhöhe), Hoist RPL-5301A neues Muster `hoist_chest_press_plate` (Schaukelsitz wie ROC-IT, Scheiben am hinteren Hebelende statt Gewichtsturm). Beide gruppieren wie `chest_press`.
+## Volumen-Richtwerte: vordere Schulter u. a. (Dezember 2026)
+- Vordere Schulter, Nacken, Gesäß, Adduktoren und Abduktoren hatten MEV 0, ein einzelner Nebenmuskel-Satz (z. B. 2 Sätze Brustpresse x 0,5) galt sofort als "Aufbau". Neue MEV: 2, 2, 4, 3, 3 Sätze (Quelle und Einordnung siehe DATA_SOURCES.md). Eigene Werte in den Einstellungen bleiben unberührt.
+- Katalog-Lücken (Dezember 2026): Hammer-Curl-Varianten ohne Unterarme (Hammer Curls, Incline Hammer Curls, Cable Hammer Curls) zählen jetzt Unterarme als Nebenmuskel wie die übrigen Curls. "Butterfly" (Maschine) zählt die vordere Schulter wie die Geräte aus dem Katalog. "shoulders" bei Flyes und Crossovers geht auf die vordere statt die seitliche Schulter. Betrifft zunächst neu importierte Übungen; bereits vorhandene Übungen behalten ihre Muskeln.
+- Vorhandene Installationen: `ExerciseSeeder.refreshMuscles()` stellt beim nächsten Start (eigener Zähler `exercise_muscle_fix`, unabhängig von SEED_VERSION) die Muskeln der betroffenen Seed-Übungen um, aber nur wenn sie noch genau der alten Zuordnung entsprechen. Vom Nutzer geänderte Muskeln und eigene Übungen bleiben.
+- Bauch: MEV von 2 auf 4 gesetzt (Aufbau ab 4 gewichteten Sätzen pro Woche). Gilt auch für bestehende Installationen, solange in den Einstellungen kein eigener Wert für Bauch gespeichert ist (es werden nur Abweichungen vom Standard gespeichert).
+## Phase A und B nach der Ideenliste (25.12.2026, noch nicht veröffentlicht, nie auf einem Gerät gelaufen)
+Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, dazu Portionen mit + und − und eigene Videos in der Sicherung. Nicht übernommen: A3 (Zucker, Ballaststoffe, Salz als Tagessumme), B9 (VoiceOver), B11 (Prüfung auf dem iPhone).
+- **Tag kopieren (A1):** `NutritionRepository.copyDay` kopiert die Einträge ausgewählter Mahlzeiten vom Vortag. Nur leere Mahlzeiten werden gefüllt (`TodayState.copyable`), gefüllte bleiben unberührt, es entstehen keine Doppelten. Knopf „Vom Vortag übernehmen (n)“ je leerer Mahlzeit und ⋮-Menü oben. „Rückgängig“ löscht genau die neuen IDs.
+- **Scan unbekannt (A2):** Das Anlegen nach dem Scan gab es schon (Nachfrage „Selbst anlegen“, Barcode vorbelegt). Neu ist die Frage nach dem Teilen, wenn der Barcode weltweit eindeutig ist (`FoodShare.canShare`). Der Text sagt, dass Name, Hersteller, Barcode und Nährwerte (auf Wunsch ein Foto) an die öffentliche Datenbank Open Food Facts im Internet gehen. „Teilen ansehen“ öffnet die bestehende Vorschau (`ShareDialog`, jetzt `internal`), gesendet wird erst nach deren Bestätigung.
+- **Taschenlampe (A4):** Android: `TorchButton` in `BarcodeCamera` über `LifecycleCameraController.enableTorch`, nur bei Kamera mit Blitz. Web: `addTorchButton` in `platform.js`, nur wo `track.getCapabilities().torch` meldet. Auf dem iPhone-Safari meist nicht verfügbar.
+- **Mahlzeiten-Vorlagen (A5):** Datenbank Version 10 (`meal_template`, `meal_template_item`, Migration 9 auf 10, Hash von Version 9 in `BackupFormat`). „Als Vorlage speichern“ in der aufgeklappten Mahlzeit, Vorlagen stehen in der Suche über „Zuletzt gegessen“, Eintragen mit Faktor in halben Schritten (höchstens 10, Obergrenze 5 kg je Zutat bleibt). Name und Nährwerte werden kopiert wie bei Tagebucheinträgen. Löschen mit Bestätigung, schon eingetragene Mahlzeiten bleiben.
+- **Portionen (Wunsch Joshua):** `AmountContent(portionG)`: zweiter Regler, der um eine ganze Portion springt, wenn das Lebensmittel eine Portionsgröße hat. In der Mengenänderung eines Tagebucheintrags gibt es ihn nicht, weil der Eintrag die Portionsgröße nicht speichert.
+- **Eigene Videos in der Sicherung (Wunsch Joshua):** Die Übungen selbst waren schon in der Datenbank der Sicherung. Es fehlten die Videodateien. Format: `videos/<Name>` in der ZIP (Name nur Buchstaben, Ziffern, Punkt, Strich, höchstens 200 Videos, je 1 GB). Android: Gewählte Videos werden in `files/videos` kopiert und über den FileProvider (`content://<id>.updates/videos/<Name>`) geöffnet (`VideoFiles`). Ältere Verweise auf Dateien des Geräts werden beim nächsten Sichern kopiert (`adoptVideos`), ist die Datei nicht mehr lesbar, bleibt der Verweis. Beim Start löscht `deleteUnused` Kopien, die keine Übung nutzt. Beim Wiederherstellen werden die Videos neben die vorhandenen gelegt. Web: `readVideos` und `restoreVideos` in `platform.js` über den Cache-Speicher, die Adressen `video:<id>` bleiben gleich. iOS: nicht geändert, ignoriert Videos in Sicherungen.
+- **Update-Hinweis (B6, nur Web):** `boot.js` meldet eine fertig geladene neue Fassung (`stickpump-update`), `UpdateReadyCard` auf dem Dashboard (nicht im Training) mit „Jetzt neu starten“. Beim Start wechselt `switchVersion` weiter von allein.
+- **Speicherstatus (B7, nur Web):** `StorageStatus` unter „Daten und Sicherung“ nach `navigator.storage.persist()`. Bei „nicht geschützt“ mit Knopf „Jetzt sichern“.
+- **Systemtimer (B10, nur iPhone, Versuch):** Eintrag im Pausen-Menü, Anleitung und Start des Kurzbefehls „Stickpump Timer“ über `shortcuts://run-shortcut`. Ob das aus der installierten Web-App zuverlässig öffnet, ist offen. Der Kurzbefehl muss von Hand angelegt werden.
+- **`wasm-fix.js` (B12):** `build_pwa.py` warnt, wenn Compose von 1.13.0 abweicht (`WASM_FIX_CHECKED_COMPOSE`). Eintrag im Backlog.
+- **Tests:** `NutritionRepositoryTest` (Kopieren, Vorlagen, Grenzen, Löschen), `MigrationTest` (9 auf 10), `BackupManagerTest` (Videos hin und zurück, ungenutzte und Web-Links, alte Verweise, ungültige Namen, Aufräumen), `NewFeaturesPreviewTest` zeichnet die Vorschaubilder nach `app/build/ui-previews/neu`.
+- **Nach Freigabe überarbeitet:** Menge mit Umschalter Gramm/Portion statt zweitem Regler, Taschenlampe ein Knopf unten in der Mitte, Stern an der Mahlzeit mit Auswahl zum Anhaken für Vorlagen.
+- **Offen:** Version und Release (mit dem Pop-up „Neuerungen“), Web-Bau (`wasmJsBrowserDistribution`) und Browser-Prüfung der neuen JavaScript-Teile, iOS-Kompilierung, Prüfung auf Geräten.
+
+## Sätze auf andere Übung übertragen (Dezember 2026)
+- Training bearbeiten: Menü pro Übung "Auf andere Übung übertragen" öffnet den Übungsbrowser, die Sätze (Gewicht, Wdh., RIR, Teilwdh., Typ, Notizen) werden verschoben. Gibt es die Zielübung schon, werden sie hinten angehängt; die alte Übung entfällt. Logik: `WorkoutRepository.transferSets`, Tests in `SessionToolsRepositoryTest`.
+- Entscheidung: Verschieben statt Kopieren (Annahme, noch nicht von Joshua bestätigt). Bestätigungsdialog und "Rückgängig" (Snackbar) sind dabei.
+- Liegt in `:shared`, gilt damit für Android und Web-App. Nicht kompiliert und nicht getestet (kein Android SDK/Maven-Zugriff in der Sandbox).
+
+## Training: Eintragen ohne Tastaturwechsel (Dezember 2026)
+- Die Tastatur bleibt offen: Gewicht, Weiter springt in die Wiederholungen, Weiter dort in das Gewicht des nächsten Satzes, nach dem letzten Satz in den ersten Satz der nächsten Übung. Im Supersatz wechselt der Fokus je Satz zwischen den Übungen (A1, B1, A2, B2 ...), erst danach geht es zur nächsten Übung.
+- Bestätigen der Wiederholungen mit der Tastatur hakt den Satz ab (Pause startet wie beim Haken, falls eingeschaltet); ein leerer Satz bleibt offen, ein fertiger bleibt beim Korrigieren fertig. Der Haken fertiger Sätze ist grün. Reine UI-Änderung in `WorkoutScreen.kt`, gilt für Android und Web. `:shared:compileKotlinIosArm64` ist grün; nicht auf einem Gerät oder im Browser geprüft.
+
+## 5.3.0: Sammelrelease vom 25.12.2026
+- Enthält PR 69 bis 79: Sätze übertragen, Tagebuch-Vorlagen und Vortag, Videos in der Sicherung, Tastatur-Fluss im Training, Volumen-Richtwerte, Trainings-Mitteilung und Weiter-Leiste und graue Seite in der Web-App, Pop-up „Neu in Stickpump“, neue Übungen und drei Geräte. versionCode 48.
+- Geprüft: CI auf main grün (Tests, Android, iOS-Kompilierung), Web-Bau, Pop-up im Chromium. Weiter-Leiste, Sperrbildschirm-Mitteilung und graue Seite nie auf einem iPhone gelaufen, nichts davon auf einem Android-Gerät.
+- README-Screenshots nicht neu aufgenommen (keine Geräteaufnahme möglich).
+
+## Wadenheben: nur noch Maschinen (Dezember 2026)
+- Neue Animationen (von Joshua freigegeben): Gym80 Sygnum 3018 stehend (Polster auf den Schultern, Hebel oben zum Gewichtsstack, kein Griff, Plattform leicht erhöht) mit einbeiniger Variante und neues Gerät Hoist ROC-IT Plate Loaded RPL-5363 Seated Calf Raise (Hebel mit Scheibe, Fußplattform erhöht, einbeinig wählbar). Beide Füße bleiben auf den Zehenspitzen, nur die Fersen gehen hoch und runter (neues Feld `MotionSpec.toeAnchor`).
+- Entfernt (10 Übungen, nur im Seed, genutzte bleiben durch die Seeder-Bereinigung): Balance Board, Calf Raise On A Dumbbell, Calf Raises - With Bands, Donkey Calf Raises, Rocking Standing Calf Raise, Standing Barbell Calf Raise, Standing Dumbbell Calf Raise, Calf-Machine Shoulder Shrug, Calf Press, Standing Calf Raises. Seed 665 Übungen, `SEED_VERSION` 16, 115 Geräte.
+- Aufgeräumt: Plan-Generator-Listen für Waden, Programmvorlagen (Wadenheben sitzend statt stehend), Stärkestandards (Standing_Calf_Raises, Standing_Dumbbell_Calf_Raise), Demo-Daten der Web-App. `machines.json` verweist weiter auf die Bilder von Standing_Calf_Raises (nur Pfad).
+- Nicht kompiliert mit Gradle und Tests nicht gelaufen (Sandbox ohne Android SDK); `:core` wurde mit dem Kotlin-Compiler direkt geprüft, die Animationen als GIF in der Sandbox gerendert. Die CI muss grün sein.

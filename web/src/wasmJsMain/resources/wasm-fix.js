@@ -3,7 +3,8 @@
  * Ruft WebAssembly eine JavaScript-Funktion auf, die als letzten Schritt direkt ins WebAssembly zurückspringt, kommen Kommazahlen
  * falsch an. Genau so ruft die App die Zeichenfunktionen von Skia auf. Skia zeichnet dann nichts, und die Seite bleibt weiß.
  * Eine Funktion dazwischen, die das Ergebnis erst in einer Variable ablegt, vermeidet den Sprung.
- * Kann weg, sobald niemand mehr iOS 27.2 nutzt.
+ * Kann weg, sobald niemand mehr iOS 27.2 nutzt oder WebKit den Fehler behoben hat. `scripts/build_pwa.py` warnt, wenn Compose steigt
+ * (WASM_FIX_CHECKED_COMPOSE), damit das nicht vergessen wird.
  */
 const SKIA = './skiko.mjs';
 

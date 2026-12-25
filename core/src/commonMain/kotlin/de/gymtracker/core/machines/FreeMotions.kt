@@ -417,5 +417,82 @@ internal object FreeMotions {
             kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15), stackX = null, bench = BenchType.FLAT,
             shapes = listOf(pad(42, 55.5f, 58, 55.5f), line(44, 57, 44, FLOOR, 1.8), line(56, 57, 56, FLOOR, 1.8)),
         )
+
+        // Seitliches Rumpfheben an der 45°-Bank (Hyperextension-Bank, seitlich liegend): Hüfte auf dem Polster, Füße an der Rolle,
+        // der Oberkörper beugt sich seitlich nach unten und hebt sich bis in die Verlängerung der Beine. Gewicht: keins, Scheibe vor der
+        // Brust oder Kurzhantel am gestreckten Arm (Hand über dem Kopf in der Verlängerung des Rumpfes).
+        for ((id, load) in listOf("side_bend_45" to Prop.NONE, "side_bend_45_plate" to Prop.PLATE, "side_bend_45_db" to Prop.DUMBBELL)) {
+            val hip = p(50, 34)
+            val tA = 10f; val tB = -56f
+            val inv = 0.70710678f
+            val d = p(-inv, inv) // vom Hüftgelenk zu den Füßen
+            val n = p(inv, inv)  // senkrecht dazu, zur Bankseite
+            val ankle = p(hip.x + d.x * 29.9f, hip.y + d.y * 29.9f)
+            val reachT = p(hip.x + d.x * 34f, hip.y + d.y * 34f) // Ziel jenseits der Reichweite: Beine bleiben gestreckt
+            fun reach(deg: Float): Pt {
+                val u = p(cos(rad(deg)), sin(rad(deg)))
+                val s0 = sh(hip, deg)
+                return when (load) {
+                    // Scheibe an die Brust gedrückt
+                    Prop.PLATE -> p(hip.x + u.x * 14f, hip.y + u.y * 14f)
+                    // (Arme werden in drawSideLying gezeichnet: oberer Arm am Körper, unterer hängt mit der Hantel nach unten)
+                    Prop.DUMBBELL -> p(s0.x + u.x * 21.5f + u.y * 4f, s0.y + u.y * 21.5f - u.x * 4f)
+                    // Ohne Gewicht: Hände vor der Brust verschränkt
+                    else -> p(hip.x + u.x * 15f, hip.y + u.y * 15f)
+                }
+            }
+            val hA = reach(tA); val hB = reach(tB); val hM = reach((tA + tB) / 2f)
+            val ctrl = p(2 * hM.x - (hA.x + hB.x) / 2f, 2 * hM.y - (hA.y + hB.y) / 2f)
+            fun at(o: Pt, k: Float, dd: Pt = d) = p(o.x + dd.x * k, o.y + dd.y * k)
+            // Großes Hüftpolster direkt unter dem seitlich liegenden Körper, Fußrolle über den Knöcheln, Rahmen parallel zu den Beinen.
+            val padA = at(at(hip, 10.2f, n), 1f); val padB = at(at(hip, 10.2f, n), 16f)
+            val under = at(ankle, 12f, n)
+            val frameTop = at(at(hip, 15f, n), 17f)
+            val plateC = at(ankle, 7f); val rollA = at(plateC, 10f, n); val rollB = at(plateC, -10f, n)
+            val holdA = at(at(ankle, -8.5f, n), -1f); val holdB = at(at(ankle, -8.5f, n), 7f)
+            val bench = listOf(
+                pad(padA.x, padA.y, padB.x, padB.y, 7f),
+                line(frameTop.x, frameTop.y, under.x, under.y, 2.0),
+                line((padA.x + padB.x) / 2 + 3, (padA.y + padB.y) / 2 + 3, 66, FLOOR, 2.0),
+                line(under.x, under.y, 38, FLOOR, 1.8),
+                line(38, FLOOR, 68, FLOOR, 2.2),
+                pad(holdA.x, holdA.y, holdB.x, holdB.y, 3.4f),
+                line(rollA.x, rollA.y, rollB.x, rollB.y, 2.0),
+            )
+            l += spec(
+                id, hip, tA, hA, hB, torsoB = tB, handMid = ctrl, footA = reachT, farFoot = p(reachT.x, reachT.y + 2.6f),
+                focus = Focus.TORSO, shapes = bench,
+            ).copy(prop = load, sideLying = true, footAlongShin = true)
+        }
+
+        // Dragon Flag auf der Flachbank: Schultern liegen fest auf der Bank, die Hände halten hinter dem Kopf, der Körper bleibt eine gerade Linie
+        // (Tuck: Knie angezogen) und senkt sich von der Diagonalen bis knapp über die Bank. Stufen: Tuck, ein Bein gestreckt, voll gestreckt.
+        for ((id, legs) in listOf("dragon_flag_tuck" to 0, "dragon_flag_one_leg" to 1, "dragon_flag" to 2)) {
+            val sPiv = p(34, 50)
+            val thA = 60f; val thB = 15f
+            fun dirOf(th: Float) = p(cos(rad(th)), -sin(rad(th)))
+            fun hipOf(th: Float) = dirOf(th).let { p(sPiv.x + 22f * it.x, sPiv.y + 22f * it.y) }
+            fun foot(th: Float, tucked: Boolean): Pt {
+                val h = hipOf(th); val d = dirOf(th)
+                val k = if (tucked) 4f else 34f
+                return p(h.x + d.x * k, h.y + d.y * k)
+            }
+            val thM = (thA + thB) / 2f
+            fun ctrl(a: Pt, b: Pt, m: Pt) = p(2 * m.x - (a.x + b.x) / 2f, 2 * m.y - (a.y + b.y) / 2f)
+            val hip = hipOf(thA); val hipB = hipOf(thB)
+            val hipMid = ctrl(hip, hipB, hipOf(thM))
+            val nearTuck = legs == 0
+            val farTuck = legs <= 1
+            val nA = foot(thA, nearTuck); val nB = foot(thB, nearTuck); val nM = ctrl(nA, nB, foot(thM, nearTuck))
+            val fA = foot(thA, farTuck); val fB = foot(thB, farTuck); val fM = ctrl(fA, fB, foot(thM, farTuck))
+            val hands = p(13, 58.1f)
+            val bench = listOf(
+                pad(8, 58.1f, 60, 58.1f), line(18, 59.5f, 18, FLOOR, 1.8), line(54, 59.5f, 54, FLOOR, 1.8),
+            )
+            l += spec(
+                id, hip, 180f - thA, hands, hands, hipB = hipB, torsoB = 180f - thB, footA = nA, footB = nB, footMid = nM,
+                farFoot = fA, focus = Focus.TORSO, shapes = bench, bench = BenchType.FLAT,
+            ).copy(hipMid = hipMid, farFootB = fB, farFootMid = fM, headOffset = p(-7f, 1.8f), footAlongShin = true)
+        }
     }
 }

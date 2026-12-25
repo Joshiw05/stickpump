@@ -51,8 +51,18 @@ internal external interface StickpumpJs : JsAny {
     fun onInstallChange(callback: () -> Unit)
     fun install()
 
+    /** Eine neue Fassung ist fertig geladen, während die App offen ist. [onUpdateReady] meldet es. */
+    fun updateReady(): Boolean
+    fun onUpdateReady(callback: () -> Unit)
+    fun applyUpdate()
+
+    fun isIphone(): Boolean
+    fun runShortcut(name: String, text: String)
+
     fun setAwake(on: Boolean)
     fun restFinished()
+    fun workoutNotice(title: String, text: String)
+    fun closeWorkoutNotice()
     fun startCamera(video: HTMLVideoElement, onCode: (String) -> Unit): Promise<JsAny>
     fun hasCamera(): Boolean
 

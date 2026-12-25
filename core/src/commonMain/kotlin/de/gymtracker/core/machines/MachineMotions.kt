@@ -2,6 +2,7 @@ package de.gymtracker.core.machines
 
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
@@ -68,7 +69,7 @@ internal object MachineMotions {
     fun build(base: Map<String, MotionSpec>): List<MotionSpec> {
         val l = mutableListOf<MotionSpec>()
         hammer(l)
-        gym80(l)
+        gym80(l, base)
         hoist(l, base)
         return l
     }
@@ -266,7 +267,43 @@ internal object MachineMotions {
         )
     }
 
-    private fun gym80(l: MutableList<MotionSpec>) {
+    private fun gym80(l: MutableList<MotionSpec>, base: Map<String, MotionSpec>) {
+        // 3041 Chest Press Dual: zwei lange Hebelarme, unten in Bodennähe neben dem Sitz gelagert und fast senkrecht, die Griffe sitzen oben
+        // auf Brusthöhe. Beim Drücken schwenkt das obere Ende nach vorn; die Hand läuft auf einem Kreisbogen, die Länge des Hebels bleibt gleich.
+        run {
+            val cp = base.getValue("chest_press")
+            val pivot = p(47, 64)
+            val r = 28.1f
+            fun grip(deg: Float) = p(pivot.x + r * sin(rad(deg)), pivot.y - r * cos(rad(deg)))
+            val a = grip(5.1f); val b = grip(32f); val m = grip(18.55f)
+            val seatOnly = cp.shapes.filter { minOf(it.y1, it.y2) > 12f && it.follow == Follow.NONE }
+            l += cp.copy(
+                id = "chest_press_dual", handA = a, handB = b, handMid = p(2 * m.x - (a.x + b.x) / 2f, 2 * m.y - (a.y + b.y) / 2f),
+                shapes = seatOnly + listOf(
+                    dot(pivot.x, pivot.y, 2.2f), link(pivot.x, pivot.y, Follow.HAND, 2.0), dot(a.x, a.y, 2.0f, Follow.HAND),
+                    line(pivot.x, pivot.y, 28f, pivot.y - 1f, 2.0),
+                ),
+                stackX = 21f, stackRope = p(28, pivot.y - 1f),
+            )
+        }
+        // 3036 Dip Machine: der Hebel ist hinter der Lehne gelagert und führt seitlich nach vorn zu den Griffen neben der Hüfte;
+        // die Griffe laufen beim Drücken auf einem Kreisbogen nach unten, die Hebellänge bleibt gleich.
+        run {
+            val dp = base.getValue("dip")
+            val pivot = p(36, 46)
+            val a = dp.handA; val b = dp.handB
+            val r = hypot(a.x - pivot.x, a.y - pivot.y)
+            val m = p(pivot.x + r, (a.y + b.y) / 2f)
+            val seatOnly = dp.shapes.filter { it.follow == Follow.NONE }
+            l += dp.copy(
+                id = "dip_rear", handMid = p(2 * m.x - (a.x + b.x) / 2f, 2 * m.y - (a.y + b.y) / 2f),
+                shapes = seatOnly + listOf(
+                    dot(pivot.x, pivot.y, 2.2f), link(pivot.x, pivot.y, Follow.HAND, 2.0), dot(a.x, a.y, 2.0f, Follow.HAND),
+                    line(pivot.x, pivot.y, 27f, pivot.y, 2.0),
+                ),
+                stackX = 20f, stackRope = p(27, pivot.y),
+            )
+        }
         // 3005 Gluteus Kick Radial: stehend, Brust am Polster, Hebelpolster hinter dem Oberschenkel, Drehpunkt auf Hüfthöhe.
         run {
             val hip = p(46, 38)
@@ -375,6 +412,34 @@ internal object MachineMotions {
             val r = Rock(SEAT_PIVOT, 0f, 15f)
             val sB = rockedShoulder(SEAT_HIP, -95f, r)
             l += rocked(b("chest_press"), "hoist_chest_press", r) { it.copy(handB = p(sB.x + 20.5f, sB.y - 2)) }
+            // Plate-Loaded RPL-5301A: gleiche Bewegung, Gewichtsscheiben am hinteren Ende des Hebelarms statt Gewichtsturm.
+            val rc = l.last()
+            // Pressarm: oben hinten am Turm gelagert, Drehpunkt gleich weit von Start- und Endgriff (Hebellänge bleibt gleich).
+            val ha = rc.handA; val hb = rc.handB
+            val mx = (ha.x + hb.x) / 2f; val my = (ha.y + hb.y) / 2f
+            val dx = -(hb.y - ha.y); val dy = hb.x - ha.x
+            val k = (9f - my) / dy
+            val pv = p(mx + k * dx, 9f)
+            val armLen = hypot(ha.x - pv.x, ha.y - pv.y)
+            val ux = (ha.x - pv.x) / armLen; val uy = (ha.y - pv.y) / armLen
+            val cw = p(pv.x - ux * 9f, pv.y - uy * 9f) // Gegengewicht am rückwärtigen Ende des Arms
+            val foot = rc.footA
+            l += rc.copy(
+                id = "hoist_chest_press_plate", stackX = null,
+                shapes = rc.shapes.filter { it.follow != Follow.HAND && !(it.kind == ShapeKind.LINE && maxOf(it.y1, it.y2) <= 12f) } + listOf(
+                    // Rahmen hinten mit zwei Pfosten, Scheiben stecken auf Dornen
+                    line(16f, 66f, 16f, 36f, 2.6), line(16f, 36f, pv.x, pv.y + 1f, 2.6), line(26f, 66f, 26f, 59f, 2.0),
+                    line(12f, 66f, 44f, 66f, 2.2),
+                    dot(16f, 58f, 6.2f), dot(16f, 58f, 1.4f), dot(16f, 45f, 6.2f), dot(16f, 45f, 1.4f), dot(26f, 59f, 5.6f), dot(26f, 59f, 1.4f),
+                    // Pressarm mit Gegengewicht, Seil zur Umlenkrolle am Schlitten
+                    dot(pv.x, pv.y, 2.2f), link(pv.x, pv.y, Follow.HAND, 2.2f), dot(rc.handA.x, rc.handA.y, 2.0f, Follow.HAND),
+                    line(pv.x, pv.y, cw.x, cw.y, 2.2), dot(cw.x, cw.y, 4.2f),
+                    line(cw.x, cw.y + 2f, cw.x, 58f, 0.8), dot(cw.x, 58f, 2.4f),
+                    // Fußstützen vorn am Schlitten, schaukeln mit
+                    line(44f, 62f, foot.x - 3f, foot.y + 2.5f, 2.0).copy(rocks = true),
+                    pad(foot.x - 4f, foot.y + 2.5f, foot.x + 5f, foot.y + 2.5f, Follow.NONE, w = 2.4f).copy(rocks = true),
+                ),
+            )
         }
         // Schulterpresse RS-2501: rückwärts schaukelnd, Griffe enden über der Rumpfmitte.
         run {

@@ -112,11 +112,17 @@ actual fun rememberPickFolder(onDenied: () -> Unit, onPicked: (uri: String, labe
 
 @Composable
 actual fun rememberPickVideo(onPicked: (uri: String) -> Unit): () -> Unit {
-    val resolver = LocalContext.current.contentResolver
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val result by rememberUpdatedState(onPicked)
+    // Das Video wird in den App-Speicher kopiert, damit es mit der Sicherung wandert. Scheitert das Kopieren, bleibt der Link auf die Datei.
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            runCatching { resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            onPicked(uri.toString())
+        if (uri != null) scope.launch {
+            val copy = withContext(Dispatchers.IO) { VideoFiles.copyIn(context, uri) }
+            if (copy != null) result(copy) else {
+                runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                result(uri.toString())
+            }
         }
     }
     return { launcher.launch(arrayOf("video/*")) }

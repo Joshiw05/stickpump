@@ -151,12 +151,14 @@ P.update({
    ["Bäuchlings auflegen, Knie an der Drehachse.", "Knöchel unter die Rollen, Griffe fassen.", "Fersen zum Gesäß beugen, der Oberkörper taucht mit ab.", "Langsam strecken."]),
  "hoist_rotary_calf": ("Seated_Calf_Raise", ["CALVES"], [], "ISOLATION", "PUSH",
    ["Sitz auf die Beinlänge einstellen, Ballen auf die Platten.", "Beine fast gestreckt.", "Platten mit den Ballen wegdrücken.", "Langsam zurück in die Dehnung."]),
+ "hoist_calf_seated_plate": ("Seated_Calf_Raise", ["CALVES"], [], "ISOLATION", "PUSH",
+   ["Setz dich, das Polster liegt knapp über den Knien auf den Oberschenkeln, Griffe fassen.", "Ballen auf die Fußplatte, Fersen tief sinken lassen (Dehnung).", "Auf die Zehenspitzen drücken, das Polster hebt Hebel und Scheibe.", "Oben kurz halten, kontrolliert zurück."]),
  "hoist_abdominals": ("Ab_Crunch_Machine", ["ABS"], [], "ISOLATION", "PULL",
    ["Rücken an die Lehne, Füße hinter die Rollen.", "Griffe über dem Kopf fassen.", "Griffe nach unten ziehen und die Knie anheben.", "Kontrolliert zurück."]),
 })
 # Hoist-ROC-IT-Varianten mit Schaukelschlitten teilen Muskeln/Texte mit ihrem Grundmuster.
 BASE = {
- "hoist_chest_press": "chest_press", "hoist_shoulder_press": "shoulder_press", "hoist_dip": "dip", "hoist_pulldown": "pulldown",
+ "hoist_chest_press": "chest_press", "hoist_chest_press_plate": "chest_press", "chest_press_dual": "chest_press", "dip_rear": "dip", "hoist_shoulder_press": "shoulder_press", "hoist_dip": "dip", "hoist_pulldown": "pulldown",
  "hoist_low_back": "low_back", "hoist_leg_ext": "leg_ext", "hoist_leg_curl": "leg_curl_seated", "hoist_leg_press": "leg_press",
  "hoist_pec_fly": "fly_straight", "hoist_lateral_raise": "lateral_raise", "hoist_inner_thigh": "adductor",
  "hoist_outer_thigh": "abductor", "hoist_glute_master": "glute_kick",
@@ -202,6 +204,9 @@ for model, name, pat in [("PL-4W","4-Way Neck","neck"),("PL-TBR-01","T-Bar Row",
  ("PL-HSQ2","Hack Squat","hack"),("HSLLP","Linear Leg Press","leg_press"),("PL-CALF","Seated Calf Raise","calf_seated"),("IL-LE","Iso-Lateral Leg Extension","leg_ext"),
  ("PL-XSQ","Pendulum-X Squat","pendulum_squat"),("PL-SSP","Super Squat Press","squat_press_lever"),("PL-RVSQ","Reverse V-Squat","reverse_v_squat"),("PL-BSQ","Belt Squat","belt_squat")]:
     M.append(m(HS, "Plate-Loaded", "PLATE", name, pat, model, id_model=""))
+# Hoist ROC-IT Plate Loaded (Modell laut hoistfitness.com und Typenschild)
+M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Chest Press", "hoist_chest_press_plate", "RPL-5301A"))
+M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Seated Calf Raise", "hoist_calf_seated_plate", "RPL-5363"))
 # Gym80 Sygnum (Weight Stack) – Nummern laut gym80.de
 for model, name, pat in [
  ("3001","Leg Extension","leg_ext"),("3002","Lying Leg Curl","leg_curl_lying"),("3003","Seated Leg Curl","leg_curl_seated"),
@@ -210,7 +215,8 @@ for model, name, pat in [
  ("3011","Triceps Extension","triceps"),("3012N","Pull Over Machine","pullover"),("3013","Standing Leg Curl","leg_curl_standing"),
  ("3014","Chest Crossover Machine","chest_lever_seated"),("3016","Seated Chest Press","chest_press"),
  ("3017","Kneeling / Chinning-Dipping Machine","assist_dip_chin"),("3018","Standing Calf Raise Machine","calf_standing"),
- ("3020","Lat Pulldown Machine","pulldown"),("3021","Butterfly with Pads","fly"),("3022","Butterfly","fly_straight"),("3023N","Incline Chest Press","incline_press")]:
+ ("3020","Lat Pulldown Machine","pulldown"),("3021","Butterfly with Pads","fly"),("3022","Butterfly","fly_straight"),("3023N","Incline Chest Press","incline_press"),
+ ("3036","Dip Machine","dip_rear"),("3041","Chest Press Dual","chest_press_dual")]:
     M.append(m(G, "Sygnum", "STACK", name, pat, model))
 # Gym80 Pure Kraft (Plate-Loaded)
 for model, name, pat in [

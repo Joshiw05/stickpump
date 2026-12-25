@@ -15,7 +15,20 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.view.CameraController
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FlashlightOff
+import androidx.compose.material.icons.filled.FlashlightOn
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import de.gymtracker.core.i18n.tr
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -127,8 +140,32 @@ private fun CameraView(active: Boolean, onCode: suspend (String) -> Unit) {
             executor.shutdown()
         }
     }
-    AndroidView(
-        factory = { PreviewView(it).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE; this.controller = controller } },
-        modifier = Modifier.fillMaxSize(),
-    )
+    var hasFlash by remember { mutableStateOf(false) }
+    var torch by remember { mutableStateOf(false) }
+    LaunchedEffect(controller) {
+        controller.initializationFuture.addListener(
+            { hasFlash = runCatching { controller.cameraInfo?.hasFlashUnit() == true }.getOrDefault(false) },
+            ContextCompat.getMainExecutor(context),
+        )
+    }
+    LaunchedEffect(torch, hasFlash) { if (hasFlash) runCatching { controller.enableTorch(torch) } }
+    Box(Modifier.fillMaxSize()) {
+        AndroidView(
+            factory = { PreviewView(it).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE; this.controller = controller } },
+            modifier = Modifier.fillMaxSize(),
+        )
+        // Die Lampe geht mit der Kamera aus, auch wenn man den Scan verlässt.
+        if (hasFlash) TorchButton(torch, { torch = !torch }, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+/** Ein Knopf unten in der Mitte des Kamerabilds. Ein Tipp schaltet die Lampe, der Zustand steht in der Beschriftung für TalkBack. */
+@Composable
+internal fun TorchButton(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    FilledTonalIconButton(onClick = onToggle, modifier = modifier.navigationBarsPadding().padding(24.dp).size(56.dp)) {
+        Icon(
+            if (on) Icons.Filled.FlashlightOn else Icons.Filled.FlashlightOff,
+            contentDescription = if (on) tr("Taschenlampe ausschalten", "Turn flashlight off") else tr("Taschenlampe einschalten", "Turn flashlight on"),
+        )
+    }
 }

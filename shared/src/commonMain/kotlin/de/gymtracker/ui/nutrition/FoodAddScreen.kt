@@ -31,7 +31,11 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Remove
+import de.gymtracker.core.nutrition.FoodShare
 import de.gymtracker.ui.common.AlertDialog
+import de.gymtracker.ui.common.rememberPickPhoto
+import de.gymtracker.ui.settings.CustomFoodsViewModel
+import de.gymtracker.ui.settings.ShareDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -43,6 +47,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -81,6 +86,7 @@ import de.gymtracker.core.nutrition.Nutrients
 import de.gymtracker.core.nutrition.QualityLevel
 import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.data.db.entity.CustomFoodEntity
+import de.gymtracker.data.db.entity.MealTemplateWithItems
 import de.gymtracker.data.db.entity.FoodEntryEntity
 import de.gymtracker.data.nutrition.BarcodeResult
 import de.gymtracker.data.nutrition.FoodItem
@@ -108,7 +114,7 @@ data class FoodChoice(val item: FoodItem, val lastG: Double? = null) {
 }
 
 /** [results] ist null, solange nichts zu suchen ist. Dann zeigt die Seite die zuletzt gegessenen Lebensmittel. */
-data class FoodAddState(val recent: List<FoodChoice> = emptyList(), val results: List<FoodChoice>? = null)
+data class FoodAddState(val recent: List<FoodChoice> = emptyList(), val results: List<FoodChoice>? = null, val templates: List<MealTemplateWithItems> = emptyList())
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FoodAddViewModel(
@@ -133,8 +139,9 @@ class FoodAddViewModel(
         foods.search(q)
     }
 
-    val state: StateFlow<FoodAddState> = combine(recent, recentDetails, found) { r, d, f ->
+    val state: StateFlow<FoodAddState> = combine(recent, recentDetails, found, repo.observeTemplates()) { r, d, f, t ->
         FoodAddState(
+            templates = t,
             recent = r.take(RECENT_SHOWN).map { FoodChoice(FoodItem(it.name, "", it.per100, null, it.foodId, it.customFoodId, it.foodId?.let(d::get)), it.amountG) },
             results = f?.map(::choice),
         )
@@ -149,6 +156,19 @@ class FoodAddViewModel(
         recentDetails.value = foods.details(entries.take(RECENT_SHOWN).mapNotNull { it.foodId })
         recent.value = entries
     }
+
+    /** Trägt eine Vorlage mit allen Zutaten ein, die Mengen mal [factor]. */
+    fun addTemplate(template: MealTemplateWithItems, factor: Double) = viewModelScope.launch {
+        try {
+            repo.addTemplate(day, _meal.value, template.template.id, factor)
+            message.value = tr("${template.template.name} eingetragen", "${template.template.name} logged")
+            loadRecent()
+        } catch (e: IllegalArgumentException) {
+            message.value = e.message
+        }
+    }
+
+    fun deleteTemplate(template: MealTemplateWithItems) = viewModelScope.launch { repo.deleteTemplate(template.template.id) }
 
     fun setMeal(meal: Meal) { _meal.value = meal }
     fun search(text: String) { _query.value = text }
@@ -196,7 +216,7 @@ class FoodAddViewModel(
 
 /** Suche mit zuletzt gegessenen Lebensmitteln. Nach dem Eintragen bleibt die Seite offen für das nächste. */
 @Composable
-fun FoodAddScreen(onBack: () -> Unit, viewModel: FoodAddViewModel = appViewModel()) {
+fun FoodAddScreen(onBack: () -> Unit, viewModel: FoodAddViewModel = appViewModel(), shareVm: CustomFoodsViewModel = appViewModel()) {
     val meal by viewModel.meal.collectAsState()
     val query by viewModel.query.collectAsState()
     val state by viewModel.state.collectAsState()
@@ -205,6 +225,9 @@ fun FoodAddScreen(onBack: () -> Unit, viewModel: FoodAddViewModel = appViewModel
     var creating by rememberSaveable { mutableStateOf(false) }
     var scanning by rememberSaveable { mutableStateOf(false) }
     var quick by rememberSaveable { mutableStateOf(false) }
+    var template by remember { mutableStateOf<MealTemplateWithItems?>(null) }
+    /** Frisch angelegtes Produkt aus einem Scan, zu dem noch die Frage nach dem Teilen offen ist. */
+    var offer by remember { mutableStateOf<Pair<CustomFoodEntity, FoodItem>?>(null) }
     /** Gescannter Code ohne Eintrag: erst Nachfrage, mit [creating] dann das Formular. */
     var unknownCode by rememberSaveable { mutableStateOf<String?>(null) }
     val snackbar = remember { SnackbarHostState() }
@@ -219,7 +242,7 @@ fun FoodAddScreen(onBack: () -> Unit, viewModel: FoodAddViewModel = appViewModel
     Box(Modifier.fillMaxSize().imePadding()) {
         if (scanning) {
             BarcodeScanScreen(
-                active = picked == null && unknownCode == null,
+                active = picked == null && unknownCode == null && offer == null,
                 onBack = { scanning = false },
                 onCode = { code ->
                     when (val r = viewModel.lookup(code)) {
@@ -232,18 +255,19 @@ fun FoodAddScreen(onBack: () -> Unit, viewModel: FoodAddViewModel = appViewModel
         } else FoodAddContent(
             meal, query, state, onScan = { scanning = true }, canScan = platform.canScan,
             onBack = onBack, onMeal = viewModel::setMeal, onQuery = viewModel::search,
-            onPick = { picked = it }, onCreate = { creating = true }, onQuick = { quick = true },
+            onPick = { picked = it }, onCreate = { creating = true }, onQuick = { quick = true }, onTemplate = { template = it },
         )
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
     picked?.let { c ->
         AmountSheet(
             name = c.item.name, brand = c.item.brand, per100 = c.item.per100, initialG = c.startG,
-            choices = listOfNotNull(c.item.portionG?.let { tr("1 Portion", "1 serving") to it }, "100 g" to 100.0, c.lastG?.let { tr("Zuletzt", "Recent") to it }),
+            choices = listOfNotNull("100 g" to 100.0, c.lastG?.let { tr("Zuletzt", "Recent") to it }),
             confirm = tr("Eintragen", "Log"),
             onDismiss = { picked = null },
             onConfirm = { g -> viewModel.add(c.item, g); picked = null; scanning = false },
             details = c.item.details,
+            portionG = c.item.portionG,
         )
     }
     if (quick) {
@@ -262,17 +286,39 @@ fun FoodAddScreen(onBack: () -> Unit, viewModel: FoodAddViewModel = appViewModel
             dismissButton = { TextButton(onClick = { unknownCode = null }) { Text(tr("Weiter scannen", "Keep scanning")) } },
         )
     }
+    template?.let { t ->
+        TemplateDialog(
+            t, onDismiss = { template = null },
+            onAdd = { factor -> viewModel.addTemplate(t, factor); template = null },
+            onDelete = { viewModel.deleteTemplate(t); template = null },
+        )
+    }
+    offer?.let { (food, item) ->
+        AlertDialog(
+            onDismissRequest = { offer = null; picked = FoodChoice(item) },
+            title = { Text(tr("Mit Open Food Facts teilen?", "Share with Open Food Facts?")) },
+            text = { Text(shareOfferText()) },
+            confirmButton = { TextButton(onClick = { shareVm.startShare(food); offer = null; picked = FoodChoice(item) }) { Text(tr("Teilen ansehen", "Review and share")) } },
+            dismissButton = { TextButton(onClick = { offer = null; picked = FoodChoice(item) }) { Text(tr("Nicht teilen", "Do not share")) } },
+        )
+    }
+    val sharing by shareVm.sharing.collectAsState()
+    val pickPhoto = rememberPickPhoto { shareVm.setPhoto(it) }
+    sharing?.let { ShareDialog(it, shareVm::confirmShare, shareVm::closeShare, pickPhoto, { shareVm.setPhoto(null) }, shareVm::setBrand) }
     if (creating) {
         CustomFoodDialog(
             initialName = query.trim(),
             barcode = unknownCode,
             onDismiss = { creating = false; unknownCode = null },
             onSave = { food, onError ->
+                val fromScan = unknownCode != null
                 viewModel.createCustom(food) { item, error ->
                     if (item != null) {
                         creating = false
                         unknownCode = null
-                        picked = FoodChoice(item)
+                        // Nach dem Scan eines unbekannten Produkts erst fragen, ob es geteilt wird, dann die Menge.
+                        if (fromScan && FoodShare.canShare(food.barcode)) offer = food.copy(id = item.customFoodId ?: 0) to item
+                        else picked = FoodChoice(item)
                     } else {
                         onError(error ?: tr("Speichern hat nicht geklappt.", "Saving did not work."))
                     }
@@ -293,6 +339,7 @@ fun FoodAddContent(
     onPick: (FoodChoice) -> Unit,
     onCreate: () -> Unit,
     onQuick: () -> Unit = {},
+    onTemplate: (MealTemplateWithItems) -> Unit = {},
     onScan: () -> Unit = {},
     canScan: Boolean = false,
 ) {
@@ -331,6 +378,22 @@ fun FoodAddContent(
         val list = state.results ?: state.recent
         Button(onClick = onQuick, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(tr("Nährwerte direkt eintragen", "Enter nutrition values directly")) }
         LazyColumn(Modifier.weight(1f).padding(top = 8.dp)) {
+            if (state.results == null && state.templates.isNotEmpty()) {
+                item {
+                    Text(
+                        tr("Vorlagen", "Templates"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                    )
+                }
+                items(state.templates, key = { "t${it.template.id}" }) { t -> TemplateRow(t, onClick = { onTemplate(t) }) }
+            }
+            if (state.results == null && state.templates.isEmpty()) item {
+                Text(
+                    tr("Tipp: Mit dem Stern bei einer Mahlzeit im Tagebuch speicherst du sie als Vorlage.", "Tip: the star on a meal in the diary saves it as a template."),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                )
+            }
             if (state.results == null) item {
                 Text(
                     if (state.recent.isEmpty()) tr("Suche nach einem Lebensmittel oder einer Marke. Was du einträgst, steht beim nächsten Mal hier.", "Search for a food or a brand. What you log shows up here next time.") else tr("Zuletzt gegessen", "Recently eaten"),
@@ -346,6 +409,75 @@ fun FoodAddContent(
         }
     }
 }
+
+@Composable
+private fun TemplateRow(t: MealTemplateWithItems, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClickLabel = tr("Vorlage eintragen", "Log template"), onClick = onClick).padding(horizontal = 4.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(Icons.Filled.Star, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Column(Modifier.weight(1f)) {
+            Text(t.template.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                tr("${t.items.size} Zutaten", "${t.items.size} items"),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text("${t.total.kcal.roundToInt()} kcal", style = MaterialTheme.typography.bodyMedium)
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+/** Text der Frage nach dem Teilen. Nennt ausdrücklich, dass die Daten ins Internet (Cloud) gehen und öffentlich sind. */
+fun shareOfferText() = tr(
+    "Open Food Facts ist eine öffentliche Datenbank im Internet (Cloud). Teilst du das Produkt, werden Name, Hersteller, Barcode und Nährwerte dorthin gesendet und sind für alle sichtbar, auf Wunsch auch ein Foto der Nährwerttabelle. Vorher zeigt dir die App noch einmal genau, was gesendet wird. Ohne Teilen bleibt alles auf deinem Gerät.",
+    "Open Food Facts is a public database on the internet (cloud). If you share the product, its name, manufacturer, barcode and nutrition values are sent there and are visible to everyone, optionally with a photo of the nutrition table. The app shows you exactly what is sent before it goes out. If you do not share, everything stays on your device.",
+)
+
+/** Vorlage eintragen: Zutaten ansehen, Menge in halben Schritten ändern, eintragen oder die Vorlage löschen. */
+@Composable
+private fun TemplateDialog(t: MealTemplateWithItems, onDismiss: () -> Unit, onAdd: (Double) -> Unit, onDelete: () -> Unit) {
+    var factor by remember { mutableStateOf(1.0) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(t.template.name) },
+        text = { TemplateContent(t, factor, onFactor = { factor = it }, onDelete = { confirmDelete = true }) },
+        confirmButton = { TextButton(onClick = { onAdd(factor) }) { Text(tr("Eintragen", "Log")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Abbrechen", "Cancel")) } },
+    )
+    if (confirmDelete) AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        title = { Text(tr("Vorlage löschen?", "Delete template?")) },
+        text = { Text(tr("Bereits eingetragene Mahlzeiten bleiben unverändert.", "Meals you already logged stay as they are.")) },
+        confirmButton = { TextButton(onClick = onDelete) { Text(tr("Löschen", "Delete"), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(tr("Abbrechen", "Cancel")) } },
+    )
+}
+
+@Composable
+fun TemplateContent(t: MealTemplateWithItems, factor: Double, onFactor: (Double) -> Unit, onDelete: () -> Unit) {
+    fun f(v: Double) = NumberInput.formatWeight((v * 10).roundToInt() / 10.0).localDecimal()
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        t.items.forEach { i ->
+            Text("${f(i.amountG * factor)} g ${i.name}", style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            FilledTonalIconButton(onClick = { onFactor((factor - TEMPLATE_STEP).coerceAtLeast(TEMPLATE_STEP)) }, enabled = factor > TEMPLATE_STEP) {
+                Icon(Icons.Filled.Remove, contentDescription = tr("Halbe Portion weniger", "Half a serving less"))
+            }
+            Text(tr("${f(factor)} Portionen", "${f(factor)} servings"), style = MaterialTheme.typography.titleMedium)
+            FilledTonalIconButton(onClick = { onFactor((factor + TEMPLATE_STEP).coerceAtMost(NutritionRepository.MAX_TEMPLATE_FACTOR)) }) {
+                Icon(Icons.Filled.Add, contentDescription = tr("Halbe Portion mehr", "Half a serving more"))
+            }
+        }
+        Text("${(t.total.kcal * factor).roundToInt()} kcal", style = MaterialTheme.typography.headlineSmall)
+        TextButton(onClick = onDelete) { Text(tr("Vorlage löschen", "Delete template"), color = MaterialTheme.colorScheme.error) }
+    }
+}
+
+private const val TEMPLATE_STEP = 0.5
 
 @Composable
 private fun FoodRow(c: FoodChoice, onClick: () -> Unit) {
@@ -383,12 +515,13 @@ internal fun AmountSheet(
     onConfirm: (Double) -> Unit,
     onDelete: (() -> Unit)? = null,
     details: NutrientDetails? = null,
+    portionG: Double? = null,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = de.gymtracker.ui.common.rememberKeyboardAwareSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) { AmountContent(name, brand, per100, initialG, choices, confirm, onConfirm, onDelete, details) }
+    ) { AmountContent(name, brand, per100, initialG, choices, confirm, onConfirm, onDelete, details, portionG) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -404,10 +537,19 @@ fun AmountContent(
     onDelete: (() -> Unit)? = null,
     /** Weitere Nährwerte pro 100 g. Ohne sie fehlen Ampel und "Alle Nährwerte". */
     details: NutrientDetails? = null,
+    /** Gewicht einer Portion. Mit ihm gibt es einen zweiten Regler, der in ganzen Portionen steigt und fällt. */
+    portionG: Double? = null,
+    /** Nur für Vorschau und Tests: startet in der Einheit Portion. */
+    startByPortion: Boolean = false,
 ) {
     fun text(g: Double) = NumberInput.formatWeight(g).localDecimal()
-    var input by rememberSaveable { mutableStateOf(text(initialG)) }
-    val amount = NumberInput.parseWeight(input)?.takeIf { it > 0 && it <= MAX_G }
+    val portion = portionG?.takeIf { it > 0 }
+    var input by rememberSaveable { mutableStateOf(if (startByPortion && portion != null) text((initialG / portion * 100).roundToInt() / 100.0) else text(initialG)) }
+    // Mit Portionsgröße schaltet ein Wechsel zwischen Gramm und Portionen um; das Feld zählt dann in der gewählten Einheit.
+    var byPortion by rememberSaveable { mutableStateOf(startByPortion && portion != null) }
+    val unit = if (byPortion && portion != null) portion else 1.0
+    val amount = NumberInput.parseWeight(input)?.times(unit)?.takeIf { it > 0 && it <= MAX_G }
+    fun show(g: Double) = text(if (unit == 1.0) g else (g / unit * 100).roundToInt() / 100.0)
     val sum = per100.forAmount(amount ?: 0.0)
     val quality = remember(per100, details) { details?.let { FoodQualityRater.rate(per100, it) } }
     var showAll by rememberSaveable { mutableStateOf(false) }
@@ -427,28 +569,33 @@ fun AmountContent(
             }
             Text("${sum.kcal.roundToInt().grouped()} kcal", style = MaterialTheme.typography.headlineSmall)
         }
+        if (portion != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            StickFilterChip(selected = !byPortion, onClick = { if (byPortion) { input = text(amount ?: 0.0); byPortion = false } }, label = { Text(tr("Gramm", "Grams")) })
+            StickFilterChip(selected = byPortion, onClick = { if (!byPortion) { input = text(((amount ?: 0.0) / portion * 100).roundToInt() / 100.0); byPortion = true } }, label = { Text(tr("Portion (je ${text(portion)} g)", "Serving (${text(portion)} g each)")) })
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             val now = amount ?: 0.0
-            FilledTonalIconButton(onClick = { input = text(now - STEP_G) }, enabled = now > STEP_G, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Filled.Remove, contentDescription = tr("10 Gramm weniger", "10 grams less"))
+            val step = if (byPortion) portion ?: STEP_G else STEP_G
+            FilledTonalIconButton(onClick = { input = show(now - step) }, enabled = now > step, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Filled.Remove, contentDescription = if (byPortion) tr("Eine Portion weniger", "One serving less") else tr("10 Gramm weniger", "10 grams less"))
             }
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it },
                 singleLine = true,
-                suffix = { Text("g") },
+                suffix = { Text(if (byPortion) tr("Portionen", "servings") else "g") },
                 isError = amount == null,
                 supportingText = if (amount == null) ({ Text(tr("1 bis 5.000 g", "1 to 5,000 g")) }) else null,
                 textStyle = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-                modifier = Modifier.width(150.dp),
+                modifier = Modifier.width(190.dp),
             )
-            FilledTonalIconButton(onClick = { input = text((now + STEP_G).coerceAtMost(MAX_G)) }, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Filled.Add, contentDescription = tr("10 Gramm mehr", "10 grams more"))
+            FilledTonalIconButton(onClick = { input = show((now + step).coerceAtMost(MAX_G)) }, enabled = now + step <= MAX_G, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Filled.Add, contentDescription = if (byPortion) tr("Eine Portion mehr", "One serving more") else tr("10 Gramm mehr", "10 grams more"))
             }
         }
         if (choices.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            choices.forEach { (label, g) -> StickFilterChip(selected = amount == g, onClick = { input = text(g) }, label = { Text(label) }) }
+            choices.forEach { (label, g) -> StickFilterChip(selected = amount == g, onClick = { input = show(g) }, label = { Text(label) }) }
         }
         fun g(v: Double) = text((v * 10).roundToInt() / 10.0) + " g"
         Text(

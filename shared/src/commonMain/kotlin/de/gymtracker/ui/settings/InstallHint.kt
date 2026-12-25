@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.AppInstall
+import de.gymtracker.ui.AppUpdate
 import de.gymtracker.ui.InstallWay
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.rememberOpenLink
@@ -59,6 +60,26 @@ fun InstallHintCard(install: AppInstall) {
         }
     }
     if (open) InstallDialog(install) { open = false }
+}
+
+/** Karte "Neue Version geladen" mit Knopf zum Neustart, nur in der Web-App und nur, wenn wirklich eine wartet. */
+@Composable
+fun UpdateReadyCard(update: AppUpdate) {
+    val ready by update.ready.collectAsState()
+    if (!ready) return
+    AppCard(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(28.dp), tint = MaterialTheme.colorScheme.secondary)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(tr("Neue Version geladen", "New version ready"), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    tr("Sie gilt beim nächsten Start. Jetzt neu starten geht auch.", "It applies on the next start. You can also restart now."),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Button(onClick = update::apply) { Text(tr("Jetzt neu starten", "Restart now")) }
+            }
+        }
+    }
 }
 
 /** Eintrag in den Einstellungen, solange die App nicht installiert ist. */

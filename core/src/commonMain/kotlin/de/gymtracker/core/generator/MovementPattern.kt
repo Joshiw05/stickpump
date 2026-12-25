@@ -95,7 +95,7 @@ object PatternCatalog {
         MovementPattern.HAM_CURL to listOf("Lying_Leg_Curls", "Seated_Leg_Curl", "Glute_Ham_Raise", "Natural_Glute_Ham_Raise"),
         MovementPattern.GLUTE to listOf("Barbell_Hip_Thrust", "Thigh_Abductor", "Butt_Lift_Bridge"),
         MovementPattern.ADDUCTOR to listOf("Thigh_Adductor"),
-        MovementPattern.CALVES to listOf("Standing_Calf_Raises", "Seated_Calf_Raise", "Calf_Press_On_The_Leg_Press_Machine", "Standing_Dumbbell_Calf_Raise"),
+        MovementPattern.CALVES to listOf("Seated_Calf_Raise", "Calf_Press_On_The_Leg_Press_Machine"),
         MovementPattern.ABS to listOf("Cable_Crunch", "Hanging_Leg_Raise", "Ab_Roller", "Crunches", "Plank"),
         MovementPattern.TRAPS to listOf("Barbell_Shrug", "Dumbbell_Shrug"),
     )
@@ -120,7 +120,7 @@ object PatternCatalog {
         MovementPattern.HAM_CURL to listOf("Seated_Leg_Curl", "Lying_Leg_Curls"),
         MovementPattern.GLUTE to listOf("Barbell_Hip_Thrust", "Thigh_Abductor", "Butt_Lift_Bridge"),
         MovementPattern.ADDUCTOR to listOf("Thigh_Adductor"),
-        MovementPattern.CALVES to listOf("Seated_Calf_Raise", "Calf_Press_On_The_Leg_Press_Machine", "Standing_Calf_Raises"),
+        MovementPattern.CALVES to listOf("Seated_Calf_Raise", "Calf_Press_On_The_Leg_Press_Machine"),
         MovementPattern.ABS to listOf("Cable_Crunch", "Crunches", "Plank"),
         MovementPattern.TRAPS to listOf("Dumbbell_Shrug", "Barbell_Shrug"),
     )

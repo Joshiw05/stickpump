@@ -36,10 +36,22 @@ data class MappedExercise(
 
 object SeedMapping {
 
-    fun map(seed: SeedExercise): MappedExercise {
-        val primary = seed.primaryMuscles.flatMap { muscles(it, seed.name) }.distinct()
+    /**
+     * [corrected] = false liefert die Zuordnung vor der Korrektur vom Dezember 2026. Der Seeder erkennt daran, welche
+     * vorhandenen Übungen noch unverändert sind und gefahrlos auf die neue Zuordnung umgestellt werden dürfen.
+     */
+    fun map(seed: SeedExercise, corrected: Boolean = true): MappedExercise {
+        val primary = seed.primaryMuscles.flatMap { muscles(it, seed.name, corrected) }.distinct()
         // Ein Muskel ist nie gleichzeitig primär und sekundär.
-        val secondary = seed.secondaryMuscles.flatMap { muscles(it, seed.name) }.distinct() - primary.toSet()
+        var secondary = seed.secondaryMuscles.flatMap { muscles(it, seed.name, corrected) }.distinct() - primary.toSet()
+        // Die Quelle ist uneinheitlich: Manche Hammer-Curl-Varianten führen die Unterarme, andere nicht. Alle gleich behandeln.
+        if (corrected && Muscle.BICEPS in primary && "hammer curl" in seed.name.lowercase() && Muscle.FOREARMS !in secondary) {
+            secondary = secondary + Muscle.FOREARMS
+        }
+        // Maschinen-Butterfly (Pec Deck): wie im Gerätekatalog arbeitet die vordere Schulter mit.
+        if (corrected && seed.name.trim().equals("Butterfly", ignoreCase = true) && Muscle.FRONT_DELTS !in secondary && Muscle.FRONT_DELTS !in primary) {
+            secondary = secondary + Muscle.FRONT_DELTS
+        }
         return MappedExercise(
             externalId = seed.id,
             name = seed.name.trim(),
@@ -63,7 +75,7 @@ object SeedMapping {
         )
     }
 
-    fun muscles(seedName: String, exerciseName: String): List<Muscle> = when (seedName) {
+    fun muscles(seedName: String, exerciseName: String, corrected: Boolean = true): List<Muscle> = when (seedName) {
         "abdominals" -> listOf(Muscle.ABS)
         "abductors" -> listOf(Muscle.ABDUCTORS)
         "adductors" -> listOf(Muscle.ADDUCTORS)
@@ -80,7 +92,7 @@ object SeedMapping {
         "quadriceps" -> listOf(Muscle.QUADS)
         "traps" -> listOf(Muscle.TRAPS)
         "triceps" -> listOf(Muscle.TRICEPS)
-        "shoulders" -> listOf(deltoid(exerciseName))
+        "shoulders" -> listOf(deltoid(exerciseName, corrected))
         else -> emptyList()
     }
 
@@ -89,11 +101,13 @@ object SeedMapping {
      * hintere Schulter (Rear/Face Pull/Reverse Fly/Außenrotation), vordere (Front Raise, Presses),
      * sonst seitliche (Lateral/Side Raise, Upright Row).
      */
-    fun deltoid(exerciseName: String): Muscle {
+    fun deltoid(exerciseName: String, corrected: Boolean = true): Muscle {
         val n = exerciseName.lowercase()
         return when {
             REAR_HINTS.any { it in n } -> Muscle.REAR_DELTS
             "front" in n -> Muscle.FRONT_DELTS
+            // Fliegende und Crossover (Schulter-Horizontaladduktion) belasten die vordere, nicht die seitliche Schulter.
+            corrected && FRONT_FLY_HINTS.any { it in n } -> Muscle.FRONT_DELTS
             SIDE_HINTS.any { it in n } -> Muscle.SIDE_DELTS
             FRONT_PRESS_HINTS.any { it in n } -> Muscle.FRONT_DELTS
             else -> Muscle.SIDE_DELTS
@@ -128,9 +142,10 @@ object SeedMapping {
     }
 
     private val REAR_HINTS = listOf(
-        "rear", "reverse fly", "reverse flye", "face pull", "back fly", "back flye",
+        "rear", "reverse fly", "reverse flye", "reverse machine fly", "face pull", "back fly", "back flye",
         "pull apart", "external rotation", "internal rotation", "crucifix",
     )
+    private val FRONT_FLY_HINTS = listOf("fly", "flye", "crossover")
     private val SIDE_HINTS = listOf("lateral", "side", "upright row", "raise", "scaption", "cuban")
     private val FRONT_PRESS_HINTS = listOf("press", "push", "jerk", "thruster", "snatch", "clean", "handstand")
 }
