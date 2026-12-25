@@ -59,14 +59,21 @@ async function switchVersion() {
 const app = document.getElementById('app');
 const view = window.visualViewport;
 if (view) {
+  // iOS blendet über dem Ziffernblock eine schwebende Leiste (Pfeile, Haken) ein. Sie zählt nicht zum visualViewport und verdeckt sonst die Zeile.
+  const accessory = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 56 : 0;
   const fit = () => {
     const keyboard = window.innerHeight - view.height > 120;
     app.classList.toggle('keyboard', keyboard);
-    app.style.height = keyboard ? `calc(${view.height}px - env(safe-area-inset-top) - var(--bar))` : '';
+    const height = view.height - (keyboard && document.activeElement?.matches?.('input, textarea') ? accessory : 0);
+    app.style.height = keyboard ? `calc(${height}px - env(safe-area-inset-top) - var(--bar))` : '';
     if (view.scale === 1) window.scrollTo(0, 0);
     window.dispatchEvent(new CustomEvent('resize', { detail: 'keyboard' }));
+    // Das fokussierte Feld nach dem Verkleinern sichtbar halten.
+    if (keyboard) requestAnimationFrame(() => document.activeElement?.scrollIntoView?.({ block: 'center', behavior: 'instant' }));
   };
   view.addEventListener('resize', fit);
+  // Wechselt der Fokus bei offener Tastatur (Pfeile, Weiter), ändert sich das Viewport nicht, die Höhe aber ggf. doch.
+  document.addEventListener('focusin', () => { if (app.classList.contains('keyboard')) fit(); });
 }
 
 /*
