@@ -1,7 +1,52 @@
 # Foto-Test (Mahlzeit per Foto erkennen)
 
-Testwerkzeug, keine ausgelieferte Funktion. Build-Typ `phototest`: `gradle :app:assemblePhototest`.
+Testwerkzeug, keine ausgelieferte Funktion. Build-Typ `phototest`: `gradle :app:assemblePhototest`, Tests: `gradle :app:testPhototestUnitTest --tests '*FoodMatchTest'`.
 App-ID `de.stickpump.app.phototest`, läuft neben Stickpump mit eigenen Daten.
-Lokales Modell Gemma 4 E2B (Apache-2.0, ca. 2,6 GB) über LiteRT-LM, Download auf dem Handy beim ersten Start.
-Das Modell nennt Lebensmittel und geschätzte Gramm als JSON, Nährwerte kämen später aus der eigenen Datenbank.
-Gemessen wird Ladezeit und Antwortzeit. Stand: gebaut, auf keinem Gerät gelaufen.
+
+## Ablauf
+1. Foto wählen, freiwilliger Hinweis (Gericht, Größe, Gewicht), dann auswerten.
+2. Gemma 4 E4B (Apache-2.0, ca. 3,7 GB, LiteRT-LM, CPU) nennt Lebensmittel und Gramm (`PhotoPrompt.kt`). Es liefert keine Nährwerte.
+3. `FoodMatch.kt` ordnet die Namen über `food_alias.tsv` den BLS-Einträgen zu. Die Nährwerte kommen aus der Stickpump-Datenbank.
+4. Der Nutzer korrigiert Lebensmittel und Menge. Ausgetauschte Lebensmittel merkt sich die App je Name, nur auf dem Handy.
+
+Bei „Pizza, 30 cm“ rechnet die App den Durchmesser in Gramm um (Faustwert 0,6 g je cm²), weil das Modell das nicht kann.
+Der Download läuft als Vordergrunddienst weiter, wenn das Display sperrt, und setzt nach einem Abbruch fort.
+
+## Messung
+Echte Handyfotos aus dem January Food Benchmark (überwiegend US-Essen) und gewogene Kantinenteller aus Flavoria. Bewertung blind durch Claude.
+Gerechnet auf einem Linux-Rechner mit 4 Kernen, nicht auf einem Handy.
+
+Prüfsatz, 40 Handyfotos und 20 Kantinenteller, nur einmal am Ende gemessen:
+
+| | alter Prompt (zwei Schritte) | jetziger Prompt |
+|---|---|---|
+| Handyfotos: Zutaten erkannt | 52 % | 65 % |
+| Handyfotos: genannte Zutaten falsch | 27 % | 36 % |
+| Handyfotos: F1 | 0,61 | 0,65 |
+| Kantine: Zutaten erkannt | 67 % | 74 % |
+| Kantine: Mengenfehler je Zutat (Median) | 41 % | 38 % |
+| Kantine: Mengenfehler ganzer Teller (Median) | 30 % | 22 % |
+
+Optimierungssatz (16 Handyfotos, 8 Kantinenteller), verglichen mit dem jetzigen Prompt (68 % erkannt, 32 % falsch, 14 s je Foto):
+
+| Variante | erkannt | falsch | s je Foto | Urteil |
+|---|---|---|---|---|
+| Gerichtname als Hinweis | 72 % | 29 % | 13 | hilft |
+| zusätzliche Bildausschnitte | 68 % | 30 % | 23 | kein Gewinn |
+| strengerer Prompt | 62 % | 40 % | 14 | schlechter |
+| englischer Zwischenschritt | 62 % | 29 % | 15 | nicht besser |
+| 1120 statt 280 Bild-Token (llama.cpp) | 73 % | 29 % | 67 | kleiner Gewinn, zu langsam |
+| LFM3-VL-2B | 57 % | 49 % | 17 | schlechter |
+| Modell mit Nachdenken | – | – | über 100 | nach einem Foto ohne Antwort abgebrochen |
+
+Unterschiede von wenigen Punkten liegen bei 16 Fotos im Bereich des Zufalls.
+Speculative Decoding (MTP) lieferte auf 6 von 6 Fotos dieselbe Antwort und war etwas schneller. Stürzt es auf einem Gerät ab, schaltet die App es dauerhaft aus.
+
+## Offen
+- Auf dem Handy ungeprüft: Tempo, MTP, Hinweisfeld.
+- Deutsche Gerichte sind in den Testfotos kaum vertreten. Eigene gewogene Teller wären der aussagekräftigste Test.
+- Größter denkbarer Sprung: eigenes Nachtraining des Modells (LoRA, braucht GPU und Trainingsdaten).
+
+## Falls es in Stickpump kommt
+Nur optional: standardmäßig aus, Modell erst auf Wunsch laden, jederzeit löschbar, alles andere funktioniert ohne Modell wie bisher.
+In der Web-App entfällt die Funktion, weil das Modell dort lokal nicht läuft.
