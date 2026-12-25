@@ -30,6 +30,12 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.3.0", listOf(
+            tr("Tagebuch: Vortag übernehmen, Mahlzeiten als Vorlage speichern, Menge in Gramm oder Portionen", "Diary: copy yesterday, save meals as templates, amount in grams or portions"),
+            tr("Training: Die Tastatur bleibt beim Eintragen offen, Sätze lassen sich auf eine andere Übung übertragen", "Workout: the keyboard stays open while logging, sets can be moved to another exercise"),
+            tr("Neue Übungen und Geräte: Seitliches Rumpfheben, Dragon Flag, Gym80 3036 und 3041, Hoist RPL-5301A", "New exercises and machines: side crunch, dragon flag, Gym80 3036 and 3041, Hoist RPL-5301A"),
+            tr("Web-App: Mitteilung im Training auf dem Sperrbildschirm, Weiter-Leiste, Grafik nach dem Entsperren", "Web app: workout notification on the lock screen, Next bar, display restored after unlocking"),
+        )),
         ReleaseNote("5.2.0", listOf(
             tr("Einstellungen: alle Unterseiten im neuen Design mit Karten und kürzeren Texten", "Settings: all pages in the new card design with shorter texts"),
             tr("Schritte: Das Tagesziel stellst du jetzt direkt auf der Schritte-Seite ein", "Steps: set your daily goal right on the steps page"),
