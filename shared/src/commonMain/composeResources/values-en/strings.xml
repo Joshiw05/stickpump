@@ -93,6 +93,13 @@
     <string name="ok">OK</string>
     <string name="session_edit">Edit</string>
     <string name="session_edit_title">Edit workout</string>
+    <string name="more_options">More options</string>
+    <string name="session_transfer_sets">Move sets to another exercise</string>
+    <string name="session_transfer_title">Move sets to “%1$s”?</string>
+    <string name="session_transfer_text">%1$d sets are moved from “%2$s” and no longer appear there. If the target already has sets, they are added at the end.</string>
+    <string name="session_transfer_confirm">Move</string>
+    <string name="session_transfer_done">Sets moved</string>
+    <string name="session_transfer_undo">Undo</string>
     <string name="session_edit_done">Done</string>
     <string name="session_backfill">Add past workout</string>
     <string name="session_backfill_title">Add past workout</string>
