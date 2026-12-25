@@ -25,7 +25,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
-import androidx.compose.material3.SnackbarResult
+import de.gymtracker.ui.common.UndoToast
 import androidx.compose.runtime.produceState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -92,17 +92,16 @@ fun SessionEditScreen(
             onPickedConsumed()
         }
     }
-    LaunchedEffect(lastTransfer) {
-        if (lastTransfer != null) {
-            val res = snackbar.showSnackbar(movedText, actionLabel = undoLabel)
-            if (res == SnackbarResult.ActionPerformed) viewModel.undoTransfer() else viewModel.lastTransfer.value = null
-        }
-    }
     val leave = { viewModel.finish { kept -> onClose(kept) } }
     BackHandler(onBack = leave)
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            if (lastTransfer != null) {
+                UndoToast(movedText, undoLabel, onUndo = { viewModel.undoTransfer() }, onTimeout = { viewModel.lastTransfer.value = null }, key = lastTransfer!!)
+            }
+        },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.session_edit_title)) },
