@@ -173,4 +173,27 @@ class GymFitTest {
         kotlin.test.assertTrue(r.fitsGym("Barbell Squat", de.gymtracker.core.model.Equipment.BARBELL, noBench))
         kotlin.test.assertFalse(r.fitsGym("Barbell Squat", de.gymtracker.core.model.Equipment.CABLE, noBench))
     }
+
+    @Test fun sideBendAndDragonFlagResolveByNameInBothLanguages() {
+        fun id(name: String, eq: de.gymtracker.core.model.Equipment) = MotionResolver.resolve(name, eq).id
+        val bw = de.gymtracker.core.model.Equipment.BODYWEIGHT
+        assertEquals("side_bend_45", id("45° Hyperextension Side Bend", bw))
+        assertEquals("side_bend_45", id("Seitliches Rumpfheben an der 45°-Bank", bw))
+        assertEquals("side_bend_45_plate", id("45° Hyperextension Side Bend with Plate", de.gymtracker.core.model.Equipment.OTHER))
+        assertEquals("side_bend_45_plate", id("Seitliches Rumpfheben an der 45°-Bank mit Hantelscheibe", de.gymtracker.core.model.Equipment.OTHER))
+        assertEquals("side_bend_45_db", id("45° Hyperextension Side Bend with Dumbbell", de.gymtracker.core.model.Equipment.DUMBBELL))
+        assertEquals("side_bend_45_db", id("Seitliches Rumpfheben an der 45°-Bank mit Kurzhantel", de.gymtracker.core.model.Equipment.DUMBBELL))
+        assertEquals("dragon_flag_tuck", id("Dragon Flag – Level 1: Tuck (Dragonfly)", bw))
+        assertEquals("dragon_flag_tuck", id("Dragon Flag – Stufe 1: Tuck, Beine angewinkelt (Dragonfly)", bw))
+        assertEquals("dragon_flag_one_leg", id("Dragon Flag – Level 2: One Leg Extended (Dragonfly)", bw))
+        assertEquals("dragon_flag_one_leg", id("Dragon Flag – Stufe 2: ein Bein gestreckt (Dragonfly)", bw))
+        assertEquals("dragon_flag", id("Dragon Flag – Level 3: Negative (Dragonfly)", bw))
+        assertEquals("dragon_flag", id("Dragon Flag – Stufe 3: Negativ, nur ablassen (Dragonfly)", bw))
+        assertEquals("dragon_flag", id("Dragon Flag – Stufe 4: voll gestreckt (Dragonfly)", bw))
+        // Das Gewicht steckt im Muster: Scheibe und Kurzhantel bleiben erhalten.
+        assertEquals(Prop.PLATE, MotionResolver.resolve("Seitliches Rumpfheben an der 45°-Bank mit Hantelscheibe", de.gymtracker.core.model.Equipment.OTHER).prop)
+        assertEquals(Prop.DUMBBELL, MotionResolver.resolve("Seitliches Rumpfheben an der 45°-Bank mit Kurzhantel", de.gymtracker.core.model.Equipment.DUMBBELL).prop)
+        // Dragon Flag braucht die Flachbank, das Rumpfheben die 45°-Bank (keine eigene Hantelbank).
+        assertTrue(MotionResolver.needsBench(MotionResolver.resolve("Dragon Flag", bw)))
+    }
 }

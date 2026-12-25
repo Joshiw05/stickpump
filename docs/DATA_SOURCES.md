@@ -84,3 +84,4 @@ Fuß und Meilen in m und km). Die Texte sind frei editierbar; Für `Iron_Cross` 
 Die Übungen mit ID `SP_…` in `exercises.json` und die neuen Geräte (Hoist RPL-5201/5601, Gym80 4116, 4016, 3040, 3034, 3124) in `machines.json`
 haben frei selbst geschriebene deutsche Anleitungen. Von den Herstellerseiten wurden nur Gerätename, Modellnummer und Bauform übernommen,
 keine Texte oder Bilder.
+Die Übungen `SP_Side_Bend_45…` und `SP_Dragon_Flag…` haben frei selbst geschriebene Anleitungen auf Deutsch und Englisch und keine Bilder (Stickman-Animation aus `FreeMotions`). Das Foto von fitundattraktiv.de diente nur als Anhaltspunkt für die Bewegung und ist nicht übernommen.
