@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 class FoodMatchTest {
     private val lines = File("src/phototest/assets/food_alias.tsv").readLines()
     private val aliases = FoodMatch.loadAliases(lines.asSequence())
-    private fun same(a: String, b: String) = assertEquals(assertNotNull(FoodMatch.find(b, aliases), b), FoodMatch.find(a, aliases), a)
+    private fun same(a: String, b: String) = assertEquals(assertNotNull(FoodMatch.find(b, aliases), b).target, FoodMatch.find(a, aliases)?.target, a)
 
     @Test fun parsesBothFormats() {
         val r = FoodMatch.parse("Braten | 200\n- Klöße | 3 | 150 g\n2. Rotkohl (gekocht) | 100-150 g\nunsinn\nReis | viel\nBraten | 200")
@@ -22,7 +22,7 @@ class FoodMatchTest {
     @Test fun sauceSpellings() = same("Tomatensauce", "Tomatensoße")
     @Test fun pieceEndings() = same("Kürbisstücke", "Kürbis")
     @Test fun turnedAroundNames() { same("Brot, Vollkorn", "Vollkornbrot"); same("Kartoffeln, frittiert", "Pommes frites"); same("Karotten, geraspelt", "Karotten roh") }
-    @Test fun creamySauceIsNotGravy() = assertTrue(FoodMatch.find("Soße, cremige", aliases) != FoodMatch.find("Soße, braun", aliases))
+    @Test fun creamySauceIsNotGravy() = assertTrue(FoodMatch.find("Soße, cremige", aliases)?.target != FoodMatch.find("Soße, braun", aliases)?.target)
     @Test fun nonsenseIsNotFound() { assertNull(FoodMatch.find("Dunkles Etwas", aliases)); assertNull(FoodMatch.find("", aliases)) }
     @Test fun tableIsWellFormed() {
         assertTrue(lines.filter { it.isNotEmpty() }.all { it.split('\t').size == 4 })
@@ -45,5 +45,25 @@ class FoodMatchTest {
         assertTrue("etwa 180 Gramm" in PhotoPrompt.build("kleine Pizza 20cm"))
         assertTrue("wiegt" !in PhotoPrompt.build("Pizza") && "wiegt" !in PhotoPrompt.build("Teller 27 cm"))
         same("Pizza, 30 cm", "Pizza")
+    }
+
+    /** Alle Schreibweisen landen beim Gericht, nie beim Belag. */
+    @Test fun `the dish wins over its topping in every spelling`() {
+        listOf("Sucuk Pizza, gebacken", "Sucuk-Pizza", "Sucukpizza", "Pizza Sucuk", "Pizza mit Sucuk", "Pizza, Sucuk").forEach { same(it, "Pizza Salami") }
+        listOf("Thunfisch Salat", "Thunfisch-Salat", "Salat, Thunfisch").forEach { same(it, "Thunfischsalat") }
+        listOf("Käse Omelett", "Käse-Omelett", "Omelett mit Käse").forEach { same(it, "Käseomelett") }
+        listOf("Hähnchen Döner", "Hähnchen-Döner", "Döner, Hähnchen").forEach { same(it, "Hähnchendöner") }
+        listOf("Spargel Pizza", "Spargel-Pizza", "Spargelpizza", "Pizza Spargel", "Pizza mit Spargel", "Döner Pizza").forEach { same(it, "Pizza") }
+        same("Penne Bolognaise", "Penne")
+    }
+    @Test fun `a related entry is marked as a substitute`() {
+        listOf("Sucuk Pizza, gebacken", "Spargel Pizza", "Pizza mit Spargel", "Spargelpizza").forEach { assertEquals(false, FoodMatch.find(it, aliases)?.exact, it) }
+        listOf("Pizza", "Sucuk", "Salami-Pizza", "Käse Omelett", "Nudeln, gekocht", "Hähnchenbrust, gebraten", "Pizza, gebacken").forEach { assertEquals(true, FoodMatch.find(it, aliases)?.exact, it) }
+    }
+    @Test fun `a topping alone never stands in for an unknown dish`() = assertNull(FoodMatch.find("Sucuk Dingsbums", aliases))
+    @Test fun `text after the comma describes or names the kind`() {
+        same("Brot, Fladenbrot", "Fladenbrot"); same("Blumensalat, Karotten", "Salat"); same("Corn, Mais", "Mais"); same("Gemüse-Mix", "Gemüse")
+        assertEquals(true, FoodMatch.find("Butter, zum Braten", aliases)?.exact)
+        assertNull(FoodMatch.find("Eierplatte", aliases))
     }
 }

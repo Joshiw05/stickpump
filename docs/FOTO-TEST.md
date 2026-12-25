@@ -7,6 +7,7 @@ App-ID `de.stickpump.app.phototest`, läuft neben Stickpump mit eigenen Daten.
 1. Foto wählen, freiwilliger Hinweis (Gericht, Größe, Gewicht), dann auswerten.
 2. Gemma 4 E4B (Apache-2.0, ca. 3,7 GB, LiteRT-LM, CPU) nennt Lebensmittel und Gramm (`PhotoPrompt.kt`). Es liefert keine Nährwerte.
 3. `FoodMatch.kt` ordnet die Namen über `food_alias.tsv` den BLS-Einträgen zu. Die Nährwerte kommen aus der Stickpump-Datenbank.
+   Es zählt das Gericht, nie der Belag („Sucuk Pizza“ ist eine Pizza). Gibt es nur einen ähnlichen Eintrag, zeigt die App „Ersatz für …“.
 4. Der Nutzer korrigiert Lebensmittel und Menge. Ausgetauschte Lebensmittel merkt sich die App je Name, nur auf dem Handy.
 
 Bei „Pizza, 30 cm“ rechnet die App den Durchmesser in Gramm um (Faustwert 0,6 g je cm²), weil das Modell das nicht kann.
@@ -36,6 +37,7 @@ Optimierungssatz (16 Handyfotos, 8 Kantinenteller), verglichen mit dem jetzigen 
 | strengerer Prompt | 62 % | 40 % | 14 | schlechter |
 | englischer Zwischenschritt | 62 % | 29 % | 15 | nicht besser |
 | 1120 statt 280 Bild-Token (llama.cpp) | 73 % | 29 % | 67 | kleiner Gewinn, zu langsam |
+| Qwen3.5-4B (llama.cpp) | 70 % | 31 % | 53 | kaum besser, zu langsam |
 | LFM3-VL-2B | 57 % | 49 % | 17 | schlechter |
 | Modell mit Nachdenken | – | – | über 100 | nach einem Foto ohne Antwort abgebrochen |
 
@@ -43,7 +45,7 @@ Unterschiede von wenigen Punkten liegen bei 16 Fotos im Bereich des Zufalls.
 Speculative Decoding (MTP) lieferte auf 6 von 6 Fotos dieselbe Antwort und war etwas schneller. Stürzt es auf einem Gerät ab, schaltet die App es dauerhaft aus.
 
 ## Offen
-- Auf dem Handy ungeprüft: Tempo, MTP, Hinweisfeld.
+- Erster Lauf auf dem Xiaomi 14T: 19 s für eine Pizza mit Hinweis. Weitere Fotos und Geräte sind ungeprüft.
 - Deutsche Gerichte sind in den Testfotos kaum vertreten. Eigene gewogene Teller wären der aussagekräftigste Test.
 - Größter denkbarer Sprung: eigenes Nachtraining des Modells (LoRA, braucht GPU und Trainingsdaten).
 

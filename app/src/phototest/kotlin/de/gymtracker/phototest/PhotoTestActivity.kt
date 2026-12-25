@@ -56,7 +56,9 @@ class PhotoTestActivity : ComponentActivity() {
 
     private fun prompt(hint: String) = PhotoPrompt.build(hint)
     /** Ein erkanntes Lebensmittel: Name vom Modell, Treffer aus der Datenbank (falls gefunden), Menge und übliche Portion. */
-    private class Entry(val detected: String, food: FoodItem?, grams: Int, val portionG: Int? = null) {
+    private class Entry(val detected: String, food: FoodItem?, grams: Int, val portionG: Int? = null, substitute: Boolean = false) {
+        /** Nur ein ähnlicher Eintrag, bis der Nutzer selbst einen auswählt. */
+        var substitute by mutableStateOf(substitute)
         var food by mutableStateOf(food)
         var grams by mutableStateOf(grams)
     }
@@ -67,9 +69,10 @@ class PhotoTestActivity : ComponentActivity() {
 
     private suspend fun toEntry(d: FoodMatch.Detected): Entry {
         val repo = (application as GymTrackerApp).graph.foods
-        val target = FoodMatch.find(d.name, aliases)
+        val match = FoodMatch.find(d.name, aliases)
+        val target = match?.target
         val own = corrections.getLong(FoodMatch.normalize(d.name), 0L).takeIf { it != 0L }?.let { repo.byId(it) }
-        return Entry(d.name, own ?: target?.let { repo.byId(it.foodId) }, d.grams, target?.portionG)
+        return Entry(d.name, own ?: target?.let { repo.byId(it.foodId) }, d.grams, target?.portionG, substitute = own == null && match?.exact == false)
     }
 
     private val engineState by lazy { getSharedPreferences("photo_engine", MODE_PRIVATE) }
@@ -213,6 +216,7 @@ class PhotoTestActivity : ComponentActivity() {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Column(Modifier.weight(1f).clickable { editing = e }) {
                                 Text(e.food?.name ?: "Nicht gefunden: ${e.detected}", style = MaterialTheme.typography.titleSmall)
+                                if (e.substitute && e.food != null) Text("Ersatz für „${e.detected}“, bitte prüfen", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                                 Text(if (n != null) "${n.kcal.toInt()} kcal · ${n.proteinG.toInt()} g Eiweiß" else "Tippen und in der Datenbank suchen", style = MaterialTheme.typography.bodySmall)
                             }
                             OutlinedButton(onClick = { e.grams = (e.grams - 10).coerceAtLeast(10) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(40.dp)) { Text("−") }
@@ -254,7 +258,7 @@ class PhotoTestActivity : ComponentActivity() {
                     Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
                         hits.forEach { f ->
                             Row(Modifier.fillMaxWidth().clickable {
-                                e.food = f; editing = null
+                                e.food = f; e.substitute = false; editing = null
                                 f.foodId?.let { id -> if (e.detected.isNotBlank()) corrections.edit().putLong(FoodMatch.normalize(e.detected), id).apply() }
                             }.padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(f.name + if (f.brand.isNotBlank()) " (${f.brand})" else "", Modifier.weight(1f))

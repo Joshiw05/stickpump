@@ -696,7 +696,7 @@ kichererbsen|kichererbse	100037431933842	0	80
 kichererbsen geröstet|geröstete kichererbsen	100072152990892	0	40
 linsen|linse|braune linsen|belugalinsen|berglinsen|tellerlinsen|grüne linsen	100037433603198	0	150
 rote linsen|gelbe linsen	100037433601902	0	150
-linsengemüse|dal|dhal|linsencurry	100072148000071	0	250
+linsengemüse|linsen curry|dal|dhal|linsencurry	100072148000071	0	250
 edamame|sojabohnen	100072148098422	0	80
 tofu|tofuwürfel|naturtofu|seidentofu	100037499153472	15	120
 tofu gebraten|gebratener tofu|räuchertofu	100037499153762	15	120
@@ -886,7 +886,7 @@ indische currysosse	100072018856227	0	120
 sojasosse|sojasauce|soja sosse|soyasosse|shoyu	100058840447680	0	15
 ketchup|tomatenketchup|ketschup	100058840355664	0	20
 curryketchup|curry ketchup|gewürzketchup|currywurstsosse|currywurstsauce	100058840356960	0	30
-mayonnaise|mayo|majo|majonäse	100057155699520	0	20
+mayonnaise|mayonnaisesosse|mayonnaise sosse|mayonnaise basierte sauce|mayo|majo|majonäse	100057155699520	0	20
 salatmayonnaise|leichte mayonnaise|pommessosse	100057155792832	0	20
 remoulade|remouladensosse|remouladensauce	100057156072768	0	25
 tatarsosse|tatarensosse|sauce tartare|tartarsosse|tatarsauce	100072022124808	0	30
