@@ -68,8 +68,6 @@ if (view) {
     app.style.height = keyboard ? `calc(${height}px - env(safe-area-inset-top) - var(--bar))` : '';
     if (view.scale === 1) window.scrollTo(0, 0);
     window.dispatchEvent(new CustomEvent('resize', { detail: 'keyboard' }));
-    // Das fokussierte Feld nach dem Verkleinern sichtbar halten.
-    if (keyboard) requestAnimationFrame(() => document.activeElement?.scrollIntoView?.({ block: 'center', behavior: 'instant' }));
   };
   view.addEventListener('resize', fit);
   // Wechselt der Fokus bei offener Tastatur (Pfeile, Weiter), ändert sich das Viewport nicht, die Höhe aber ggf. doch.
