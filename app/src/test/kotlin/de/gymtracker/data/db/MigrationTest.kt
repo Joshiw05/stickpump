@@ -120,4 +120,31 @@ class MigrationTest {
             db.close()
         }
     }
+
+    /** 9 -> 10: Vorlagen für Mahlzeiten. Bestehende Tagebuch-Einträge bleiben, die neuen Tabellen sind benutzbar. */
+    @Test
+    fun version9GetsMealTemplateTablesAndKeepsDiary() {
+        OldSchema(9).create(file, exerciseName = "Kniebeuge")
+        android.database.sqlite.SQLiteDatabase.openDatabase(file.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE).use {
+            it.execSQL("INSERT INTO food_entry (day, meal, name, amountG, kcal, proteinG, carbsG, fatG) VALUES (20000, 'LUNCH', 'Reis', 200.0, 112.0, 2.0, 25.0, 0.2)")
+        }
+        val db = Room.databaseBuilder(ctx, GymDatabase::class.java, "migration-test.db")
+            .addMigrations(*ALL_MIGRATIONS).allowMainThreadQueries().build()
+        try {
+            runBlocking {
+                val dao = db.nutritionDao()
+                assertEquals("Reis", dao.entriesOn(20000).single().name)
+                val id = dao.insertTemplate(de.gymtracker.data.db.entity.MealTemplateEntity(name = "Reis-Teller"))
+                dao.insertTemplateItems(
+                    listOf(de.gymtracker.data.db.entity.MealTemplateItemEntity(templateId = id, name = "Reis", amountG = 150.0, per100 = de.gymtracker.core.nutrition.Nutrients(112.0, 2.0, 25.0, 0.2))),
+                )
+                assertEquals(1, dao.template(id)!!.items.size)
+                dao.deleteTemplate(id)
+                assertEquals(null, dao.template(id), "Zutaten verschwinden mit der Vorlage (Fremdschlüssel)")
+            }
+            assertEquals(10, db.openHelper.readableDatabase.version)
+        } finally {
+            db.close()
+        }
+    }
 }

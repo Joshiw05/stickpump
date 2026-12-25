@@ -35,10 +35,27 @@ if (demo) {
 }
 
 if (!demo && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(watchForUpdate).catch(() => {});
   // Das iPhone hält die App oft tagelang im Hintergrund. Darum auch bei jeder Rückkehr nach einer neuen Fassung fragen.
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState === 'visible') (await navigator.serviceWorker.getRegistration())?.update().catch(() => {});
+  });
+}
+
+/*
+ * Wird eine neue Fassung fertig geladen, während die App offen ist, sagt die App es an (AppUpdate) und wechselt erst auf Wunsch.
+ * Beim Start wechselt switchVersion von allein. Die allererste Installation gilt nicht als Update (noch kein Controller).
+ */
+window.stickpumpUpdate = { ready: false };
+function watchForUpdate(registration) {
+  registration.addEventListener('updatefound', () => {
+    const worker = registration.installing;
+    worker?.addEventListener('statechange', () => {
+      if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+        window.stickpumpUpdate.ready = true;
+        window.dispatchEvent(new Event('stickpump-update'));
+      }
+    });
   });
 }
 
@@ -59,14 +76,43 @@ async function switchVersion() {
 const app = document.getElementById('app');
 const view = window.visualViewport;
 if (view) {
+  // iOS blendet über dem Ziffernblock eine schwebende Leiste (Pfeile, Haken) ein. Sie zählt nicht zum visualViewport und verdeckt sonst die Zeile.
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const accessory = ios ? 56 : 0;
+  // „Weiter“-Leiste: Der iOS-Ziffernblock hat keine Weiter-Taste. Sie schickt Enter ans Feld (wie „Weiter“ auf Android) und lässt die Tastatur offen.
+  const next = document.createElement('button');
+  next.id = 'next-field';
+  next.hidden = true;
+  next.type = 'button';
+  next.textContent = tr('Weiter', 'Next');
+  const keep = (e) => e.preventDefault();
+  for (const type of ['pointerdown', 'mousedown', 'touchstart']) next.addEventListener(type, keep, { passive: false });
+  // Ein preventDefault auf touchstart unterdrückt den Klick, darum zählt das Loslassen.
+  next.addEventListener('pointerup', () => {
+    const field = focused();
+    if (!field?.matches?.('[inputmode]')) return;
+    for (const type of ['keydown', 'keyup']) field.dispatchEvent(new KeyboardEvent(type, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, composed: true, cancelable: true }));
+  });
+  document.body.append(next);
+  const barHeight = 52;
+  /** Das Eingabefeld von Compose ist ein <span contenteditable> in einem Shadow-DOM, `document.activeElement` liefert nur den Rahmen. */
+  const focused = () => { let a = document.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement; return a; };
+  const numeric = () => focused()?.matches?.('[inputmode=numeric], [inputmode=decimal]');
   const fit = () => {
     const keyboard = window.innerHeight - view.height > 120;
     app.classList.toggle('keyboard', keyboard);
-    app.style.height = keyboard ? `calc(${view.height}px - env(safe-area-inset-top) - var(--bar))` : '';
+    const editing = keyboard && numeric();
+    const height = view.height - (editing ? accessory + (ios ? barHeight : 0) : 0);
+    next.hidden = !(ios && editing);
+    next.style.bottom = `${window.innerHeight - view.offsetTop - view.height + accessory + 6}px`;
+    app.style.height = keyboard ? `calc(${height}px - env(safe-area-inset-top) - var(--bar))` : '';
     if (view.scale === 1) window.scrollTo(0, 0);
     window.dispatchEvent(new CustomEvent('resize', { detail: 'keyboard' }));
   };
   view.addEventListener('resize', fit);
+  // Wechselt der Fokus bei offener Tastatur (Pfeile, Weiter), ändert sich das Viewport nicht, die Höhe aber ggf. doch.
+  document.addEventListener('focusin', () => { if (app.classList.contains('keyboard')) fit(); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (app.classList.contains('keyboard')) fit(); }, 50));
 }
 
 /*
@@ -130,9 +176,30 @@ function watchGraphics() {
     };
   }
   return () => {
-    findCanvas(document.body)?.addEventListener('webglcontextlost', lost);
+    const canvas = findCanvas(document.body);
+    // preventDefault erlaubt dem Browser, die Grafik später wiederherzustellen. Ohne Ereignis auf dem iPhone prüft revive() beim Zurückkehren.
+    canvas?.addEventListener('webglcontextlost', (event) => { event.preventDefault(); if (document.visibilityState === 'visible') revive(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revive(); });
     setTimeout(() => { if (!drawn) lost(); }, 4000);
   };
+}
+/**
+ * Nach dem Entsperren hat iOS die Grafik der Seite oft verworfen: Die Seite bleibt grau, bis die App neu startet.
+ * Erst wird ein Neuzeichnen angestoßen. Ist die Grafik wirklich weg, lädt die Seite einmal neu (Daten liegen in der Datenbank).
+ */
+function revive() {
+  const canvas = findCanvas(document.body);
+  if (!canvas) return;
+  window.dispatchEvent(new CustomEvent('resize', { detail: 'revive' }));
+  setTimeout(() => {
+    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+    if (!gl?.isContextLost()) return;
+    const last = Number(sessionStorage.getItem('stickpump-revive') ?? 0);
+    if (Date.now() - last < 10_000) return lost(); // keine Schleife
+    sessionStorage.setItem('stickpump-revive', String(Date.now()));
+    sessionStorage.setItem('stickpump-resume', '1'); // die App springt danach zurück ins laufende Training
+    location.reload();
+  }, 400);
 }
 /** Die Zeichenfläche liegt in einem Schatten-DOM von Compose, `querySelector` allein findet sie nicht. */
 function findCanvas(root) {

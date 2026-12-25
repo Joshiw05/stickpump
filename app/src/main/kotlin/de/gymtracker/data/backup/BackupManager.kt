@@ -3,6 +3,7 @@ package de.gymtracker.data.backup
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.common.PickedFile
 import de.gymtracker.ui.common.uri
+import de.gymtracker.ui.common.VideoFiles
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
@@ -27,8 +28,9 @@ fun interface ProcessRestarter {
 /**
  * Sicherung und Wiederherstellung aller Nutzerdaten.
  *
- * Aufbau und Prüfung stehen in [BackupFormat]. Übungsbilder und -videos stammen aus den App-Assets oder
- * sind Links bzw. Content-URIs; die verlinkten Dateien selbst sind nicht Teil der Sicherung.
+ * Aufbau und Prüfung stehen in [BackupFormat]. Übungsbilder kommen aus den App-Assets. Eigene Videos liegen als Kopie
+ * im App-Speicher ([VideoFiles]) und sind als `videos/<Name>` Teil der Sicherung. Videos aus älteren Versionen, die nur als
+ * Verweis auf eine Datei des Geräts vorliegen, werden beim Sichern in den App-Speicher kopiert.
  */
 class BackupManager(
     private val context: Context,
@@ -46,6 +48,7 @@ class BackupManager(
         val stamp = Clock.System.now().toString()
         val dbFile = context.getDatabasePath(GymDatabase.NAME)
         // Alle Änderungen aus dem WAL in die Hauptdatei schreiben, damit die Kopie vollständig ist.
+        adoptVideos()
         db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
         val manifest = BackupFormat.manifest(appVersion(), BackupFormat.identityHash(current()), stamp)
         val counting = CountingOutputStream(out)
@@ -53,6 +56,10 @@ class BackupManager(
             zip.putNextEntry(ZipEntry(BackupFormat.ENTRY_MANIFEST)); zip.write(manifest.toByteArray()); zip.closeEntry()
             zip.putNextEntry(ZipEntry(BackupFormat.ENTRY_DB)); dbFile.inputStream().use { it.copyTo(zip) }; zip.closeEntry()
             zip.putNextEntry(ZipEntry(BackupFormat.ENTRY_PREFS)); zip.write(BackupFormat.preferences(context::keyValueStore).toByteArray()); zip.closeEntry()
+            // Bereits komprimierte Videos nur ablegen (STORED wäre schneller, braucht aber Größe und CRC vorab).
+            usedVideos().forEach { file ->
+                zip.putNextEntry(ZipEntry(BackupFormat.VIDEO_PREFIX + file.name)); file.inputStream().use { it.copyTo(zip) }; zip.closeEntry()
+            }
         }
         BackupInfo(stamp, appVersion(), counting.count)
     }
@@ -66,6 +73,7 @@ class BackupManager(
         val staging = File(context.cacheDir, "restore-staging").apply { deleteRecursively(); mkdirs() }
         try {
             val archive = readArchive(input, staging)
+            val stagedVideos = File(staging, VideoFiles.DIR)
             verifyDatabase(archive.dbFile)
             migrateStaged(archive.dbFile)
             File(context.filesDir, BackupFormat.SAFETY_COPY).outputStream().use { export(it) }
@@ -80,6 +88,7 @@ class BackupManager(
                 incoming.copyTo(target, overwrite = true)
                 incoming.delete()
             }
+            restoreVideos(stagedVideos)
             writePrefs(archive.contents.prefs)
             settings.reload()
             BackupInfo(archive.contents.createdAt, archive.contents.appVersion, archive.dbFile.length())
@@ -126,6 +135,11 @@ class BackupManager(
                     val entry = zip.nextEntry ?: break
                     if (entry.isDirectory) continue
                     BackupFormat.checkEntry(entry.name, seen)
+                    if (BackupFormat.isVideoEntry(entry.name)) {
+                        val f = File(File(staging, VideoFiles.DIR).apply { mkdirs() }, BackupFormat.videoFileName(entry.name))
+                        f.outputStream().use { copyLimited(zip, it, BackupFormat.MAX_VIDEO_BYTES) }
+                        continue
+                    }
                     when (entry.name) {
                         BackupFormat.ENTRY_DB -> {
                             val f = File(staging, "incoming.db")
@@ -163,6 +177,31 @@ class BackupManager(
     private fun current() = BackupFormat.Query { sql -> db.openHelper.readableDatabase.query(sql).use(::firstColumn) }
     private fun query(d: SQLiteDatabase) = BackupFormat.Query { sql -> d.rawQuery(sql, null).use(::firstColumn) }
     private fun firstColumn(c: Cursor): List<String?> = buildList { while (c.moveToNext()) add(c.getString(0)) }
+
+    // Videos
+
+    /**
+     * Videos, die nur als Verweis auf eine Datei des Geräts vorliegen (Versionen bis 5.1.3), werden in den App-Speicher kopiert
+     * und die Übung zeigt danach auf die Kopie. Ist die Datei nicht mehr lesbar, bleibt der Verweis, und die Sicherung enthält das Video nicht.
+     */
+    private suspend fun adoptVideos() {
+        val dao = db.exerciseDao()
+        dao.videoUris().distinct().filter { it.startsWith("content://") && VideoFiles.file(context, it) == null }.forEach { old ->
+            val copy = VideoFiles.copyIn(context, android.net.Uri.parse(old)) ?: return@forEach
+            dao.replaceVideoUri(old, copy)
+        }
+    }
+
+    /** Dateien der Videos, die eine Übung nutzt und die es noch gibt. */
+    private suspend fun usedVideos(): List<File> =
+        db.exerciseDao().videoUris().distinct().mapNotNull { VideoFiles.file(context, it) }.filter { it.isFile }
+
+    /** Legt die gesicherten Videos neben die vorhandenen. Namen sind UUIDs, es überschreibt also nichts Fremdes. */
+    private fun restoreVideos(staged: File) {
+        val files = staged.listFiles()?.filter { it.isFile } ?: return
+        val dir = VideoFiles.dir(context).apply { mkdirs() }
+        files.forEach { f -> f.copyTo(File(dir, f.name), overwrite = true) }
+    }
 
     // Einstellungen
 

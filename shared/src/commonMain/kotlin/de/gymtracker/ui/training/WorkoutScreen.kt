@@ -28,7 +28,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -44,6 +48,8 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.WbSunny
+import de.gymtracker.LocalAppGraph
+import de.gymtracker.ui.SYSTEM_TIMER_SHORTCUT
 import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -71,6 +77,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -227,6 +234,32 @@ fun WorkoutScreen(
             selected = selectedId,
         )
         val current = exercises.firstOrNull { it.sessionExercise.id == currentId }
+        // Tastatur bleibt offen: Gewicht → Wiederholungen → nächster Satz → erster Satz der nächsten Übung.
+        val focusTarget = remember { mutableStateOf<SetFocusTarget?>(null) }
+        val onRepsDone: (Long) -> Unit = { setId ->
+            val cur = exercises.firstOrNull { it.sessionExercise.id == currentId }
+            val group = cur?.sessionExercise?.supersetGroup
+            // Supersatz: abwechselnd A1, B1, A2, B2 … bis beide fertig sind; sonst nur die Sätze dieser Übung.
+            val members = if (cur == null) emptyList() else if (group == null) listOf(cur) else exercises.filter { it.sessionExercise.supersetGroup == group }
+            val sorted = members.map { m -> m to m.sets.sortedBy { it.position } }
+            val rounds = sorted.maxOfOrNull { it.second.size } ?: 0
+            val sequence = (0 until rounds).flatMap { r -> sorted.mapNotNull { (m, sets) -> sets.getOrNull(r)?.let { m to it } } }
+            val at = sequence.indexOfFirst { it.second.id == setId }
+            val next = sequence.getOrNull(at + 1)
+            if (at >= 0 && next != null) {
+                focusTarget.value = SetFocusTarget(next.second.id, reps = false)
+                if (next.first.sessionExercise.id != currentId) viewModel.select(next.first.sessionExercise.id)
+            } else if (members.isNotEmpty()) {
+                // Ende der Übung bzw. des Supersatzes: erster Satz der nächsten Übung.
+                val lastIdx = exercises.indexOfFirst { it.sessionExercise.id == members.last().sessionExercise.id }
+                val nextEx = exercises.getOrNull(lastIdx + 1)
+                val first = nextEx?.sets.orEmpty().minByOrNull { it.position }
+                if (nextEx != null && first != null) {
+                    focusTarget.value = SetFocusTarget(first.id, reps = false)
+                    viewModel.select(nextEx.sessionExercise.id)
+                }
+            }
+        }
         Column(Modifier.fillMaxSize().padding(padding)) {
             ExerciseStrip(
                 exercises = exercises,
@@ -256,6 +289,8 @@ fun WorkoutScreen(
                                 onAddExercise()
                             },
                             viewModel = viewModel,
+                            focusTarget = focusTarget,
+                            onRepsDone = onRepsDone,
                         )
                     }
                 } else {
@@ -395,6 +430,17 @@ private fun WorkoutTopBar(
             // oder bei laufender Pause -15/+15 Sekunden und Überspringen. Ersetzt die frühere Leiste unten.
             val finished = timer?.isFinished(nowMs) == true
             var restMenu by remember { mutableStateOf(false) }
+            var systemTimerHelp by remember { mutableStateOf(false) }
+            val platform = LocalAppGraph.current.platform
+            if (systemTimerHelp) AlertDialog(
+                onDismissRequest = { systemTimerHelp = false },
+                title = { Text(tr("Systemtimer", "System timer")) },
+                text = { Text(systemTimerHelpText()) },
+                confirmButton = {
+                    TextButton(onClick = { platform.startSystemTimer((timer?.remainingSeconds(nowMs) ?: restDefault).coerceAtLeast(1)); systemTimerHelp = false }) { Text(tr("Starten", "Start")) }
+                },
+                dismissButton = { TextButton(onClick = { systemTimerHelp = false }) { Text(tr("Abbrechen", "Cancel")) } },
+            )
             Box {
                 Row(
                     Modifier
@@ -428,6 +474,10 @@ private fun WorkoutTopBar(
                         DropdownMenuItem(text = { Text("-15 s") }, onClick = { onAdjustRest(-15) })
                         DropdownMenuItem(text = { Text("+15 s") }, onClick = { onAdjustRest(15) })
                         DropdownMenuItem(text = { Text(stringResource(Res.string.rest_skip)) }, onClick = { onSkipRest(); restMenu = false })
+                        if (platform.hasSystemTimer) DropdownMenuItem(
+                            text = { Text(tr("Systemtimer starten (Kurzbefehl)", "Start system timer (Shortcut)")) },
+                            onClick = { systemTimerHelp = true; restMenu = false },
+                        )
                     } else {
                         RestDefaults.PRESETS.forEach { s ->
                             DropdownMenuItem(
@@ -482,6 +532,8 @@ private fun ExerciseCard(
     catalog: de.gymtracker.data.machines.MachineCatalog,
     onPickFromLibrary: () -> Unit,
     viewModel: WorkoutViewModel,
+    focusTarget: MutableState<SetFocusTarget?>,
+    onRepsDone: (Long) -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
     var showSwap by remember { mutableStateOf(false) }
@@ -696,7 +748,7 @@ private fun ExerciseCard(
                 SetType.WORKING -> (++workingIndex).toString()
             }
             val auto = if (set.setType == SetType.WORKING) previous.filter { it.setType == SetType.WORKING }.getOrNull(workingIndex - 1) else null
-            key(set.id, revision) { SetRow(set, label, auto, records[set.id].orEmpty(), viewModel) }
+            key(set.id, revision) { SetRow(set, label, auto, records[set.id].orEmpty(), viewModel, focusTarget, onRepsDone) }
         }
         TextButton(onClick = { viewModel.addSet(ex.sessionExercise.id) }) {
             Icon(Icons.Filled.Add, null)
@@ -704,6 +756,9 @@ private fun ExerciseCard(
         }
     }
 }
+
+/** Welches Feld als Nächstes den Fokus bekommen soll (Gewicht oder Wiederholungen eines Satzes). */
+private data class SetFocusTarget(val setId: Long, val reps: Boolean)
 
 private val AUTO_WIDTH = 92.dp
 private val SET_WIDTH = 40.dp
@@ -739,18 +794,21 @@ private fun SetCell(
     description: String,
     modifier: Modifier,
     placeholder: String? = null,
+    focusRequester: FocusRequester? = null,
+    onNext: () -> Unit = {},
 ) {
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard, imeAction = if (focusRequester != null) ImeAction.Next else ImeAction.Default),
+        keyboardActions = KeyboardActions(onNext = { onNext() }),
         textStyle = MaterialTheme.typography.titleMedium.copy(
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         ),
         cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
-        modifier = modifier.semantics { contentDescription = description },
+        modifier = (if (focusRequester != null) modifier.focusRequester(focusRequester) else modifier).semantics { contentDescription = description },
         decorationBox = { inner ->
             Box(
                 Modifier
@@ -783,6 +841,8 @@ private fun SetRow(
     auto: SetHistoryRow?,
     records: Set<de.gymtracker.core.stats.RecordType>,
     vm: WorkoutViewModel,
+    focusTarget: MutableState<SetFocusTarget?>,
+    onRepsDone: (Long) -> Unit,
 ) {
     // Eingaben leben lokal, damit Tippen nicht durch Datenbank-Updates gestört wird.
     val unit = LocalWeightUnit.current
@@ -792,6 +852,17 @@ private fun SetRow(
     var rir by remember(set.id) { mutableStateOf(set.rir) }
     var menu by remember { mutableStateOf(false) }
     var rirMenu by remember { mutableStateOf(false) }
+    val weightFocus = remember { FocusRequester() }
+    val repsFocus = remember { FocusRequester() }
+    val target = focusTarget.value
+    LaunchedEffect(target) {
+        if (target != null && target.setId == set.id) {
+            // Erst nach dem nächsten Frame, damit das Feld sicher im Layout hängt.
+            androidx.compose.runtime.withFrameNanos { }
+            runCatching { (if (target.reps) repsFocus else weightFocus).requestFocus() }
+            if (focusTarget.value == target) focusTarget.value = null
+        }
+    }
 
     fun current() = set.copy(
         weightKg = unit.parse(weight) ?: 0.0,
@@ -802,9 +873,10 @@ private fun SetRow(
 
     val canComplete = (NumberInput.parseReps(reps) ?: 0) > 0
 
+    val doneGreen = MaterialTheme.appColors.green
     // Abgeschlossene Sätze bekommen eine sanft eingeblendete Markierung, der Haken federt kurz nach.
     val doneTint by androidx.compose.animation.animateColorAsState(
-        if (set.isCompleted) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent,
+        if (set.isCompleted) doneGreen.copy(alpha = 0.13f) else Color.Transparent,
         animationSpec = androidx.compose.animation.core.tween(220),
         label = "set-done",
     )
@@ -918,6 +990,8 @@ private fun SetRow(
                 description = tr("Gewicht in ${unit.symbol}, Satz $label", "Weight in ${unit.symbol}, set $label"),
                 modifier = Modifier.weight(1.2f),
                 placeholder = auto?.let { unit.format(it.weightKg) },
+                focusRequester = weightFocus,
+                onNext = { repsFocus.requestFocus() },
             )
             SetCell(
                 value = reps,
@@ -926,6 +1000,12 @@ private fun SetRow(
                 description = tr("Wiederholungen, Satz $label", "Reps, set $label"),
                 modifier = Modifier.weight(1f),
                 placeholder = auto?.reps?.toString(),
+                focusRequester = repsFocus,
+                onNext = {
+                    // Bestätigen der Wiederholungen hakt den Satz ab (Pause wie beim Haken); leere Sätze bleiben offen, fertige bleiben fertig.
+                    if (canComplete && !set.isCompleted) vm.setCompleted(current(), true)
+                    onRepsDone(set.id)
+                },
             )
             if (LocalShowRir.current) Box(Modifier.width(RIR_WIDTH), contentAlignment = Alignment.Center) {
                 Box(
@@ -956,6 +1036,7 @@ private fun SetRow(
             Checkbox(
                 checked = set.isCompleted,
                 enabled = canComplete,
+                colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = doneGreen, checkmarkColor = Color(0xFF00210F)),
                 onCheckedChange = { vm.setCompleted(current(), it) },
                 modifier = Modifier.width(CHECK_WIDTH)
                     .graphicsLayer { scaleX = checkScale.value; scaleY = checkScale.value }
@@ -1061,3 +1142,9 @@ internal fun CardioDialog(onDismiss: () -> Unit, onSave: (String, Int, Double?) 
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }
+
+/** Erklärung zum Kurzbefehl für den Systemtimer (iPhone, Web-App). */
+fun systemTimerHelpText() = tr(
+    "Bei gesperrtem iPhone kann Stickpump nicht klingeln. Der Timer des Systems kann es. Dafür brauchst du einmal einen Kurzbefehl namens „${SYSTEM_TIMER_SHORTCUT}“ in der Kurzbefehle-App: Aktion „Timer starten“, Dauer aus „Kurzbefehleingabe“, Einheit Sekunden. Beim Start öffnet sich kurz die Kurzbefehle-App. Fehlt der Kurzbefehl, passiert nichts.",
+    "Stickpump cannot ring while the iPhone is locked, but the system timer can. You need a shortcut named “${SYSTEM_TIMER_SHORTCUT}” in the Shortcuts app once: action “Start Timer”, duration from “Shortcut Input”, unit seconds. The Shortcuts app opens briefly when it starts. If the shortcut is missing, nothing happens.",
+)

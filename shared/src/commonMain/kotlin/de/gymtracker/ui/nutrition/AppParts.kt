@@ -117,7 +117,8 @@ class AppPartsViewModel(
 fun AppParts(viewModel: AppPartsViewModel = appViewModel()) {
     val start by viewModel.start.collectAsState()
     start?.let { AppParts(it, viewModel) }
-    de.gymtracker.ui.settings.StartupUpdatePrompt()
+    // Zuerst die Neuerungen, der Update-Dialog folgt erst danach.
+    if (!de.gymtracker.ui.settings.WhatsNewPrompt()) de.gymtracker.ui.settings.StartupUpdatePrompt()
 }
 
 @Composable
