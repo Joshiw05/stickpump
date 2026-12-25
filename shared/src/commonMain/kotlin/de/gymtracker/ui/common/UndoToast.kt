@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,14 +22,14 @@ import androidx.compose.ui.unit.dp
 
 /** Kleines Pop-up mit "Rückgängig"; eine Ladeleiste unten läuft in [seconds] ab, dann ruft es [onTimeout] auf. */
 @Composable
-fun UndoToast(message: String, undoLabel: String, onUndo: () -> Unit, onTimeout: () -> Unit, seconds: Int = 5, key: Any = message) {
+fun UndoToast(message: String, undoLabel: String, onUndo: () -> Unit, onTimeout: () -> Unit, seconds: Int = 5, key: Any = message, modifier: Modifier = Modifier) {
     val progress = remember(key) { Animatable(1f) }
     LaunchedEffect(key) {
         progress.animateTo(0f, tween(seconds * 1000, easing = LinearEasing))
         onTimeout()
     }
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        modifier = modifier.padding(horizontal = 24.dp, vertical = 12.dp).widthIn(max = 360.dp),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.inverseSurface,
         contentColor = MaterialTheme.colorScheme.inverseOnSurface,

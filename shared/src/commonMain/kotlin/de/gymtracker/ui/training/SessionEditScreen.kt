@@ -97,11 +97,6 @@ fun SessionEditScreen(
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = {
-            if (lastTransfer != null) {
-                UndoToast(movedText, undoLabel, onUndo = { viewModel.undoTransfer() }, onTimeout = { viewModel.lastTransfer.value = null }, key = lastTransfer!!)
-            }
-        },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.session_edit_title)) },
@@ -113,8 +108,9 @@ fun SessionEditScreen(
         val f = full ?: return@Scaffold
         val start = f.session.startedAt
         val minutes = f.session.endedAt?.let { (it - start).inWholeMinutes.toInt() } ?: 60
+        Box(Modifier.padding(padding)) {
         LazyColumn(
-            Modifier.padding(padding),
+            Modifier,
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -213,6 +209,16 @@ Box(Modifier.animateItem()) {
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+        }
+        if (lastTransfer != null) {
+            UndoToast(
+                movedText, undoLabel,
+                onUndo = { viewModel.undoTransfer() },
+                onTimeout = { viewModel.lastTransfer.value = null },
+                key = lastTransfer!!,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
         }
     }
     val tFrom = full?.exercises?.firstOrNull { it.sessionExercise.id == transferFrom }
