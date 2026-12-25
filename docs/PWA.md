@@ -22,12 +22,16 @@ Voraussetzung ist iOS 18.2 (WebAssembly mit Speicherbereinigung).
 | Hinweis zur Einrichtung als App | geht | nur in der Web-App: Karte auf dem Dashboard (wegtippbar) und Eintrag unter „Mehr“, Anleitung je nach Browser. In der installierten App erscheint beides nicht. Die native App braucht ihn nicht |
 | Update | geht | ohne Zutun: Die App fragt beim Start und bei jeder Rückkehr nach einer neuen Fassung, lädt sie im Hintergrund und wechselt beim nächsten Start. Die Daten bleiben. Der Abschnitt „Update“ auf der Versionsseite entfällt deshalb |
 | Neuerungen nach dem Update | geht | nur in der Web-App: Einmal pro neuer Version ein Dialog „Neu in Stickpump“ mit den Punkten aus dem Changelog (höchstens 3 Versionen), Knopf „Alles klar“. Frische Installation und Wiederherstellung zeigen nichts. Android zeigt die Änderungen schon im Update-Dialog vor der Installation |
+| Systemtimer per Kurzbefehl | Versuch | Nur iPhone: Ein Eintrag im Pausen-Menü startet einen Kurzbefehl „Stickpump Timer“ der Kurzbefehle-App, der den Timer des Systems setzt. Ob das aus der installierten Web-App zuverlässig öffnet, ist nie auf einem iPhone geprüft |
+| Taschenlampe beim Scan | eingeschränkt | Nur wo der Browser sie meldet (meist Chrome auf Android, nicht Safari). Android hat sie immer, wenn die Kamera eine hat |
+| Hinweis „Neue Version geladen“ und Speicherstatus | nur Web | Karte auf dem Dashboard (nicht im Training) und Karte unter „Daten und Sicherung“ |
 | Pausen-Timer | eingeschränkt | Ton am Ende, solange die App offen ist. Der Bildschirm bleibt im Training an. Ist das iPhone gesperrt oder eine andere App vorn, kommt kein Signal |
 | Automatische Sicherung | eingeschränkt | Eine Web-App darf nicht selbst in Ordner schreiben. Stattdessen erinnert eine Karte im Dashboard täglich oder wöchentlich |
-| Eigene Videos | eingeschränkt | Kopie im Browser-Speicher, nicht Teil der Sicherung |
+| Eigene Videos | geht | Kopie im Browser-Speicher, Teil der Sicherung (die ZIP wird dadurch größer, beim Sichern und Wiederherstellen liegen alle Videos im Arbeitsspeicher) |
 | VoiceOver | eingeschränkt | Beschriftungen, Rollen und Zustände sind da. Eingabefelder ohne eigene Beschriftung nennen nur ihren Inhalt. Auf einem iPhone ungeprüft |
 | Apple Health, Schritte, Trainings an Health | geht nicht | Apple gibt Web-Apps keinen Zugriff. Gewicht und Körperfett lassen sich von Hand eintragen, der Verlauf aus einer Sicherung bleibt |
 | Google Drive direkt | geht nicht | bräuchte eine Anmeldung bei Google in der Web-App. Ersatz: Teilen-Blatt |
+| Mitteilung im Training (Sperrbildschirm) | eingeschränkt | Nur in der installierten App, nach einmaliger Erlaubnis beim ersten Tippen im Training. Zeigt Übung und nächsten Satz, ein Tipp öffnet die App. Ohne Server kein mitlaufender Timer, kein Signal am Pausenende, nicht fest angeheftet (wegwischbar) |
 | Mitteilungen bei geschlossener App, Live-Aktivität, Widget | geht nicht | Mitteilungen für Web-Apps brauchen einen Server, den es bewusst nicht gibt |
 | Uhr | geht nicht | Uhr-App gibt es nur für Wear OS |
 

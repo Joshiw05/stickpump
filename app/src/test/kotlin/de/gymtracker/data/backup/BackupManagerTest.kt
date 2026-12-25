@@ -269,4 +269,76 @@ class BackupManagerTest {
     fun version1BackupWithForeignSchemaIsRejected() {
         assertRejected(oldBackup(1, hash = "00000000000000000000000000000000"), "Datenbankschema")
     }
+
+    // Eigene Videos
+
+    private fun videoFile(name: String, content: ByteArray): File = File(de.gymtracker.ui.common.VideoFiles.dir(ctx).apply { mkdirs() }, name).apply { writeBytes(content) }
+
+    private fun addExerciseWithVideo(name: String, uri: String) = runBlocking {
+        db.exerciseDao().insert(ExerciseEntity(name = name, equipment = Equipment.BARBELL, isCustom = true, videoUri = uri))
+    }
+
+    private fun videoUriOf(name: String): String? =
+        db.openHelper.readableDatabase.query("SELECT videoUri FROM exercise WHERE name = ?", arrayOf(name)).use { c -> if (c.moveToFirst()) c.getString(0) else null }
+
+    @After
+    fun cleanVideos() { de.gymtracker.ui.common.VideoFiles.dir(ctx).deleteRecursively() }
+
+    @Test
+    fun ownVideosAreInTheBackupAndComeBackAfterRestore() {
+        val bytes = ByteArray(5_000) { (it % 251).toByte() }
+        val file = videoFile("11111111-aaaa.mp4", bytes)
+        addExerciseWithVideo("Mit Video", de.gymtracker.ui.common.VideoFiles.uri(ctx, file))
+        val backup = exportBytes()
+        assertEquals(bytes.toList(), entries(backup).getValue("videos/11111111-aaaa.mp4").toList())
+
+        file.delete()
+        restore(backup)
+        assertEquals(bytes.toList(), File(de.gymtracker.ui.common.VideoFiles.dir(ctx), "11111111-aaaa.mp4").readBytes().toList())
+    }
+
+    @Test
+    fun unusedVideoFilesAreNotBackedUp() {
+        videoFile("22222222-bbbb.mp4", ByteArray(10))
+        assertTrue(entries(exportBytes()).keys.none { it.startsWith("videos/") })
+    }
+
+    @Test
+    fun linksToVideosOnTheWebStayLinksAndAreNotCopied() {
+        addExerciseWithVideo("Mit Link", "https://example.org/demo.mp4")
+        assertTrue(entries(exportBytes()).keys.none { it.startsWith("videos/") })
+        assertEquals("https://example.org/demo.mp4", videoUriOf("Mit Link"))
+    }
+
+    @Test
+    fun oldDeviceFileLinksAreCopiedIntoTheAppWhenBackingUp() {
+        val source = android.net.Uri.parse("content://media/external/video/42")
+        val bytes = ByteArray(777) { 7 }
+        org.robolectric.Shadows.shadowOf(ctx.contentResolver).registerInputStream(source, ByteArrayInputStream(bytes))
+        addExerciseWithVideo("Altes Video", source.toString())
+
+        val backup = exportBytes()
+
+        val now = videoUriOf("Altes Video")!!
+        val file = de.gymtracker.ui.common.VideoFiles.file(ctx, now)
+        assertTrue(file != null && file.isFile, "Die Übung zeigt jetzt auf die Kopie im App-Speicher: $now")
+        assertEquals(bytes.toList(), entries(backup).getValue("videos/" + file.name).toList())
+    }
+
+    @Test
+    fun videoEntriesWithPathsOrOddNamesAreRejected() {
+        val good = entries(exportBytes())
+        for (name in listOf("videos/../evil.mp4", "videos/a/b.mp4", "videos/.hidden", "video/x.mp4", "../videos/x.mp4")) {
+            assertRejected(zipOf(good + (name to ByteArray(3))), "Unerwarteter Eintrag")
+        }
+    }
+
+    @Test
+    fun deleteUnusedKeepsOnlyReferencedVideos() {
+        val keep = videoFile("33333333-cccc.mp4", ByteArray(3))
+        val drop = videoFile("44444444-dddd.mp4", ByteArray(3))
+        de.gymtracker.ui.common.VideoFiles.deleteUnused(ctx, listOf(de.gymtracker.ui.common.VideoFiles.uri(ctx, keep), "https://example.org/x.mp4"))
+        assertTrue(keep.exists())
+        assertTrue(!drop.exists())
+    }
 }

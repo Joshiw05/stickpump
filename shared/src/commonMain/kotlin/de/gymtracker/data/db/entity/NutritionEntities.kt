@@ -2,8 +2,10 @@ package de.gymtracker.data.db.entity
 
 import androidx.room.Embedded
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import androidx.room.Relation
 import de.gymtracker.core.health.PhaseType
 import de.gymtracker.core.nutrition.Meal
 import de.gymtracker.core.nutrition.Nutrients
@@ -74,3 +76,34 @@ data class CalorieTargetEntity(
     val maintenanceKcal: Int,
     val source: TargetSource,
 )
+
+/** Vorlage für eine Mahlzeit, zum Beispiel "Mein Shake". Die Zutaten stehen in [MealTemplateItemEntity]. */
+@Entity(tableName = "meal_template")
+data class MealTemplateEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+)
+
+/** Zutat einer Vorlage. Name und Nährwerte werden wie bei [FoodEntryEntity] kopiert, die Vorlage bleibt also stabil. */
+@Entity(
+    tableName = "meal_template_item",
+    foreignKeys = [ForeignKey(entity = MealTemplateEntity::class, parentColumns = ["id"], childColumns = ["templateId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("templateId")],
+)
+data class MealTemplateItemEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val templateId: Long,
+    val name: String,
+    val amountG: Double,
+    @Embedded val per100: Nutrients,
+    val foodId: Long? = null,
+    val customFoodId: Long? = null,
+)
+
+data class MealTemplateWithItems(
+    @Embedded val template: MealTemplateEntity,
+    @Relation(parentColumn = "id", entityColumn = "templateId") val items: List<MealTemplateItemEntity>,
+) {
+    /** Summe aller Zutaten bei einfacher Menge. */
+    val total: Nutrients get() = items.fold(Nutrients()) { sum, i -> sum + i.per100.forAmount(i.amountG) }
+}

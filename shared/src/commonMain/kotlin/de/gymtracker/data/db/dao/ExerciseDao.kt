@@ -18,6 +18,9 @@ interface ExerciseDao {
     @Query("SELECT videoUri FROM exercise WHERE videoUri IS NOT NULL")
     suspend fun videoUris(): List<String>
 
+    @Query("UPDATE exercise SET videoUri = :new WHERE videoUri = :old")
+    suspend fun replaceVideoUri(old: String, new: String)
+
 
     /**
      * Seed-Übungen, die niemand angefasst hat: keine eigene oder archivierte Übung, keine Notiz, kein Video und

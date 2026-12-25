@@ -30,6 +30,9 @@ import kotlinx.coroutines.launch
 import org.jetbrains.skiko.loadBytesFromPath
 import org.w3c.dom.events.Event
 
+/** Liest und löscht den Merker, den `boot.js` vor dem Neuladen setzt. */
+private fun takeResumeFlag(): Boolean = js("(() => { const v = sessionStorage.getItem('stickpump-resume') === '1'; sessionStorage.removeItem('stickpump-resume'); return v; })()")
+
 /** Einstieg der Web-App, geladen von `resources/boot.js`. */
 fun main() {
     val language = SettingsStore.applyStartupLanguage(LocalStorageStore(SettingsStore.PREFS), stickpump.language())
@@ -41,6 +44,8 @@ fun main() {
         graph.db.programDao().programCount()
         if (stickpump.demo) graph.fillDemo()
         graph.start(this)
+        // Nach dem automatischen Neuladen (boot.js) zurück ins laufende Training statt aufs Dashboard.
+        if (takeResumeFlag()) AppState.openWorkoutRequest.value = true
         launch { stickpump.deleteUnusedVideos(graph.db.exerciseDao().videoUris().joinToString("\n")).await<JsAny?>() }
         val fallbackFonts = listOf("symbols", "circled", "emoji").map { FontFamily(Font(it, loadBytesFromPath("fonts/$it.ttf"))) }
         // Compose lädt Schriften für unbekannte Zeichen sonst von Google. Die App bringt ihre eigenen mit.

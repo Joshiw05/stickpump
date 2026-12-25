@@ -3,10 +3,14 @@ package de.gymtracker.data.db.dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import de.gymtracker.data.db.entity.CalorieTargetEntity
 import de.gymtracker.data.db.entity.CustomFoodEntity
 import de.gymtracker.data.db.entity.FoodEntryEntity
+import de.gymtracker.data.db.entity.MealTemplateEntity
+import de.gymtracker.data.db.entity.MealTemplateItemEntity
+import de.gymtracker.data.db.entity.MealTemplateWithItems
 import kotlinx.coroutines.flow.Flow
 
 data class DayKcal(val day: Long, val kcal: Double)
@@ -18,6 +22,9 @@ interface NutritionDao {
     @Query("DELETE FROM food_entry WHERE id = :id") suspend fun deleteEntry(id: Long)
 
     @Query("SELECT * FROM food_entry WHERE day = :day ORDER BY meal, id")
+    suspend fun entriesOn(day: Long): List<FoodEntryEntity>
+
+    @Query("SELECT * FROM food_entry WHERE day = :day ORDER BY meal, id")
     fun observeDay(day: Long): Flow<List<FoodEntryEntity>>
 
     @Query("SELECT day, SUM(kcal * amountG / 100) AS kcal FROM food_entry WHERE day >= :fromDay GROUP BY day ORDER BY day")
@@ -26,6 +33,18 @@ interface NutritionDao {
     /** Zuletzt gegessene Lebensmittel, je Name nur der neueste Eintrag. */
     @Query("SELECT * FROM food_entry WHERE id IN (SELECT MAX(id) FROM food_entry GROUP BY name) ORDER BY id DESC LIMIT :limit")
     suspend fun recentEntries(limit: Int): List<FoodEntryEntity>
+
+    @Transaction
+    @Query("SELECT * FROM meal_template ORDER BY name COLLATE NOCASE")
+    fun observeTemplates(): Flow<List<MealTemplateWithItems>>
+
+    @Transaction
+    @Query("SELECT * FROM meal_template WHERE id = :id")
+    suspend fun template(id: Long): MealTemplateWithItems?
+
+    @Insert suspend fun insertTemplate(template: MealTemplateEntity): Long
+    @Insert suspend fun insertTemplateItems(items: List<MealTemplateItemEntity>)
+    @Query("DELETE FROM meal_template WHERE id = :id") suspend fun deleteTemplate(id: Long)
 
     @Insert suspend fun insertCustomFood(food: CustomFoodEntity): Long
     @Update suspend fun updateCustomFood(food: CustomFoodEntity)

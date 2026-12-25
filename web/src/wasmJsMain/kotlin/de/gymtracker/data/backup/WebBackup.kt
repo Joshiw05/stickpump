@@ -62,7 +62,12 @@ internal class WebBackup(
             stickpump.openBackup(zip) { name, size ->
                 try {
                     BackupFormat.checkEntry(name, seen)
-                    if (size > if (name == BackupFormat.ENTRY_DB) BackupFormat.MAX_DB_BYTES else BackupFormat.MAX_JSON_BYTES) {
+                    val max = when {
+                        name == BackupFormat.ENTRY_DB -> BackupFormat.MAX_DB_BYTES
+                        BackupFormat.isVideoEntry(name) -> BackupFormat.MAX_VIDEO_BYTES
+                        else -> BackupFormat.MAX_JSON_BYTES
+                    }
+                    if (size > max) {
                         throw BackupException(tr("Der Eintrag $name in der Sicherung ist zu groß.", "The entry $name in the backup is too large."))
                     }
                 } catch (e: BackupException) {
