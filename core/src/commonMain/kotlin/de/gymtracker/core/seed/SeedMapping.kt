@@ -39,7 +39,15 @@ object SeedMapping {
     fun map(seed: SeedExercise): MappedExercise {
         val primary = seed.primaryMuscles.flatMap { muscles(it, seed.name) }.distinct()
         // Ein Muskel ist nie gleichzeitig primär und sekundär.
-        val secondary = seed.secondaryMuscles.flatMap { muscles(it, seed.name) }.distinct() - primary.toSet()
+        var secondary = seed.secondaryMuscles.flatMap { muscles(it, seed.name) }.distinct() - primary.toSet()
+        // Die Quelle ist uneinheitlich: Manche Hammer-Curl-Varianten führen die Unterarme, andere nicht. Alle gleich behandeln.
+        if (Muscle.BICEPS in primary && "hammer curl" in seed.name.lowercase() && Muscle.FOREARMS !in secondary) {
+            secondary = secondary + Muscle.FOREARMS
+        }
+        // Maschinen-Butterfly (Pec Deck): wie im Gerätekatalog arbeitet die vordere Schulter mit.
+        if (seed.name.trim().equals("Butterfly", ignoreCase = true) && Muscle.FRONT_DELTS !in secondary && Muscle.FRONT_DELTS !in primary) {
+            secondary = secondary + Muscle.FRONT_DELTS
+        }
         return MappedExercise(
             externalId = seed.id,
             name = seed.name.trim(),
@@ -94,6 +102,8 @@ object SeedMapping {
         return when {
             REAR_HINTS.any { it in n } -> Muscle.REAR_DELTS
             "front" in n -> Muscle.FRONT_DELTS
+            // Fliegende und Crossover (Schulter-Horizontaladduktion) belasten die vordere, nicht die seitliche Schulter.
+            FRONT_FLY_HINTS.any { it in n } -> Muscle.FRONT_DELTS
             SIDE_HINTS.any { it in n } -> Muscle.SIDE_DELTS
             FRONT_PRESS_HINTS.any { it in n } -> Muscle.FRONT_DELTS
             else -> Muscle.SIDE_DELTS
@@ -131,6 +141,7 @@ object SeedMapping {
         "rear", "reverse fly", "reverse flye", "face pull", "back fly", "back flye",
         "pull apart", "external rotation", "internal rotation", "crucifix",
     )
+    private val FRONT_FLY_HINTS = listOf("fly", "flye", "crossover")
     private val SIDE_HINTS = listOf("lateral", "side", "upright row", "raise", "scaption", "cuban")
     private val FRONT_PRESS_HINTS = listOf("press", "push", "jerk", "thruster", "snatch", "clean", "handstand")
 }
