@@ -969,7 +969,6 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Sicherung, CSV, Plan, Foto und Video nutzen dieselbe Funktion (`rememberPick`). Sie zeigt das Einlesen an und meldet jeden Fehler, auch Fotos und Videos, die vorher still scheiterten.
 - Eine Sicherung, die der Browser nicht ablegen kann, heißt nicht mehr "beschädigt".
 - Android: nur der Text "Wird verarbeitet …" unter "Daten und Sicherung" (versionCode 46).
-<<<<<<< HEAD
 - Auf dem iPhone bestätigt (24.12.2026): Das Einlesen der Sicherung klappt mit 5.1.3. CSV, Plan, Foto und Video sind dort nicht geprüft.
 - Den Neustart nach dem Einlesen prüft in den eigenen Tests nur Chromium, dem WebKitGTK fehlt der dauerhafte Speicher.
 
@@ -977,15 +976,12 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Vermittler: Reihenfolge der Limits angepasst (eng zuerst, global zuletzt). Neue Datei `share-food.php` muss auf den Webspace.
 - CI: Actions per Commit-Hash fixiert, Release nur bei grünen Tests.
 - Web-App: HSTS-Header in `web/server/htaccess` (neue `.htaccess` auf app.stickpump.de hochladen).
-=======
 - Nicht auf einem iPhone geprüft. Den Neustart nach dem Einlesen prüft nur Chromium, dem WebKitGTK fehlt der dauerhafte Speicher.
 
->>>>>>> d3ead09fb6db9ad689c6b76022264938a3c4a0e7
 ## Schrittziel auf der Schritte-Seite (CI-geprüft, nie auf Gerät)
 - Das "Tagesziel Schritte" steht jetzt als Karte auf der Schritte-Seite (unter den Kennzahlen) und nicht mehr im Health-Abschnitt der Einstellungen. In der Einrichtung beim ersten Start bleibt die Frage.
 - Offen (Joshua entscheidet): Der Health-Connect-Block steht auch unten auf "Daten und Sicherung" und zusätzlich auf der eigenen Seite "Health Connect".
 - Alle Einstellungs-Unterseiten (Allgemein und Einheit, Training und Timer, Volumen, Daten und Sicherung, Health Connect) zeigen ihre Punkte als Karten mit Titel, kurzer Zeile und eigenen Knöpfen (`SettingsCard`, `SwitchRow`), überall 12 dp Abstand, gekürzte Texte (Vorschau von Joshua freigegeben). Funktionen unverändert.
-<<<<<<< HEAD
 
 ## Bau: Spiegel für Maven Central (24.12.2026)
 - Maven Central wies die CI mehrfach mit 429 ab. Vor `mavenCentral()` steht jetzt Googles Spiegel (`maven-central.storage-download.googleapis.com`), in beiden Gradle-Bauten. Was dort fehlt, kommt weiter vom Original. Mit leerem Gradle-Speicher geprüft.
@@ -1001,8 +997,6 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Support, Lizenzen, Version und Patchnotes (mit Update- und Signierungs-Karte), Volumen-Richtwerte, Gym-Profile und Entwickleroptionen nutzen jetzt `SettingsPage`, `SettingsCard` bzw. `AppCard`.
 - Daten und Sicherung: "Wiederherstellen" brach mitten im Wort um, die Tasten stehen jetzt in einer `FlowRow`.
 - `SettingsPagesRenderTest` rendert Hub und alle Workout-Unterseiten nach `app/build/ui-previews/settings-*.png`.
-=======
->>>>>>> d3ead09fb6db9ad689c6b76022264938a3c4a0e7
 
 ## 5.2.0: Einstellungen im neuen Design (Dezember 2026)
 - Enthält PR 62 und 67 (alle Einstellungsseiten als Karten, Schrittziel auf der Schritte-Seite), 64 (Härtung, HSTS), 65 (iosApp entfernt), 66 (Demo). versionCode 47.
@@ -1012,3 +1006,7 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - 7 neue Übungen (`SP_…` in `exercises.json`, Seed 668 auf 675, DE und EN für Namen und Anleitungen): Seitliches Rumpfheben an der 45°-Bank (ohne Gewicht, mit Hantelscheibe, mit Kurzhantel) und Dragon Flag in vier Stufen (1 Tuck, 2 ein Bein gestreckt, 3 Negativ, 4 voll gestreckt), mit "Dragonfly" im Namen für die Suche. Die Stufe steht im Namen, weil die App keine Schwierigkeitsstufen kennt; `ExerciseGrouping` fasst sie unter einer Grundübung zusammen. Gegrätscht fehlt bewusst (in der Seitenansicht nicht von voll zu unterscheiden).
 - Animationen in `FreeMotions`: `side_bend_45`, `_plate`, `_db` (neu `MotionSpec.sideLying`: Vorderansicht der Figur, in der Bildebene gedreht, Beine fest auf dem Polster) und `dragon_flag_tuck`, `_one_leg`, `dragon_flag` (Hände am Bankende, Kopf auf der Bank, Zehen in Schienbeinrichtung). Neu in der Engine: `Prop.PLATE`, `farFootB/farFootMid`, `headOffset`, `footAlongShin`. Name-Zuordnung in `MotionResolver`, Test `sideBendAndDragonFlagResolveByNameInBothLanguages`.
 - Nie auf einem Gerät gelaufen. `:core:jvmTest` und `:core:compileKotlinIosArm64` grün, `:app`/`:shared` nur über die CI.
+## Sätze auf andere Übung übertragen (Dezember 2026)
+- Training bearbeiten: Menü pro Übung "Auf andere Übung übertragen" öffnet den Übungsbrowser, die Sätze (Gewicht, Wdh., RIR, Teilwdh., Typ, Notizen) werden verschoben. Gibt es die Zielübung schon, werden sie hinten angehängt; die alte Übung entfällt. Logik: `WorkoutRepository.transferSets`, Tests in `SessionToolsRepositoryTest`.
+- Entscheidung: Verschieben statt Kopieren (Annahme, noch nicht von Joshua bestätigt). Bestätigungsdialog und "Rückgängig" (Snackbar) sind dabei.
+- Liegt in `:shared`, gilt damit für Android und Web-App. Nicht kompiliert und nicht getestet (kein Android SDK/Maven-Zugriff in der Sandbox).
