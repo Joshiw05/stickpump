@@ -250,6 +250,27 @@ class WorkoutRepository(
         seId
     }
 
+    /**
+     * Verschiebt alle Sätze einer Übung auf eine andere Übung desselben Trainings (falsche Übung eingetragen).
+     * Gibt es die Zielübung schon, werden die Sätze hinten angehängt, sonst ersetzt die Zielübung die alte an
+     * derselben Stelle. Die alte Übung entfällt. Gleiche Übung = keine Änderung.
+     * @return Anzahl der verschobenen Sätze.
+     */
+    suspend fun transferSets(sessionExerciseId: Long, targetExerciseId: Long): Int = db.withTransaction {
+        val src = dao.getSessionExercise(sessionExerciseId) ?: return@withTransaction 0
+        if (src.exerciseId == targetExerciseId) return@withTransaction 0
+        val sets = dao.setsOf(sessionExerciseId)
+        val existing = dao.exercisesOf(src.sessionId).firstOrNull { it.exerciseId == targetExerciseId && it.id != src.id }
+        if (existing == null) {
+            dao.updateSessionExercise(src.copy(exerciseId = targetExerciseId, replacedExerciseId = null, plannedExerciseId = null))
+        } else {
+            val offset = (dao.lastSetOf(existing.id)?.position ?: -1) + 1
+            sets.forEach { dao.updateSet(it.copy(sessionExerciseId = existing.id, position = offset + it.position)) }
+            dao.deleteSessionExercise(src)
+        }
+        sets.size
+    }
+
     /** Speichert einen Satz eines beendeten Trainings. Er zählt, sobald Wiederholungen eingetragen sind. */
     suspend fun saveEditedSet(set: LoggedSetEntity, sessionStart: Instant) {
         val counts = set.reps > 0 && set.weightKg >= 0.0

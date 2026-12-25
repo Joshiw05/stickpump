@@ -1007,3 +1007,8 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 ## 5.2.0: Einstellungen im neuen Design (Dezember 2026)
 - Enthält PR 62 und 67 (alle Einstellungsseiten als Karten, Schrittziel auf der Schritte-Seite), 64 (Härtung, HSTS), 65 (iosApp entfernt), 66 (Demo). versionCode 47.
 - Beim Webspace muss die neue `.htaccess` aus dem ZIP mit hoch. Nie auf einem Gerät gelaufen.
+
+## Sätze auf andere Übung übertragen (Dezember 2026)
+- Training bearbeiten: Menü pro Übung "Auf andere Übung übertragen" öffnet den Übungsbrowser, die Sätze (Gewicht, Wdh., RIR, Teilwdh., Typ, Notizen) werden verschoben. Gibt es die Zielübung schon, werden sie hinten angehängt; die alte Übung entfällt. Logik: `WorkoutRepository.transferSets`, Tests in `SessionToolsRepositoryTest`.
+- Entscheidung: Verschieben statt Kopieren (Annahme, noch nicht von Joshua bestätigt). Kein Rückgängig, kein Bestätigungsdialog (zurückübertragen geht genauso).
+- Liegt in `:shared`, gilt damit für Android und Web-App. Nicht kompiliert und nicht getestet (kein Android SDK/Maven-Zugriff in der Sandbox).

@@ -65,6 +65,11 @@ class SessionEditViewModel(
         viewModelScope.launch { repo.deleteSessionExercise(se) }
     }
 
+    /** Verschiebt die Sätze einer falsch gewählten Übung auf [exerciseId]. */
+    fun transferSets(se: SessionExerciseEntity, exerciseId: Long) {
+        viewModelScope.launch { repo.transferSets(se.id, exerciseId) }
+    }
+
     fun addExercise(exerciseId: Long) {
         viewModelScope.launch { repo.addEditableExercise(id, exerciseId) }
     }

@@ -93,6 +93,8 @@
     <string name="ok">OK</string>
     <string name="session_edit">Edit</string>
     <string name="session_edit_title">Edit workout</string>
+    <string name="more_options">More options</string>
+    <string name="session_transfer_sets">Move sets to another exercise</string>
     <string name="session_edit_done">Done</string>
     <string name="session_backfill">Add past workout</string>
     <string name="session_backfill_title">Add past workout</string>

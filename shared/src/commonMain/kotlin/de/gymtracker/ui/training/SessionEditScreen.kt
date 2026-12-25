@@ -21,6 +21,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -63,6 +65,7 @@ fun SessionEditScreen(
     pickedExerciseId: Long?,
     onPickedConsumed: () -> Unit,
     onAddExercise: () -> Unit,
+    onTransfer: () -> Unit,
     onClose: (kept: Boolean) -> Unit,
     viewModel: SessionEditViewModel = appViewModel(),
 ) {
@@ -70,13 +73,18 @@ fun SessionEditScreen(
     val error by viewModel.error.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     var showCardio by remember { mutableStateOf(false) }
+    // Welche Übung gerade über den Übungsbrowser neu gewählt wird; überlebt den Wechsel in den Browser.
+    var transferFrom by rememberSaveable { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(error) {
         error?.let { snackbar.showSnackbar(it); viewModel.consumeError() }
     }
     LaunchedEffect(pickedExerciseId) {
         if (pickedExerciseId != null) {
-            viewModel.addExercise(pickedExerciseId)
+            val from = transferFrom
+            val se = full?.exercises?.firstOrNull { it.sessionExercise.id == from }?.sessionExercise
+            if (se != null) viewModel.transferSets(se, pickedExerciseId) else viewModel.addExercise(pickedExerciseId)
+            transferFrom = null
             onPickedConsumed()
         }
     }
@@ -139,6 +147,16 @@ Box(Modifier.animateItem()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(ex.exercise.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            var menu by remember { mutableStateOf(false) }
+                            Box {
+                                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(Res.string.more_options)) }
+                                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(Res.string.session_transfer_sets)) },
+                                        onClick = { menu = false; transferFrom = ex.sessionExercise.id; onTransfer() },
+                                    )
+                                }
+                            }
                             IconButton(onClick = { viewModel.deleteExercise(ex.sessionExercise) }) {
                                 Icon(Icons.Filled.Delete, stringResource(Res.string.workout_remove_exercise))
                             }

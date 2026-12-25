@@ -93,6 +93,8 @@
     <string name="ok">OK</string>
     <string name="session_edit">Bearbeiten</string>
     <string name="session_edit_title">Training bearbeiten</string>
+    <string name="more_options">Mehr Optionen</string>
+    <string name="session_transfer_sets">Auf andere Übung übertragen</string>
     <string name="session_edit_done">Fertig</string>
     <string name="session_backfill">Training nachtragen</string>
     <string name="session_backfill_title">Training nachtragen</string>
