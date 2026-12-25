@@ -202,6 +202,8 @@ for model, name, pat in [("PL-4W","4-Way Neck","neck"),("PL-TBR-01","T-Bar Row",
  ("PL-HSQ2","Hack Squat","hack"),("HSLLP","Linear Leg Press","leg_press"),("PL-CALF","Seated Calf Raise","calf_seated"),("IL-LE","Iso-Lateral Leg Extension","leg_ext"),
  ("PL-XSQ","Pendulum-X Squat","pendulum_squat"),("PL-SSP","Super Squat Press","squat_press_lever"),("PL-RVSQ","Reverse V-Squat","reverse_v_squat"),("PL-BSQ","Belt Squat","belt_squat")]:
     M.append(m(HS, "Plate-Loaded", "PLATE", name, pat, model, id_model=""))
+# Hoist ROC-IT Plate Loaded (Modell laut hoistfitness.com und Typenschild)
+M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Chest Press", "hoist_chest_press", "RPL-5301A"))
 # Gym80 Sygnum (Weight Stack) – Nummern laut gym80.de
 for model, name, pat in [
  ("3001","Leg Extension","leg_ext"),("3002","Lying Leg Curl","leg_curl_lying"),("3003","Seated Leg Curl","leg_curl_seated"),

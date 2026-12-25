@@ -3056,6 +3056,35 @@
   "pattern": "hoist_plate_crunch"
  },
  {
+  "id": "hoist-roc-it-plate-loaded-rpl-5301a-chest-press",
+  "brand": "Hoist",
+  "line": "ROC-IT Plate Loaded",
+  "type": "PLATE",
+  "model": "RPL-5301A",
+  "name": "Chest Press",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Stell den Sitz so ein, dass die Griffe auf Brusthöhe liegen.",
+   "Schulterblätter zusammenziehen, Rücken fest an die Lehne.",
+   "Griffe kontrolliert nach vorn drücken, ohne die Ellbogen ganz zu sperren.",
+   "Langsam zurückführen, bis du eine Dehnung in der Brust spürst."
+  ],
+  "images": [
+   "Leverage_Chest_Press/0.webp",
+   "Leverage_Chest_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Chest_Press",
+  "pattern": "hoist_chest_press"
+ },
+ {
   "id": "gym80-sygnum-4116-lat-pulldown-station",
   "brand": "Gym80",
   "line": "Sygnum",

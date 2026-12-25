@@ -1009,4 +1009,4 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 - Beim Webspace muss die neue `.htaccess` aus dem ZIP mit hoch. Nie auf einem Gerät gelaufen.
 
 ## Gym80 3036 Dipmaschine und 3041 Brustpresse Dual (Dezember 2026)
-- Gerätekatalog 111 auf 113: Gym80 Sygnum 3036 Dip Machine (Muster `dip`) und 3041 Chest Press Dual (Muster `chest_press`), Texte und Bilder wie die bestehenden Muster, deutsche Namen "Dipmaschine" und "Brustpresse doppelt". `ExerciseSeeder.SEED_VERSION` 13 auf 14, damit bestehende Installationen die Geräte beim Start bekommen. Nie auf einem Gerät gelaufen.
+- Gerätekatalog 111 auf 114: Hoist ROC-IT Plate Loaded RPL-5301A Chest Press (Muster `hoist_chest_press`, Schaukelschlitten; beidarmig, einarmig, wechselnd laut Schild), Gym80 Sygnum 3036 Dip Machine (Muster `dip`) und 3041 Chest Press Dual (Muster `chest_press`), Texte und Bilder wie die bestehenden Muster, deutsche Namen "Dipmaschine" und "Brustpresse doppelt". `ExerciseSeeder.SEED_VERSION` 13 auf 14, damit bestehende Installationen die Geräte beim Start bekommen. Nie auf einem Gerät gelaufen.
