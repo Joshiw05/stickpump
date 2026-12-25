@@ -46,6 +46,21 @@ class SeedMappingTest {
     }
 
     @Test
+    fun `chest flyes and crossovers map shoulders to front delts`() {
+        assertEquals(Muscle.FRONT_DELTS, SeedMapping.deltoid("Cable Crossover"))
+        assertEquals(Muscle.FRONT_DELTS, SeedMapping.deltoid("Incline Dumbbell Flyes"))
+        assertEquals(Muscle.REAR_DELTS, SeedMapping.deltoid("Reverse Machine Flyes"))
+        assertEquals(Muscle.REAR_DELTS, SeedMapping.deltoid("Back Flyes - With Bands"))
+    }
+
+    @Test
+    fun `every hammer curl variant counts forearms and butterfly counts front delts`() {
+        assertEquals(listOf(Muscle.FOREARMS), SeedMapping.map(seed("Incline Hammer Curls", listOf("biceps"), emptyList())).secondary)
+        assertEquals(listOf(Muscle.FOREARMS), SeedMapping.map(seed("Alternate Hammer Curl", listOf("biceps"), listOf("forearms"))).secondary)
+        assertEquals(listOf(Muscle.FRONT_DELTS), SeedMapping.map(seed("Butterfly", listOf("chest"), emptyList())).secondary)
+    }
+
+    @Test
     fun `muscle is never primary and secondary at once`() {
         val m = SeedMapping.map(seed("Row", listOf("lats", "biceps"), listOf("biceps", "middle back")))
         assertEquals(listOf(Muscle.UPPER_BACK), m.secondary)
