@@ -136,7 +136,7 @@ class MotionVariantsTest {
             if (m["brand"] != "Hoist") assertNull(spec.rock, "${m["id"]} darf nicht schaukeln")
         }
         val rocking = machines.filter { it["brand"] == "Hoist" && MotionLibrary.forPattern(it["pattern"])!!.rock != null }
-        assertEquals(19, rocking.size, "alle ROC-IT-Geräte außer Rotary Torso")
+        assertEquals(20, rocking.size, "alle ROC-IT-Geräte außer Rotary Torso")
     }
 
     @Test fun everyMachineHasAModelCode() {
