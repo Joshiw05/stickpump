@@ -1,8 +1,8 @@
-:root { color-scheme: light dark; --bg: #f5f5f5; --fg: #111111; --muted: #5c5f66; --card: #fff; --accent: #b8431f; --on-accent: #fff; }
+:root { color-scheme: light dark; --bg: #f5f5f5; --fg: #111111; --muted: #5c5f66; --card: #fff; --accent: #b8431f; --on-accent: #fff; --bar: 0px; }
 @media (prefers-color-scheme: dark) { :root { --bg: #1e1e1e; --fg: #e4e2e6; --muted: #a9abb3; --card: #2a2a2a; --accent: #ff8a65; --on-accent: #3b0900; } }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--bg); color: var(--fg); font: 17px/1.45 system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
-#app { position: fixed; left: env(safe-area-inset-left); right: env(safe-area-inset-right); top: env(safe-area-inset-top); height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom)); touch-action: none; }
+#app { position: fixed; left: env(safe-area-inset-left); right: env(safe-area-inset-right); top: calc(env(safe-area-inset-top) + var(--bar)); height: calc(100% - env(safe-area-inset-top) - var(--bar) - env(safe-area-inset-bottom)); touch-action: none; }
 #start { position: fixed; inset: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); text-align: center; background: var(--bg); }
 #start img { border-radius: 22px; }
 #start h1 { font-size: 24px; margin: 8px 0 0; }
@@ -24,4 +24,7 @@ dialog.video { max-width: 100vw; padding: 12px; text-align: center; }
 dialog.video video { display: block; width: 100%; max-height: 75vh; margin-bottom: 12px; }
 #progress { position: fixed; left: 16px; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); padding: 12px 16px; border-radius: 16px; background: var(--card); box-shadow: 0 4px 24px rgb(0 0 0 / .25); font-size: 15px; }
 #progress progress { display: block; width: 100%; margin-top: 8px; accent-color: var(--accent); }
+body.demo { --bar: 44px; }
+#demo { position: fixed; z-index: 1; left: 0; right: 0; top: 0; height: 44px; padding: env(safe-area-inset-top) 16px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--accent); color: var(--on-accent); font-size: 14px; }
+#demo a { color: inherit; font-weight: 600; white-space: nowrap; line-height: 44px; }
 input.pick { position: fixed; left: 50%; top: 50%; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

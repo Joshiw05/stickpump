@@ -34,6 +34,9 @@ interface PlatformUi {
     /** Kann die App dauerhaft in einen Ordner schreiben? Die Web-App kann es nicht und erinnert stattdessen ([de.gymtracker.AppGraph.backupReminder]). */
     val hasBackupFolder: Boolean get() = true
 
+    /** Demo auf der Webseite: Beispieldaten ohne Speicher. Sicherung, Spenden und Teilen entfallen. */
+    val isDemo: Boolean get() = false
+
     /** Sucht und installiert der Nutzer Updates selbst? Die Web-App lädt neue Fassungen von allein, dort entfällt der Abschnitt. */
     val hasUpdater: Boolean get() = true
     val updater: Updater

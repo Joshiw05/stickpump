@@ -984,5 +984,9 @@ Entscheidung (Joshua): direkt aus der App senden, über einen kleinen PHP-Vermit
 ## Bau: Spiegel für Maven Central (24.12.2026)
 - Maven Central wies die CI mehrfach mit 429 ab. Vor `mavenCentral()` steht jetzt Googles Spiegel (`maven-central.storage-download.googleapis.com`), in beiden Gradle-Bauten. Was dort fehlt, kommt weiter vom Original. Mit leerem Gradle-Speicher geprüft.
 
+## Demo der Web-App für stickpump.de (25.12.2026)
+- Die echte Web-App als Demo mit Beispieldaten, ohne Speicher (Aufbau in `docs/PWA.md`, Abschnitt "Demo auf der Webseite"). `PlatformUi.isDemo` blendet Sicherung, Spenden und Teilen aus, für Android und die normale Web-App ändert sich nichts.
+- Geprüft in Chromium (direkt und im Rahmen mit 360 x 760) und im WebKitGTK 2.54.3 (direkt): Start, Dashboard, Ernährung, Coach, Lebensmittelsuche. In Chromium auch der Start eines Trainings und dass nichts auf dem Gerät zurückbleibt. Nicht auf einem iPhone geprüft.
+
 ## iosApp entfernt
 - Der Ordner `iosApp/` (Xcode-Hülle, wird seit 5.0 nicht mehr ausgeliefert) ist gelöscht, im Git-Verlauf bleibt er. Der handgestartete iOS-Job in `ci.yml` führt nur noch die iOS-Tests des gemeinsamen Codes aus.
