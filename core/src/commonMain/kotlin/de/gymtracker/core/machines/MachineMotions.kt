@@ -2,6 +2,7 @@ package de.gymtracker.core.machines
 
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
@@ -267,17 +268,32 @@ internal object MachineMotions {
     }
 
     private fun gym80(l: MutableList<MotionSpec>, base: Map<String, MotionSpec>) {
-        // 3041 Chest Press Dual: Griffe auf Brusthöhe, die Hebel drehen hinter dem Rücken auf Schulterhöhe und schwingen nach vorn.
+        // 3041 Chest Press Dual: zwei lange Hebelarme, unten in Bodennähe neben dem Sitz gelagert und fast senkrecht, die Griffe sitzen oben
+        // auf Brusthöhe. Beim Drücken schwenkt das obere Ende nach vorn; die Hand läuft auf einem Kreisbogen, die Länge des Hebels bleibt gleich.
         run {
             val cp = base.getValue("chest_press")
-            val sh = shoulderOf(SEAT_HIP, -95f)
+            val pivot = p(47, 64)
+            val r = 28.1f
+            fun grip(deg: Float) = p(pivot.x + r * sin(rad(deg)), pivot.y - r * cos(rad(deg)))
+            val a = grip(5.1f); val b = grip(32f); val m = grip(18.55f)
             val seatOnly = cp.shapes.filter { minOf(it.y1, it.y2) > 12f && it.follow == Follow.NONE }
             l += cp.copy(
-                id = "chest_press_dual",
-                shapes = seatOnly + listOf(
-                    dot(sh.x - 9f, sh.y + 5f, 1.8f), link(sh.x - 9f, sh.y + 5f, Follow.HAND, 1.8),
-                    dot(sh.x + 5f, sh.y + 5f, 2.0f, Follow.HAND),
-                ),
+                id = "chest_press_dual", handA = a, handB = b, handMid = p(2 * m.x - (a.x + b.x) / 2f, 2 * m.y - (a.y + b.y) / 2f),
+                shapes = seatOnly + listOf(dot(pivot.x, pivot.y, 2.2f), link(pivot.x, pivot.y, Follow.HAND, 2.0), dot(a.x, a.y, 2.0f, Follow.HAND)),
+            )
+        }
+        // 3036 Dip Machine: der Hebel ist hinter der Lehne gelagert und führt seitlich nach vorn zu den Griffen neben der Hüfte;
+        // die Griffe laufen beim Drücken auf einem Kreisbogen nach unten, die Hebellänge bleibt gleich.
+        run {
+            val dp = base.getValue("dip")
+            val pivot = p(36, 46)
+            val a = dp.handA; val b = dp.handB
+            val r = hypot(a.x - pivot.x, a.y - pivot.y)
+            val m = p(pivot.x + r, (a.y + b.y) / 2f)
+            val seatOnly = dp.shapes.filter { it.follow == Follow.NONE }
+            l += dp.copy(
+                id = "dip_rear", handMid = p(2 * m.x - (a.x + b.x) / 2f, 2 * m.y - (a.y + b.y) / 2f),
+                shapes = seatOnly + listOf(dot(pivot.x, pivot.y, 2.2f), link(pivot.x, pivot.y, Follow.HAND, 2.0), dot(a.x, a.y, 2.0f, Follow.HAND)),
             )
         }
         // 3005 Gluteus Kick Radial: stehend, Brust am Polster, Hebelpolster hinter dem Oberschenkel, Drehpunkt auf Hüfthöhe.
