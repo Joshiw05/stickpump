@@ -53,10 +53,12 @@ class PhotoTestActivity : ComponentActivity() {
     private val modelFile by lazy { File(filesDir, "model-e4b.litertlm") }
     private var engine: Engine? = null
 
-    private val prompt = "Das Foto zeigt eine Mahlzeit auf einem Teller. Gehe den Teller Stück für Stück durch: Fleisch oder Fisch, Beilagen, Gemüse, Soße, Käse. " +
-        "Schreibe für jedes sichtbare Teil eine Zeile im Format: Name | Anzahl Stücke (0 wenn nicht zählbar) | Gramm. " +
-        "Nenne das Fleisch oder Gericht beim üblichen Namen, wenn du es erkennst (z. B. Schnitzel, Braten, Frikadelle). " +
-        "Einfache deutsche Namen wie in einer Nährwerttabelle, keine Klammern. Nur die Zeilen."
+    // Zweischritt (im Vergleich auf 29 Testtellern der beste Kompromiss aus Treffern und Tempo): erst nennen, dann prüfen und auflisten.
+    private val promptNames = "Das Foto zeigt eine Mahlzeit. Nenne in einer Zeile alle Lebensmittel, die du sicher erkennst."
+    private val promptList = "Prüfe die Liste noch einmal am Foto und streiche, was du nicht deutlich siehst. " +
+        "Schreibe dann für jedes verbliebene Lebensmittel eine Zeile im Format: Name | Anzahl Stücke (0 wenn nicht zählbar) | Gramm. " +
+        "Einfache deutsche Namen wie in einer Nährwerttabelle, keine Klammern. " +
+        "Ein Teller hat etwa 26 cm, eine volle Portion Beilage wiegt etwa 150 bis 250 g, eine Handvoll Salat etwa 40 g. Nur die Zeilen."
 
     /** Ein erkanntes Lebensmittel: Name vom Modell, Treffer aus der Datenbank (falls gefunden), Menge. */
     private class Entry(val detected: String, food: FoodItem?, grams: Int) {
@@ -123,7 +125,8 @@ class PhotoTestActivity : ComponentActivity() {
                                 .also { it.initialize() }
                         }
                         val answer = engine!!.createConversation(ConversationConfig(samplerConfig = SamplerConfig(1, 1.0, 0.0, 42))).use { c ->
-                            c.sendMessage(Contents.of(Content.ImageFile(img.absolutePath), Content.Text(prompt))).toString()
+                            c.sendMessage(Contents.of(Content.ImageFile(img.absolutePath), Content.Text(promptNames)))
+                            c.sendMessage(promptList).toString()
                         }
                         val list = FoodMatch.parse(answer).map { d ->
                             val food = lookup(d.name)
