@@ -1051,3 +1051,8 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Enthält PR 69 bis 79: Sätze übertragen, Tagebuch-Vorlagen und Vortag, Videos in der Sicherung, Tastatur-Fluss im Training, Volumen-Richtwerte, Trainings-Mitteilung und Weiter-Leiste und graue Seite in der Web-App, Pop-up „Neu in Stickpump“, neue Übungen und drei Geräte. versionCode 48.
 - Geprüft: CI auf main grün (Tests, Android, iOS-Kompilierung), Web-Bau, Pop-up im Chromium. Weiter-Leiste, Sperrbildschirm-Mitteilung und graue Seite nie auf einem iPhone gelaufen, nichts davon auf einem Android-Gerät.
 - README-Screenshots nicht neu aufgenommen (keine Geräteaufnahme möglich).
+
+## Monatliches Datenbank-Update (25.12.2026, wartet auf Freigabe)
+- `foods-update.yml` (monatlich und per `workflow_dispatch`), `scripts/foods_monthly.py` (Tests: `scripts/test_foods_monthly.py`), Beschreibung in `docs/FOODS-UPDATE.md`. Das Ergebnis ist ein PR mit Titel „Stickpump X.Y.Z: …“, der nach dem Mergen das Release auslöst.
+- Das Konto `stickpump` hat im Export vom 24.12. noch keine Produkte (Test lief gegen `creator`).
+- Der Workflow selbst lief noch nie (nur die Skripte lokal). Erster Lauf: von Hand mit `dry_run`. Einschalten nötig: „Allow GitHub Actions to create and approve pull requests“.
