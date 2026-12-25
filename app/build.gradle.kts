@@ -47,6 +47,14 @@ android {
         // Schneller Testbuild: wie Release (nicht debugbar, Compose ohne Debug-Overhead, Baseline-Profile der
         // Bibliotheken werden installiert), aber mit dem Debug-Schlüssel signiert. Gleiche App-ID wie Debug,
         // installiert sich also als Update über die Debug-Version, Daten bleiben erhalten.
+        // Test-Variante "Foto-Test": eigene App-ID neben der normalen Stickpump-App, eigene Daten, kein Release.
+        // Enthält die lokale KI (LiteRT-LM) nur hier. Siehe src/phototest und docs/FOTO-TEST.md.
+        create("phototest") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".phototest"
+            versionNameSuffix = "-phototest"
+            matchingFallbacks += listOf("debug")
+        }
         create("fast") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
@@ -80,6 +88,7 @@ kotlin {
 }
 
 dependencies {
+    "phototestImplementation"("com.google.ai.edge.litertlm:litertlm-android:0.21.0")
     implementation(project(":core"))
     implementation(project(":shared"))
 
