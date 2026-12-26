@@ -62,7 +62,7 @@ fun StepsScreen(onBack: () -> Unit, viewModel: StepsViewModel = appViewModel()) 
     val history by viewModel.history.collectAsState()
     val loaded by viewModel.loaded.collectAsState()
     val platform = LocalAppGraph.current.platform
-    val launcher = platform.rememberHealthPermissions { viewModel.refresh() }
+    val launcher = de.gymtracker.ui.settings.rememberHealthRequest { viewModel.refresh() }
     LaunchedEffect(Unit) { viewModel.refresh() }
     StepsContent(
         history, loaded, remember { today() }, platform.healthService, onBack,

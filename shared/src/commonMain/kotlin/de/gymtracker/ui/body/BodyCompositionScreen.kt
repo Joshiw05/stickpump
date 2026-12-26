@@ -79,7 +79,7 @@ fun BodyCompositionCard(onOpen: () -> Unit, viewModel: BodyCompositionViewModel 
     val state by viewModel.state.collectAsState()
     val platform = LocalAppGraph.current.platform
     val latest = state.latest
-    val request = platform.rememberHealthPermissions { viewModel.onPermissionsResult() }
+    val request = de.gymtracker.ui.settings.rememberHealthRequest { viewModel.onPermissionsResult() }
     val notice by viewModel.notice.collectAsState()
     val service = platform.healthService
     if (latest == null) {
