@@ -1094,3 +1094,8 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Körperkarte: Hinweis, wenn alles erlaubt ist, aber keine Waagenwerte da sind, oder wenn die Anfrage blockiert ist. versionCode 51.
 - Kompiliert (Android, iOS, Web), Unit-Tests grün. Nie auf einem Handy gelaufen.
 
+
+## Muskelmasse-Graph auf „Körperdaten“ (noch ohne Versionsnummer, geplant 5.5.0)
+- Neue Karte „Muskelmasse*“ unter „Körperfett“, mit Schalter kg (folgt kg/lb-Einstellung) und % (Anteil am Körpergewicht der Messung). Sie erscheint nur, wenn die Waage Magermasse und Knochenmasse liefert. Wert geschätzt: Magermasse minus Knochenmasse, nichts aus Gewicht und Körperfett.
+- `:core`: `BodyCompositionSnapshot.muscleMassKg`, `BodyComposition.muscleMassKgPoints/muscleMassPercentPoints`, Test in `BodyCompositionTest`. UI in `:shared` (`BodyDataScreen`, `BodyDataViewModel`), gilt damit für Android und Web-App.
+- Kompiliert: `:core:jvmTest` (BodyCompositionTest) grün, `:shared:compileDebugKotlinAndroid`, `:core:compileKotlinIosArm64`, `:shared:compileTestKotlinIosArm64`. Web nicht gebaut (keine Room-Änderung). Nie auf einem Gerät gelaufen. README-Screenshots und Version/CHANGELOG folgen mit dem 5.5.0-Release nach 5.4.3.

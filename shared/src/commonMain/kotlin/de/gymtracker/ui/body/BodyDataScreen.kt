@@ -177,6 +177,40 @@ fun BodyDataScreen(
                         )
                     }
                 }
+                if (state.muscleKg.isNotEmpty()) {
+                    item {
+                        var asPercent by remember { mutableStateOf(false) }
+                        val pts = if (asPercent) state.musclePercent else state.muscleKg
+                        val ch = if (asPercent) state.musclePercentChange else state.muscleKgChange
+                        val last = pts.lastOrNull()?.value
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TrendCard(
+                                title = tr("Muskelmasse*", "Muscle mass*"),
+                                current = last?.let { if (asPercent) fmtPercent(it) + " %" else unit.display(it) + " " + unit.symbol },
+                                change = ch?.let { c ->
+                                    if (asPercent) changeText(c) { d -> fmtPercent(kotlin.math.abs(d)) + tr(" %-Pkt.", " pp") }
+                                    else changeText(c) { d -> unit.display(kotlin.math.abs(d)) + " " + unit.symbol }
+                                },
+                                points = if (asPercent) pts else pts.map { TrendPoint(it.timeMs, unit.fromKg(it.value)) },
+                                average = emptyList(),
+                                lineColor = colors.rirBlue,
+                                avgColor = colors.rirBlue,
+                                valueText = { v -> fmtPercent(v) },
+                                legend = null,
+                                unitSuffix = if (asPercent) " %" else " " + unit.symbol,
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                de.gymtracker.ui.common.StickFilterChip(selected = !asPercent, onClick = { asPercent = false }, label = { Text(unit.symbol) })
+                                de.gymtracker.ui.common.StickFilterChip(selected = asPercent, onClick = { asPercent = true }, label = { Text("%") })
+                            }
+                            Text(
+                                tr("* geschätzt: Magermasse minus Knochenmasse der Waage.", "* estimated: lean mass minus bone mass from your scale."),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
                 item {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(tr("Messungen", "Measurements"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
