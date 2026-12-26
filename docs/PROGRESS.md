@@ -1095,10 +1095,13 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Kompiliert (Android, iOS, Web), Unit-Tests grün. Nie auf einem Handy gelaufen.
 
 
-
 ## Körperkarte ohne Sackgasse, 5.4.3 (26.12.2026)
 - Fall vom 14T (Screenshot): Alles erlaubt, Health Connect hat aber keine Waagenwerte. „Erlauben“ war dort irreführend. Die Karte prüft jetzt beim Anzeigen und bei ON_RESUME (`recheckPermissions`), ob Rechte fehlen (`HealthSyncRepository.missingPermissions`). Ohne fehlende Rechte erscheint sie nicht, bis Werte da sind. Der Hinweis „alles schon erlaubt“ aus 5.4.2 entfällt.
 - Schritte-Karte war schon richtig: `StepsRepository.load` zeigt „Erlauben“ nur, wenn die Schritte-Freigabe fehlt, sonst Daten oder nichts.
 - Enthält den Zurückpfeil im Trainingskalender (PR 90). versionCode 52.
 - Unit-Tests für `missingPermissions`. Nie auf einem Handy gelaufen.
 
+## Muskelmasse-Graph auf „Körperdaten“ 5.5.0 (26.12.2026)
+- Neue Karte „Muskelmasse*“ unter „Körperfett“, mit Schalter kg (folgt kg/lb-Einstellung) und % (Anteil am Körpergewicht der Messung). Sie erscheint nur, wenn die Waage Magermasse und Knochenmasse liefert. Wert geschätzt: Magermasse minus Knochenmasse, nichts aus Gewicht und Körperfett.
+- `:core`: `BodyCompositionSnapshot.muscleMassKg`, `BodyComposition.muscleMassKgPoints/muscleMassPercentPoints`, Test in `BodyCompositionTest`. UI in `:shared` (`BodyDataScreen`, `BodyDataViewModel`), gilt damit für Android und Web-App.
+- Kompiliert: `:core:jvmTest` (BodyCompositionTest) grün, `:shared:compileDebugKotlinAndroid`, `:core:compileKotlinIosArm64`, `:shared:compileTestKotlinIosArm64`. Web nicht gebaut (keine Room-Änderung). Nie auf einem Gerät gelaufen. Web (`-p web compileKotlinWasmJs`) kompiliert. README-Screenshot `body-muscle.jpg` aus dem Render-Test `BodyDataRenderTest` (simulierte App, Beispielwerte).

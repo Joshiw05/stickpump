@@ -30,6 +30,9 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.5.0", listOf(
+            tr("Körperdaten: neuer Verlauf der Muskelmasse unter Körperfett, umschaltbar zwischen kg und %. Geschätzt aus Magermasse minus Knochenmasse deiner Waage", "Body data: new muscle mass chart below body fat, switchable between kg and %. Estimated from your scale's lean mass minus bone mass"),
+        )),
         ReleaseNote("5.4.3", listOf(
             tr("Android: Die Karte Körperzusammensetzung erscheint nicht mehr mit „Erlauben“, wenn schon alles erlaubt ist und nur Werte der Waage fehlen", "Android: the body composition card no longer asks to \"Allow\" when everything is already allowed and only scale values are missing"),
             tr("Trainingskalender: Zurückpfeil oben links wie in den anderen Unterfenstern", "Training calendar: back arrow at the top left like in the other sub-screens"),

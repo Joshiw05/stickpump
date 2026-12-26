@@ -13,6 +13,8 @@ data class BodyCompositionSnapshot(
     val boneMassPercent: Double?,
     val bodyWaterPercent: Double?,
     val bmrKcal: Double?,
+    /** Geschätzte Muskelmasse in kg (Magermasse minus Knochenmasse), null wenn die Waage eines von beiden nicht liefert. */
+    val muscleMassKg: Double? = null,
 )
 
 /** Veränderung gegenüber der vorigen Messung in Prozentpunkten; null, wenn einer der beiden Werte fehlt. */
@@ -53,6 +55,7 @@ object BodyComposition {
                 boneMassPercent = pct(bone),
                 bodyWaterPercent = pct(water),
                 bmrKcal = bmr,
+                muscleMassKg = if (lean != null && bone != null) lean - bone else null,
             )
         }
         return out
@@ -63,6 +66,14 @@ object BodyComposition {
         bodyFatPoints = lastDelta(snapshots) { it.bodyFatPercent },
         muscleMassPoints = lastDelta(snapshots) { it.muscleMassPercent },
     )
+
+    /** Verlauf der geschätzten Muskelmasse in kg; nur Messungen, die Magermasse und Knochenmasse haben. */
+    fun muscleMassKgPoints(snapshots: List<BodyCompositionSnapshot>): List<TrendPoint> =
+        snapshots.mapNotNull { s -> s.muscleMassKg?.let { TrendPoint(s.timestampMs, it) } }
+
+    /** Verlauf der geschätzten Muskelmasse als Anteil am Körpergewicht der Messung in Prozent. */
+    fun muscleMassPercentPoints(snapshots: List<BodyCompositionSnapshot>): List<TrendPoint> =
+        snapshots.mapNotNull { s -> s.muscleMassPercent?.let { TrendPoint(s.timestampMs, it) } }
 
     /** Messungen seit [sinceMs] (einschließlich). */
     fun since(snapshots: List<BodyCompositionSnapshot>, sinceMs: Long) = snapshots.filter { it.timestampMs >= sinceMs }

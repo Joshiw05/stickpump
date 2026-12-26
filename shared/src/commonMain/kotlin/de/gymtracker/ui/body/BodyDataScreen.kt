@@ -96,7 +96,6 @@ fun BodyDataScreen(
     val unit = LocalWeightUnit.current
     var showAdd by remember { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<BodyMetricEntity?>(null) }
-    val colors = MaterialTheme.appColors
 
     Scaffold(
         topBar = {
@@ -147,36 +146,7 @@ fun BodyDataScreen(
                         )
                     }
                 }
-                item {
-                    TrendCard(
-                        title = tr("Gewicht", "Weight"),
-                        current = state.latestWeight?.weightKg?.let { unit.display(it) + " " + unit.symbol },
-                        change = state.weightChange?.let { changeText(it) { d -> unit.display(kotlin.math.abs(d)) + " " + unit.symbol } },
-                        points = state.weights.map { TrendPoint(it.timeMs, unit.fromKg(it.value)) },
-                        average = state.weightAverage.map { TrendPoint(it.timeMs, unit.fromKg(it.value)) },
-                        lineColor = colors.violet,
-                        avgColor = colors.coral,
-                        valueText = { v -> NumberInput.formatDecimals(v, 1) },
-                        legend = tr("Messungen · 7-Tage-Schnitt", "Measurements · 7-day average"),
-                        unitSuffix = " " + unit.symbol,
-                    )
-                }
-                if (state.bodyFat.isNotEmpty() || state.latestBodyFat != null) {
-                    item {
-                        TrendCard(
-                            title = tr("Körperfett", "Body fat"),
-                            current = state.latestBodyFat?.bodyFatPercent?.let { fmtPercent(it) + " %" },
-                            change = state.bodyFatChange?.let { changeText(it) { d -> fmtPercent(kotlin.math.abs(d)) + tr(" %-Pkt.", " pp") } },
-                            points = state.bodyFat,
-                            average = emptyList(),
-                            lineColor = colors.green,
-                            avgColor = colors.green,
-                            valueText = { v -> fmtPercent(v) },
-                            legend = null,
-                            unitSuffix = " %",
-                        )
-                    }
-                }
+                bodyTrendItems(state, unit)
                 item {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(tr("Messungen", "Measurements"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
@@ -211,6 +181,74 @@ Box(Modifier.animateItem()) {
             dismissButton = { TextButton(onClick = { toDelete = null }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
+}
+
+/** Die Verlaufskarten von „Körperdaten“: Gewicht, Körperfett und geschätzte Muskelmasse (kg oder %). */
+fun androidx.compose.foundation.lazy.LazyListScope.bodyTrendItems(state: BodyDataState, unit: WeightUnit) {
+        item {
+            TrendCard(
+                title = tr("Gewicht", "Weight"),
+                current = state.latestWeight?.weightKg?.let { unit.display(it) + " " + unit.symbol },
+                change = state.weightChange?.let { changeText(it) { d -> unit.display(kotlin.math.abs(d)) + " " + unit.symbol } },
+                points = state.weights.map { TrendPoint(it.timeMs, unit.fromKg(it.value)) },
+                average = state.weightAverage.map { TrendPoint(it.timeMs, unit.fromKg(it.value)) },
+                lineColor = MaterialTheme.appColors.violet,
+                avgColor = MaterialTheme.appColors.coral,
+                valueText = { v -> NumberInput.formatDecimals(v, 1) },
+                legend = tr("Messungen · 7-Tage-Schnitt", "Measurements · 7-day average"),
+                unitSuffix = " " + unit.symbol,
+            )
+        }
+        if (state.bodyFat.isNotEmpty() || state.latestBodyFat != null) {
+            item {
+                TrendCard(
+                    title = tr("Körperfett", "Body fat"),
+                    current = state.latestBodyFat?.bodyFatPercent?.let { fmtPercent(it) + " %" },
+                    change = state.bodyFatChange?.let { changeText(it) { d -> fmtPercent(kotlin.math.abs(d)) + tr(" %-Pkt.", " pp") } },
+                    points = state.bodyFat,
+                    average = emptyList(),
+                    lineColor = MaterialTheme.appColors.green,
+                    avgColor = MaterialTheme.appColors.green,
+                    valueText = { v -> fmtPercent(v) },
+                    legend = null,
+                    unitSuffix = " %",
+                )
+            }
+        }
+        if (state.muscleKg.isNotEmpty()) {
+            item {
+                var asPercent by remember { mutableStateOf(false) }
+                val pts = if (asPercent) state.musclePercent else state.muscleKg
+                val ch = if (asPercent) state.musclePercentChange else state.muscleKgChange
+                val last = pts.lastOrNull()?.value
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TrendCard(
+                        title = tr("Muskelmasse*", "Muscle mass*"),
+                        current = last?.let { if (asPercent) fmtPercent(it) + " %" else unit.display(it) + " " + unit.symbol },
+                        change = ch?.let { c ->
+                            if (asPercent) changeText(c) { d -> fmtPercent(kotlin.math.abs(d)) + tr(" %-Pkt.", " pp") }
+                            else changeText(c) { d -> unit.display(kotlin.math.abs(d)) + " " + unit.symbol }
+                        },
+                        points = if (asPercent) pts else pts.map { TrendPoint(it.timeMs, unit.fromKg(it.value)) },
+                        average = emptyList(),
+                        lineColor = MaterialTheme.appColors.rirBlue,
+                        avgColor = MaterialTheme.appColors.rirBlue,
+                        valueText = { v -> fmtPercent(v) },
+                        legend = null,
+                        unitSuffix = if (asPercent) " %" else " " + unit.symbol,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        de.gymtracker.ui.common.StickFilterChip(selected = !asPercent, onClick = { asPercent = false }, label = { Text(unit.symbol) })
+                        de.gymtracker.ui.common.StickFilterChip(selected = asPercent, onClick = { asPercent = true }, label = { Text("%") })
+                    }
+                    Text(
+                        tr("* geschätzt: Magermasse minus Knochenmasse der Waage.", "* estimated: lean mass minus bone mass from your scale."),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
 }
 
 private fun changeText(c: TrendChange, fmt: (Double) -> String): String {

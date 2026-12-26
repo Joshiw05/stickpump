@@ -29,6 +29,23 @@ class BodyCompositionTest {
         assertEquals(2094.0, s.bmrKcal)
     }
 
+    @Test fun muscleMassSeriesInKgAndPercentSkipsMeasurementsWithoutBoneMass() {
+        val samples = scale(0, 100.0, 22.8, 77.2, 3.8, 55.7, 2094.0) +
+            listOf(
+                BodyMetricSample("f2", 2 * day, bodyFatPercent = 21.0),
+                BodyMetricSample("l2", 2 * day, leanMassKg = 78.0),
+            ) +
+            scale(4 * day, 100.0, 22.0, 78.0, 4.0, 55.7, 2094.0)
+        val snaps = BodyComposition.snapshots(samples)
+        assertEquals(3, snaps.size)
+        assertNull(snaps[1].muscleMassKg)
+        val kg = BodyComposition.muscleMassKgPoints(snaps)
+        assertEquals(2, kg.size)
+        assertEquals(73.4, kg[0].value, 1e-9)
+        assertEquals(74.0, kg[1].value, 1e-9)
+        assertEquals(listOf(73.4, 74.0), BodyComposition.muscleMassPercentPoints(snaps).map { kotlin.math.round(it.value * 10) / 10.0 })
+    }
+
     @Test fun separateDaysAreSeparateMeasurementsAndWeightOnlyOnesAreSkipped() {
         val samples = scale(0, 90.0, 24.0, 66.0, 3.0, 50.0, 2000.0) +
             BodyMetricSample("w-only", day, weightKg = 89.0) +
