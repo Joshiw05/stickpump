@@ -100,6 +100,10 @@ class HealthSyncRepository(
     /** Alles, was die App nutzen kann: Lesen, Verlauf und Trainings schreiben (für Onboarding und den Schreib-Schalter). */
     val allPermissions: Set<String> get() = requiredPermissions + listOfNotNull(gateway.workoutWritePermission)
 
+    /** Angefragte Lese-Berechtigungen, die noch fehlen. Leer, wenn alle erteilt sind oder die Abfrage scheitert. */
+    suspend fun missingPermissions(): Set<String> =
+        runCatching { requiredPermissions - gateway.grantedPermissions() }.getOrDefault(emptySet())
+
     /** Verlaufs-Berechtigung verfügbar, aber noch nicht erteilt (dann nur 30 Tage lesbar). */
     suspend fun historyMissing(): Boolean {
         val h = gateway.historyPermission ?: return false

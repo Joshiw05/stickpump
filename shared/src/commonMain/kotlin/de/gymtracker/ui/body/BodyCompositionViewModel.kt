@@ -51,9 +51,19 @@ class BodyCompositionViewModel(
     /** Berechtigungen, die für die Körperzusammensetzung angefragt werden. */
     val permissions: Set<String> get() = health.requiredPermissions
 
-    /** Nach dem Dialog des Gesundheitsdienstes: neu lesen. */
+    private val _notice = MutableStateFlow<Notice?>(null)
+
+    /** Rückmeldung nach "Erlauben": Der Dienst zeigt keinen Dialog, wenn alles erteilt ist oder oft abgelehnt wurde. */
+    val notice: StateFlow<Notice?> = _notice
+
+    enum class Notice { NO_VALUES, BLOCKED }
+
+    /** Nach dem Dialog des Gesundheitsdienstes: neu lesen und sagen, warum sich ggf. nichts ändert. */
     fun onPermissionsResult() {
-        viewModelScope.launch { health.sync() }
+        viewModelScope.launch {
+            health.sync()
+            _notice.value = if (health.missingPermissions().isEmpty()) Notice.NO_VALUES else Notice.BLOCKED
+        }
     }
 
     companion object {
