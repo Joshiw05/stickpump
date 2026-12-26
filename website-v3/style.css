@@ -219,3 +219,6 @@ main>p:has(>.btn){display:flex;flex-wrap:wrap;align-items:center;gap:var(--space
 .try .rt p{margin-block:0}
 .try .rt p+p{margin-top:var(--space-md)}
 .try .rt p:last-child{margin-top:var(--space-xl)}
+
+.rt .dn{margin-top:var(--space-md);color:var(--color-muted);font-size:var(--text-sm);max-width:46ch}
+.rt .dn a{color:var(--color-ink)}

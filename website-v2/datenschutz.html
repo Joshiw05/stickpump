@@ -12,7 +12,7 @@
 <h2>Health Connect (Android)</h2>
 <p>Nur nach deiner Freigabe liest die App Gesundheitsdaten aus dem Health-Dienst deines Geräts: Körpergewicht, Körperfettanteil und Magermasse. Auf Android sind zusätzlich Knochenmasse, Körperwasser, Grundumsatz und die Schritte der letzten sieben Tage möglich, die Schritte werden nicht gespeichert. Auf Wunsch schreibt die App beendete Trainings dorthin. Das sind Gesundheitsdaten (Art. 9 DSGVO). Wir verarbeiten sie nur mit deiner ausdrücklichen Einwilligung (Art. 9 Abs. 2 lit. a). Du kannst die Freigabe jederzeit in den Einstellungen von Health Connect widerrufen. Die Daten verlassen dein Gerät nicht über die App. Die iPhone-Web-App liest keine Apple-Health-Daten.</p>
 <h2>Kamera</h2>
-<p>Die Kamera wird nur für den Barcode-Scan genutzt, erst nach deiner Freigabe. Die Bilder werden auf dem Gerät ausgewertet und nicht gespeichert.</p>
+<p>Die Kamera wird für den Barcode-Scan genutzt und, wenn du sie einschaltest, für die Foto-Erkennung von Mahlzeiten (Android), jeweils erst nach deiner Freigabe. Die Bilder werden auf dem Gerät ausgewertet und nicht dauerhaft gespeichert.</p>
 <h2>Uhr-App (Wear OS, nur Android)</h2>
 <p>Nach deiner Freigabe misst deine Uhr im Training Puls und Kalorien. Uhr und Handy tauschen Trainingsplan, Sätze, Spindnummer und diese Messwerte über die Google-Play-Dienste direkt miteinander aus. Gespeichert wird auf dem Handy. Einen Server der App gibt es auch dafür nicht. Tippst du auf der Uhr auf „Uhr-App aktualisieren“, lädt sie die neue Version direkt von GitHub.</p>
 <h2>Sicherungen</h2>
@@ -25,12 +25,19 @@
 </ul>
 <h2>Pläne teilen</h2>
 <p>Du kannst einen Trainingsplan als Datei über das Teilen-Menü deines Geräts an eine App oder Person deiner Wahl senden. Die Datei enthält nur den Plan, keine Trainingshistorie und keine Körperdaten. Ab dem Senden ist der Empfänger bzw. der gewählte Dienst verantwortlich.</p>
+<h2>Foto-Erkennung (freiwillig, nur Android)</h2>
+<p>In der App kannst du einschalten, dass sie Lebensmittel auf einem Foto erkennt. Ab Werk ist das aus. Die Web-App auf dem iPhone hat diese Funktion nicht.</p>
+<ul>
+<li>Fotos bleiben auf dem Gerät: Das Modell läuft vollständig auf deinem Handy. Weder das Foto noch deine Beschreibung noch das Ergebnis werden gesendet. Die App liest nur das Bild, das du aufnimmst oder auswählst, und löscht ihre Kopie nach der Auswertung.</li>
+<li>Download des Modells: Erst wenn du auf „Jetzt laden“ tippst, lädt die App das Modell (3,5 GB) von huggingface.co. Dabei sieht der Anbieter Hugging Face deine IP-Adresse, Daten aus der App werden nicht übertragen. In den Einstellungen kannst du das Modell jederzeit löschen.</li>
+<li>Gemerkte Auswahl: Tauschst du ein erkanntes Lebensmittel aus, merkt sich die App das nur auf deinem Gerät. Beim nächsten Mal kannst du es dort löschen.</li>
+</ul>
 <h2>Berechtigungen</h2>
 <ul>
-<li>Internet (Android): für die optionale Google-Drive-Sicherung und die Update-Suche.</li>
+<li>Internet (Android): für die optionale Google-Drive-Sicherung, die Update-Suche und den Download des Modells der Foto-Erkennung (nur auf deinen Tipp).</li>
 <li>Apps installieren (Android): nur, um ein von dir ausgelöstes Update aus den GitHub-Releases dieser App zu installieren. Android fragt dafür einmal nach.</li>
-<li>Kamera: nur für den Barcode-Scan.</li>
-<li>Benachrichtigungen, Vordergrunddienst, Vibration: für Pausen- und Trainings-Timer.</li>
+<li>Kamera: nur für den Barcode-Scan und die freiwillige Foto-Erkennung.</li>
+<li>Benachrichtigungen, Vordergrunddienst, Vibration: für Pausen- und Trainings-Timer und den Download des Modells der Foto-Erkennung.</li>
 <li>Körpersensoren und körperliche Aktivität (nur Uhr-App): für Puls und Kalorien im Training.</li>
 <li>Health Connect und Apple Health: nur nach deiner Freigabe, siehe oben.</li>
 </ul>
