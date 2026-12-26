@@ -79,7 +79,9 @@ fun BodyCompositionCard(onOpen: () -> Unit, viewModel: BodyCompositionViewModel 
     val state by viewModel.state.collectAsState()
     val platform = LocalAppGraph.current.platform
     val latest = state.latest
-    val request = platform.rememberHealthPermissions { viewModel.onPermissionsResult() }
+    val request = de.gymtracker.ui.settings.rememberHealthRequest { viewModel.onPermissionsResult() }
+    val notice by viewModel.notice.collectAsState()
+    val service = platform.healthService
     if (latest == null) {
         if (!state.canConnect) return
         AppCard(Modifier.fillMaxWidth()) {
@@ -92,6 +94,7 @@ fun BodyCompositionCard(onOpen: () -> Unit, viewModel: BodyCompositionViewModel 
             )
             Spacer(Modifier.height(12.dp))
             Button(onClick = { request(viewModel.permissions) }, modifier = Modifier.fillMaxWidth()) { Text(tr("Erlauben", "Allow")) }
+            NoticeText(notice, service, platform::openHealthPermissions)
         }
         return
     }
@@ -129,11 +132,31 @@ fun BodyCompositionCard(onOpen: () -> Unit, viewModel: BodyCompositionViewModel 
         }
         if (state.canConnect) {
             TextButton(onClick = { request(viewModel.permissions) }) { Text(tr("Weitere Werte erlauben", "Allow more values")) }
+            NoticeText(notice, service, platform::openHealthPermissions)
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(tr("*geschätzt", "*estimated"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+@Composable
+private fun NoticeText(notice: BodyCompositionViewModel.Notice?, service: String, openSettings: () -> Boolean) {
+    val text = when (notice) {
+        null -> return
+        BodyCompositionViewModel.Notice.NO_VALUES -> tr(
+            "Alles ist schon erlaubt, aber $service hat keine Werte von deiner Waage. Die Waagen-App muss Fett-, Muskel- und Knochenmasse in $service schreiben.",
+            "Everything is already allowed, but $service has no values from your scale. The scale app has to write fat, muscle and bone mass to $service.",
+        )
+        BodyCompositionViewModel.Notice.BLOCKED -> tr(
+            "Android zeigt die Anfrage nicht mehr. Erlaube Stickpump in den Einstellungen von $service unter App-Berechtigungen.",
+            "Android no longer shows the request. Allow Stickpump in the $service settings under app permissions.",
+        )
+    }
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp))
+    if (notice == BodyCompositionViewModel.Notice.BLOCKED) {
+        TextButton(onClick = { openSettings() }) { Text(tr("Freigaben öffnen", "Open permissions")) }
     }
 }
 

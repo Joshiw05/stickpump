@@ -26,6 +26,9 @@ interface PlatformUi {
     /** Beispiele für Orte, die als Sicherungsordner taugen. */
     val folderExamples: String
 
+    /** Öffnet die Freigaben von Stickpump im Gesundheitsdienst. False, wenn die Plattform das nicht kann. */
+    fun openHealthPermissions(): Boolean = false
+
     /** Gibt es eine Kamera für den Barcode-Scan? */
     val canScan: Boolean
 

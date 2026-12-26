@@ -87,7 +87,7 @@ fun TrainingScreen(
     val weightTrend by dashboard.weightTrend.collectAsState()
     val stepsState by dashboard.stepsState.collectAsState()
     val platform = LocalAppGraph.current.platform
-    val stepsLauncher = platform.rememberHealthPermissions { dashboard.refreshSteps() }
+    val stepsLauncher = de.gymtracker.ui.settings.rememberHealthRequest { dashboard.refreshSteps() }
     LaunchedEffect(Unit) { dashboard.refreshSteps() }
 
     LazyColumn(
