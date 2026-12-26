@@ -1094,3 +1094,11 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Körperkarte: Hinweis, wenn alles erlaubt ist, aber keine Waagenwerte da sind, oder wenn die Anfrage blockiert ist. versionCode 51.
 - Kompiliert (Android, iOS, Web), Unit-Tests grün. Nie auf einem Handy gelaufen.
 
+
+
+## Körperkarte ohne Sackgasse, 5.4.3 (26.12.2026)
+- Fall vom 14T (Screenshot): Alles erlaubt, Health Connect hat aber keine Waagenwerte. „Erlauben“ war dort irreführend. Die Karte prüft jetzt beim Anzeigen und bei ON_RESUME (`recheckPermissions`), ob Rechte fehlen (`HealthSyncRepository.missingPermissions`). Ohne fehlende Rechte erscheint sie nicht, bis Werte da sind. Der Hinweis „alles schon erlaubt“ aus 5.4.2 entfällt.
+- Schritte-Karte war schon richtig: `StepsRepository.load` zeigt „Erlauben“ nur, wenn die Schritte-Freigabe fehlt, sonst Daten oder nichts.
+- Enthält den Zurückpfeil im Trainingskalender (PR 90). versionCode 52.
+- Unit-Tests für `missingPermissions`. Nie auf einem Handy gelaufen.
+

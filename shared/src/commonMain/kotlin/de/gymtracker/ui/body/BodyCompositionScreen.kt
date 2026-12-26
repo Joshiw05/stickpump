@@ -81,6 +81,7 @@ fun BodyCompositionCard(onOpen: () -> Unit, viewModel: BodyCompositionViewModel 
     val latest = state.latest
     val request = de.gymtracker.ui.settings.rememberHealthRequest { viewModel.onPermissionsResult() }
     val notice by viewModel.notice.collectAsState()
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { viewModel.recheckPermissions() }
     val service = platform.healthService
     if (latest == null) {
         if (!state.canConnect) return
@@ -145,10 +146,6 @@ fun BodyCompositionCard(onOpen: () -> Unit, viewModel: BodyCompositionViewModel 
 private fun NoticeText(notice: BodyCompositionViewModel.Notice?, service: String, openSettings: () -> Boolean) {
     val text = when (notice) {
         null -> return
-        BodyCompositionViewModel.Notice.NO_VALUES -> tr(
-            "Alles ist schon erlaubt, aber $service hat keine Werte von deiner Waage. Die Waagen-App muss Fett-, Muskel- und Knochenmasse in $service schreiben.",
-            "Everything is already allowed, but $service has no values from your scale. The scale app has to write fat, muscle and bone mass to $service.",
-        )
         BodyCompositionViewModel.Notice.BLOCKED -> tr(
             "Android zeigt die Anfrage nicht mehr. Erlaube Stickpump in den Einstellungen von $service unter App-Berechtigungen.",
             "Android no longer shows the request. Allow Stickpump in the $service settings under app permissions.",

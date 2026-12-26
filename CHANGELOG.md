@@ -6,7 +6,10 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
-## Unveröffentlicht
+## 5.4.3 Beta (2026-12-26)
+
+Behoben (Android):
+- **Körperzusammensetzung:** Ist in Health Connect schon alles erlaubt und liefert die Waage nur keine Werte, erscheint die Karte mit „Erlauben“ gar nicht mehr, bis Werte da sind. Die Rechte werden beim Anzeigen und nach der Rückkehr in die App geprüft. Fehlt noch eine Freigabe, bleibt „Erlauben“ und öffnet bei Bedarf die Freigaben in Health Connect (seit 5.4.2). Noch nicht auf einem Handy bestätigt.
 
 Geändert:
 - **Trainingskalender:** Hat jetzt wie die anderen Unterfenster oben links einen Zurückpfeil mit Titel in der Kopfleiste (Android und Web-App).

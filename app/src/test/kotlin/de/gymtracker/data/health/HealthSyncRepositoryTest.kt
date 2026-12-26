@@ -108,6 +108,21 @@ class HealthSyncRepositoryTest {
     }
 
     @Test
+    fun missingPermissionsIsEmptyOnceEverythingIsGranted() = runBlocking {
+        assertTrue(repo.missingPermissions().isEmpty())
+        gateway.granted = setOf("W")
+        assertEquals(setOf("F"), repo.missingPermissions())
+    }
+
+    @Test
+    fun missingPermissionsFallsBackToEmptyWhenTheServiceFails() = runBlocking {
+        val broken = object : HealthGateway by gateway {
+            override suspend fun grantedPermissions(): Set<String> = throw IllegalStateException("boom")
+        }
+        assertTrue(HealthSyncRepository(broken, db.bodyMetricDao(), settings, profile).missingPermissions().isEmpty())
+    }
+
+    @Test
     fun firstSyncReadsOneYearThenIncremental() = runBlocking {
         repo.sync(now)
         assertEquals(now.toEpochMilliseconds() - 365 * day, gateway.lastRange!!.first.toEpochMilliseconds())
