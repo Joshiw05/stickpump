@@ -2,7 +2,7 @@ package de.gymtracker.phototest
 
 /** Reine Logik der Foto-Erkennung: Antwort des Modells lesen und Namen auf Datenbankeinträge abbilden. Ohne Android, testbar. */
 object FoodMatch {
-    data class Detected(val name: String, val grams: Int)
+    data class Detected(val name: String, val grams: Int, val note: String? = null)
 
     /** Ziel eines Alltagsnamens: Datenbank-ID, übliches Stückgewicht (0 = nicht zählbar) und übliche Portion. */
     data class Target(val foodId: Long, val pieceG: Int, val portionG: Int)
@@ -88,6 +88,9 @@ object FoodMatch {
 
     private fun dishIndex(words: List<String>): Int = words.indexOfLast { it.endsWith("pizza") }.takeIf { it >= 0 }
         ?: words.indexOfLast { w -> dishes.any { w.endsWith(it) } }
+
+    /** Gericht mit Belag oder Füllung: Zutaten daraus gehören nicht zusätzlich in die Liste. */
+    fun isDish(name: String): Boolean = dishIndex(normalize(name).split(' ')) >= 0
 
     /** Hat jemand für ein Gericht nur dessen Belag ausgewählt ("Sucuk" für "Sucuk Pizza")? Das merkt sich die App nicht. */
     fun isToppingOnly(detected: String, foodName: String): Boolean {

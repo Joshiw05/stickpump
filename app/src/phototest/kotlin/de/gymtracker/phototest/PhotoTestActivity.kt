@@ -56,7 +56,7 @@ class PhotoTestActivity : ComponentActivity() {
 
     private fun prompt(hint: String) = PhotoPrompt.build(hint)
     /** Ein erkanntes Lebensmittel: Name vom Modell, Treffer aus der Datenbank (falls gefunden), Menge und übliche Portion. */
-    private class Entry(val detected: String, food: FoodItem?, grams: Int, val portionG: Int? = null, substitute: Boolean = false, remembered: Boolean = false) {
+    private class Entry(val detected: String, food: FoodItem?, grams: Int, val portionG: Int? = null, substitute: Boolean = false, remembered: Boolean = false, val note: String? = null) {
         /** Nur ein ähnlicher Eintrag, bis der Nutzer selbst einen auswählt. */
         var substitute by mutableStateOf(substitute)
         /** Aus einer früheren Auswahl des Nutzers. */
@@ -89,7 +89,7 @@ class PhotoTestActivity : ComponentActivity() {
         val auto = FoodMatch.withoutDoubleSauce(found.map { it to if (own[it] == null) FoodMatch.find(it.name, aliases) else null })
         return auto.map { (d, match) ->
             val chosen = own[d]
-            Entry(d.name, chosen ?: match?.let { repo.byId(it.target.foodId) }, d.grams, match?.target?.portionG, substitute = match?.exact == false, remembered = chosen != null)
+            Entry(d.name, chosen ?: match?.let { repo.byId(it.target.foodId) }, d.grams, match?.target?.portionG, substitute = match?.exact == false, remembered = chosen != null, note = d.note)
         }
     }
 
@@ -188,7 +188,7 @@ class PhotoTestActivity : ComponentActivity() {
                             c.sendMessage(Contents.of(Content.ImageFile(img.absolutePath), Content.Text(PhotoPrompt.build(hint)))).toString()
                         }
                         engineState.edit().remove(FAST_PENDING).apply()
-                        val list = toEntries(FoodMatch.parse(answer))
+                        val list = toEntries(HintRules.apply(FoodMatch.parse(answer), hint, aliases))
                         val sec = (System.currentTimeMillis() - t0) / 1000
                         list to (if (list.isEmpty()) "Nichts erkannt. Antwort des Modells: $answer" else "Erkannt in $sec s. Rohantwort des Modells: ${answer.replace("\n", " ").take(600)}")
                     }.getOrElse { emptyList<Entry>() to "Fehler: ${it::class.simpleName}: ${it.message}" }
@@ -244,6 +244,7 @@ class PhotoTestActivity : ComponentActivity() {
                                 Text(e.food?.name ?: "Nicht gefunden: ${e.detected}", style = MaterialTheme.typography.titleSmall)
                                 if (e.substitute && e.food != null) Text("Ersatz für „${e.detected}“, bitte prüfen", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                                 if (e.remembered) Text("Deine gemerkte Auswahl für „${e.detected}“", style = MaterialTheme.typography.bodySmall)
+                                e.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                                 Text(if (n != null) "${n.kcal.toInt()} kcal · ${n.proteinG.toInt()} g Eiweiß" else "Tippen und in der Datenbank suchen", style = MaterialTheme.typography.bodySmall)
                             }
                             OutlinedButton(onClick = { e.grams = (e.grams - 10).coerceAtLeast(10) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(40.dp)) { Text("−") }

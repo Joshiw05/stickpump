@@ -11,6 +11,7 @@ App-ID `de.stickpump.app.phototest`, läuft neben Stickpump mit eigenen Daten.
 4. Der Nutzer korrigiert Lebensmittel und Menge. Ausgetauschte Lebensmittel merkt sich die App je Name, nur auf dem Handy.
    Gemerktes ist in der Liste gekennzeichnet und dort löschbar. Ein Belag wird nie für ein Gericht gemerkt („Sucuk“ für „Sucuk Pizza“).
 
+`HintRules.kt` setzt eindeutige Angaben aus dem Hinweis selbst um, weil das Modell sie oft übergeht: „3 Klöße“ (Anzahl mal Stückgewicht), „200 g Reis“, „ohne Soße“ und kleine unsichtbare Zutaten wie Honig.
 Steht Soße neben einem Gericht, dessen Eintrag sie schon enthält, zählt sie nur einmal (`withoutDoubleSauce`). Wörter mit einem Tippfehler werden ab 7 Buchstaben korrigiert.
 
 Bei „Pizza, 30 cm“ rechnet die App den Durchmesser in Gramm um (Faustwert 0,6 g je cm²), weil das Modell das nicht kann.

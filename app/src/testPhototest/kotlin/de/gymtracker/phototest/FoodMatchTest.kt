@@ -87,4 +87,30 @@ class FoodMatchTest {
         assertEquals(FoodMatch.find("Sauerbraten", aliases)?.target, alone[0].second?.target)
         assertEquals(3, plate("Gulasch | 250 g\nSalat | 100 g\nJoghurtsoße | 30 g").size)
     }
+
+    private fun hinted(answer: String, hint: String) = HintRules.apply(FoodMatch.parse(answer), hint, aliases).map { it.name to it.grams }
+    @Test fun `a count in the hint becomes grams`() {
+        val roast = "Sauerbraten, geschmort | 250 Gramm\nRotkohl, geschmort | 150 Gramm\nKartoffelklöße, gekocht | 200 Gramm\nSoße, auf Basis von Sauerbraten | 100 Gramm"
+        listOf("Sauerbraten mit Rotkohl und 3 Klößen", "Sauerbraten, 3 Klöße", "Braten mit drei Klößen", "3x Klöße").forEach {
+            assertEquals(listOf(250, 150, 270, 100), hinted(roast, it).map { r -> r.second }, it)
+        }
+        assertEquals(listOf(250, 150, 200, 100), hinted(roast, "Sauerbraten mit Rotkohl und Klößen").map { it.second })
+        assertEquals(listOf("Reis, gekocht" to 180, "Hähnchen" to 150), hinted("Reis, gekocht | 200 g\nHähnchen | 150 g", "Hähnchen mit 180 g Reis"))
+        assertEquals(listOf("Pizza" to 420), hinted("Pizza | 420 g", "Pizza, 30 cm")); assertEquals(listOf("Pizza" to 800), hinted("Pizza | 800 g", "2 Pizzen"))
+    }
+    @Test fun `hidden ingredients from the hint are added once`() {
+        val pastry = "Griechischer Hirtenkäse Schnecke, gebacken | 400 Gramm"
+        assertEquals(listOf("Griechischer Hirtenkäse Schnecke, gebacken" to 400, "Honig" to 20), hinted(pastry, "Griechische Hirtenkäse Schnecke mit Honig"))
+        assertEquals(1, hinted("Pizza, gebacken | 400 g", "Pizza mit Salami und Käse").size)
+        assertEquals(3, hinted("Hähnchenstreifen, gebraten | 150 g\nReis | 200 g\nErbsen | 150 g", "Hähnchenstreifen mit Reis und Erbsen").size)
+        assertEquals(4, hinted("Hähnchenschnitzel | 200 g\nSpaghetti | 150 g\nTomatensoße | 100 g\nParmesan, gerieben | 20 g", "Hähnchenschnitzel mit Spaghetti, Tomatensoße und Parmesan").size)
+        assertEquals(emptyList(), hinted("", "Honig"))
+    }
+    @Test fun `ohne in the hint removes the row`() {
+        assertEquals(listOf("Hähnchen", "Reis"), hinted("Hähnchen | 150 g\nReis | 200 g\nSoße, zum Hähnchen | 50 g", "Hähnchen mit Reis ohne Soße").map { it.first })
+    }
+    @Test fun `savoury pastry is not a sweet one`() {
+        listOf("Griechischer Hirtenkäse Schnecke, gebacken", "Käseschnecke", "Feta-Schnecke", "Schnecke mit Schafskäse").forEach { same(it, "Börekschnecke") }
+        same("Schnecke", "Nussschnecke")
+    }
 }
