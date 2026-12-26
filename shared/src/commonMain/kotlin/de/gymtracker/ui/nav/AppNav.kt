@@ -258,7 +258,7 @@ fun AppNav() {
             }
             composable(TopLevelDestination.CALENDAR.route) {
                 ZoomTarget(this, ZOOM_TRAININGS) {
-                    de.gymtracker.ui.calendar.CalendarScreen(onOpenSession = { navController.navigate("today/session/$it") })
+                    de.gymtracker.ui.calendar.CalendarScreen(onBack = { navController.popBackStack() }, onOpenSession = { navController.navigate("today/session/$it") })
                 }
             }
             composable(TopLevelDestination.PROGRESS.route) { de.gymtracker.ui.progress.ProgressScreen() }
