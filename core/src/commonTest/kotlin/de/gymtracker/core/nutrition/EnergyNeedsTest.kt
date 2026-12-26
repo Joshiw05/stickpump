@@ -48,10 +48,23 @@ class EnergyNeedsTest {
     fun macrosAddUpAndFollowGoal() {
         val cut = EnergyNeeds.target(man, 2800.0, PhaseType.CUT)
         assertEquals(176, cut.proteinG)
-        assertEquals(144, EnergyNeeds.target(man, 2800.0, PhaseType.BULK).proteinG)
+        assertEquals(160, EnergyNeeds.target(man, 2800.0, PhaseType.BULK).proteinG) // 2,0 g/kg
         for (t in listOf(cut, EnergyNeeds.target(woman, 1500.0, PhaseType.CUT))) {
             assertEquals(t.kcal.toDouble(), t.proteinG * 4.0 + t.carbsG * 4 + t.fatG * 9, 8.0)
         }
+    }
+
+    @Test
+    fun macrosForBulkAndMaintainUseTwoGramsProteinAndThirtyPercentFat() {
+        val p = man.copy(weightKg = 82.4)
+        val bulk = EnergyNeeds.withMacros(p, 3420, 3190, PhaseType.BULK)
+        assertEquals(165, bulk.proteinG) // 2,0 g/kg
+        assertEquals(114, bulk.fatG) // 30 % von 3.420 kcal
+        assertEquals(434, bulk.carbsG)
+        assertEquals(bulk, EnergyNeeds.withMacros(p, 3420, 3190, PhaseType.MAINTAIN))
+        val cut = EnergyNeeds.withMacros(p, 2400, 3000, PhaseType.CUT)
+        assertEquals(181, cut.proteinG) // 2,2 g/kg bleibt
+        assertEquals(67, cut.fatG) // 25 % bleibt
     }
 
     @Test
