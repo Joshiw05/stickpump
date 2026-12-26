@@ -178,4 +178,23 @@ for f in os.listdir(dst):
         if '<nav><a href="funktionen.html">' in x and 'index.html#demo' not in x.split('</nav>')[0]:
             x=x.replace('<nav><a href="funktionen.html">','<nav><a class="navdemo" href="index.html#demo">Demo</a><a href="funktionen.html">',1)
         wr(f,x)
+for f in os.listdir(dst):
+    if f.endswith(('.html','.php')):
+        x=rd(f)
+        if '<nav>' in x and 'menubtn' not in x:
+            x=x.replace('<nav>','<button class="menubtn" type="button" aria-expanded="false" aria-controls="sitenav">Menü</button><nav id="sitenav">',1)
+            wr(f,x)
+x=rd('_lib.php')
+if 'menubtn' not in x and '<nav>' in x:
+    x=x.replace('<nav>','<button class="menubtn" type="button" aria-expanded="false" aria-controls="sitenav">Menü</button><nav id="sitenav">',1); wr('_lib.php',x)
+j=rd('i18n.js'); j=j.replace('var EN={','var EN={"Menü":"Menu",',1)
+j+='''
+;(function(){var b=document.querySelector('.menubtn'),n=document.getElementById('sitenav');if(!b||!n)return;
+function set(o){b.setAttribute('aria-expanded',o?'true':'false');document.body.classList.toggle('menuopen',o)}
+b.addEventListener('click',function(){set(b.getAttribute('aria-expanded')!=='true')});
+n.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&b.getAttribute('aria-expanded')==='true'){set(false);b.focus()}});
+matchMedia('(min-width:901px)').addEventListener('change',function(m){if(m.matches)set(false)})})();
+'''
+wr('i18n.js',j)
 print('built',dst)
