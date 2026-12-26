@@ -144,14 +144,14 @@ ROWS=[('Training, Pläne, Auswertung, Ernährung und Coach','Ja','Ja'),
 ('Wo die Daten liegen','Im Speicher der App','Im Speicher des Browsers oder Symbols, getrennt'),
 ('Voraussetzung','Android 8 oder neuer','iOS 18.2 oder neuer')]
 V_EN.update({'Verlauf der Muskelmasse':'Muscle mass trend','Ja, mit Werten der Waage über Health Connect':'Yes, with scale values via Health Connect','Eingeschränkt, nur mit Werten aus einer Sicherung':'Limited, only with values from a backup','Mahlzeit per Foto erkennen':'Recognize meals from a photo','Ja, freiwillig, ab Werk aus':'Yes, optional, off by default',
-'Stand: Dezember 2026, Version 5.4.1. Die Liste wächst mit den Versionen, die Android-App bleibt der volle Umfang.':'As of December 2026, version 5.4.1. The list changes with new versions; the Android app remains the full scope.',
+'Stand: Dezember 2026, Version 5.5.0. Die Liste wächst mit den Versionen, die Android-App bleibt der volle Umfang.':'As of December 2026, version 5.5.0. The list changes with new versions; the Android app remains the full scope.',
 'Ja, über das Teilen-Blatt, gleiches Format':'Yes, via the share sheet, same format','Ja, in einen Ordner':'Yes, into a folder','Nur eine Erinnerung, gesichert wird von Hand':'Only a reminder, you back up by hand',
 'Gesundheitsdaten und Schritte':'Health data and steps','Nein, Gewicht und Körperfett trägst du von Hand ein':'No, you enter weight and body fat by hand',
 'Ton nur bei offener App, keine Mitteilung, keine Vibration':'Sound only while the app is open, no notification, no vibration',
 'Plan teilen und importieren':'Share and import a plan','Datei antippen genügt':'Tapping the file is enough','Ja, aber nur über „Importieren“ in der App':'Yes, but only via “Import” in the app',
 'Eigene Videos':'Own videos','Verweis auf die Datei':'Link to the file','Im Speicher des Browsers, nicht in der Sicherung':'In browser storage, not part of the backup',
 'Im Speicher des Browsers oder Symbols, getrennt':'In browser or icon storage, kept separate','Voraussetzung':'Requirement','Android 8 oder neuer':'Android 8 or newer','iOS 18.2 oder neuer':'iOS 18.2 or newer',
-'Stand: Dezember 2026, Version 5.4.1. Die Liste wächst mit den Versionen, die Android-App bleibt der volle Umfang.':'As of December 2026, web app 5.2.0. The list changes with new versions; the Android app remains the full scope.'})
+'Stand: Dezember 2026, Version 5.5.0. Die Liste wächst mit den Versionen, die Android-App bleibt der volle Umfang.':'As of December 2026, web app 5.2.0. The list changes with new versions; the Android app remains the full scope.'})
 V_EN['Ja, in einen Ordner']='Yes, into a folder'
 sup=rd('support.html')
 pre=sup[:sup.index('<main>')+6]
@@ -161,7 +161,7 @@ tbl=''.join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>' for a,b
 V_EN['Was die Android-App und die Web-App auf dem iPhone können: Funktionsvergleich von Stickpump.']='What the Android app and the web app on the iPhone can do: feature comparison of Stickpump.'
 page=(pre+'\n<h1>Android oder iPhone: was geht wo?</h1><p class="lead">Auf dem Android-Handy ist Stickpump eine richtige App. Auf dem iPhone läuft sie als Web-App im Browser und auf dem Home-Bildschirm. Sie sieht gleich aus und rechnet gleich. Was ein Browser nicht erlaubt, fehlt dort.</p>'
  '<div class="tw"><table class="cmp"><thead><tr><th scope="col">Funktion</th><th scope="col">Android</th><th scope="col">iPhone (Web-App)</th></tr></thead><tbody>'+tbl+'</tbody></table></div>'
- '<p>Stand: Dezember 2026, Version 5.4.1. Die Liste wächst mit den Versionen, die Android-App bleibt der volle Umfang.</p><p><a class="btn alt" href="installation.html">So installierst du Stickpump</a></p>\n'+post)
+ '<p>Stand: Dezember 2026, Version 5.5.0. Die Liste wächst mit den Versionen, die Android-App bleibt der volle Umfang.</p><p><a class="btn alt" href="installation.html">So installierst du Stickpump</a></p>\n'+post)
 wr('vergleich.html',page)
 # Hinweise
 def ins(f,fn):
