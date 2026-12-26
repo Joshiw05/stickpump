@@ -8,7 +8,7 @@ Die App gibt es auf Deutsch und Englisch (Auswahl im Onboarding und in den Einst
 
 ## Download
 <!-- latest-start -->
-**[Neueste Beta-APK 5.3.0 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 5.3.0 Beta vom 2026-12-25, signiert, Android 8 oder neuer)
+**[Neueste Beta-APK 5.4.0 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 5.4.0 Beta vom 2026-12-26, signiert, Android 8 oder neuer)
 <!-- latest-end -->
 
 Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases).
