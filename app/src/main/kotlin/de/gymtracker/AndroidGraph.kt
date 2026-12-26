@@ -3,6 +3,7 @@ package de.gymtracker
 import de.gymtracker.core.i18n.tr
 import android.content.Context
 import android.content.Intent
+import androidx.health.connect.client.HealthConnectClient
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -102,6 +103,15 @@ class AndroidGraph(private val context: Context) : AppGraph() {
 
         @Composable override fun BarcodeCamera(active: Boolean, onCode: suspend (String) -> Unit, denied: @Composable (openSettings: () -> Unit) -> Unit) =
             de.gymtracker.ui.nutrition.BarcodeCamera(active, onCode, denied)
+
+        override fun openHealthPermissions(): Boolean {
+            val manage = Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS")
+                .putExtra(Intent.EXTRA_PACKAGE_NAME, context.packageName)
+            val settings = Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)
+            return listOf(manage, settings).any { i ->
+                runCatching { context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+            }
+        }
 
         @Composable
         override fun rememberHealthPermissions(onResult: (Set<String>) -> Unit): (Set<String>) -> Unit {

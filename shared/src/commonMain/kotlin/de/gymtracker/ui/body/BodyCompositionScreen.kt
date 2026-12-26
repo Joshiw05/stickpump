@@ -94,7 +94,7 @@ fun BodyCompositionCard(onOpen: () -> Unit, viewModel: BodyCompositionViewModel 
             )
             Spacer(Modifier.height(12.dp))
             Button(onClick = { request(viewModel.permissions) }, modifier = Modifier.fillMaxWidth()) { Text(tr("Erlauben", "Allow")) }
-            NoticeText(notice, service)
+            NoticeText(notice, service, platform::openHealthPermissions)
         }
         return
     }
@@ -132,7 +132,7 @@ fun BodyCompositionCard(onOpen: () -> Unit, viewModel: BodyCompositionViewModel 
         }
         if (state.canConnect) {
             TextButton(onClick = { request(viewModel.permissions) }) { Text(tr("Weitere Werte erlauben", "Allow more values")) }
-            NoticeText(notice, service)
+            NoticeText(notice, service, platform::openHealthPermissions)
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(tr("*geschätzt", "*estimated"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
@@ -142,7 +142,7 @@ fun BodyCompositionCard(onOpen: () -> Unit, viewModel: BodyCompositionViewModel 
 }
 
 @Composable
-private fun NoticeText(notice: BodyCompositionViewModel.Notice?, service: String) {
+private fun NoticeText(notice: BodyCompositionViewModel.Notice?, service: String, openSettings: () -> Boolean) {
     val text = when (notice) {
         null -> return
         BodyCompositionViewModel.Notice.NO_VALUES -> tr(
@@ -155,6 +155,9 @@ private fun NoticeText(notice: BodyCompositionViewModel.Notice?, service: String
         )
     }
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp))
+    if (notice == BodyCompositionViewModel.Notice.BLOCKED) {
+        TextButton(onClick = { openSettings() }) { Text(tr("Freigaben öffnen", "Open permissions")) }
+    }
 }
 
 @Composable
