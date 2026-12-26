@@ -1110,3 +1110,9 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - `EnergyNeeds.withMacros`: Eiweiß 2,0 g/kg beim Aufbauen und Halten (vorher 1,8), beim Abnehmen weiter 2,2. Fett 30 % der Kalorien beim Aufbauen und Halten (vorher 25 %), beim Abnehmen 25 %. Kohlenhydrate bleiben der Rest (Beispiel 82 kg, 3.420 kcal: 492 → 434 g). BMI-30-Deckel und Mindestfett 0,6 g/kg unverändert, Kalorien und Coach-Leitplanken unberührt. Quellen in `docs/DATA_SOURCES.md`.
 - Gespeicherte Ziele bleiben unverändert: `withMacros` läuft nur bei `setUp` (Einrichtung/Zielwechsel) und im Coach bei einem Vorschlag mit geänderten Kalorien; bei „Alles passt“ und bei Ablehnung bleiben die gespeicherten Gramm (`NutritionRepository.finishCheckIn`).
 - Test: `EnergyNeedsTest` (neu: Aufbau/Halten/Abnehmen), versionCode 54.
+
+## Sicherungs-Erinnerung der Web-App 5.6.0 (26.12.2026)
+- `core/backup/BackupNag`: Stufen NONE/DUE/URGENT/UNPROTECTED (14 Tage oder nie ab 3 Trainings, `storage.persist()` verweigert), Zurückstellen um 24 h nur für DUE und UNPROTECTED. 10 Tests.
+- `AutoBackupStore`: `snoozedUntilMs`, `introSeen` (nicht Teil der Sicherung). `BackupService.prepare()` baut die ZIP vorab (`WebBackup`, gilt 5 Minuten), damit `navigator.share` den frischen Tipp nutzt. `onSaved` läuft nur nach erfolgreichem Teilen.
+- UI: `BackupReminderCard` mit drei Stufen, `BackupAfterWorkout` im Dialog nach dem Training, Punkt am Eintrag „Mehr“ (nur Training-Navigation, nicht in der Ernährungs-Navigation). Der Standard-Rhythmus der Web-App ist wöchentlich.
+- Geprüft in Chromium (390 px, Sicherung vom 20.12. eingelesen, `navigator.share` ersetzt): alle Stufen, Punkt, Abbruch (Karte bleibt), Erfolg, Zurückstellen, Dialog nach dem Training, nichts im Training. Nie auf einem iPhone. Android-Debug-Build gelaufen. versionCode 55.

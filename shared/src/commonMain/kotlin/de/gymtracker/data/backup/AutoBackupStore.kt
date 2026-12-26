@@ -15,6 +15,10 @@ data class AutoBackupConfig(
     val keep: Int = AutoBackupPlanner.DEFAULT_KEEP,
     val lastSuccessMs: Long? = null,
     val lastError: String? = null,
+    /** Nur Web: Bis dahin ruht die Erinnerung ([de.gymtracker.core.backup.BackupNag]). */
+    val snoozedUntilMs: Long? = null,
+    /** Nur Web: Der einmalige Hinweis nach dem ersten Training wurde gezeigt. */
+    val introSeen: Boolean = false,
 )
 
 /**
@@ -33,6 +37,8 @@ class AutoBackupStore(private val prefs: KeyValueStore) {
         keep = prefs.getInt(KEY_KEEP, AutoBackupPlanner.DEFAULT_KEEP).coerceIn(AutoBackupPlanner.KEEP_RANGE),
         lastSuccessMs = if (prefs.contains(KEY_LAST_OK)) prefs.getLong(KEY_LAST_OK, 0L) else null,
         lastError = prefs.getString(KEY_ERROR, null),
+        snoozedUntilMs = if (prefs.contains(KEY_SNOOZE)) prefs.getLong(KEY_SNOOZE, 0L) else null,
+        introSeen = prefs.getBoolean(KEY_INTRO, false),
     )
 
     private fun change(block: KeyValueStore.Editor.() -> Unit) {
@@ -50,7 +56,11 @@ class AutoBackupStore(private val prefs: KeyValueStore) {
 
     fun setKeep(keep: Int) = change { putInt(KEY_KEEP, keep.coerceIn(AutoBackupPlanner.KEEP_RANGE)) }
 
-    fun recordSuccess(nowMs: Long) = change { putLong(KEY_LAST_OK, nowMs); remove(KEY_ERROR) }
+    fun recordSuccess(nowMs: Long) = change { putLong(KEY_LAST_OK, nowMs); remove(KEY_ERROR); remove(KEY_SNOOZE) }
+
+    fun snooze(untilMs: Long) = change { putLong(KEY_SNOOZE, untilMs) }
+
+    fun markIntroSeen() = change { putBoolean(KEY_INTRO, true) }
 
     fun recordError(message: String) = change { putString(KEY_ERROR, message) }
 
@@ -62,5 +72,7 @@ class AutoBackupStore(private val prefs: KeyValueStore) {
         private const val KEY_KEEP = "keep"
         private const val KEY_LAST_OK = "lastSuccessMs"
         private const val KEY_ERROR = "lastError"
+        private const val KEY_SNOOZE = "snoozedUntilMs"
+        private const val KEY_INTRO = "introSeen"
     }
 }
