@@ -1087,3 +1087,10 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Web-App gegen Android 5.4.0 verglichen, Ergebnis in `docs/PWA.md` („Geprüft“). Zwei Fehler der Web-App behoben, versionCode 50.
 - `ExerciseSeeder`: Die Sprachmarke heißt auf Englisch jetzt `EN:<Version>:2`, damit bestehende englische Web-Apps die Geräte-Anleitungen einmal nachziehen.
 - Geprüft in Chromium, nicht auf einem iPhone.
+
+## „Erlauben“ ohne Sackgasse, 5.4.2 (26.12.2026)
+- Ursache (aus dem Code abgeleitet, nicht auf einem Gerät nachgestellt): Zeigt Android die Health-Connect-Anfrage nicht mehr, kehrt der Dialog sofort zurück und die Karten Körperzusammensetzung und Schritte blieben unverändert.
+- `PermissionRequest.wasBlocked` (`:core`, getestet) erkennt das (etwas fehlt, Antwort unter 0,6 s). `rememberHealthRequest` öffnet dann über `PlatformUi.openHealthPermissions` die Freigaben von Stickpump, Ersatz sind die Health-Connect-Einstellungen. Nur Android, auf iOS und im Web ohne Wirkung.
+- Körperkarte: Hinweis, wenn alles erlaubt ist, aber keine Waagenwerte da sind, oder wenn die Anfrage blockiert ist. versionCode 51.
+- Kompiliert (Android, iOS, Web), Unit-Tests grün. Nie auf einem Handy gelaufen.
+

@@ -207,7 +207,7 @@ fun HealthSection(vm: HealthViewModel = appViewModel()) {
     var confirmClear by remember { mutableStateOf(false) }
 
     val writeWorkouts by vm.writeWorkouts.collectAsState()
-    val launcher = platform.rememberHealthPermissions { granted ->
+    val launcher = rememberHealthRequest { granted ->
         vm.onPermissionsResult(granted)
     }
     val writeLauncher = platform.rememberHealthPermissions { granted ->
