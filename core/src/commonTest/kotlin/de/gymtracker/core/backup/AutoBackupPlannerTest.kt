@@ -51,6 +51,16 @@ class AutoBackupPlannerTest {
         assertEquals(listOf(old), AutoBackupPlanner.filesToDelete(listOf(old, new), keep = 1))
     }
 
+    @Test fun manualBackupsAreRestorableButNeverRotated() {
+        val manual = "Stickpump-Sicherung-2026-12-26 (1).zip"
+        val auto = "stickpump-auto-20261225-080000.zip"
+        assertTrue(AutoBackupPlanner.isManualBackup(manual))
+        assertTrue(AutoBackupPlanner.isManualBackup("GymTracker-Sicherung-2026-12-01.zip"))
+        assertFalse(AutoBackupPlanner.isManualBackup("Sicherung.zip"))
+        assertEquals(listOf(manual, auto), AutoBackupPlanner.restorableNewestFirst(listOf(auto, manual, "foto.jpg")))
+        assertTrue(AutoBackupPlanner.filesToDelete(listOf(manual, auto), keep = 1).isEmpty())
+    }
+
     @Test fun dueRules() {
         val day = 24L * 3_600_000
         assertTrue(AutoBackupPlanner.isDue(null, 1_000, BackupInterval.DAILY))

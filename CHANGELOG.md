@@ -9,6 +9,7 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 ## Unveröffentlicht
 
 Geändert:
+- **Einrichtung „Schon mal benutzt?“:** Beim Wiederherstellen aus einem Ordner werden jetzt auch von Hand erstellte Sicherungen („Stickpump-Sicherung-…zip“) gefunden, nicht nur die automatischen. Das Aufräumen alter Sicherungen fasst sie weiterhin nie an.
 - **Wadenheben:** Neue Animationen für Gym80 Sygnum 3018 (stehend) und das neue Gerät Hoist RPL-5363 Seated Calf Raise (sitzend), beide auf den Zehenspitzen und einbeinig wählbar. Entfernt: Balance Board, Calf Raise On A Dumbbell, Calf Raises - With Bands, Donkey Calf Raises, Rocking Standing Calf Raise, Standing Barbell Calf Raise, Standing Dumbbell Calf Raise, Calf-Machine Shoulder Shrug, Calf Press, Standing Calf Raises (bereits genutzte bleiben erhalten). Programmvorlagen nutzen jetzt Wadenheben sitzend.
 
 ## 5.3.0 Beta (2026-12-25)

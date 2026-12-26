@@ -67,9 +67,10 @@ class AutoBackupRunner(
         listBackups(store.current.folderUri ?: throw BackupException(tr("Kein Sicherungsordner gewählt.", "No backup folder selected.")))
 
     /** Wie [listBackups], aber für ein Ziel, das (noch) nicht eingerichtet ist, z. B. beim Wiederherstellen im Onboarding. */
-    suspend fun listBackups(uri: String): List<FolderEntry> {
-        val byName = folderOf(uri).list().filter { AutoBackupPlanner.isAutoBackup(it.name) }.associateBy { it.name }
-        return AutoBackupPlanner.newestFirst(byName.keys.toList()).mapNotNull { byName[it] }
+    suspend fun listBackups(uri: String, includeManual: Boolean = false): List<FolderEntry> {
+        val byName = folderOf(uri).list().filter { AutoBackupPlanner.isAutoBackup(it.name) || (includeManual && AutoBackupPlanner.isManualBackup(it.name)) }.associateBy { it.name }
+        val names = byName.keys.toList()
+        return (if (includeManual) AutoBackupPlanner.restorableNewestFirst(names) else AutoBackupPlanner.newestFirst(names)).mapNotNull { byName[it] }
     }
 
     /** Stellt aus einer Sicherung im Ordner wieder her (strenge Prüfung und before-restore.zip im [BackupService]). */
