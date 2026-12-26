@@ -64,9 +64,9 @@ class AutoBackupViewModel(
         ui.value = AutoBackupUi.Working
         viewModelScope.launch {
             ui.value = try {
-                val newest = runner.listBackups(target).firstOrNull()
+                val newest = runner.listBackups(target, includeManual = true).firstOrNull()
                 if (newest == null) {
-                    AutoBackupUi.Message(tr("Keine Sicherung gefunden", "No backup found"), tr("In „$label“ liegt keine automatische Sicherung von Stickpump. Du kannst die Einrichtung normal fortsetzen.", "“$label” contains no automatic Stickpump backup. You can continue the setup as usual."))
+                    AutoBackupUi.Message(tr("Keine Sicherung gefunden", "No backup found"), tr("In „$label“ liegt keine Sicherung von Stickpump. Du kannst die Einrichtung normal fortsetzen.", "“$label” contains no Stickpump backup. You can continue the setup as usual."))
                 } else {
                     AutoBackupUi.LatestFound(target, label, newest)
                 }

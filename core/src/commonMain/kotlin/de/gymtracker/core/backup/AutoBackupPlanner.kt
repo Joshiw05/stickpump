@@ -32,6 +32,9 @@ object AutoBackupPlanner {
     }
     private val NAME = Regex("^(?:" + Regex.escape(PREFIX) + "|" + Regex.escape(LEGACY_PREFIX) + ")(\\d{8}-\\d{6})" + Regex.escape(EXTENSION) + "$")
 
+    /** Von Hand erstellte Sicherung („Stickpump-Sicherung-2026-12-26.zip“, auch „GymTracker-…“ und Zusätze wie „ (1)“). Nur zum Wiederherstellen, nie zum Aufräumen. */
+    private val MANUAL = Regex("^(?:stickpump|gymtracker)-sicherung-(\\d{4})-(\\d{2})-(\\d{2}).*" + Regex.escape(EXTENSION) + "$", RegexOption.IGNORE_CASE)
+
     fun fileName(time: LocalDateTime): String = PREFIX + STAMP.format(time) + EXTENSION
 
     fun isAutoBackup(name: String): Boolean = NAME.matches(name)
@@ -44,6 +47,16 @@ object AutoBackupPlanner {
         names.filter(::isAutoBackup).sortedByDescending(::stampOf)
 
     private fun stampOf(name: String): String = NAME.find(name)?.groupValues?.get(1).orEmpty()
+
+    fun isManualBackup(name: String): Boolean = MANUAL.matches(name)
+
+    /** Automatische und von Hand erstellte Sicherungen, neueste zuerst (von Hand: Tag ohne Uhrzeit). Für die Wiederherstellung im Onboarding. */
+    fun restorableNewestFirst(names: List<String>): List<String> =
+        names.filter { isAutoBackup(it) || isManualBackup(it) }.sortedByDescending(::restoreKey)
+
+    private fun restoreKey(name: String): String =
+        NAME.find(name)?.groupValues?.get(1)
+            ?: MANUAL.find(name)?.groupValues?.let { it[1] + it[2] + it[3] + "-000000" }.orEmpty()
 
     /** Namen, die nach dem Behalten der [keep] neuesten gelöscht werden. Fremde Dateien nie. */
     fun filesToDelete(names: List<String>, keep: Int): List<String> =
