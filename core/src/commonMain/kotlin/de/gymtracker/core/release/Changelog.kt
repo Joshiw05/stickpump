@@ -30,6 +30,9 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.4.2", listOf(
+            tr("Android: „Erlauben“ bei Körperzusammensetzung und Schritten öffnet die Freigaben in Health Connect, wenn Android die Anfrage nicht mehr zeigt", "Android: \"Allow\" for body composition and steps opens the permissions in Health Connect when Android no longer shows the request"),
+        )),
         ReleaseNote("5.4.1", listOf(
             tr("Web-App: friert nicht mehr ein, wenn man markierten Text überschreibt", "Web app: no longer freezes when you type over selected text"),
             tr("Web-App: Anleitungen der Geräte sind auf Englisch auch wirklich englisch", "Web app: machine instructions are now in English when the app is"),

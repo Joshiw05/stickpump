@@ -6,6 +6,11 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.4.2 Beta (2026-12-26)
+
+Behoben (Android):
+- **„Erlauben“ auf dem Dashboard:** Die Knöpfe „Erlauben“ bei Körperzusammensetzung und Schritte taten nichts, wenn Android die Health-Connect-Anfrage nicht mehr zeigt (zum Beispiel nach zweimaligem Ablehnen in der Einrichtung). Dann öffnet der Knopf jetzt die Freigaben von Stickpump in Health Connect. Bei Körperzusammensetzung erklärt zusätzlich ein Hinweis, wenn schon alles erlaubt ist, die Waage aber keine Werte liefert. Dasselbe gilt für „Verbinden“ in den Einstellungen. Noch nicht auf einem Handy bestätigt.
+
 ## 5.4.1 Beta (2026-12-26)
 
 Nur die Web-App ändert sich, die Android-App ist gleich geblieben.
