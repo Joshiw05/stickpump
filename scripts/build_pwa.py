@@ -34,7 +34,12 @@ def copy(source: Path, target: str):
     shutil.copyfile(source, OUT / target)
 
 
-for name in re.findall(r'"(.+?)"', names):
+names = re.findall(r'"(.+?)"', names)
+# Der gemeinsame Code übergeht fehlende Übersetzungen still, deshalb fällt eine vergessene Datei nur hier auf.
+missing = {f.name for f in ASSETS.glob("*.json")} - set(names)
+if missing:
+    sys.exit(f"In WEB_ASSETS fehlen: {', '.join(sorted(missing))}")
+for name in names:
     copy(ASSETS / name, f"data/{name}")
 for icon in (ROOT / "web/icons").iterdir():
     copy(icon, f"icons/{icon.name}")

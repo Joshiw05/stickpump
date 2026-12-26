@@ -7,7 +7,7 @@ import org.w3c.dom.get
 /** Dateien aus `app/src/main/assets`, vor dem Start geladen, weil der gemeinsame Code sie sofort braucht. */
 internal val WEB_ASSETS = listOf(
     "bodymap.json", "bodymap_female.json", "exercise_instructions_de.json", "exercise_names_de.json", "exercises.json",
-    "machines.json", "strength_standards.json",
+    "machine_instructions_en.json", "machines.json", "strength_standards.json",
 )
 
 internal fun bundledAssets() = AssetSource { name -> checkNotNull(stickpump.asset(name)) { "$name fehlt." } }

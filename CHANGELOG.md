@@ -6,6 +6,14 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.4.1 Beta (2026-12-26)
+
+Nur die Web-App ändert sich, die Android-App ist gleich geblieben.
+
+Behoben:
+- **Web-App:** Die App konnte einfrieren, wenn man markierten Text überschrieb, zum Beispiel in der Übungssuche.
+- **Web-App auf Englisch:** Die Anleitungen der Geräte erscheinen jetzt auf Englisch, bisher blieben sie deutsch.
+
 ## 5.4.0 Beta (2026-12-26)
 
 Neu:
