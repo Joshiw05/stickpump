@@ -6,6 +6,11 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.5.1 Beta (2026-12-26)
+
+Geändert (Android und Web-App):
+- **Makro-Ziele:** Beim Aufbauen und Halten rechnet die App jetzt mit 2,0 statt 1,8 g Eiweiß je kg Körpergewicht und 30 statt 25 % Fett. Dadurch sinken die Kohlenhydrate. Beispiel bei 82 kg und 3.420 kcal: Eiweiß 149 → 165 g, Fett 95 → 114 g, Kohlenhydrate 492 → 434 g. Beim Abnehmen bleibt es bei 2,2 g Eiweiß je kg und 25 % Fett. Grundlage sind Meta-Analysen und Übersichtsarbeiten, siehe `docs/DATA_SOURCES.md`. Bereits gespeicherte Ziele ändern sich nicht von selbst: Die neuen Werte gelten erst bei einer neuen Einrichtung, einem Zielwechsel oder wenn du im Coach einen Vorschlag mit geänderten Kalorien bestätigst. Bleibt der Check-in bei „Alles passt“ oder lehnst du ab, bleiben die alten Gramm-Werte.
+
 ## 5.5.0 Beta (2026-12-26)
 
 Neu:
