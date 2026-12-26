@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.4.1", listOf(
+            tr("Web-App: friert nicht mehr ein, wenn man markierten Text überschreibt", "Web app: no longer freezes when you type over selected text"),
+            tr("Web-App: Anleitungen der Geräte sind auf Englisch auch wirklich englisch", "Web app: machine instructions are now in English when the app is"),
+        )),
         ReleaseNote("5.4.0", listOf(
             tr("Android: Mahlzeiten per Foto eintragen. Läuft auf dem Handy und ist ab Werk aus: Einstellungen der Ernährung > Foto-Erkennung", "Android: log meals by photo. Runs on your phone and is off by default: nutrition settings > Photo recognition"),
             tr("Einrichtung: Wiederherstellen aus einem Ordner findet auch von Hand erstellte Sicherungen", "Setup: restoring from a folder also finds backups you created by hand"),

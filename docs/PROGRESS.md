@@ -1082,3 +1082,8 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Zusätzlich zur Vorschau: gemerkte eigene Auswahl je Name (gekennzeichnet und löschbar), nicht gefundene Zeilen lassen sich antippen und suchen, angefangene Downloads fortsetzen oder löschen.
 - Auf dem Xiaomi 14T getestet (Rückmeldung: funktioniert gut). Der Cache von 2,5 GB ist nötig (Messung in `docs/FOTO-TEST.md`), die App nennt jetzt den ganzen Platzbedarf von rund 6 GB und prüft den freien Speicher.
 - Release 5.4.0 (versionCode 49) nach Freigabe von Joshua, samt neuer Wadenheben-Animationen. Fassung mit Platzangabe und Speicherprüfung nie auf einem Handy gelaufen, nur die davor.
+
+## Web-App auf Vollständigkeit geprüft, 5.4.1 (26.12.2026)
+- Web-App gegen Android 5.4.0 verglichen, Ergebnis in `docs/PWA.md` („Geprüft“). Zwei Fehler der Web-App behoben, versionCode 50.
+- `ExerciseSeeder`: Die Sprachmarke heißt auf Englisch jetzt `EN:<Version>:2`, damit bestehende englische Web-Apps die Geräte-Anleitungen einmal nachziehen.
+- Geprüft in Chromium, nicht auf einem iPhone.
