@@ -6,6 +6,11 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## Unveröffentlicht
+
+Geändert:
+- **Trainingskalender:** Hat jetzt wie die anderen Unterfenster oben links einen Zurückpfeil mit Titel in der Kopfleiste (Android und Web-App).
+
 ## 5.4.1 Beta (2026-12-26)
 
 Nur die Web-App ändert sich, die Android-App ist gleich geblieben.
