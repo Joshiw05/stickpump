@@ -28,6 +28,7 @@ wearRemote = "1.2.0"
 healthServices = "1.1.0"
 
 [libraries]
+litertlm-android = { module = "com.google.ai.edge.litertlm:litertlm-android", version = "0.21.0" }
 androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }

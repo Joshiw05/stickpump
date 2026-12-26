@@ -74,6 +74,8 @@ val LICENSE_ENTRIES = listOf(
     LicenseEntry("Google Play services Wearable", "Android Software Development Kit License", "Abgleich zwischen Handy und Uhr-App.", "developer.android.com/training/wearables/data/overview"),
     LicenseEntry("kotlinx-datetime 0.8.0", "Apache License 2.0", "Datum und Zeit.", "github.com/Kotlin/kotlinx-datetime"),
     LicenseEntry("ZXing (core 3.5.3)", "Apache License 2.0", "Erkennt Barcodes im Kamerabild, vollständig auf dem Gerät.", "github.com/zxing/zxing"),
+    LicenseEntry("LiteRT-LM (0.21.0) und LiteRT", "Apache License 2.0, © Google LLC", "Führt unter Android das Modell der Foto-Erkennung auf dem Gerät aus.", "github.com/google-ai-edge/LiteRT-LM"),
+    LicenseEntry("Gemma 4 E4B", "Apache License 2.0, © Google LLC", "Modell der Foto-Erkennung. Nicht Teil der App, wird erst auf Wunsch geladen.", "huggingface.co/litert-community/gemma-4-E4B-it-litert-lm"),
     LicenseEntry("Compose Multiplatform", "Apache License 2.0", "Gemeinsame Oberfläche für Android, iOS und die Web-App.", "jetbrains.com/compose-multiplatform"),
     LicenseEntry("SQLite Wasm", "SQLite gemeinfrei, Paket Apache License 2.0", "Datenbank der Web-App.", "sqlite.org/wasm"),
     LicenseEntry("zxing-wasm mit zxing-cpp", "MIT, © 2023 Ze-Zheng Wu; zxing-cpp Apache License 2.0", "Erkennt Barcodes in der Web-App, vollständig auf dem Gerät.", "github.com/Sec-ant/zxing-wasm"),

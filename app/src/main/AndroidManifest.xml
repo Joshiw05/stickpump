@@ -13,6 +13,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Nur für den Download des Modells der Foto-Erkennung, den der Nutzer in den Einstellungen startet. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Health Connect: Körpergewicht und Körperfett lesen, beendete Trainings schreiben (nur mit Schalter) -->
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
     <!-- Daten älter als 30 Tage lesen (Health Connect verlangt dafür eine eigene Freigabe). -->
@@ -109,6 +113,11 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="rest_timer" />
         </service>
+
+        <service
+            android:name=".data.photo.ModelDownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <!-- Eingaben der Uhr-App. Nur Google Play-Dienste liefern hier Daten ab, und nur von Apps mit gleicher Signatur. -->
         <service

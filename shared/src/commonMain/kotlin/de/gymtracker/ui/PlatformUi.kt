@@ -3,6 +3,7 @@ package de.gymtracker.ui
 import androidx.compose.runtime.Composable
 import de.gymtracker.data.nutrition.JsonPoster
 import de.gymtracker.data.update.Updater
+import de.gymtracker.ui.nutrition.MealPhotoReader
 import de.gymtracker.ui.settings.AutoBackupViewModel
 
 /**
@@ -27,6 +28,9 @@ interface PlatformUi {
 
     /** Gibt es eine Kamera für den Barcode-Scan? */
     val canScan: Boolean
+
+    /** Foto-Erkennung mit einem Modell auf dem Gerät. Null, wo sie nicht läuft (Web-App, iOS, ältere 32-Bit-Handys). */
+    val mealPhotos: MealPhotoReader? get() = null
 
     /** Gibt es einen Gesundheitsdienst? Nur in der Web-App nicht, dort entfallen die Seiten dazu. */
     val hasHealth: Boolean get() = true

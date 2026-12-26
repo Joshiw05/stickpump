@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.NewReleases
+import androidx.compose.material.icons.filled.PhotoCamera
 import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -66,6 +67,7 @@ fun SettingsScreen(
     onOpenVersion: () -> Unit = {},
     onOpenNutrition: () -> Unit = {},
     onOpenCustomFoods: () -> Unit = {},
+    onOpenPhotos: () -> Unit = {},
     onOpenSupport: () -> Unit = {},
     onOpenDeveloper: () -> Unit = {},
     viewModel: SettingsViewModel = appViewModel(),
@@ -113,6 +115,11 @@ fun SettingsScreen(
                 },
                 onOpenCustomFoods,
             )
+            platform.mealPhotos?.let { reader ->
+                val photosOn by LocalAppGraph.current.mealPhotoStore.enabled.collectAsState()
+                val model by reader.model.collectAsState()
+                SettingsEntry(Icons.Filled.PhotoCamera, tr("Foto-Erkennung", "Photo recognition"), photoSummary(photosOn, model), onOpenPhotos)
+            }
 
         }
 
@@ -248,6 +255,7 @@ fun SettingsHub(nav: androidx.navigation.NavController, area: AppPart) {
         onOpenDeveloper = { nav.navigate("settings/developer") },
         onOpenNutrition = { nav.navigate("settings/nutrition") },
         onOpenCustomFoods = { nav.navigate("settings/foods") },
+        onOpenPhotos = { nav.navigate("settings/photos") },
         onOpenSupport = { nav.navigate("settings/support") },
     )
 }
@@ -262,6 +270,7 @@ fun androidx.navigation.NavGraphBuilder.sharedSettingsRoutes(nav: androidx.navig
         de.gymtracker.ui.nutrition.NutritionSetupScreen(onCancel = back, onDone = back)
     }
     composable("settings/foods") { CustomFoodsScreen(onBack = back) }
+    composable("settings/photos") { MealPhotoSettingsScreen(onBack = back) }
     composable("settings/version") { VersionScreen(onBack = back) }
     composable("settings/developer") { DeveloperOptionsScreen(onBack = back) }
     composable("settings/support") { SupportScreen(onBack = back) }

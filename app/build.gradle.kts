@@ -14,8 +14,8 @@ android {
         applicationId = "de.stickpump.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 48
-        versionName = "5.3.0-beta"
+        versionCode = 49
+        versionName = "5.4.0-beta"
     }
 
     // Signaturschlüssel liegen bewusst NICHT im Repository. Pfad zur Datei mit storeFile, storePassword,
@@ -52,6 +52,13 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
         }
+        // Wie "fast", aber mit eigener App-ID: läuft als "Stickpump Test" neben der normalen App, mit eigenen Daten.
+        create("phototest") {
+            initWith(getByName("fast"))
+            applicationIdSuffix = ".phototest"
+            versionNameSuffix = "-test"
+            matchingFallbacks += listOf("release")
+        }
     }
 
     compileOptions {
@@ -70,6 +77,14 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    packaging {
+        jniLibs {
+            // Die Foto-Erkennung läuft nur auf 64-Bit-ARM und nur auf dem Prozessor. Alles andere würde die APK um rund 45 MB vergrößern.
+            listOf("armeabi-v7a", "x86", "x86_64").forEach { excludes += listOf("lib/$it/libLiteRt*.so", "lib/$it/liblitert*.so") }
+            excludes += "lib/arm64-v8a/libLiteRtClGlAccelerator.so"
+        }
     }
 }
 
@@ -108,6 +123,8 @@ dependencies {
     implementation(libs.camera.camera2)
     implementation(libs.camera.view)
     implementation(libs.zxing.core)
+    // Foto-Erkennung: führt das Modell auf dem Gerät aus.
+    implementation(libs.litertlm.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
