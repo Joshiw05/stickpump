@@ -36,13 +36,28 @@ internal class WebBackup(
     private val onSaved: () -> Unit,
 ) : BackupService {
 
+    /** Vorab gebaute Datei samt Zeitstempel und Zeitpunkt, siehe [prepare]. */
+    private class Prepared(val stamp: String, val zip: JsBytes, val atMs: Long)
+    private var prepared: Prepared? = null
+
+    override suspend fun prepare() {
+        val stamp = Clock.System.now()
+        prepared = Prepared(stamp.toString(), zip(stamp.toString()), stamp.toEpochMilliseconds())
+    }
+
     override suspend fun export(target: PickedFile): BackupInfo? {
-        val stamp = Clock.System.now().toString()
-        val zip = zip(stamp)
+        val now = Clock.System.now()
+        val ready = prepared?.takeIf { now.toEpochMilliseconds() - it.atMs < PREPARED_MS }
+        prepared = null // jede Datei nur einmal: Der Speicher soll frei werden, und ein zweiter Versuch bekommt den neuen Stand
+        val stamp = ready?.stamp ?: now.toString()
+        val zip = ready?.zip ?: zip(stamp)
+        // Erst nach erfolgreichem Teilen gilt die Sicherung als gemacht. Bei Abbruch bleibt die Erinnerung stehen.
         if (!stickpump.saveBackup((target as ExportFile).name, zip).await<JsBoolean>().toBoolean()) return null
         onSaved()
         return BackupInfo(stamp, appVersion, stickpump.size(zip).toLong())
     }
+
+    private companion object { const val PREPARED_MS = 5 * 60_000L }
 
     private suspend fun zip(stamp: String): JsBytes {
         db.programDao().programCount() // öffnet die Datenbank, falls das noch niemand getan hat

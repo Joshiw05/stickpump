@@ -2,6 +2,7 @@ package de.gymtracker.ui.nav
 
 import de.gymtracker.core.i18n.tr
 
+import de.gymtracker.LocalAppGraph
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
@@ -32,6 +33,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import de.gymtracker.core.backup.BackupNag
+import de.gymtracker.ui.settings.rememberBackupNagLevel
 import de.gymtracker.ui.common.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -115,6 +120,8 @@ fun AppNav() {
     val training: TrainingViewModel = appViewModel()
     val running by training.running.collectAsState()
     val nextDay by training.nextDay.collectAsState()
+    val history by training.history.collectAsState()
+    val backupLevel = rememberBackupNagLevel(LocalAppGraph.current.backupReminder, history.size)
     val inWorkout = currentDestination?.route == "today/workout"
     var showStart by remember { mutableStateOf(false) }
 
@@ -192,10 +199,14 @@ fun AppNav() {
                     @Composable
                     fun item(i: BarItem) {
                         val route = currentDestination?.route.orEmpty()
+                        val dot = i.destination == TopLevelDestination.MORE && BackupNag.showsDot(backupLevel)
                         NavigationBarItem(
                             selected = i.activeRoots.any { route == it || route.startsWith("$it/") },
                             onClick = { go(i.destination.route) },
-                            icon = { Icon(i.destination.icon, contentDescription = null) },
+                            icon = {
+                                if (dot) BadgedBox(badge = { Badge() }) { Icon(i.destination.icon, contentDescription = null) }
+                                else Icon(i.destination.icon, contentDescription = null)
+                            },
                             label = { Text(stringResource(i.destination.label), maxLines = 1) },
                         )
                     }

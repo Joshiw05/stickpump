@@ -14,6 +14,12 @@ interface BackupService {
     suspend fun export(target: PickedFile): BackupInfo?
     suspend fun restore(source: PickedFile): BackupInfo
 
+    /**
+     * Nur Web: Baut die Datei vorab, damit der nächste [export] sofort das Teilen-Blatt öffnet. Safari verlangt dafür, dass der
+     * Tipp des Nutzers noch frisch ist. Die vorbereitete Datei gilt wenige Minuten.
+     */
+    suspend fun prepare() = Unit
+
     /** Nach [restore] nötig, damit alle Speicher frisch geladen werden. */
     fun restartApp()
 

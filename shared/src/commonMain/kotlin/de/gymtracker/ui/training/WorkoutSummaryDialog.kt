@@ -64,6 +64,7 @@ fun WorkoutSummaryDialog(summary: WorkoutSummary, unit: WeightUnit, onDone: () -
                         SummaryRow(tr("Bewegtes Gewicht", "Weight moved"), unit.formatTonnage(summary.tonnageKg))
                         if (summary.cardioCount > 0) SummaryRow(tr("Cardio", "Cardio"), summary.cardioCount.toString())
                     }
+                    graph.backupReminder?.let { de.gymtracker.ui.settings.BackupAfterWorkout(it) }
                     if (comparison != null) {
                         Spacer(Modifier.height(10.dp))
                         Text(
