@@ -126,3 +126,11 @@ main>p:has(>.btn){display:flex;flex-wrap:wrap;align-items:center;gap:var(--space
  .js header nav a{padding:var(--space-md) 0;font-size:var(--text-lg);border-top:var(--rule-hair) solid var(--color-rule)}
 }
 @media (max-width:360px){.js .brand span{font-size:var(--text-lg)}.js .menubtn,.js .lang{padding-inline:var(--space-xs)}.js header{gap:var(--space-xs)}}
+
+.dlc{margin:var(--space-xl) 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-sm);color:var(--color-ink-2);font-size:var(--text-lg)}
+.dlc strong{font-size:clamp(2.5rem,5vw,4rem);line-height:1;color:var(--color-accent);font-weight:700;letter-spacing:-.03em}
+.dlc[hidden],.dln[hidden]{display:none}
+.dln{margin-top:var(--space-xs)}
+.buy .dlc{margin:var(--space-2xl) 0 0}
+.buy .dln{margin:var(--space-xs) 0 0;color:var(--color-muted);font-size:var(--text-sm);max-width:46ch}
+.buy .dlc[hidden],.buy .dln[hidden]{display:none}
