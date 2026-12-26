@@ -28,8 +28,13 @@ class ModelFiles private constructor(context: Context) {
         const val SIZE = 3_486_040_064L
         const val SIZE_MB = SIZE / 1_000_000
         const val SHA256 = "5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d"
-        /** Bleibt neben dem Modell frei, unter anderem für dessen Zwischenspeicher beim ersten Start. */
-        const val SPARE_BYTES = 1_000_000_000L
+        /**
+         * Zwischenspeicher der Laufzeit, entsteht beim ersten Scan: die Gewichte in der Anordnung, mit der der Prozessor rechnet (gemessen 2,48 GB).
+         * Er wird direkt von der Platte eingeblendet. Ohne ihn lägen rund 7 GB mehr im Arbeitsspeicher (docs/FOTO-TEST.md), darum bleibt er an.
+         */
+        const val CACHE_BYTES = 2_500_000_000L
+        /** Muss neben dem Modell frei sein: der Zwischenspeicher und etwas Luft. */
+        const val SPARE_BYTES = CACHE_BYTES + 500_000_000L
 
         @Volatile private var instance: ModelFiles? = null
         fun of(context: Context): ModelFiles = instance ?: synchronized(this) { instance ?: ModelFiles(context.applicationContext).also { instance = it } }

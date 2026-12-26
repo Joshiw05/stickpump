@@ -1080,4 +1080,5 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Ab Werk aus (`MealPhotoStore`). Eigener Eintrag „Foto-Erkennung“ in den Einstellungen der Ernährung. Modell 3,5 GB, Download im Vordergrunddienst mit Fortsetzen, Prüfung von Größe und SHA-256, liegt in `noBackupFilesDir`.
 - Nur 64-Bit-ARM. Bei wenig Arbeitsspeicher (unter 7 GB gemeldet) warnt die Einstellung. In der Web-App entfällt die Funktion.
 - Zusätzlich zur Vorschau: gemerkte eigene Auswahl je Name (gekennzeichnet und löschbar), nicht gefundene Zeilen lassen sich antippen und suchen, angefangene Downloads fortsetzen oder löschen.
-- Offen: Lauf dieser Fassung auf einem Handy (R8, Kamera, Download), Version und Release, README-Screenshots.
+- Auf dem Xiaomi 14T getestet (Rückmeldung: funktioniert gut). Der Cache von 2,5 GB ist nötig (Messung in `docs/FOTO-TEST.md`), die App nennt jetzt den ganzen Platzbedarf von rund 6 GB und prüft den freien Speicher.
+- Offen: Version und Release, README-Screenshots.

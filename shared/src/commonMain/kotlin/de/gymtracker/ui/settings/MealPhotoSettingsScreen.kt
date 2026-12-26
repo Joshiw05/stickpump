@@ -81,7 +81,7 @@ fun MealPhotoSettingsContent(
 private fun ModelCard(model: PhotoModel, onDownload: () -> Unit, onCancel: () -> Unit, onDelete: () -> Unit) = when (model) {
     is PhotoModel.Missing -> SettingsCard(
         tr("Modell laden", "Download model"),
-        tr("Einmalig 3,5 GB von huggingface.co, am besten im WLAN. Der Download läuft bei gesperrtem Display weiter.", "3.5 GB once from huggingface.co, best over Wi-Fi. The download continues while the screen is locked."),
+        tr("Einmalig 3,5 GB von huggingface.co, am besten im WLAN. Nach dem ersten Scan belegt die Foto-Erkennung rund 6 GB. Der Download läuft bei gesperrtem Display weiter.", "3.5 GB once from huggingface.co, best over Wi-Fi. After the first scan, photo recognition uses about 6 GB. The download continues while the screen is locked."),
     ) {
         model.problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(onClick = onDownload, modifier = Modifier.fillMaxWidth()) { Text(if (model.partial) tr("Download fortsetzen", "Resume download") else tr("Jetzt laden", "Download now")) }
@@ -98,7 +98,7 @@ private fun ModelCard(model: PhotoModel, onDownload: () -> Unit, onCancel: () ->
     }
     PhotoModel.Ready -> SettingsCard(
         tr("Modell geladen", "Model downloaded"),
-        tr("Belegt 3,5 GB. Beim nächsten Eintragen findest du die Kamera neben dem Barcode-Scan.", "Uses 3.5 GB. When you log food, the camera is next to the barcode scan."),
+        tr("Belegt rund 6 GB: 3,5 GB Modell und nach dem ersten Scan 2,5 GB Cache, der Arbeitsspeicher und Wartezeit spart. Löschen entfernt beides. Beim nächsten Eintragen findest du die Kamera neben dem Barcode-Scan.", "Uses about 6 GB: 3.5 GB model and, after the first scan, 2.5 GB cache that saves memory and waiting time. Deleting removes both. When you log food, the camera is next to the barcode scan."),
     ) {
         FilledTonalButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) { Text(tr("Modell löschen", "Delete model")) }
     }

@@ -62,6 +62,7 @@ class AndroidMealPhotoReader(private val context: Context) : MealPhotoReader {
     /** Schützt [engine]: Öffnen, Rechnen und Schließen nie gleichzeitig. */
     private val lock = Mutex()
     private var engine: Engine? = null
+    private val cache = File(context.cacheDir, ENGINE_CACHE)
     private val state = context.getSharedPreferences("photo_engine", Context.MODE_PRIVATE)
 
     override val model: StateFlow<PhotoModel> get() = files.model
@@ -80,7 +81,8 @@ class AndroidMealPhotoReader(private val context: Context) : MealPhotoReader {
                 closeEngine()
                 files.file.delete()
                 files.partial.delete()
-                File(context.cacheDir, ENGINE_CACHE).deleteRecursively()
+                cache.deleteRecursively()
+                deleteOldCache()
                 files.refresh()
             }
         }
@@ -88,6 +90,11 @@ class AndroidMealPhotoReader(private val context: Context) : MealPhotoReader {
 
     override fun release() {
         scope.launch { lock.withLock { closeEngine() } }
+    }
+
+    /** Die erste Test-App legte ihren Zwischenspeicher direkt in den Cache-Ordner. */
+    private fun deleteOldCache() {
+        context.cacheDir.listFiles { f -> f.name.endsWith(".xnnpack_cache") }.orEmpty().forEach { it.delete() }
     }
 
     private fun closeEngine() {
@@ -138,7 +145,13 @@ class AndroidMealPhotoReader(private val context: Context) : MealPhotoReader {
      * steht [FAST_PENDING] beim nächsten Mal noch und das Modell läuft dauerhaft ohne diese Beschleunigung.
      */
     private fun openEngine(): Engine {
-        val cache = File(context.cacheDir, ENGINE_CACHE).apply { mkdirs() }
+        cache.mkdirs()
+        deleteOldCache()
+        // Android darf den Zwischenspeicher bei Platzmangel leeren, dann entsteht er hier neu.
+        val used = cache.listFiles().orEmpty().sumOf { it.length() }
+        check(used + cache.usableSpace >= ModelFiles.CACHE_BYTES) {
+            tr("Es ist zu wenig Speicher frei. Die Auswertung braucht rund 2,5 GB Zwischenspeicher.", "There is not enough free storage. The analysis needs about 2.5 GB of cache.")
+        }
         fun open(fast: Boolean) = Engine(
             EngineConfig(
                 modelPath = files.file.absolutePath, backend = Backend.CPU(), visionBackend = Backend.CPU(), cacheDir = cache.absolutePath,

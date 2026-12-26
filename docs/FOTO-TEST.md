@@ -57,7 +57,18 @@ Optimierungssatz (16 Handyfotos, 8 Kantinenteller), verglichen mit dem jetzigen 
 Unterschiede von wenigen Punkten liegen bei 16 Fotos im Bereich des Zufalls.
 Speculative Decoding (MTP) lieferte auf 6 von 6 Fotos dieselbe Antwort und war etwas schneller. Stürzt es auf einem Gerät ab, schaltet die App es dauerhaft aus.
 
+## Zwischenspeicher (2,5 GB)
+Die Laufzeit schreibt beim ersten Scan die umgeordneten Gewichte nach `cacheDir/photo_model` (Hauptmodell 2.210 MB, Bildteil 225 MB, Beschleunigung 45 MB). Gemessen auf dem Linux-Rechner mit demselben Foto, die Antwort war immer gleich:
+
+| | Öffnen | erstes Foto | zweites Foto | Arbeitsspeicher (nicht auslagerbar) |
+|---|---|---|---|---|
+| erster Lauf, Zwischenspeicher entsteht | 69 s | 61 s | 8 s | 1,2 GB |
+| Zwischenspeicher vorhanden | 1 s | 11 s | 8 s | 1,2 GB |
+| ohne (`:nocache`) | 10 s | 15 s | 8 s | 8,7 GB |
+
+Abschalten geht also nicht: 8,7 GB beendet Android auf fast jedem Handy. Löschen nach jedem Scan hieße, jedes Mal 2,5 GB neu zu schreiben. Der Ordner bleibt, wird mit „Modell löschen“ entfernt und darf von Android bei Platzmangel geleert werden.
+
 ## Offen
-- Erster Lauf auf dem Xiaomi 14T: 19 s für eine Pizza mit Hinweis. Weitere Fotos und Geräte sind ungeprüft.
+- Läuft auf dem Xiaomi 14T, auch in der verkleinerten Fassung innerhalb von Stickpump (26.12.2026, Rückmeldung von Joshua). 19 s für eine Pizza mit Hinweis. Weitere Fotos und Geräte sind ungeprüft.
 - Deutsche Gerichte sind in den Testfotos kaum vertreten. Eigene gewogene Teller wären der aussagekräftigste Test.
 - Größter denkbarer Sprung: eigenes Nachtraining des Modells (LoRA, braucht GPU und Trainingsdaten).
