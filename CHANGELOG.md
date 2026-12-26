@@ -6,6 +6,13 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.6.0 Beta (2026-12-26)
+
+Neu (nur Web-App):
+- **Stärkere Erinnerung an die Sicherung:** Eine Web-App darf nicht selbst in einen Ordner sichern, deshalb erinnert Stickpump jetzt deutlicher. Die Karte im Dashboard hat drei Stufen: fällig (wie bisher), seit 14 Tagen oder noch nie gesichert (nach 3 Trainings) mit dem Hinweis, dass bei gelöschtem Symbol oder geräumtem Speicher alle Trainings weg sind, und „Deine Daten sind nicht geschützt“, wenn der Browser den Speicher löschen darf. „Fällig“ und „nicht geschützt“ lassen sich bis morgen zurückstellen.
+- **Sichern nach dem Training:** Im Dialog nach dem Training erscheint, wenn die Sicherung fällig ist, „Jetzt sichern“. Die Datei ist beim Tippen schon fertig, das Teilen-Blatt öffnet sofort. Als gesichert zählt es nur, wenn du das Teilen nicht abbrichst. Nach dem ersten Training steht dort einmalig eine kurze Erklärung. Im Training selbst erscheint nichts.
+- Ein roter Punkt am Eintrag „Mehr“ zeigt in den beiden ernsten Stufen, dass eine Sicherung fehlt.
+
 ## 5.5.1 Beta (2026-12-26)
 
 Geändert (Android und Web-App):
