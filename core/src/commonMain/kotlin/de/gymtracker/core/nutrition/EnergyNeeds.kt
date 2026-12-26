@@ -80,7 +80,11 @@ object EnergyNeeds {
     /** Zusatzverbrauch je kg und Krafttraining: 3,5 MET abzüglich Ruhe (1 MET) über gut 70 Minuten samt Pausen. */
     private const val KCAL_PER_KG_AND_TRAINING = 3.0
     private const val MIN_FAT_G_PER_KG = 0.6
-    private const val FAT_SHARE = 0.25
+    /** Fettanteil an den Kalorien: beim Abnehmen weniger (mehr Platz für Eiweiß), sonst 30 % (Helms 2014: 15–30 %, Iraki 2019: 0,5–1,5 g/kg). */
+    private const val FAT_SHARE_CUT = 0.25
+    private const val FAT_SHARE_OTHER = 0.30
+    private const val PROTEIN_G_PER_KG_CUT = 2.2
+    private const val PROTEIN_G_PER_KG_OTHER = 2.0
     /** Protein orientiert sich höchstens am Gewicht bei diesem BMI, sonst wird es bei starkem Übergewicht unnötig hoch. */
     private const val PROTEIN_BMI_CAP = 30.0
 
@@ -135,8 +139,9 @@ object EnergyNeeds {
     fun withMacros(p: EnergyProfile, kcal: Int, maintenanceKcal: Int, goal: PhaseType, limits: Set<TargetLimit> = emptySet()): CalorieTarget {
         val h = p.heightCm / 100
         val refWeight = min(p.weightKg, PROTEIN_BMI_CAP * h * h)
-        val protein = (refWeight * if (goal == PhaseType.CUT) 2.2 else 1.8).roundToInt()
-        val fat = max(kcal * FAT_SHARE / 9, refWeight * MIN_FAT_G_PER_KG).roundToInt()
+        val cut = goal == PhaseType.CUT
+        val protein = (refWeight * if (cut) PROTEIN_G_PER_KG_CUT else PROTEIN_G_PER_KG_OTHER).roundToInt()
+        val fat = max(kcal * (if (cut) FAT_SHARE_CUT else FAT_SHARE_OTHER) / 9, refWeight * MIN_FAT_G_PER_KG).roundToInt()
         val carbs = max(0, ((kcal - protein * 4 - fat * 9) / 4.0).roundToInt())
         return CalorieTarget(kcal, protein, carbs, fat, maintenanceKcal, limits)
     }
