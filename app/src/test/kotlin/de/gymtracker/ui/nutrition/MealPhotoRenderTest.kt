@@ -67,10 +67,12 @@ class MealPhotoRenderTest {
     private fun food(name: String, kcal: Double, p: Double, c: Double, f: Double) = FoodItem(name, "", Nutrients(kcal, p, c, f), null, foodId = 1)
     private val rows = listOf(
         PhotoRow(0, "Sauerbraten", food("Rinderbraten ohne Sauce", 228.0, 28.0, 0.0, 13.0), 250.0, substitute = true),
-        PhotoRow(1, "Rotkohl", food("Rotkohl mit Apfel gedünstet", 62.0, 1.3, 7.0, 2.6), 150.0, remembered = true),
+        PhotoRow(1, "Rotkohl", food("Rotkohl mit Apfel gedünstet", 62.0, 1.3, 7.0, 2.6), 150.0),
         PhotoRow(2, "Klöße", food("Kartoffelklöße halb und halb", 105.0, 3.8, 19.3, 1.0), 270.0, note = "3 Stück aus deinem Hinweis, je 90 g"),
-        PhotoRow(3, "Dunkles Etwas", null, 40.0),
+        PhotoRow(3, "Soße", food("Grundsauce dunkel/braun", 76.0, 1.5, 6.0, 5.0), 100.0),
     )
+    /** Mit gemerkter Auswahl und einem nicht gefundenen Lebensmittel. */
+    private val special = rows.take(1) + rows[1].copy(remembered = true) + rows[2] + PhotoRow(4, "Dunkles Etwas", null, 40.0)
 
     private fun show(name: String, state: MealPhotoState) = render(name) { MealPhotoContent(state, Meal.DINNER, animate = false) }
 
@@ -82,11 +84,11 @@ class MealPhotoRenderTest {
 
     @Test
     @Config(qualifiers = "de-w390dp-h844dp-notnight-xhdpi")
-    fun resultLight() = show("foto-4b-ergebnis-hell", MealPhotoState(PhotoStep.RESULT, photo, hint, rows))
+    fun resultLight() = show("foto-4b-ergebnis-hell", MealPhotoState(PhotoStep.RESULT, photo, hint, special))
 
     @Test
     @Config(qualifiers = "de-w320dp-h568dp-night-xhdpi")
-    fun resultSmall() = show("foto-4c-ergebnis-klein", MealPhotoState(PhotoStep.RESULT, photo, hint, rows))
+    fun resultSmall() = show("foto-4c-ergebnis-klein", MealPhotoState(PhotoStep.RESULT, photo, hint, special))
 
     @Test
     fun amount() = render("foto-5-menge") {

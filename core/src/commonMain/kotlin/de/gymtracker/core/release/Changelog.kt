@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.4.0", listOf(
+            tr("Android: Mahlzeiten per Foto eintragen. Läuft auf dem Handy und ist ab Werk aus: Einstellungen der Ernährung > Foto-Erkennung", "Android: log meals by photo. Runs on your phone and is off by default: nutrition settings > Photo recognition"),
+            tr("Wadenheben: neue Animationen für Gym80 3018 und das neue Gerät Hoist RPL-5363, freie Varianten entfernt", "Calf raises: new animations for Gym80 3018 and the new machine Hoist RPL-5363, free variants removed"),
+        )),
         ReleaseNote("5.3.0", listOf(
             tr("Tagebuch: Vortag übernehmen, Mahlzeiten als Vorlage speichern, Menge in Gramm oder Portionen", "Diary: copy yesterday, save meals as templates, amount in grams or portions"),
             tr("Training: Die Tastatur bleibt beim Eintragen offen, Sätze lassen sich auf eine andere Übung übertragen", "Workout: the keyboard stays open while logging, sets can be moved to another exercise"),

@@ -1081,4 +1081,4 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Nur 64-Bit-ARM. Bei wenig Arbeitsspeicher (unter 7 GB gemeldet) warnt die Einstellung. In der Web-App entfällt die Funktion.
 - Zusätzlich zur Vorschau: gemerkte eigene Auswahl je Name (gekennzeichnet und löschbar), nicht gefundene Zeilen lassen sich antippen und suchen, angefangene Downloads fortsetzen oder löschen.
 - Auf dem Xiaomi 14T getestet (Rückmeldung: funktioniert gut). Der Cache von 2,5 GB ist nötig (Messung in `docs/FOTO-TEST.md`), die App nennt jetzt den ganzen Platzbedarf von rund 6 GB und prüft den freien Speicher.
-- Offen: Version und Release, README-Screenshots.
+- Release 5.4.0 (versionCode 49) nach Freigabe von Joshua, samt neuer Wadenheben-Animationen. Fassung mit Platzangabe und Speicherprüfung nie auf einem Handy gelaufen, nur die davor.

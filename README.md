@@ -109,6 +109,12 @@ Schritte (Version 4.7.0) auf einem echten Android-Gerät mit Health Connect aufg
 |---|---|---|---|---|
 | <img src="docs/screenshots/nutrition-today.jpg" width="240" alt="Tagesbilanz mit Kalorien, Makros und aufgeklappter Mahlzeit"> | <img src="docs/screenshots/nutrition-search.jpg" width="240" alt="Lebensmittelsuche mit Barcode-Scan"> | <img src="docs/screenshots/nutrition-quality.jpg" width="240" alt="Menge eintragen mit Nährwert-Ampel, Begründung und allen Nährwerten"> | <img src="docs/screenshots/nutrition-amount.jpg" width="240" alt="Menge eintragen mit Umschalter Gramm oder Portion"> | <img src="docs/screenshots/nutrition-coach.jpg" width="240" alt="Wochen-Check-in mit begründetem Vorschlag"> |
 
+| Foto aufnehmen und beschreiben (nur Android) | Vorschlag prüfen und eintragen |
+|---|---|
+| <img src="docs/screenshots/nutrition-photo.jpg" width="240" alt="Foto einer Mahlzeit mit freiwilliger Beschreibung"> | <img src="docs/screenshots/nutrition-photo-result.jpg" width="240" alt="Erkannte Lebensmittel mit Mengen, Kalorien und Summe"> |
+
+Foto-Erkennung (Version 5.4.0): aus der simulierten App, das Foto ist gezeichnet.
+
 Ernährung: aus der simulierten App mit Beispieldaten, nicht auf einem Gerät aufgenommen. „Heute“ und „Menge“ zeigen Version 5.3.0 (Vortag übernehmen, Vorlagen-Stern, Gramm oder Portion). Das Training mit dem Haken beim Satz ist noch das Foto von 4.4.0, es lässt sich nicht aus der simulierten App erzeugen.
 
 | Web-App fürs iPhone | Lebensmittel teilen |
