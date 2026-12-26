@@ -11,7 +11,7 @@ Die App gibt es auf Deutsch und Englisch (Auswahl im Onboarding und in den Einst
 **[Neueste Beta-APK 5.4.1 herunterladen](https://github.com/Joshiw05/stickpump/releases/latest/download/Stickpump.apk)** (Version 5.4.1 Beta vom 2026-12-26, signiert, Android 8 oder neuer)
 <!-- latest-end -->
 
-Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases).
+Alle Versionen: [Releases](https://github.com/Joshiw05/stickpump/releases). Downloads gibt es nur ab Version 5.0.0, ältere Releases zeigen nur noch die Patchnotes.
 
 **Installieren:** [Android](#installation-auf-android) · [iPhone](#installation-auf-dem-iphone) · [Uhr (Wear OS)](#installation-auf-der-uhr)
 
@@ -129,7 +129,7 @@ Uhr-App (Version 4.3.0): simuliert mit Beispieldaten, nicht auf einer Uhr aufgen
 <!-- screenshots-end -->
 
 ## Status
-**Beta.** Aktuelle Version und Downloads: [Releases](https://github.com/Joshiw05/stickpump/releases). Ab 2.3.0 hängt an jedem Release eine mit dem Release-Schlüssel signierte APK (Beta). Versionen bis 2.2.0 sind **Alpha** (vor der Signierung, nur Quellcode). Es gibt noch keinen vollen Release: Die neueste Beta ist auf GitHub als "Latest" markiert, ältere sind Vorabversionen. Änderungen je Version: [CHANGELOG.md](CHANGELOG.md).
+**Beta.** Aktuelle Version und Downloads: [Releases](https://github.com/Joshiw05/stickpump/releases). Dateien zum Herunterladen gibt es nur ab 5.0.0 (mit dem Release-Schlüssel signiert). Frühere Versionen sind nur noch als Patchnotes lesbar, ohne Download. Versionen bis 2.2.0 waren **Alpha** (vor der Signierung, nur Quellcode). Es gibt noch keinen vollen Release: Die neueste Beta ist auf GitHub als "Latest" markiert, ältere sind Vorabversionen. Änderungen je Version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Funktionen
 - **Pläne:** Smart-Generator (Kraft, Hypertrophie oder beides, wöchentliche Periodisierung, optionaler Deload, Fokus-Muskelgruppen), eigener Plan-Builder, Vorlagen, Pläne als .stickpump-Datei teilen und importieren, JSON-Import/Export, Onboarding mit Vorlage, eigenem Plan oder Generator
