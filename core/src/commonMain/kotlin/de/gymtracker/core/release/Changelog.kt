@@ -32,6 +32,7 @@ object Changelog {
     val releases: List<ReleaseNote> = listOf(
         ReleaseNote("5.4.0", listOf(
             tr("Android: Mahlzeiten per Foto eintragen. Läuft auf dem Handy und ist ab Werk aus: Einstellungen der Ernährung > Foto-Erkennung", "Android: log meals by photo. Runs on your phone and is off by default: nutrition settings > Photo recognition"),
+            tr("Einrichtung: Wiederherstellen aus einem Ordner findet auch von Hand erstellte Sicherungen", "Setup: restoring from a folder also finds backups you created by hand"),
             tr("Wadenheben: neue Animationen für Gym80 3018 und das neue Gerät Hoist RPL-5363, freie Varianten entfernt", "Calf raises: new animations for Gym80 3018 and the new machine Hoist RPL-5363, free variants removed"),
         )),
         ReleaseNote("5.3.0", listOf(
