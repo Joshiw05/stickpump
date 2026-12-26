@@ -18,13 +18,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -53,8 +56,10 @@ import kotlinx.datetime.format
 import kotlinx.datetime.number
 
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarScreen(
+    onBack: () -> Unit,
     onOpenSession: (Long) -> Unit,
     viewModel: CalendarViewModel = appViewModel(),
 ) {
@@ -66,8 +71,16 @@ fun CalendarScreen(
     val grid = MonthGrid.of(month)
     val today = today()
 
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(tr("Trainingskalender", "Training calendar")) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Zurück", "Back")) } },
+            )
+        },
+    ) { padding ->
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().padding(padding),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -142,6 +155,7 @@ Box(Modifier.animateItem()) { SessionCard(h, onClick = { onOpenSession(h.session
 }
             }
         }
+    }
     }
 }
 
