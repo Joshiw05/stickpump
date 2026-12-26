@@ -42,8 +42,18 @@ class BodyCompositionViewModel(
 ) : ViewModel() {
     private val range = MutableStateFlow(BodyRange.DAYS_90)
 
-    val state: StateFlow<BodyCompositionState> = combine(dao.observeAll(), range) { all, r ->
-        build(all, r, Clock.System.now().toEpochMilliseconds(), profile.heightCm, health.availability() == HcAvailability.AVAILABLE)
+    private val recheck = MutableStateFlow(0)
+
+    /** Berechtigungen neu prüfen, zum Beispiel nach der Rückkehr in die App. */
+    fun recheckPermissions() { recheck.value++ }
+
+    /**
+     * "Erlauben" gibt es nur, solange der Dienst da ist und noch etwas fehlt. Ist alles erlaubt und es fehlen nur Werte
+     * (die Waage schreibt nichts), gibt es nichts mehr zu erlauben: Die Karte bleibt weg, bis Werte da sind.
+     */
+    val state: StateFlow<BodyCompositionState> = combine(dao.observeAll(), range, recheck) { all, r, _ ->
+        val canAsk = health.availability() == HcAvailability.AVAILABLE && health.missingPermissions().isNotEmpty()
+        build(all, r, Clock.System.now().toEpochMilliseconds(), profile.heightCm, canAsk)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BodyCompositionState())
 
     fun selectRange(r: BodyRange) { range.value = r }
@@ -53,16 +63,17 @@ class BodyCompositionViewModel(
 
     private val _notice = MutableStateFlow<Notice?>(null)
 
-    /** Rückmeldung nach "Erlauben": Der Dienst zeigt keinen Dialog, wenn alles erteilt ist oder oft abgelehnt wurde. */
+    /** Rückmeldung nach "Erlauben": Der Dienst zeigt keinen Dialog mehr, wenn oft abgelehnt wurde. */
     val notice: StateFlow<Notice?> = _notice
 
-    enum class Notice { NO_VALUES, BLOCKED }
+    enum class Notice { BLOCKED }
 
     /** Nach dem Dialog des Gesundheitsdienstes: neu lesen und sagen, warum sich ggf. nichts ändert. */
     fun onPermissionsResult() {
         viewModelScope.launch {
             health.sync()
-            _notice.value = if (health.missingPermissions().isEmpty()) Notice.NO_VALUES else Notice.BLOCKED
+            _notice.value = if (health.missingPermissions().isEmpty()) null else Notice.BLOCKED
+            recheckPermissions()
         }
     }
 

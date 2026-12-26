@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.4.3", listOf(
+            tr("Android: Die Karte Körperzusammensetzung erscheint nicht mehr mit „Erlauben“, wenn schon alles erlaubt ist und nur Werte der Waage fehlen", "Android: the body composition card no longer asks to \"Allow\" when everything is already allowed and only scale values are missing"),
+            tr("Trainingskalender: Zurückpfeil oben links wie in den anderen Unterfenstern", "Training calendar: back arrow at the top left like in the other sub-screens"),
+        )),
         ReleaseNote("5.4.2", listOf(
             tr("Android: „Erlauben“ bei Körperzusammensetzung und Schritten öffnet die Freigaben in Health Connect, wenn Android die Anfrage nicht mehr zeigt", "Android: \"Allow\" for body composition and steps opens the permissions in Health Connect when Android no longer shows the request"),
         )),
