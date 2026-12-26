@@ -115,6 +115,13 @@ Schritte (Version 4.7.0) auf einem echten Android-Gerät mit Health Connect aufg
 
 Foto-Erkennung (Version 5.4.0): aus der simulierten App, das Foto ist gezeichnet.
 
+| Körperdaten: Muskelmasse als Verlauf, umschaltbar kg oder % |
+|---|
+| <img src="docs/screenshots/body-muscle.jpg" width="240" alt="Karte Muskelmasse mit Verlauf und Schalter kg oder Prozent"> |
+
+Muskelmasse (Version 5.5.0): aus der simulierten App mit Beispielwerten.
+
+
 Ernährung: aus der simulierten App mit Beispieldaten, nicht auf einem Gerät aufgenommen. „Heute“ und „Menge“ zeigen Version 5.3.0 (Vortag übernehmen, Vorlagen-Stern, Gramm oder Portion). Das Training mit dem Haken beim Satz ist noch das Foto von 4.4.0, es lässt sich nicht aus der simulierten App erzeugen.
 
 | Web-App fürs iPhone | Lebensmittel teilen |
