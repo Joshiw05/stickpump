@@ -95,9 +95,10 @@ class ExerciseSeeder(
         instructions.joinToString("\n") { if (english) machineStepsEn[it] ?: it else it }
 
     suspend fun applyLanguage(language: AppLanguage) {
-        val marker = "${language.name}:$SEED_VERSION"
-        if (prefs.getString(KEY_LANGUAGE, null) == marker) return
         val english = language == AppLanguage.EN
+        // ":2" holt die englischen Geräte-Hinweise nach, die der Web-App bis 5.4.0 fehlten.
+        val marker = "${language.name}:$SEED_VERSION" + if (english) ":2" else ""
+        if (prefs.getString(KEY_LANGUAGE, null) == marker) return
         val mapped = parse(assets.text(ASSET_FILE)).map(SeedMapping::map)
         val de = GermanNames.load(assets)
         val deText = GermanInstructions.load(assets)

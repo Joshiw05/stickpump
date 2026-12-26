@@ -72,6 +72,16 @@ async function switchVersion() {
   return changed;
 }
 
+/*
+ * Compose 1.13 setzt die Markierung manchmal auf den alten, längeren Text, wenn man markierten Text schnell überschreibt.
+ * Der Browser wirft dann einen Fehler, und die ganze Oberfläche friert ein. Deshalb höchstens bis ans Textende markieren.
+ */
+const setSelection = Selection.prototype.setBaseAndExtent;
+Selection.prototype.setBaseAndExtent = function (anchor, from, focus, to) {
+  const end = (node, offset) => (node ? Math.min(offset, node.data?.length ?? node.childNodes.length) : offset);
+  return setSelection.call(this, anchor, end(anchor, from), focus, end(focus, to));
+};
+
 // Der Browser meldet nur die Fenstergröße. Auf dem iPhone verdeckt die Tastatur sonst die Eingabefelder.
 const app = document.getElementById('app');
 const view = window.visualViewport;
