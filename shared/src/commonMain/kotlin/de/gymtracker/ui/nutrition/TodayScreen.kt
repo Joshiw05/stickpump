@@ -165,12 +165,13 @@ class TodayViewModel(private val repo: NutritionRepository) : ViewModel() {
     }
 
     fun update(entry: FoodEntryEntity) = viewModelScope.launch { repo.update(entry) }
+    fun deleteAll(ids: List<Long>) = viewModelScope.launch { repo.deleteAll(ids) }
     fun delete(id: Long) = viewModelScope.launch { repo.delete(id) }
 }
 
 
 @Composable
-fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, viewModel: TodayViewModel = appViewModel()) {
+fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, logged: List<Long> = emptyList(), onLoggedShown: () -> Unit = {}, viewModel: TodayViewModel = appViewModel()) {
     val state by viewModel.state.collectAsState()
     var editing by remember { mutableStateOf<FoodEntryEntity?>(null) }
     var savingTemplate by remember { mutableStateOf<List<FoodEntryEntity>?>(null) }
@@ -187,6 +188,15 @@ fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, viewModel: TodayViewModel = ap
         when (snackbar.showSnackbar(text, undoLabel, duration = SnackbarDuration.Long)) {
             SnackbarResult.ActionPerformed -> viewModel.undoCopy()
             SnackbarResult.Dismissed -> viewModel.clearCopied()
+        }
+    }
+    LaunchedEffect(logged) {
+        if (logged.isEmpty()) return@LaunchedEffect
+        val text = if (logged.size == 1) tr("1 Lebensmittel eingetragen", "1 food logged") else tr("${logged.size} Lebensmittel eingetragen", "${logged.size} foods logged")
+        try {
+            if (snackbar.showSnackbar(text, undoLabel, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) viewModel.deleteAll(logged)
+        } finally {
+            onLoggedShown() // auch beim Verlassen der Seite, sonst käme die Meldung bei jeder Rückkehr wieder
         }
     }
     Box(Modifier.fillMaxSize()) {

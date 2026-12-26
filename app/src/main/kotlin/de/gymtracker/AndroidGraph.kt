@@ -29,6 +29,7 @@ import de.gymtracker.data.health.HealthConnectClientGateway
 import de.gymtracker.data.keyValueStore
 import de.gymtracker.data.nutrition.FoodDatabase
 import de.gymtracker.data.nutrition.open
+import de.gymtracker.data.photo.AndroidMealPhotoReader
 import de.gymtracker.data.settings.InstallStore
 import de.gymtracker.data.update.UpdateManager
 import de.gymtracker.ui.PlatformUi
@@ -96,6 +97,8 @@ class AndroidGraph(private val context: Context) : AppGraph() {
 
         // FEATURE_CAMERA heißt: Es gibt eine Kamera auf der Rückseite.
         override val canScan by lazy { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA) }
+
+        override val mealPhotos by lazy { if (AndroidMealPhotoReader.supported) AndroidMealPhotoReader(context) else null }
 
         @Composable override fun BarcodeCamera(active: Boolean, onCode: suspend (String) -> Unit, denied: @Composable (openSettings: () -> Unit) -> Unit) =
             de.gymtracker.ui.nutrition.BarcodeCamera(active, onCode, denied)

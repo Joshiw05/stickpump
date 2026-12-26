@@ -47,17 +47,16 @@ android {
         // Schneller Testbuild: wie Release (nicht debugbar, Compose ohne Debug-Overhead, Baseline-Profile der
         // Bibliotheken werden installiert), aber mit dem Debug-Schlüssel signiert. Gleiche App-ID wie Debug,
         // installiert sich also als Update über die Debug-Version, Daten bleiben erhalten.
-        // Test-Variante "Foto-Test": eigene App-ID neben der normalen Stickpump-App, eigene Daten, kein Release.
-        // Enthält die lokale KI (LiteRT-LM) nur hier. Siehe src/phototest und docs/FOTO-TEST.md.
-        create("phototest") {
-            initWith(getByName("debug"))
-            applicationIdSuffix = ".phototest"
-            versionNameSuffix = "-phototest"
-            matchingFallbacks += listOf("debug")
-        }
         create("fast") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
+        // Wie "fast", aber mit eigener App-ID: läuft als "Stickpump Test" neben der normalen App, mit eigenen Daten.
+        create("phototest") {
+            initWith(getByName("fast"))
+            applicationIdSuffix = ".phototest"
+            versionNameSuffix = "-test"
             matchingFallbacks += listOf("release")
         }
     }
@@ -79,6 +78,14 @@ android {
     buildFeatures {
         compose = true
     }
+
+    packaging {
+        jniLibs {
+            // Die Foto-Erkennung läuft nur auf 64-Bit-ARM und nur auf dem Prozessor. Alles andere würde die APK um rund 45 MB vergrößern.
+            listOf("armeabi-v7a", "x86", "x86_64").forEach { excludes += listOf("lib/$it/libLiteRt*.so", "lib/$it/liblitert*.so") }
+            excludes += "lib/arm64-v8a/libLiteRtClGlAccelerator.so"
+        }
+    }
 }
 
 kotlin {
@@ -88,7 +95,6 @@ kotlin {
 }
 
 dependencies {
-    "phototestImplementation"("com.google.ai.edge.litertlm:litertlm-android:0.21.0")
     implementation(project(":core"))
     implementation(project(":shared"))
 
@@ -117,6 +123,8 @@ dependencies {
     implementation(libs.camera.camera2)
     implementation(libs.camera.view)
     implementation(libs.zxing.core)
+    // Foto-Erkennung: führt das Modell auf dem Gerät aus.
+    implementation(libs.litertlm.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)

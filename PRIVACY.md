@@ -1,6 +1,6 @@
 # Datenschutzerklärung für Stickpump
 
-Stand: 24. Dezember 2026
+Stand: 26. Dezember 2026
 
 Stickpump ist eine private Android-App zum Tracken von Krafttraining und Ernährung. Sie wird von einer Privatperson entwickelt und ohne Gewinnabsicht kostenlos angeboten.
 
@@ -43,12 +43,20 @@ Unter Einstellungen > Eigene Lebensmittel kannst du ein selbst angelegtes Lebens
 - **Merkt sich die App lokal:** Ob und wann ein Eintrag geteilt wurde, steht nur auf deinem Gerät (in der Datenbank und damit in deiner Sicherung), nicht beim Vermittler.
 - **Nur mit weltweit eindeutigem Barcode** (nicht bei eigenen Rezepten, Waagen-Etiketten oder Hausnummern) gibt es „Teilen“. Warum nicht, zeigt die Liste.
 
+## Foto-Erkennung (freiwillig, nur Android)
+
+Unter Einstellungen > Foto-Erkennung kannst du einschalten, dass die App Lebensmittel auf einem Foto erkennt. Ab Werk ist das aus.
+
+- **Fotos bleiben auf dem Gerät:** Das Modell läuft vollständig auf deinem Handy. Weder das Foto noch deine Beschreibung noch das Ergebnis werden gesendet. Die App liest nur das Bild, das du aufnimmst oder auswählst, und löscht ihre Kopie nach der Auswertung.
+- **Download des Modells:** Erst wenn du auf „Jetzt laden“ tippst, lädt die App das Modell (3,5 GB) von huggingface.co. Dabei sieht der Anbieter Hugging Face deine IP-Adresse, Daten aus der App werden nicht übertragen. In den Einstellungen kannst du das Modell jederzeit löschen.
+- **Gemerkte Auswahl:** Tauschst du ein erkanntes Lebensmittel aus, merkt sich die App das nur auf deinem Gerät. Beim nächsten Mal kannst du es dort löschen.
+
 ## Berechtigungen
 
-- **Internet:** für die optionale Google-Drive-Sicherung, für die Update-Suche und für „Lebensmittel teilen“ (nur auf deinen Tipp). Unter Android fragt die App beim Start einmal die öffentliche Release-Liste von GitHub ab (abschaltbar unter Version und Patchnotes > Update, sonst nur auf Tastendruck). Dabei sieht GitHub deine IP-Adresse; es werden keine Daten aus der App übertragen. Eine neue Version wird nie ohne deine Bestätigung installiert. Vor dem Installieren prüft die App die geladene Datei: SHA-256 gegen die Angabe von GitHub, Paketname, Signaturschlüssel (muss derselbe wie der der installierten App sein) und Build-Nummer. Besteht eine Prüfung nicht, wird nichts installiert.
+- **Internet:** für die optionale Google-Drive-Sicherung, für die Update-Suche, für „Lebensmittel teilen“ und für den Download des Modells der Foto-Erkennung (beides nur auf deinen Tipp). Unter Android fragt die App beim Start einmal die öffentliche Release-Liste von GitHub ab (abschaltbar unter Version und Patchnotes > Update, sonst nur auf Tastendruck). Dabei sieht GitHub deine IP-Adresse; es werden keine Daten aus der App übertragen. Eine neue Version wird nie ohne deine Bestätigung installiert. Vor dem Installieren prüft die App die geladene Datei: SHA-256 gegen die Angabe von GitHub, Paketname, Signaturschlüssel (muss derselbe wie der der installierten App sein) und Build-Nummer. Besteht eine Prüfung nicht, wird nichts installiert.
 - **Apps installieren:** nur, um ein von dir ausgelöstes Update aus den GitHub-Releases dieser App zu installieren. Android fragt dafür einmal nach.
-- **Kamera:** nur für den Barcode-Scan und erst nach deiner Freigabe. Die Bilder werden auf dem Gerät ausgewertet und nicht gespeichert.
-- **Benachrichtigungen, Vordergrunddienst, Vibration:** für Pausen- und Trainings-Timer.
+- **Kamera:** nur für den Barcode-Scan und die freiwillige Foto-Erkennung, erst nach deiner Freigabe. Die Bilder werden auf dem Gerät ausgewertet und nicht dauerhaft gespeichert.
+- **Benachrichtigungen, Vordergrunddienst, Vibration:** für Pausen- und Trainings-Timer und den Download des Modells der Foto-Erkennung.
 - **Körpersensoren, körperliche Aktivität (nur Uhr-App):** für Puls und Kalorien im Training, erst nach deiner Freigabe.
 - **Health Connect, Apple Health:** nur nach deiner Freigabe, siehe oben.
 

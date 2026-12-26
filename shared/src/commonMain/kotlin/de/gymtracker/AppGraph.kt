@@ -27,6 +27,7 @@ import de.gymtracker.data.io.WorkoutCsvRepository
 import de.gymtracker.data.machines.MachineCatalog
 import de.gymtracker.data.nutrition.FoodDatabase
 import de.gymtracker.data.nutrition.FoodRepository
+import de.gymtracker.data.nutrition.MealPhotoStore
 import de.gymtracker.data.nutrition.NutritionRepository
 import de.gymtracker.data.repo.ExerciseRepository
 import de.gymtracker.data.repo.GymRepository
@@ -54,6 +55,7 @@ import de.gymtracker.ui.exercises.ExercisesViewModel
 import de.gymtracker.ui.nutrition.AppPartsViewModel
 import de.gymtracker.ui.nutrition.CoachViewModel
 import de.gymtracker.ui.nutrition.FoodAddViewModel
+import de.gymtracker.ui.nutrition.MealPhotoViewModel
 import de.gymtracker.ui.nutrition.NutritionSetupViewModel
 import de.gymtracker.ui.nutrition.TodayViewModel
 import de.gymtracker.ui.onboarding.OnboardingGateViewModel
@@ -134,6 +136,7 @@ abstract class AppGraph {
     val csv by lazy { WorkoutCsvRepository(db) }
     val stats by lazy { StatsRepository(db, profile, settings, assets) }
     val foods by lazy { FoodRepository(foodDb, db.nutritionDao()) }
+    val mealPhotoStore by lazy { MealPhotoStore(prefs(MealPhotoStore.PREFS)) }
     val nutrition by lazy { NutritionRepository(db.nutritionDao(), db.bodyMetricDao(), db.sessionDao(), profile) }
 
     protected val backupStore by lazy { AutoBackupStore(prefs(AutoBackupStore.PREFS)) }
@@ -221,6 +224,7 @@ abstract class AppGraph {
         initializer { CoachViewModel(nutrition) }
         initializer { NutritionSetupViewModel(nutrition) }
         initializer { FoodAddViewModel(createSavedStateHandle(), foods, nutrition) }
+        initializer { MealPhotoViewModel(createSavedStateHandle(), checkNotNull(platform.mealPhotos), mealPhotoStore, foods, nutrition, assets) }
     }
 }
 

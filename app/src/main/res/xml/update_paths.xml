@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- cache/updates für den System-Installer, cache/shared für Dateien, die über das Teilen-Menü weitergegeben werden, files/videos für eigene Übungsvideos. -->
+<!-- cache/updates für den System-Installer, cache/shared für Dateien, die über das Teilen-Menü weitergegeben werden, cache/mealphotos für das Bild der Kamera-App, files/videos für eigene Übungsvideos. -->
 <paths>
     <cache-path name="updates" path="updates/" />
     <cache-path name="shared" path="shared/" />
+    <cache-path name="mealphotos" path="mealphotos/" />
     <files-path name="videos" path="videos/" />
 </paths>

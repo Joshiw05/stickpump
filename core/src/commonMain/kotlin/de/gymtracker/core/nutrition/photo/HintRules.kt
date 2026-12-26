@@ -1,7 +1,7 @@
-package de.gymtracker.phototest
+package de.gymtracker.core.nutrition.photo
 
-import de.gymtracker.phototest.FoodMatch.Detected
-import de.gymtracker.phototest.FoodMatch.Target
+import de.gymtracker.core.nutrition.photo.FoodMatch.Detected
+import de.gymtracker.core.nutrition.photo.FoodMatch.Target
 
 /**
  * Das Modell übergeht Zahlen und Kleinigkeiten aus dem Hinweis oft ("3 Klöße" blieb bei 200 g, "mit Honig" fehlte ganz).

@@ -90,9 +90,9 @@ haben frei selbst geschriebene deutsche Anleitungen. Von den Herstellerseiten wu
 keine Texte oder Bilder.
 Die Übungen `SP_Side_Bend_45…` und `SP_Dragon_Flag…` haben frei selbst geschriebene Anleitungen auf Deutsch und Englisch und keine Bilder (Stickman-Animation aus `FreeMotions`). Das Foto von fitundattraktiv.de diente nur als Anhaltspunkt für die Bewegung und ist nicht übernommen.
 
-## Foto-Test (nur Test-App, nicht in Stickpump enthalten)
-- Modell Gemma 4 E4B in der Fassung `litert-community/gemma-4-E4B-it-litert-lm` (Hugging Face), Apache-2.0. Wird auf dem Handy geladen, liegt nicht im Repo.
+## Foto-Erkennung (nur Android)
+- Modell Gemma 4 E4B in der Fassung `litert-community/gemma-4-E4B-it-litert-lm` (Hugging Face), Apache-2.0. Lädt erst auf Wunsch des Nutzers aufs Handy, liegt weder im Repo noch in der APK.
 - LiteRT-LM (`com.google.ai.edge.litertlm:litertlm-android`), Google, Apache-2.0.
-- `app/src/phototest/assets/food_alias.tsv`: eigene Tabelle (Alltagsname, Eintrag im BLS 4.0, Stück- und Portionsgewicht). Die Gewichte sind eigene Schätzwerte.
+- `app/src/main/assets/food_alias.tsv`: eigene Tabelle (Alltagsname, Eintrag im BLS 4.0, Stück- und Portionsgewicht). Die Gewichte sind eigene Schätzwerte.
   Die Kennungen verweisen auf den Bundeslebensmittelschlüssel (CC BY 4.0, siehe oben), bei Pizzen auf Open Food Facts (ODbL, siehe oben).
 - Testfotos für die Messung, nicht im Repo: Nutrition5k (Google, CC BY 4.0), Flavoria (CC BY 4.0), January Food Benchmark (CC BY 4.0, Code MIT).

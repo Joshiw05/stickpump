@@ -1,24 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <application android:label="Foto-Test" tools:replace="android:label">
-        <!-- Die normale Startseite verliert hier ihr Launcher-Symbol, sonst zeigt Xiaomi nur sie und nicht den Foto-Test. -->
-        <activity
-            android:name="de.gymtracker.MainActivity"
-            android:exported="false"
-            tools:node="replace" />
-        <service android:name="de.gymtracker.phototest.ModelDownloadService" android:exported="false" android:foregroundServiceType="dataSync" />
-        <activity
-            android:name="de.gymtracker.phototest.PhotoTestActivity"
-            android:label="Foto-Test"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-    </application>
+    <application android:label="Stickpump Test" tools:replace="android:label" />
 </manifest>

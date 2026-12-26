@@ -8,6 +8,9 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 
 ## Unveröffentlicht
 
+Neu:
+- **Mahlzeit per Foto (nur Android, freiwillig):** Foto aufnehmen, auf Wunsch kurz beschreiben, und die App schlägt Lebensmittel und Mengen vor. Eingetragen wird erst, was du bestätigst. Alles läuft auf dem Handy. Ab Werk aus: einschalten unter Einstellungen > Foto-Erkennung, dort lädst und löschst du auch das Modell (3,5 GB). Braucht ein 64-Bit-Handy, am besten mit 8 GB Arbeitsspeicher.
+
 Geändert:
 - **Wadenheben:** Neue Animationen für Gym80 Sygnum 3018 (stehend) und das neue Gerät Hoist RPL-5363 Seated Calf Raise (sitzend), beide auf den Zehenspitzen und einbeinig wählbar. Entfernt: Balance Board, Calf Raise On A Dumbbell, Calf Raises - With Bands, Donkey Calf Raises, Rocking Standing Calf Raise, Standing Barbell Calf Raise, Standing Dumbbell Calf Raise, Calf-Machine Shoulder Shrug, Calf Press, Standing Calf Raises (bereits genutzte bleiben erhalten). Programmvorlagen nutzen jetzt Wadenheben sitzend.
 

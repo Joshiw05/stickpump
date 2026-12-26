@@ -1,4 +1,4 @@
-package de.gymtracker.phototest
+package de.gymtracker.core.nutrition.photo
 
 /** Reine Logik der Foto-Erkennung: Antwort des Modells lesen und Namen auf Datenbankeinträge abbilden. Ohne Android, testbar. */
 object FoodMatch {
@@ -48,7 +48,7 @@ object FoodMatch {
     fun loadAliases(lines: Sequence<String>): Map<String, Target> = HashMap<String, Target>(9000).apply {
         lines.forEach { l ->
             val c = l.split('\t')
-            if (c.size == 4) { val t = Target(c[1].toLong(), c[2].toInt(), c[3].toInt()); c[0].split('|').forEach { putIfAbsent(it, t) } }
+            if (c.size == 4) { val t = Target(c[1].toLong(), c[2].toInt(), c[3].toInt()); c[0].split('|').forEach { getOrPut(it) { t } } }
         }
     }
 

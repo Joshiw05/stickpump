@@ -1,4 +1,6 @@
-package de.gymtracker.phototest
+package de.gymtracker.core.nutrition.photo
+
+import kotlin.math.PI
 
 /** Auftrag an das Modell. Der Wortlaut ist gemessen (docs/FOTO-TEST.md), Änderungen daran bitte nur mit neuer Messung. */
 object PhotoPrompt {
@@ -18,7 +20,7 @@ object PhotoPrompt {
     /** Das Modell kann den Durchmesser nicht in Gramm umrechnen (20 cm: 350 g, 30 cm: 450 g). Faustwert: 0,6 g je cm², also rund 420 g bei 30 cm. */
     private fun pizza(hint: String): String {
         val cm = size.find(hint)?.groupValues?.get(1)?.toInt()?.takeIf { it in 15..60 && hint.contains("pizza", ignoreCase = true) } ?: return ""
-        val grams = (Math.PI * cm * cm / 4 * 0.6 / 10).toInt() * 10
+        val grams = (PI * cm * cm / 4 * 0.6 / 10).toInt() * 10
         return " Eine ganze Pizza mit $cm cm wiegt samt Belag etwa $grams Gramm. Schreibe sie in eine einzige Zeile, ohne den Belag extra aufzuführen."
     }
 }

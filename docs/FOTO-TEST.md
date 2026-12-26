@@ -1,7 +1,16 @@
-# Foto-Test (Mahlzeit per Foto erkennen)
+# Foto-Erkennung (Mahlzeit per Foto eintragen)
 
-Testwerkzeug, keine ausgelieferte Funktion. Build-Typ `phototest`: `gradle :app:assemblePhototest`, Tests: `gradle :app:testPhototestUnitTest --tests '*FoodMatchTest'`.
-App-ID `de.stickpump.app.phototest`, läuft neben Stickpump mit eigenen Daten.
+Freiwillige Funktion der Ernährung, nur Android. Ab Werk aus, das Modell lädt erst auf Wunsch und ist jederzeit löschbar. Ohne sie ist alles wie vorher.
+In der Web-App fehlt sie, weil das Modell im Browser des iPhones nicht läuft (`PlatformUi.mealPhotos` ist dort null).
+
+## Aufbau
+- `:core`, `nutrition/photo`: `PhotoPrompt`, `FoodMatch`, `HintRules`. Reine Logik, Tests in `FoodMatchTest`.
+- `:shared`: `MealPhotoReader` (Schnittstelle), `MealPhotoViewModel`, `MealPhotoScreen`, `MealPhotoSettingsScreen`, `MealPhotoStore` (Schalter und gemerkte Auswahl).
+- `:app`, `data/photo`: `AndroidMealPhotoReader` (LiteRT-LM, Kamera, Galerie), `ModelDownloadService`, `ModelFiles` (feste Fassung des Modells mit Größe und SHA-256).
+- `app/src/main/assets/food_alias.tsv`: Alltagsnamen zu Datenbank-IDs. `MealPhotoViewModelTest` schlägt an, wenn ein Datenbank-Update eine dieser IDs entfernt.
+- Die nativen Bibliotheken liegen nur für `arm64-v8a` in der APK, auf anderen Geräten erscheint die Funktion nicht.
+
+Zum Ausprobieren neben der normalen App: `gradle :app:assemblePhototest` baut „Stickpump Test“ (App-ID `de.stickpump.app.phototest`, eigene Daten, verkleinert wie ein Release).
 
 ## Ablauf
 1. Foto wählen, freiwilliger Hinweis (Gericht, Größe, Gewicht), dann auswerten.
@@ -52,7 +61,3 @@ Speculative Decoding (MTP) lieferte auf 6 von 6 Fotos dieselbe Antwort und war e
 - Erster Lauf auf dem Xiaomi 14T: 19 s für eine Pizza mit Hinweis. Weitere Fotos und Geräte sind ungeprüft.
 - Deutsche Gerichte sind in den Testfotos kaum vertreten. Eigene gewogene Teller wären der aussagekräftigste Test.
 - Größter denkbarer Sprung: eigenes Nachtraining des Modells (LoRA, braucht GPU und Trainingsdaten).
-
-## Falls es in Stickpump kommt
-Nur optional: standardmäßig aus, Modell erst auf Wunsch laden, jederzeit löschbar, alles andere funktioniert ohne Modell wie bisher.
-In der Web-App entfällt die Funktion, weil das Modell dort lokal nicht läuft.

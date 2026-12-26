@@ -1074,3 +1074,10 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 ## Datenbank-Update: BLS-Link entkodieren (25.12.2026)
 - Der erste Probelauf scheiterte in „Daten laden“: Die Seite blsdb.de/download kodiert den Link als HTML (`&#46;zip`), das Suchmuster fand ihn nicht. Jetzt wird die Seite erst entkodiert, bei fehlendem Link bricht der Schritt mit einer klaren Meldung ab. Gegen die echte Seite geprüft, der Workflow selbst lief danach noch nicht.
 - „Übersicht für das Dashboard“ läuft nur noch, wenn eine Version gesetzt wurde (sonst Folgefehler `docs/foods-updates/.json`).
+
+## Mahlzeit per Foto (26.12.2026, von Joshua nach Vorschau freigegeben)
+- Eingebaut wie in der Vorschau: Kamera neben dem Barcode-Scan, freiwillige Beschreibung vor der Auswertung, Liste zum Prüfen, gemeinsames Eintragen mit „Rückgängig“ auf „Heute“. Aufbau, Messwerte und Testbuild: `docs/FOTO-TEST.md`.
+- Ab Werk aus (`MealPhotoStore`). Eigener Eintrag „Foto-Erkennung“ in den Einstellungen der Ernährung. Modell 3,5 GB, Download im Vordergrunddienst mit Fortsetzen, Prüfung von Größe und SHA-256, liegt in `noBackupFilesDir`.
+- Nur 64-Bit-ARM. Bei wenig Arbeitsspeicher (unter 7 GB gemeldet) warnt die Einstellung. In der Web-App entfällt die Funktion.
+- Zusätzlich zur Vorschau: gemerkte eigene Auswahl je Name (gekennzeichnet und löschbar), nicht gefundene Zeilen lassen sich antippen und suchen, angefangene Downloads fortsetzen oder löschen.
+- Offen: Lauf dieser Fassung auf einem Handy (R8, Kamera, Download), Version und Release, README-Screenshots.

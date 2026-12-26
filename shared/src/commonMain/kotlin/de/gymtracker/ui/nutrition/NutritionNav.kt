@@ -15,6 +15,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -38,6 +41,8 @@ private const val MORE = "nutrition/more"
 fun NutritionNav() {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
+    /** Frisch per Foto eingetragene Lebensmittel, "Heute" bietet dazu "Rückgängig" an. */
+    var logged by remember { mutableStateOf<List<Long>>(emptyList()) }
     val route = entry?.destination?.route
     fun add(day: LocalDate, meal: Meal) = nav.navigate("$ADD/${day.toEpochDays()}/${meal.name}") { launchSingleTop = true }
 
@@ -68,7 +73,7 @@ fun NutritionNav() {
         },
     ) { padding ->
         NavHost(nav, startDestination = TODAY, modifier = Modifier.padding(padding)) {
-            composable(TODAY) { TodayScreen(onAdd = ::add) }
+            composable(TODAY) { TodayScreen(onAdd = ::add, logged = logged, onLoggedShown = { logged = emptyList() }) }
             composable(COACH) { CoachScreen(onEditGoal = { nav.navigate(SETUP) { launchSingleTop = true } }) }
             composable(MORE) { de.gymtracker.ui.settings.SettingsHub(nav, AppPart.NUTRITION) }
             sharedSettingsRoutes(nav)
@@ -76,7 +81,10 @@ fun NutritionNav() {
             composable(
                 "$ADD/{day}/{meal}",
                 arguments = listOf(navArgument("day") { type = NavType.LongType }, navArgument("meal") { type = NavType.StringType }),
-            ) { e -> FoodAddScreen(onBack = { if (nav.currentBackStackEntry?.id == e.id) nav.popBackStack() }) }
+            ) { e ->
+                val back = { if (nav.currentBackStackEntry?.id == e.id) nav.popBackStack(); Unit }
+                FoodAddScreen(onBack = back, onLogged = { logged = it; back() })
+            }
         }
     }
 }

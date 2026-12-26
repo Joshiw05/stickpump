@@ -1,4 +1,4 @@
-package de.gymtracker.phototest
+package de.gymtracker.core.nutrition.photo
 
 import java.io.File
 import kotlin.test.Test
@@ -8,7 +8,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FoodMatchTest {
-    private val lines = File("src/phototest/assets/food_alias.tsv").readLines()
+    private val lines = File("../app/src/main/assets/food_alias.tsv").readLines()
     private val aliases = FoodMatch.loadAliases(lines.asSequence())
     private fun same(a: String, b: String) = assertEquals(assertNotNull(FoodMatch.find(b, aliases), b).target, FoodMatch.find(a, aliases)?.target, a)
 

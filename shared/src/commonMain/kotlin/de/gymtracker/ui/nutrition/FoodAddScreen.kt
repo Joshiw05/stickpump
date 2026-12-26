@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Remove
 import de.gymtracker.core.nutrition.FoodShare
@@ -216,7 +217,7 @@ class FoodAddViewModel(
 
 /** Suche mit zuletzt gegessenen Lebensmitteln. Nach dem Eintragen bleibt die Seite offen für das nächste. */
 @Composable
-fun FoodAddScreen(onBack: () -> Unit, viewModel: FoodAddViewModel = appViewModel(), shareVm: CustomFoodsViewModel = appViewModel()) {
+fun FoodAddScreen(onBack: () -> Unit, onLogged: (List<Long>) -> Unit = {}, viewModel: FoodAddViewModel = appViewModel(), shareVm: CustomFoodsViewModel = appViewModel()) {
     val meal by viewModel.meal.collectAsState()
     val query by viewModel.query.collectAsState()
     val state by viewModel.state.collectAsState()
@@ -238,7 +239,15 @@ fun FoodAddScreen(onBack: () -> Unit, viewModel: FoodAddViewModel = appViewModel
         }
     }
 
-    val platform = LocalAppGraph.current.platform
+    val graph = LocalAppGraph.current
+    val platform = graph.platform
+    val photosOn by graph.mealPhotoStore.enabled.collectAsState()
+    val photos = platform.mealPhotos?.takeIf { photosOn && it.model.collectAsState().value == PhotoModel.Ready }
+    var choosePhoto by remember { mutableStateOf(false) }
+    val photoVm: MealPhotoViewModel? = if (photos != null) appViewModel() else null
+    val photoStep = photoVm?.state?.collectAsState()?.value?.step
+    // Immer angemeldet: Android kann die App beenden, solange die Kamera offen ist, und liefert das Foto danach hier ab.
+    val photoPicker = photos?.rememberPicker(onPhoto = { photoVm?.setPhoto(it) }, onProblem = { viewModel.message.value = it })
     Box(Modifier.fillMaxSize().imePadding()) {
         if (scanning) {
             BarcodeScanScreen(
@@ -252,13 +261,17 @@ fun FoodAddScreen(onBack: () -> Unit, viewModel: FoodAddViewModel = appViewModel
                     }
                 },
             )
+        } else if (photoVm != null && photoStep != null) {
+            MealPhotoScreen(meal, viewModel::setMeal, onOtherPhoto = { choosePhoto = true }, onLogged = onLogged, viewModel = photoVm)
         } else FoodAddContent(
             meal, query, state, onScan = { scanning = true }, canScan = platform.canScan,
             onBack = onBack, onMeal = viewModel::setMeal, onQuery = viewModel::search,
             onPick = { picked = it }, onCreate = { creating = true }, onQuick = { quick = true }, onTemplate = { template = it },
+            onPhoto = if (photoPicker != null) ({ choosePhoto = true }) else null,
         )
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
+    if (choosePhoto && photoPicker != null) PhotoSourceSheet(photoPicker, onDismiss = { choosePhoto = false })
     picked?.let { c ->
         AmountSheet(
             name = c.item.name, brand = c.item.brand, per100 = c.item.per100, initialG = c.startG,
@@ -342,24 +355,11 @@ fun FoodAddContent(
     onTemplate: (MealTemplateWithItems) -> Unit = {},
     onScan: () -> Unit = {},
     canScan: Boolean = false,
+    /** Null, solange die Foto-Erkennung aus ist oder ihr Modell fehlt. */
+    onPhoto: (() -> Unit)? = null,
 ) {
-    var chooseMeal by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Zurück", "Back")) }
-            Box {
-                Row(
-                    Modifier.clickable(onClickLabel = tr("Mahlzeit wechseln", "Change meal")) { chooseMeal = true }.padding(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(meal.label, style = MaterialTheme.typography.titleLarge)
-                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
-                }
-                DropdownMenu(expanded = chooseMeal, onDismissRequest = { chooseMeal = false }) {
-                    Meal.entries.forEach { m -> DropdownMenuItem(text = { Text(m.label) }, onClick = { onMeal(m); chooseMeal = false }) }
-                }
-            }
-        }
+        MealHeader(meal, onBack, onMeal)
         OutlinedTextField(
             value = query,
             onValueChange = onQuery,
@@ -369,6 +369,7 @@ fun FoodAddContent(
             trailingIcon = {
                 Row(Modifier.padding(end = 4.dp)) {
                     if (query.isNotEmpty()) IconButton(onClick = { onQuery("") }) { Icon(Icons.Filled.Clear, contentDescription = tr("Suche leeren", "Clear search")) }
+                    if (onPhoto != null) FilledTonalIconButton(onClick = onPhoto) { Icon(Icons.Filled.PhotoCamera, contentDescription = tr("Mahlzeit fotografieren", "Photograph meal")) }
                     if (canScan) FilledTonalIconButton(onClick = onScan) { Icon(Icons.Filled.QrCodeScanner, contentDescription = tr("Barcode scannen", "Scan barcode")) }
                 }
             },
@@ -406,6 +407,27 @@ fun FoodAddContent(
             }
             items(list) { c -> FoodRow(c, onClick = { onPick(c) }) }
             item { TextButton(onClick = onCreate, modifier = Modifier.padding(vertical = 8.dp)) { Text(tr("Eigenes Lebensmittel anlegen", "Create custom food")) } }
+        }
+    }
+}
+
+/** Zurück-Pfeil und die Mahlzeit, ein Tipp darauf wechselt sie. */
+@Composable
+internal fun MealHeader(meal: Meal, onBack: () -> Unit, onMeal: (Meal) -> Unit) {
+    var chooseMeal by remember { mutableStateOf(false) }
+    Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Zurück", "Back")) }
+        Box {
+            Row(
+                Modifier.clickable(onClickLabel = tr("Mahlzeit wechseln", "Change meal")) { chooseMeal = true }.padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(meal.label, style = MaterialTheme.typography.titleLarge)
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+            }
+            DropdownMenu(expanded = chooseMeal, onDismissRequest = { chooseMeal = false }) {
+                Meal.entries.forEach { m -> DropdownMenuItem(text = { Text(m.label) }, onClick = { onMeal(m); chooseMeal = false }) }
+            }
         }
     }
 }
@@ -480,7 +502,7 @@ fun TemplateContent(t: MealTemplateWithItems, factor: Double, onFactor: (Double)
 private const val TEMPLATE_STEP = 0.5
 
 @Composable
-private fun FoodRow(c: FoodChoice, onClick: () -> Unit) {
+internal fun FoodRow(c: FoodChoice, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -516,12 +538,15 @@ internal fun AmountSheet(
     onDelete: (() -> Unit)? = null,
     details: NutrientDetails? = null,
     portionG: Double? = null,
+    deleteLabel: String = tr("Eintrag löschen", "Delete entry"),
+    onOther: (() -> Unit)? = null,
+    onForget: (() -> Unit)? = null,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = de.gymtracker.ui.common.rememberKeyboardAwareSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) { AmountContent(name, brand, per100, initialG, choices, confirm, onConfirm, onDelete, details, portionG) }
+    ) { AmountContent(name, brand, per100, initialG, choices, confirm, onConfirm, onDelete, details, portionG, deleteLabel = deleteLabel, onOther = onOther, onForget = onForget) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -541,6 +566,11 @@ fun AmountContent(
     portionG: Double? = null,
     /** Nur für Vorschau und Tests: startet in der Einheit Portion. */
     startByPortion: Boolean = false,
+    deleteLabel: String = tr("Eintrag löschen", "Delete entry"),
+    /** Nur beim Foto-Ergebnis: das Lebensmittel austauschen. */
+    onOther: (() -> Unit)? = null,
+    /** Nur beim Foto-Ergebnis: die gemerkte Auswahl löschen. */
+    onForget: (() -> Unit)? = null,
 ) {
     fun text(g: Double) = NumberInput.formatWeight(g).localDecimal()
     val portion = portionG?.takeIf { it > 0 }
@@ -610,7 +640,11 @@ fun AmountContent(
             }
             if (showAll) AllNutrients(sum, d.forAmount(amount ?: 0.0))
         }
-        onDelete?.let { TextButton(onClick = it) { Text(tr("Eintrag löschen", "Delete entry"), color = MaterialTheme.colorScheme.error) } }
+        onForget?.let { TextButton(onClick = it) { Text(tr("Gemerkte Wahl löschen", "Delete saved choice")) } }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            onOther?.let { TextButton(onClick = it) { Text(tr("Anderes Lebensmittel", "Different food")) } }
+            onDelete?.let { TextButton(onClick = it) { Text(deleteLabel, color = MaterialTheme.colorScheme.error) } }
+        }
     }
 }
 
