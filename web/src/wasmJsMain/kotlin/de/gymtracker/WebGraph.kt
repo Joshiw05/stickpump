@@ -18,8 +18,7 @@ import de.gymtracker.data.backup.WebBackup
 import de.gymtracker.data.bundledAssets
 import de.gymtracker.data.db.openFoodDatabase
 import de.gymtracker.data.db.openGymDatabase
-import de.gymtracker.data.health.HcAvailability
-import de.gymtracker.data.health.HealthGateway
+import de.gymtracker.data.health.ShortcutHealthGateway
 import de.gymtracker.core.release.RemoteRelease
 import de.gymtracker.data.nutrition.HttpReply
 import de.gymtracker.data.nutrition.JsonPoster
@@ -36,6 +35,7 @@ import de.gymtracker.ui.SYSTEM_TIMER_SHORTCUT
 import de.gymtracker.ui.InstallWay
 import de.gymtracker.ui.PlatformUi
 import de.gymtracker.ui.settings.AutoBackupViewModel
+import de.gymtracker.ui.settings.HEALTH_SHORTCUT
 import de.gymtracker.ui.training.WorkoutBanner
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -58,14 +58,14 @@ internal class WebGraph : AppGraph() {
         if (!prefs(AutoBackupStore.PREFS).contains("interval")) backupStore.setInterval(BackupInterval.WEEKLY)
         backupStore
     }
-    override val healthGateway: HealthGateway = NoHealthGateway
+    override val healthGateway by lazy { ShortcutHealthGateway(prefs("health_shortcut")) }
     override fun prefs(name: String) = LocalStorageStore(name)
     override val platform: PlatformUi = WebUi
 }
 
 internal object WebUi : PlatformUi {
     override val appVersion = APP_VERSION.substringBefore('-')
-    override val healthService get() = tr("Gesundheitsdienst", "Health service")
+    override val healthService get() = "Apple Health"
     override val healthRevokePath = ""
     override val healthMissingHint get() = tr("Apple gibt Web-Apps keinen Zugriff.", "Apple gives web apps no access.")
     override val folderExamples = "iCloud Drive"
@@ -80,6 +80,12 @@ internal object WebUi : PlatformUi {
     override val poster: JsonPoster = WebPoster
     override val canScan get() = !stickpump.demo && stickpump.hasCamera()
     override val hasHealth get() = false
+    override val hasHealthShortcut get() = stickpump.isIphone()
+    override fun runHealthShortcut() = stickpump.runShortcut(HEALTH_SHORTCUT, "")
+    override fun copyText(text: String) = stickpump.copyText(text)
+    override fun readClipboard(onText: (String) -> Unit) = stickpump.readClipboard(
+        tr("Hier einfügen (lange tippen, „Einsetzen“).", "Paste here (long press, “Paste”)."), tr("Übernehmen", "Apply"), tr("Abbrechen", "Cancel"),
+    ) { onText(it) }
     override val hasBackupFolder get() = false
 
     @Composable override fun BarcodeCamera(active: Boolean, onCode: suspend (String) -> Unit, denied: @Composable (openSettings: () -> Unit) -> Unit) =
@@ -96,13 +102,6 @@ internal object WebUi : PlatformUi {
 private object WebRestNotifier : RestNotifier {
     override fun show(banner: WorkoutBanner) = stickpump.workoutNotice(banner.title, banner.text)
     override fun stop() = stickpump.closeWorkoutNotice()
-}
-
-private object NoHealthGateway : HealthGateway {
-    override fun availability() = HcAvailability.UNAVAILABLE
-    override val permissions = emptySet<String>()
-    override suspend fun grantedPermissions() = emptySet<String>()
-    override suspend fun read(from: Instant, to: Instant) = emptyList<de.gymtracker.core.health.BodyMetricSample>()
 }
 
 private object WebInstall : AppInstall {

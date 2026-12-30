@@ -278,6 +278,7 @@ fun AppNav() {
                         onOpenSteps = { navController.navigate("today/steps") },
                         onOpenHistory = { navController.navigate("today/history") },
                         onOpenSupport = { navController.navigate("settings/support") },
+                        onOpenHealth = { navController.navigate("settings/health") },
                     )
                 }
             }

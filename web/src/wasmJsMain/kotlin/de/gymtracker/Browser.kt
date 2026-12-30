@@ -58,6 +58,9 @@ internal external interface StickpumpJs : JsAny {
 
     fun isIphone(): Boolean
     fun runShortcut(name: String, text: String)
+    fun copyText(text: String)
+    /** Zwischenablage lesen; verweigert der Browser das, öffnet sich ein Feld zum Einfügen. */
+    fun readClipboard(hint: String, ok: String, cancel: String, done: (String) -> Unit)
 
     fun setAwake(on: Boolean)
     fun restFinished()

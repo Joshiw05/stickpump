@@ -74,7 +74,7 @@ private fun signed(points: Double?): String? = points?.let {
     sign + NumberInput.formatDecimals(abs(it), 1) + " %"
 }
 
-/** Karte fürs Dashboard unter "Überblick". Ohne Werte und ohne Gesundheitsdienst erscheint sie nicht. */
+/** Karte fürs Dashboard unter "Überblick". Ohne Werte erscheint sie nicht. */
 @Composable
 fun BodyCompositionCard(onOpen: () -> Unit, viewModel: BodyCompositionViewModel = appViewModel()) {
     val state by viewModel.state.collectAsState()
@@ -84,22 +84,7 @@ fun BodyCompositionCard(onOpen: () -> Unit, viewModel: BodyCompositionViewModel 
     val notice by viewModel.notice.collectAsState()
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { viewModel.recheckPermissions() }
     val service = platform.healthService
-    if (latest == null) {
-        if (!state.canConnect) return
-        AppCard(Modifier.fillMaxWidth()) {
-            Text(tr("Körperzusammensetzung?", "Body composition?"), style = MaterialTheme.typography.titleMedium)
-            Text(
-                tr("Fettanteil, Muskel- und Knochenmasse von deiner Waage, über ${platform.healthService}. Die Werte bleiben auf dem Gerät.", "Body fat, muscle and bone mass from your scale, via ${platform.healthService}. The values stay on the device."),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            Spacer(Modifier.height(12.dp))
-            Button(onClick = { request(viewModel.permissions) }, modifier = Modifier.fillMaxWidth()) { Text(tr("Erlauben", "Allow")) }
-            NoticeText(notice, service, platform::openHealthPermissions)
-        }
-        return
-    }
+    if (latest == null) return
     val colors = MaterialTheme.appColors
     val fat = latest.bodyFatPercent
     val muscle = latest.muscleMassPercent

@@ -49,6 +49,8 @@ data class HealthUi(
     val availability: HcAvailability = HcAvailability.UNAVAILABLE,
     val permitted: Boolean = false,
     val historyMissing: Boolean = false,
+    /** Irgendeine Lese-Berechtigung fehlt noch. */
+    val missing: Boolean = false,
     /** Schreibrecht für Trainings erteilt. */
     val writePermitted: Boolean = false,
     val message: String? = null,
@@ -85,6 +87,7 @@ class HealthViewModel(
                 availability = repo.availability(),
                 permitted = repo.hasAnyPermission(),
                 historyMissing = repo.historyMissing(),
+                missing = repo.missingPermissions().isNotEmpty(),
                 writePermitted = exporter.hasWritePermission(),
             )
         }
@@ -244,8 +247,8 @@ fun HealthSection(vm: HealthViewModel = appViewModel()) {
                         OutlinedButton(onClick = { launcher(vm.permissions) }) { Text(tr("Verbinden", "Connect")) }
                     } else {
                         OutlinedButton(enabled = !syncing, onClick = vm::sync) { Text(tr("Jetzt synchronisieren", "Sync now")) }
-                        if (ui.historyMissing) {
-                            OutlinedButton(onClick = { launcher(vm.permissions) }) { Text(tr("Gesamten Verlauf freigeben", "Allow full history")) }
+                        if (ui.missing) {
+                            OutlinedButton(onClick = { launcher(vm.permissions) }) { Text(if (ui.historyMissing) tr("Gesamten Verlauf freigeben", "Allow full history") else tr("Weitere Daten freigeben", "Allow more data")) }
                         }
                     }
                 }

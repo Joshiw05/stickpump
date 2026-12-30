@@ -407,6 +407,29 @@ globalThis.stickpump = {
     location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(name) + '&input=text&text=' + encodeURIComponent(text);
   },
 
+  // Mehrzeiliger Text: nur die Zwischenablage behält die Zeilen.
+  copyText: (text) => { navigator.clipboard?.writeText(text); },
+  readClipboard: (hint, ok, cancel, done) => {
+    const ask = () => {
+      const dialog = document.createElement('dialog');
+      dialog.style.cssText = 'width:min(90vw,420px);border-radius:16px;font:16px sans-serif';
+      dialog.innerHTML = '<form method="dialog"><p></p><textarea rows="8" style="width:100%;box-sizing:border-box"></textarea>'
+        + '<p style="text-align:right"><button value="no"></button> <button value="yes"></button></p></form>';
+      dialog.querySelector('p').textContent = hint;
+      const [no, yes] = dialog.querySelectorAll('button');
+      no.textContent = cancel;
+      yes.textContent = ok;
+      dialog.addEventListener('close', () => {
+        if (dialog.returnValue === 'yes') done(dialog.querySelector('textarea').value);
+        dialog.remove();
+      });
+      document.body.append(dialog);
+      dialog.showModal();
+    };
+    if (navigator.clipboard?.readText) navigator.clipboard.readText().then(done, ask);
+    else ask();
+  },
+
   updateReady: () => !!window.stickpumpUpdate?.ready,
   onUpdateReady: (callback) => addEventListener('stickpump-update', () => callback()),
   /** Schaltet die fertig geladene Fassung frei und lädt neu. Ist keine da, lädt es nur neu. */

@@ -136,7 +136,11 @@ fun SettingsScreen(
         )
         if (!platform.isDemo) SettingsEntry(Icons.Filled.Save, tr("Daten und Sicherung", "Data and backup"), if (platform.hasBackupFolder) tr("Sicherung, CSV, automatische Sicherung", "Backup, CSV, automatic backup") else tr("Sicherung, CSV, Erinnerung", "Backup, CSV, reminder"), onOpenData)
         SettingsEntry(Icons.Filled.Delete, tr("Papierkorb", "Trash"), tr("Gelöschte Pläne und Trainings, 7 Tage lang", "Deleted plans and workouts, for 7 days"), onOpenTrash)
-        if (platform.hasHealth) SettingsEntry(Icons.Filled.FavoriteBorder, platform.healthService, tr("Gewicht, Körperfett und Trainings abgleichen", "Sync weight, body fat and workouts"), onOpenHealth)
+        if (platform.hasHealth || platform.hasHealthShortcut) SettingsEntry(
+            Icons.Filled.FavoriteBorder, platform.healthService,
+            if (platform.hasHealth) tr("Gewicht, Körperfett und Trainings abgleichen", "Sync weight, body fat and workouts") else tr("Schritte und Gewicht per Kurzbefehl", "Steps and weight via shortcut"),
+            onOpenHealth,
+        )
         if (de.gymtracker.core.support.SupportConfig.enabled && !platform.isDemo) {
             SettingsEntry(
                 Icons.Filled.Favorite,

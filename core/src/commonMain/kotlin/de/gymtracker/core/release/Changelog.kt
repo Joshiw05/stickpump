@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.11.0", listOf(
+            tr("iPhone: Schritte und Gewicht aus Apple Health per Kurzbefehl", "iPhone: steps and weight from Apple Health via shortcut"),
+            tr("Dock: flüssiger beim Ziehen", "Dock: smoother while dragging"),
+        )),
         ReleaseNote("5.10.0", listOf(
             tr("Cardio als Übungen in Bibliothek, Plan und Training", "Cardio exercises in library, plan and workout"),
             tr("Kalorien eintragen, am Laufband auch die Steigung", "Log calories, and incline on the treadmill"),

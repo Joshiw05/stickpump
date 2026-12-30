@@ -314,7 +314,7 @@ fun DataSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appVie
 fun HealthSettingsScreen(onBack: () -> Unit) {
     val platform = LocalAppGraph.current.platform
     SettingsPage(platform.healthService, onBack) {
-        SettingsCard(platform.healthService) { HealthSection() }
+        if (platform.hasHealthShortcut) HealthShortcutCards() else SettingsCard(platform.healthService) { HealthSection() }
     }
 }
 

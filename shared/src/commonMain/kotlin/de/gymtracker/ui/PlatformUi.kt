@@ -64,6 +64,14 @@ interface PlatformUi {
     val hasSystemTimer: Boolean get() = false
     fun startSystemTimer(seconds: Int) {}
 
+    /** Nur Web auf dem iPhone: Schritte und Gewicht kommen über einen Kurzbefehl und die Zwischenablage. */
+    val hasHealthShortcut: Boolean get() = false
+    fun runHealthShortcut() {}
+    /** Muss direkt aus einem Tipp aufgerufen werden. */
+    fun copyText(text: String) {}
+    /** Muss direkt aus einem Tipp aufgerufen werden. [onText] bekommt auch von Hand eingefügten Text. */
+    fun readClipboard(onText: (String) -> Unit) {}
+
     /** HTTP-POST für "Lebensmittel teilen". Wird nur auf ausdrücklichen Tipp aufgerufen. */
     val poster: JsonPoster
 

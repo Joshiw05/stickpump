@@ -31,7 +31,7 @@ data class BodyCompositionState(
     val bmiClass: BodyComposition.BmiClass? = null,
     /** Fettanteil der Messungen im gewählten Zeitraum. */
     val fatPoints: List<TrendPoint> = emptyList(),
-    /** Der Gesundheitsdienst ist da, hat aber (noch) keine Muskelmasse geliefert: Die Karte bietet "Erlauben" an. */
+    /** Der Gesundheitsdienst ist da, hat aber (noch) keine Muskelmasse geliefert: Die Karte mit Werten bietet "Weitere Werte erlauben" an. */
     val canConnect: Boolean = false,
 )
 
@@ -49,7 +49,7 @@ class BodyCompositionViewModel(
 
     /**
      * "Erlauben" gibt es nur, solange der Dienst da ist und noch etwas fehlt. Ist alles erlaubt und es fehlen nur Werte
-     * (die Waage schreibt nichts), gibt es nichts mehr zu erlauben: Die Karte bleibt weg, bis Werte da sind.
+     * (die Waage schreibt nichts), gibt es nichts mehr zu erlauben: Ohne Werte bleibt die Karte ohnehin weg.
      */
     val state: StateFlow<BodyCompositionState> = combine(dao.observeAll(), range, recheck) { all, r, _ ->
         val canAsk = health.availability() == HcAvailability.AVAILABLE && health.missingPermissions().isNotEmpty()
