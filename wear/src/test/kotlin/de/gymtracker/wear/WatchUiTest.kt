@@ -57,6 +57,7 @@ class WatchUiTest {
     private var bpm by mutableStateOf<Int?>(null)
     private var vitals by mutableStateOf<WorkoutVitals?>(null)
     private var cardio by mutableStateOf(CardioLive())
+    private var counting by mutableStateOf<RepCounting?>(null)
     private var offer by mutableStateOf<UpdateOffer?>(null)
 
     private fun exercise(index: Int, name: String, kg: Double, sets: Int, done: Int = 0, preview: Boolean = false) = WatchExercise(
@@ -85,7 +86,7 @@ class WatchUiTest {
     private fun show(state: WatchState?) {
         rule.mainClock.autoAdvance = false
         client = WatchClient(snapshot = state)
-        rule.setContent { WatchTheme { WatchUi(client, bpm, vitals, cardio, offer) { change -> client = change(client) } } }
+        rule.setContent { WatchTheme { WatchUi(client, bpm, vitals, cardio, offer, { change -> client = change(client) }, counting) } }
         settle()
     }
 
@@ -111,6 +112,52 @@ class WatchUiTest {
 
     private fun tap(text: String) { rule.onNodeWithText(text).performClick(); settle() }
     private fun tapIcon(description: String) { rule.onNodeWithContentDescription(description).performClick(); settle() }
+    private fun count(doneSets: Int, reps: Int) { counting = RepCounting(true, RepCount(doneSets, reps)) { }; settle() }
+
+    @Test
+    fun countedRepsFillTheSetUntilChangedByHand() {
+        show(running(done = 1))
+        count(doneSets = 1, reps = 6)
+        rule.onNodeWithText("gezählt").assertIsDisplayed()
+        shoot("40-gezaehlt")
+        tapIcon("Wiederholungen erhöhen")
+        count(doneSets = 1, reps = 9)
+        rule.onNodeWithText("7").assertIsDisplayed()
+        tapIcon("Satz erledigt")
+        assertEquals(7, client.outbox.filterIsInstance<WatchEvent.LogSet>().last().reps)
+    }
+
+    /** Beim Griff zur Uhr und der Frage nach dem RIR bewegt sich die Hand weiter. */
+    @Test
+    fun countIsFixedOnceTheSetIsDone() {
+        show(running(done = 1).copy(showRir = true))
+        count(doneSets = 1, reps = 6)
+        tapIcon("Satz erledigt")
+        count(doneSets = 1, reps = 7)
+        tap("2")
+        assertEquals(6, client.outbox.filterIsInstance<WatchEvent.LogSet>().last().reps)
+    }
+
+    @Test
+    fun aCountOfAnotherSetIsIgnored() {
+        show(running(done = 1))
+        count(doneSets = 0, reps = 6)
+        rule.onNodeWithText("8").assertIsDisplayed()
+        rule.onNodeWithText("gezählt").assertDoesNotExist()
+    }
+
+    @Test
+    fun countingIsSwitchedOnTheControlsPage() {
+        var on: Boolean? = null
+        counting = RepCounting(false, RepCount(1, 6)) { on = it }
+        show(running(done = 1))
+        rule.onNodeWithText("8").assertIsDisplayed()
+        swipe(); swipe()
+        shoot("41-steuerung-zaehlen")
+        tap("Wdh. zählen")
+        assertEquals(true, on)
+    }
+
     private fun swipe() { rule.onRoot().performTouchInput { swipeLeft() }; settle() }
 
     @Test

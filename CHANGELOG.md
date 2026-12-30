@@ -6,6 +6,15 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.0.0 Beta (2026-12-31)
+
+Mit dieser Version ist die Wunschliste vom Dezember 2026 umgesetzt.
+
+Neu (Uhr-App, Handy und Uhr aktualisieren):
+- **Wiederholungen zählen (Beta):** Die Uhr erkennt Wiederholungen an der Drehung des Handgelenks und trägt sie beim Satz ein. Einschalten auf der Uhr unter „Wdh. zählen“, ab Werk ist es aus.
+- Die Zahl gilt erst, wenn du den Satz abhakst, und lässt sich vorher wie gewohnt ändern. Gezählt wird ab drei Wiederholungen, nicht während der Satzpause.
+- Übungen mit ruhigem Handgelenk, zum Beispiel Beinpresse, erkennt die Uhr nicht. Dann bleibt der Wert aus dem Plan stehen.
+
 ## 5.15.0 Beta (2026-12-31)
 
 Neu (Uhr-App, Handy und Uhr aktualisieren):

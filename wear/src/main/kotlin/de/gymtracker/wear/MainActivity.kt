@@ -30,6 +30,9 @@ class MainActivity : ComponentActivity() {
             val bpm by app.store.bpm.collectAsState()
             val vitals by app.store.vitals.collectAsState()
             val cardio by app.store.cardio.collectAsState()
+            val reps by app.store.reps.collectAsState()
+            val countReps by app.store.countReps.collectAsState()
+            val counting = if (RepSensor.available(this)) RepCounting(countReps, reps, app.store::setCountReps) else null
             val workout = client.view()?.workout?.startedAtMs
             val ask = rememberLauncherForActivityResult(RequestMultiplePermissions()) { WorkoutService.start(this) }
             LaunchedEffect(workout) {
@@ -43,7 +46,7 @@ class MainActivity : ComponentActivity() {
             val offer = client.snapshot?.appVersion?.let { WatchUpdater.offer(it, app.updater.installed) }?.let { version ->
                 UpdateOffer(version, update) { scope.launch { app.updater.install(this@MainActivity, version) } }
             }
-            WatchTheme { WatchUi(client, bpm, vitals, cardio, offer, app.store::update) }
+            WatchTheme { WatchUi(client, bpm, vitals, cardio, offer, app.store::update, counting) }
         }
     }
 

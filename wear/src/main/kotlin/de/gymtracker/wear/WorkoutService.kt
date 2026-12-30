@@ -27,6 +27,7 @@ import androidx.wear.ongoing.Status
 import de.gymtracker.core.watch.VitalsRecorder
 import de.gymtracker.core.watch.WatchClient
 import de.gymtracker.core.watch.WatchRest
+import de.gymtracker.core.watch.doneSets
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -35,6 +36,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -56,6 +58,10 @@ class WorkoutService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val sensor by lazy { VitalsSensor(this) }
     private var measuring = false
+    private val repSensor by lazy { RepSensor(this) }
+
+    /** Satz, der nach der laufenden Pause gezählt wird. */
+    private var countAfterRest: Int? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -63,6 +69,9 @@ class WorkoutService : Service() {
         super.onCreate()
         scope.launch {
             store.client.map { it.view()?.workout?.rest }.distinctUntilChanged().collect(::scheduleRestEnd)
+        }
+        scope.launch {
+            combine(store.client, store.countReps) { client, on -> if (on) countTask(client) else null }.distinctUntilChanged().collect(::count)
         }
         scope.launch {
             store.client.map(::task).distinctUntilChanged().collectLatest { task ->
@@ -97,6 +106,7 @@ class WorkoutService : Service() {
 
     override fun onDestroy() {
         scheduleRestEnd(null)
+        count(null)
         store.saveRecording()
         store.bpm.value = null
         store.vitals.value = null
@@ -167,10 +177,32 @@ class WorkoutService : Service() {
         override fun onSignalLost() { store.bpm.value = 0 }
     }
 
+    // Wiederholungen
+
+    /** Gezählt wird außerhalb der Pause, je Satz von vorn. */
+    private data class CountTask(val doneSets: Int, val restEndAtMs: Long?)
+
+    private fun countTask(client: WatchClient): CountTask? =
+        client.view()?.workout?.takeIf { client.cardio == null }?.let { CountTask(it.doneSets, it.rest?.endAtMs) }
+
+    private fun count(task: CountTask?) {
+        repSensor.stop()
+        store.reps.value = null
+        countAfterRest = null
+        if (task == null) return
+        if ((task.restEndAtMs ?: 0) > System.currentTimeMillis()) countAfterRest = task.doneSets else startCounting(task.doneSets)
+    }
+
+    private fun startCounting(doneSets: Int) {
+        countAfterRest = null
+        repSensor.start { store.reps.value = RepCount(doneSets, it) }
+    }
+
     // Pausenende
 
     private val restOver = AlarmManager.OnAlarmListener {
         getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 300, 150, 300, 150, 500), -1))
+        countAfterRest?.let(::startCounting)
     }
 
     /** Ein Wecker statt einer Verzögerung im Code, weil die Uhr bei dunklem Bildschirm schläft. */

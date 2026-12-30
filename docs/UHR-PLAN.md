@@ -44,6 +44,13 @@ Plus und Minus ändern das Gewicht immer um 0,5 kg (lb: 1 lb), unabhängig vom G
 - Kein GPS: spart die Standort-Erlaubnis und Akku. Die Strecke am Gerät ist meist genauer, darum lässt sie sich vor dem Speichern ändern.
 - Offen: auf einer echten Uhr nicht geprüft, vor allem welche Sportarten die Galaxy Watch 6 mit Distanz misst.
 
+## Wiederholungszähler (6.0.0, Beta)
+- Gyroskop mit 50 Hz. Eine Wiederholung ist eine Drehung des Handgelenks hin und zurück um die Achse mit der meisten Bewegung. Es zählt die letzte zusammenhängende Folge ab drei.
+- Läuft im Dienst statt in der Oberfläche, weil der Bildschirm beim Satz meist dunkel ist. Start nach der Pause, Neustart nach jedem Satz, höchstens 10 Minuten am Stück.
+- Der Zählstand trägt die Zahl der erledigten Sätze mit sich, so landet er nie beim nächsten Satz. Von Hand geändert gilt vor gezählt. Mit dem Abhaken steht die Zahl fest.
+- Nichts davon geht ans Handy außer der bestätigten Zahl, das Protokoll bleibt gleich.
+- Offen: Die Schwellen sind mit künstlichen Bewegungen bestimmt. Beim Gerätetest je Übung gezählte und echte Zahl notieren, dazu den Akkuverbrauch.
+
 ## Vitaldaten
 - Eine Zeile je Training in `session_vitals` (Datenbank 7): Pulswerte alle 5 Sekunden, 0 = Lücke, dazu Kalorien. In Sicherungen enthalten.
 - Health Services liefert Kalorien nur mit Grundumsatz. Darum steht es so an der Karte und wird nicht aufs Ernährungsziel angerechnet.
