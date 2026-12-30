@@ -37,14 +37,14 @@ import de.gymtracker.ui.common.AlertDialog
 import de.gymtracker.ui.common.rememberPickPhoto
 import de.gymtracker.ui.settings.CustomFoodsViewModel
 import de.gymtracker.ui.settings.ShareDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
+import de.gymtracker.ui.common.Button
+import de.gymtracker.ui.common.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
+import de.gymtracker.ui.common.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import de.gymtracker.ui.common.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -53,7 +53,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import de.gymtracker.ui.common.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState

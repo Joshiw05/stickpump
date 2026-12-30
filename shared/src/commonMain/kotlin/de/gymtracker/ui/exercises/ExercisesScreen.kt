@@ -36,15 +36,15 @@ import de.gymtracker.ui.common.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.FloatingActionButton
+import de.gymtracker.ui.common.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import de.gymtracker.ui.common.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import de.gymtracker.ui.common.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -567,6 +567,7 @@ private fun PreviewDialog(group: ExerciseGroup, catalog: MachineCatalog, onDismi
     val ex = group.first
     val motion = remember(ex.exercise.id) { catalog.motionFor(ex.exercise, ex.primary) }
     Dialog(onDismissRequest = onDismiss) {
+        de.gymtracker.ui.common.DialogMotion()
         Column(
             Modifier.clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),

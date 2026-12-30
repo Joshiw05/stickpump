@@ -8,7 +8,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.ComposeUiFlags
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.isDialogAnimationEnabled
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.platform.Font
@@ -18,6 +20,7 @@ import de.gymtracker.data.LocalStorageStore
 import de.gymtracker.data.WEB_ASSETS
 import de.gymtracker.data.settings.SettingsStore
 import de.gymtracker.ui.AppRoot
+import de.gymtracker.ui.common.StickMotion
 import de.gymtracker.ui.onboarding.AppContent
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsAny
@@ -33,10 +36,17 @@ import org.w3c.dom.events.Event
 /** Liest und löscht den Merker, den `boot.js` vor dem Neuladen setzt. */
 private fun takeResumeFlag(): Boolean = js("(() => { const v = sessionStorage.getItem('stickpump-resume') === '1'; sessionStorage.removeItem('stickpump-resume'); return v; })()")
 
+private fun watchReducedMotion(onChange: (Boolean) -> Unit): Unit =
+    js("{ const q = matchMedia('(prefers-reduced-motion: reduce)'); onChange(q.matches); q.addEventListener('change', () => onChange(q.matches)); }")
+
 /** Einstieg der Web-App, geladen von `resources/boot.js`. */
 fun main() {
     val language = SettingsStore.applyStartupLanguage(LocalStorageStore(SettingsStore.PREFS), stickpump.language())
     stickpump.setLanguage(language.tag)
+    watchReducedMotion {
+        StickMotion.reduced = it
+        ComposeUiFlags.isDialogAnimationEnabled = !it
+    }
     GlobalScope.launch {
         stickpump.loadAssets(WEB_ASSETS.joinToString("\n")).await<JsAny?>()
         val graph = WebGraph()

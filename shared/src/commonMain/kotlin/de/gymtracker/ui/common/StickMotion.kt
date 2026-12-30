@@ -7,14 +7,18 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
@@ -45,17 +49,46 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.animation.SharedTransitionScope.OverlayClip
 import androidx.compose.animation.SharedTransitionScope.SharedContentState
 import androidx.compose.animation.BoundsTransform
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterIsInstance
 
 /**
- * Zentrale Bewegungswerte der App. Alle Animationen laufen über Compose und folgen damit automatisch der
- * Systemeinstellung "Animationen entfernen" (Animator-Skala 0 = ohne Bewegung).
+ * Zentrale Bewegungswerte der App: Standard ist [EaseOut], Oberflächen-Animationen bleiben unter 300 ms, und Ausblenden
+ * läuft etwa 30 % schneller als Einblenden. Dock, Schalter, Chips, Kachel-Zoom und Ziehen behalten ihre Federn.
  */
 object StickMotion {
+    /**
+     * Browser und iOS melden "weniger Bewegung" nicht über Compose, dort setzt die Plattform diesen Wert.
+     * Auf Android verkürzt Compose die Animationen selbst.
+     */
+    var reduced by mutableStateOf(false)
+
+    /** Standard: schneller Anfang, weiches Ankommen. */
+    val EaseOut = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
+
+    const val PRESS_MS = 120
+    const val RELEASE_MS = 160
+    const val PRESSED_SCALE = 0.97f
+
+    /** Auf Android stehen dieselben Werte in `res/anim/dialog_in.xml` und `dialog_out.xml`. Im Browser animiert Compose Dialoge selbst. */
+    const val DIALOG_IN_MS = 200
+    const val DIALOG_OUT_MS = 140
+
+    const val MENU_IN_MS = 180
+    const val MENU_OUT_MS = 125
+
+    /** Bildschirmwechsel. */
+    const val SCREEN_IN_MS = 280
+    const val SCREEN_OUT_MS = 195
+
+    /** Dauer mit dem Standard-Verlauf, ohne Bewegung bei [reduced]. */
+    fun <T> ease(ms: Int, delayMs: Int = 0): FiniteAnimationSpec<T> = if (reduced) snap() else tween(ms, delayMs, EaseOut)
+
     /** Standard-Feder: leichtes Nachschwingen. */
-    fun <T> spring() = spring<T>(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow)
+    fun <T> spring(): FiniteAnimationSpec<T> = if (reduced) snap() else spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow)
 
     /** Toggle-Feder: schneller, mit deutlichem, kurzem Bounce. */
-    fun <T> toggleSpring() = spring<T>(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium)
+    fun <T> toggleSpring(): FiniteAnimationSpec<T> = if (reduced) snap() else spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium)
 
     /** Farbwechsel beim Umschalten: so kurz, dass es sofort wirkt. */
     const val TOGGLE_COLOR_MS = 120
@@ -84,13 +117,13 @@ fun StickSwitch(
     val travel = trackW - pad * 2 - thumbIdle
     val center by animateDpAsState(if (checked) pad + travel + thumbIdle / 2 else pad + thumbIdle / 2, StickMotion.toggleSpring(), label = "thumb-pos")
     val trackColor by androidx.compose.animation.animateColorAsState(
-        if (checked) scheme.primary else scheme.surfaceContainerHighest, tween(StickMotion.TOGGLE_COLOR_MS), label = "track",
+        if (checked) scheme.primary else scheme.surfaceContainerHighest, StickMotion.ease(StickMotion.TOGGLE_COLOR_MS), label = "track",
     )
     val thumbColor by androidx.compose.animation.animateColorAsState(
-        if (checked) scheme.onPrimary else scheme.outline, tween(StickMotion.TOGGLE_COLOR_MS), label = "thumb",
+        if (checked) scheme.onPrimary else scheme.outline, StickMotion.ease(StickMotion.TOGGLE_COLOR_MS), label = "thumb",
     )
     val borderColor by androidx.compose.animation.animateColorAsState(
-        if (checked) scheme.primary else scheme.outline, tween(StickMotion.TOGGLE_COLOR_MS), label = "border",
+        if (checked) scheme.primary else scheme.outline, StickMotion.ease(StickMotion.TOGGLE_COLOR_MS), label = "border",
     )
     Box(
         modifier
@@ -127,18 +160,25 @@ fun Modifier.selectBounce(selected: Boolean): Modifier {
             first = false
             return@LaunchedEffect
         }
+        if (StickMotion.reduced) return@LaunchedEffect
         scale.snapTo(0.88f)
         scale.animateTo(1f, StickMotion.toggleSpring())
     }
     return graphicsLayer { scaleX = scale.value; scaleY = scale.value }
 }
 
-/** Druck-Feedback: Skalierung auf [pressedScale], beim Loslassen federt es zurück. */
+/** Druck-Feedback: Skalierung auf [StickMotion.PRESSED_SCALE]. Auch ein kurzer Tipp erreicht sie, bevor es zurückgeht. */
 @Composable
-fun Modifier.pressScale(source: MutableInteractionSource, pressedScale: Float = 0.97f): Modifier {
-    val pressed by source.collectIsPressedAsState()
-    val s by animateFloatAsState(if (pressed) pressedScale else 1f, StickMotion.toggleSpring(), label = "press")
-    return graphicsLayer { scaleX = s; scaleY = s }
+fun Modifier.pressScale(source: InteractionSource): Modifier {
+    val scale = remember(source) { Animatable(1f) }
+    LaunchedEffect(source) {
+        source.interactions.filterIsInstance<PressInteraction>().collectLatest { press ->
+            val down = press is PressInteraction.Press || press is PressInteraction.Release && scale.value > StickMotion.PRESSED_SCALE
+            if (down) scale.animateTo(StickMotion.PRESSED_SCALE, StickMotion.ease(StickMotion.PRESS_MS))
+            if (press !is PressInteraction.Press) scale.animateTo(1f, StickMotion.ease(StickMotion.RELEASE_MS))
+        }
+    }
+    return graphicsLayer { scaleX = scale.value; scaleY = scale.value }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -168,8 +208,8 @@ fun Modifier.zoomContainer(key: String): Modifier {
         this@zoomContainer.sharedBounds(
             sharedContentState = rememberSharedContentState(key = key),
             animatedVisibilityScope = visibility,
-            enter = fadeIn(tween(180, delayMillis = 60)),
-            exit = fadeOut(tween(110)),
+            enter = fadeIn(StickMotion.ease(180, delayMs = 60)),
+            exit = fadeOut(StickMotion.ease(110)),
             boundsTransform = ZoomBounds,
             resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
             clipInOverlayDuringTransition = clip,
@@ -180,7 +220,7 @@ fun Modifier.zoomContainer(key: String): Modifier {
 @OptIn(ExperimentalSharedTransitionApi::class)
 private val ZoomBounds = BoundsTransform { _, _ ->
     // Fast kritisch gedämpft: weiches Ankommen ohne Überschwingen über den Bildschirmrand hinaus.
-    spring<Rect>(dampingRatio = 0.9f, stiffness = 380f, visibilityThreshold = Rect.VisibilityThreshold)
+    if (StickMotion.reduced) snap() else spring<Rect>(dampingRatio = 0.9f, stiffness = 380f, visibilityThreshold = Rect.VisibilityThreshold)
 }
 
 /** Rundung schrumpft mit wachsender Breite von der Kachelrundung (24 dp) auf 0 im Vollbild. */
@@ -213,9 +253,10 @@ fun StickFilterChip(
     trailingIcon: @Composable (() -> Unit)? = null,
     colors: androidx.compose.material3.SelectableChipColors = androidx.compose.material3.FilterChipDefaults.filterChipColors(),
 ) {
+    val source = remember { MutableInteractionSource() }
     androidx.compose.material3.FilterChip(
         selected = selected, onClick = onClick, label = label,
-        modifier = modifier.selectBounce(selected), enabled = enabled,
+        modifier = modifier.selectBounce(selected).pressScale(source), enabled = enabled, interactionSource = source,
         leadingIcon = leadingIcon, trailingIcon = trailingIcon, colors = colors,
     )
 }

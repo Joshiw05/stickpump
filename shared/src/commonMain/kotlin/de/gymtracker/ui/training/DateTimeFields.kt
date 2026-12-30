@@ -9,7 +9,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import de.gymtracker.ui.common.OutlinedButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import de.gymtracker.ui.common.DialogMotion
+import de.gymtracker.ui.common.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
@@ -78,6 +79,7 @@ fun PastDatePickerDialog(date: LocalDate, onPick: (LocalDate) -> Unit, onDismiss
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
+            DialogMotion()
             TextButton(onClick = {
                 state.selectedDateMillis?.let { onPick(Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date) }
                 onDismiss()

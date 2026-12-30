@@ -1,6 +1,7 @@
 package de.gymtracker.ui.common
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.AssistChipDefaults
@@ -11,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
@@ -28,8 +30,10 @@ fun OutlinedButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val source = remember { MutableInteractionSource() }
     androidx.compose.material3.OutlinedButton(
-        onClick, modifier, enabled,
+        onClick, modifier.pressScale(source), enabled,
+        interactionSource = source,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.primary, disabledContentColor = scheme.onSurface.copy(alpha = 0.38f)),
         border = BorderStroke(1.dp, if (enabled) scheme.outline else scheme.onSurface.copy(alpha = 0.12f)),
         contentPadding = contentPadding,
@@ -46,7 +50,10 @@ fun AssistChip(
     trailingIcon: @Composable (() -> Unit)? = null,
     colors: ChipColors = AssistChipDefaults.assistChipColors(),
     border: BorderStroke? = AssistChipDefaults.assistChipBorder(enabled = true, borderColor = MaterialTheme.colorScheme.outline),
-) = androidx.compose.material3.AssistChip(onClick, label, modifier, leadingIcon = leadingIcon, trailingIcon = trailingIcon, colors = colors, border = border)
+) {
+    val source = remember { MutableInteractionSource() }
+    androidx.compose.material3.AssistChip(onClick, label, modifier.pressScale(source), leadingIcon = leadingIcon, trailingIcon = trailingIcon, colors = colors, border = border, interactionSource = source)
+}
 
 @Composable
 fun SuggestionChip(onClick: () -> Unit, label: @Composable () -> Unit, modifier: Modifier = Modifier) =
@@ -65,10 +72,14 @@ fun FilterChip(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     colors: SelectableChipColors = FilterChipDefaults.filterChipColors(),
-) = androidx.compose.material3.FilterChip(
-    selected, onClick, label, modifier, enabled,
-    leadingIcon = leadingIcon,
-    trailingIcon = trailingIcon,
-    colors = colors,
-    border = FilterChipDefaults.filterChipBorder(enabled, selected, borderColor = MaterialTheme.colorScheme.outline),
-)
+) {
+    val source = remember { MutableInteractionSource() }
+    androidx.compose.material3.FilterChip(
+        selected, onClick, label, modifier.pressScale(source), enabled,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        colors = colors,
+        border = FilterChipDefaults.filterChipBorder(enabled, selected, borderColor = MaterialTheme.colorScheme.outline),
+        interactionSource = source,
+    )
+}
