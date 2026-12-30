@@ -1204,3 +1204,8 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - `memory` ist ein in der App eindeutiger Schlüssel für den zuletzt gezeigten Wert (nur diese Sitzung), null = nicht merken (z. B. wechselnde Lebensmittel).
 - Unschärfe höchstens 2 dp und nur auf rollenden Ziffern, auf Android ab Version 12. Nicht bei Timern, Eingabefeldern, Listen und Diagrammachsen.
 - Offen: auf einem echten Gerät nicht geprüft.
+
+## 5.15.0 Cardio auf der Uhr (31.12.2026)
+- `WatchCardio`, `WatchCardioLog` und `WatchCardioRun` in `core/watch`, Regeln in `docs/UHR-PLAN.md`. Nur Cardioübungen aus dem Training, keine freie Auswahl auf der Uhr.
+- `WatchStore.record` setzt die Kalorien fort, wenn die Messung der Uhr mitten im Training neu beginnt.
+- Offen: auf einer echten Uhr nicht geprüft.

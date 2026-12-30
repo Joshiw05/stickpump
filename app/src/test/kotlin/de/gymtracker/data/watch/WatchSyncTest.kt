@@ -326,4 +326,47 @@ class WatchSyncTest {
 
     @Test
     fun unreadableTextIsIgnored(): Unit = runBlocking { sync().receive("{") }
+
+    private suspend fun planCardio(): Long {
+        val run = db.exerciseDao().insert(ExerciseEntity(name = "Laufband", equipment = Equipment.MACHINE, category = de.gymtracker.core.model.ExerciseCategory.CARDIO, externalId = "Running_Treadmill"))
+        db.programDao().insertPlannedExercise(PlannedExerciseEntity(dayId = dayId, exerciseId = run, position = 9, cardioMinutes = 20))
+        return run
+    }
+
+    /** Eine ältere Uhr meldet kein Cardio und bekommt es nicht, eine neue schon. */
+    @Test
+    fun cardioOnlyGoesToWatchesThatKnowIt(): Unit = runBlocking {
+        planCardio()
+        val sync = sync()
+        sync.receive(WatchCodec.encode(WatchOutbox(openedAtMs = 1)))
+        assertEquals(2, sync.now().days.single().exercises.size)
+        sync.receive(WatchCodec.encode(WatchOutbox(openedAtMs = 2, cardio = true)))
+        val cardio = withTimeout(5_000) { sync.state.first { it.days.single().exercises.size == 3 } }.days.single().exercises.last().cardio
+        assertEquals(de.gymtracker.core.watch.WatchCardio("Laufband", 20), cardio)
+    }
+
+    @Test
+    fun cardioFromTheWatchIsLogged(): Unit = runBlocking {
+        val run = planCardio()
+        val sync = sync()
+        sync.receive(WatchCodec.encode(WatchOutbox(openedAtMs = 1, cardio = true)))
+        val start = now - 1_800_000
+        val log = de.gymtracker.core.watch.WatchCardioLog(start + 1_200_000, 1_200, 3_100.0, 210)
+        val events = listOf(
+            WatchEvent.Start("1", start, dayId),
+            WatchEvent.Cardio("2", start, WatchIds.exercise(2), run, "Laufband", log),
+        )
+        sync.receive(WatchCodec.encode(WatchOutbox(2, events, cardio = true)))
+        val logs = withTimeout(5_000) { sync.state.first { it.workout != null } }.workout!!.exercises.last().cardio!!.logs
+        assertEquals(listOf(log), logs)
+        // Doppelt übertragen und danach beendet: Es bleibt eine Einheit, das Training zählt auch ohne Sätze.
+        sync.receive(WatchCodec.encode(WatchOutbox(2, listOf(WatchEvent.Cardio("3", start, WatchIds.exercise(2), run, "Laufband", log), WatchEvent.Finish("4", start, now)), cardio = true)))
+        val saved = session(start)!!
+        assertNotNull(saved.session.endedAt)
+        val row = saved.cardio.single()
+        assertEquals(run, row.exerciseId)
+        assertEquals(1_200, row.durationSeconds)
+        assertEquals(3_100.0, row.distanceMeters)
+        assertEquals(210, row.kcal)
+    }
 }

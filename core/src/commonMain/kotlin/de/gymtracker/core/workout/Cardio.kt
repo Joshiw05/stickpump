@@ -69,6 +69,12 @@ object CardioMath {
     /** Eine Nachkommastelle mit Komma, z. B. "5,2". */
     private fun oneDecimal(v: Double): String = (v * 10).roundToLong().let { "${it / 10}.${it % 10}".localDecimal() }
 
+    /** Zwei Nachkommastellen für die laufende Anzeige, z. B. "5,24". */
+    fun kilometers(meters: Double): String {
+        val hundredths = (meters / 10).roundToLong()
+        return "${hundredths / 100}.${(hundredths % 100).toString().padStart(2, '0')}".localDecimal()
+    }
+
     /** Zeile wie "30 min · 5,2 km · 5:46 min/km · 320 kcal". Pace nur für Laufen und Gehen, sonst km/h. */
     fun summary(activity: String, durationSeconds: Int, distanceMeters: Double?, inclinePercent: Double? = null, kcal: Int? = null): String {
         val parts = mutableListOf("${durationSeconds / 60} min")

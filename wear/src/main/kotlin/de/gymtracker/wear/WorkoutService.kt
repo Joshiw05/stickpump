@@ -25,6 +25,7 @@ import androidx.core.content.ContextCompat
 import androidx.wear.ongoing.OngoingActivity
 import androidx.wear.ongoing.Status
 import de.gymtracker.core.watch.VitalsRecorder
+import de.gymtracker.core.watch.WatchClient
 import de.gymtracker.core.watch.WatchRest
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
@@ -36,6 +37,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -63,11 +65,11 @@ class WorkoutService : Service() {
             store.client.map { it.view()?.workout?.rest }.distinctUntilChanged().collect(::scheduleRestEnd)
         }
         scope.launch {
-            store.client.map { it.view()?.workout?.startedAtMs }.distinctUntilChanged().collectLatest { workout ->
-                if (workout == null) finish() else {
-                    // Ein neues Training ohne Lücke dazwischen: alte Messung beenden, sonst liefe sie weiter.
+            store.client.map(::task).distinctUntilChanged().collectLatest { task ->
+                if (task == null) finish() else {
+                    // Cardio beginnt oder endet, oder ein neues Training ohne Lücke dazwischen: alte Messung beenden, sonst liefe sie weiter.
                     if (measuring) stopMeasuring()
-                    measure(workout)
+                    measure(task)
                 }
             }
         }
@@ -89,7 +91,7 @@ class WorkoutService : Service() {
             return START_NOT_STICKY
         }
         // Erlaubnis kam erst nach dem ersten Start.
-        if (!measuring) store.client.value.view()?.workout?.startedAtMs?.let { scope.launch { measure(it) } }
+        if (!measuring) task(store.client.value)?.let { scope.launch { measure(it) } }
         return START_STICKY
     }
 
@@ -105,11 +107,22 @@ class WorkoutService : Service() {
     private fun canMeasure() =
         listOf(BODY_SENSORS, ACTIVITY_RECOGNITION).any { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }
 
-    private suspend fun measure(workout: Long) {
+    /** Was gemessen wird: das Training und darin die laufende Cardio-Einheit (Start und Aktivität). */
+    private data class Task(val workout: Long, val cardioStart: Long?, val activity: String?)
+
+    private fun task(client: WatchClient): Task? {
+        val run = client.cardio?.takeIf { it.stopped == null }
+        return client.view()?.workout?.let { Task(it.startedAtMs, run?.startedAtMs, run?.activity) }
+    }
+
+    private suspend fun measure(task: Task) {
         if (measuring || !canMeasure()) return
         measuring = true
         try {
-            measuring = sensor.start { resumed -> Listener(store.record(workout, sameMeasurement = resumed)) }
+            measuring = sensor.start(task.activity) { resumed ->
+                store.cardio.value = CardioLive()
+                Listener(store.record(task.workout, sameMeasurement = resumed), cardio = task.activity != null)
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -136,7 +149,7 @@ class WorkoutService : Service() {
         stopSelf()
     }
 
-    private inner class Listener(private val recorder: VitalsRecorder) : VitalsSensor.Listener {
+    private inner class Listener(private val recorder: VitalsRecorder, private val cardio: Boolean) : VitalsSensor.Listener {
         override fun onHeartRate(atMs: Long, bpm: Double) {
             synchronized(store) {
                 recorder.heartRate(atMs, bpm)
@@ -148,7 +161,9 @@ class WorkoutService : Service() {
         override fun onCalories(total: Double) = synchronized(store) {
             recorder.calories(total)
             store.vitals.value = recorder.snapshot()
+            if (cardio) store.cardio.update { it.copy(kcal = total.roundToInt()) }
         }
+        override fun onDistance(meters: Double) = store.cardio.update { it.copy(distanceMeters = meters) }
         override fun onSignalLost() { store.bpm.value = 0 }
     }
 

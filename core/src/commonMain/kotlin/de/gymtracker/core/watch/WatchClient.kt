@@ -33,6 +33,12 @@ object WatchReducer {
             is WatchEvent.Rest -> w.copy(rest = event.rest)
             is WatchEvent.RestEnabled -> w.copy(restEnabled = event.enabled, rest = w.rest.takeIf { event.enabled })
             is WatchEvent.Locker -> w.copy(locker = event.number)
+            is WatchEvent.Cardio -> w.copy(
+                exercises = w.exercises.map { e ->
+                    if (e.cardio == null || e.id != w.exercise(event.exercise)?.id) e
+                    else e.copy(cardio = e.cardio.copy(logs = e.cardio.logs.filter { it.atMs != event.log.atMs } + event.log))
+                },
+            )
             is WatchEvent.Finish -> return state.copy(workout = null, finished = w.finished(event.atMs))
             is WatchEvent.Vitals, is WatchEvent.Start -> w
         }
@@ -64,7 +70,7 @@ object WatchReducer {
     /** Ohne erledigten Satz verwirft das Handy das Training, dann gibt es auch keinen Überblick. */
     private fun WatchWorkout.finished(atMs: Long): WatchFinished? {
         val done = exercises.flatMap { it.sets }.filter { it.done }
-        if (done.isEmpty()) return null
+        if (done.isEmpty() && exercises.all { it.cardio?.logs.isNullOrEmpty() }) return null
         return WatchFinished(
             startedAtMs, atMs, name,
             workingSets = done.count { it.type == SetType.WORKING },
@@ -74,6 +80,17 @@ object WatchReducer {
     }
 }
 
+/** [stopped] ist gesetzt, sobald die Zeit angehalten ist und nur noch bestätigt wird. */
+@Serializable
+data class WatchCardioRun(
+    val workout: Long,
+    val exercise: Long,
+    val exerciseId: Long,
+    val activity: String,
+    val startedAtMs: Long,
+    val stopped: WatchCardioLog? = null,
+)
+
 /** Alles, was sich die Uhr merkt: letzter Stand des Handys und noch nicht bestätigte Eingaben. */
 @Serializable
 data class WatchClient(
@@ -81,6 +98,8 @@ data class WatchClient(
     val outbox: List<WatchEvent> = emptyList(),
     /** Start des Trainings, dessen Abschluss schon weggetippt wurde. */
     val dismissed: Long = 0,
+    /** Laufende oder gestoppte, noch nicht gespeicherte Cardio-Einheit. */
+    val cardio: WatchCardioRun? = null,
 ) {
     /** Was die Uhr anzeigt. */
     fun view(): WatchState? = snapshot?.let { outbox.fold(it, WatchReducer::apply) }
@@ -106,13 +125,16 @@ data class WatchClient(
 object WatchFlow {
     fun nextSet(exercise: WatchExercise): WatchSet? = exercise.sets.firstOrNull { !it.done }
 
+    /** Noch etwas zu tun: ein offener Satz oder Cardio ohne Einheit. */
+    fun isOpen(exercise: WatchExercise): Boolean = exercise.cardio?.logs?.isEmpty() ?: (nextSet(exercise) != null)
+
     /** Gewählte Übung, solange sie offen ist; sonst die nächste offene danach, sonst die erste offene, sonst die letzte. */
     fun current(workout: WatchWorkout, selected: Long?): WatchExercise? {
         val picked = selected?.let(workout::exercise)
-        if (picked != null && nextSet(picked) != null) return picked
+        if (picked != null && isOpen(picked)) return picked
         val after = workout.exercises.drop(workout.exercises.indexOf(picked) + 1)
-        return after.firstOrNull { nextSet(it) != null }
-            ?: workout.exercises.firstOrNull { nextSet(it) != null }
+        return after.firstOrNull(::isOpen)
+            ?: workout.exercises.firstOrNull(::isOpen)
             ?: workout.exercises.lastOrNull()
     }
 

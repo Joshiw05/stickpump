@@ -72,3 +72,33 @@ fun WatchClient.finish(nowMs: Long): WatchClient =
 
 fun WatchClient.vitals(workout: Long, vitals: WorkoutVitals): WatchClient =
     if (vitals.isEmpty) this else send(WatchEvent.Vitals(newId(), workout, vitals))
+
+// Cardio
+
+fun WatchClient.startCardio(exercise: WatchExercise, nowMs: Long): WatchClient {
+    val workout = running ?: return this
+    val activity = exercise.cardio?.activity ?: return this
+    return endRest().copy(cardio = WatchCardioRun(workout.startedAtMs, exercise.id, exercise.exerciseId, activity, nowMs))
+}
+
+/** Hält die Zeit an. Gespeichert wird erst mit [saveCardio]. */
+fun WatchClient.stopCardio(distanceMeters: Double?, kcal: Int?, nowMs: Long): WatchClient {
+    val run = cardio?.takeIf { it.stopped == null } ?: return this
+    val seconds = ((nowMs - run.startedAtMs) / 1000).toInt().coerceAtLeast(1)
+    return copy(cardio = run.copy(stopped = WatchCardioLog(nowMs, seconds, distanceMeters?.takeIf { it > 0 }, kcal?.takeIf { it > 0 })))
+}
+
+fun WatchClient.changeCardio(change: (WatchCardioLog) -> WatchCardioLog): WatchClient =
+    cardio?.stopped?.let { copy(cardio = cardio.copy(stopped = change(it))) } ?: this
+
+fun WatchClient.saveCardio(): WatchClient {
+    val run = cardio ?: return this
+    val log = run.stopped ?: return this
+    return copy(cardio = null).send(WatchEvent.Cardio(newId(), run.workout, run.exercise, run.exerciseId, run.activity, log))
+}
+
+fun WatchClient.discardCardio(): WatchClient = copy(cardio = null)
+
+/** Am Handy beendet, während auf der Uhr noch Cardio lief: Die Einheit zählt bis jetzt. */
+fun WatchClient.keepCardio(distanceMeters: Double?, kcal: Int?, nowMs: Long): WatchClient =
+    if (cardio == null || running?.startedAtMs == cardio.workout) this else stopCardio(distanceMeters, kcal, nowMs).saveCardio()

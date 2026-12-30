@@ -37,6 +37,13 @@ Plus und Minus ändern das Gewicht immer um 0,5 kg (lb: 1 lb), unabhängig vom G
   Handy und Uhr erkennen ihn am Zeitpunkt des Abhakens wieder. Zurücknehmen entfernt ihn.
 - Die Satzart steht im `LogSet`. Ein Drop-Satz hängt sich an den letzten erledigten Satz davor.
 
+## Cardio (5.15.0)
+- Die Uhr meldet in `WatchOutbox.cardio`, dass sie Cardio kann. Erst dann schickt das Handy diese Übungen und bekommt das Ereignis `cardio`. So bleiben alte und neue Versionen verträglich.
+- Die laufende Einheit steht in `WatchClient.cardio` und übersteht einen Neustart. Gespeichert wird nach der Bestätigung. Endet das Training am Handy, zählt sie bis dahin.
+- Für die Einheit startet Health Services eine passende Sportart mit Distanz, danach wieder Krafttraining. Kalorien und Puls des Trainings laufen über beide weiter.
+- Kein GPS: spart die Standort-Erlaubnis und Akku. Die Strecke am Gerät ist meist genauer, darum lässt sie sich vor dem Speichern ändern.
+- Offen: auf einer echten Uhr nicht geprüft, vor allem welche Sportarten die Galaxy Watch 6 mit Distanz misst.
+
 ## Vitaldaten
 - Eine Zeile je Training in `session_vitals` (Datenbank 7): Pulswerte alle 5 Sekunden, 0 = Lücke, dazu Kalorien. In Sicherungen enthalten.
 - Health Services liefert Kalorien nur mit Grundumsatz. Darum steht es so an der Karte und wird nicht aufs Ernährungsziel angerechnet.
