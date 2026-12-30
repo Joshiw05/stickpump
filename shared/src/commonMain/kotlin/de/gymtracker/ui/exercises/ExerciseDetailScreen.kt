@@ -1,5 +1,6 @@
 package de.gymtracker.ui.exercises
 
+import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.common.rememberOpenLink
 import androidx.compose.foundation.layout.Arrangement
@@ -89,7 +90,7 @@ fun ExerciseDetailScreen(
         val ex = d.exercise
         val machine = viewModel.catalog.index.forExternalId(ex.externalId)
         Column(
-            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.padding(padding).verticalScroll(rememberScrollState()).aboveDock().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             val motion = remember(ex, d.primary) { viewModel.catalog.motionFor(ex, d.primary) }

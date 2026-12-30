@@ -1,5 +1,6 @@
 package de.gymtracker.ui.exercises
 
+import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.ui.common.rememberPickVideo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -69,7 +70,7 @@ fun ExerciseEditScreen(
     ) { padding ->
         if (!loaded) return@Scaffold
         Column(
-            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.padding(padding).verticalScroll(rememberScrollState()).aboveDock().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             OutlinedTextField(

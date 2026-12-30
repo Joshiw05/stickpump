@@ -1,5 +1,7 @@
 package de.gymtracker.ui.exercises
 
+import de.gymtracker.ui.common.aboveDock
+import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -182,7 +184,7 @@ fun ExercisesScreen(
                     Text(stringResource(Res.string.exercises_empty))
                 }
             } else {
-                LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
+                LazyColumn(contentPadding = dockPadding(side = 0.dp, bottom = 88.dp)) {
                     items(groups, key = { it.key }, contentType = { "group" }) { g ->
                         GroupRow(
                             group = g,
@@ -198,7 +200,7 @@ fun ExercisesScreen(
         if (showCreate) {
             FloatingActionButton(
                 onClick = onCreate,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).aboveDock().padding(16.dp),
             ) { Icon(Icons.Filled.Add, stringResource(Res.string.exercises_add)) }
         }
     }

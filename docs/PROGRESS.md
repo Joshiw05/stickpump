@@ -1155,3 +1155,7 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 ## 5.9.0 Papierkorb (30.12.2026)
 - Tabelle `trash` (DB 11): JSON-Abbild gelöschter Pläne und Trainings, 7 Tage wiederherstellbar; wird beim Löschen und beim Öffnen bereinigt.
 - Verwerfen eines laufenden Trainings bleibt endgültig. Eigene Übungen werden wie bisher nur archiviert.
+
+## 5.9.1 Dock und Ziehen (30.12.2026)
+- Kein unteres Padding mehr um die Navigation: `LocalDockPadding` gibt Bildschirmen die Dock-Höhe als Luft am Ende mit (neue Bildschirme mit Dock brauchen `dockPadding()`/`aboveDock()`).
+- Planeditor: Live-Verschieben beim Ziehen, Zielplatz in `core/program/DragReorder.kt`.

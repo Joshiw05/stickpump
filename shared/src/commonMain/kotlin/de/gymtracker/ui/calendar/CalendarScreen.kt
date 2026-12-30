@@ -1,5 +1,6 @@
 package de.gymtracker.ui.calendar
 
+import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -81,7 +82,7 @@ fun CalendarScreen(
     ) { padding ->
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = dockPadding(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.LocalAppGraph
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
@@ -244,7 +245,7 @@ fun CustomFoodsContent(
         )
     }
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbar, Modifier.aboveDock()) },
         topBar = {
             TopAppBar(
                 title = { Text(tr("Eigene Lebensmittel", "Custom foods")) },
@@ -253,7 +254,7 @@ fun CustomFoodsContent(
         },
         bottomBar = {
             val count = state?.chosen?.size ?: 0
-            if (!state?.foods.isNullOrEmpty()) Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (!state?.foods.isNullOrEmpty()) Column(Modifier.fillMaxWidth().aboveDock().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Button(onClick = onShare, enabled = count > 0, modifier = Modifier.fillMaxWidth()) { Text(tr("$count Lebensmittel exportieren", "Export $count foods")) }
                 OutlinedButton(onClick = onSave, enabled = count > 0, modifier = Modifier.fillMaxWidth()) { Text(tr("Als Datei speichern", "Save as file")) }
             }

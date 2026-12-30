@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.ui.common.aboveDock
 import androidx.compose.material.icons.filled.Delete
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
@@ -82,7 +83,7 @@ fun SettingsScreen(
     val platform = LocalAppGraph.current.platform
     val current = platform.appVersion
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).aboveDock().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(tr("Einstellungen", "Settings"), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })

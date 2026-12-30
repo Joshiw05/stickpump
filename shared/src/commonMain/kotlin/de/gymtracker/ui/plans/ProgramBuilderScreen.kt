@@ -1,5 +1,10 @@
 package de.gymtracker.ui.plans
 
+import de.gymtracker.core.program.dropIndex
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.animateFloatAsState
+import de.gymtracker.ui.common.dockPadding
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.zIndex
@@ -130,9 +135,11 @@ fun ProgramBuilderScreen(
         val weeks = program.weeks.sortedBy { it.week.weekIndex }
         val weekIdx = selected.coerceIn(0, weeks.lastIndex)
         val week = weeks[weekIdx]
+        var drag by remember { mutableStateOf<Drag?>(null) }
+        val heights = remember { mutableMapOf<Long, Int>() }
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = dockPadding(),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             item {
@@ -210,32 +217,56 @@ fun ProgramBuilderScreen(
                 }
                 if (open) {
                     items(exercises, key = { it.plannedExercise.id }, contentType = { "exercise" }) { pe ->
-var lift by remember { mutableStateOf(0f) }
-                    var height by remember { mutableStateOf(1) }
-                    val index by rememberUpdatedState(exercises.indexOf(pe))
-                    val last by rememberUpdatedState(exercises.lastIndex)
-                    Box(
-                        Modifier.animateItem()
-                            .zIndex(if (lift != 0f) 1f else 0f)
-                            .onSizeChanged { height = it.height.coerceAtLeast(1) }
-                            .graphicsLayer { translationY = lift }
-                            .background(
-                                if (lift != 0f) MaterialTheme.colorScheme.surfaceContainerHigh else androidx.compose.ui.graphics.Color.Transparent,
-                                androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                            )
-                    ) {
+                        val id = pe.plannedExercise.id
+                        val ids by rememberUpdatedState(exercises.map { it.plannedExercise.id })
+                        // Nach dem Speichern passt die Reihenfolge nicht mehr zum Zug, dann gelten die Versätze nicht weiter.
+                        val active = drag?.takeIf { it.order == ids }
+                        val index = ids.indexOf(id)
+                        val dragged = active?.id == id
+                        val from = active?.let { ids.indexOf(it.id) } ?: -1
+                        val to = active?.let { dropIndex(ids.map { e -> heights[e] ?: 1 }, from, it.lift) } ?: -1
+                        val room = active?.let { (heights[it.id] ?: 0).toFloat() } ?: 0f
+                        val shift by animateFloatAsState(
+                            when {
+                                active == null || dragged -> 0f
+                                index in (from + 1)..to -> -room
+                                index in to..<from -> room
+                                else -> 0f
+                            },
+                            if (active != null) spring() else snap(),
+                        )
+                        Box(
+                            Modifier.animateItem(placementSpec = if (drag == null) spring() else null)
+                                .zIndex(if (dragged) 1f else 0f)
+                                .onSizeChanged { heights[id] = it.height }
+                                .graphicsLayer { translationY = if (active == null) 0f else if (dragged) active.lift else shift }
+                                .background(
+                                    if (dragged) MaterialTheme.colorScheme.surfaceContainerHigh else androidx.compose.ui.graphics.Color.Transparent,
+                                    androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                                )
+                        ) {
                         val i = exercises.indexOf(pe)
                         PlannedExerciseRow(
                             // Am Griff ziehen; die Menüeinträge "Nach oben/unten" bleiben für die Bedienung ohne Ziehen.
-                            dragHandle = Modifier.pointerInput(pe.plannedExercise.id) {
+                            dragHandle = Modifier.pointerInput(id) {
                                 detectDragGestures(
-                                    onDrag = { change, amount -> change.consume(); lift += amount.y },
+                                    onDragStart = { drag = Drag(id, ids, 0f) },
+                                    onDrag = { change, amount -> change.consume(); drag = drag?.let { it.copy(lift = it.lift + amount.y) } },
                                     onDragEnd = {
-                                        val delta = (lift / height).roundToInt().coerceIn(-index, last - index)
-                                        lift = 0f
-                                        if (delta != 0) viewModel.moveExercise(dayId, pe.plannedExercise.id, delta)
+                                        val d = drag ?: return@detectDragGestures
+                                        val h = ids.map { heights[it] ?: 1 }
+                                        val start = ids.indexOf(id)
+                                        val end = dropIndex(h, start, d.lift)
+                                        if (end == start) {
+                                            drag = null
+                                        } else {
+                                            // Bis die neue Reihenfolge da ist, liegt die Zeile schon auf ihrem Platz.
+                                            val passed = if (end > start) h.subList(start + 1, end + 1).sum() else -h.subList(end, start).sum()
+                                            drag = d.copy(lift = passed.toFloat())
+                                            viewModel.moveExercise(dayId, id, end - start)
+                                        }
                                     },
-                                    onDragCancel = { lift = 0f },
+                                    onDragCancel = { drag = null },
                                 )
                             },
                             pe = pe,
@@ -245,11 +276,11 @@ var lift by remember { mutableStateOf(0f) }
                             canMoveUp = i > 0,
                             canMoveDown = i < exercises.lastIndex,
                             onEdit = { editScheme = pe },
-                            onMove = { d -> viewModel.moveExercise(dayId, pe.plannedExercise.id, d) },
+                            onMove = { d -> drag = null; viewModel.moveExercise(dayId, id, d) },
                             onRemove = { viewModel.deleteExercise(dayId, pe.plannedExercise.id) },
                         )
                     }
-}
+                    }
                     item(key = "add-$dayId", contentType = "add") {
                         TextButton(
                             onClick = { viewModel.prepareAddExercise(dayId); onAddExercise() },
@@ -401,6 +432,8 @@ private fun DayHeader(
         }
     }
 }
+
+private data class Drag(val id: Long, val order: List<Long>, val lift: Float)
 
 @Composable
 private fun PlannedExerciseRow(

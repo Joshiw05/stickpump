@@ -2,6 +2,8 @@
 
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.aboveDock
+import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.BackHandler
@@ -96,7 +98,7 @@ fun SessionEditScreen(
     BackHandler(onBack = leave)
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbar, Modifier.aboveDock()) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.session_edit_title)) },
@@ -111,7 +113,7 @@ fun SessionEditScreen(
         Box(Modifier.padding(padding)) {
         LazyColumn(
             Modifier,
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = dockPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
