@@ -30,10 +30,9 @@ import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -93,7 +92,7 @@ enum class TopLevelDestination(
     TODAY("today", Res.string.nav_dashboard, Icons.Filled.Dashboard),
     PLANS("plans", Res.string.nav_workout, Icons.Filled.FitnessCenter),
     PROGRESS("progress", Res.string.nav_levels, Icons.Filled.BarChart),
-    MORE("more", Res.string.nav_more, Icons.Filled.MoreHoriz),
+    MORE("more", Res.string.nav_more, Icons.Filled.Settings),
     CALENDAR("calendar", Res.string.nav_calendar, Icons.Filled.CalendarMonth),
     EXERCISES("exercises/browse", Res.string.nav_exercises, Icons.Filled.Search),
 }

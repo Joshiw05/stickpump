@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.PixelCopy
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -75,7 +76,7 @@ class SettingsPagesRenderTest {
         OnboardingStore(ctx).markDone()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             waitFor("Dashboard")
-            rule.onNodeWithText("Mehr").performClick()
+            rule.onNodeWithContentDescription("Mehr").performClick()
             waitFor("Gym-Profile")
             scenario.shot("hub")
             scenario.open("Gym-Profile", "gyms", "Gym")

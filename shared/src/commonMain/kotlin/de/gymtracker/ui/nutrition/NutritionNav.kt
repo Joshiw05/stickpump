@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.CompositionLocalProvider
 import de.gymtracker.core.i18n.tr
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Settings
 import de.gymtracker.ui.common.stringResource
 import de.gymtracker.shared.resources.Res
 import de.gymtracker.shared.resources.nav_more
@@ -57,7 +57,7 @@ fun NutritionNav() {
     val tabs = listOf(
         DockTab(tr("Heute", "Today")) { Icon(Icons.Filled.WbSunny, contentDescription = null) },
         DockTab("Coach") { FloribaerHead() },
-        DockTab(stringResource(Res.string.nav_more)) { Icon(Icons.Filled.MoreHoriz, contentDescription = null) },
+        DockTab(stringResource(Res.string.nav_more)) { Icon(Icons.Filled.Settings, contentDescription = null) },
     )
     Scaffold(
         bottomBar = {

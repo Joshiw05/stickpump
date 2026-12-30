@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -66,6 +67,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -264,6 +267,8 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
     Box(Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp)) {
         NavigationBar(
             modifier = Modifier
+                // Ohne Beschriftung reicht weniger als die 80 dp von Material.
+                .height(64.dp)
                 .shadow(12.dp, CircleShape).clip(CircleShape)
                 .background(scheme.surfaceVariant)
                 .border(1.dp, scheme.onSurface.copy(alpha = 0.14f), CircleShape)
@@ -326,14 +331,14 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
                     selected = i == (dock.target ?: selected),
                     onClick = { if (i == selected) onSelect(i) else dock.open(i, selected, onSelect) },
                     icon = {
-                        Box(Modifier.onGloballyPositioned { icons[i] = it.boundsInRoot().center }) {
+                        Box(
+                            Modifier.onGloballyPositioned { icons[i] = it.boundsInRoot().center }
+                                .semantics { contentDescription = tab.label },
+                        ) {
                             if (tab.badge) BadgedBox(badge = { Badge() }) { tab.icon() } else tab.icon()
                         }
                     },
-                    label = { Text(tab.label, maxLines = 1) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedTextColor = scheme.onSurface, indicatorColor = Color.Transparent,
-                    ),
+                    colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
                 )
             }
         }

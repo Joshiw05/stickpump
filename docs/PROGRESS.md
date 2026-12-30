@@ -1179,3 +1179,6 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 ## 5.11.0 Apple Health per Kurzbefehl (30.12.2026)
 - `core/health/ShortcutImport.kt` liest den Text des Kurzbefehls, `data/health/ShortcutHealthGateway.kt` stellt ihn als Gesundheitsdienst bereit; Schritte-Karte, Schritte-Seite und Gewichts-Sync bleiben unverändert.
 - Offen: auf einem echten iPhone nie geprüft (Namen der Aktionen in der Kurzbefehle-App, Zwischenablage in der installierten Web-App).
+
+## 5.11.1 Dock ohne Beschriftung (30.12.2026)
+- Der Text stand auf schmalen Geräten über das Dock hinaus. Tabs haben nur noch Symbole, der Name bleibt als contentDescription und im Schild beim Ziehen.
