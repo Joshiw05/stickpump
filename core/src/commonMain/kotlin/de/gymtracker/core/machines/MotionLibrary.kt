@@ -496,7 +496,9 @@ object MotionLibrary {
         )
         list += FreeMotions.build()
         list += MachineMotions.build(list.associateBy { it.id })
-        list += Gym80Motions.build(list.associateBy { it.id })
+        val gym80 = Gym80Motions.build(list.associateBy { it.id })
+        list.removeAll { old -> gym80.any { it.id == old.id } }
+        list += gym80
         return list
     }
 }

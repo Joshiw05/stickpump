@@ -128,16 +128,34 @@ internal object Gym80Motions {
         val curled = trunkShoulder(-62f)
         val crunch = MotionSpec(
             id = "gym_crunch", focus = Focus.TORSO, hip = crunchHip, torso = -98f, torsoB = -62f, torsoWorks = true,
-            handA = p(up.x + 9, up.y - 11), handB = p(curled.x + 12, curled.y + 3),
+            handA = p(up.x + 9, up.y - 11), handMid = trunkShoulder(-80f).let { p(it.x + 12, it.y - 7.7) }, handB = p(curled.x + 13.7, curled.y - 3.6),
             footA = p(65, 66), footB = p(70, 56), stackX = 22f, curlPad = true,
+            stackRope = p(crunchHip.x - 6, crunchHip.y + 5),
             shapes = seat(crunchHip) + listOf(
-                dot(up.x + 9, up.y - 11, Follow.HAND), lever(33, 22, Follow.HAND), dot(33, 22), line(33, 22, 40, FLOOR, 1.8),
                 pad(62.5f, 63, 68.5f, 63, Follow.FOOT), lever(crunchHip.x + 4, crunchHip.y + 8, Follow.FOOT, -1, -3),
                 dot(crunchHip.x + 4, crunchHip.y + 8),
             ),
         )
 
-        return listOf(
+        // 3014: zwei starre Bügel an zwei Drehscheiben hinter dem Sitz; die Griffe laufen im Kreis von oben außen nach unten zur Mitte.
+        val chestCrossover = base.getValue("chest_lever_seated").let { c ->
+            val pivot = p(55, 28.8f)
+            c.copy(
+                id = "gym_chest_crossover", torsoWorks = true, chestDrop = 2f, handGrips = true, stackX = 50f, bigRack = true,
+                handA = p(16, -9), handMid = p(19, 15.8f), handB = p(-6, 17), elbowA = p(9, -2), elbowB = p(2.5f, 11),
+                shapes = listOf(
+                    line(45, 28.8f, 55, 28.8f, 2.6),
+                    lever(55, 28.8f, Follow.HAND).copy(width = 2.2f, mirror = true), dot(55, 28.8f, mirror = true),
+                    pad(38, 55.5f, 62, 55.5f), line(42, 68, 58, 68, 2.2),
+                ),
+            )
+        }
+
+        // 3021/3022 Butterfly: starre Griffarme von oben, Stapel hinter der Person (ersetzt die Grundfiguren gleichen Namens).
+        val butterflies = listOf("fly", "fly_straight").map { base.getValue(it).copy(overheadArms = true, stackX = 50f, bigRack = true) }
+
+        return butterflies + listOf(
+            chestCrossover,
             twister, reverseFly, abductor, adductor, legPress, press, triceps, pulldown, pulldownSingle, kickback, crunch,
             backExtension(),
             // Brust arbeitet mit.
