@@ -14,9 +14,9 @@ Animationen einheitlich:
 - Schritte und Verlauf öffnen sich aus ihrer Kachel wie Kalender und Gewicht.
 - Scan, Foto-Erkennung und die Einrichtung wechseln mit derselben Bewegung wie alle anderen Bildschirme.
 
-Schneller:
-- Beim Öffnen einer Kachel wird der neue Bildschirm nur noch einmal berechnet statt in jedem Bild.
-- Karten tragen keine eigene Größenanimation mehr, das entlastet das Scrollen.
+Weniger Rechenarbeit:
+- Beim Kachel-Zoom wird der Bildschirm nur noch einmal berechnet statt in jedem Bild. Spürbar ist das vor allem beim Zurückgehen zum Dashboard.
+- Karten tragen keine eigene Größenanimation mehr.
 - Das Dashboard lädt seine Trainings auf einmal statt einzeln und nicht mehr doppelt.
 - Android übersetzt den App-Code vorab. Das wirkt nicht sofort nach dem Update, sondern erst, wenn das Handy es im Leerlauf erledigt hat, meist über Nacht am Ladekabel.
 
