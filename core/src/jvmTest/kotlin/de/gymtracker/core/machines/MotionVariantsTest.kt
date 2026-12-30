@@ -130,7 +130,7 @@ class MotionVariantsTest {
 
     @Test fun onlyHoistRocItMachinesRock() {
         val machines = catalog()
-        assertEquals(135, machines.size)
+        assertEquals(131, machines.size)
         for (m in machines) {
             val spec = assertNotNull(MotionLibrary.forPattern(m["pattern"]), m["id"])
             if (m["brand"] != "Hoist") assertNull(spec.rock, "${m["id"]} darf nicht schaukeln")

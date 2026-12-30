@@ -1124,3 +1124,10 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Nach Joshuas Korrektur: Stapelposition je Gerät, 3030 fährt der Sitz (Platte fest), 3069 ist ein stehender Glute-Kickback, 5012 Bauch mit Fußrollen und Griffen oben, mitarbeitende Muskeln eingefärbt.
 - Offen: Abnahme der Animationen; 3024 (Oberkörper oder Sitz) am Gerät prüfen.
 - Offen: `scripts/build_machines.py` bricht ab ("keine Bilder für Machine_Bicep_Curl"), schon auf `main`; `machines.json` wurde von Hand ergänzt.
+
+## 5.7.1 Fehlerbehebungen (30.12.2026)
+- Levels-Pager: rastet nach 1,5 s ein, wenn die Wischgeste auf dem iPhone ohne Loslassen endet (in Chromium mit hängendem Finger nachgestellt; auf dem iPhone noch zu prüfen).
+- `englishHints`: Schulter- und Bankdrücken, stehend/sitzend.
+- Web: Sicherungsknopf nach jedem Training, freiwillig.
+- Gym80 3008, 3124, 3034, 4307 aus dem Katalog (135 auf 131), Seed 18.
+- Nach Screenshots: 5012 Griffe starr am Rückenpolster; 3014 eigene Figur `gym_chest_crossover` (sekundär Trizeps/Bizeps, Muskel-Korrektur 2); Butterfly mit starren Griffarmen; Stapel beim Butterfly hinter, beim 3014 vor der Person (Seitenansicht).

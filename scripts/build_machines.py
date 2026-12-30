@@ -226,7 +226,7 @@ M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Seated Calf Raise", "hoist_calf_s
 for model, name, pat in [
  ("3001","Leg Extension","leg_ext"),("3002","Lying Leg Curl","leg_curl_lying"),("3003","Seated Leg Curl","leg_curl_seated"),
  ("3004","Kneeling Glutes Kick","glute_kick"),("3005","Gluteus Kick Radial","glute_standing_radial"),("3006","Total Hip Machine","multi_hip_standing"),
- ("3007","Lower Back Machine","low_back"),("3008","Abdominal Crunch","crunch"),("3010","Biceps Machine","biceps"),
+ ("3007","Lower Back Machine","low_back"),("3010","Biceps Machine","biceps"),
  ("3011","Triceps Extension","triceps"),("3012N","Pull Over Machine","pullover"),("3013","Standing Leg Curl","leg_curl_standing"),
  ("3014","Chest Crossover Machine","chest_lever_seated"),("3016","Seated Chest Press","chest_press"),
  ("3017","Kneeling / Chinning-Dipping Machine","assist_dip_chin"),("3018","Standing Calf Raise Machine","calf_standing"),
@@ -260,7 +260,7 @@ for model, name, pat in [
 # Gym80 Pure Kraft (Plate-Loaded)
 for model, name, pat in [
  ("4018","T-Bar Row","tbar"),("4023","45 Degrees Linear Leg Press","leg_press"),("4026","Seated Calf Raise","calf_seated"),
- ("4038N","Squat Machine","squat_machine"),("4159N","Hack Squat","hack"),("4307","Lying Abdominal","crunch_lying"),
+ ("4038N","Squat Machine","squat_machine"),("4159N","Hack Squat","hack"),
  ("4311","Lat Pulldown Dual","pulldown"),("4314","Seated Leg Press Dual","leg_press_seated_lever"),("4317","Ab Swing","ab_swing"),
  ("4318","Bent Over Row","tbar_unsupported"),("4319","Low Row Dual","low_row"),("4320","Shoulder Press Dual","shoulder_press"),
  ("4321","Gluteus Kick Machine","glute_kick"),("4322","Seated Row Dual","row_seated"),("4324","45 Degrees Pivot Leg Press","leg_press_lever"),

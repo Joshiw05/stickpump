@@ -71,6 +71,7 @@ import de.gymtracker.ui.theme.appColors
 import de.gymtracker.ui.training.formatDate
 import kotlin.math.roundToInt
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
@@ -87,6 +88,18 @@ fun ProgressScreen(viewModel: ProgressViewModel = appViewModel()) {
     val pager = androidx.compose.foundation.pager.rememberPagerState(pageCount = { TABS.size })
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(Unit) { viewModel.refresh() }
+    // In der iPhone-Web-App kann eine Wischgeste ohne Loslassen enden, dann bliebe die Seite halb verschoben stehen.
+    LaunchedEffect(pager) {
+        androidx.compose.runtime.snapshotFlow { pager.currentPageOffsetFraction }.collectLatest { offset ->
+            if (offset == 0f) return@collectLatest
+            kotlinx.coroutines.delay(1500)
+            // Außerhalb von collectLatest, sonst bräche die erste Bewegung das Einrasten selbst wieder ab.
+            scope.launch {
+                pager.scroll(androidx.compose.foundation.MutatePriority.PreventUserInput) {}
+                pager.animateScrollToPage(pager.currentPage)
+            }
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         ScrollableTabRow(selectedTabIndex = pager.currentPage, edgePadding = 8.dp) {
             TABS.forEachIndexed { i, t ->

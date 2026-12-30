@@ -6,6 +6,21 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.7.1 Beta (2026-12-30)
+
+Behoben:
+- **Butterfly:** Beide Varianten zeigen starre Griffarme, der Gewichtsstapel steht hinter der Person.
+- **3014 Brust-Crossover:** Die Animation zeigt den Turm vor der Person und starre Bügel, die im Bogen nach unten geführt werden (Seitenansicht). Sekundär zählen jetzt die Arme statt der vorderen Schulter.
+- **5012 Bauch:** Die Griffe sitzen starr oben am Rückenpolster und bewegen sich mit ihm.
+- **Levels-Bereich blieb zwischen zwei Reitern stehen** (iPhone-Web-App): Bleibt eine Seite halb verschoben liegen, rastet sie nach 1,5 Sekunden ein.
+- **Kniebeuge-Figur bei deutschen Übungsnamen:** Eigene oder importierte Übungen wie „Kurzhantel-Schulterdrücken“ oder „Bankdrücken“ zeigen jetzt die passende Animation.
+
+Entfernt:
+- Gym80-Bauchmaschinen 3008, 3124, 3034 und 4307; 5012 bleibt. Schon benutzte Übungen bleiben erhalten.
+
+Geändert (nur Web-App):
+- **Sichern nach jedem Training:** Im Abschlussdialog steht immer ein dezenter, freiwilliger Knopf „Jetzt sichern“.
+
 ## 5.7.0 Beta (2026-12-30)
 
 Neu:

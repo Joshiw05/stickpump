@@ -178,6 +178,8 @@ data class MotionSpec(
     val bigRack: Boolean = false,
     /** SIDE: zweiteiliges Rückenpolster in C-Form an zwei Achsen, rollt mit dem Rumpf mit. */
     val curlPad: Boolean = false,
+    /** FRONT: starre Griffarme, die von oben hängenden Drehpunkten zu den Händen führen (Butterfly). */
+    val overheadArms: Boolean = false,
     /** SIDE: starrer, abgewinkelter Hebel, der von oben vom festen Drehpunkt zur Hand führt. */
     val leverPivot: Pt? = null,
 ) {
@@ -839,6 +841,9 @@ object MotionEngine {
         val high = at(20f, 5.6f)
         val tip = at(25f, 2.8f)
         seg(low, mid, 3.4f); seg(mid, high, 3.4f); seg(high, tip, 3.4f)
+        // Griffe: starrer Bügel oben am Rückenpolster, dreht mit ihm.
+        seg(tip, p.hand, 1.8f)
+        out += DrawItem.Dot(p.hand.x, p.hand.y, 1.6f, DrawRole.MACHINE_MOVING)
         val axis = Pt(p.hip.x - 6f, p.hip.y + 5f)
         seg(axis, mid, 1.6f)
         out += DrawItem.Dot(axis.x, axis.y, 2.2f, DrawRole.MACHINE)
@@ -921,6 +926,16 @@ object MotionEngine {
             legs()
             return
         }
+        val hands = listOf(p.hand, mir(p.farHand))
+        if (spec.overheadArms) {
+            val y = p.shoulder.y - 14f
+            seg(Pt(2 * c - p.shoulder.x, y), Pt(p.shoulder.x, y), 2.6f, DrawRole.MACHINE)
+            for ((pivot, hand) in listOf(Pt(p.shoulder.x, y), Pt(2 * c - p.shoulder.x, y)).zip(hands)) {
+                seg(pivot, Pt(hand.x, y), 2.4f, DrawRole.MACHINE_MOVING)
+                seg(Pt(hand.x, y), hand, 2.4f, DrawRole.MACHINE_MOVING)
+                out += DrawItem.Dot(pivot.x, pivot.y, 2.4f, DrawRole.MACHINE)
+            }
+        }
         legs()
         // Rumpf als Trapez aus Linien
         out += DrawItem.Seg(c, p.hip.y, c, p.shoulder.y + 1f, 8.5f, torso)
@@ -934,6 +949,8 @@ object MotionEngine {
         out += DrawItem.Seg(c, p.shoulder.y, c, p.head.y, 2.4f, DrawRole.BODY)
         out += DrawItem.Dot(p.head.x, p.head.y, HEAD_R, DrawRole.BODY)
         arms()
+        // Griffe über den Händen, damit sie sichtbar bleiben.
+        if (spec.overheadArms) for (h in hands) seg(Pt(h.x, h.y - 3.2f), Pt(h.x, h.y + 3.2f), 1.8f, DrawRole.MACHINE_MOVING)
     }
 
     /** Kurze Pause in A, weich nach B, kurzes Halten, etwas langsamer zurück. */

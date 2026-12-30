@@ -128,16 +128,32 @@ internal object Gym80Motions {
         val curled = trunkShoulder(-62f)
         val crunch = MotionSpec(
             id = "gym_crunch", focus = Focus.TORSO, hip = crunchHip, torso = -98f, torsoB = -62f, torsoWorks = true,
-            handA = p(up.x + 9, up.y - 11), handB = p(curled.x + 12, curled.y + 3),
+            handA = p(up.x + 9, up.y - 11), handMid = trunkShoulder(-80f).let { p(it.x + 12, it.y - 7.7) }, handB = p(curled.x + 13.7, curled.y - 3.6),
             footA = p(65, 66), footB = p(70, 56), stackX = 22f, curlPad = true,
+            stackRope = p(crunchHip.x - 6, crunchHip.y + 5),
             shapes = seat(crunchHip) + listOf(
-                dot(up.x + 9, up.y - 11, Follow.HAND), lever(33, 22, Follow.HAND), dot(33, 22), line(33, 22, 40, FLOOR, 1.8),
                 pad(62.5f, 63, 68.5f, 63, Follow.FOOT), lever(crunchHip.x + 4, crunchHip.y + 8, Follow.FOOT, -1, -3),
                 dot(crunchHip.x + 4, crunchHip.y + 8),
             ),
         )
 
-        return listOf(
+        // 3014: Turm vor der Person (Seitenansicht wie 3044); starre Bügel führen die Griffe im Bogen von oben nach unten.
+        val cHip = p(46, 53)
+        val chestCrossover = MotionSpec(
+            id = "gym_chest_crossover", hip = cHip, torso = -92f, torsoWorks = true,
+            handA = p(55, 19), handMid = p(49.6f, 30.4f), handB = p(59, 45), footA = p(60, 67), footB = p(60, 67),
+            stackX = 90f, leverPivot = p(80, 28.5f),
+            shapes = seat(cHip) + listOf(
+                pad(40.5f, 33, 41.5f, 51), line(80, 28.5f, 80, FLOOR, 2.2),
+                MotionShape(ShapeKind.LINE, 55f, 16f, 55f, 22f, Follow.HAND, 2.2f),
+            ),
+        )
+
+        // 3021/3022 Butterfly: starre Griffarme von oben, Stapel hinter der Person (ersetzt die Grundfiguren gleichen Namens).
+        val butterflies = listOf("fly", "fly_straight").map { base.getValue(it).copy(overheadArms = true, stackX = 50f, bigRack = true) }
+
+        return butterflies + listOf(
+            chestCrossover,
             twister, reverseFly, abductor, adductor, legPress, press, triceps, pulldown, pulldownSingle, kickback, crunch,
             backExtension(),
             // Brust arbeitet mit.

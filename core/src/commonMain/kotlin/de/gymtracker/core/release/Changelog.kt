@@ -30,6 +30,15 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.7.1", listOf(
+            tr("Levels: Die Seite bleibt beim Wischen nicht mehr halb verschoben stehen", "Levels: the page no longer gets stuck halfway while swiping"),
+            tr("Deutsche Übungsnamen wie Schulterdrücken oder Bankdrücken zeigen nicht mehr die Kniebeuge-Figur", "German exercise names for presses no longer show the squat figure"),
+            tr("Butterfly: starre Griffe, Gewichtsstapel hinter der Person", "Butterfly: fixed handles, weight stack behind the person"),
+            tr("3014 Brust-Crossover: Animation an das Gerät angeglichen (Turm vor der Person, Bügel im Bogen nach unten), sekundär zählen die Arme", "3014 chest crossover: animation matches the machine (bars arc downwards); arms now count as secondary"),
+            tr("Animation 5012 Bauch: Griffe starr oben am Rückenpolster", "5012 ab animation: handles fixed to the top of the back pad"),
+            tr("Gym80-Bauchmaschinen 3008, 3124, 3034 und 4307 entfernt, bereits benutzte bleiben erhalten", "Removed the Gym80 ab machines 3008, 3124, 3034 and 4307; ones you already used are kept"),
+            tr("Web-App: Nach jedem Training kannst du freiwillig sichern", "Web app: you can back up after every workout if you like"),
+        )),
         ReleaseNote("5.7.0", listOf(
             tr("20 neue Gym80-Übungen mit eigenen Animationen (3024 bis 5012), darunter Twister, Butterfly Reverse, sitzende Beinpresse und Glute Kickback stehend", "20 new Gym80 exercises with their own animations (3024 to 5012), including twister, reverse fly, seated leg press and standing glute kickback"),
             tr("Neue Ansicht von oben für Drehungen und Beinbewegungen, mitarbeitende Muskeln wie Rücken, Brust und Schultern werden eingefärbt", "New top view for rotations and leg movements, assisting muscles such as back, chest and shoulders are highlighted"),

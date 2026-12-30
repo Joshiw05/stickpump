@@ -2062,32 +2062,6 @@
   "pattern": "low_back"
  },
  {
-  "id": "gym80-sygnum-3008-abdominal-crunch",
-  "brand": "Gym80",
-  "line": "Sygnum",
-  "type": "STACK",
-  "model": "3008",
-  "name": "Abdominal Crunch",
-  "primary": [
-   "ABS"
-  ],
-  "secondary": [],
-  "mechanic": "ISOLATION",
-  "force": "PULL",
-  "instructions": [
-   "Sitz so einstellen, dass die Drehachse auf Höhe des Nabels liegt.",
-   "Griffe/Polster fassen.",
-   "Oberkörper einrollen, Bauch anspannen.",
-   "Langsam zurück."
-  ],
-  "images": [
-   "Ab_Crunch_Machine/0.webp",
-   "Ab_Crunch_Machine/1.webp"
-  ],
-  "demoRef": "Ab_Crunch_Machine",
-  "pattern": "crunch"
- },
- {
   "id": "gym80-sygnum-3010-biceps-machine",
   "brand": "Gym80",
   "line": "Sygnum",
@@ -2209,22 +2183,23 @@
    "CHEST"
   ],
   "secondary": [
-   "FRONT_DELTS"
+   "TRICEPS",
+   "BICEPS"
   ],
   "mechanic": "ISOLATION",
   "force": "PUSH",
   "instructions": [
-   "Mit dem Rücken zur Lehne auf den Sitz setzen, Füße fest am Boden.",
-   "Beide Griffe auf Schulterhöhe fassen, Ellbogen leicht gebeugt.",
-   "Beide Griffe gleichzeitig in einem Bogen vor der Brust zusammenführen, Brust anspannen.",
-   "Langsam zurück bis zur Dehnung."
+   "Sitz so einstellen, dass du die Bügel oben seitlich gut erreichst.",
+   "Die beiden Bügel in die Hände nehmen, Ellbogen leicht gebeugt.",
+   "Beide Bügel in einem Kreisbogen nach unten führen, bis sich die Hände vor dem Bauch treffen.",
+   "Langsam auf demselben Weg zurück nach oben."
   ],
   "images": [
    "Cable_Crossover/0.webp",
    "Cable_Crossover/1.webp"
   ],
   "demoRef": "Cable_Crossover",
-  "pattern": "chest_lever_seated"
+  "pattern": "gym_chest_crossover"
  },
  {
   "id": "gym80-sygnum-3016-seated-chest-press",
@@ -2626,32 +2601,6 @@
   ],
   "demoRef": "Hack_Squat",
   "pattern": "hack"
- },
- {
-  "id": "gym80-pure-kraft-4307-lying-abdominal",
-  "brand": "Gym80",
-  "line": "Pure Kraft",
-  "type": "PLATE",
-  "model": "4307",
-  "name": "Lying Abdominal",
-  "primary": [
-   "ABS"
-  ],
-  "secondary": [],
-  "mechanic": "ISOLATION",
-  "force": "PULL",
-  "instructions": [
-   "Auf den Rücken legen, Griffe fassen.",
-   "Polster auf die obere Brust.",
-   "Schultern einrollen, Bauch anspannen.",
-   "Langsam ablegen."
-  ],
-  "images": [
-   "Ab_Crunch_Machine/0.webp",
-   "Ab_Crunch_Machine/1.webp"
-  ],
-  "demoRef": "Ab_Crunch_Machine",
-  "pattern": "crunch_lying"
  },
  {
   "id": "gym80-pure-kraft-4311-lat-pulldown-dual",
@@ -3199,57 +3148,6 @@
   ],
   "demoRef": "Seated_Cable_Rows",
   "pattern": "row_seated"
- },
- {
-  "id": "gym80-sygnum-3034-lying-abdominal",
-  "brand": "Gym80",
-  "line": "Sygnum",
-  "type": "STACK",
-  "model": "3034",
-  "name": "Lying Abdominal",
-  "primary": [
-   "ABS"
-  ],
-  "secondary": [],
-  "mechanic": "ISOLATION",
-  "force": "PULL",
-  "instructions": [
-   "Auf den Rücken legen, Beine auflegen, Griffe fassen.",
-   "Schultern einrollen, Bauch anspannen.",
-   "Kurz halten und langsam ablegen."
-  ],
-  "images": [
-   "Ab_Crunch_Machine/0.webp",
-   "Ab_Crunch_Machine/1.webp"
-  ],
-  "demoRef": "Ab_Crunch_Machine",
-  "pattern": "crunch_lying"
- },
- {
-  "id": "gym80-sygnum-3124-crunch-machine",
-  "brand": "Gym80",
-  "line": "Sygnum",
-  "type": "STACK",
-  "model": "3124",
-  "name": "Crunch Machine",
-  "primary": [
-   "ABS"
-  ],
-  "secondary": [],
-  "mechanic": "ISOLATION",
-  "force": "PULL",
-  "instructions": [
-   "Sitz so einstellen, dass die Drehachse auf Höhe des Nabels liegt.",
-   "Griffe/Polster fassen.",
-   "Oberkörper einrollen, Bauch anspannen.",
-   "Langsam zurück."
-  ],
-  "images": [
-   "Ab_Crunch_Machine/0.webp",
-   "Ab_Crunch_Machine/1.webp"
-  ],
-  "demoRef": "Ab_Crunch_Machine",
-  "pattern": "crunch"
  },
  {
   "id": "gym80-sygnum-3024-rotary-twister",

@@ -80,6 +80,13 @@ class ExerciseSeeder(
                 if (current.primary.toSet() != old.primary.toSet() || current.secondary.toSet() != old.secondary.toSet()) continue
                 dao.updateWithMuscles(exercise, new.toMuscleEntities())
             }
+            // Gym80 3014: untere Brust, sekundär die Arme statt vordere Schulter.
+            val crossover = machines.seeds.firstOrNull { it.machine.externalId == CROSSOVER_ID }
+            val old = crossover?.let { dao.getByExternalIds(listOf(CROSSOVER_ID)).firstOrNull { e -> !e.isCustom } }
+            val current = old?.let { dao.getWithMuscles(it.id) }
+            if (current != null && current.primary.toSet() == setOf(Muscle.CHEST) && current.secondary.toSet() == setOf(Muscle.FRONT_DELTS)) {
+                dao.updateWithMuscles(old, crossover.toMuscleEntities())
+            }
         }
     }
 
@@ -224,11 +231,12 @@ class ExerciseSeeder(
         const val ASSET_FILE = "exercises.json"
         private const val CHUNK = 40
         /** Bei neuen Seed-Daten erhöhen. Der Import ergänzt fehlende Übungen und räumt unberührte, entfernte Seed-Übungen auf. */
-        const val SEED_VERSION = 17
+        const val SEED_VERSION = 18
         private const val KEY_VERSION = "exercise_seed_version"
         /** Eigene Zählung für Korrekturen an den Muskeln vorhandener Seed-Übungen, damit sie nicht an [SEED_VERSION] hängt. */
         private const val KEY_MUSCLE_FIX = "exercise_muscle_fix"
-        private const val MUSCLE_FIX_VERSION = 1
+        private const val MUSCLE_FIX_VERSION = 2
+        private const val CROSSOVER_ID = "gym80-sygnum-3014-chest-crossover-machine"
         private const val KEY_LANGUAGE = "exercise_language"
 
         fun parse(json: String): List<SeedExercise> =

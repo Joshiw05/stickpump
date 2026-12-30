@@ -187,6 +187,7 @@ object ExerciseGrouping {
         "fly_straight" to ("fly" to "Butterfly"),
         "chest_lever_seated" to ("chest_lever_seated" to "Brust-Crossover sitzend"),
         "rear_delt" to ("rear_delt" to "Reverse Butterfly"),
+        "gym_chest_crossover" to ("chest_lever_seated" to "Brust-Crossover sitzend"),
         "rotary" to ("rotary" to "Rumpfrotation an der Maschine"),
         "squat_machine" to ("squat_machine" to "Kniebeuge an der Maschine"),
         "hack" to ("hack" to "Hackenschmidt-Kniebeuge"),
