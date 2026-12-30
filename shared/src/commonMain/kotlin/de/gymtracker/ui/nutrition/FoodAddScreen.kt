@@ -86,6 +86,7 @@ import de.gymtracker.core.nutrition.NutrientDetails
 import de.gymtracker.core.nutrition.Nutrients
 import de.gymtracker.core.nutrition.QualityLevel
 import de.gymtracker.core.workout.NumberInput
+import de.gymtracker.core.nutrition.Barcode
 import de.gymtracker.data.db.entity.CustomFoodEntity
 import de.gymtracker.data.db.entity.MealTemplateWithItems
 import de.gymtracker.data.db.entity.FoodEntryEntity
@@ -185,7 +186,7 @@ class FoodAddViewModel(
     fun createCustom(food: CustomFoodEntity, onResult: (FoodItem?, String?) -> Unit) = viewModelScope.launch {
         try {
             val id = foods.saveCustom(food)
-            onResult(FoodItem(food.name.trim(), "", food.per100, food.portionG, customFoodId = id), null)
+            onResult(FoodItem(food.name.trim(), food.brand.orEmpty().trim(), food.per100, food.portionG, customFoodId = id), null)
         } catch (e: IllegalArgumentException) {
             onResult(null, e.message)
         }
@@ -231,6 +232,9 @@ fun FoodAddScreen(onBack: () -> Unit, onLogged: (List<Long>) -> Unit = {}, viewM
     var offer by remember { mutableStateOf<Pair<CustomFoodEntity, FoodItem>?>(null) }
     /** Gescannter Code ohne Eintrag: erst Nachfrage, mit [creating] dann das Formular. */
     var unknownCode by rememberSaveable { mutableStateOf<String?>(null) }
+    /** Code des zuletzt erkannten Produkts und, solange dessen Werte korrigiert werden, die Vorbelegung des Formulars. */
+    var scannedCode by remember { mutableStateOf<String?>(null) }
+    var adjusting by remember { mutableStateOf<CustomFoodEntity?>(null) }
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(message) {
         message?.let {
@@ -255,7 +259,10 @@ fun FoodAddScreen(onBack: () -> Unit, onLogged: (List<Long>) -> Unit = {}, viewM
                 onBack = { scanning = false },
                 onCode = { code ->
                     when (val r = viewModel.lookup(code)) {
-                        is BarcodeResult.Found -> picked = viewModel.choice(r.item)
+                        is BarcodeResult.Found -> {
+                            scannedCode = Barcode.normalize(code)
+                            picked = viewModel.choice(r.item)
+                        }
                         is BarcodeResult.Unknown -> unknownCode = r.barcode
                         BarcodeResult.Invalid -> Unit
                     }
@@ -281,6 +288,15 @@ fun FoodAddScreen(onBack: () -> Unit, onLogged: (List<Long>) -> Unit = {}, viewM
             onConfirm = { g -> viewModel.add(c.item, g); picked = null; scanning = false },
             details = c.item.details,
             portionG = c.item.portionG,
+            onAdjust = if (scanning) scannedCode?.let { barcode ->
+                {
+                    adjusting = CustomFoodEntity(
+                        id = c.item.customFoodId ?: 0, name = c.item.name, per100 = c.item.per100,
+                        portionG = c.item.portionG, barcode = barcode, brand = c.item.brand,
+                    )
+                    picked = null
+                }
+            } else null,
         )
     }
     if (quick) {
@@ -318,6 +334,22 @@ fun FoodAddScreen(onBack: () -> Unit, onLogged: (List<Long>) -> Unit = {}, viewM
     val sharing by shareVm.sharing.collectAsState()
     val pickPhoto = rememberPickPhoto { shareVm.setPhoto(it) }
     sharing?.let { ShareDialog(it, shareVm::confirmShare, shareVm::closeShare, pickPhoto, { shareVm.setPhoto(null) }, shareVm::setBrand) }
+    adjusting?.let { old ->
+        CustomFoodDialog(
+            initialName = old.name, initial = old,
+            onDismiss = { adjusting = null },
+            onSave = { food, onError ->
+                viewModel.createCustom(food) { item, error ->
+                    if (item != null) {
+                        adjusting = null
+                        picked = FoodChoice(item)
+                    } else {
+                        onError(error ?: tr("Speichern hat nicht geklappt.", "Saving did not work."))
+                    }
+                }
+            },
+        )
+    }
     if (creating) {
         CustomFoodDialog(
             initialName = query.trim(),
@@ -541,12 +573,14 @@ internal fun AmountSheet(
     deleteLabel: String = tr("Eintrag löschen", "Delete entry"),
     onOther: (() -> Unit)? = null,
     onForget: (() -> Unit)? = null,
+    onAdjust: (() -> Unit)? = null,
+    onCopy: (() -> Unit)? = null,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = de.gymtracker.ui.common.rememberKeyboardAwareSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) { AmountContent(name, brand, per100, initialG, choices, confirm, onConfirm, onDelete, details, portionG, deleteLabel = deleteLabel, onOther = onOther, onForget = onForget) }
+    ) { AmountContent(name, brand, per100, initialG, choices, confirm, onConfirm, onDelete, details, portionG, deleteLabel = deleteLabel, onOther = onOther, onForget = onForget, onAdjust = onAdjust, onCopy = onCopy) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -571,6 +605,10 @@ fun AmountContent(
     onOther: (() -> Unit)? = null,
     /** Nur beim Foto-Ergebnis: die gemerkte Auswahl löschen. */
     onForget: (() -> Unit)? = null,
+    /** Nur nach dem Scan: die Nährwerte korrigieren. */
+    onAdjust: (() -> Unit)? = null,
+    /** Nur im Tagebuch: den Eintrag auf einen anderen Tag oder eine andere Mahlzeit kopieren. */
+    onCopy: (() -> Unit)? = null,
 ) {
     fun text(g: Double) = NumberInput.formatWeight(g).localDecimal()
     val portion = portionG?.takeIf { it > 0 }
@@ -642,6 +680,8 @@ fun AmountContent(
         }
         onForget?.let { TextButton(onClick = it) { Text(tr("Gemerkte Wahl löschen", "Delete saved choice")) } }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            onAdjust?.let { TextButton(onClick = it) { Text(tr("Nährwerte anpassen", "Adjust nutrition values")) } }
+            onCopy?.let { TextButton(onClick = it) { Text(tr("Kopieren nach …", "Copy to …")) } }
             onOther?.let { TextButton(onClick = it) { Text(tr("Anderes Lebensmittel", "Different food")) } }
             onDelete?.let { TextButton(onClick = it) { Text(deleteLabel, color = MaterialTheme.colorScheme.error) } }
         }
@@ -709,14 +749,17 @@ internal fun CustomFoodDialog(
     onDismiss: () -> Unit,
     onSave: (CustomFoodEntity, onError: (String) -> Unit) -> Unit,
     barcode: String? = null,
+    /** Vorbelegung beim Korrigieren; [CustomFoodEntity.id] und Barcode bleiben erhalten. */
+    initial: CustomFoodEntity? = null,
 ) {
+    fun field(v: Double?) = v?.let { NumberInput.formatWeight(it).localDecimal() } ?: ""
     var name by rememberSaveable { mutableStateOf(initialName) }
-    var brand by rememberSaveable { mutableStateOf("") }
-    var kcal by rememberSaveable { mutableStateOf("") }
-    var protein by rememberSaveable { mutableStateOf("") }
-    var carbs by rememberSaveable { mutableStateOf("") }
-    var fat by rememberSaveable { mutableStateOf("") }
-    var portion by rememberSaveable { mutableStateOf("") }
+    var brand by rememberSaveable { mutableStateOf(initial?.brand.orEmpty()) }
+    var kcal by rememberSaveable { mutableStateOf(field(initial?.per100?.kcal)) }
+    var protein by rememberSaveable { mutableStateOf(field(initial?.per100?.proteinG)) }
+    var carbs by rememberSaveable { mutableStateOf(field(initial?.per100?.carbsG)) }
+    var fat by rememberSaveable { mutableStateOf(field(initial?.per100?.fatG)) }
+    var portion by rememberSaveable { mutableStateOf(field(initial?.portionG)) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
 
     @Composable
@@ -753,7 +796,7 @@ internal fun CustomFoodDialog(
                 enabled = name.isNotBlank() && values.all { it != null } && (portion.isBlank() || portionG != null),
                 onClick = {
                     val (k, p, c, f) = values.map { it ?: 0.0 }
-                    onSave(CustomFoodEntity(name = name, per100 = Nutrients(k, p, c, f), portionG = portionG, barcode = barcode, brand = brand)) { error = it }
+                    onSave(CustomFoodEntity(id = initial?.id ?: 0, name = name, per100 = Nutrients(k, p, c, f), portionG = portionG, barcode = barcode ?: initial?.barcode, brand = brand)) { error = it }
                 },
             ) { Text(tr("Speichern", "Save")) }
         },

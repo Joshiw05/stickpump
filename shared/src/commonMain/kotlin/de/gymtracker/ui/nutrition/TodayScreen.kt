@@ -1,5 +1,10 @@
 package de.gymtracker.ui.nutrition
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.OutlinedButton
+import de.gymtracker.ui.training.PastDatePickerDialog
+import de.gymtracker.ui.common.StickFilterChip
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.animation.core.animateFloatAsState
@@ -144,6 +149,10 @@ class TodayViewModel(private val repo: NutritionRepository) : ViewModel() {
         viewModelScope.launch { copied.value = repo.copyDay(day.minusDays(1), day, meals) }
     }
 
+    fun copyEntry(entry: FoodEntryEntity, day: LocalDate, meal: Meal) {
+        viewModelScope.launch { copied.value = listOf(repo.copyEntry(entry, day, meal)) }
+    }
+
     fun undoCopy() {
         val ids = copied.value
         copied.value = emptyList()
@@ -174,6 +183,7 @@ class TodayViewModel(private val repo: NutritionRepository) : ViewModel() {
 fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, logged: List<Long> = emptyList(), onLoggedShown: () -> Unit = {}, viewModel: TodayViewModel = appViewModel()) {
     val state by viewModel.state.collectAsState()
     var editing by remember { mutableStateOf<FoodEntryEntity?>(null) }
+    var copying by remember { mutableStateOf<FoodEntryEntity?>(null) }
     var savingTemplate by remember { mutableStateOf<List<FoodEntryEntity>?>(null) }
     LifecycleResumeEffect(Unit) {
         viewModel.refreshToday()
@@ -181,7 +191,7 @@ fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, logged: List<Long> = emptyList
     }
     val snackbar = remember { SnackbarHostState() }
     val copied by viewModel.copied.collectAsState()
-    val copiedText = if (copied.isEmpty()) null else tr("${copied.size} Einträge übernommen", "${copied.size} entries copied")
+    val copiedText = if (copied.isEmpty()) null else if (copied.size == 1) tr("Eintrag kopiert", "Entry copied") else tr("${copied.size} Einträge übernommen", "${copied.size} entries copied")
     val undoLabel = tr("Rückgängig", "Undo")
     LaunchedEffect(copied) {
         val text = copiedText ?: return@LaunchedEffect
@@ -220,14 +230,42 @@ fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, logged: List<Long> = emptyList
             dismissButton = { TextButton(onClick = { savingTemplate = null }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
+    copying?.let { e ->
+        CopyEntryDialog(e, onDismiss = { copying = null }, onCopy = { day, meal -> viewModel.copyEntry(e, day, meal); copying = null })
+    }
     editing?.let { e ->
         AmountSheet(
             name = e.name, brand = "", per100 = e.per100, initialG = e.amountG, choices = emptyList(), confirm = tr("Speichern", "Save"),
             onDismiss = { editing = null },
             onConfirm = { g -> viewModel.update(e.copy(amountG = g)); editing = null },
             onDelete = { viewModel.delete(e.id); editing = null },
+            onCopy = { copying = e; editing = null },
         )
     }
+}
+
+/** Ziel einer Kopie: Tag (nicht in der Zukunft, dort lässt sich das Tagebuch nicht öffnen) und Mahlzeit. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CopyEntryDialog(entry: FoodEntryEntity, onDismiss: () -> Unit, onCopy: (LocalDate, Meal) -> Unit) {
+    var day by remember { mutableStateOf(today()) }
+    var meal by remember { mutableStateOf(entry.meal) }
+    var pickDay by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("Kopieren nach", "Copy to")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(onClick = { pickDay = true }) { Text(day.format(LocalizedDate.full)) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Meal.entries.forEach { m -> StickFilterChip(selected = m == meal, onClick = { meal = m }, label = { Text(m.label) }) }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onCopy(day, meal) }) { Text(tr("Kopieren", "Copy")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Abbrechen", "Cancel")) } },
+    )
+    if (pickDay) PastDatePickerDialog(day, onPick = { day = it }, onDismiss = { pickDay = false })
 }
 
 @Composable
