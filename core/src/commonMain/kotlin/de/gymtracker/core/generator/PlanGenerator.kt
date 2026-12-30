@@ -93,7 +93,12 @@ object PlanGenerator {
     /** Veränderbarer Zwischenstand eines Tages. */
     private class DayBuild(val name: String, val exercises: MutableList<GeneratedExercise>)
 
-    fun generate(input: GeneratorInput, candidates: List<CandidateExercise>): GeneratedPlan {
+    /** Kennungen der Herstellergeräte aus `machines.json`. */
+    private val DEVICE_PREFIXES = listOf("gym80-", "hoist-", "hammer-")
+
+    fun generate(input: GeneratorInput, available: List<CandidateExercise>): GeneratedPlan {
+        // Ein Plan nennt die allgemeine Übung, nie das Gerät eines Herstellers.
+        val candidates = available.filterNot { c -> DEVICE_PREFIXES.any { c.externalId?.startsWith(it) == true } }
         val notes = mutableListOf<String>()
         val (splitName, templates) = if (input.beginner) beginnerSplit(input.daysPerWeek) else split(input.daysPerWeek, input.goal)
         val budget = input.sessionMinutes * 60 - WARMUP_SECONDS

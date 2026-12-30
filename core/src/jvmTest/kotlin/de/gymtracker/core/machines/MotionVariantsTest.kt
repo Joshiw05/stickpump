@@ -196,4 +196,13 @@ class GymFitTest {
         // Dragon Flag braucht die Flachbank, das Rumpfheben die 45°-Bank (keine eigene Hantelbank).
         assertTrue(MotionResolver.needsBench(MotionResolver.resolve("Dragon Flag", bw)))
     }
+
+    @Test
+    fun crossoverDrawsBothBarsInFrontOfTheBody() {
+        val items = MotionEngine.frame(MotionLibrary.all.getValue("gym_chest_crossover"), 0f)
+        val lastBody = items.indexOfLast { it.role == DrawRole.BODY }
+        val bars = items.drop(lastBody + 1).filterIsInstance<DrawItem.Seg>().filter { it.role == DrawRole.MACHINE_MOVING }
+        assertTrue(bars.any { it.x2 < 40f })
+        assertTrue(bars.any { it.x2 > 60f })
+    }
 }

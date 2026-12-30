@@ -588,7 +588,11 @@ object MotionEngine {
             MotionView.FRONT -> drawFront(out, spec, pose)
             MotionView.TOP -> drawTop(out, spec, pose)
         }
-        for (s in spec.shapes) if (s.front) drawShape(out, s, pose, poseA, mirrored = false, rock = spec.rock?.pivot?.takeIf { s.rocks }, rockDeg = rockDeg)
+        for (s in spec.shapes) {
+            if (!s.front) continue
+            drawShape(out, s, pose, poseA, mirrored = false, rock = spec.rock?.pivot?.takeIf { s.rocks }, rockDeg = rockDeg)
+            if (s.mirror && spec.view == MotionView.FRONT) drawShape(out, s, pose, poseA, mirrored = true)
+        }
         drawProp(out, spec, pose)
         if (!top) shadow(out, spec.floorY)?.let { out.add(1, it) }
         return out

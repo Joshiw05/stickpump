@@ -1131,3 +1131,7 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Web: Sicherungsknopf nach jedem Training, freiwillig.
 - Gym80 3008, 3124, 3034, 4307 aus dem Katalog (135 auf 131), Seed 18.
 - Nach Screenshots: 5012 Griffe starr am Rückenpolster; 3014 eigene Figur `gym_chest_crossover` (sekundär Trizeps/Bizeps, Muskel-Korrektur 2); Butterfly mit starren Griffarmen; Stapel beim Butterfly hinter, beim 3014 vor der Person (Seitenansicht).
+
+## 5.7.2 Generator und 3014 (30.12.2026)
+- Plangenerator schließt Herstellergeräte (`gym80-`, `hoist-`, `hammer-`) aus.
+- 3014 als Vorderansicht: Gerät vor der Person, Stapel links. Engine zeichnet `front`-Teile mit `mirror` in der Vorderansicht auf beiden Seiten.
