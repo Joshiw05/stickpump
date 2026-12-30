@@ -6,6 +6,12 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.7.2 Beta (2026-12-30)
+
+Behoben:
+- **Plangenerator:** Pläne nennen nur noch allgemeine Übungen, keine Geräte eines Herstellers (Gym80, Hoist, Hammer).
+- **3014 Brust-Crossover:** Die Animation zeigt die Bewegung jetzt von vorn, der Gewichtsstapel steht links neben der Person.
+
 ## 5.7.1 Beta (2026-12-30)
 
 Behoben:

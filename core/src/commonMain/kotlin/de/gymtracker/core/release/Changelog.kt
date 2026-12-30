@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.7.2", listOf(
+            tr("Plangenerator: nur allgemeine Übungen, keine Geräte eines Herstellers", "Plan generator: generic exercises only, no manufacturer machines"),
+            tr("3014 Brust-Crossover: Animation jetzt von vorn", "3014 chest crossover: animation now shown from the front"),
+        )),
         ReleaseNote("5.7.1", listOf(
             tr("Levels: Die Seite bleibt beim Wischen nicht mehr halb verschoben stehen", "Levels: the page no longer gets stuck halfway while swiping"),
             tr("Deutsche Übungsnamen wie Schulterdrücken oder Bankdrücken zeigen nicht mehr die Kniebeuge-Figur", "German exercise names for presses no longer show the squat figure"),

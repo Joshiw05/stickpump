@@ -137,15 +137,18 @@ internal object Gym80Motions {
             ),
         )
 
-        // 3014: Turm vor der Person (Seitenansicht wie 3044); starre Bügel führen die Griffe im Bogen von oben nach unten.
-        val cHip = p(46, 53)
+        // 3014 von vorn: Gerät vor der Person, Stapel links; starre Bügel führen die Griffe im Bogen nach unten zusammen.
+        fun inFront(shape: MotionShape) = shape.copy(front = true)
+        val crossHip = p(50, 52)
         val chestCrossover = MotionSpec(
-            id = "gym_chest_crossover", hip = cHip, torso = -92f, torsoWorks = true,
-            handA = p(55, 19), handMid = p(49.6f, 30.4f), handB = p(59, 45), footA = p(60, 67), footB = p(60, 67),
-            stackX = 90f, leverPivot = p(80, 28.5f),
-            shapes = seat(cHip) + listOf(
-                pad(40.5f, 33, 41.5f, 51), line(80, 28.5f, 80, FLOOR, 2.2),
-                MotionShape(ShapeKind.LINE, 55f, 16f, 55f, 22f, Follow.HAND, 2.2f),
+            id = "gym_chest_crossover", view = MotionView.FRONT, hip = crossHip, torsoWorks = true,
+            elbowA = p(9, -2), elbowB = p(2.5f, 11), handA = p(16, -9), handMid = p(19, 16), handB = p(-6, 17),
+            kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15), stackX = 11f,
+            shapes = listOf(
+                pad(38, 55.5f, 62, 55.5f),
+                inFront(line(50, 37, 50, FLOOR, 1.8)), inFront(line(45, 38, 55, 38, 1.8)),
+                inFront(lever(55, 38, Follow.HAND, mirror = true)), inFront(dot(55, 38, mirror = true)),
+                inFront(MotionShape(ShapeKind.LINE, 74.5f, 20f, 74.5f, 26f, Follow.HAND, 2f, mirror = true)),
             ),
         )
 
