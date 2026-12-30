@@ -32,6 +32,11 @@ Reihenfolge: Ernährung (fertig), iPhone-Version (4.1.0, fertig), Wear OS (diese
 ## Schrittweite
 Plus und Minus ändern das Gewicht immer um 0,5 kg (lb: 1 lb), unabhängig vom Gym-Profil. Wunsch von Joshua nach dem ersten Gerätetest. Die Vorschläge der Progression folgen weiter dem Gym-Profil.
 
+## Sätze hinzufügen und Satzart (5.12.0)
+- Kein neues Ereignis im Protokoll, sonst könnten ältere Handy-Apps die ganze Liste nicht lesen. Ein hinzugefügter Satz ist ein `LogSet` mit seinem Zeitpunkt als ID (`WatchIds.isAdded`).
+  Handy und Uhr erkennen ihn am Zeitpunkt des Abhakens wieder. Zurücknehmen entfernt ihn.
+- Die Satzart steht im `LogSet`. Ein Drop-Satz hängt sich an den letzten erledigten Satz davor.
+
 ## Vitaldaten
 - Eine Zeile je Training in `session_vitals` (Datenbank 7): Pulswerte alle 5 Sekunden, 0 = Lücke, dazu Kalorien. In Sicherungen enthalten.
 - Health Services liefert Kalorien nur mit Grundumsatz. Darum steht es so an der Karte und wird nicht aufs Ernährungsziel angerechnet.

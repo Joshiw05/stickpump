@@ -1186,3 +1186,8 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 ## 5.11.2 Körperdaten-Schalter, schnellerer App-Teil-Wechsel (30.12.2026)
 - `MassCard` zeigt Körperfett und Muskelmasse in kg oder %. Fettmasse = Gewicht der Messung mal Anteil (`BodyComposition.bodyFatKgPoints`).
 - `AppParts` baut den neuen Teil vor der Animation auf und nutzt dieselbe ruhige Bildzeit wie das Dock.
+
+## 5.12.0 Training auf der Uhr (30.12.2026)
+- Sätze hinzufügen, Satzart, Ziffernfeld, Übergänge und eine Seite mit Zeit und Körperdaten links vom Satz. Regeln in `docs/UHR-PLAN.md`.
+- `VitalsRecorder.snapshot` verändert die laufende Aufzeichnung nicht mehr.
+- Offen: auf einer echten Uhr nicht geprüft (Übergänge, Größe der Tippflächen).
