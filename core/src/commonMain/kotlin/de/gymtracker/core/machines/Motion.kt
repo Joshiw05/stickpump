@@ -178,12 +178,8 @@ data class MotionSpec(
     val bigRack: Boolean = false,
     /** SIDE: zweiteiliges Rückenpolster in C-Form an zwei Achsen, rollt mit dem Rumpf mit. */
     val curlPad: Boolean = false,
-    /** FRONT: Brustfläche um so viel tiefer (untere Brust). */
-    val chestDrop: Float = 0f,
     /** FRONT: starre Griffarme, die von oben hängenden Drehpunkten zu den Händen führen (Butterfly). */
     val overheadArms: Boolean = false,
-    /** FRONT: sichtbare Griffstücke in beiden Händen. */
-    val handGrips: Boolean = false,
     /** SIDE: starrer, abgewinkelter Hebel, der von oben vom festen Drehpunkt zur Hand führt. */
     val leverPivot: Pt? = null,
 ) {
@@ -947,15 +943,14 @@ object MotionEngine {
         out += DrawItem.Seg(c - p.halfHip - 1f, p.hip.y, c + p.halfHip + 1f, p.hip.y, 3.6f, torso)
         // Brust: eine durchgehende Fläche von Schulter zu Schulter, unten schmaler.
         if (spec.torsoWorks) {
-            val chest = p.shoulder.y + spec.chestDrop
-            seg(Pt(c - 4.8f, chest + 1.2f), Pt(c + 4.8f, chest + 1.2f), 4.2f, DrawRole.BODY_FOCUS)
-            seg(Pt(c - 2.4f, chest + 3.8f), Pt(c + 2.4f, chest + 3.8f), 4.2f, DrawRole.BODY_FOCUS)
+            seg(Pt(c - 4.8f, p.shoulder.y + 1.2f), Pt(c + 4.8f, p.shoulder.y + 1.2f), 4.2f, DrawRole.BODY_FOCUS)
+            seg(Pt(c - 2.4f, p.shoulder.y + 3.8f), Pt(c + 2.4f, p.shoulder.y + 3.8f), 4.2f, DrawRole.BODY_FOCUS)
         }
         out += DrawItem.Seg(c, p.shoulder.y, c, p.head.y, 2.4f, DrawRole.BODY)
         out += DrawItem.Dot(p.head.x, p.head.y, HEAD_R, DrawRole.BODY)
         arms()
         // Griffe über den Händen, damit sie sichtbar bleiben.
-        if (spec.overheadArms || spec.handGrips) for (h in hands) seg(Pt(h.x, h.y - 3.2f), Pt(h.x, h.y + 3.2f), 1.8f, DrawRole.MACHINE_MOVING)
+        if (spec.overheadArms) for (h in hands) seg(Pt(h.x, h.y - 3.2f), Pt(h.x, h.y + 3.2f), 1.8f, DrawRole.MACHINE_MOVING)
     }
 
     /** Kurze Pause in A, weich nach B, kurzes Halten, etwas langsamer zurück. */

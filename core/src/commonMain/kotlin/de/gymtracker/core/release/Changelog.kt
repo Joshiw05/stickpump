@@ -34,7 +34,7 @@ object Changelog {
             tr("Levels: Die Seite bleibt beim Wischen nicht mehr halb verschoben stehen", "Levels: the page no longer gets stuck halfway while swiping"),
             tr("Deutsche Übungsnamen wie Schulterdrücken oder Bankdrücken zeigen nicht mehr die Kniebeuge-Figur", "German exercise names for presses no longer show the squat figure"),
             tr("Butterfly: starre Griffe, Gewichtsstapel hinter der Person", "Butterfly: fixed handles, weight stack behind the person"),
-            tr("3014 Brust-Crossover: Animation an das Gerät angeglichen (Bügel im Kreisbogen nach unten), sekundär zählen die Arme", "3014 chest crossover: animation matches the machine (bars arc downwards); arms now count as secondary"),
+            tr("3014 Brust-Crossover: Animation an das Gerät angeglichen (Turm vor der Person, Bügel im Bogen nach unten), sekundär zählen die Arme", "3014 chest crossover: animation matches the machine (bars arc downwards); arms now count as secondary"),
             tr("Animation 5012 Bauch: Griffe starr oben am Rückenpolster", "5012 ab animation: handles fixed to the top of the back pad"),
             tr("Gym80-Bauchmaschinen 3008, 3124, 3034 und 4307 entfernt, bereits benutzte bleiben erhalten", "Removed the Gym80 ab machines 3008, 3124, 3034 and 4307; ones you already used are kept"),
             tr("Web-App: Nach jedem Training kannst du freiwillig sichern", "Web app: you can back up after every workout if you like"),

@@ -9,8 +9,8 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 ## 5.7.1 Beta (2026-12-30)
 
 Behoben:
-- **Butterfly:** Beide Varianten zeigen starre Griffarme, der Gewichtsstapel steht hinter der Person (auch beim Brust-Crossover).
-- **3014 Brust-Crossover:** Die Animation zeigt das Gerät mit zwei starren Bügeln, die im Kreisbogen nach unten zusammengeführt werden. Sekundär zählen jetzt die Arme statt der vorderen Schulter.
+- **Butterfly:** Beide Varianten zeigen starre Griffarme, der Gewichtsstapel steht hinter der Person.
+- **3014 Brust-Crossover:** Die Animation zeigt den Turm vor der Person und starre Bügel, die im Bogen nach unten geführt werden (Seitenansicht). Sekundär zählen jetzt die Arme statt der vorderen Schulter.
 - **5012 Bauch:** Die Griffe sitzen starr oben am Rückenpolster und bewegen sich mit ihm.
 - **Levels-Bereich blieb zwischen zwei Reitern stehen** (iPhone-Web-App): Bleibt eine Seite halb verschoben liegen, rastet sie nach 1,5 Sekunden ein.
 - **Kniebeuge-Figur bei deutschen Übungsnamen:** Eigene oder importierte Übungen wie „Kurzhantel-Schulterdrücken“ oder „Bankdrücken“ zeigen jetzt die passende Animation.
