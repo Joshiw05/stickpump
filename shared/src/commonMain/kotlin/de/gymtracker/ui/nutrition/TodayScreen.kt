@@ -1,5 +1,7 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.ui.common.aboveDock
+import de.gymtracker.ui.common.dockPadding
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.OutlinedButton
@@ -14,7 +16,6 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -211,7 +212,7 @@ fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, logged: List<Long> = emptyList
     }
     Box(Modifier.fillMaxSize()) {
         TodayContent(state, onMove = viewModel::move, onAdd = { onAdd(state.day, it) }, onEdit = { editing = it }, onCopy = viewModel::copyFromPrevious, onSaveTemplate = { savingTemplate = it })
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).aboveDock())
     }
     savingTemplate?.let { entries ->
         var name by remember { mutableStateOf("") }
@@ -283,7 +284,7 @@ fun TodayContent(state: TodayState, onMove: (Int) -> Unit, onAdd: (Meal) -> Unit
                 onHorizontalDrag = { _, delta -> dragX += delta },
             )
         },
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = dockPadding(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
