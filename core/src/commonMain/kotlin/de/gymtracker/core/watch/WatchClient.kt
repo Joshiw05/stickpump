@@ -15,7 +15,7 @@ fun WatchWorkout.exercise(id: Long): WatchExercise? =
     if (id < 0) exercises.getOrNull(WatchIds.exerciseIndex(id)) else exercises.firstOrNull { it.id == id }
 
 fun WatchExercise.set(id: Long): WatchSet? =
-    if (id < 0) sets.getOrNull(WatchIds.setIndex(id)) else sets.firstOrNull { it.id == id }
+    if (id < 0) sets.getOrNull(WatchIds.setIndex(id)) else sets.firstOrNull { it.id == id || (WatchIds.isAdded(id) && it.doneAtMs == id) }
 
 /** Rechnet Eingaben der Uhr auf den Stand des Handys, damit die Uhr ohne Verbindung sofort richtig anzeigt. */
 object WatchReducer {
@@ -27,10 +27,9 @@ object WatchReducer {
         }
         val w = state.workout?.takeIf { it.startedAtMs == event.workout } ?: return state
         val changed = when (event) {
-            is WatchEvent.LogSet -> w.updateSet(event.exercise, event.set) {
-                it.copy(weightKg = event.weightKg, reps = event.reps, rir = event.rir, done = true)
-            }
-            is WatchEvent.ReopenSet -> w.updateSet(event.exercise, event.set) { it.copy(done = false) }
+            is WatchEvent.LogSet -> w.log(event)
+            // Ein hinzugefügter Satz verschwindet beim Zurücknehmen wieder.
+            is WatchEvent.ReopenSet -> w.updateSet(event.exercise, event.set) { if (WatchIds.isAdded(event.set)) null else it.copy(done = false) }
             is WatchEvent.Rest -> w.copy(rest = event.rest)
             is WatchEvent.RestEnabled -> w.copy(restEnabled = event.enabled, rest = w.rest.takeIf { event.enabled })
             is WatchEvent.Locker -> w.copy(locker = event.number)
@@ -40,12 +39,24 @@ object WatchReducer {
         return state.copy(workout = changed)
     }
 
-    private fun WatchWorkout.updateSet(exerciseId: Long, setId: Long, change: (WatchSet) -> WatchSet): WatchWorkout {
+    private fun WatchWorkout.log(event: WatchEvent.LogSet): WatchWorkout {
+        val exercise = exercise(event.exercise) ?: return this
+        val with = if (exercise.set(event.set) != null || !WatchIds.isAdded(event.set)) this else copy(
+            exercises = exercises.map { if (it.id == exercise.id) it.copy(sets = it.sets + WatchSet(event.set, weightKg = 0.0, reps = 0, doneAtMs = event.atMs)) else it },
+        )
+        return with.updateSet(event.exercise, event.set) {
+            val before = with.exercise(event.exercise)!!.sets.takeWhile { s -> s.id != it.id }
+            it.copy(type = event.type, parentId = WatchFlow.dropParent(event.type, it.parentId, before), weightKg = event.weightKg, reps = event.reps, rir = event.rir, done = true)
+        }
+    }
+
+    /** [change] liefert null, um den Satz zu entfernen. */
+    private fun WatchWorkout.updateSet(exerciseId: Long, setId: Long, change: (WatchSet) -> WatchSet?): WatchWorkout {
         val exercise = exercise(exerciseId) ?: return this
         val set = exercise.set(setId) ?: return this
         return copy(
             exercises = exercises.map { e ->
-                if (e.id != exercise.id) e else e.copy(sets = e.sets.map { if (it.id == set.id) change(it) else it })
+                if (e.id != exercise.id) e else e.copy(sets = e.sets.mapNotNull { if (it.id == set.id) change(it) else it })
             },
         )
     }
@@ -120,6 +131,27 @@ object WatchFlow {
             RestStep.WORKING_REST -> state.restSeconds
         }?.takeIf { workout.restEnabled }
         return After(seconds?.let { WatchRest(it, nowMs + it * 1000L) }, after.nextExerciseId)
+    }
+
+    /** Vorlage für einen weiteren Satz: Werte des letzten, aber immer ein Arbeitssatz. */
+    fun extraSet(exercise: WatchExercise, atMs: Long): WatchSet {
+        val last = exercise.sets.lastOrNull { it.type == SetType.WORKING } ?: exercise.sets.lastOrNull()
+        return WatchSet(atMs, weightKg = last?.weightKg ?: 0.0, reps = last?.reps ?: 0, rir = last?.rir)
+    }
+
+    /** Ausgangssatz eines Drop-Satzes: der bisherige, sonst der letzte erledigte Satz davor (oder dessen Ausgangssatz). */
+    fun dropParent(type: SetType, current: Long?, before: List<WatchSet>): Long? =
+        if (type != SetType.DROP) null else current ?: before.lastOrNull { it.done && it.type != SetType.WARMUP }?.let { it.parentId ?: it.id }
+
+    /** Text im Ziffernfeld nach einer Taste: höchstens drei Stellen, beim Gewicht dazu zwei nach dem Komma. */
+    fun typed(text: String, key: Char, decimal: Boolean): String {
+        val comma = text.indexOf(',')
+        return when {
+            key == ',' -> if (decimal && comma < 0) text.ifEmpty { "0" } + "," else text
+            comma >= 0 -> if (text.length - comma <= 2) text + key else text
+            text == "0" -> key.toString()
+            else -> if (text.length < 3) text + key else text
+        }
     }
 
     /** Nächstes Gewicht (kg) in festen Schritten von 0,5 kg oder 1 lb. Krumme Werte rasten auf den nächsten Schritt ein. */

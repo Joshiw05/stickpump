@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val client by app.store.client.collectAsState()
             val bpm by app.store.bpm.collectAsState()
+            val vitals by app.store.vitals.collectAsState()
             val workout = client.view()?.workout?.startedAtMs
             val ask = rememberLauncherForActivityResult(RequestMultiplePermissions()) { WorkoutService.start(this) }
             LaunchedEffect(workout) {
@@ -41,7 +42,7 @@ class MainActivity : ComponentActivity() {
             val offer = client.snapshot?.appVersion?.let { WatchUpdater.offer(it, app.updater.installed) }?.let { version ->
                 UpdateOffer(version, update) { scope.launch { app.updater.install(this@MainActivity, version) } }
             }
-            WatchTheme { WatchUi(client, bpm, offer, app.store::update) }
+            WatchTheme { WatchUi(client, bpm, vitals, offer, app.store::update) }
         }
     }
 

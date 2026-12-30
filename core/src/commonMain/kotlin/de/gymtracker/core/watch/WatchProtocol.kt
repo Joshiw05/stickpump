@@ -78,6 +78,8 @@ data class WatchSet(
     val rir: Int? = null,
     val done: Boolean = false,
     val parentId: Long? = null,
+    /** Zeitpunkt des Abhakens. Daran ist ein auf der Uhr hinzugefügter Satz zu erkennen, siehe [WatchIds.isAdded]. */
+    val doneAtMs: Long? = null,
 )
 
 @Serializable
@@ -156,6 +158,12 @@ object WatchIds {
     fun set(exerciseIndex: Int, setIndex: Int): Long = exercise(exerciseIndex) - setIndex - 1
     fun exerciseIndex(id: Long): Int = (-id / STRIDE - 1).toInt()
     fun setIndex(id: Long): Int = (-id % STRIDE - 1).toInt()
+
+    /**
+     * Auf der Uhr hinzugefügte Sätze heißen wie ihr Zeitpunkt. Den kennt auch das Handy, und keine Datenbank-ID wird so groß.
+     * Ein eigenes Ereignis gibt es dafür nicht: Ältere Handy-Apps könnten sonst die ganze Liste nicht lesen.
+     */
+    fun isAdded(setId: Long): Boolean = setId >= 1_000_000_000_000L
 }
 
 object WatchCodec {

@@ -6,6 +6,18 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.12.0 Beta (2026-12-30)
+
+Neu (Uhr-App, Handy und Uhr aktualisieren):
+- **Sätze hinzufügen:** in der Satzliste einer Übung, mit den Werten des letzten Satzes.
+- **Eintippen:** Ein Tipp auf Gewicht oder Wiederholungen öffnet ein Ziffernfeld. Plus und Minus bleiben.
+- **Satzart:** Ein Tipp auf „Satz 2/4“ wechselt zwischen Arbeitssatz, Aufwärmen und Drop-Satz.
+- **Zeit und Körperdaten:** Vom Satz nach rechts wischen zeigt Trainingszeit, Puls, Durchschnitt, Maximum und Kalorien.
+- Kurze Übergänge zwischen Sätzen, Übungen und Pausen.
+
+Behoben:
+- Uhr: Ein geändertes Gewicht gilt auch nach einer Pause für die nächsten Sätze.
+
 ## 5.11.2 Beta (2026-12-30)
 
 Neu:

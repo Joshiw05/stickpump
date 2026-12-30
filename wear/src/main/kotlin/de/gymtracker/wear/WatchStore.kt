@@ -10,6 +10,7 @@ import de.gymtracker.core.watch.WatchCodec
 import de.gymtracker.core.watch.WatchEvent
 import de.gymtracker.core.watch.WatchOutbox
 import de.gymtracker.core.watch.WatchState
+import de.gymtracker.core.watch.WorkoutVitals
 import de.gymtracker.core.watch.vitals
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +26,9 @@ class WatchStore(private val prefs: SharedPreferences, private val push: (WatchO
 
     /** Aktueller Puls. 0 = Messung läuft, gerade ohne Signal; null = keine Messung. */
     val bpm = MutableStateFlow<Int?>(null)
+
+    /** Laufende Aufzeichnung für die Anzeige, null ohne Messung. */
+    val vitals = MutableStateFlow<WorkoutVitals?>(null)
 
     private var openedAtMs = 0L
 

@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.12.0", listOf(
+            tr("Uhr: Sätze hinzufügen, Satzart wählen, Gewicht und Wiederholungen eintippen", "Watch: add sets, pick the set type, type weight and reps"),
+            tr("Uhr: neue Seite mit Trainingszeit, Puls und Kalorien (nach rechts wischen)", "Watch: new page with workout time, heart rate and calories (swipe right)"),
+        )),
         ReleaseNote("5.11.2", listOf(
             tr("Körperfett und Muskelmasse: in der Karte zwischen kg und % umschalten", "Body fat and muscle mass: switch between kg and % in the card"),
             tr("Wechsel zwischen Workout und Ernährung schneller und flüssiger", "Faster, smoother switch between workout and nutrition"),

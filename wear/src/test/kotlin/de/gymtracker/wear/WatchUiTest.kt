@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -28,6 +29,7 @@ import de.gymtracker.core.watch.WatchRest
 import de.gymtracker.core.watch.WatchSet
 import de.gymtracker.core.watch.WatchState
 import de.gymtracker.core.watch.WatchWorkout
+import de.gymtracker.core.watch.WorkoutVitals
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -52,6 +54,7 @@ class WatchUiTest {
 
     private var client by mutableStateOf(WatchClient())
     private var bpm by mutableStateOf<Int?>(null)
+    private var vitals by mutableStateOf<WorkoutVitals?>(null)
     private var offer by mutableStateOf<UpdateOffer?>(null)
 
     private fun exercise(index: Int, name: String, kg: Double, sets: Int, done: Int = 0, preview: Boolean = false) = WatchExercise(
@@ -80,7 +83,7 @@ class WatchUiTest {
     private fun show(state: WatchState?) {
         rule.mainClock.autoAdvance = false
         client = WatchClient(snapshot = state)
-        rule.setContent { WatchTheme { WatchUi(client, bpm, offer) { change -> client = change(client) } } }
+        rule.setContent { WatchTheme { WatchUi(client, bpm, vitals, offer) { change -> client = change(client) } } }
         settle()
     }
 
@@ -130,6 +133,64 @@ class WatchUiTest {
         // Das geänderte Gewicht gilt gleich für den nächsten Satz.
         rule.onNodeWithText("Satz 2/4").assertIsDisplayed()
         rule.onNodeWithText("83").assertIsDisplayed()
+    }
+
+    @Test
+    fun weightAndRepsCanBeTyped() {
+        show(running())
+        tap("82,5")
+        shoot("15-gewicht-tippen")
+        tap("7"); tap("5"); tap(","); tap("9")
+        tapIcon("Löschen")
+        tap("5")
+        shoot("15-gewicht-getippt")
+        tapIcon("OK")
+        tap("8")
+        tap("1"); tap("2")
+        shoot("15-wdh-getippt")
+        tapIcon("OK")
+        tapIcon("Satz erledigt")
+        assertEquals(75.5 to 12, (client.outbox.first() as WatchEvent.LogSet).let { it.weightKg to it.reps })
+    }
+
+    @Test
+    fun setTypeCanBePicked() {
+        show(running())
+        tap("Satz 2/4")
+        shoot("16-satzart")
+        tap("Drop-Satz")
+        shoot("16-drop")
+        tapIcon("Satz erledigt")
+        assertEquals(SetType.DROP, client.view()!!.workout!!.exercises[0].sets[1].type)
+    }
+
+    @Test
+    fun setsCanBeAdded() {
+        show(running(4))
+        swipe()
+        tap("Bankdrücken")
+        rule.onRoot().performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(0f, -height * 0.9f), 300); up() }
+        settle()
+        shoot("17-satz-hinzufuegen")
+        tap("Satz hinzufügen")
+        rule.onNodeWithText("Neuer Satz").assertIsDisplayed()
+        shoot("17-neuer-satz")
+        tapIcon("Satz erledigt")
+        assertEquals(5, client.view()!!.workout!!.exercises[0].sets.count { it.done })
+    }
+
+    @Test
+    fun timeAndVitalsAreLeftOfTheSet() {
+        bpm = 134
+        vitals = WorkoutVitals(5, listOf(98, 121, 152), 187.4)
+        show(running())
+        rule.onRoot().performTouchInput { swipeRight() }
+        settle()
+        shoot("18-koerperdaten")
+        listOf("134", "124", "152", "187").forEach { rule.onNodeWithText(it).assertIsDisplayed() }
+        bpm = null
+        settle()
+        shoot("18-ohne-puls")
     }
 
     @Test
@@ -219,6 +280,9 @@ class WatchUiTest {
         assertTrue(bottom("9") <= top("0"), "Reihen überdecken sich")
         tap("Ohne")
         shoot("21-gross-satz")
+        tap("Satz 1/4")
+        shoot("21-gross-satzart")
+        tap("Arbeitssatz")
         client = WatchClient(snapshot = running(2, WatchRest(120, now + 84_000)))
         settle()
         shoot("22-gross-pause")
@@ -266,5 +330,14 @@ class WatchUiTest {
         bpm = 118
         show(running())
         shoot("11-klein-satz")
+        tap("Satz 2/4")
+        shoot("11-klein-satzart")
+        tap("Arbeitssatz")
+        tap("82,5")
+        shoot("11-klein-tippen")
+        tapIcon("OK")
+        rule.onRoot().performTouchInput { swipeRight() }
+        settle()
+        shoot("11-klein-koerperdaten")
     }
 }

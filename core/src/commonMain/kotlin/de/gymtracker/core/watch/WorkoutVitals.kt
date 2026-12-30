@@ -53,19 +53,22 @@ class VitalsRecorder(private val startedAtMs: Long, initial: WorkoutVitals? = nu
         if (total.isFinite() && total >= 0) kcal = total
     }
 
+    private fun MutableList<Int>.closeStep() {
+        if (count == 0) return
+        while (size <= bucket) add(0)
+        this[bucket] = (sum.toDouble() / count).roundToInt()
+    }
+
     private fun flush() {
-        if (count > 0) {
-            while (done.size <= bucket) done += 0
-            done[bucket] = (sum.toDouble() / count).roundToInt()
-        }
+        done.closeStep()
         sum = 0
         count = 0
     }
 
+    /** Stand bis jetzt. Der laufende Abschnitt zählt mit, sammelt aber weiter. */
     fun snapshot(): WorkoutVitals {
-        flush()
-        bucket = -1
+        val all = done.toMutableList().also { it.closeStep() }
         val total = if (kcal == null && kcalBefore == null) null else (kcal ?: 0.0) + (kcalBefore ?: 0.0)
-        return WorkoutVitals(WorkoutVitals.STEP_SECONDS, done.toList(), total)
+        return WorkoutVitals(WorkoutVitals.STEP_SECONDS, all, total)
     }
 }
