@@ -40,6 +40,9 @@ class WorkoutRepository(
     /** ID der laufenden Session, direkt aus der Datenbank (unabhängig vom UI-Zustand). */
     suspend fun runningSessionId(): Long? = dao.getRunning()?.id
 
+    suspend fun lastOrderOfDay(programDayId: Long, sessionId: Long): List<String> =
+        db.sessionDao().lastOrderOfDay(programDayId, sessionId)
+
     fun observeRunning(): Flow<WorkoutSessionEntity?> = dao.observeRunning()
     fun observeFull(id: Long): Flow<SessionFull?> = dao.observeFull(id)
     fun observeVitals(id: Long): Flow<WorkoutVitals?> = dao.observeVitals(id).map { it?.toVitals() }

@@ -139,7 +139,7 @@ object PlanGenerator {
         val trainingWeeks = if (input.deload) input.weeks - 1 else input.weeks
         val weeks = (0 until trainingWeeks).map { i -> periodize(days, i, trainingWeeks, input, budget) }.toMutableList()
         if (input.deload) weeks += GeneratedWeek(true, weeks.first().days)
-        notes += periodizationNote(input, trainingWeeks)
+        if (input.weeks > 1) notes += periodizationNote(input, trainingWeeks)
 
         val weeklySets = volume(days.flatMap { it.exercises })
         input.focus.sortedBy { it.ordinal }.forEach { m ->
@@ -467,6 +467,8 @@ object PlanGenerator {
         if (trainingWeeks <= 1) 0 else (week * 2.0 / (trainingWeeks - 1)).roundToInt().coerceIn(0, 2)
 
     private fun periodize(days: List<DayBuild>, week: Int, trainingWeeks: Int, input: GeneratorInput, budget: Int): GeneratedWeek {
+        // Eine einzelne Woche ist ein Plan ohne Periodisierung: das Grundschema bleibt, wie es ist.
+        if (input.weeks == 1) return GeneratedWeek(false, days.map { GeneratedDay(it.name, it.exercises.toList()) })
         val stage = stageIndex(week, trainingWeeks)
         return GeneratedWeek(false, days.map { d ->
             var dayCost = cost(d)

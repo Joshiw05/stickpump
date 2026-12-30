@@ -48,6 +48,14 @@ interface SessionDao {
     @Query("SELECT * FROM logged_set WHERE sessionExerciseId = :sessionExerciseId ORDER BY position DESC LIMIT 1")
     suspend fun lastSetOf(sessionExerciseId: Long): LoggedSetEntity?
 
+    /** Übungsnamen des letzten beendeten Trainings desselben Plantags, in der Reihenfolge von damals. */
+    @Query(
+        "SELECT e.name FROM session_exercise se JOIN exercise e ON e.id = se.exerciseId WHERE se.sessionId = (" +
+            "SELECT id FROM workout_session WHERE programDayId = :programDayId AND id != :sessionId AND endedAt IS NOT NULL " +
+            "ORDER BY startedAt DESC LIMIT 1) ORDER BY se.position",
+    )
+    suspend fun lastOrderOfDay(programDayId: Long, sessionId: Long): List<String>
+
     @Query("SELECT * FROM session_exercise WHERE id = :id")
     suspend fun getSessionExercise(id: Long): SessionExerciseEntity?
 

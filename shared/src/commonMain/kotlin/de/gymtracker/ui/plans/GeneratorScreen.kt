@@ -71,7 +71,8 @@ class GeneratorViewModel(
     }
 }
 
-const val MAX_FOCUS = 3
+const val MAX_FOCUS = 6
+private const val PERIODIZED_WEEKS = 5
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -85,7 +86,7 @@ fun GeneratorScreen(
     var goal by remember { mutableStateOf(ProgramGoal.HYPERTROPHY) }
     var days by remember { androidx.compose.runtime.mutableIntStateOf(4) }
     var minutes by remember { androidx.compose.runtime.mutableIntStateOf(60) }
-    var weeks by remember { androidx.compose.runtime.mutableIntStateOf(5) }
+    var periodize by remember { mutableStateOf(true) }
     var deload by remember { mutableStateOf(false) }
     var experience by remember { mutableStateOf(Experience.ADVANCED) }
     var activate by remember { mutableStateOf(true) }
@@ -117,10 +118,14 @@ fun GeneratorScreen(
             Section(tr("Dauer pro Training", "Duration per workout")) {
                 listOf(45, 60, 75, 90).forEach { m -> de.gymtracker.ui.common.StickFilterChip(selected = minutes == m, onClick = { minutes = m }, label = { Text("$m min") }) }
             }
-            Section(tr("Wochen im Block", "Weeks in block"), GlossaryTerm.PERIODIZATION) {
-                listOf(4, 5, 6, 8).forEach { w -> de.gymtracker.ui.common.StickFilterChip(selected = weeks == w, onClick = { weeks = w }, label = { Text("$w") }) }
-            }
             Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    LabelWithInfo(tr("Periodisierung", "Periodization"), GlossaryTerm.PERIODIZATION)
+                    Text(tr("Block über $PERIODIZED_WEEKS Wochen mit steigender Anstrengung. Aus: jede Woche gleich.", "$PERIODIZED_WEEKS week block with rising effort. Off: every week is the same."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                de.gymtracker.ui.common.StickSwitch(checked = periodize, onCheckedChange = { periodize = it }, modifier = Modifier.semantics { contentDescription = tr("Periodisierung", "Periodization") })
+            }
+            if (periodize) Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     LabelWithInfo(tr("Deload-Woche am Ende (optional)", "Deload week at the end (optional)"), GlossaryTerm.DELOAD)
                     Text(tr("Zusätzliche leichte Woche mit halben Sätzen", "Additional light week with half the sets"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -150,7 +155,7 @@ fun GeneratorScreen(
             Button(
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
-                onClick = { viewModel.generate(GeneratorInput(goal, days, minutes, if (deload) weeks + 1 else weeks, deload, focus, experience), activate, onCreated) },
+                onClick = { viewModel.generate(GeneratorInput(goal, days, minutes, if (!periodize) 1 else if (deload) PERIODIZED_WEEKS + 1 else PERIODIZED_WEEKS, periodize && deload, focus, experience), activate, onCreated) },
             ) {
                 if (busy) CircularProgressIndicator(Modifier.padding(end = 8.dp)) else Text(tr("Plan erstellen", "Create plan"))
             }

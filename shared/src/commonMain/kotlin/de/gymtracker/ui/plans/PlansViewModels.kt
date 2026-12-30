@@ -181,6 +181,12 @@ class ProgramBuilderViewModel(
         }
     }
 
+    fun duplicateDay(day: de.gymtracker.data.db.entity.ProgramDayWithExercises) {
+        val w = currentWeek()?.week ?: return
+        val name = tr("${day.day.name} (Kopie)", "${day.day.name} (copy)")
+        viewModelScope.launch { repo.duplicateDay(w.id, day, name) }
+    }
+
     fun addDay() {
         val w = currentWeek()?.week ?: return
         val n = (currentWeek()?.days?.size ?: 0) + 1

@@ -151,6 +151,15 @@ class PlanGeneratorTest {
         assertEquals(1, structure.size)
     }
 
+    @Test fun oneWeekMeansNoPeriodization() {
+        fun plan(weeks: Int) = PlanGenerator.generate(GeneratorInput(ProgramGoal.HYPERTROPHY, 4, 90, weeks = weeks), fullGym)
+        val one = plan(1)
+        assertEquals(1, one.weeks.size)
+        // Grundschema: die erste Periodisierungswoche liegt 1 RIR darüber.
+        assertEquals(all(plan(5)).map { it.targetRir - 1 }, all(one).map { it.targetRir })
+        assertTrue(one.notes.none { it.startsWith("Periodisierung") }, one.notes.toString())
+    }
+
     @Test fun hypertrophyRirRampsDown() {
         val p = PlanGenerator.generate(GeneratorInput(ProgramGoal.HYPERTROPHY, 4, 90, weeks = 5, deload = true, focus = setOf(Muscle.CHEST)), fullGym)
         val firstMain = p.weeks.take(4).map { w -> w.days.first().exercises.first().targetRir }

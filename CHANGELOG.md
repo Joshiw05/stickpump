@@ -6,6 +6,17 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.8.0 Beta (2026-12-30)
+
+Neu:
+- **Trainingstag duplizieren** im Planeditor.
+- **Ziehen im Planeditor:** Übung am Griff anfassen und an die neue Stelle ziehen.
+- **Reihenfolge letztes Mal** steht im Training unter der Übung.
+
+Geändert:
+- **Plangenerator:** Die Wochenauswahl ist entfallen. Periodisierung ist ein Schalter (an: 5 Wochen, aus: jede Woche gleich).
+- **Fokusmuskeln:** bis zu 6 statt 3, weiterhin optional.
+
 ## 5.7.4 Beta (2026-12-30)
 
 Geändert:

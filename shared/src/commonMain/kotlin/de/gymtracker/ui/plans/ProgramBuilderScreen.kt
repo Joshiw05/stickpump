@@ -1,5 +1,13 @@
 package de.gymtracker.ui.plans
 
+import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.runtime.rememberUpdatedState
+import kotlin.math.roundToInt
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -194,6 +202,7 @@ fun ProgramBuilderScreen(
                         open = open,
                         onToggle = { collapsed = if (open) collapsed + dayId else collapsed - dayId },
                         onRename = { renameDay = day.day },
+                        onDuplicate = { viewModel.duplicateDay(day) },
                         onDelete = { deleteDay = day.day },
                         weekday = de.gymtracker.core.program.WeekdaySchedule.longLabel(weekdays[pos]),
                         onWeekday = { weekdayDayNames = days.map { it.day.name }; weekdayFor = pos to days.size },
@@ -201,9 +210,34 @@ fun ProgramBuilderScreen(
                 }
                 if (open) {
                     items(exercises, key = { it.plannedExercise.id }, contentType = { "exercise" }) { pe ->
-Box(Modifier.animateItem()) {
+var lift by remember { mutableStateOf(0f) }
+                    var height by remember { mutableStateOf(1) }
+                    val index by rememberUpdatedState(exercises.indexOf(pe))
+                    val last by rememberUpdatedState(exercises.lastIndex)
+                    Box(
+                        Modifier.animateItem()
+                            .zIndex(if (lift != 0f) 1f else 0f)
+                            .onSizeChanged { height = it.height.coerceAtLeast(1) }
+                            .graphicsLayer { translationY = lift }
+                            .background(
+                                if (lift != 0f) MaterialTheme.colorScheme.surfaceContainerHigh else androidx.compose.ui.graphics.Color.Transparent,
+                                androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                            )
+                    ) {
                         val i = exercises.indexOf(pe)
                         PlannedExerciseRow(
+                            // Am Griff ziehen; die Menüeinträge "Nach oben/unten" bleiben für die Bedienung ohne Ziehen.
+                            dragHandle = Modifier.pointerInput(pe.plannedExercise.id) {
+                                detectDragGestures(
+                                    onDrag = { change, amount -> change.consume(); lift += amount.y },
+                                    onDragEnd = {
+                                        val delta = (lift / height).roundToInt().coerceIn(-index, last - index)
+                                        lift = 0f
+                                        if (delta != 0) viewModel.moveExercise(dayId, pe.plannedExercise.id, delta)
+                                    },
+                                    onDragCancel = { lift = 0f },
+                                )
+                            },
                             pe = pe,
                             display = display,
                             showRir = settings.showRir,
@@ -327,6 +361,7 @@ private fun DayHeader(
     open: Boolean,
     onToggle: () -> Unit,
     onRename: () -> Unit,
+    onDuplicate: () -> Unit,
     onDelete: () -> Unit,
     weekday: String,
     onWeekday: () -> Unit,
@@ -359,6 +394,7 @@ private fun DayHeader(
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text(tr("Umbenennen", "Rename")) }, onClick = { menu = false; onRename() })
                     DropdownMenuItem(text = { Text(tr("Wochentag festlegen", "Set weekday")) }, onClick = { menu = false; onWeekday() })
+                    DropdownMenuItem(text = { Text(tr("Duplizieren", "Duplicate")) }, onClick = { menu = false; onDuplicate() })
                     DropdownMenuItem(text = { Text(tr("Tag löschen", "Delete day")) }, onClick = { menu = false; onDelete() })
                 }
             }
@@ -368,6 +404,7 @@ private fun DayHeader(
 
 @Composable
 private fun PlannedExerciseRow(
+    dragHandle: Modifier,
     pe: PlannedExerciseWithSets,
     display: PlanDisplayViewModel,
     showRir: Boolean,
@@ -417,6 +454,9 @@ private fun PlannedExerciseRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
+        }
+        Box(dragHandle.size(width = 32.dp, height = 48.dp), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.DragHandle, contentDescription = tr("Zum Verschieben ziehen", "Drag to move"), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
         }
         Box {
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Übungsmenü", "Exercise menu")) }
