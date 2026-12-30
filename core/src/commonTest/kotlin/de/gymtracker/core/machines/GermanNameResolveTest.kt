@@ -16,6 +16,14 @@ class GermanNameResolveTest {
         assertEquals("row_seated", id("Rudern an der Maschine", Equipment.MACHINE))
     }
 
+    @Test fun germanPressNamesDoNotFallBackToSquat() {
+        assertEquals("overhead_press", id("Kurzhantel-Schulterdrücken", Equipment.DUMBBELL))
+        assertEquals("overhead_press", id("Schulterdrücken sitzend", Equipment.DUMBBELL))
+        assertEquals("overhead_press_standing", id("Schulterdrücken stehend", Equipment.BARBELL))
+        assertEquals("shoulder_press", id("Schulterpresse", Equipment.MACHINE))
+        assertEquals("bench", id("Bankdrücken", Equipment.BARBELL))
+    }
+
     @Test fun cableLateralRaiseIsOneArmed() {
         val spec = MotionLibrary.all.getValue("lateral_raise_cable")
         assertEquals(LimbMode.SINGLE, spec.limbMode)

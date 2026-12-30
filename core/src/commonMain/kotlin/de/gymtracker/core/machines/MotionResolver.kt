@@ -167,6 +167,10 @@ object MotionResolver {
      */
     internal fun englishHints(n: String): String {
         val extra = buildString {
+            if ("schulterdrück" in n || "schulterpresse" in n) append(" shoulder press")
+            if ("bankdrück" in n) append(" bench press")
+            if ("stehend" in n) append(" standing")
+            if ("sitzend" in n) append(" seated")
             if ("seitheben" in n) append(" lateral raise")
             if ("frontheben" in n) append(" front raise")
             if ("latzug" in n || "latziehen" in n) append(" pulldown")
