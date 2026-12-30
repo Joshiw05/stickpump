@@ -9,6 +9,7 @@ import de.gymtracker.core.watch.WatchDay
 import de.gymtracker.core.watch.WatchEvent
 import de.gymtracker.core.watch.WatchExercise
 import de.gymtracker.core.watch.WatchFinished
+import de.gymtracker.core.watch.WatchFlow
 import de.gymtracker.core.watch.WatchIds
 import de.gymtracker.core.watch.WatchRest
 import de.gymtracker.core.watch.WatchSet
@@ -172,7 +173,7 @@ class WatchSync(
             },
         )
 
-    private fun LoggedSetEntity.toWatch() = WatchSet(id, setType, weightKg, reps, rir, isCompleted, parentSetId)
+    private fun LoggedSetEntity.toWatch() = WatchSet(id, setType, weightKg, reps, rir, isCompleted, parentSetId, completedAt?.toEpochMilliseconds())
 
     private fun SessionFull.ordered() = exercises.sortedBy { it.sessionExercise.position }
     private fun SessionExerciseWithSets.orderedSets() = sets.sortedBy { it.position }
@@ -242,14 +243,15 @@ class WatchSync(
             val sets = exercise?.orderedSets().orEmpty()
             // Derselbe Satz noch einmal (doppelt übertragen oder auf der Uhr geändert) ist an der Uhrzeit zu erkennen.
             val set = sets.firstOrNull { it.isCompleted && it.completedAt == doneAt } ?: findSet(session, sets, event.set)
+            val before = sets.takeWhile { it.id != set?.id }.map { it.toWatch() }
+            val parent = WatchFlow.dropParent(event.type, set?.parentSetId, before)
             if (set != null) {
-                dao.updateSet(set.copy(weightKg = event.weightKg, reps = event.reps, rir = event.rir, isCompleted = true, completedAt = set.completedAt.takeIf { set.isCompleted } ?: doneAt))
+                dao.updateSet(set.copy(setType = event.type, parentSetId = parent, weightKg = event.weightKg, reps = event.reps, rir = event.rir, isCompleted = true, completedAt = set.completedAt.takeIf { set.isCompleted } ?: doneAt))
             } else {
                 dao.insertSet(
                     LoggedSetEntity(
                         sessionExerciseId = exerciseRow, position = (sets.lastOrNull()?.position ?: -1) + 1,
-                        // Der Ausgangssatz eines Drop-Satzes ist hier unbekannt, deshalb ohne parentSetId.
-                        setType = event.type, weightKg = event.weightKg, reps = event.reps, rir = event.rir, completedAt = doneAt,
+                        setType = event.type, parentSetId = parent, weightKg = event.weightKg, reps = event.reps, rir = event.rir, completedAt = doneAt,
                     ),
                 )
             }
@@ -261,7 +263,8 @@ class WatchSync(
     private suspend fun reopen(session: WorkoutSessionEntity, event: WatchEvent.ReopenSet) {
         val exercise = findExercise(dao.getFull(session.id)?.ordered().orEmpty(), event.exercise, null) ?: return
         val set = findSet(session, exercise.orderedSets(), event.set) ?: return
-        dao.updateSet(set.copy(isCompleted = false, completedAt = null))
+        // Auf der Uhr hinzugefügt: Zurücknehmen entfernt den Satz wieder.
+        if (WatchIds.isAdded(event.set)) dao.deleteSet(set) else dao.updateSet(set.copy(isCompleted = false, completedAt = null))
         live.changed.emit(exercise.sessionExercise.id)
     }
 
@@ -274,6 +277,7 @@ class WatchSync(
 
     /** Die Stelle gilt nur, solange das Training läuft: Beim Beenden fallen offene Sätze weg und die Stellen verrutschen. */
     private fun findSet(session: WorkoutSessionEntity, sets: List<LoggedSetEntity>, id: Long): LoggedSetEntity? = when {
+        WatchIds.isAdded(id) -> sets.firstOrNull { it.completedAt?.toEpochMilliseconds() == id }
         id >= 0 -> sets.firstOrNull { it.id == id }
         session.endedAt == null -> sets.getOrNull(WatchIds.setIndex(id))
         else -> null

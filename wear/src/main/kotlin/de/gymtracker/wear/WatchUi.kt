@@ -2,6 +2,25 @@ package de.gymtracker.wear
 
 import de.gymtracker.core.i18n.tr
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.draw.clip
+import androidx.wear.compose.foundation.LocalReduceMotion
+import de.gymtracker.core.watch.WorkoutVitals
+import kotlin.math.roundToInt
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -127,7 +146,7 @@ private fun tickingNow(): Long = produceState(nowMs()) {
 data class UpdateOffer(val version: String, val status: UpdateStatus, val install: () -> Unit)
 
 @Composable
-fun WatchUi(client: WatchClient, bpm: Int?, offer: UpdateOffer?, update: Update) {
+fun WatchUi(client: WatchClient, bpm: Int?, vitals: WorkoutVitals?, offer: UpdateOffer?, update: Update) {
     val state = remember(client) { client.view() }
     val workout = state?.workout
     // Am Handy gestartet: Dort wird die Spindnummer schon abgefragt.
@@ -140,7 +159,7 @@ fun WatchUi(client: WatchClient, bpm: Int?, offer: UpdateOffer?, update: Update)
                 item { ListHeader { Text(tr("Uhr-App veraltet", "Watch app outdated"), textAlign = TextAlign.Center) } }
                 if (offer != null) item { UpdateButton(offer) }
             }
-            workout != null -> WorkoutPages(state, workout, bpm, waiting = client.outbox.size, askLocker = startedHere == workout.startedAtMs, update)
+            workout != null -> WorkoutPages(state, workout, bpm, vitals, waiting = client.outbox.size, askLocker = startedHere == workout.startedAtMs, update)
             finished != null -> FinishedScreen(finished, state.unit) { update { it.copy(dismissed = finished.startedAtMs) } }
             state.days.isEmpty() -> Message(tr("Kein aktiver Plan", "No active plan"), tr("Wähle auf dem Handy einen Plan aus oder starte dort ein Training.", "Choose a plan on your phone or start a workout there."))
             else -> DaysScreen(state, client.outbox.size, offer, onStart = { day ->
@@ -228,14 +247,23 @@ private fun DaysScreen(state: WatchState, waiting: Int, offer: UpdateOffer?, onS
 private fun Hint(text: String) =
     Text(text, Modifier.padding(8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
 
-/** Drei Seiten zum Wischen: Satz (oder Pause), Übungen, Steuerung. */
+private const val PAGE_STATUS = 0
+private const val PAGE_SET = 1
+private const val PAGE_EXERCISES = 2
+private const val PAGE_CONTROLS = 3
+
+/** Vier Seiten zum Wischen: Zeit und Körperdaten, Satz (oder Pause, Startseite), Übungen, Steuerung. */
 @Composable
-private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, waiting: Int, askLocker: Boolean, update: Update) {
-    val pager = rememberPagerState { 3 }
+private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vitals: WorkoutVitals?, waiting: Int, askLocker: Boolean, update: Update) {
+    val pager = rememberPagerState(PAGE_SET) { 4 }
     val scope = rememberCoroutineScope()
     var selected by rememberSaveable(workout.startedAtMs) { mutableStateOf<Long?>(null) }
     var undo by remember(workout.startedAtMs) { mutableStateOf<WatchUndo?>(null) }
     var opened by rememberSaveable(workout.startedAtMs) { mutableStateOf<Long?>(null) }
+    // Neuer Satz, noch nicht abgehakt.
+    var adding by remember(workout.startedAtMs) { mutableStateOf<WatchSet?>(null) }
+    // Geändertes Gewicht je Übung (Plan zu neu): gilt auch für die nächsten Sätze, für die der Plan dasselbe vorgesehen hatte.
+    val changed = remember(workout.startedAtMs) { mutableStateMapOf<Long, Pair<Double, Double>>() }
     // Beim Start einmal nach der Spindnummer fragen, wie das Handy.
     var lockerPad by rememberSaveable(workout.startedAtMs) {
         mutableStateOf(askLocker && workout.locker == null)
@@ -249,14 +277,24 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, wa
     }
     opened?.let(workout::exercise)?.let { e ->
         ExerciseSets(
-            state, workout, e, bpm,
+            state, workout, e, adding, bpm, changed,
             onBack = { opened = null },
+            onAdd = { adding = WatchFlow.extraSet(e, nowMs()) },
+            onCancelAdd = { adding = null },
+            onLog = { set, type, weight, reps, rir ->
+                adding = null
+                opened = null
+                selected = e.id
+                undo = WatchUndo(workout.startedAtMs, e.id, set.id)
+                update { it.log(e, set, weight, reps, rir, nowMs(), type) }
+                scope.launch { pager.scrollToPage(PAGE_SET) }
+            },
             onNext = {
                 selected = e.id
                 opened = null
-                scope.launch { pager.scrollToPage(0) }
+                scope.launch { pager.scrollToPage(PAGE_SET) }
             },
-            onEdit = { set, weight, reps, rir -> update { it.edit(e, set, weight, reps, rir, nowMs()) } },
+            onEdit = { set, type, weight, reps, rir -> update { it.edit(e, set, weight, reps, rir, nowMs(), type) } },
         )
         return
     }
@@ -265,12 +303,12 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, wa
     HorizontalPagerScaffold(pager, pageIndicatorAnimationSpec = PagerScaffoldDefaults.FadeOutAnimationSpec) {
         HorizontalPager(pager) { page ->
             when (page) {
-                0 -> SetPage(
-                    state, workout, exercise, bpm,
-                    onLog = { set, weight, reps, rir ->
-                        val e = exercise ?: return@SetPage
+                PAGE_STATUS -> StatusPage(workout, bpm, vitals)
+                PAGE_SET -> SetPage(
+                    state, workout, exercise, bpm, changed,
+                    onLog = { e, set, type, weight, reps, rir ->
                         update { client ->
-                            client.log(e, set, weight, reps, rir, nowMs()).also { after ->
+                            client.log(e, set, weight, reps, rir, nowMs(), type).also { after ->
                                 val view = after.view()
                                 val next = view?.workout?.let { WatchFlow.afterSet(view, it, set.id, nowMs()).nextExercise }
                                 selected = next ?: e.id
@@ -280,13 +318,13 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, wa
                     },
                     onExtendRest = { update { it.extendRest(30, nowMs()) } },
                     onEndRest = { update { it.endRest() } },
-                    onFinish = { scope.launch { pager.animateScrollToPage(2) } },
+                    onFinish = { scope.launch { pager.animateScrollToPage(PAGE_CONTROLS) } },
                 )
-                1 -> ExercisesPage(workout, exercise) { e ->
+                PAGE_EXERCISES -> ExercisesPage(workout, exercise) { e ->
                     // Schon Sätze gemacht: erst die Liste zeigen, dort lassen sie sich ändern.
                     if (e.sets.any { it.done }) opened = e.id else {
                         selected = e.id
-                        scope.launch { pager.animateScrollToPage(0) }
+                        scope.launch { pager.animateScrollToPage(PAGE_SET) }
                     }
                 }
                 else -> ControlsPage(
@@ -298,7 +336,7 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, wa
                             selected = u.exercise
                         }
                         undo = null
-                        scope.launch { pager.animateScrollToPage(0) }
+                        scope.launch { pager.animateScrollToPage(PAGE_SET) }
                     },
                     onRest = { on -> update { it.setRestEnabled(on) } },
                     onLocker = { lockerPad = true },
@@ -311,13 +349,17 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, wa
 
 private fun WatchWorkout.done(u: WatchUndo) = exercise(u.exercise)?.set(u.set)?.done == true
 
+/** Was die Satzseite zeigt. Ein eigener Wert, damit das alte Bild beim Übergang stehen bleibt. */
+private data class SetView(val exercise: WatchExercise?, val set: WatchSet?, val rest: WatchRest?, val place: String)
+
 @Composable
 private fun SetPage(
     state: WatchState,
     workout: WatchWorkout,
     exercise: WatchExercise?,
     bpm: Int?,
-    onLog: (WatchSet, Double, Int, Int?) -> Unit,
+    changed: MutableMap<Long, Pair<Double, Double>>,
+    onLog: (WatchExercise, WatchSet, SetType, Double, Int, Int?) -> Unit,
     onExtendRest: () -> Unit,
     onEndRest: () -> Unit,
     onFinish: () -> Unit,
@@ -325,8 +367,40 @@ private fun SetPage(
     val now = if (workout.rest == null) 0 else tickingNow()
     val rest = workout.rest?.takeIf { it.endAtMs > now }
     val set = exercise?.let(WatchFlow::nextSet)
+    // Über die Stelle statt die ID: Nach einem Start ohne Handy ändern sich die IDs.
+    val view = SetView(exercise, set, rest, if (rest != null) "rest" else "${workout.exercises.indexOf(exercise)}/${exercise?.sets?.indexOf(set)}")
+    val still = LocalReduceMotion.current
+    AnimatedContent(
+        view,
+        contentKey = { it.place },
+        transitionSpec = {
+            if (still) EnterTransition.None togetherWith ExitTransition.None
+            else (slideInHorizontally(tween(180)) { it / 4 } + fadeIn(tween(180))) togetherWith (slideOutHorizontally(tween(140)) { -it / 4 } + fadeOut(tween(100)))
+        },
+        label = "set",
+    ) { shown ->
+        // Das ausblendende Bild nimmt keine Eingaben mehr an, sonst zählte ein Doppeltipp denselben Satz zweimal.
+        val live = shown.place == view.place
+        SetContent(state, workout, shown, now, bpm, changed, { e, s, t, w, r, rir -> if (live) onLog(e, s, t, w, r, rir) }, onExtendRest, onEndRest, onFinish)
+    }
+}
+
+@Composable
+private fun SetContent(
+    state: WatchState,
+    workout: WatchWorkout,
+    view: SetView,
+    now: Long,
+    bpm: Int?,
+    changed: MutableMap<Long, Pair<Double, Double>>,
+    onLog: (WatchExercise, WatchSet, SetType, Double, Int, Int?) -> Unit,
+    onExtendRest: () -> Unit,
+    onEndRest: () -> Unit,
+    onFinish: () -> Unit,
+) {
+    val (exercise, set, rest) = view
     when {
-        rest != null -> RestScreen(rest, now, bpm, next = set?.let { "${exercise.name}\n${setLabel(exercise, it)} · ${load(it, state.unit)}" }, onExtendRest, onEndRest)
+        rest != null -> RestScreen(rest, now, bpm, next = if (exercise == null || set == null) null else "${exercise.name}\n${setLabel(exercise, set)} · ${load(set, state.unit)}", onExtendRest, onEndRest)
         exercise == null -> Message(tr("Noch keine Übung", "No exercise yet"), tr("Füge auf dem Handy eine hinzu.", "Add one on your phone."))
         set == null -> FixedScreen { Column(
             Modifier.fillMaxSize().padding(24.dp),
@@ -336,14 +410,20 @@ private fun SetPage(
             Text(tr("Alle Sätze erledigt", "All sets done"), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Button(onClick = onFinish, label = { Text(tr("Beenden", "Stop")) })
         } }
-        else -> SetInput(state, workout, exercise, set, bpm, onLog)
+        else -> SetInput(state, workout, exercise, set, bpm, changed) { s, type, weight, reps, rir -> onLog(exercise, s, type, weight, reps, rir) }
     }
 }
 
-private fun setLabel(exercise: WatchExercise, set: WatchSet): String = when (set.type) {
-    SetType.WORKING -> exercise.sets.filter { it.type == SetType.WORKING }.let { tr("Satz ${it.indexOf(set) + 1}/${it.size}", "Set ${it.indexOf(set) + 1}/${it.size}") }
+private fun typeLabel(type: SetType): String = when (type) {
+    SetType.WORKING -> tr("Arbeitssatz", "Working set")
     SetType.WARMUP -> tr("Aufwärmen", "Warm-up")
     SetType.DROP -> tr("Drop-Satz", "Drop set")
+}
+
+private fun setLabel(exercise: WatchExercise, set: WatchSet): String = when {
+    set.type != SetType.WORKING -> typeLabel(set.type)
+    set !in exercise.sets -> tr("Neuer Satz", "New set")
+    else -> exercise.sets.filter { it.type == SetType.WORKING }.let { tr("Satz ${it.indexOf(set) + 1}/${it.size}", "Set ${it.indexOf(set) + 1}/${it.size}") }
 }
 
 private fun load(set: WatchSet, unit: WeightUnit) =
@@ -356,30 +436,45 @@ private fun SetInput(
     exercise: WatchExercise,
     set: WatchSet,
     bpm: Int?,
-    onLog: (WatchSet, Double, Int, Int?) -> Unit,
+    changed: MutableMap<Long, Pair<Double, Double>>,
+    onLog: (WatchSet, SetType, Double, Int, Int?) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
     // Über die Stelle statt die ID: Nach einem Start ohne Handy ändern sich die IDs, die Eingabe soll bleiben.
     val place = "${workout.exercises.indexOf(exercise)}/${exercise.sets.indexOf(set)}/${set.weightKg}/${set.reps}"
-    // Geändertes Gewicht gilt auch für die nächsten Sätze, für die der Plan dasselbe vorgesehen hatte.
-    var changed by remember(exercise.exerciseId) { mutableStateOf<Pair<Double, Double>?>(null) }
-    var weight by remember(place) { mutableStateOf(changed?.takeIf { set.type == SetType.WORKING && it.first == set.weightKg }?.second ?: set.weightKg) }
+    var weight by remember(place) { mutableStateOf(changed[exercise.exerciseId]?.takeIf { !set.done && set.type == SetType.WORKING && it.first == set.weightKg }?.second ?: set.weightKg) }
+    var type by remember(place) { mutableStateOf(set.type) }
     var reps by remember(place) { mutableStateOf(set.reps) }
-    var askRir by remember(place) { mutableStateOf(false) }
+    var ask by remember(place) { mutableStateOf<Ask?>(null) }
     fun log(rir: Int?) {
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-        if (set.type == SetType.WORKING) changed = set.weightKg to weight
-        onLog(set, weight, reps, rir)
-    }
-    if (askRir) {
-        RirScreen(set.rir, onBack = { askRir = false }, onPick = ::log)
-        return
+        if (!set.done && type == SetType.WORKING && set.type == type) changed[exercise.exerciseId] = set.weightKg to weight
+        onLog(set, type, weight, reps, rir)
     }
     val unit = state.unit
+    when (ask) {
+        Ask.RIR -> return RirScreen(set.rir, onBack = { ask = null }, onPick = ::log)
+        Ask.TYPE -> return TypeScreen(type, onBack = { ask = null }) { type = it; ask = null }
+        Ask.WEIGHT -> return NumberPad("${unit.display(weight)} ${unit.symbol}", decimal = true) { text ->
+            text?.let(unit::parse)?.let { weight = it }
+            ask = null
+        }
+        Ask.REPS -> return NumberPad("$reps ${tr("Wdh.", "Reps")}", decimal = false) { text ->
+            text?.toIntOrNull()?.let { reps = it.coerceIn(0, 100) }
+            ask = null
+        }
+        null -> Unit
+    }
     FixedScreen {
-        Column(Modifier.fillMaxSize().padding(top = 24.dp, bottom = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().padding(top = 18.dp, bottom = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(setLabel(exercise, set), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Row(
+                    Modifier.clip(CircleShape).clickable(onClickLabel = tr("Satzart ändern", "Change set type")) { ask = Ask.TYPE }.padding(start = 8.dp, top = 6.dp, bottom = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(if (type == set.type) setLabel(exercise, set) else typeLabel(type), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Filled.ArrowDropDown, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                }
                 Pulse(bpm)
             }
             Text(
@@ -387,18 +482,71 @@ private fun SetInput(
                 maxLines = 1, textAlign = TextAlign.Center,
             )
             Stepper(
-                value = if (weight > 0) unit.display(weight) else "–", unit = unit.symbol, name = tr("Gewicht", "Weight"), Modifier.weight(1f),
+                value = if (weight > 0) unit.display(weight) else "–", unit = unit.symbol, name = tr("Gewicht", "Weight"), Modifier.weight(1f), onType = { ask = Ask.WEIGHT },
                 onStep = { up -> weight = WatchFlow.step(weight, up, unit) },
             )
-            Stepper(value = reps.toString(), unit = tr("Wdh.", "Reps"), name = tr("Wiederholungen", "Reps"), Modifier.weight(1f), onStep = { up -> reps = (reps + if (up) 1 else -1).coerceIn(0, 100) })
+            Stepper(value = reps.toString(), unit = tr("Wdh.", "Reps"), name = tr("Wiederholungen", "Reps"), Modifier.weight(1f), onType = { ask = Ask.REPS }, onStep = { up -> reps = (reps + if (up) 1 else -1).coerceIn(0, 100) })
         }
         EdgeButton(
-            onClick = { if (state.showRir && set.type != SetType.WARMUP) askRir = true else log(set.rir) },
+            onClick = { if (state.showRir && type != SetType.WARMUP) ask = Ask.RIR else log(set.rir) },
             modifier = Modifier.align(Alignment.BottomCenter),
             enabled = reps > 0,
             buttonSize = EdgeButtonSize.ExtraSmall,
         ) { Icon(Icons.Filled.Check, tr("Satz erledigt", "Set done")) }
     }
+}
+
+/** Was die Satzeingabe gerade auf einer eigenen Seite abfragt. */
+private enum class Ask { WEIGHT, REPS, TYPE, RIR }
+
+@Composable
+private fun TypeScreen(current: SetType, onBack: () -> Unit, onPick: (SetType) -> Unit) {
+    BackHandler(onBack = onBack)
+    FixedScreen {
+        Column(Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, top = 24.dp, bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(tr("Satzart", "Set type"), style = MaterialTheme.typography.labelMedium)
+            SetType.entries.forEach { type ->
+                Button(
+                    { onPick(type) }, Modifier.weight(1f).fillMaxWidth(),
+                    colors = if (type == current) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
+                ) { Text(typeLabel(type), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, maxLines = 1) }
+            }
+        }
+    }
+}
+
+/** Trainingszeit und Körperdaten. */
+@Composable
+private fun StatusPage(workout: WatchWorkout, bpm: Int?, vitals: WorkoutVitals?) {
+    val now = tickingNow()
+    FixedScreen {
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+        ) {
+            Text(tr("Trainingszeit", "Workout time"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text(TimeFormat.duration((now - workout.startedAtMs) / 1000), style = MaterialTheme.typography.numeralMedium.steady)
+            if (bpm == null) Hint(tr("Keine Pulsmessung", "No heart rate")) else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Favorite, tr("Puls", "Heart rate"), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.error)
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (bpm > 0) bpm.toString() else "–", style = MaterialTheme.typography.numeralSmall.steady)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    Fact("Ø", vitals?.averageBpm)
+                    Fact("Max", vitals?.maxBpm)
+                    Fact("kcal", vitals?.kcal?.roundToInt())
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Fact(name: String, value: Int?) = Column(Modifier.semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally) {
+    Text(value?.toString() ?: "–", style = MaterialTheme.typography.titleMedium.steady)
+    Text(name, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -411,13 +559,18 @@ private fun Pulse(bpm: Int?) {
     }
 }
 
-/** Wert mit Minus und Plus links und rechts, weit genug auseinander zum blinden Treffen. */
+/** Wert mit Minus und Plus links und rechts, weit genug auseinander zum blinden Treffen. Ein Tipp auf den Wert öffnet das Ziffernfeld. */
 @Composable
-private fun Stepper(value: String, unit: String, name: String, modifier: Modifier, onStep: (Boolean) -> Unit) {
+private fun Stepper(value: String, unit: String, name: String, modifier: Modifier, onType: () -> Unit, onStep: (Boolean) -> Unit) {
     val tight = value.length > 5 || LocalConfiguration.current.screenWidthDp < 205
     Row(modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
         StepButton(Icons.Filled.Remove, tr("$name verringern", "Decrease $name")) { onStep(false) }
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center) {
+        Row(
+            Modifier.weight(1f).padding(horizontal = 3.dp).heightIn(max = BUTTON).fillMaxHeight().clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow).clickable(onClickLabel = tr("$name eintippen", "Type $name"), onClick = onType)
+                .wrapContentHeight(),
+            horizontalArrangement = Arrangement.Center,
+        ) {
             Text(value, Modifier.alignByBaseline(), style = MaterialTheme.typography.run { if (tight) numeralExtraSmall else numeralSmall }.steady, maxLines = 1)
             Spacer(Modifier.width(3.dp))
             Text(unit, Modifier.alignByBaseline(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
@@ -517,24 +670,30 @@ private fun ExercisesPage(workout: WatchWorkout, current: WatchExercise?, onSele
     }
 }
 
-/** Sätze einer Übung. Erledigte lassen sich antippen und ändern. */
+/** Sätze einer Übung. Erledigte lassen sich antippen und ändern, weitere hinzufügen. [adding]: neuer Satz in Arbeit. */
 @Composable
 private fun ExerciseSets(
     state: WatchState,
     workout: WatchWorkout,
     exercise: WatchExercise,
+    adding: WatchSet?,
     bpm: Int?,
+    changed: MutableMap<Long, Pair<Double, Double>>,
     onBack: () -> Unit,
+    onAdd: () -> Unit,
+    onCancelAdd: () -> Unit,
+    onLog: (WatchSet, SetType, Double, Int, Int?) -> Unit,
     onNext: () -> Unit,
-    onEdit: (WatchSet, Double, Int, Int?) -> Unit,
+    onEdit: (WatchSet, SetType, Double, Int, Int?) -> Unit,
 ) {
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
     val set = editing?.let(exercise::set)?.takeIf { it.done }
-    BackHandler { if (set != null) editing = null else onBack() }
+    BackHandler { if (adding != null) onCancelAdd() else if (set != null) editing = null else onBack() }
+    if (adding != null) return SetInput(state, workout, exercise, adding, bpm, changed, onLog)
     if (set != null) {
-        SetInput(state, workout, exercise, set, bpm) { s, weight, reps, rir ->
+        SetInput(state, workout, exercise, set, bpm, changed) { s, type, weight, reps, rir ->
             editing = null
-            onEdit(s, weight, reps, rir)
+            onEdit(s, type, weight, reps, rir)
         }
         return
     }
@@ -551,6 +710,9 @@ private fun ExerciseSets(
         }
         WatchFlow.nextSet(exercise)?.let { next ->
             item { Button(onNext, Modifier.fillMaxWidth(), secondaryLabel = { Text(setLabel(exercise, next)) }, label = { Text(tr("Weiter", "Continue")) }) }
+        }
+        item {
+            FilledTonalButton(onAdd, Modifier.fillMaxWidth(), icon = { Icon(Icons.Filled.Add, null) }, label = { Text(tr("Satz hinzufügen", "Add set")) })
         }
         item { FilledTonalButton(onBack, Modifier.fillMaxWidth(), label = { Text(tr("Zurück", "Back")) }) }
     }
@@ -626,6 +788,45 @@ private fun LockerPad(initial: String, onDone: (String?) -> Unit) {
 }
 
 private val KEY_WIDTH = 54.dp
+
+/** Ziffernfeld für Gewicht und Wiederholungen. [current] steht da, bis die erste Taste kommt. [onDone] bekommt null, wenn nichts eingetippt wurde. */
+@Composable
+private fun NumberPad(current: String, decimal: Boolean, onDone: (String?) -> Unit) {
+    var text by rememberSaveable { mutableStateOf("") }
+    BackHandler { onDone(null) }
+    FixedScreen(showTime = false) {
+        Column(Modifier.fillMaxSize().padding(top = 14.dp, bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            // Beim Gewicht belegt das Komma den Platz der Löschtaste, sie sitzt dann hinter der Zahl.
+            val erase = decimal && text.isNotEmpty()
+            Row(
+                if (erase) Modifier.clip(CircleShape).clickable(onClickLabel = tr("Löschen", "Delete")) { text = text.dropLast(1) }.padding(horizontal = 12.dp) else Modifier,
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    if (text.isEmpty()) current else text.localComma(), maxLines = 1, style = MaterialTheme.typography.titleLarge.steady,
+                    color = if (text.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+                )
+                if (erase) Icon(Icons.AutoMirrored.Filled.Backspace, tr("Löschen", "Delete"), Modifier.size(20.dp))
+            }
+            listOf("123", "456", "789", if (decimal) ",0>" else "<0>").forEach { row ->
+                Row(Modifier.weight(1f)) {
+                    row.forEach { key ->
+                        val size = Modifier.width(KEY_WIDTH).fillMaxHeight()
+                        when (key) {
+                            '<' -> TextButton({ text = text.dropLast(1) }, size, enabled = text.isNotEmpty()) { Icon(Icons.AutoMirrored.Filled.Backspace, tr("Löschen", "Delete"), Modifier.size(20.dp)) }
+                            '>' -> Box(size, contentAlignment = Alignment.CenterStart) {
+                                TextButton({ onDone(text.ifEmpty { null }) }, Modifier.size(38.dp), colors = TextButtonDefaults.filledTextButtonColors()) { Icon(Icons.Filled.Check, "OK", Modifier.size(22.dp)) }
+                            }
+                            else -> TextButton({ text = WatchFlow.typed(text, key, decimal) }, size) { Text(key.toString().localComma(), style = MaterialTheme.typography.titleLarge) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun String.localComma() = replace(',', tr(",", ".").single())
 
 @Composable
 private fun FinishedScreen(finished: WatchFinished, unit: WeightUnit, onDismiss: () -> Unit) = FixedScreen {

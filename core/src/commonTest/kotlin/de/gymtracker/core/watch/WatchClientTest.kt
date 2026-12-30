@@ -153,6 +153,54 @@ class WatchClientTest {
     }
 
     @Test
+    fun addedSetIsLoggedEditedAndTakenBack() {
+        val at = 1_800_000_000_000L
+        val exercise = running.workout!!.exercises[0]
+        val extra = WatchFlow.extraSet(exercise, at)
+        assertEquals(60.0 to 8, extra.weightKg to extra.reps)
+        val logged = WatchClient(snapshot = running).log(exercise, extra, 50.0, 12, 1, at + 9_000)
+        assertEquals(at, (logged.outbox.first() as WatchEvent.LogSet).atMs)
+        fun WatchClient.sets() = view()!!.workout!!.exercises[0].sets
+        assertEquals(3, logged.sets().size)
+        assertEquals(50.0, logged.sets().last().weightKg)
+        val edited = logged.edit(exercise, logged.sets().last(), 45.0, 12, 1, at + 10_000)
+        assertEquals(listOf(60.0, 60.0, 45.0), edited.sets().map { it.weightKg })
+        // Das Handy hat den Satz schon, die Bestätigung fehlt noch: nicht doppelt zeigen.
+        val withRow = running.workout!!.let { w ->
+            w.copy(exercises = listOf(exercise.copy(sets = exercise.sets + WatchSet(99, weightKg = 50.0, reps = 12, done = true, doneAtMs = at)), w.exercises[1]))
+        }
+        assertEquals(3, logged.received(running.copy(workout = withRow)).sets().size)
+        val undo = WatchUndo(start, exercise.id, extra.id)
+        assertEquals(2, logged.reopen(undo).sets().size)
+        assertEquals(2, WatchClient(snapshot = running.copy(workout = withRow)).reopen(undo).sets().size)
+    }
+
+    @Test
+    fun setTypeCanBeChanged() {
+        val exercise = running.workout!!.exercises[0]
+        var client = WatchClient(snapshot = running).log(exercise, exercise.sets[0], 60.0, 8, null, start)
+        client = client.log(exercise, exercise.sets[1], 45.0, 10, null, start + 1, SetType.DROP)
+        val drop = client.view()!!.workout!!.exercises[0].sets[1]
+        assertEquals(SetType.DROP to exercise.sets[0].id, drop.type to drop.parentId)
+        client = client.edit(exercise, drop, 45.0, 10, null, start + 2, SetType.WARMUP)
+        assertEquals(SetType.WARMUP to null, client.view()!!.workout!!.exercises[0].sets[1].let { it.type to it.parentId })
+    }
+
+    @Test
+    fun keypadText() {
+        fun type(keys: String, decimal: Boolean = true) = keys.fold("") { text, key -> WatchFlow.typed(text, key, decimal) }
+        assertEquals("82,5", type("82,5"))
+        assertEquals("100,25", type("100,259"))
+        assertEquals("0,5", type(",5"))
+        assertEquals("5", type("05"))
+        assertEquals("123", type("1234"))
+        assertEquals("12", type("1,2", decimal = false))
+        assertEquals("8,5", type("8,,5"))
+        assertEquals(82.5, WeightUnit.KG.parse("82,5"))
+        assertEquals(8.0, WeightUnit.KG.parse("8,"))
+    }
+
+    @Test
     fun actionsRunAWorkout() {
         var client = WatchClient(snapshot = running)
         fun first() = client.view()!!.workout!!.exercises[0].let { it to WatchFlow.nextSet(it)!! }
@@ -214,6 +262,15 @@ class WorkoutVitalsTest {
         assertEquals(118, v.averageBpm)
         assertEquals(130, v.maxBpm)
         assertEquals(12.0, v.kcal)
+    }
+
+    @Test
+    fun lookingInBetweenDoesNotChangeTheAverage() {
+        val r = VitalsRecorder(startedAtMs = 0)
+        r.heartRate(1_000, 100.0)
+        assertEquals(listOf(100), r.snapshot().bpm)
+        r.heartRate(2_000, 120.0)
+        assertEquals(listOf(110), r.snapshot().bpm)
     }
 
     @Test

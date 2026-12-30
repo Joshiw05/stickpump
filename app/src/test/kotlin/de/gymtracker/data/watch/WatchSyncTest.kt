@@ -12,13 +12,16 @@ import de.gymtracker.core.model.SetType
 import de.gymtracker.core.watch.WatchClient
 import de.gymtracker.core.watch.WatchCodec
 import de.gymtracker.core.watch.WatchEvent
+import de.gymtracker.core.watch.WatchFlow
 import de.gymtracker.core.watch.WatchIds
 import de.gymtracker.core.watch.WatchOutbox
 import de.gymtracker.core.watch.WatchRest
 import de.gymtracker.core.watch.WatchState
+import de.gymtracker.core.watch.WatchUndo
 import de.gymtracker.core.watch.WorkoutVitals
 import de.gymtracker.core.watch.edit
 import de.gymtracker.core.watch.log
+import de.gymtracker.core.watch.reopen
 import de.gymtracker.core.watch.start
 import de.gymtracker.data.LiveWorkout
 import de.gymtracker.data.RestNotifier
@@ -239,6 +242,26 @@ class WatchSyncTest {
         confirmed.edit(real, real.sets[0], 55.0, 11, null, now).exchange(sync)
         val done = session(start)!!.exercises.flatMap { it.sets }.single { it.isCompleted }
         assertEquals(Triple(55.0, 11, start + 5_000), Triple(done.weightKg, done.reps, done.completedAt?.toEpochMilliseconds()))
+    }
+
+    @Test
+    fun addedSetAndSetTypeReachThePhone(): Unit = runBlocking {
+        val sync = sync()
+        val start = now - 60_000
+        var client = WatchClient().exchange(sync).start(dayId, start)
+        fun bench() = client.view()!!.workout!!.exercises[0]
+        client = client.log(bench(), bench().sets[0], 60.0, 8, null, start + 1_000)
+        client = client.log(bench(), bench().sets[1], 45.0, 10, null, start + 2_000, SetType.DROP)
+        val extra = WatchFlow.extraSet(bench(), start + 3_000)
+        client = client.log(bench(), extra, 62.5, 6, null, start + 4_000).exchange(sync)
+        assertEquals(3, bench().sets.size)
+        suspend fun rows() = session(start)!!.exercises.first { it.exercise.name == "Bankdrücken" }.sets.sortedBy { it.position }
+        assertEquals(listOf(SetType.WORKING, SetType.DROP, SetType.WORKING), rows().map { it.setType })
+        assertEquals(rows()[0].id, rows()[1].parentSetId)
+        assertEquals(62.5 to 6, rows()[2].let { it.weightKg to it.reps })
+        client = client.reopen(WatchUndo(start, bench().id, extra.id)).exchange(sync)
+        assertEquals(2, rows().size)
+        assertEquals(2, bench().sets.size)
     }
 
     @Test

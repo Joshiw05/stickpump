@@ -97,6 +97,7 @@ class WorkoutService : Service() {
         scheduleRestEnd(null)
         store.saveRecording()
         store.bpm.value = null
+        store.vitals.value = null
         scope.cancel()
         super.onDestroy()
     }
@@ -125,6 +126,7 @@ class WorkoutService : Service() {
     private suspend fun stopMeasuring() {
         measuring = false
         store.bpm.value = null
+        store.vitals.value = null
         sensor.stop()
     }
 
@@ -136,11 +138,17 @@ class WorkoutService : Service() {
 
     private inner class Listener(private val recorder: VitalsRecorder) : VitalsSensor.Listener {
         override fun onHeartRate(atMs: Long, bpm: Double) {
-            synchronized(store) { recorder.heartRate(atMs, bpm) }
+            synchronized(store) {
+                recorder.heartRate(atMs, bpm)
+                store.vitals.value = recorder.snapshot()
+            }
             store.bpm.value = bpm.roundToInt()
         }
 
-        override fun onCalories(total: Double) = synchronized(store) { recorder.calories(total) }
+        override fun onCalories(total: Double) = synchronized(store) {
+            recorder.calories(total)
+            store.vitals.value = recorder.snapshot()
+        }
         override fun onSignalLost() { store.bpm.value = 0 }
     }
 
