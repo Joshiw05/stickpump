@@ -3250,5 +3250,533 @@
   ],
   "demoRef": "Ab_Crunch_Machine",
   "pattern": "crunch"
+ },
+ {
+  "id": "gym80-sygnum-3024-rotary-twister",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3024",
+  "name": "Rotary Twister",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Aufrecht sitzen, Oberkörper an die Polster, Oberschenkel seitlich fixieren.",
+   "Oberkörper aus dem Rumpf zur Gegenseite drehen, Becken und Beine bleiben stehen.",
+   "Kontrolliert zurückdrehen, die nächste Serie spiegelverkehrt."
+  ],
+  "images": [
+   "Torso_Rotation/0.webp",
+   "Torso_Rotation/1.webp"
+  ],
+  "demoRef": "Torso_Rotation",
+  "pattern": "gym_twister"
+ },
+ {
+  "id": "gym80-sygnum-3025-butterfly-reverse",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3025",
+  "name": "Butterfly Reverse",
+  "primary": [
+   "REAR_DELTS"
+  ],
+  "secondary": [
+   "UPPER_BACK"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Brust ans Polster, Arme auf Schulterhöhe nach vorn, Ellbogen leicht gebeugt.",
+   "Arme in einem waagerechten Bogen nach außen und hinten führen.",
+   "Schulterblätter zusammenziehen, dann kontrolliert zurück."
+  ],
+  "images": [
+   "Reverse_Machine_Flyes/0.webp",
+   "Reverse_Machine_Flyes/1.webp"
+  ],
+  "demoRef": "Reverse_Machine_Flyes",
+  "pattern": "gym_reverse_fly"
+ },
+ {
+  "id": "gym80-sygnum-3028-abductor-machine",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3028",
+  "name": "Abductor Machine",
+  "primary": [
+   "ABDUCTORS"
+  ],
+  "secondary": [
+   "GLUTES"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Rücken ans Polster, Hände an die Griffe, Kniepolster außen.",
+   "Beide Oberschenkel gleichzeitig nach außen drücken.",
+   "Kontrolliert wieder schließen."
+  ],
+  "images": [
+   "Thigh_Abductor/0.webp",
+   "Thigh_Abductor/1.webp"
+  ],
+  "demoRef": "Thigh_Abductor",
+  "pattern": "gym_abductor"
+ },
+ {
+  "id": "gym80-sygnum-3029-adductor-machine",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3029",
+  "name": "Adductor Machine",
+  "primary": [
+   "ADDUCTORS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Rücken ans Polster, Beine gespreizt, Kniepolster innen.",
+   "Beide Oberschenkel gleichzeitig nach innen drücken, Knie fast schließen.",
+   "Kontrolliert wieder öffnen."
+  ],
+  "images": [
+   "Thigh_Adductor/0.webp",
+   "Thigh_Adductor/1.webp"
+  ],
+  "demoRef": "Thigh_Adductor",
+  "pattern": "gym_adductor"
+ },
+ {
+  "id": "gym80-sygnum-3030-seated-leg-press",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3030",
+  "name": "Seated Leg Press",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Rücken an die Lehne, Füße hüftbreit auf die Platte, Knie etwa 90°.",
+   "Beine strecken, bis die Knie fast gerade sind, Fersen bleiben auf der Platte.",
+   "Kontrolliert zurück."
+  ],
+  "images": [
+   "Leg_Press/0.webp",
+   "Leg_Press/1.webp"
+  ],
+  "demoRef": "Leg_Press",
+  "pattern": "gym_leg_press_seated"
+ },
+ {
+  "id": "gym80-sygnum-3032-shoulder-press-machine",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3032",
+  "name": "Shoulder Press Machine",
+  "primary": [
+   "FRONT_DELTS"
+  ],
+  "secondary": [
+   "SIDE_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Rücken an die Lehne, Griffe auf Schulterhöhe.",
+   "Beide Griffe nach oben drücken, bis die Arme fast gestreckt sind.",
+   "Kontrolliert bis auf Schulterhöhe absenken."
+  ],
+  "images": [
+   "Leverage_Shoulder_Press/0.webp",
+   "Leverage_Shoulder_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Shoulder_Press",
+  "pattern": "gym_shoulder_press"
+ },
+ {
+  "id": "gym80-sygnum-3038-back-extension-machine",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3038",
+  "name": "Back Extension Machine",
+  "primary": [
+   "LOWER_BACK"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Füße abstützen, Polster am oberen Rücken, Rumpf nach vorn gebeugt.",
+   "Das Polster nach hinten drücken, bis der Rumpf aufrecht bis leicht zurückgelehnt ist.",
+   "Kontrolliert zurück."
+  ],
+  "images": [
+   "Hyperextensions_Back_Extensions/0.webp",
+   "Hyperextensions_Back_Extensions/1.webp"
+  ],
+  "demoRef": "Hyperextensions_Back_Extensions",
+  "pattern": "gym_back_ext"
+ },
+ {
+  "id": "gym80-sygnum-3044-lat-pulldown-machine-dual",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3044",
+  "name": "Lat Pulldown Machine Dual",
+  "primary": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Vor den Turm setzen, Oberschenkel unter die Polster, beide Griffe über dem Kopf fassen.",
+   "Die Griffe in einer Latzugbewegung nach unten ziehen, Brust aufrichten.",
+   "Kontrolliert wieder nach oben führen."
+  ],
+  "images": [
+   "Wide-Grip_Lat_Pulldown/0.webp",
+   "Wide-Grip_Lat_Pulldown/1.webp"
+  ],
+  "demoRef": "Wide-Grip_Lat_Pulldown",
+  "pattern": "gym_pulldown_dual"
+ },
+ {
+  "id": "gym80-sygnum-3044-lat-pulldown-machine-dual-single-arm",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3044",
+  "name": "Lat Pulldown Machine Dual Single Arm",
+  "primary": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Vor den Turm setzen, Oberschenkel unter die Polster, einen Griff über dem Kopf fassen.",
+   "Den Griff einarmig nach unten ziehen, Rumpf ruhig halten.",
+   "Kontrolliert zurück, danach Seite wechseln."
+  ],
+  "images": [
+   "Wide-Grip_Lat_Pulldown/0.webp",
+   "Wide-Grip_Lat_Pulldown/1.webp"
+  ],
+  "demoRef": "Wide-Grip_Lat_Pulldown",
+  "pattern": "gym_pulldown_single"
+ },
+ {
+  "id": "gym80-sygnum-3069-standing-glute-kickback",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3069",
+  "name": "Standing Glute Kickback",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Mit Blick nach vorn stehen, Griffe fassen, einen Fuß auf das Trittpad hinter dem Standbein.",
+   "Das Trittpad mit dem Bein nach hinten drücken, Gesäß anspannen.",
+   "Kontrolliert zurück, danach Seite wechseln."
+  ],
+  "images": [
+   "One-Legged_Cable_Kickback/0.webp",
+   "One-Legged_Cable_Kickback/1.webp"
+  ],
+  "demoRef": "One-Legged_Cable_Kickback",
+  "pattern": "gym_glute_kickback"
+ },
+ {
+  "id": "gym80-sygnum-3095-overhead-triceps-extension-straight-bar",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3095",
+  "name": "Overhead Triceps Extension – Straight Bar",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitzen, Griff hinter dem Kopf fassen, Oberarme zeigen nach oben.",
+   "Nur die Unterarme nach oben strecken, die Oberarme bleiben still.",
+   "Kontrolliert hinter den Kopf zurück."
+  ],
+  "images": [
+   "Machine_Triceps_Extension/0.webp",
+   "Machine_Triceps_Extension/1.webp"
+  ],
+  "demoRef": "Machine_Triceps_Extension",
+  "pattern": "gym_overhead_triceps"
+ },
+ {
+  "id": "gym80-sygnum-3095-overhead-triceps-extension-ez-bar",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3095",
+  "name": "Overhead Triceps Extension – EZ Bar",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitzen, Griff hinter dem Kopf fassen, Oberarme zeigen nach oben.",
+   "Nur die Unterarme nach oben strecken, die Oberarme bleiben still.",
+   "Kontrolliert hinter den Kopf zurück."
+  ],
+  "images": [
+   "Machine_Triceps_Extension/0.webp",
+   "Machine_Triceps_Extension/1.webp"
+  ],
+  "demoRef": "Machine_Triceps_Extension",
+  "pattern": "gym_overhead_triceps"
+ },
+ {
+  "id": "gym80-sygnum-3095-overhead-triceps-extension-rope",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3095",
+  "name": "Overhead Triceps Extension – Rope",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitzen, Griff hinter dem Kopf fassen, Oberarme zeigen nach oben.",
+   "Nur die Unterarme nach oben strecken, die Oberarme bleiben still.",
+   "Kontrolliert hinter den Kopf zurück."
+  ],
+  "images": [
+   "Machine_Triceps_Extension/0.webp",
+   "Machine_Triceps_Extension/1.webp"
+  ],
+  "demoRef": "Machine_Triceps_Extension",
+  "pattern": "gym_overhead_triceps"
+ },
+ {
+  "id": "gym80-sygnum-3095-overhead-triceps-extension-v-handle",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3095",
+  "name": "Overhead Triceps Extension – V-Handle",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitzen, Griff hinter dem Kopf fassen, Oberarme zeigen nach oben.",
+   "Nur die Unterarme nach oben strecken, die Oberarme bleiben still.",
+   "Kontrolliert hinter den Kopf zurück."
+  ],
+  "images": [
+   "Machine_Triceps_Extension/0.webp",
+   "Machine_Triceps_Extension/1.webp"
+  ],
+  "demoRef": "Machine_Triceps_Extension",
+  "pattern": "gym_overhead_triceps"
+ },
+ {
+  "id": "gym80-sygnum-3095-overhead-triceps-extension-single-handle",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3095",
+  "name": "Overhead Triceps Extension – Single Handle",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Sitzen, Griff hinter dem Kopf fassen, Oberarme zeigen nach oben.",
+   "Nur die Unterarme nach oben strecken, die Oberarme bleiben still.",
+   "Kontrolliert hinter den Kopf zurück."
+  ],
+  "images": [
+   "Machine_Triceps_Extension/0.webp",
+   "Machine_Triceps_Extension/1.webp"
+  ],
+  "demoRef": "Machine_Triceps_Extension",
+  "pattern": "gym_overhead_triceps"
+ },
+ {
+  "id": "gym80-sygnum-4012-adjustable-cable-crossover",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "4012",
+  "name": "Adjustable Cable Crossover",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Mittig stehen, ein Fuß leicht vorn, Rollen oben, Arme seitlich geöffnet.",
+   "Beide Arme in einem Bogen vor der Hüfte zusammenführen.",
+   "Kontrolliert wieder öffnen."
+  ],
+  "images": [
+   "Cable_Crossover/0.webp",
+   "Cable_Crossover/1.webp"
+  ],
+  "demoRef": "Cable_Crossover",
+  "pattern": "gym_cable_crossover"
+ },
+ {
+  "id": "gym80-sygnum-5011-combo-abduction",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "5011",
+  "name": "Combo Abduction",
+  "primary": [
+   "ABDUCTORS"
+  ],
+  "secondary": [
+   "GLUTES"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PUSH",
+  "instructions": [
+   "Beinpolster nach außen drehen und den Bewegungsbereich einstellen.",
+   "Beide Oberschenkel gleichzeitig nach außen drücken.",
+   "Kontrolliert wieder schließen."
+  ],
+  "images": [
+   "Thigh_Abductor/0.webp",
+   "Thigh_Abductor/1.webp"
+  ],
+  "demoRef": "Thigh_Abductor",
+  "pattern": "gym_abductor"
+ },
+ {
+  "id": "gym80-sygnum-5011-combo-adduction",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "5011",
+  "name": "Combo Adduction",
+  "primary": [
+   "ADDUCTORS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Beinpolster nach innen drehen und den Bewegungsbereich einstellen.",
+   "Beide Oberschenkel gleichzeitig nach innen drücken, Knie fast schließen.",
+   "Kontrolliert wieder öffnen."
+  ],
+  "images": [
+   "Thigh_Adductor/0.webp",
+   "Thigh_Adductor/1.webp"
+  ],
+  "demoRef": "Thigh_Adductor",
+  "pattern": "gym_adductor"
+ },
+ {
+  "id": "gym80-sygnum-5012-combo-abdominal",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "5012",
+  "name": "Combo Abdominal",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitzen, Füße unter die Rollen klemmen, die beiden Griffe oben fassen.",
+   "Arme und Füße in der Crunch-Bewegung zueinander führen.",
+   "Kontrolliert wieder strecken."
+  ],
+  "images": [
+   "Ab_Crunch_Machine/0.webp",
+   "Ab_Crunch_Machine/1.webp"
+  ],
+  "demoRef": "Ab_Crunch_Machine",
+  "pattern": "gym_crunch"
+ },
+ {
+  "id": "gym80-sygnum-5012-combo-back-extension",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "5012",
+  "name": "Combo Back Extension",
+  "primary": [
+   "LOWER_BACK"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Polster an den oberen Rücken stellen, Rumpf vorgebeugt.",
+   "Rumpf nach hinten bis aufrecht oder leicht darüber strecken.",
+   "Kontrolliert zurück."
+  ],
+  "images": [
+   "Hyperextensions_Back_Extensions/0.webp",
+   "Hyperextensions_Back_Extensions/1.webp"
+  ],
+  "demoRef": "Hyperextensions_Back_Extensions",
+  "pattern": "gym_back_ext"
  }
 ]

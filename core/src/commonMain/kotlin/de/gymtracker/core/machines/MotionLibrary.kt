@@ -496,6 +496,7 @@ object MotionLibrary {
         )
         list += FreeMotions.build()
         list += MachineMotions.build(list.associateBy { it.id })
+        list += Gym80Motions.build(list.associateBy { it.id })
         return list
     }
 }

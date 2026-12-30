@@ -96,3 +96,7 @@ Die Übungen `SP_Side_Bend_45…` und `SP_Dragon_Flag…` haben frei selbst gesc
 - `app/src/main/assets/food_alias.tsv`: eigene Tabelle (Alltagsname, Eintrag im BLS 4.0, Stück- und Portionsgewicht). Die Gewichte sind eigene Schätzwerte.
   Die Kennungen verweisen auf den Bundeslebensmittelschlüssel (CC BY 4.0, siehe oben), bei Pizzen auf Open Food Facts (ODbL, siehe oben).
 - Testfotos für die Messung, nicht im Repo: Nutrition5k (Google, CC BY 4.0), Flavoria (CC BY 4.0), January Food Benchmark (CC BY 4.0, Code MIT).
+
+## Gym80 3024 bis 5012
+Gerätenummern und Ausstattung: Produktseiten bei ArchiExpo und Danksport (Stand 30.12.2026). Nur Fakten übernommen,
+Zeichnungen und Texte sind eigene. Winkel und Abläufe sind geschätzte Richtwerte.

@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.7.0", listOf(
+            tr("20 neue Gym80-Übungen mit eigenen Animationen (3024 bis 5012), darunter Twister, Butterfly Reverse, sitzende Beinpresse und Glute Kickback stehend", "20 new Gym80 exercises with their own animations (3024 to 5012), including twister, reverse fly, seated leg press and standing glute kickback"),
+            tr("Neue Ansicht von oben für Drehungen und Beinbewegungen, mitarbeitende Muskeln wie Rücken, Brust und Schultern werden eingefärbt", "New top view for rotations and leg movements, assisting muscles such as back, chest and shoulders are highlighted"),
+        )),
         ReleaseNote("5.5.0", listOf(
             tr("Körperdaten: neuer Verlauf der Muskelmasse unter Körperfett, umschaltbar zwischen kg und %. Geschätzt aus Magermasse minus Knochenmasse deiner Waage", "Body data: new muscle mass chart below body fat, switchable between kg and %. Estimated from your scale's lean mass minus bone mass"),
         )),

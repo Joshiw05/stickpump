@@ -6,6 +6,13 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.7.0 Beta (2026-12-30)
+
+Neu:
+- **20 Gym80-Übungen mit Animationen:** 3024, 3025, 3028, 3029, 3030, 3032, 3038, 3069, 4012, 3044 beidarmig und einarmig, 3095 mit fünf Griffen (Gerade Stange, SZ-Stange, Seil, V-Griff, Einzelgriff) sowie je zwei für die Kombigeräte 5011 und 5012. Winkel und Abläufe sind geschätzte Richtwerte, die Mechanik ist nicht am Gerät geprüft.
+- **Ansicht von oben** für Twister, Butterfly Reverse, Abduktion und Adduktion; der Gewichtsstapel steht dort, wo er am Gerät steht.
+- Die neuen Animationen laufen ruhiger (6 Sekunden je Wiederholung), mitarbeitende Muskeln (Rücken, Brust, Schultern) sind eingefärbt.
+
 ## 5.6.0 Beta (2026-12-26)
 
 Neu (nur Web-App):

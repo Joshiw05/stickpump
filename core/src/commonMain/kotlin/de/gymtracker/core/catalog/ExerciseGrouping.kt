@@ -113,6 +113,7 @@ object ExerciseGrouping {
         "Brust-Crossover sitzend" -> "Seated chest crossover"
         "Brustpresse" -> "Chest press"
         "Butterfly" -> "Pec fly"
+        "Kabelzug Crossover" -> "Cable crossover"
         "Dips an der Maschine" -> "Machine dips"
         "Flys liegend an der Maschine" -> "Lying machine fly"
         "Glute Kickback an der Maschine" -> "Machine glute kickback"
@@ -148,7 +149,9 @@ object ExerciseGrouping {
 
     /** Hoist-ROC-IT-Varianten (mit Schaukelschlitten) gruppieren wie ihr Grundmuster. */
     private val ROC_IT = mapOf(
-        "hoist_chest_press" to "chest_press", "hoist_chest_press_plate" to "chest_press", "chest_press_dual" to "chest_press", "dip_rear" to "dip", "hoist_shoulder_press" to "shoulder_press", "hoist_dip" to "dip",
+        "hoist_chest_press" to "chest_press", "hoist_chest_press_plate" to "chest_press", "chest_press_dual" to "chest_press", "dip_rear" to "dip", "gym_twister" to "rotary", "gym_reverse_fly" to "rear_delt", "gym_abductor" to "abductor", "gym_adductor" to "adductor",
+        "gym_leg_press_seated" to "leg_press", "gym_shoulder_press" to "shoulder_press", "gym_back_ext" to "low_back", "gym_pulldown_dual" to "pulldown",
+        "gym_overhead_triceps" to "triceps", "gym_glute_kickback" to "glute_kick", "gym_pulldown_single" to "pulldown", "gym_crunch" to "crunch", "hoist_shoulder_press" to "shoulder_press", "hoist_dip" to "dip",
         "hoist_pulldown" to "pulldown", "hoist_low_back" to "low_back", "hoist_leg_ext" to "leg_ext",
         "hoist_leg_curl" to "leg_curl_seated", "hoist_leg_press" to "leg_press", "hoist_pec_fly" to "fly_straight",
         "hoist_lateral_raise" to "lateral_raise", "hoist_inner_thigh" to "adductor", "hoist_outer_thigh" to "abductor",
@@ -231,6 +234,7 @@ object ExerciseGrouping {
         "hoist_plate_crunch" to ("crunch" to "Bauchmaschine (Crunch)"),
         "hoist_plate_pulldown" to ("pulldown" to "Latzug"),
         "cable_row" to ("row" to "Rudern an der Maschine"),
+        "gym_cable_crossover" to ("cable_cross" to "Kabelzug Crossover"),
     ) + ROC_IT.mapValues { (_, base) -> BASES_PLAIN.getValue(base) }
 
     /**

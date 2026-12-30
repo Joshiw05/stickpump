@@ -24,7 +24,10 @@ data class Pt(val x: Float, val y: Float) {
     operator fun minus(o: Pt) = Pt(x - o.x, y - o.y)
 }
 
-enum class MotionView { SIDE, FRONT }
+enum class MotionView { SIDE, FRONT, TOP }
+
+/** Ablauf eines Loops: Dauer und Phasengrenzen als Anteil (Halten A, Ankunft B, Ende Halten B, zurück in A). */
+data class Tempo(val millis: Int, val start: Float, val toB: Float, val holdB: Float, val end: Float = 1f)
 enum class Focus { ARM, LEG, TORSO }
 /** HAND_Y: folgt nur der senkrechten Bewegung der Hand (Schlitten auf einer Führungsschiene). */
 enum class Follow { NONE, HAND, FOOT, KNEE, ELBOW, HIP, SHOULDER, HAND_Y }
@@ -162,6 +165,21 @@ data class MotionSpec(
     val twinStack: Boolean = false,
     /** Maschinenseil: Kabelende am Turm; von dort läuft das Seil senkrecht zu den beweglichen Gewichten, damit das Kabel am Stapel hängt. */
     val stackRope: Pt? = null,
+    val tempo: Tempo = MotionEngine.DEFAULT_TEMPO,
+    /** TOP: Armwinkel in Pose A/B, 0 = nach vorn, 90 = zur Seite. [torso]/[torsoB] sind dort die Drehung des Rumpfes. */
+    val sweepA: Float = 0f,
+    val sweepB: Float = 0f,
+    /** Rumpf bzw. Schultern zusätzlich als arbeitend hervorheben (Rücken, Brust, Schulter). */
+    val torsoWorks: Boolean = false,
+    val shoulderWorks: Boolean = false,
+    /** TOP: Mitte des Gewichtsstapels, von oben gesehen. */
+    val topStack: Pt? = null,
+    /** Hoher Turm mit Querstange zum gespiegelten Turm (großer Kabelzug). */
+    val bigRack: Boolean = false,
+    /** SIDE: zweiteiliges Rückenpolster in C-Form an zwei Achsen, rollt mit dem Rumpf mit. */
+    val curlPad: Boolean = false,
+    /** SIDE: starrer, abgewinkelter Hebel, der von oben vom festen Drehpunkt zur Hand führt. */
+    val leverPivot: Pt? = null,
 ) {
     private val handsMove get() = handA != handB || handMid != null
     private val feetMove get() = footA != footB || footMid != null
@@ -261,6 +279,110 @@ object MotionEngine {
     fun pose(spec: MotionSpec, t: Float): Pose = when (spec.view) {
         MotionView.SIDE -> sidePose(spec, t)
         MotionView.FRONT -> frontPose(spec, t)
+        MotionView.TOP -> topPose(spec, t)
+    }
+
+    private val TOP_CENTER = Pt(50f, 40f)
+
+    /** Von oben: die Figur schaut zum oberen Bildrand, Schultern und Arme drehen um die Körperachse. */
+    private fun topPose(spec: MotionSpec, t: Float): Pose {
+        val yaw = lerp(spec.torso, spec.torsoB ?: spec.torso, t)
+        val sweep = lerp(spec.sweepA, spec.sweepB, t)
+        fun at(x: Float, y: Float) = rotate(Pt(TOP_CENTER.x + x, TOP_CENTER.y + y), TOP_CENTER, yaw)
+        // side: +1 rechts, -1 links; Winkel 0 = nach vorn (-y).
+        fun arm(side: Float, len: Float, bend: Float): Pt {
+            val a = rad(sweep + bend)
+            return at(side * (HALF_SHOULDER + len * sin(a)), -len * cos(a))
+        }
+        // TORSO: Hände am Polster vor der Brust; ARM: gestreckt, leicht gebeugter Ellbogen; LEG: Hände an den Sitzgriffen.
+        fun elbow(s: Float) = when (spec.focus) {
+            Focus.TORSO -> at(s * 11f, -5f)
+            Focus.LEG -> at(s * 12f, 6f)
+            Focus.ARM -> arm(s, UPPER_ARM, 8f)
+        }
+        fun hand(s: Float) = when (spec.focus) {
+            Focus.TORSO -> at(s * 3f, -9f)
+            Focus.LEG -> at(s * 10f, -2f)
+            Focus.ARM -> arm(s, UPPER_ARM + FOREARM - 1f, 0f)
+        }
+        // LEG: die Oberschenkel schwenken nahe der Hüfte, [sweep] ist der Winkel je Bein.
+        val spread = if (spec.focus == Focus.LEG) rad(sweep) else 0f
+        fun knee(s: Float) = Pt(TOP_CENTER.x + s * (HALF_HIP + THIGH * sin(spread)), TOP_CENTER.y - THIGH * cos(spread))
+        fun ankle(s: Float) = knee(s).let { Pt(it.x + s * 1f, it.y - 7f) }
+        return Pose(
+            hip = TOP_CENTER, shoulder = at(HALF_SHOULDER, 0f), head = at(0f, -1f),
+            elbow = elbow(1f), hand = hand(1f), knee = knee(1f), ankle = ankle(1f),
+            farKnee = knee(-1f), farAnkle = ankle(-1f), halfShoulder = HALF_SHOULDER,
+            farElbow = elbow(-1f), farHand = hand(-1f), farShoulder = at(-HALF_SHOULDER, 0f),
+        )
+    }
+
+    /** Gewichtsstapel von oben: Rahmen mit Führungsstangen; angehoben wirkt der Block größer und hell. */
+    private fun topStack(out: MutableList<DrawItem>, c: Pt, p: Float) {
+        fun seg(x1: Float, y1: Float, x2: Float, y2: Float, w: Float, role: DrawRole) {
+            out += DrawItem.Seg(c.x + x1, c.y + y1, c.x + x2, c.y + y2, w, role)
+        }
+        for (y in listOf(-5.5f, 5.5f)) seg(-9f, y, 9f, y, 1.2f, DrawRole.MACHINE)
+        for (x in listOf(-9f, 9f)) seg(x, -5.5f, x, 5.5f, 1.2f, DrawRole.MACHINE)
+        seg(-4f, 0f, 4f, 0f, 7f, DrawRole.MACHINE)
+        seg(-4f - p, 0f, 4f + p, 0f, 4f + 4f * p, DrawRole.MACHINE_MOVING)
+        for (x in listOf(-6.5f, 6.5f)) out += DrawItem.Dot(c.x + x, c.y, 1.1f, DrawRole.MACHINE_MOVING)
+    }
+
+    private class TopBar(val pivot: Pt, val tip: Pt, val hand: Pt)
+
+    /** Je Seite eine Stange um die Schulterachse, leicht außerhalb des Arms, damit sie sichtbar bleibt; der Griff reicht zur Hand. */
+    private fun topBars(p: Pose) = listOf(Triple(p.shoulder, p.hand, 1f), Triple(p.farShoulder, p.farHand, -1f)).map { (sh, hand, side) ->
+        val out = rotate(hand, sh, side * 14f)
+        TopBar(sh, Pt(sh.x + (out.x - sh.x) * 1.2f, sh.y + (out.y - sh.y) * 1.2f), hand)
+    }
+
+    private fun drawTop(out: MutableList<DrawItem>, spec: MotionSpec, p: Pose) {
+        fun seg(a: Pt, b: Pt, w: Float, role: DrawRole) { out += DrawItem.Seg(a.x, a.y, b.x, b.y, w, role) }
+        val arm = limbRole(spec, Focus.ARM, false)
+        val torso = if (spec.torsoWorks) DrawRole.BODY_FOCUS else limbRole(spec, Focus.TORSO, false)
+        val leg = if (spec.focus == Focus.LEG) DrawRole.BODY_FOCUS else DrawRole.BODY_FAR
+        seg(Pt(p.hip.x - 7f, p.hip.y + 3f), Pt(p.hip.x + 7f, p.hip.y + 3f), 10f, DrawRole.MACHINE)
+        for ((knee, side) in listOf(p.knee to 1f, p.farKnee to -1f)) {
+            seg(Pt(p.hip.x + side * HALF_HIP, p.hip.y), knee, 3.8f, leg)
+            seg(knee, if (side > 0) p.ankle else p.farAnkle, 3.4f, leg)
+        }
+        if (spec.focus == Focus.LEG) {
+            // Beinhebel nahe der Hüfte, Kniepolster außen (Abduktion) bzw. innen (Adduktion).
+            val out1 = if (spec.sweepB > spec.sweepA) 3.4f else -3.4f
+            for ((knee, side) in listOf(p.knee to 1f, p.farKnee to -1f)) {
+                val pivot = Pt(p.hip.x + side * HALF_HIP, p.hip.y + 2f)
+                seg(pivot, Pt(knee.x + side * out1, knee.y), 1.6f, DrawRole.MACHINE_MOVING)
+                seg(Pt(knee.x + side * out1, knee.y - 3f), Pt(knee.x + side * out1, knee.y + 3f), 3.2f, DrawRole.MACHINE_MOVING)
+                out += DrawItem.Dot(pivot.x, pivot.y, 1.8f, DrawRole.MACHINE)
+            }
+        } else if (spec.focus == Focus.TORSO) {
+            // Polster vor der Brust am Drehhebel, dreht mit dem Rumpf.
+            val yaw = lerp(spec.torso, spec.torsoB ?: spec.torso, 0f)
+            val now = atan2(p.shoulder.y - p.hip.y, p.shoulder.x - p.hip.x) * 180f / PI.toFloat()
+            val a = rotate(Pt(p.hip.x - 8f, p.hip.y - 11f), p.hip, now)
+            val b = rotate(Pt(p.hip.x + 8f, p.hip.y - 11f), p.hip, now)
+            seg(a, b, 3.6f, if (now == yaw) DrawRole.MACHINE else DrawRole.MACHINE_MOVING)
+            for (side in listOf(-1f, 1f)) seg(Pt(p.hip.x + side * 9f, p.hip.y - 14f), Pt(p.hip.x + side * 9f, p.hip.y - 2f), 3.2f, DrawRole.MACHINE)
+        } else {
+            // Zwei Schwenkarme um senkrechte Achsen über den Schultern, Brustpolster vorn.
+            seg(Pt(p.hip.x - 6f, p.hip.y - 5f), Pt(p.hip.x + 6f, p.hip.y - 5f), 3.6f, DrawRole.MACHINE)
+            // Starre Stangen: Querträger von vorn zu den Drehachsen über den Schultern, die Stange dreht mit fester Länge.
+            for (bar in topBars(p)) {
+                seg(Pt(bar.pivot.x, p.hip.y - 25f), bar.pivot, 1.6f, DrawRole.MACHINE)
+                seg(bar.pivot, bar.tip, 2.4f, DrawRole.MACHINE_MOVING)
+                out += DrawItem.Dot(bar.pivot.x, bar.pivot.y, 2.4f, DrawRole.MACHINE)
+            }
+            seg(Pt(p.hip.x - HALF_SHOULDER, p.hip.y - 25f), Pt(p.hip.x + HALF_SHOULDER, p.hip.y - 25f), 2.4f, DrawRole.MACHINE)
+        }
+        seg(p.farShoulder, p.shoulder, 7.0f, torso)
+        for ((sh, e, h) in listOf(Triple(p.shoulder, p.elbow, p.hand), Triple(p.farShoulder, p.farElbow, p.farHand))) {
+            seg(sh, e, 3.2f, arm); seg(e, h, 2.9f, arm)
+            out += DrawItem.Dot(h.x, h.y, 1.7f, arm)
+        }
+        // Griffe quer zum Hebel, über der Hand gezeichnet.
+        if (spec.focus == Focus.ARM) for (bar in topBars(p)) seg(bar.tip, bar.hand, 2.4f, DrawRole.MACHINE_MOVING)
+        out += DrawItem.Dot(p.head.x, p.head.y, HEAD_R, DrawRole.BODY)
     }
 
     /** Drehung um [c] im Bildschirm-Koordinatensystem (y nach unten, positiv = im Uhrzeigersinn). */
@@ -427,13 +549,16 @@ object MotionEngine {
         val pose = pose(spec, p)
         val poseA = pose(spec, 0f)
         val out = ArrayList<DrawItem>()
-        out += DrawItem.Seg(3f, spec.floorY + 1.2f, 97f, spec.floorY + 1.2f, 1.0f, DrawRole.FLOOR)
+        spec.topStack?.let { topStack(out, it, p) }
+        val top = spec.view == MotionView.TOP
+        if (!top) out += DrawItem.Seg(3f, spec.floorY + 1.2f, 97f, spec.floorY + 1.2f, 1.0f, DrawRole.FLOOR)
 
         val sx = spec.stackX
         if (withStack && sx != null) {
-            stack(out, sx, p)
+            stack(out, sx, p, spec.bigRack)
             // Frontansicht am Kabelzug mit beiden Armen: zweiter Turm spiegelbildlich
-            if (spec.twinStack && !singleArm(spec)) stack(out, 2 * spec.hip.x - sx, p)
+            if (spec.twinStack && !singleArm(spec)) stack(out, 2 * spec.hip.x - sx, p, spec.bigRack)
+            if (spec.bigRack) out += DrawItem.Seg(sx, BIG_TOP, 2 * spec.hip.x - sx, BIG_TOP, 2.6f, DrawRole.MACHINE)
         }
 
         val rockDeg = if (spec.view == MotionView.SIDE) rockAngle(spec, p) else 0f
@@ -450,13 +575,20 @@ object MotionEngine {
             out += DrawItem.Seg(rope.x, rope.y, ix, rope.y, 0.8f, DrawRole.MACHINE_MOVING)
             out += DrawItem.Seg(ix, rope.y, ix, topY, 0.8f, DrawRole.MACHINE_MOVING)
         }
+        if (spec.curlPad) drawCurlPad(out, pose)
+        spec.leverPivot?.let { pivot ->
+            // Ruht eine Seite (einarmig), bleibt ihr Hebel oben stehen.
+            if (singleArm(spec)) bentLever(out, pivot, poseA.hand, DrawRole.MACHINE)
+            bentLever(out, pivot, pose.hand, DrawRole.MACHINE_MOVING)
+        }
         when (spec.view) {
             MotionView.SIDE -> drawSide(out, spec, pose)
             MotionView.FRONT -> drawFront(out, spec, pose)
+            MotionView.TOP -> drawTop(out, spec, pose)
         }
         for (s in spec.shapes) if (s.front) drawShape(out, s, pose, poseA, mirrored = false, rock = spec.rock?.pivot?.takeIf { s.rocks }, rockDeg = rockDeg)
         drawProp(out, spec, pose)
-        shadow(out, spec.floorY)?.let { out.add(1, it) }
+        if (!top) shadow(out, spec.floorY)?.let { out.add(1, it) }
         return out
     }
 
@@ -482,19 +614,24 @@ object MotionEngine {
         return DrawItem.Oval((minX + maxX) / 2f, floor + 1.2f, rx, 1.9f, DrawRole.SHADOW)
     }
 
-    private fun stack(out: MutableList<DrawItem>, x: Float, p: Float) {
-        val top = 12f
-        out += DrawItem.Seg(x - 6f, top, x - 6f, FLOOR_Y, 1.2f, DrawRole.MACHINE)
-        out += DrawItem.Seg(x + 6f, top, x + 6f, FLOOR_Y, 1.2f, DrawRole.MACHINE)
-        out += DrawItem.Seg(x - 6.6f, top, x + 6.6f, top, 1.6f, DrawRole.MACHINE)
+    private const val BIG_TOP = 3f
+
+    private fun stack(out: MutableList<DrawItem>, x: Float, p: Float, big: Boolean = false) {
+        val top = if (big) BIG_TOP else 12f
+        val half = if (big) 8.5f else 6f
+        val plate = half - 1.4f
+        val rail = if (big) 2.0f else 1.2f
+        out += DrawItem.Seg(x - half, top, x - half, FLOOR_Y, rail, DrawRole.MACHINE)
+        out += DrawItem.Seg(x + half, top, x + half, FLOOR_Y, rail, DrawRole.MACHINE)
+        out += DrawItem.Seg(x - half - 0.6f, top, x + half + 0.6f, top, 1.6f, DrawRole.MACHINE)
         for (i in 0 until 4) {
             val y = FLOOR_Y - 1.6f - i * 2.6f
-            out += DrawItem.Seg(x - 4.6f, y, x + 4.6f, y, 2.0f, DrawRole.MACHINE)
+            out += DrawItem.Seg(x - plate, y, x + plate, y, 2.0f, DrawRole.MACHINE)
         }
         val lift = 9f * p
         for (i in 0 until 3) {
             val y = FLOOR_Y - 1.6f - (4 + i) * 2.6f - lift
-            out += DrawItem.Seg(x - 4.6f, y, x + 4.6f, y, 2.0f, DrawRole.MACHINE_MOVING)
+            out += DrawItem.Seg(x - plate, y, x + plate, y, 2.0f, DrawRole.MACHINE_MOVING)
         }
         out += DrawItem.Seg(x, top, x, FLOOR_Y - 1.6f - 6 * 2.6f - lift, 0.7f, DrawRole.MACHINE_MOVING)
     }
@@ -682,6 +819,32 @@ object MotionEngine {
         }
     }
 
+    /** Knick fest im Hebel: beide Schenkel drehen gemeinsam um den Drehpunkt, der Knick liegt oberhalb. */
+    private fun bentLever(out: MutableList<DrawItem>, pivot: Pt, hand: Pt, role: DrawRole) {
+        val r = rotate(hand, pivot, 28f)
+        val knee = Pt(pivot.x + (r.x - pivot.x) * 0.9f, pivot.y + (r.y - pivot.y) * 0.9f)
+        out += DrawItem.Seg(pivot.x, pivot.y, knee.x, knee.y, 2.2f, role)
+        out += DrawItem.Seg(knee.x, knee.y, hand.x, hand.y, 2.2f, role)
+        out += DrawItem.Dot(pivot.x, pivot.y, 2.4f, DrawRole.MACHINE)
+    }
+
+    private fun drawCurlPad(out: MutableList<DrawItem>, p: Pose) {
+        val ux = (p.shoulder.x - p.hip.x) / TORSO_LEN
+        val uy = (p.shoulder.y - p.hip.y) / TORSO_LEN
+        // [along] den Rumpf hinauf, [back] hinter den Rücken.
+        fun at(along: Float, back: Float) = Pt(p.hip.x + ux * along + uy * back, p.hip.y + uy * along - ux * back)
+        fun seg(a: Pt, b: Pt, w: Float) { out += DrawItem.Seg(a.x, a.y, b.x, b.y, w, DrawRole.MACHINE_MOVING) }
+        val low = at(2f, 5f)
+        val mid = at(11f, 6.6f)
+        val high = at(20f, 5.6f)
+        val tip = at(25f, 2.8f)
+        seg(low, mid, 3.4f); seg(mid, high, 3.4f); seg(high, tip, 3.4f)
+        val axis = Pt(p.hip.x - 6f, p.hip.y + 5f)
+        seg(axis, mid, 1.6f)
+        out += DrawItem.Dot(axis.x, axis.y, 2.2f, DrawRole.MACHINE)
+        out += DrawItem.Dot(mid.x, mid.y, 2.2f, DrawRole.MACHINE)
+    }
+
     private fun drawSide(out: MutableList<DrawItem>, spec: MotionSpec, p: Pose) {
         if (spec.sideLying) { drawSideLying(out, spec, p); return }
         val off = 1.4f
@@ -705,7 +868,7 @@ object MotionEngine {
         seg(p.farElbow, p.farHand, 2.6f, armFar, if (spec.sideLying) 0f else -off)
         // Rumpf und Kopf
         val chest = if (spec.sideLying) Pt(p.shoulder.x, (p.shoulder.y + p.farShoulder.y) / 2f) else p.shoulder
-        seg(p.hip, chest, 6.0f, limbRole(spec, Focus.TORSO, false))
+        seg(p.hip, chest, 6.0f, if (spec.torsoWorks) DrawRole.BODY_FOCUS else limbRole(spec, Focus.TORSO, false))
         if (spec.sideLying) seg(p.shoulder, p.farShoulder, 3.2f, limbRole(spec, Focus.TORSO, false))
         out += DrawItem.Dot(p.head.x, p.head.y, HEAD_R, DrawRole.BODY)
         // nahe Seite
@@ -717,6 +880,7 @@ object MotionEngine {
         seg(p.shoulder, p.elbow, 3.2f, arm)
         seg(p.elbow, p.hand, 2.9f, arm)
         out += DrawItem.Dot(p.hand.x, p.hand.y, 1.7f, arm)
+        if (spec.shoulderWorks) out += DrawItem.Dot(p.shoulder.x, p.shoulder.y, 3.8f, DrawRole.BODY_FOCUS)
     }
 
     private fun drawFront(out: MutableList<DrawItem>, spec: MotionSpec, p: Pose) {
@@ -762,30 +926,30 @@ object MotionEngine {
         out += DrawItem.Seg(c, p.hip.y, c, p.shoulder.y + 1f, 8.5f, torso)
         out += DrawItem.Seg(c - p.halfShoulder, p.shoulder.y, c + p.halfShoulder, p.shoulder.y, 3.6f, torso)
         out += DrawItem.Seg(c - p.halfHip - 1f, p.hip.y, c + p.halfHip + 1f, p.hip.y, 3.6f, torso)
+        // Brust: eine durchgehende Fläche von Schulter zu Schulter, unten schmaler.
+        if (spec.torsoWorks) {
+            seg(Pt(c - 4.8f, p.shoulder.y + 1.2f), Pt(c + 4.8f, p.shoulder.y + 1.2f), 4.2f, DrawRole.BODY_FOCUS)
+            seg(Pt(c - 2.4f, p.shoulder.y + 3.8f), Pt(c + 2.4f, p.shoulder.y + 3.8f), 4.2f, DrawRole.BODY_FOCUS)
+        }
         out += DrawItem.Seg(c, p.shoulder.y, c, p.head.y, 2.4f, DrawRole.BODY)
         out += DrawItem.Dot(p.head.x, p.head.y, HEAD_R, DrawRole.BODY)
         arms()
     }
 
-    /** Ping-Pong-Fortschritt mit weicher Beschleunigung: [phase] 0..1 ist ein voller Hin- und Rückweg. */
-    /**
-     * Verlauf über eine Wiederholung (Phase 0..1 → Pose 0..1) mit realistischem Tempo:
-     * kurze Pause in der Ausgangsposition, kontrollierte Bewegung nach B, kurzes Halten (Spitzenkontraktion
-     * bzw. Umkehrpunkt), etwas langsamere Rückbewegung. Die Übergänge sind kubisch weich (ease-in-out).
-     */
-    fun progress(phase: Float): Float {
+    /** Kurze Pause in A, weich nach B, kurzes Halten, etwas langsamer zurück. */
+    val DEFAULT_TEMPO = Tempo(3000, 0.08f, 0.44f, 0.54f)
+
+    /** Verlauf über eine Wiederholung (Phase 0..1 → Pose 0..1), ease-in-out je Bewegung. */
+    fun progress(phase: Float, tempo: Tempo = DEFAULT_TEMPO): Float {
         val x = phase - floor(phase)
         return when {
-            x < HOLD_A -> 0f
-            x < TO_B -> easeInOut((x - HOLD_A) / (TO_B - HOLD_A))
-            x < HOLD_B -> 1f
-            else -> 1f - easeInOut((x - HOLD_B) / (1f - HOLD_B))
+            x < tempo.start -> 0f
+            x < tempo.toB -> easeInOut((x - tempo.start) / (tempo.toB - tempo.start))
+            x < tempo.holdB -> 1f
+            x < tempo.end -> 1f - easeInOut((x - tempo.holdB) / (tempo.end - tempo.holdB))
+            else -> 0f
         }
     }
-
-    private const val HOLD_A = 0.08f
-    private const val TO_B = 0.44f
-    private const val HOLD_B = 0.54f
 
     fun easeInOut(t: Float): Float {
         val c = t.coerceIn(0f, 1f)
