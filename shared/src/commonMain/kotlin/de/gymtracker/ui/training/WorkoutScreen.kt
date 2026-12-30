@@ -124,6 +124,7 @@ fun WorkoutScreen(
     val rest by viewModel.restTimer.collectAsState()
     val restDefault by viewModel.restSeconds.collectAsState()
     val previous by viewModel.previous.collectAsState()
+    val lastOrder by viewModel.lastOrder.collectAsState()
     val suggestions by viewModel.suggestions.collectAsState()
     val message by viewModel.message.collectAsState()
     val supersetHint by viewModel.supersetHint.collectAsState()
@@ -291,6 +292,13 @@ fun WorkoutScreen(
                             viewModel = viewModel,
                             focusTarget = focusTarget,
                             onRepsDone = onRepsDone,
+                        )
+                    }
+                    if (lastOrder.isNotEmpty()) item(key = "last-order") {
+                        Text(
+                            tr("Reihenfolge letztes Mal: ", "Order last time: ") + lastOrder.mapIndexed { i, name -> "${i + 1}. $name" }.joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 } else {

@@ -50,7 +50,7 @@ data class OnboardingPlanForm(
 
     companion object {
         const val WEEKS = 6
-        const val MAX_FOCUS = 3
+        const val MAX_FOCUS = 6
     }
 }
 

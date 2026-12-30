@@ -125,6 +125,11 @@ class ProgramRepository(
 
     suspend fun renameDay(day: ProgramDayEntity, name: String) = dao.updateDay(day.copy(name = name))
 
+    /** Hängt eine Kopie des Tages mit allen Übungen und Sätzen an die Woche an. */
+    suspend fun duplicateDay(weekId: Long, day: de.gymtracker.data.db.entity.ProgramDayWithExercises, name: String) = db.withTransaction {
+        copyExercises(day.exercises, addDay(weekId, name))
+    }
+
     suspend fun deleteDay(weekId: Long, dayId: Long) = db.withTransaction {
         dao.deleteDay(dayId)
         dao.days(weekId).forEachIndexed { i, d -> if (d.dayIndex != i) dao.updateDay(d.copy(dayIndex = i)) }

@@ -109,12 +109,13 @@ class OnboardingViewModelTest {
     }
 
     @Test
-    fun generateModeUsesOptionalFocusCappedAtThree() = runTest {
-        vm.update { it.copy(mode = PlanMode.GENERATE, focus = setOf(Muscle.BICEPS, Muscle.CHEST, Muscle.LATS, Muscle.QUADS)) }
-        assertEquals(3, vm.form.value.focus.size)
+    fun generateModeUsesOptionalFocusCappedAtSix() = runTest {
+        val seven = setOf(Muscle.BICEPS, Muscle.CHEST, Muscle.LATS, Muscle.QUADS, Muscle.TRICEPS, Muscle.GLUTES, Muscle.CALVES)
+        vm.update { it.copy(mode = PlanMode.GENERATE, focus = seven) }
+        assertEquals(6, vm.form.value.focus.size)
         vm.createPlan()
         val c = created()
-        assertEquals(3, programs.getFull(c.programId)!!.focus.size)
+        assertEquals(6, programs.getFull(c.programId)!!.focus.size)
     }
 }
 

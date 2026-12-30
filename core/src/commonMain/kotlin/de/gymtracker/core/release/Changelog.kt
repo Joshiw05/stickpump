@@ -30,6 +30,11 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.8.0", listOf(
+            tr("Planeditor: Trainingstag duplizieren und Übungen ziehen", "Plan editor: duplicate training days and drag exercises"),
+            tr("Training: Reihenfolge vom letzten Mal", "Workout: order from last time"),
+            tr("Plangenerator: Periodisierung als Schalter, bis zu 6 Fokusmuskeln", "Plan generator: periodization as a switch, up to 6 focus muscles"),
+        )),
         ReleaseNote("5.7.4", listOf(
             tr("Dock als schwebende Insel", "Dock as a floating island"),
             tr("Fortschritt: „Erholung“ ersetzt „Levels“ und „Übungen“", "Progress: “Recovery” replaces “Levels” and “Exercises”"),

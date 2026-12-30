@@ -68,6 +68,12 @@ class WorkoutViewModel(
         .flatMapLatest { running -> if (running == null) flowOf(null) else repo.observeFull(running.id) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Übungsnamen vom letzten Training desselben Plantags; leer ohne Plantag oder Vorgänger. */
+    val lastOrder: StateFlow<List<String>> = session.map { it?.session?.let { s -> s.programDayId to s.id } }
+        .distinctUntilChanged()
+        .map { key -> key?.first?.let { day -> repo.lastOrderOfDay(day, key.second) }.orEmpty() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     /** Sekundentakt für Session- und Pausenanzeige. */
     val nowMs: StateFlow<Long> = flow {
         while (true) {

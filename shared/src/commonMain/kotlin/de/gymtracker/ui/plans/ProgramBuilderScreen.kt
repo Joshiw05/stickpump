@@ -1,5 +1,12 @@
 package de.gymtracker.ui.plans
 
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.runtime.rememberUpdatedState
+import kotlin.math.roundToInt
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -194,6 +201,7 @@ fun ProgramBuilderScreen(
                         open = open,
                         onToggle = { collapsed = if (open) collapsed + dayId else collapsed - dayId },
                         onRename = { renameDay = day.day },
+                        onDuplicate = { viewModel.duplicateDay(day) },
                         onDelete = { deleteDay = day.day },
                         weekday = de.gymtracker.core.program.WeekdaySchedule.longLabel(weekdays[pos]),
                         onWeekday = { weekdayDayNames = days.map { it.day.name }; weekdayFor = pos to days.size },
@@ -201,7 +209,27 @@ fun ProgramBuilderScreen(
                 }
                 if (open) {
                     items(exercises, key = { it.plannedExercise.id }, contentType = { "exercise" }) { pe ->
-Box(Modifier.animateItem()) {
+var lift by remember { mutableStateOf(0f) }
+                    var height by remember { mutableStateOf(1) }
+                    val index by rememberUpdatedState(exercises.indexOf(pe))
+                    val last by rememberUpdatedState(exercises.lastIndex)
+                    Box(
+                        Modifier.animateItem()
+                            .zIndex(if (lift != 0f) 1f else 0f)
+                            .onSizeChanged { height = it.height.coerceAtLeast(1) }
+                            .graphicsLayer { translationY = lift }
+                            .pointerInput(pe.plannedExercise.id) {
+                                detectDragGesturesAfterLongPress(
+                                    onDrag = { change, amount -> change.consume(); lift += amount.y },
+                                    onDragEnd = {
+                                        val delta = (lift / height).roundToInt().coerceIn(-index, last - index)
+                                        lift = 0f
+                                        if (delta != 0) viewModel.moveExercise(dayId, pe.plannedExercise.id, delta)
+                                    },
+                                    onDragCancel = { lift = 0f },
+                                )
+                            },
+                    ) {
                         val i = exercises.indexOf(pe)
                         PlannedExerciseRow(
                             pe = pe,
@@ -327,6 +355,7 @@ private fun DayHeader(
     open: Boolean,
     onToggle: () -> Unit,
     onRename: () -> Unit,
+    onDuplicate: () -> Unit,
     onDelete: () -> Unit,
     weekday: String,
     onWeekday: () -> Unit,
@@ -359,6 +388,7 @@ private fun DayHeader(
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text(tr("Umbenennen", "Rename")) }, onClick = { menu = false; onRename() })
                     DropdownMenuItem(text = { Text(tr("Wochentag festlegen", "Set weekday")) }, onClick = { menu = false; onWeekday() })
+                    DropdownMenuItem(text = { Text(tr("Duplizieren", "Duplicate")) }, onClick = { menu = false; onDuplicate() })
                     DropdownMenuItem(text = { Text(tr("Tag löschen", "Delete day")) }, onClick = { menu = false; onDelete() })
                 }
             }
