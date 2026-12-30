@@ -94,6 +94,8 @@ fun BodyDataScreen(
     val health = LocalAppGraph.current.platform.healthService
     val state by viewModel.state.collectAsState()
     val unit = LocalWeightUnit.current
+    val composition: BodyCompositionViewModel = appViewModel()
+    val hasComposition = composition.state.collectAsState().value.latest != null
     var showAdd by remember { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<BodyMetricEntity?>(null) }
 
@@ -136,16 +138,8 @@ fun BodyDataScreen(
                 }
             }
             if (state.entries.isNotEmpty()) {
-                item {
-                    AppCard(Modifier.fillMaxWidth(), onClick = onOpenAnalysis) {
-                        Text(tr("Körperanalyse", "Body analysis"), style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            tr("Phasen erkennen und vergleichen: Körperfett und Kraft bei gleichem Gewicht.", "Detect and compare phases: body fat and strength at the same weight."),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                // Mit Waagen-Daten liegt die Analyse unter Körperzusammensetzung; ohne sie bleibt sie hier erreichbar.
+                if (!hasComposition) item { BodyAnalysisEntry(onOpenAnalysis) }
                 bodyTrendItems(state, unit)
                 item {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

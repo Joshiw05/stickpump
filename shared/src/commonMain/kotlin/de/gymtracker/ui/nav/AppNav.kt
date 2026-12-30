@@ -1,5 +1,10 @@
 package de.gymtracker.ui.nav
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import de.gymtracker.core.i18n.tr
 
 import de.gymtracker.LocalAppGraph
@@ -182,7 +187,12 @@ fun AppNav() {
     Scaffold(
         bottomBar = {
             if (!inWorkout) {
-                NavigationBar {
+                // Schwebende Insel: Abstand zum Rand, rund, mit Schatten. Der Systemabstand liegt außerhalb der Insel.
+                NavigationBar(
+                    modifier = Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
+                        .shadow(8.dp, CircleShape).clip(CircleShape),
+                    windowInsets = WindowInsets(left = 8.dp, right = 8.dp),
+                ) {
                     // Ein Tipp auf einen Eintrag führt immer zur Hauptseite dieses Bereichs, auch aus einem
                     // Untermenü heraus (kein Wiederherstellen des zuletzt offenen Unterscreens).
                     fun go(route: String) {
@@ -252,7 +262,7 @@ fun AppNav() {
             }
             composable("body/composition") {
                 ZoomTarget(this, ZOOM_COMPOSITION) {
-                    de.gymtracker.ui.body.BodyCompositionScreen(onBack = { navController.popBackStack() })
+                    de.gymtracker.ui.body.BodyCompositionScreen(onBack = { navController.popBackStack() }, onOpenAnalysis = { navController.navigate("body/analysis") })
                 }
             }
             composable("body") {

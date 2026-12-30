@@ -1,5 +1,9 @@
 package de.gymtracker.ui.body
 
+import de.gymtracker.core.health.PhaseLoad
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.LocalAppGraph
 import de.gymtracker.core.workout.NumberInput
@@ -163,6 +167,8 @@ fun BodyAnalysisScreen(onBack: () -> Unit, viewModel: BodyAnalysisViewModel = ap
         if (row == null) { editing = null; return@let }
         PhaseEditDialog(
             row = row,
+            load = state.loads.firstOrNull { it.span.startDay == row.stats.span.startDay },
+            unit = unit,
             isLast = idx == state.phases.lastIndex,
             onDismiss = { editing = null },
             onType = { viewModel.setType(idx, it); editing = null },
@@ -336,8 +342,16 @@ private fun PhaseListCard(
     onEdit: (Int) -> Unit,
     onReset: () -> Unit,
 ) {
+    var open by rememberSaveable { mutableStateOf(false) }
     AppCard(Modifier.fillMaxWidth()) {
-        Text(tr("Phasen", "Phases"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClickLabel = if (open) tr("Zuklappen", "Collapse") else tr("Aufklappen", "Expand")) { open = !open },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(tr("Phasen (${state.phases.size})", "Phases (${state.phases.size})"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
+            Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
+        }
+        if (!open) return@AppCard
         Text(tr("Zwei Phasen zum Vergleichen anhaken.", "Tick two phases to compare."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         state.phases.forEachIndexed { i, row ->
             if (i > 0) HorizontalDivider()
@@ -607,6 +621,8 @@ private fun LegendCard() {
 @Composable
 private fun PhaseEditDialog(
     row: PhaseRow,
+    load: PhaseLoad?,
+    unit: WeightUnit,
     isLast: Boolean,
     onDismiss: () -> Unit,
     onType: (PhaseType) -> Unit,
@@ -624,6 +640,12 @@ private fun PhaseEditDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("${day(span.startDay)} – ${day(span.endDay - 1)}", style = MaterialTheme.typography.bodyMedium)
+                load?.takeIf { it.sessions > 0 }?.let {
+                    Text(
+                        tr("Bewegtes Gewicht: ${unit.formatTonnage(it.kgPerWeek)} pro Woche · ${it.sessions} Trainings", "Weight moved: ${unit.formatTonnage(it.kgPerWeek)} per week · ${it.sessions} workouts"),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
                 Text(tr("Typ", "Type"), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PhaseType.entries.forEach { t -> de.gymtracker.ui.common.StickFilterChip(selected = span.type == t, onClick = { onType(t) }, label = { Text(t.label) }) }

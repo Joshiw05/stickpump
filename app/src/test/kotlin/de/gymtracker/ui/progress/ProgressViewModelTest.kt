@@ -7,7 +7,6 @@ import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.Mechanic
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.model.MuscleRole
-import de.gymtracker.core.stats.Sex
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.ExerciseMuscleEntity
@@ -16,7 +15,6 @@ import de.gymtracker.data.repo.WorkoutRepository
 import de.gymtracker.data.settings.SettingsStore
 import de.gymtracker.data.stats.ProfileStore
 import de.gymtracker.data.stats.StatsRepository
-import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.Dispatchers
@@ -81,19 +79,6 @@ class ProgressViewModelTest {
         assertEquals(2, vm.weekly.value.sumOf { it.sessions })
         assertEquals(ProgressViewModel.WEEKS, vm.volume.value.size)
         assertEquals(2.0, vm.volume.value.sumOf { it.muscles[Muscle.CHEST] ?: 0.0 }, "je Training ein Arbeitssatz Brust")
-        assertEquals(listOf("Bank"), vm.trained.value.map { it.name })
-        assertEquals(ex, vm.selectedExercise.value)
-        assertEquals(2, vm.series.value.size)
-        assertTrue(vm.levels.value!!.muscles.containsKey(Muscle.CHEST))
-        val before = vm.levels.value!!.muscles.getValue(Muscle.CHEST).result.score
-
-        // Körpergewicht ändern wirkt auf die Level; ungültige Werte werden abgelehnt
-        assertEquals(false, vm.setBodyWeight(10.0))
-        assertEquals(true, vm.setBodyWeight(120.0))
-        real { while (vm.levels.value!!.bodyWeightKg != 120.0) delay(10) }
-        assertTrue(vm.levels.value!!.muscles.getValue(Muscle.CHEST).result.score < before, "schwerere Person → niedrigeres Level bei gleicher Leistung")
-        vm.setSex(Sex.FEMALE)
-        real { while (vm.levels.value!!.sex != Sex.FEMALE) delay(10) }
 
         // Wochenwahl bleibt in Grenzen
         vm.shiftVolumeWeek(-1); assertEquals(0, vm.volumeWeeksAgo.value)

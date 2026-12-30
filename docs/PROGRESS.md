@@ -1140,3 +1140,9 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - "Warum?": Protokoll-Anteil über alle Tage bis gestern; `settleDaysLeft` erklärt die Karenz.
 - Nach dem Scan "Nährwerte anpassen": speichert ein eigenes Lebensmittel mit dem Barcode, das beim nächsten Scan Vorrang hat.
 - Tagebucheintrag "Kopieren nach …" (Tag und Mahlzeit; Einträge haben keine Uhrzeit).
+
+## 5.7.4 UI und Körperanalyse (30.12.2026)
+- Dock als Insel (Vorschau-Variante A).
+- "Erholung" statt "Levels"/"Übungen"; die Stärke-Level-Berechnung bleibt in den Daten, hat aber keine Ansicht mehr.
+- Körperanalyse unter Körperzusammensetzung; Phasenliste eingeklappt; bewegtes Gewicht im Phaseneditor; Pulsgraph wählbar.
+- Offen: Dock-Abstand auf dem iPhone prüfen.
