@@ -10,7 +10,7 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 
 Neu:
 - **Trainingstag duplizieren** im Planeditor.
-- **Ziehen im Planeditor:** Übung lange drücken und an die neue Stelle ziehen.
+- **Ziehen im Planeditor:** Übung am Griff anfassen und an die neue Stelle ziehen.
 - **Reihenfolge letztes Mal** steht im Training unter der Übung.
 
 Geändert:

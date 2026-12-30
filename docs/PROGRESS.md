@@ -1149,5 +1149,5 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 
 ## 5.8.0 Planung (30.12.2026)
 - Generator: Periodisierung optional (`weeks == 1` = Grundschema), bis zu 6 Fokusmuskeln.
-- Planeditor: Tag duplizieren; Übungen per langem Drücken ziehen (Menü "Nach oben/unten" bleibt).
+- Planeditor: Tag duplizieren; Übungen am Griff ziehen (Menü "Nach oben/unten" bleibt).
 - Training: Anzeige der Reihenfolge vom letzten Mal, ohne sie zu übernehmen.

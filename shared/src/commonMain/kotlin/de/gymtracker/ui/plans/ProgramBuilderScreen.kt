@@ -1,6 +1,7 @@
 package de.gymtracker.ui.plans
 
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.graphicsLayer
@@ -222,8 +223,12 @@ var lift by remember { mutableStateOf(0f) }
                                 if (lift != 0f) MaterialTheme.colorScheme.surfaceContainerHigh else androidx.compose.ui.graphics.Color.Transparent,
                                 androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                             )
-                            .pointerInput(pe.plannedExercise.id) {
-                                detectDragGesturesAfterLongPress(
+                    ) {
+                        val i = exercises.indexOf(pe)
+                        PlannedExerciseRow(
+                            // Am Griff ziehen; die Menüeinträge "Nach oben/unten" bleiben für die Bedienung ohne Ziehen.
+                            dragHandle = Modifier.pointerInput(pe.plannedExercise.id) {
+                                detectDragGestures(
                                     onDrag = { change, amount -> change.consume(); lift += amount.y },
                                     onDragEnd = {
                                         val delta = (lift / height).roundToInt().coerceIn(-index, last - index)
@@ -233,9 +238,6 @@ var lift by remember { mutableStateOf(0f) }
                                     onDragCancel = { lift = 0f },
                                 )
                             },
-                    ) {
-                        val i = exercises.indexOf(pe)
-                        PlannedExerciseRow(
                             pe = pe,
                             display = display,
                             showRir = settings.showRir,
@@ -402,6 +404,7 @@ private fun DayHeader(
 
 @Composable
 private fun PlannedExerciseRow(
+    dragHandle: Modifier,
     pe: PlannedExerciseWithSets,
     display: PlanDisplayViewModel,
     showRir: Boolean,
@@ -451,6 +454,9 @@ private fun PlannedExerciseRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
+        }
+        Box(dragHandle.size(width = 32.dp, height = 48.dp), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.DragHandle, contentDescription = tr("Zum Verschieben ziehen", "Drag to move"), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
         }
         Box {
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Übungsmenü", "Exercise menu")) }
