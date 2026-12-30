@@ -30,6 +30,9 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.14.0", listOf(
+            tr("Zahlen rollen bei Änderungen zum neuen Wert, zum Beispiel Kalorien, Schritte und Gewicht", "Numbers roll to their new value, for example calories, steps and weight"),
+        )),
         ReleaseNote("5.13.0", listOf(
             tr("Buttons reagieren sichtbar auf Druck, Dialoge und Menüs öffnen weicher", "Buttons visibly respond to a press, dialogs and menus open more smoothly"),
             tr("Web-App: „Bewegung reduzieren“ wird beachtet", "Web app: respects “Reduce motion”"),

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.foundation.clickable
@@ -526,7 +527,7 @@ fun TemplateContent(t: MealTemplateWithItems, factor: Double, onFactor: (Double)
                 Icon(Icons.Filled.Add, contentDescription = tr("Halbe Portion mehr", "Half a serving more"))
             }
         }
-        Text("${(t.total.kcal * factor).roundToInt()} kcal", style = MaterialTheme.typography.headlineSmall)
+        RollingNumber("${(t.total.kcal * factor).roundToInt()} kcal", null, style = MaterialTheme.typography.headlineSmall)
         TextButton(onClick = onDelete) { Text(tr("Vorlage löschen", "Delete template"), color = MaterialTheme.colorScheme.error) }
     }
 }
@@ -635,7 +636,7 @@ fun AmountContent(
                 if (brand.isNotEmpty()) Text(brand, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 quality?.let { QualityLine(it) }
             }
-            Text("${sum.kcal.roundToInt().grouped()} kcal", style = MaterialTheme.typography.headlineSmall)
+            RollingNumber("${sum.kcal.roundToInt().grouped()} kcal", null, style = MaterialTheme.typography.headlineSmall)
         }
         if (portion != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             StickFilterChip(selected = !byPortion, onClick = { if (byPortion) { input = text(amount ?: 0.0); byPortion = false } }, label = { Text(tr("Gramm", "Grams")) })

@@ -1198,3 +1198,9 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Dialoge: Android animiert das Fenster (`res/anim`), im Browser animiert Compose selbst (Start bei 0,95 statt 0,97, dort nicht einstellbar). Bottom Sheets behalten die Bewegung von Material.
 - `StickMotion.reduced` setzt nur die Web-App aus `prefers-reduced-motion`. Auf Android verkürzt das System die Animationen.
 - Offen: auf einem echten Gerät nicht geprüft.
+
+## 5.14.0 Rollende Zahlen (31.12.2026)
+- `ui/common/RollingNumber.kt` nimmt den fertig formatierten Text, `core/roll/Odometer.kt` zerlegt ihn und rechnet die Walzen. Es rollt nur die erste Zahl im Text.
+- `memory` ist ein in der App eindeutiger Schlüssel für den zuletzt gezeigten Wert (nur diese Sitzung), null = nicht merken (z. B. wechselnde Lebensmittel).
+- Unschärfe höchstens 2 dp und nur auf rollenden Ziffern, auf Android ab Version 12. Nicht bei Timern, Eingabefeldern, Listen und Diagrammachsen.
+- Offen: auf einem echten Gerät nicht geprüft.

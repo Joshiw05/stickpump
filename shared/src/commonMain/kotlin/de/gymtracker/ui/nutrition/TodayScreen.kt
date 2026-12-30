@@ -1,5 +1,6 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.ui.common.dockPadding
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -343,10 +344,10 @@ private fun BalanceCard(entries: List<FoodEntryEntity>, t: CalorieTargetEntity) 
     val leftText = if (left >= 0) tr("kcal übrig", "kcal left") else tr("kcal über dem Ziel", "kcal over the target")
     AppCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(abs(left).grouped(), style = MaterialTheme.typography.displaySmall, modifier = Modifier.alignByBaseline())
+            RollingNumber(abs(left).grouped(), "kcal-left", style = MaterialTheme.typography.displaySmall, modifier = Modifier.alignByBaseline())
             Text(leftText, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).alignByBaseline())
-            Text(
-                "${eaten.grouped()} / ${t.kcal.grouped()}",
+            RollingNumber(
+                "${eaten.grouped()} / ${t.kcal.grouped()}", "kcal-eaten",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.alignByBaseline().semantics { contentDescription = tr("$eaten von ${t.kcal} Kilokalorien gegessen", "$eaten of ${t.kcal} kilocalories eaten") },
             )
@@ -369,7 +370,7 @@ private fun Macro(label: String, grams: Double, target: Int, color: Color, modif
     ) {
         Text(label, style = MaterialTheme.typography.bodyMedium)
         Bar(g.toFloat() / target.coerceAtLeast(1), color, 8.dp)
-        Text("$g/$target g", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        RollingNumber("$g/$target g", "macro-$label", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

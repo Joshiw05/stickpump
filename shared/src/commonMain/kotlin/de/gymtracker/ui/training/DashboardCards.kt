@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.ui.common.zoomContainer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.Canvas
@@ -61,7 +62,7 @@ fun InsightCard(
         Box(Modifier.fillMaxWidth().height(CHART_HEIGHT).padding(vertical = 8.dp), contentAlignment = Alignment.BottomCenter) { chart() }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(value, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold))
+            RollingNumber(value, "tile-$title", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold))
             Text(" $unit", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             if (onClick != null) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

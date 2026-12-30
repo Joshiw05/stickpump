@@ -1,5 +1,6 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
@@ -206,7 +207,7 @@ private fun GoalCard(t: CalorieTargetEntity, onEdit: () -> Unit) {
             Text(tr("Dein Tagesziel: ${t.goal.nutritionLabel}", "Your daily target: ${t.goal.nutritionLabel}"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             TextButton(onClick = onEdit) { Text(tr("Ändern", "Change")) }
         }
-        Text("${t.kcal.grouped()} kcal", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(vertical = 4.dp))
+        RollingNumber("${t.kcal.grouped()} kcal", "kcal-target", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(vertical = 4.dp))
         Text(tr("${t.proteinG} g Eiweiß · ${t.carbsG} g Kohlenhydrate · ${t.fatG} g Fett", "${t.proteinG} g protein · ${t.carbsG} g carbohydrates · ${t.fatG} g fat"), style = MaterialTheme.typography.bodyMedium)
         Text(
             tr("Geschätzter Bedarf: ${t.maintenanceKcal.grouped()} kcal", "Estimated need: ${t.maintenanceKcal.grouped()} kcal"),
