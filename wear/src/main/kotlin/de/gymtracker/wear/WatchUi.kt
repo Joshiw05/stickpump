@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -43,6 +44,7 @@ import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
@@ -284,8 +286,15 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
     var selected by rememberSaveable(workout.startedAtMs) { mutableStateOf<Long?>(null) }
     var undo by remember(workout.startedAtMs) { mutableStateOf<WatchUndo?>(null) }
     var opened by rememberSaveable(workout.startedAtMs) { mutableStateOf<Long?>(null) }
-    // Neuer Satz, noch nicht abgehakt.
-    var adding by remember(workout.startedAtMs) { mutableStateOf<WatchSet?>(null) }
+    // Neuer Satz (Übung und Vorlage), noch nicht abgehakt. Er steht auf der Satzseite, Wischen geht also weiter.
+    var adding by remember(workout.startedAtMs) { mutableStateOf<Pair<Long, WatchSet>?>(null) }
+    val extra = adding?.let { (id, set) -> workout.exercise(id)?.let { it to set } }
+    val add = { e: WatchExercise ->
+        opened = null
+        adding = e.id to WatchFlow.extraSet(e, nowMs())
+        scope.launch { pager.scrollToPage(PAGE_SET) }
+        Unit
+    }
     // Geändertes Gewicht je Übung (Plan zu neu): gilt auch für die nächsten Sätze, für die der Plan dasselbe vorgesehen hatte.
     val changed = remember(workout.startedAtMs) { mutableStateMapOf<Long, Pair<Double, Double>>() }
     // Beim Start einmal nach der Spindnummer fragen, wie das Handy.
@@ -300,6 +309,7 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
         return
     }
     val startCardio = { e: WatchExercise ->
+        adding = null
         opened = null
         selected = e.id
         update { it.startCardio(e, nowMs()) }
@@ -310,19 +320,11 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
             return CardioStart(e) { startCardio(e) }
         }
         ExerciseSets(
-            state, workout, e, adding, bpm, changed,
+            state, workout, e, bpm, changed,
             onBack = { opened = null },
-            onAdd = { adding = WatchFlow.extraSet(e, nowMs()) },
-            onCancelAdd = { adding = null },
-            onLog = { set, type, weight, reps, rir ->
-                adding = null
-                opened = null
-                selected = e.id
-                undo = WatchUndo(workout.startedAtMs, e.id, set.id)
-                update { it.log(e, set, weight, reps, rir, nowMs(), type) }
-                scope.launch { pager.scrollToPage(PAGE_SET) }
-            },
+            onAdd = { add(e) },
             onNext = {
+                adding = null
                 selected = e.id
                 opened = null
                 scope.launch { pager.scrollToPage(PAGE_SET) }
@@ -332,19 +334,23 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
         return
     }
     val exercise = WatchFlow.current(workout, selected)
+    BackHandler(extra != null && pager.currentPage == PAGE_SET) { adding = null }
     // Die Seitenpunkte blenden sich aus, sonst liegen sie auf dem Knopf am unteren Rand.
     HorizontalPagerScaffold(pager, pageIndicatorAnimationSpec = PagerScaffoldDefaults.FadeOutAnimationSpec) {
         HorizontalPager(pager) { page ->
             when (page) {
                 PAGE_STATUS -> StatusPage(workout, bpm, vitals)
                 PAGE_SET -> SetPage(
-                    state, workout, exercise, bpm, changed,
+                    state, workout, extra?.first ?: exercise, extra?.second, bpm, changed,
                     onLog = { e, set, type, weight, reps, rir ->
+                        // Nach einem zusätzlichen Satz geht es dort weiter, wo man vorher war.
+                        val added = extra != null
+                        adding = null
                         update { client ->
                             client.log(e, set, weight, reps, rir, nowMs(), type).also { after ->
                                 val view = after.view()
                                 val next = view?.workout?.let { WatchFlow.afterSet(view, it, set.id, nowMs()).nextExercise }
-                                selected = next ?: e.id
+                                if (!added) selected = next ?: e.id
                             }
                         }
                         undo = WatchUndo(workout.startedAtMs, e.id, set.id)
@@ -353,8 +359,10 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
                     onEndRest = { update { it.endRest() } },
                     onFinish = { scope.launch { pager.animateScrollToPage(PAGE_CONTROLS) } },
                     onStartCardio = startCardio,
+                    onAdd = add,
                 )
-                PAGE_EXERCISES -> ExercisesPage(workout, exercise) { e ->
+                PAGE_EXERCISES -> ExercisesPage(workout, extra?.first ?: exercise, extra?.first, onAdd = { e -> if (e.id == extra?.first?.id) adding = null else add(e) }) { e ->
+                    adding = null
                     // Schon Sätze gemacht: erst die Liste zeigen, dort lassen sie sich ändern.
                     if (e.cardio != null || e.sets.any { it.done }) opened = e.id else {
                         selected = e.id
@@ -365,6 +373,7 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
                     workout, waiting,
                     undoLabel = undo?.takeIf { u -> workout.done(u) }?.let { tr("Letzten Satz zurücknehmen", "Undo last set") },
                     onUndo = {
+                        adding = null
                         undo?.let { u ->
                             update { it.reopen(u) }
                             selected = u.exercise
@@ -391,6 +400,7 @@ private fun SetPage(
     state: WatchState,
     workout: WatchWorkout,
     exercise: WatchExercise?,
+    adding: WatchSet?,
     bpm: Int?,
     changed: MutableMap<Long, Pair<Double, Double>>,
     onLog: (WatchExercise, WatchSet, SetType, Double, Int, Int?) -> Unit,
@@ -398,12 +408,13 @@ private fun SetPage(
     onEndRest: () -> Unit,
     onFinish: () -> Unit,
     onStartCardio: (WatchExercise) -> Unit,
+    onAdd: (WatchExercise) -> Unit,
 ) {
     val now = if (workout.rest == null) 0 else tickingNow()
-    val rest = workout.rest?.takeIf { it.endAtMs > now }
-    val set = exercise?.let(WatchFlow::nextSet)
+    val rest = workout.rest?.takeIf { it.endAtMs > now && adding == null }
+    val set = adding ?: exercise?.let(WatchFlow::nextSet)
     // Über die Stelle statt die ID: Nach einem Start ohne Handy ändern sich die IDs.
-    val view = SetView(exercise, set, rest, if (rest != null) "rest" else "${workout.exercises.indexOf(exercise)}/${exercise?.sets?.indexOf(set)}/${exercise?.cardio?.logs?.size}")
+    val view = SetView(exercise, set, rest, if (rest != null) "rest" else if (adding != null) "add/${workout.exercises.indexOf(exercise)}" else "${workout.exercises.indexOf(exercise)}/${exercise?.sets?.indexOf(set)}/${exercise?.cardio?.logs?.size}")
     val still = LocalReduceMotion.current
     AnimatedContent(
         view,
@@ -416,7 +427,7 @@ private fun SetPage(
     ) { shown ->
         // Das ausblendende Bild nimmt keine Eingaben mehr an, sonst zählte ein Doppeltipp denselben Satz zweimal.
         val live = shown.place == view.place
-        SetContent(state, workout, shown, now, bpm, changed, { e, s, t, w, r, rir -> if (live) onLog(e, s, t, w, r, rir) }, onExtendRest, onEndRest, onFinish, onStartCardio)
+        SetContent(state, workout, shown, now, bpm, changed, { e, s, t, w, r, rir -> if (live) onLog(e, s, t, w, r, rir) }, onExtendRest, onEndRest, onFinish, onStartCardio, onAdd)
     }
 }
 
@@ -433,6 +444,7 @@ private fun SetContent(
     onEndRest: () -> Unit,
     onFinish: () -> Unit,
     onStartCardio: (WatchExercise) -> Unit,
+    onAdd: (WatchExercise) -> Unit,
 ) {
     val (exercise, set, rest) = view
     when {
@@ -446,6 +458,7 @@ private fun SetContent(
         ) {
             Text(tr("Alles erledigt", "All done"), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Button(onClick = onFinish, label = { Text(tr("Beenden", "Stop")) })
+            if (exercise.cardio == null) FilledTonalButton({ onAdd(exercise) }, icon = { Icon(Icons.Filled.Add, null) }, label = { Text(tr("Satz", "Set")) })
         } }
         else -> SetInput(state, workout, exercise, set, bpm, changed) { s, type, weight, reps, rir -> onLog(exercise, s, type, weight, reps, rir) }
     }
@@ -506,7 +519,7 @@ private fun SetInput(
         null -> Unit
     }
     FixedScreen {
-        Column(Modifier.fillMaxSize().padding(top = 18.dp, bottom = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().padding(top = 18.dp, bottom = 50.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     Modifier.clip(CircleShape).clickable(onClickLabel = tr("Satzart ändern", "Change set type")) { ask = Ask.TYPE }.padding(start = 8.dp, top = 6.dp, bottom = 2.dp),
@@ -714,8 +727,9 @@ private fun Pulse(bpm: Int?) {
 /** Wert mit Minus und Plus links und rechts, weit genug auseinander zum blinden Treffen. Ein Tipp auf den Wert öffnet das Ziffernfeld. */
 @Composable
 private fun Stepper(value: String, unit: String, name: String, modifier: Modifier, onType: () -> Unit, onStep: (Boolean) -> Unit) {
-    val tight = value.length > 5 || LocalConfiguration.current.screenWidthDp < 205
-    Row(modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+    val small = LocalConfiguration.current.screenWidthDp < 200
+    val tight = value.length > 4 || LocalConfiguration.current.screenWidthDp < 205
+    Row(modifier.fillMaxWidth().padding(horizontal = if (small) 7.dp else 11.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         StepButton(Icons.Filled.Remove, tr("$name verringern", "Decrease $name")) { onStep(false) }
         Row(
             Modifier.weight(1f).padding(horizontal = 3.dp).heightIn(max = BUTTON).fillMaxHeight().clip(CircleShape)
@@ -804,46 +818,50 @@ private fun RestScreen(rest: WatchRest, now: Long, bpm: Int?, next: String?, onE
 }
 
 @Composable
-private fun ExercisesPage(workout: WatchWorkout, current: WatchExercise?, onSelect: (WatchExercise) -> Unit) = WatchList {
+private fun ExercisesPage(workout: WatchWorkout, current: WatchExercise?, adding: WatchExercise?, onAdd: (WatchExercise) -> Unit, onSelect: (WatchExercise) -> Unit) = WatchList {
     item { ListHeader { Text(tr("Übungen", "Exercises")) } }
     items(workout.exercises, key = { it.id }) { e ->
         val done = e.sets.count { it.done }
         val complete = !WatchFlow.isOpen(e)
-        Button(
-            onClick = { onSelect(e) },
-            modifier = Modifier.fillMaxWidth(),
-            colors = if (e.id == current?.id && !complete) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
-            secondaryLabel = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (complete) Icon(Icons.Filled.Check, tr("Erledigt", "Done"), Modifier.padding(end = 4.dp).size(16.dp), tint = MaterialTheme.colorScheme.tertiary)
-                    Text(e.cardio?.let(::cardioLine) ?: tr("$done von ${e.sets.size} Sätzen", "$done of ${e.sets.size} sets"))
-                }
-            },
-            label = { Text(e.name, maxLines = 4, overflow = TextOverflow.Ellipsis) },
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Button(
+                onClick = { onSelect(e) },
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 11.dp, vertical = 6.dp),
+                colors = if (e.id == current?.id && !complete) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
+                secondaryLabel = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (complete) Icon(Icons.Filled.Check, tr("Erledigt", "Done"), Modifier.padding(end = 4.dp).size(16.dp), tint = MaterialTheme.colorScheme.tertiary)
+                        Text(e.cardio?.let(::cardioLine) ?: tr("$done/${e.sets.size} Sätze", "$done/${e.sets.size} sets"))
+                    }
+                },
+                label = { Text(e.name, maxLines = 4, overflow = TextOverflow.Ellipsis) },
+            )
+            // Ein Satz mehr mit einem Tipp; ist er schon offen, bricht derselbe Knopf ab.
+            if (e.cardio == null) FilledTonalIconButton({ onAdd(e) }, Modifier.size(width = 40.dp, height = BUTTON)) {
+                if (e.id == adding?.id) Icon(Icons.Filled.Close, tr("Neuen Satz verwerfen: ${e.name}", "Discard new set: ${e.name}"))
+                else Icon(Icons.Filled.Add, tr("Satz hinzufügen: ${e.name}", "Add set: ${e.name}"))
+            }
+        }
     }
 }
 
-/** Sätze einer Übung. Erledigte lassen sich antippen und ändern, weitere hinzufügen. [adding]: neuer Satz in Arbeit. */
+/** Sätze einer Übung. Erledigte lassen sich antippen und ändern, weitere hinzufügen. */
 @Composable
 private fun ExerciseSets(
     state: WatchState,
     workout: WatchWorkout,
     exercise: WatchExercise,
-    adding: WatchSet?,
     bpm: Int?,
     changed: MutableMap<Long, Pair<Double, Double>>,
     onBack: () -> Unit,
     onAdd: () -> Unit,
-    onCancelAdd: () -> Unit,
-    onLog: (WatchSet, SetType, Double, Int, Int?) -> Unit,
     onNext: () -> Unit,
     onEdit: (WatchSet, SetType, Double, Int, Int?) -> Unit,
 ) {
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
     val set = editing?.let(exercise::set)?.takeIf { it.done }
-    BackHandler { if (adding != null) onCancelAdd() else if (set != null) editing = null else onBack() }
-    if (adding != null) return SetInput(state, workout, exercise, adding, bpm, changed, onLog)
+    BackHandler { if (set != null) editing = null else onBack() }
     if (set != null) {
         SetInput(state, workout, exercise, set, bpm, changed) { s, type, weight, reps, rir ->
             editing = null
@@ -919,7 +937,7 @@ private fun LockerPad(initial: String, onDone: (String?) -> Unit) {
     var text by rememberSaveable { mutableStateOf(initial) }
     BackHandler { onDone(null) }
     FixedScreen(showTime = false) {
-        Column(Modifier.fillMaxSize().padding(top = 14.dp, bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().padding(top = 14.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text.ifEmpty { tr("Spindnummer?", "Locker number?") }, maxLines = 1,
                 style = if (text.isEmpty()) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleLarge,
@@ -936,7 +954,7 @@ private fun LockerPad(initial: String, onDone: (String?) -> Unit) {
                                 // Etwas zur Mitte gerückt, sonst schneidet der runde Rand den Knopf an.
                                 if (text.isEmpty()) TextButton(done, Modifier.width(42.dp).fillMaxHeight()) {
                                     Text(tr("Ohne", "None"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1)
-                                } else TextButton(done, Modifier.size(38.dp), colors = TextButtonDefaults.filledTextButtonColors()) {
+                                } else TextButton(done, Modifier.size(36.dp), colors = TextButtonDefaults.filledTextButtonColors()) {
                                     Icon(Icons.Filled.Check, "OK", Modifier.size(22.dp))
                                 }
                             }
@@ -949,7 +967,8 @@ private fun LockerPad(initial: String, onDone: (String?) -> Unit) {
     }
 }
 
-private val KEY_WIDTH = 54.dp
+/** Schmal genug, dass der runde Rand den OK-Knopf unten rechts nicht anschneidet. */
+private val KEY_WIDTH = 50.dp
 
 /** Ziffernfeld für Gewicht und Wiederholungen. [current] steht da, bis die erste Taste kommt. [onDone] bekommt null, wenn nichts eingetippt wurde. */
 @Composable
@@ -957,7 +976,7 @@ private fun NumberPad(current: String, decimal: Boolean, onDone: (String?) -> Un
     var text by rememberSaveable { mutableStateOf("") }
     BackHandler { onDone(null) }
     FixedScreen(showTime = false) {
-        Column(Modifier.fillMaxSize().padding(top = 14.dp, bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().padding(top = 14.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             // Beim Gewicht belegt das Komma den Platz der Löschtaste, sie sitzt dann hinter der Zahl.
             val erase = decimal && text.isNotEmpty()
             Row(
@@ -977,7 +996,7 @@ private fun NumberPad(current: String, decimal: Boolean, onDone: (String?) -> Un
                         when (key) {
                             '<' -> TextButton({ text = text.dropLast(1) }, size, enabled = text.isNotEmpty()) { Icon(Icons.AutoMirrored.Filled.Backspace, tr("Löschen", "Delete"), Modifier.size(20.dp)) }
                             '>' -> Box(size, contentAlignment = Alignment.CenterStart) {
-                                TextButton({ onDone(text.ifEmpty { null }) }, Modifier.size(38.dp), colors = TextButtonDefaults.filledTextButtonColors()) { Icon(Icons.Filled.Check, "OK", Modifier.size(22.dp)) }
+                                TextButton({ onDone(text.ifEmpty { null }) }, Modifier.size(36.dp), colors = TextButtonDefaults.filledTextButtonColors()) { Icon(Icons.Filled.Check, "OK", Modifier.size(22.dp)) }
                             }
                             else -> TextButton({ text = WatchFlow.typed(text, key, decimal) }, size) { Text(key.toString().localComma(), style = MaterialTheme.typography.titleLarge) }
                         }

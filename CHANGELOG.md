@@ -14,6 +14,9 @@ Behoben:
 - **„Warum?“ beim Coach:** Er erklärt jetzt, ab welchem Tag Wägungen zählen, warum ältere aus dem Diagramm nicht zählen und wann er frühestens auswerten kann.
 - Eine in den Einstellungen geänderte Standardpause gilt sofort, auch im laufenden Training.
 - Ernährung: Tag kopieren, Vorlage eintragen und Rückgängig werden ganz oder gar nicht gespeichert.
+- **Uhr:** Während „Neuer Satz“ offen ist, lassen sich die anderen Seiten und Übungen wieder erreichen.
+- **Uhr:** Einen Satz fügst du jetzt mit einem Tipp auf das Plus neben der Übung hinzu, nach dem letzten Satz auch direkt bei „Alles erledigt“.
+- **Uhr:** Der runde Rand schneidet den OK-Knopf im Ziffernfeld nicht mehr an, zwischen den Knöpfen der Satzseite ist mehr Abstand.
 - Die Spindnummer kann ein beendetes Training nicht mehr versehentlich wieder öffnen.
 - Verlauf und Tausch-Auswahl zeigen beim schnellen Wechsel nicht mehr die vorher gewählte Übung.
 
