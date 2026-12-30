@@ -1221,5 +1221,6 @@ Eigene Durchsicht des Codes, Einzelheiten im CHANGELOG.
 - `WorkoutViewModel`: Vorschlag und Zieldauer werden je Session-Übung und tatsächlicher Übung einmal geladen, auch wenn es keinen gibt. Rekorde rechnen nur neu, wenn sich abgehakte Sätze ändern.
 - `RestTimerService`: `AlarmManager` statt `Handler.postDelayed`, wie auf der Uhr.
 - Rechenarbeit von Übungsliste, Fortschritt, Körperanalyse und Tausch-Auswahl läuft auf `Dispatchers.Default`. Im Browser gibt es nur einen Thread, dort bringt das nichts.
+- Coach: Wägungen vor Zielbeginn + 7 Tage bleiben außen vor (sie gehören zu anderem Essen), `MissingData` liefert dafür Startdatum, Anzahl und frühesten Auswertungstag.
 - `NutritionDao`: Sammel-Einträge und Vorlagen in einer Transaktion. Kein neues Datenbankschema.
 - Offen: Pausenende nicht auf einem echten Handy geprüft. Im tiefen Ruhezustand (Handy liegt lange still) darf Android den Wecker verzögern.

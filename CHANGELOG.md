@@ -11,6 +11,7 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 Behoben:
 - **Gewichtsvorschlag nach Übungstausch:** Nach einem Neustart der App bekam die getauschte Übung den Vorschlag der ursprünglich geplanten. Jetzt zählt immer der Verlauf der Übung, die du wirklich machst.
 - **Pausenende bei dunklem Bildschirm (Android):** Vibration und Benachrichtigung konnten zu spät kommen, weil das Handy schlief. Ein Wecker weckt es jetzt rechtzeitig.
+- **„Warum?“ beim Coach:** Er erklärt jetzt, ab welchem Tag Wägungen zählen, warum ältere aus dem Diagramm nicht zählen und wann er frühestens auswerten kann.
 - Eine in den Einstellungen geänderte Standardpause gilt sofort, auch im laufenden Training.
 - Ernährung: Tag kopieren, Vorlage eintragen und Rückgängig werden ganz oder gar nicht gespeichert.
 - Die Spindnummer kann ein beendetes Training nicht mehr versehentlich wieder öffnen.

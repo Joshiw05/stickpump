@@ -9,8 +9,11 @@ import de.gymtracker.core.health.BodyFatOutliers
 import de.gymtracker.core.health.ChangeStatus
 import de.gymtracker.core.health.PhaseType
 import de.gymtracker.core.health.StrengthSet
+import de.gymtracker.core.time.LocalizedDate
 import kotlin.math.abs
 import kotlin.math.roundToLong
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.format
 
 /** Alles, was Floribär für den Wochen-Check-in braucht. Tage sind Epoch-Tage in der Zeitzone des Geräts. */
 data class CoachInput(
@@ -138,7 +141,11 @@ object NutritionCoach {
                 return@buildList
             }
             if (m.needsWeights) {
-                add(tr("Gewogen: ${m.weighDays} Tage über ${m.spanDays} Tage verteilt. Ich brauche mindestens ${NeedEstimator.MIN_WEIGH_DAYS} über ${NeedEstimator.MIN_SPAN_DAYS} Tage.", "Weighed: ${m.weighDays} days spread over ${m.spanDays} days. I need at least ${NeedEstimator.MIN_WEIGH_DAYS} over ${NeedEstimator.MIN_SPAN_DAYS} days."))
+                if (m.ignoredWeighDays > 0) {
+                    val from = LocalDate.fromEpochDays(m.countsFromDay).format(LocalizedDate.dayMonthShort)
+                    add(tr("Wägungen zählen erst ab dem $from, eine Woche nach dem Start deines Ziels. Die ${m.ignoredWeighDays} davor gehören zu deinem früheren Essen und würden den Bedarf verfälschen.", "Weigh-ins only count from $from, one week after your goal started. The ${m.ignoredWeighDays} before that belong to how you ate earlier and would distort your need."))
+                }
+                add(tr("Bisher zählen ${m.weighDays} von ${NeedEstimator.MIN_WEIGH_DAYS} nötigen Wiegetagen, verteilt über mindestens ${NeedEstimator.MIN_SPAN_DAYS} Tage. Auswerten kann ich frühestens ${inDays(m.weightsReadyInDays)}.", "So far ${m.weighDays} of ${NeedEstimator.MIN_WEIGH_DAYS} required weigh-in days count, spread over at least ${NeedEstimator.MIN_SPAN_DAYS} days. I can evaluate ${inDays(m.weightsReadyInDays)} at the earliest."))
             }
             if (m.needsLogging) {
                 add(tr("Vollständig protokolliert: ${(m.loggedShare * 100).toInt()} % der Tage. Ich brauche mindestens ${(NeedEstimator.MIN_LOGGED_SHARE * 100).toInt()} %.", "Fully logged: ${(m.loggedShare * 100).toInt()} % of days. I need at least ${(NeedEstimator.MIN_LOGGED_SHARE * 100).toInt()} %."))
@@ -165,7 +172,7 @@ object NutritionCoach {
         return tr("dein Gewicht $dir im Trend um ${decimal(kg, 2)} kg (${num(abs(e.trendPercentPerWeek))} %) pro Woche.", "your weight $dir on trend by ${decimal(kg, 2)} kg (${num(abs(e.trendPercentPerWeek))} %) per week.")
     }
 
-    private fun inDays(n: Int) = if (n == 1) tr("morgen", "tomorrow") else tr("in $n Tagen", "in $n days")
+    private fun inDays(n: Int) = if (n == 0) tr("heute", "today") else if (n == 1) tr("morgen", "tomorrow") else tr("in $n Tagen", "in $n days")
     private fun num(v: Double) = decimal(v, 1)
 
     // Bewusst ohne String.format/Locale, damit das Paket frei von java.* bleibt (spätere iOS-Variante).
