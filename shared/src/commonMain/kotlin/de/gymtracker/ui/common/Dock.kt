@@ -66,6 +66,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -326,14 +328,14 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
                     selected = i == (dock.target ?: selected),
                     onClick = { if (i == selected) onSelect(i) else dock.open(i, selected, onSelect) },
                     icon = {
-                        Box(Modifier.onGloballyPositioned { icons[i] = it.boundsInRoot().center }) {
+                        Box(
+                            Modifier.onGloballyPositioned { icons[i] = it.boundsInRoot().center }
+                                .semantics { contentDescription = tab.label },
+                        ) {
                             if (tab.badge) BadgedBox(badge = { Badge() }) { tab.icon() } else tab.icon()
                         }
                     },
-                    label = { Text(tab.label, maxLines = 1) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedTextColor = scheme.onSurface, indicatorColor = Color.Transparent,
-                    ),
+                    colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
                 )
             }
         }

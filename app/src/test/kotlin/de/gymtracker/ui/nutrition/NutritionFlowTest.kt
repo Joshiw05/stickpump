@@ -133,12 +133,12 @@ class NutritionFlowTest {
             rule.onNodeWithContentDescription(AppPart.NUTRITION.switchLabel).performClick()
             waitFor("kcal übrig")
 
-            tap("Coach")
+            rule.onNodeWithContentDescription("Coach").performClick()
             waitFor("Nächster Check-in")
             scenario.shot("coach")
 
             // Mehr in der Ernährung: Einstellungen mit der Gruppe "Ernährung".
-            tap("Mehr")
+            rule.onNodeWithContentDescription("Mehr").performClick()
             waitFor("Eigene Lebensmittel")
             waitFor("Abnehmen · 181 cm")
             scenario.shot("einstellungen")
@@ -176,14 +176,14 @@ class NutritionFlowTest {
             // Zurück geht erst zu "Heute", dann ins Workout.
             scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             waitFor("Eigene Lebensmittel")
-            tap("Heute")
+            rule.onNodeWithContentDescription("Heute").performClick()
             waitFor("kcal übrig")
             scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             waitFor("Training starten")
             rule.waitUntil(5_000) { rule.onAllNodesWithText("kcal übrig").fetchSemanticsNodes().isEmpty() }
 
             // Mehr im Workout: Übungen und die Gruppe "Training", kein Kalender und keine Körperdaten mehr.
-            tap("Mehr")
+            rule.onNodeWithContentDescription("Mehr").performClick()
             waitFor("Training und Timer")
             waitFor("Übungen")
             assertTrue(rule.onAllNodesWithText("Kalender").fetchSemanticsNodes().isEmpty())
