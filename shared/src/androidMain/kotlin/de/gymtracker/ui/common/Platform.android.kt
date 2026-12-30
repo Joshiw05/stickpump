@@ -20,8 +20,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
+import de.gymtracker.shared.R
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import java.io.ByteArrayOutputStream
@@ -181,4 +184,10 @@ actual fun WorkoutScreenEffects() {
         view.keepScreenOn = true
         onDispose { view.keepScreenOn = false }
     }
+}
+
+@Composable
+actual fun DialogMotion() {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window ?: return
+    SideEffect { window.setWindowAnimations(R.style.StickDialogMotion) }
 }

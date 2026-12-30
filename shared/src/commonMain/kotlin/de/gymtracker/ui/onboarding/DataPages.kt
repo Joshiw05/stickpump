@@ -10,11 +10,11 @@ import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material3.Button
+import de.gymtracker.ui.common.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import de.gymtracker.ui.common.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -108,7 +108,7 @@ internal fun BackupPage(backup: AutoBackupViewModel = appViewModel()) {
     )
     if (ui is AutoBackupUi.Working) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     (ui as? AutoBackupUi.Message)?.let { m ->
-        androidx.compose.material3.AlertDialog(
+        de.gymtracker.ui.common.AlertDialog(
             onDismissRequest = backup::dismiss,
             title = { Text(m.title) },
             text = { Text(m.text) },
@@ -151,7 +151,7 @@ internal fun RestorePage(backup: AutoBackupViewModel = appViewModel()) {
     )
     if (busy) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     when (val s = ui) {
-        is AutoBackupUi.LatestFound -> androidx.compose.material3.AlertDialog(
+        is AutoBackupUi.LatestFound -> de.gymtracker.ui.common.AlertDialog(
             onDismissRequest = backup::dismiss,
             title = { Text(tr("Sicherung gefunden", "Backup found")) },
             text = {
@@ -163,13 +163,13 @@ internal fun RestorePage(backup: AutoBackupViewModel = appViewModel()) {
             confirmButton = { TextButton(onClick = { backup.restoreLatest(s) }) { Text(tr("Wiederherstellen", "Restore")) } },
             dismissButton = { TextButton(onClick = backup::dismiss) { Text(tr("Abbrechen", "Cancel")) } },
         )
-        is AutoBackupUi.Message -> androidx.compose.material3.AlertDialog(
+        is AutoBackupUi.Message -> de.gymtracker.ui.common.AlertDialog(
             onDismissRequest = backup::dismiss,
             title = { Text(s.title) },
             text = { Text(s.text) },
             confirmButton = { TextButton(onClick = backup::dismiss) { Text("OK") } },
         )
-        is AutoBackupUi.Restored -> androidx.compose.material3.AlertDialog(
+        is AutoBackupUi.Restored -> de.gymtracker.ui.common.AlertDialog(
             onDismissRequest = backup::restartApp,
             title = { Text(tr("Wiederhergestellt", "Restored")) },
             text = { Text(s.text) },
@@ -203,7 +203,7 @@ internal fun RestoreFilePage(viewModel: SettingsViewModel = appViewModel()) {
     }
     when (val s = state) {
         is BackupUi.Failed -> MessageDialog(tr("Hat nicht geklappt", "That did not work"), s.message, viewModel::dismissBackupMessage)
-        is BackupUi.Restored -> androidx.compose.material3.AlertDialog(
+        is BackupUi.Restored -> de.gymtracker.ui.common.AlertDialog(
             onDismissRequest = viewModel::restartApp,
             title = { Text(tr("Wiederhergestellt", "Restored")) },
             text = { Text(s.message) },

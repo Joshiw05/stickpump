@@ -34,10 +34,10 @@ import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.PhotoCamera
 import de.gymtracker.ui.common.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import de.gymtracker.ui.common.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import de.gymtracker.ui.common.TextButton
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.composable
 import androidx.compose.runtime.collectAsState

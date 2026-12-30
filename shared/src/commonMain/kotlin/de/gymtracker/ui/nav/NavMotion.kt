@@ -2,15 +2,13 @@ package de.gymtracker.ui.nav
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import de.gymtracker.ui.common.StickMotion
 
 /**
  * Bildschirmübergänge nach Material Motion:
@@ -18,7 +16,6 @@ import androidx.compose.animation.slideOutHorizontally
  * - in die Tiefe (Detail, Editor) "Shared axis X" (kurzer Versatz nach links plus Überblendung), zurück spiegelbildlich.
  */
 internal object NavMotion {
-    private const val DURATION = 280
     private const val OUT = 60
     private val roots = TopLevelDestination.entries.map { it.route }
 
@@ -30,27 +27,27 @@ internal object NavMotion {
     }
 
     private fun tabIn(side: Int): EnterTransition =
-        slideInHorizontally(spring(dampingRatio = 0.7f, stiffness = 1400f)) { w -> side * w / 6 } +
-            scaleIn(spring(dampingRatio = 0.7f, stiffness = 1400f), initialScale = 0.97f) + fadeIn(tween(OUT))
+        if (StickMotion.reduced) EnterTransition.None else slideInHorizontally(spring(dampingRatio = 0.7f, stiffness = 1400f)) { w -> side * w / 6 } +
+            scaleIn(spring(dampingRatio = 0.7f, stiffness = 1400f), initialScale = 0.97f) + fadeIn(StickMotion.ease(OUT))
 
     private fun tabOut(side: Int): ExitTransition =
-        slideOutHorizontally(tween(OUT * 2, easing = FastOutSlowInEasing)) { w -> -side * w / 10 } + fadeOut(tween(OUT))
+        slideOutHorizontally(StickMotion.ease(OUT * 2)) { w -> -side * w / 10 } + fadeOut(StickMotion.ease(OUT))
 
     private fun axis(forward: Boolean): EnterTransition =
-        slideInHorizontally(tween(DURATION, easing = FastOutSlowInEasing)) { w -> (if (forward) 1 else -1) * w / 10 } +
-            fadeIn(tween(DURATION, easing = LinearOutSlowInEasing))
+        slideInHorizontally(StickMotion.ease(StickMotion.SCREEN_IN_MS)) { w -> (if (forward) 1 else -1) * w / 10 } +
+            fadeIn(StickMotion.ease(StickMotion.SCREEN_IN_MS))
 
     private fun axisOut(forward: Boolean): ExitTransition =
-        slideOutHorizontally(tween(DURATION, easing = FastOutSlowInEasing)) { w -> (if (forward) -1 else 1) * w / 10 } +
-            fadeOut(tween(DURATION / 2, easing = FastOutSlowInEasing))
+        slideOutHorizontally(StickMotion.ease(StickMotion.SCREEN_OUT_MS)) { w -> (if (forward) -1 else 1) * w / 10 } +
+            fadeOut(StickMotion.ease(StickMotion.SCREEN_OUT_MS))
 
     /** Dashboard-Kachel <-> Ziel-Screen: die Bewegung kommt vom Kachel-Zoom, die Screens blenden nur über. */
     private val zoomTargets = setOf(TopLevelDestination.CALENDAR.route, "body")
     private fun isZoom(a: String?, b: String?) =
         (a == TopLevelDestination.TODAY.route && b in zoomTargets) || (b == TopLevelDestination.TODAY.route && a in zoomTargets)
 
-    private fun zoomIn(): EnterTransition = fadeIn(tween(220, easing = LinearOutSlowInEasing))
-    private fun zoomOut(): ExitTransition = fadeOut(tween(300, easing = FastOutSlowInEasing))
+    private fun zoomIn(): EnterTransition = fadeIn(StickMotion.ease(StickMotion.SCREEN_IN_MS))
+    private fun zoomOut(): ExitTransition = fadeOut(StickMotion.ease(StickMotion.SCREEN_OUT_MS))
 
     private fun enter(tabs: List<String>, from: String?, to: String?, forward: Boolean): EnterTransition =
         if (isZoom(from, to)) zoomIn() else tabSide(tabs, from, to)?.let(::tabIn) ?: axis(forward)

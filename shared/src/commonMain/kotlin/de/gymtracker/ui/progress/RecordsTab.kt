@@ -84,7 +84,7 @@ internal fun RecordsTab(vm: ProgressViewModel) {
             de.gymtracker.ui.exercises.CategoryChip(
                 filter?.let { recordLabel(it) } ?: tr("Alle Rekorde", "All records"), active = filter != null, color = colors.rirYellow, onClick = { menu = true },
             )
-            androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            de.gymtracker.ui.common.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 androidx.compose.material3.DropdownMenuItem(text = { Text(tr("Alle Rekorde", "All records")) }, onClick = { filter = null; menu = false })
                 RecordType.entries.forEach { t ->
                     androidx.compose.material3.DropdownMenuItem(text = { Text(recordLabel(t)) }, onClick = { filter = t; menu = false })

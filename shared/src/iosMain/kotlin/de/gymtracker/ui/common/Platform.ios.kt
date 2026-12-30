@@ -221,3 +221,7 @@ actual fun WorkoutScreenEffects() {
         onDispose { UIApplication.sharedApplication.idleTimerDisabled = false }
     }
 }
+
+/** Compose animiert den Dialog hier selbst. */
+@Composable
+actual fun DialogMotion() = Unit

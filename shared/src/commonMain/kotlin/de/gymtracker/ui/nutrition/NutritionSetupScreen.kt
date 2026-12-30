@@ -23,12 +23,13 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import de.gymtracker.ui.common.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import de.gymtracker.ui.common.StickMotion
+import de.gymtracker.ui.common.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -169,7 +170,8 @@ fun NutritionSetupScreen(onCancel: () -> Unit, onDone: () -> Unit = {}, viewMode
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 transitionSpec = {
                     val dir = if (targetState > initialState) 1 else -1
-                    (slideInHorizontally { it * dir / 3 } + fadeIn()) togetherWith (slideOutHorizontally { -it * dir / 3 } + fadeOut())
+                    (slideInHorizontally(StickMotion.ease(StickMotion.SCREEN_IN_MS)) { it * dir / 3 } + fadeIn(StickMotion.ease(StickMotion.SCREEN_IN_MS))) togetherWith
+                        (slideOutHorizontally(StickMotion.ease(StickMotion.SCREEN_OUT_MS)) { -it * dir / 3 } + fadeOut(StickMotion.ease(StickMotion.SCREEN_OUT_MS)))
                 },
                 label = "nutrition-setup",
             ) { p ->

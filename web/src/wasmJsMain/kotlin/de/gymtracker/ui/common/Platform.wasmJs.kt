@@ -116,3 +116,7 @@ actual fun WorkoutScreenEffects() {
         onDispose { stickpump.setAwake(false) }
     }
 }
+
+/** Compose animiert den Dialog hier selbst. */
+@Composable
+actual fun DialogMotion() = Unit

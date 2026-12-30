@@ -40,7 +40,10 @@ fun AlertDialog(
     val focus = LocalFocusManager.current
     Material3AlertDialog(
         onDismissRequest = { if (imeVisible) focus.clearFocus() else onDismissRequest() },
-        confirmButton = confirmButton,
+        confirmButton = {
+            DialogMotion()
+            confirmButton()
+        },
         modifier = modifier,
         dismissButton = dismissButton,
         icon = icon,

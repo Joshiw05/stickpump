@@ -41,7 +41,7 @@ import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material3.Button
+import de.gymtracker.ui.common.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
@@ -49,7 +49,8 @@ import androidx.compose.material3.MaterialTheme
 import de.gymtracker.ui.common.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import de.gymtracker.ui.common.StickMotion
+import de.gymtracker.ui.common.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -119,7 +120,8 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = ap
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 transitionSpec = {
                     val dir = if (forward) 1 else -1
-                    (slideInHorizontally { it * dir / 3 } + fadeIn()) togetherWith (slideOutHorizontally { -it * dir / 3 } + fadeOut())
+                    (slideInHorizontally(StickMotion.ease(StickMotion.SCREEN_IN_MS)) { it * dir / 3 } + fadeIn(StickMotion.ease(StickMotion.SCREEN_IN_MS))) togetherWith
+                        (slideOutHorizontally(StickMotion.ease(StickMotion.SCREEN_OUT_MS)) { -it * dir / 3 } + fadeOut(StickMotion.ease(StickMotion.SCREEN_OUT_MS)))
                 },
                 label = "onboarding-page",
             ) { p ->

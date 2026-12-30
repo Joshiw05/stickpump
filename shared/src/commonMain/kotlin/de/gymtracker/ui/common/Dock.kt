@@ -48,6 +48,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
+import kotlin.coroutines.EmptyCoroutineContext
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -105,9 +107,14 @@ private class SteadyClock(private val base: MonotonicFrameClock) : MonotonicFram
     private companion object { const val MAX_FRAME = 34_000_000L }
 }
 
+private object NoMotion : MotionDurationScale {
+    override val scaleFactor = 0f
+}
+
 internal suspend fun steady(block: suspend CoroutineScope.() -> Unit) {
     val clock = currentCoroutineContext()[MonotonicFrameClock]
-    if (clock == null) withContext(currentCoroutineContext(), block) else withContext(SteadyClock(clock), block)
+    val still = if (StickMotion.reduced) NoMotion else EmptyCoroutineContext
+    if (clock == null) withContext(still, block) else withContext(SteadyClock(clock) + still, block)
 }
 
 /** Verbindet das Dock mit dem Bildschirm darüber: Wer ist angewählt, und wie weit ist der Bildschirm ein- oder ausgeblendet. */

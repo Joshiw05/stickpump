@@ -44,3 +44,7 @@ expect fun rememberOpenLink(): (uri: String) -> Unit
 /** Während eines Trainings: Bildschirm anlassen und einmal nach der Erlaubnis für Benachrichtigungen fragen. */
 @Composable
 expect fun WorkoutScreenEffects()
+
+/** In einem Dialogfenster aufrufen: Es öffnet und schließt aus der Mitte, siehe [StickMotion.DIALOG_IN_MS]. */
+@Composable
+expect fun DialogMotion()

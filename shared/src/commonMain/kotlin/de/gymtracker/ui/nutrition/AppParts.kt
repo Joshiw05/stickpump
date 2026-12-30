@@ -7,8 +7,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material3.FilledTonalIconButton
+import de.gymtracker.ui.common.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -48,6 +46,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import de.gymtracker.ui.common.appViewModel
+import de.gymtracker.ui.common.StickMotion
 import de.gymtracker.ui.common.steady
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -141,7 +140,7 @@ private fun AppParts(start: AppPart, viewModel: AppPartsViewModel) {
             reveal.snapTo(if (open) 0.001f else 0.999f)
             repeat(2) { withFrameNanos { } }
         }
-        steady { reveal.animateTo(if (open) 1f else 0f, tween(REVEAL_MS, easing = FastOutSlowInEasing)) }
+        steady { reveal.animateTo(if (open) 1f else 0f, StickMotion.ease(StickMotion.SCREEN_IN_MS)) }
     }
     // Benachrichtigung eines laufenden Trainings ein neuer oder ein geöffneter Plan führen immer ins Workout.
     val openWorkout by AppState.openWorkoutRequest.collectAsState()
@@ -195,8 +194,6 @@ private fun AppParts(start: AppPart, viewModel: AppPartsViewModel) {
         }
     }
 }
-
-private const val REVEAL_MS = 320
 
 /**
  * Fläche um [center] mit Wellenrand, die bei [progress] = 1 alles bedeckt. Die Wellen sind flach und laufen zum Ende hin aus.

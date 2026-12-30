@@ -51,15 +51,15 @@ import androidx.compose.material.icons.filled.WbSunny
 import de.gymtracker.LocalAppGraph
 import de.gymtracker.ui.SYSTEM_TIMER_SHORTCUT
 import de.gymtracker.ui.common.AlertDialog
-import androidx.compose.material3.Button
+import de.gymtracker.ui.common.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
+import de.gymtracker.ui.common.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import de.gymtracker.ui.common.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import de.gymtracker.ui.common.OutlinedButton
@@ -69,7 +69,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import de.gymtracker.ui.common.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -913,13 +913,13 @@ private fun SetRow(
     // Abgeschlossene Sätze bekommen eine sanft eingeblendete Markierung, der Haken federt kurz nach.
     val doneTint by androidx.compose.animation.animateColorAsState(
         if (set.isCompleted) doneGreen.copy(alpha = 0.13f) else Color.Transparent,
-        animationSpec = androidx.compose.animation.core.tween(220),
+        animationSpec = de.gymtracker.ui.common.StickMotion.ease(220),
         label = "set-done",
     )
     val checkScale = remember { androidx.compose.animation.core.Animatable(1f) }
     var wasCompleted by remember(set.id) { mutableStateOf(set.isCompleted) }
     LaunchedEffect(set.isCompleted) {
-        if (set.isCompleted && !wasCompleted) {
+        if (set.isCompleted && !wasCompleted && !de.gymtracker.ui.common.StickMotion.reduced) {
             checkScale.snapTo(0.7f)
             checkScale.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.35f, stiffness = 500f))
         }
