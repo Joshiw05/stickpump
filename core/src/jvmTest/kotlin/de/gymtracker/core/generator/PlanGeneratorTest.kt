@@ -47,6 +47,13 @@ class PlanGeneratorTest {
     private fun all(p: GeneratedPlan) = p.weeks.first().days.flatMap { it.exercises }
     private fun ids(p: GeneratedPlan) = all(p).map { seed.first { s -> s.id == it.exerciseId }.externalId }
 
+    @Test fun neverPicksAManufacturerDevice() {
+        // Nur Herstellergeräte zur Wahl: lieber nichts als ein bestimmtes Gerät.
+        val devices = gym(Equipment.MACHINE).flatMap { c -> listOf("gym80-", "hoist-", "hammer-").map { c.copy(externalId = it + c.externalId) } }
+        assertTrue(devices.isNotEmpty())
+        for (days in 2..6) assertTrue(all(PlanGenerator.generate(GeneratorInput(ProgramGoal.HYPERTROPHY, days, 90, 5), devices)).isEmpty())
+    }
+
     @Test fun splitsByDays() {
         val names = (2..6).map { d -> PlanGenerator.generate(GeneratorInput(ProgramGoal.HYPERTROPHY, d, 75, 5), fullGym).weeks.first().days.map { it.name } }
         assertEquals(listOf("Ganzkörper A", "Ganzkörper B"), names[0])
