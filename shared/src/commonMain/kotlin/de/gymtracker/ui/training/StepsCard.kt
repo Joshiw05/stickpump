@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.core.i18n.AppLocale
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.Canvas
@@ -76,7 +77,7 @@ private fun StepsData(s: StepsSummary, today: LocalDate, service: String, onOpen
             Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(thousands(s.today), style = MaterialTheme.typography.headlineMedium)
+        RollingNumber(thousands(s.today), "steps-today", style = MaterialTheme.typography.headlineMedium)
         Text(goalText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         LinearProgressIndicator(progress = { s.progress }, drawStopIndicator = {}, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).clearAndSetSemantics { })
         val max = (s.days.max().coerceAtLeast(s.goal.toLong())).toFloat()

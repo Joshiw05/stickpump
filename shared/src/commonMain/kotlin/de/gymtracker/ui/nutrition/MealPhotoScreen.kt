@@ -1,5 +1,6 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.ui.common.RollingNumber
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -260,7 +261,7 @@ private fun Result(state: MealPhotoState, onChange: () -> Unit, onRow: (PhotoRow
     val count = state.loggable.size
     AppCard(Modifier.fillMaxWidth().padding(vertical = 8.dp), animateSize = false) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("${total.kcal.roundToInt().grouped()} kcal", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            RollingNumber("${total.kcal.roundToInt().grouped()} kcal", null, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
             Text(tr("Schätzung, bitte prüfen", "Estimate, please check"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         val (p, c, f) = listOf(total.proteinG, total.carbsG, total.fatG).map { it.roundToInt() }

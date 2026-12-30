@@ -81,6 +81,9 @@ object StickMotion {
     const val SCREEN_IN_MS = 280
     const val SCREEN_OUT_MS = 195
 
+    /** Rollende Zahlen ([RollingNumber]). Bewusst länger als alles andere. */
+    const val ROLL_MS = 700
+
     /** Dauer mit dem Standard-Verlauf, ohne Bewegung bei [reduced]. */
     fun <T> ease(ms: Int, delayMs: Int = 0): FiniteAnimationSpec<T> = if (reduced) snap() else tween(ms, delayMs, EaseOut)
 

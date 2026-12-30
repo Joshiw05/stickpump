@@ -1,5 +1,6 @@
 package de.gymtracker.ui.body
 
+import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.background
@@ -147,7 +148,7 @@ private fun NoticeText(notice: BodyCompositionViewModel.Notice?, service: String
 private fun Value(label: String, value: String, change: String?, modifier: Modifier = Modifier) {
     Column(modifier) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.titleLarge)
+        RollingNumber(value, "composition-$label", style = MaterialTheme.typography.titleLarge)
         change?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.green) }
     }
 }

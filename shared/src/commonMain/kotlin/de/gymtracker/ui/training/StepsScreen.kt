@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.ui.common.dockPadding
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -159,7 +160,7 @@ private fun StepsChartCard(s: StepsSummary, today: LocalDate, service: String) {
     val max = maxOf(s.days.max(), (s.goal * 1.1).toLong()).toFloat()
     AppCard(Modifier.fillMaxWidth(), animateSize = false) {
         Text(dateText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.headlineMedium)
+        RollingNumber(value, "steps-day", style = MaterialTheme.typography.headlineMedium)
         Text(
             tr("Ziel ${thousands(s.goal.toLong())}", "Goal ${thousands(s.goal.toLong())}"),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.progress
 
+import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
@@ -204,7 +205,7 @@ private fun delta(d: Double, unit: String): String = when {
 @Composable
 private fun Stat(label: String, value: String, note: String?) {
     Column(horizontalAlignment = Alignment.Start) {
-        Text(value, style = MaterialTheme.typography.titleLarge)
+        RollingNumber(value, "progress-$label", style = MaterialTheme.typography.titleLarge)
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (note != null) Text(note.replace(tr(" zur Vorwoche", " vs. last week"), " ↔"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

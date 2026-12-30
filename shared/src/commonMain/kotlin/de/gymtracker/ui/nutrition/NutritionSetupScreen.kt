@@ -2,6 +2,7 @@
 
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.core.i18n.tr
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.BackHandler
@@ -294,7 +295,7 @@ private fun TargetPage(t: CalorieTarget?, animate: Boolean) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Floribaer(size = 170.dp, animate = animate, description = tr("Floribär freut sich auf dich", "Floribär is looking forward to you"))
         Text(tr("Dein Startziel", "Your starting target"), style = MaterialTheme.typography.titleMedium)
-        Text("${t.kcal.grouped()} kcal", style = MaterialTheme.typography.displaySmall)
+        RollingNumber("${t.kcal.grouped()} kcal", null, style = MaterialTheme.typography.displaySmall)
         Text(t.macroText(), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         t.limits.forEach { Text(it.text, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center) }
         Text(

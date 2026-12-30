@@ -1,5 +1,6 @@
 package de.gymtracker.ui.body
 
+import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.LocalAppGraph
@@ -285,7 +286,7 @@ internal fun TrendCard(
             action?.invoke()
         }
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(current ?: "–", style = MaterialTheme.typography.headlineMedium)
+            RollingNumber(current ?: "–", "trend-$title", style = MaterialTheme.typography.headlineMedium)
             change?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp))
             }
