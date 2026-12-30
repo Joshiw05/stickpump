@@ -243,7 +243,7 @@ class WatchSync(
                 settings.setRestEnabled(session.id, event.enabled)
                 if (!event.enabled) live.rest.value = null
             }
-            is WatchEvent.Locker -> workouts.updateSession(session.copy(lockerNumber = event.number?.trim()?.ifBlank { null }))
+            is WatchEvent.Locker -> workouts.setLocker(session.id, event.number)
             is WatchEvent.Finish -> if (running) {
                 live.rest.value = null
                 workouts.finish(session.id, Instant.fromEpochMilliseconds(maxOf(event.atMs, event.workout + 1)))

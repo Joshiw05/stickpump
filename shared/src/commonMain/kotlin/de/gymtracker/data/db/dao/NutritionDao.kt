@@ -18,8 +18,10 @@ data class DayKcal(val day: Long, val kcal: Double)
 @Dao
 interface NutritionDao {
     @Insert suspend fun insertEntry(entry: FoodEntryEntity): Long
+    @Insert suspend fun insertEntries(entries: List<FoodEntryEntity>): List<Long>
     @Update suspend fun updateEntry(entry: FoodEntryEntity)
     @Query("DELETE FROM food_entry WHERE id = :id") suspend fun deleteEntry(id: Long)
+    @Query("DELETE FROM food_entry WHERE id IN (:ids)") suspend fun deleteEntries(ids: List<Long>)
 
     @Query("SELECT * FROM food_entry WHERE day = :day ORDER BY meal, id")
     suspend fun entriesOn(day: Long): List<FoodEntryEntity>
@@ -44,6 +46,15 @@ interface NutritionDao {
 
     @Insert suspend fun insertTemplate(template: MealTemplateEntity): Long
     @Insert suspend fun insertTemplateItems(items: List<MealTemplateItemEntity>)
+
+    /** Vorlage und Zutaten zusammen, damit nie eine leere Vorlage übrig bleibt. */
+    @Transaction
+    suspend fun insertTemplateWithItems(template: MealTemplateEntity, items: List<MealTemplateItemEntity>): Long {
+        val id = insertTemplate(template)
+        insertTemplateItems(items.map { it.copy(templateId = id) })
+        return id
+    }
+
     @Query("DELETE FROM meal_template WHERE id = :id") suspend fun deleteTemplate(id: Long)
 
     @Insert suspend fun insertCustomFood(food: CustomFoodEntity): Long

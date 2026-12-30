@@ -6,6 +6,20 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.0.1 Beta (2026-12-31)
+
+Behoben:
+- **Gewichtsvorschlag nach Übungstausch:** Nach einem Neustart der App bekam die getauschte Übung den Vorschlag der ursprünglich geplanten. Jetzt zählt immer der Verlauf der Übung, die du wirklich machst.
+- **Pausenende bei dunklem Bildschirm (Android):** Vibration und Benachrichtigung konnten zu spät kommen, weil das Handy schlief. Ein Wecker weckt es jetzt rechtzeitig.
+- Eine in den Einstellungen geänderte Standardpause gilt sofort, auch im laufenden Training.
+- Ernährung: Tag kopieren, Vorlage eintragen und Rückgängig werden ganz oder gar nicht gespeichert.
+- Die Spindnummer kann ein beendetes Training nicht mehr versehentlich wieder öffnen.
+- Verlauf und Tausch-Auswahl zeigen beim schnellen Wechsel nicht mehr die vorher gewählte Übung.
+
+Schneller:
+- Im Training wird beim Eintippen nicht mehr bei jeder Ziffer nach Vorschlägen und Rekorden gesucht.
+- Übungssuche, Fortschritt und Körperanalyse rechnen auf Android im Hintergrund, die Fortschrittsseite lädt nur noch einmal statt dreimal.
+
 ## 6.0.0 Beta (2026-12-31)
 
 Mit dieser Version ist die Wunschliste vom Dezember 2026 umgesetzt.

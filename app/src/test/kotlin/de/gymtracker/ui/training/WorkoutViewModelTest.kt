@@ -133,7 +133,7 @@ class WorkoutViewModelTest {
         vm.setDefaultRest(150)
         assertEquals(150, settings.current.restSeconds)
         val next = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), SettingsStore(ctx), de.gymtracker.data.repo.ExerciseRepository(db.exerciseDao()), de.gymtracker.data.machines.MachineCatalog(ctx))
-        assertEquals(150, next.restSeconds.value)
+        assertEquals(150, next.appSettings.value.restSeconds)
     }
 
     @Test
@@ -256,5 +256,46 @@ class WorkoutViewModelTest {
         assertEquals(1, sum.exerciseCount)
         assertEquals(500.0, sum.tonnageKg, 1e-9)
         collector.cancel()
+    }
+
+    /** Nach einem Neustart der App muss der Vorschlag weiter zur getauschten Übung gehören, nicht zur geplanten. */
+    @Test
+    fun suggestionAfterSwapUsesHistoryOfReplacement() = runTest {
+        val planned = db.exerciseDao().insert(ExerciseEntity(name = "Kniebeuge", equipment = Equipment.BARBELL))
+        val other = db.exerciseDao().insert(ExerciseEntity(name = "Frontkniebeuge", equipment = Equipment.BARBELL))
+        val old = repo.startSession("alt", Clock.System.now().minus(86_400.seconds))
+        for ((exercise, kg) in listOf(planned to 140.0, other to 60.0)) {
+            val se = repo.addExercise(old, exercise)
+            db.sessionDao().setsOf(se).forEach { db.sessionDao().updateSet(it.copy(weightKg = kg, reps = 8, rir = 2, isCompleted = true)) }
+        }
+        repo.finish(old, Clock.System.now().minus(80_000.seconds))
+        val programs = de.gymtracker.data.repo.ProgramRepository(db)
+        val program = programs.createProgram("P", de.gymtracker.core.model.ProgramGoal.HYPERTROPHY, Clock.System.now())
+        val day = programs.getFull(program)!!.weeks.single().days.single().day.id
+        programs.addExercise(day, planned, de.gymtracker.core.model.ProgramGoal.HYPERTROPHY)
+        val session = repo.startFromDay(day, Clock.System.now())
+        val se = repo.getFull(session)!!.exercises.single().sessionExercise.id
+
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
+        val before = vm.suggestions.first { se in it }.getValue(se)
+        assertTrue(before.weightKg > 100, "geplante Übung: ${before.weightKg}")
+        vm.swap(se, other)
+        vm.suggestions.first { s -> s[se]?.weightKg?.let { it < 100 } == true }
+
+        val restarted = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), settings, de.gymtracker.data.repo.ExerciseRepository(db.exerciseDao()), de.gymtracker.data.machines.MachineCatalog(ctx))
+        val after = restarted.suggestions.first { se in it }.getValue(se)
+        assertTrue(after.weightKg < 100, "nach Neustart: ${after.weightKg}")
+        restarted.viewModelScope.coroutineContext[kotlinx.coroutines.Job]?.cancelAndJoin()
+        collector.cancel()
+    }
+
+    @Test
+    fun lockerDoesNotReopenFinishedWorkout() = runTest {
+        val id = repo.startSession("T", Clock.System.now().minus(600.seconds))
+        db.sessionDao().updateSession(repo.getFull(id)!!.session.copy(endedAt = Clock.System.now()))
+        repo.setLocker(id, " 7 ")
+        val saved = repo.getFull(id)!!.session
+        assertEquals("7", saved.lockerNumber)
+        assertNotNull(saved.endedAt)
     }
 }

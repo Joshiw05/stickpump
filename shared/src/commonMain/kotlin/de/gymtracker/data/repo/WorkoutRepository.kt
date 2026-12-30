@@ -172,6 +172,8 @@ class WorkoutRepository(
     suspend fun deleteSet(set: LoggedSetEntity) = dao.deleteSet(set)
     suspend fun deleteSessionExercise(se: SessionExerciseEntity) = dao.deleteSessionExercise(se)
     suspend fun updateSessionExercise(se: SessionExerciseEntity) = dao.updateSessionExercise(se)
+    /** Nur die Spindnummer schreiben: eine ältere Kopie der Session könnte sonst ein Training wieder öffnen. */
+    suspend fun setLocker(sessionId: Long, number: String?) = dao.setLocker(sessionId, number?.trim()?.ifBlank { null })
     suspend fun updateSession(session: WorkoutSessionEntity) = dao.updateSession(session)
 
     /**

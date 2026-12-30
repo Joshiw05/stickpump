@@ -121,7 +121,6 @@ fun WorkoutScreen(
     val full by viewModel.session.collectAsState()
     val now by viewModel.nowMs.collectAsState()
     val rest by viewModel.restTimer.collectAsState()
-    val restDefault by viewModel.restSeconds.collectAsState()
     val previous by viewModel.previous.collectAsState()
     val lastOrder by viewModel.lastOrder.collectAsState()
     val suggestions by viewModel.suggestions.collectAsState()
@@ -184,7 +183,7 @@ fun WorkoutScreen(
                 timer = rest,
                 nowMs = now,
                 onClose = onClose,
-                restDefault = restDefault,
+                restDefault = appSettings.restSeconds,
                 restEnabled = restOn,
                 onRestEnabled = viewModel::setRestEnabled,
                 onStartRest = { seconds -> viewModel.setDefaultRest(seconds); viewModel.startRest(seconds) },

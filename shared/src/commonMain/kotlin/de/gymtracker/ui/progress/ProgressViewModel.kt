@@ -10,6 +10,8 @@ import de.gymtracker.data.stats.RecordEntry
 import de.gymtracker.data.stats.StatsRepository
 import de.gymtracker.data.stats.WeekVolume
 import kotlin.time.Clock
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -38,14 +40,17 @@ class ProgressViewModel(
 
     val bodyMap get() = stats.bodyMap
 
+    private var refreshJob: Job? = null
+
     init {
-        refresh()
         // Beendete oder gelöschte Trainings ändern die Auswertung.
         viewModelScope.launch { workouts.observeHistory().drop(1).collect { refresh() } }
     }
 
+    /** Lädt alles neu; die Seite ruft das beim Öffnen auf. Rechnet abseits der Oberfläche. */
     fun refresh() {
-        viewModelScope.launch {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch(Dispatchers.Default) {
             val now = Clock.System.now()
             val zone = TimeZone.currentSystemDefault()
             weekly.value = stats.weekly(now, zone, WEEKS)

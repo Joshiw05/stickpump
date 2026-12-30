@@ -74,11 +74,11 @@ private fun Instant.localDate() = toLocalDateTime(TimeZone.currentSystemDefault(
 @Composable
 fun ProgressScreen(viewModel: ProgressViewModel = appViewModel()) {
     val secondaryWeight = LocalAppSettings.current.secondaryWeight
-    androidx.compose.runtime.LaunchedEffect(secondaryWeight) { viewModel.refresh() }
+    // Läuft bei jedem Öffnen der Seite und wenn sich die Gewichtung der Nebenmuskeln ändert.
+    LaunchedEffect(secondaryWeight) { viewModel.refresh() }
     // Tabs per Wischen wechseln (Pager) oder per Tippen auf den Reiter.
     val pager = androidx.compose.foundation.pager.rememberPagerState(pageCount = { TABS.size })
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    LaunchedEffect(Unit) { viewModel.refresh() }
     // In der iPhone-Web-App kann eine Wischgeste ohne Loslassen enden, dann bliebe die Seite halb verschoben stehen.
     LaunchedEffect(pager) {
         androidx.compose.runtime.snapshotFlow { pager.currentPageOffsetFraction }.collectLatest { offset ->

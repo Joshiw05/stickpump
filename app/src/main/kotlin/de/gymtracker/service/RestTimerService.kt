@@ -1,6 +1,7 @@
 package de.gymtracker.service
 
 import de.gymtracker.core.i18n.tr
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -13,6 +14,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import androidx.core.app.NotificationCompat
@@ -34,14 +36,13 @@ class RestTimerService : Service() {
     }
 
 
-    private val handler = Handler(Looper.getMainLooper())
     private var endAtMs = 0L
     private var title = ""
     private var text = ""
     private var startedAtMs = 0L
 
     /** Pausenende: melden und die Benachrichtigung ohne Countdown weiterzeigen (das Training läuft weiter). */
-    private val finish = Runnable {
+    private val finish = AlarmManager.OnAlarmListener {
         if (!AppState.inForeground) alert()
         endAtMs = 0L
         getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_COUNTDOWN, workoutNotification())
@@ -51,7 +52,7 @@ class RestTimerService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            handler.removeCallbacks(finish)
+            scheduleRestEnd(0L)
             stopForegroundCompat()
             stopSelf()
             return START_NOT_STICKY
@@ -68,15 +69,23 @@ class RestTimerService : Service() {
         } else {
             startForeground(NOTIFICATION_COUNTDOWN, notification)
         }
-        handler.removeCallbacks(finish)
-        if (endAtMs > 0) handler.postDelayed(finish, (endAtMs - System.currentTimeMillis()).coerceAtLeast(0))
+        scheduleRestEnd(endAtMs)
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
         running = false
-        handler.removeCallbacks(finish)
+        scheduleRestEnd(0L)
         super.onDestroy()
+    }
+
+    /** Ein Wecker statt einer Verzögerung im Code: Die steht still, solange das Handy bei dunklem Bildschirm schläft. 0 = keine Pause. */
+    private fun scheduleRestEnd(endAtMs: Long) {
+        val alarms = getSystemService(AlarmManager::class.java) ?: return
+        alarms.cancel(finish)
+        if (endAtMs <= 0) return
+        val wait = (endAtMs - System.currentTimeMillis()).coerceAtLeast(0)
+        alarms.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + wait, "Pausenende", finish, Handler(Looper.getMainLooper()))
     }
 
     private fun openApp(): PendingIntent = PendingIntent.getActivity(

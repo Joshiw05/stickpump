@@ -16,12 +16,14 @@ import de.gymtracker.data.db.entity.MachineStackEntity
 import de.gymtracker.data.db.entity.GymProfileWithStacks
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -117,11 +119,14 @@ class ExercisesViewModel(
                         (Equipment.BENCH in available || e.exercise.equipment == Equipment.MACHINE || !de.gymtracker.core.machines.MotionResolver.needsBench(catalog.motionFor(e.exercise, e.primary)))
                 } else list
             }
+            // Filtern und Gruppieren laufen bei jedem Buchstaben über den ganzen Katalog, deshalb nicht auf dem Oberflächen-Thread.
+            .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Übungen zu Grundübungen zusammengefasst; Stange, Griff, Attachment oder Maschine sind die Varianten. */
     val groups: StateFlow<List<ExerciseGroup>> = exercises
         .map { list -> group(list) }
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val variantCache = de.gymtracker.data.ConcurrentCache<Pair<Long, String>, de.gymtracker.core.catalog.ExerciseVariant>()

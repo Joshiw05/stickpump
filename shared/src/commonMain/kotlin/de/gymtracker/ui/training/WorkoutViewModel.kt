@@ -30,7 +30,9 @@ import de.gymtracker.data.repo.WorkoutRepository
 import de.gymtracker.data.settings.AppSettings
 import de.gymtracker.data.settings.SettingsStore
 import kotlin.time.Clock
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -45,6 +47,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Pausen-Vorgaben. Standard- und Aufwärmpause sind in den Einstellungen änderbar. */
 object RestDefaults {
@@ -82,7 +85,6 @@ class WorkoutViewModel(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Clock.System.now().toEpochMilliseconds())
 
-    val restSeconds = MutableStateFlow(settings.current.restSeconds)
     val appSettings: StateFlow<AppSettings> = settings.settings
 
     fun setRestEnabled(enabled: Boolean) {
@@ -113,6 +115,12 @@ class WorkoutViewModel(
     /** Frühere Arbeitssätze je Übung aus beendeten Trainings; einmal je Session geladen. */
     private val recordHistory = mutableMapOf<Long, List<RecordSet>>()
 
+    /** Abgehakte Sätze der letzten Rekordprüfung; ohne Änderung daran wird nicht neu gerechnet. */
+    private var checkedSets: Map<Long, List<RecordSet>>? = null
+
+    /** Session-Übung -> Übung, für die Vorschlag und Zieldauer schon geladen sind (auch wenn es keine gibt). */
+    private val planLoaded = mutableMapOf<Long, Long>()
+
     init {
         viewModelScope.launch {
             var lastSessionId: Long? = null
@@ -124,22 +132,22 @@ class WorkoutViewModel(
                     suggestions.value = emptyMap()
                     cardioTargets.value = emptyMap()
                     recordHistory.clear()
+                    checkedSets = null
+                    planLoaded.clear()
                     records.value = emptyMap()
                     if (full != null) closing = false
                 }
                 if (full != null) updateRecords(full)
-                val planned = full?.exercises.orEmpty()
-                    .filter { it.sessionExercise.plannedExerciseId != null && it.sessionExercise.id !in suggestions.value }
-                if (planned.isNotEmpty()) {
-                    val loaded = planned.mapNotNull { se ->
-                        progression.suggest(se.sessionExercise.plannedExerciseId!!, full?.session?.gymProfileId)
-                            ?.let { se.sessionExercise.id to it }
-                    }.toMap()
-                    suggestions.update { it + loaded }
-                }
-                full?.exercises.orEmpty().filter { it.exercise.isCardio && it.sessionExercise.id !in cardioTargets.value }.forEach { se ->
-                    val target = se.sessionExercise.plannedExerciseId?.let { repo.cardioTarget(it) }
-                    if (target != null) cardioTargets.update { it + (se.sessionExercise.id to target) }
+                // Mit der tatsächlichen Übung fragen: nach einem Tausch gilt ihr Verlauf, nicht der der geplanten Übung.
+                for (se in full?.exercises.orEmpty()) {
+                    val id = se.sessionExercise.id
+                    val exerciseId = se.sessionExercise.exerciseId
+                    val planned = se.sessionExercise.plannedExerciseId ?: continue
+                    if (planLoaded.put(id, exerciseId) == exerciseId) continue
+                    val suggestion = progression.suggest(planned, full?.session?.gymProfileId, exerciseId)
+                    suggestions.update { if (suggestion == null) it - id else it + (id to suggestion) }
+                    val minutes = if (se.exercise.isCardio) repo.cardioTarget(planned) else null
+                    cardioTargets.update { if (minutes == null) it - id else it + (id to minutes) }
                 }
                 val missing = full?.exercises.orEmpty().map { it.exercise.id }.filter { it !in previous.value }.distinct()
                 if (missing.isNotEmpty()) {
@@ -152,23 +160,30 @@ class WorkoutViewModel(
 
     /**
      * Prüft alle abgehakten Arbeitssätze dieser Session gegen die Historie. Läuft bei jeder Änderung der
-     * Session, damit das Pokal-Symbol direkt nach dem Abhaken erscheint und beim Wiederöffnen verschwindet.
+     * abgehakten Sätze, damit das Pokal-Symbol direkt nach dem Abhaken erscheint und beim Wiederöffnen verschwindet.
      */
     private suspend fun updateRecords(full: SessionFull) {
         val byExercise = full.exercises.sortedBy { it.sessionExercise.position }.groupBy { it.exercise.id }
         for (exerciseId in byExercise.keys) {
             if (exerciseId !in recordHistory) recordHistory[exerciseId] = repo.recordHistory(exerciseId)
         }
-        val found = byExercise.flatMap { (exerciseId, list) ->
-            val current = list.flatMap { se ->
+        val done = byExercise.mapValues { (exerciseId, list) ->
+            list.flatMap { se ->
                 se.sets.filter { it.isCompleted }.sortedBy { it.position }.map { set ->
                     RecordSet(set.id, exerciseId, set.completedAt ?: full.session.startedAt, set.weightKg, set.reps, set.rir, set.setType)
                 }
             }
-            if (current.isEmpty()) emptyList() else Records.feed(recordHistory[exerciseId].orEmpty() + current)
-                .filter { r -> current.any { it.id == r.setId } }
         }
-        records.value = Records.bySet(found)
+        if (done == checkedSets) return
+        checkedSets = done
+        records.value = withContext(Dispatchers.Default) {
+            Records.bySet(
+                done.flatMap { (exerciseId, current) ->
+                    if (current.isEmpty()) emptyList() else Records.feed(recordHistory[exerciseId].orEmpty() + current)
+                        .filter { r -> current.any { it.id == r.setId } }
+                },
+            )
+        }
     }
 
     /** Angezeigte Übung (Session-Übungs-ID). `null` = automatisch (erste offene), siehe [WorkoutSelection]. */
@@ -270,9 +285,14 @@ class WorkoutViewModel(
     /** Verlauf der zuletzt angefragten Übung (letzte Trainingstage). */
     val history = MutableStateFlow<List<de.gymtracker.data.repo.ExerciseDay>>(emptyList())
 
+    /** Abbrechen, sonst kann eine langsamere ältere Anfrage das Ergebnis der neuen überschreiben. */
+    private var historyJob: Job? = null
+    private var alternativesJob: Job? = null
+
     fun loadHistory(exerciseId: Long) {
         history.value = emptyList()
-        viewModelScope.launch { history.value = repo.recentDays(exerciseId) }
+        historyJob?.cancel()
+        historyJob = viewModelScope.launch { history.value = repo.recentDays(exerciseId) }
     }
 
     /**
@@ -289,7 +309,8 @@ class WorkoutViewModel(
 
     fun loadAlternatives(sessionExerciseId: Long) {
         alternatives.value = SwapOptions(null, emptyList(), loaded = false)
-        viewModelScope.launch { alternatives.value = buildSwapOptions(sessionExerciseId) }
+        alternativesJob?.cancel()
+        alternativesJob = viewModelScope.launch { alternatives.value = withContext(Dispatchers.Default) { buildSwapOptions(sessionExerciseId) } }
     }
 
     private suspend fun buildSwapOptions(sessionExerciseId: Long): SwapOptions {
@@ -332,15 +353,9 @@ class WorkoutViewModel(
     fun swap(sessionExerciseId: Long, newExerciseId: Long) {
         viewModelScope.launch {
             val old = repo.runningSessionId()?.let { repo.getFull(it) }?.exercises?.firstOrNull { it.sessionExercise.id == sessionExerciseId }
+            // Den Vorschlag der Ersatzübung lädt der Beobachter der Session; der einer schon begonnenen Übung ist erledigt.
             val target = repo.swapExercise(sessionExerciseId, newExerciseId)
-            // Vorschlag der alten Übung gilt nicht mehr, der neue wird mit der Historie der Ersatzübung berechnet.
-            suggestions.update { it - sessionExerciseId - target }
-            val full = repo.runningSessionId()?.let { repo.getFull(it) }
-            val planned = full?.exercises?.firstOrNull { it.sessionExercise.id == target }?.sessionExercise?.plannedExerciseId
-            if (planned != null) {
-                progression.suggest(planned, full.session.gymProfileId, newExerciseId)?.let { sg -> suggestions.update { it + (target to sg) } }
-            }
-            if (newExerciseId !in previous.value) previous.update { it + (newExerciseId to repo.lastPerformance(newExerciseId)) }
+            if (target != sessionExerciseId) suggestions.update { it - sessionExerciseId }
             bump(sessionExerciseId); bump(target)
             if (selectedId.value == sessionExerciseId) selectedId.value = target
             if (old != null) message.value = tr("${old.exercise.name} getauscht", "${old.exercise.name} swapped")
@@ -421,7 +436,7 @@ class WorkoutViewModel(
             // Im Supersatz automatisch zur nächsten Übung der Runde wechseln.
             after.nextExerciseId?.let { selectedId.value = it }
             when (after.step) {
-                RestStep.WORKING_REST -> if (restEnabled) startRest(restSeconds.value)
+                RestStep.WORKING_REST -> if (restEnabled) startRest(settings.current.restSeconds)
                 RestStep.SKIP -> stopRest()
                 else -> Unit
             }
@@ -458,7 +473,7 @@ class WorkoutViewModel(
     /** Spindnummer des laufenden Trainings setzen; leer löscht sie. */
     fun setLocker(value: String) {
         val s = session.value?.session ?: return
-        viewModelScope.launch { repo.updateSession(s.copy(lockerNumber = value.trim().ifBlank { null })) }
+        viewModelScope.launch { repo.setLocker(s.id, value) }
     }
 
     fun discard(onDone: () -> Unit) {
@@ -491,7 +506,6 @@ class WorkoutViewModel(
     /** Setzt die Standardpause für diese und künftige Trainings. */
     fun setDefaultRest(seconds: Int) {
         settings.setRestSeconds(seconds)
-        restSeconds.value = settings.current.restSeconds
     }
 
     private suspend fun awaitRestEnd(state: RestTimerState) {
