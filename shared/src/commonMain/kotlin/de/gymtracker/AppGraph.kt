@@ -188,6 +188,7 @@ abstract class AppGraph {
         initializer { HealthViewModel(healthSync, healthSettings, profile, healthWorkouts, platform.healthService) }
         initializer { de.gymtracker.ui.settings.WhatsNewViewModel(install, platform.appVersion) }
         initializer { SettingsViewModel(settings, backup, csv, nutrition, foods) }
+        initializer { de.gymtracker.ui.settings.TrashViewModel(db) }
         initializer { CustomFoodsViewModel(foods, foodShare, platform.appVersion) }
         initializer { de.gymtracker.ui.settings.SupportViewModel(support) }
         initializer { GymsViewModel(gyms) }

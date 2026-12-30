@@ -186,7 +186,11 @@ class WorkoutRepository(
         }
     }
 
+    /** Verwirft ein laufendes Training endgültig. */
     suspend fun discard(sessionId: Long) = dao.deleteSessionById(sessionId)
+
+    /** Löscht ein Training aus der Historie in den Papierkorb. */
+    suspend fun trash(sessionId: Long) = db.trashSession(sessionId)
 
     // Historie bearbeiten und nachtragen
 

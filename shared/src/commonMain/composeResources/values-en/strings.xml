@@ -68,7 +68,7 @@
     <string name="set_delete">Delete set</string>
     <string name="session_delete">Delete</string>
     <string name="session_delete_title">Delete workout?</string>
-    <string name="session_delete_text">The workout and all its sets will be deleted permanently.</string>
+    <string name="session_delete_text">The workout goes to the trash for 7 days.</string>
     <string name="session_summary">%1$d min · %2$s volume</string>
     <string name="rest_notification_title">Resting</string>
     <string name="rest_notification_over_text">Next set!</string>

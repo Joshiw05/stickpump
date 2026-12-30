@@ -142,7 +142,20 @@ class MigrationTest {
                 dao.deleteTemplate(id)
                 assertEquals(null, dao.template(id), "Zutaten verschwinden mit der Vorlage (Fremdschlüssel)")
             }
-            assertEquals(10, db.openHelper.readableDatabase.version)
+            assertEquals(GymDatabase.VERSION, db.openHelper.readableDatabase.version)
+        } finally {
+            db.close()
+        }
+    }
+
+    /** 10 -> 11: Papierkorb. Room prüft beim Öffnen, ob die neue Tabelle zum Schema passt. */
+    @Test
+    fun version10GetsTrashTable() {
+        OldSchema(10).create(file, exerciseName = "Kniebeuge")
+        val db = Room.databaseBuilder(ctx, GymDatabase::class.java, "migration-test.db")
+            .addMigrations(*ALL_MIGRATIONS).allowMainThreadQueries().build()
+        try {
+            runBlocking { assertEquals(emptyList(), db.trashDao().observe().first()) }
         } finally {
             db.close()
         }

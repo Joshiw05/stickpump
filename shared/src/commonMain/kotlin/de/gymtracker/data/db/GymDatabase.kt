@@ -60,6 +60,7 @@ import de.gymtracker.data.db.entity.WorkoutSessionEntity
         SessionVitalsEntity::class,
         MealTemplateEntity::class,
         MealTemplateItemEntity::class,
+        de.gymtracker.data.db.entity.TrashEntity::class,
     ],
     version = GymDatabase.VERSION,
     exportSchema = true,
@@ -73,10 +74,11 @@ abstract class GymDatabase : RoomDatabase() {
     abstract fun sessionDao(): SessionDao
     abstract fun bodyMetricDao(): BodyMetricDao
     abstract fun nutritionDao(): NutritionDao
+    abstract fun trashDao(): de.gymtracker.data.db.dao.TrashDao
 
     companion object {
         const val NAME = "gymtracker.db"
-        const val VERSION = 10
+        const val VERSION = 11
     }
 }
 

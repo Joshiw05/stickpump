@@ -6,6 +6,11 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.9.0 Beta (2026-12-30)
+
+Neu:
+- **Papierkorb:** Gelöschte Pläne und Trainings lassen sich 7 Tage lang unter „Mehr“ wiederherstellen.
+
 ## 5.8.0 Beta (2026-12-30)
 
 Neu:

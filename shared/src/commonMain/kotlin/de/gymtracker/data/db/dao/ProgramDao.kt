@@ -122,4 +122,10 @@ interface ProgramDao {
         }
         return newId
     }
+
+    @Query("SELECT COUNT(*) > 0 FROM program_day WHERE id = :id")
+    suspend fun dayExists(id: Long): Boolean
+
+    @Query("SELECT COUNT(*) > 0 FROM planned_exercise WHERE id = :id")
+    suspend fun plannedExerciseExists(id: Long): Boolean
 }

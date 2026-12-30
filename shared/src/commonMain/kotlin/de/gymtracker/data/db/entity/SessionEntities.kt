@@ -1,5 +1,7 @@
 package de.gymtracker.data.db.entity
 
+import de.gymtracker.data.db.InstantMillis
+import kotlinx.serialization.Serializable
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -23,13 +25,13 @@ import kotlin.time.Instant
     ],
     indices = [Index("programDayId"), Index("gymProfileId"), Index("startedAt")],
 )
-data class WorkoutSessionEntity(
+@Serializable data class WorkoutSessionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val programDayId: Long? = null,
     val gymProfileId: Long? = null,
     val name: String = "",
-    val startedAt: Instant,
-    val endedAt: Instant? = null,
+    @Serializable(with = InstantMillis::class) val startedAt: Instant,
+    @Serializable(with = InstantMillis::class) val endedAt: Instant? = null,
     val bodyWeightKg: Double? = null,
     val notes: String = "",
     val isBackfilled: Boolean = false,
@@ -47,7 +49,7 @@ data class WorkoutSessionEntity(
     ],
     indices = [Index("sessionId"), Index("exerciseId"), Index("plannedExerciseId")],
 )
-data class SessionExerciseEntity(
+@Serializable data class SessionExerciseEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val sessionId: Long,
     val exerciseId: Long,
@@ -70,7 +72,7 @@ data class SessionExerciseEntity(
     ],
     indices = [Index("sessionExerciseId"), Index("parentSetId")],
 )
-data class LoggedSetEntity(
+@Serializable data class LoggedSetEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val sessionExerciseId: Long,
     val position: Int,
@@ -83,7 +85,7 @@ data class LoggedSetEntity(
     val rir: Int? = null,
     val parentSetId: Long? = null,
     val isCompleted: Boolean = true,
-    val completedAt: Instant? = null,
+    @Serializable(with = InstantMillis::class) val completedAt: Instant? = null,
     val notes: String = "",
 )
 
@@ -92,7 +94,7 @@ data class LoggedSetEntity(
     tableName = "session_vitals",
     foreignKeys = [ForeignKey(WorkoutSessionEntity::class, ["id"], ["sessionId"], onDelete = ForeignKey.CASCADE)],
 )
-data class SessionVitalsEntity(
+@Serializable data class SessionVitalsEntity(
     @PrimaryKey val sessionId: Long,
     val stepSeconds: Int,
     /** Pulswerte mit Komma getrennt, 0 = Lücke. Eine Zeile je Training statt Hunderter je Messwert. */
@@ -115,14 +117,14 @@ data class SessionVitalsEntity(
     ],
     indices = [Index("sessionId"), Index("exerciseId"), Index("performedAt")],
 )
-data class CardioLogEntity(
+@Serializable data class CardioLogEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val sessionId: Long? = null,
     val exerciseId: Long? = null,
     val activity: String,
     val durationSeconds: Int,
     val distanceMeters: Double? = null,
-    val performedAt: Instant,
+    @Serializable(with = InstantMillis::class) val performedAt: Instant,
     val notes: String = "",
 )
 
@@ -145,7 +147,7 @@ data class SessionFull(
 /** Projektion für Historie/Progression: ein Arbeitssatz mit Datum. */
 data class SetHistoryRow(
     val sessionId: Long,
-    val startedAt: Instant,
+    @Serializable(with = InstantMillis::class) val startedAt: Instant,
     val weightKg: Double,
     val reps: Int,
     val rir: Int?,

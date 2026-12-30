@@ -68,7 +68,7 @@
     <string name="set_delete">Satz löschen</string>
     <string name="session_delete">Löschen</string>
     <string name="session_delete_title">Training löschen?</string>
-    <string name="session_delete_text">Das Training mit allen Sätzen wird endgültig gelöscht.</string>
+    <string name="session_delete_text">Das Training kommt für 7 Tage in den Papierkorb.</string>
     <string name="session_summary">%1$d Min. · %2$s Volumen</string>
     <string name="rest_notification_title">Pause läuft</string>
     <string name="rest_notification_over_text">Nächster Satz!</string>

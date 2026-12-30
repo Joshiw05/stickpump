@@ -1,5 +1,10 @@
 package de.gymtracker.data.db
 
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import androidx.room.TypeConverter
 import de.gymtracker.core.model.Equipment
 import kotlin.time.Instant
@@ -41,4 +46,11 @@ class Converters {
     private companion object {
         const val SEP = "\u001F"
     }
+}
+
+/** Zeitpunkte im Papierkorb als Millisekunden, wie in der Datenbank. */
+object InstantMillis : KSerializer<Instant> {
+    override val descriptor = PrimitiveSerialDescriptor("InstantMillis", PrimitiveKind.LONG)
+    override fun serialize(encoder: Encoder, value: Instant) = encoder.encodeLong(value.toEpochMilliseconds())
+    override fun deserialize(decoder: Decoder) = Instant.fromEpochMilliseconds(decoder.decodeLong())
 }

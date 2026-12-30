@@ -141,7 +141,7 @@ class SessionDetailViewModel(
 
     fun delete(onDone: () -> Unit) {
         viewModelScope.launch {
-            repo.discard(id)
+            repo.trash(id)
             onDone()
         }
     }
