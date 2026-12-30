@@ -66,6 +66,22 @@ class NeedEstimatorTest {
     }
 
     @Test
+    fun loggedShareCountsAllDaysUntilYesterdayNotOnlyBetweenWeighings() {
+        // Gewogen nur bis vor 10 Tagen, protokolliert jeden Tag.
+        val w = weights(0.0).filter { it.day in today - 14..today - 10 }
+        val m = assertIs<NeedResult.NotEnough>(run(w, intake(2500.0))).missing
+        assertEquals(1.0, m.loggedShare, 0.001)
+    }
+
+    @Test
+    fun settleDaysAreReportedAfterGoalChange() {
+        fun left(since: Long) = assertIs<NeedResult.NotEnough>(run(weights(0.0), intake(2500.0), since = since)).missing.settleDaysLeft
+        assertEquals(8, left(today))
+        assertEquals(1, left(today - 7))
+        assertEquals(0, left(today - 8))
+    }
+
+    @Test
     fun firstWeekAfterGoalChangeIsIgnored() {
         val since = today - 24
         // Wassersturz in den ersten 7 Tagen, danach stabil.

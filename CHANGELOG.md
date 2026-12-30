@@ -6,6 +6,15 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.7.3 Beta (2026-12-30)
+
+Neu:
+- **Nährwerte nach dem Scan anpassen:** Die korrigierten Werte gelten auch beim nächsten Scan.
+- **Eintrag kopieren:** auf einen anderen Tag oder eine andere Mahlzeit.
+
+Behoben:
+- **„Warum?“ beim Coach:** Der Anteil protokollierter Tage zählt jetzt alle Tage bis gestern, nicht nur die zwischen erster und letzter Wägung. In der Karenzzeit nach Start oder Zielwechsel steht statt „0 %“, wann der Stand erscheint.
+
 ## 5.7.2 Beta (2026-12-30)
 
 Behoben:

@@ -25,6 +25,7 @@ import de.gymtracker.shared.resources.*
 import de.gymtracker.core.time.LocalizedDate
 import de.gymtracker.core.time.today
 import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -46,28 +47,7 @@ fun DateTimeFields(value: LocalDateTime, onChange: (LocalDateTime) -> Unit, modi
         OutlinedButton(onClick = { showDate = true }) { Text(value.date.format(LocalizedDate.full)) }
         OutlinedButton(onClick = { showTime = true }) { Text(value.format(LocalizedDate.time)) }
     }
-    if (showDate) {
-        val state = rememberDatePickerState(
-            initialSelectedDateMillis = value.date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long) =
-                    Instant.fromEpochMilliseconds(utcTimeMillis).toLocalDateTime(TimeZone.UTC).date <= today()
-            },
-        )
-        DatePickerDialog(
-            onDismissRequest = { showDate = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let { ms ->
-                        val d = Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.UTC).date
-                        onChange(LocalDateTime(d, value.time))
-                    }
-                    showDate = false
-                }) { Text(stringResource(Res.string.ok)) }
-            },
-            dismissButton = { TextButton(onClick = { showDate = false }) { Text(stringResource(Res.string.cancel)) } },
-        ) { DatePicker(state) }
-    }
+    if (showDate) PastDatePickerDialog(value.date, onPick = { onChange(LocalDateTime(it, value.time)) }, onDismiss = { showDate = false })
     if (showTime) {
         val state = rememberTimePickerState(initialHour = value.hour, initialMinute = value.minute, is24Hour = true)
         AlertDialog(
@@ -82,4 +62,27 @@ fun DateTimeFields(value: LocalDateTime, onChange: (LocalDateTime) -> Unit, modi
             dismissButton = { TextButton(onClick = { showTime = false }) { Text(stringResource(Res.string.cancel)) } },
         )
     }
+}
+
+/** Datumsauswahl; zukünftige Tage sind nicht wählbar. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PastDatePickerDialog(date: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long) =
+                Instant.fromEpochMilliseconds(utcTimeMillis).toLocalDateTime(TimeZone.UTC).date <= today()
+        },
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                state.selectedDateMillis?.let { onPick(Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date) }
+                onDismiss()
+            }) { Text(stringResource(Res.string.ok)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
+    ) { DatePicker(state) }
 }

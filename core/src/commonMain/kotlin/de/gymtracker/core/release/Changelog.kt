@@ -30,6 +30,11 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.7.3", listOf(
+            tr("Nährwerte nach dem Barcode-Scan anpassen", "Adjust nutrition values after scanning a barcode"),
+            tr("Einträge auf einen anderen Tag oder eine andere Mahlzeit kopieren", "Copy entries to another day or meal"),
+            tr("Coach „Warum?“: richtiger Anteil protokollierter Tage und klarer Hinweis in der Karenzzeit", "Coach “Why?”: correct share of logged days and a clear note during the settling period"),
+        )),
         ReleaseNote("5.7.2", listOf(
             tr("Plangenerator: nur allgemeine Übungen, keine Geräte eines Herstellers", "Plan generator: generic exercises only, no manufacturer machines"),
             tr("3014 Brust-Crossover: Animation jetzt von vorn", "3014 chest crossover: animation now shown from the front"),

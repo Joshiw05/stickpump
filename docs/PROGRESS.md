@@ -1135,3 +1135,8 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 ## 5.7.2 Generator und 3014 (30.12.2026)
 - Plangenerator schließt Herstellergeräte (`gym80-`, `hoist-`, `hammer-`) aus.
 - 3014 als Vorderansicht: Gerät vor der Person, Stapel links. Engine zeichnet `front`-Teile mit `mirror` in der Vorderansicht auf beiden Seiten.
+
+## 5.7.3 Ernährung (30.12.2026)
+- "Warum?": Protokoll-Anteil über alle Tage bis gestern; `settleDaysLeft` erklärt die Karenz.
+- Nach dem Scan "Nährwerte anpassen": speichert ein eigenes Lebensmittel mit dem Barcode, das beim nächsten Scan Vorrang hat.
+- Tagebucheintrag "Kopieren nach …" (Tag und Mahlzeit; Einträge haben keine Uhrzeit).

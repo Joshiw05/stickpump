@@ -133,13 +133,16 @@ object NutritionCoach {
 
     private fun needsData(m: MissingData): CheckIn {
         val reasons = buildList {
+            if (m.settleDaysLeft > 0) {
+                add(tr("Nach Start oder Zielwechsel zählen die ersten ${NeedEstimator.SETTLE_DAYS} Tage nicht, weil sich dann vor allem Wasser verschiebt. Den Stand siehst du ${inDays(m.settleDaysLeft)}.", "After starting or changing your goal the first ${NeedEstimator.SETTLE_DAYS} days do not count because mostly water shifts then. You will see your progress ${inDays(m.settleDaysLeft)}."))
+                return@buildList
+            }
             if (m.needsWeights) {
                 add(tr("Gewogen: ${m.weighDays} Tage über ${m.spanDays} Tage verteilt. Ich brauche mindestens ${NeedEstimator.MIN_WEIGH_DAYS} über ${NeedEstimator.MIN_SPAN_DAYS} Tage.", "Weighed: ${m.weighDays} days spread over ${m.spanDays} days. I need at least ${NeedEstimator.MIN_WEIGH_DAYS} over ${NeedEstimator.MIN_SPAN_DAYS} days."))
             }
             if (m.needsLogging) {
                 add(tr("Vollständig protokolliert: ${(m.loggedShare * 100).toInt()} % der Tage. Ich brauche mindestens ${(NeedEstimator.MIN_LOGGED_SHARE * 100).toInt()} %.", "Fully logged: ${(m.loggedShare * 100).toInt()} % of days. I need at least ${(NeedEstimator.MIN_LOGGED_SHARE * 100).toInt()} %."))
             }
-            add(tr("Die erste Woche nach einem Zielwechsel zählt nicht, weil sich dann vor allem Wasser verschiebt.", "The first week after changing goals does not count because mostly water shifts then."))
         }
         return CheckIn(CheckInStatus.NEEDS_DATA, tr("Ich brauche noch etwas mehr Daten. Dein Ziel bleibt so lange gleich.", "I need a bit more data. Your target stays the same until then."), reasons)
     }

@@ -84,6 +84,10 @@ class NutritionRepository(
     suspend fun copyDay(from: LocalDate, to: LocalDate, meals: Set<Meal>): List<Long> =
         dao.entriesOn(from.toEpochDays()).filter { it.meal in meals }.map { dao.insertEntry(it.copy(id = 0, day = to.toEpochDays())) }
 
+    /** Kopiert einen Eintrag mit Menge und Nährwerten auf [day] und [meal]; liefert die neue ID. */
+    suspend fun copyEntry(entry: FoodEntryEntity, day: LocalDate, meal: Meal): Long =
+        dao.insertEntry(entry.copy(id = 0, day = day.toEpochDays(), meal = meal))
+
     fun observeTemplates(): Flow<List<MealTemplateWithItems>> = dao.observeTemplates()
 
     /** Speichert die [entries] einer Mahlzeit als Vorlage. Leerer Name oder keine Einträge sind ein Fehler mit Meldung. */
