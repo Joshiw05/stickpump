@@ -145,6 +145,8 @@ data class MotionSpec(
     /** Schaukelnder Sitzschlitten (nur Hoist ROC-IT). */
     val rock: Rock? = null,
     val limbMode: LimbMode = LimbMode.BOTH,
+    /** SIDE: Der ferne Arm schwingt gegengleich zum nahen (Laufen, Crosstrainer, Kraulen). */
+    val armsSwing: Boolean = false,
     /** Betroffene Gliedmaßen von [limbMode]; null = die arbeitenden (siehe [workingLimb]). */
     val modeLimb: Limb? = null,
     /** SINGLE: Ruheposition der fernen Hand (SIDE absolut, FRONT relativ zur Schulter); null = am Oberschenkel bzw. Pose A. */
@@ -450,7 +452,7 @@ object MotionEngine {
             LimbMode.SINGLE -> spec.restFoot ?: spec.farFoot ?: restFoot(spec, hip, ux, uy, feetMove)
         }
         val (farKnee, farAnkle) = farFootTarget?.let { ik(hip, it, THIGH, SHIN, KNEE_BEND) } ?: (knee to ankle)
-        val (farElbow, farHand) = when (armMode) {
+        val (farElbow, farHand) = if (spec.armsSwing) arm(handAt(1f - t)) else when (armMode) {
             LimbMode.BOTH -> elbow to hand
             LimbMode.ALTERNATING -> arm(handAt(1f - t))
             LimbMode.SINGLE -> {

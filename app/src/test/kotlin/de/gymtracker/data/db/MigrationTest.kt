@@ -160,4 +160,27 @@ class MigrationTest {
             db.close()
         }
     }
+
+    /** 11 -> 12: Cardio mit Steigung, Kalorien und Zieldauer. Vorhandene Einträge bleiben. */
+    @Test
+    fun version11KeepsCardioLogsAndGetsNewColumns() {
+        OldSchema(11).create(file, exerciseName = "Kniebeuge")
+        android.database.sqlite.SQLiteDatabase.openDatabase(file.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE).use {
+            it.execSQL("INSERT INTO workout_session (id, name, startedAt, endedAt, notes, isBackfilled) VALUES (900, 'Lauf', 1000, 2000, '', 0)")
+            it.execSQL("INSERT INTO cardio_log (sessionId, activity, durationSeconds, distanceMeters, performedAt, notes) VALUES (900, 'Laufen', 1800, 5000.0, 1000, '')")
+        }
+        val db = Room.databaseBuilder(ctx, GymDatabase::class.java, "migration-test.db")
+            .addMigrations(*ALL_MIGRATIONS).allowMainThreadQueries().build()
+        try {
+            runBlocking {
+                val log = db.sessionDao().getFull(900)!!.cardio.single()
+                assertEquals(1800, log.durationSeconds)
+                assertEquals(null, log.inclinePercent)
+                assertEquals(null, log.kcal)
+            }
+            assertEquals(GymDatabase.VERSION, db.openHelper.readableDatabase.version)
+        } finally {
+            db.close()
+        }
+    }
 }

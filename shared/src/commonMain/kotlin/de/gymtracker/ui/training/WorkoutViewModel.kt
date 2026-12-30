@@ -9,7 +9,7 @@ import de.gymtracker.core.progression.Suggestion
 import de.gymtracker.core.stats.RecordSet
 import de.gymtracker.core.stats.RecordType
 import de.gymtracker.core.stats.Records
-import de.gymtracker.core.workout.CardioMath
+import de.gymtracker.core.workout.CardioEntry
 import de.gymtracker.core.workout.RestExercise
 import de.gymtracker.core.workout.RestRules
 import de.gymtracker.core.workout.RestSet
@@ -100,6 +100,9 @@ class WorkoutViewModel(
     /** Progressionsvorschlag je Session-Übung (nur für Übungen aus einem Plan). */
     val suggestions = MutableStateFlow<Map<Long, Suggestion>>(emptyMap())
 
+    /** Zieldauer in Minuten je Session-Übung (nur Cardio aus einem Plan). */
+    val cardioTargets = MutableStateFlow<Map<Long, Int>>(emptyMap())
+
     /** Beenden/Verwerfen läuft: keine Benachrichtigung mehr zeigen, auch wenn die Session kurz noch da ist. */
     @kotlin.concurrent.Volatile
     private var closing = false
@@ -119,6 +122,7 @@ class WorkoutViewModel(
                     lastSessionId = full?.session?.id
                     previous.value = emptyMap()
                     suggestions.value = emptyMap()
+                    cardioTargets.value = emptyMap()
                     recordHistory.clear()
                     records.value = emptyMap()
                     if (full != null) closing = false
@@ -132,6 +136,10 @@ class WorkoutViewModel(
                             ?.let { se.sessionExercise.id to it }
                     }.toMap()
                     suggestions.update { it + loaded }
+                }
+                full?.exercises.orEmpty().filter { it.exercise.isCardio && it.sessionExercise.id !in cardioTargets.value }.forEach { se ->
+                    val target = se.sessionExercise.plannedExerciseId?.let { repo.cardioTarget(it) }
+                    if (target != null) cardioTargets.update { it + (se.sessionExercise.id to target) }
                 }
                 val missing = full?.exercises.orEmpty().map { it.exercise.id }.filter { it !in previous.value }.distinct()
                 if (missing.isNotEmpty()) {
@@ -289,6 +297,9 @@ class WorkoutViewModel(
         val full = repo.runningSessionId()?.let { repo.getFull(it) }
         val currentId = full?.exercises?.firstOrNull { it.sessionExercise.id == sessionExerciseId }?.exercise?.id
         val alts = repo.alternatives(sessionExerciseId, limit = 12)
+        if (alts.any { it.isCardio }) {
+            return SwapOptions(null, alts.mapNotNull { exercises.get(it.id) }.map { de.gymtracker.data.machines.MovementOption(it.exercise.name, it, emptyList()) })
+        }
         val pool = exercises.activeStrength()
         val variants = pool.associate { it.exercise.id to mv.variantOf(catalog, it) }
         fun key(e: de.gymtracker.data.db.entity.ExerciseWithMuscles) = mv.movementKey(variants.getValue(e.exercise.id), e.exercise.id)
@@ -347,7 +358,7 @@ class WorkoutViewModel(
 
     fun linkSuperset(sessionExerciseId: Long) {
         viewModelScope.launch {
-            if (!repo.linkSuperset(sessionExerciseId)) message.value = tr("Es gibt keine nächste Übung für einen Supersatz", "There is no next exercise for a superset")
+            if (!repo.linkSuperset(sessionExerciseId)) message.value = tr("Es gibt keine passende nächste Übung für einen Supersatz", "There is no suitable next exercise for a superset")
         }
     }
 
@@ -358,10 +369,10 @@ class WorkoutViewModel(
     /** "Weiter mit: X" im Supersatz (ohne Pause zwischen den Übungen). */
     val supersetHint = MutableStateFlow<String?>(null)
 
-    fun addCardio(activity: String, durationSeconds: Int, distanceMeters: Double?) {
+    fun addCardio(entry: CardioEntry) {
         viewModelScope.launch {
             val s = repo.runningSessionId() ?: return@launch
-            repo.addCardio(s, activity, durationSeconds, distanceMeters, Clock.System.now())
+            repo.addCardio(s, entry, Clock.System.now())
         }
     }
 

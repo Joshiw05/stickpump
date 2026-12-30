@@ -38,7 +38,6 @@ import de.gymtracker.shared.resources.*
 import de.gymtracker.core.model.RepType
 import de.gymtracker.core.model.Rir
 import de.gymtracker.core.model.SetType
-import de.gymtracker.core.workout.CardioMath
 import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.ui.common.LocalWeightUnit
 import de.gymtracker.ui.training.formatDate
@@ -88,8 +87,9 @@ fun SessionDetailScreen(
             items(f.cardio.sortedBy { it.performedAt }, key = { "cardio-${it.id}" }) { log ->
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(CardioMath.label(log.activity), style = MaterialTheme.typography.titleMedium)
-                        Text(CardioMath.summary(log.activity, log.durationSeconds, log.distanceMeters))
+                        Text(log.label(), style = MaterialTheme.typography.titleMedium)
+                        Text(log.summary())
+                        if (log.notes.isNotBlank()) Text(log.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

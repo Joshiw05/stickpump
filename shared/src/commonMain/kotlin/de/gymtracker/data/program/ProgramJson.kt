@@ -61,6 +61,7 @@ object ProgramJson {
         put("progressionRule", e.progressionRule)
         put("restSeconds", e.restSeconds)
         put("notes", e.notes)
+        e.cardioMinutes?.let { put("cardioMinutes", it) }
         putObjects("sets", e.sets) { s ->
             put("setType", s.setType)
             put("repsMin", s.repsMin)
@@ -120,6 +121,7 @@ object ProgramJson {
                     percentOf1Rm = s.doubleOrNull("percentOf1Rm"),
                 )
             },
+            cardioMinutes = o.intOrNull("cardioMinutes"),
         )
     }
 

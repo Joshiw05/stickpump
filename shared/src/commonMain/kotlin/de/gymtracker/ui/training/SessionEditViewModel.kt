@@ -4,7 +4,9 @@ import de.gymtracker.core.i18n.tr
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import de.gymtracker.core.workout.CardioEntry
 import de.gymtracker.data.db.entity.CardioLogEntity
+import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.LoggedSetEntity
 import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.SessionFull
@@ -67,7 +69,11 @@ class SessionEditViewModel(
 
     /** Verschiebt die Sätze einer falsch gewählten Übung auf [exerciseId]. */
     fun transferSets(se: SessionExerciseEntity, exerciseId: Long) {
-        viewModelScope.launch { lastTransfer.value = repo.transferSets(se.id, exerciseId) }
+        viewModelScope.launch {
+            val result = repo.transferSets(se.id, exerciseId)
+            lastTransfer.value = result
+            if (result == null && repo.exercise(exerciseId)?.isCardio == true) error.value = tr("Sätze lassen sich nicht auf Cardio übertragen.", "Sets cannot be moved to cardio.")
+        }
     }
 
     /** Das letzte Übertragen, solange die UI "Rückgängig" anbietet. */
@@ -81,13 +87,19 @@ class SessionEditViewModel(
 
     suspend fun exerciseName(id: Long): String = repo.exerciseName(id) ?: ""
 
+    /** Gewählte Cardioübung, zu der die UI jetzt nach Dauer und Distanz fragt. */
+    val cardioPick = MutableStateFlow<ExerciseEntity?>(null)
+
     fun addExercise(exerciseId: Long) {
-        viewModelScope.launch { repo.addEditableExercise(id, exerciseId) }
+        viewModelScope.launch {
+            val cardio = repo.exercise(exerciseId)?.takeIf { it.isCardio }
+            if (cardio != null) cardioPick.value = cardio else repo.addEditableExercise(id, exerciseId)
+        }
     }
 
-    fun addCardio(activity: String, durationSeconds: Int, distanceMeters: Double?) = withSession { s ->
+    fun addCardio(entry: CardioEntry) = withSession { s ->
         try {
-            repo.addCardio(id, activity, durationSeconds, distanceMeters, s.startedAt)
+            repo.addCardio(id, entry, s.startedAt)
         } catch (e: IllegalArgumentException) {
             error.value = e.message
         }

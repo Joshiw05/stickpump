@@ -1167,3 +1167,11 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - `ui/common/Dock.kt`: `DockState` bewegt beim Tab-Wechsel den Bildschirm selbst und erst, wenn der neue steht (`SteadyClock` hält Animationen bei langen Bildern an). Die Übergänge des NavHost ruhen dabei, sie gelten nur noch ohne Dock (Zurück-Taste, Unterseiten).
 - Grund: Dashboard und "Heute" brauchen für den Aufbau länger, als der alte Übergang dauerte.
 - Form der Auswahl um den Plus-Knopf: `core/dock/DockShape.kt`.
+
+## 5.10.0 Cardio als Übungen (30.12.2026)
+- Seed 678 Übungen (13 Cardio, `SEED_VERSION` 19). Datenbank 12: `cardio_log.inclinePercent`, `cardio_log.kcal`, `planned_exercise.cardioMinutes`.
+- Eine Cardioübung hat nie Sätze. Im Training ist sie ein Platzhalter, die Einheit steht im `cardio_log` mit `exerciseId`. Beim Beenden entfällt der Platzhalter, der Eintrag bleibt.
+- Kein Supersatz, keine Progression, kein Einfluss auf Volumen, Levels und Generator. Sätze lassen sich nicht auf Cardio übertragen.
+- Planformat bleibt Version 1 mit neuem Feld `cardioMinutes`; ältere App-Versionen lehnen Pläne mit Cardio ab ("keine Sätze").
+- Animationen: gegengleiche Beine (`LimbMode.ALTERNATING`) und Arme (`MotionSpec.armsSwing`).
+- Offen: Uhr zeigt Cardio nicht (kommt mit `feature/watch-cardio`).

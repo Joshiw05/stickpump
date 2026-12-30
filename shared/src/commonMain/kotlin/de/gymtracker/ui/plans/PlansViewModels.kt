@@ -203,6 +203,9 @@ class ProgramBuilderViewModel(
     fun updateScheme(plannedExerciseId: Long, scheme: SetScheme, superset: Int?, notes: String) =
         viewModelScope.launch { repo.updateScheme(plannedExerciseId, scheme, superset, notes) }
 
+    fun updateCardio(plannedExerciseId: Long, minutes: Int, notes: String) =
+        viewModelScope.launch { repo.updateCardio(plannedExerciseId, minutes, notes) }
+
     /** Setzt die Werte für alle Übungen des Plans oder nur der angezeigten Woche. */
     fun applySchemeToAll(scheme: SetScheme, onlyThisWeek: Boolean) = viewModelScope.launch {
         repo.applySchemeToAll(programId, if (onlyThisWeek) currentWeek()?.week?.id else null, scheme)

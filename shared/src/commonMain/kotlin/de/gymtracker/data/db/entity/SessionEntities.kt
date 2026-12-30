@@ -108,7 +108,7 @@ import kotlin.time.Instant
     }
 }
 
-/** Einfaches Cardio-Log: nur Dauer und Distanz. */
+/** Einfaches Cardio-Log: Dauer, Distanz, am Laufband Steigung, Kalorien von Hand. */
 @Entity(
     tableName = "cardio_log",
     foreignKeys = [
@@ -126,6 +126,8 @@ import kotlin.time.Instant
     val distanceMeters: Double? = null,
     @Serializable(with = InstantMillis::class) val performedAt: Instant,
     val notes: String = "",
+    val inclinePercent: Double? = null,
+    val kcal: Int? = null,
 )
 
 data class SessionExerciseWithSets(

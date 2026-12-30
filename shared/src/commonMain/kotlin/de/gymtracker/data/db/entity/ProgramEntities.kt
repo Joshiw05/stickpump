@@ -89,6 +89,8 @@ import kotlin.time.Instant
     val progressionRule: ProgressionRule = ProgressionRule.DOUBLE_PROGRESSION,
     val restSeconds: Int = 120,
     val notes: String = "",
+    /** Zieldauer einer Cardioübung. Sie hat keine geplanten Sätze. */
+    val cardioMinutes: Int? = null,
 )
 
 @Entity(

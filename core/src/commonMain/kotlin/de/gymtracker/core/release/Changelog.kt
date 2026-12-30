@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.10.0", listOf(
+            tr("Cardio als Übungen in Bibliothek, Plan und Training", "Cardio exercises in library, plan and workout"),
+            tr("Kalorien eintragen, am Laufband auch die Steigung", "Log calories, and incline on the treadmill"),
+        )),
         ReleaseNote("5.9.3", listOf(
             tr("Dock: Auswahl folgt dem Finger und fließt um das Plus", "Dock: the selection follows your finger and flows around the plus"),
             tr("Schnellere Tab-Animation, auch auf Dashboard und Heute", "Faster tab animation, now on Dashboard and Today too"),

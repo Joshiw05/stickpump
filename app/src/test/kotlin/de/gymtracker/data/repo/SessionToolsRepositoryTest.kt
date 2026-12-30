@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlin.test.assertEquals
 import de.gymtracker.core.model.Equipment
+import de.gymtracker.core.model.ExerciseCategory
 import de.gymtracker.core.model.Mechanic
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.model.MuscleRole
@@ -11,10 +12,13 @@ import de.gymtracker.core.model.ProgramGoal
 import de.gymtracker.core.model.ProgressionRule
 import de.gymtracker.core.model.SetType
 import de.gymtracker.core.program.SetScheme
+import de.gymtracker.core.workout.CardioEntry
 import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.ExerciseMuscleEntity
 import de.gymtracker.data.db.entity.LoggedSetEntity
+import de.gymtracker.ui.training.isExerciseDone
+import de.gymtracker.ui.training.loose
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -326,7 +330,7 @@ class SessionToolsRepositoryTest {
     @Test
     fun cardioOnlySessionIsSavedAndEmptyOneDiscarded() = runTest {
         val s = repo.startSession("Lauf", t0)
-        repo.addCardio(s, "Laufen", 1800, 5200.0, t0)
+        repo.addCardio(s, CardioEntry("Laufen", 1800, 5200.0), t0)
         assertEquals(FinishResult.SAVED, repo.finish(s, t0.plus(1900.seconds)))
         val full = repo.getFull(s)!!
         assertEquals(1, full.cardio.size)
@@ -337,11 +341,83 @@ class SessionToolsRepositoryTest {
         assertEquals(FinishResult.DISCARDED_EMPTY, repo.finish(empty, t0.plus(5100.seconds)))
 
         val s2 = repo.startSession("Mix", t0.plus(9000.seconds))
-        val log = repo.addCardio(s2, "Rudern", 600, null, t0)
+        val log = repo.addCardio(s2, CardioEntry("Rudern", 600), t0)
         repo.deleteCardio(repo.getFull(s2)!!.cardio.single { it.id == log })
         assertEquals(FinishResult.DISCARDED_EMPTY, repo.finish(s2, t0.plus(9100.seconds)))
-        assertFailsWithIllegal { repo.addCardio(s2, "Laufen", 0, null, t0) }
-        assertFailsWithIllegal { repo.addCardio(s2, "Laufen", 60, -1.0, t0) }
+        assertFailsWithIllegal { repo.addCardio(s2, CardioEntry("Laufen", 0), t0) }
+        assertFailsWithIllegal { repo.addCardio(s2, CardioEntry("Laufen", 60, -1.0), t0) }
+        assertFailsWithIllegal { repo.addCardio(s2, CardioEntry("Laufband", 60, inclinePercent = 41.0), t0) }
+        assertFailsWithIllegal { repo.addCardio(s2, CardioEntry("Laufband", 60, kcal = 0), t0) }
+    }
+
+    private suspend fun cardio(name: String) = db.exerciseDao().insert(
+        ExerciseEntity(name = name, equipment = Equipment.MACHINE, category = ExerciseCategory.CARDIO),
+    )
+
+    @Test
+    fun cardioExerciseHasNoSetsAndLogSurvivesFinish() = runTest {
+        val run = cardio("Laufband")
+        val s = repo.startSession("T", t0)
+        val se = repo.addExercise(s, run)
+        assertTrue(sets(se).isEmpty(), "Cardio hat keine Sätze")
+        assertEquals(false, isExerciseDone(repo.getFull(s)!!.exercises.single(), repo.getFull(s)!!.cardio))
+        repo.addCardio(s, CardioEntry("Laufband", 1200, 3000.0, 2.5, 210, run), t0)
+        val running = repo.getFull(s)!!
+        assertTrue(isExerciseDone(running.exercises.single(), running.cardio))
+        assertTrue(running.cardio.loose(running.exercises).isEmpty(), "steht schon bei der Übung")
+        repo.updateSessionExercise(running.exercises.single().sessionExercise.copy(notes = "Intervalle"))
+        assertEquals(FinishResult.SAVED, repo.finish(s, t0.plus(1300.seconds)))
+        val log = repo.getFull(s)!!.cardio.single()
+        assertEquals(listOf<Any?>(run, 2.5, 210, "Intervalle"), listOf(log.exerciseId, log.inclinePercent, log.kcal, log.notes))
+        assertEquals(1, repo.getFull(s)!!.cardio.loose(repo.getFull(s)!!.exercises).size)
+    }
+
+    @Test
+    fun swappingBetweenStrengthAndCardioAdjustsSets() = runTest {
+        val bench = exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val run = cardio("Laufband")
+        val row = cardio("Rudergerät")
+        val (s, se) = sessionWith(bench, 80.0)
+        assertNull(repo.transferSets(se, run), "Sätze passen nicht zu Cardio")
+        assertEquals(se, repo.swapExercise(se, run))
+        assertTrue(sets(se).isEmpty())
+        assertEquals(listOf(row), repo.alternatives(se).map { it.id })
+        assertEquals(se, repo.swapExercise(se, bench))
+        assertEquals(1, sets(se).size, "zurück zur Kraftübung gibt es wieder einen Satz")
+
+        repo.addExercise(s, run)
+        assertFalse(repo.linkSuperset(se), "kein Supersatz mit Cardio")
+
+        // Erledigte Sätze bleiben bei der Kraftübung, Cardio kommt dahinter.
+        db.sessionDao().updateSet(sets(se).single().copy(isCompleted = true))
+        val target = repo.swapExercise(se, row)
+        assertNotEquals(se, target)
+        assertEquals(1, sets(se).size)
+        assertTrue(sets(target).isEmpty())
+    }
+
+    @Test
+    fun plannedCardioKeepsMinutesThroughCopyExportAndStart() = runTest {
+        val run = cardio("Laufband")
+        val bench = exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
+        val program = programs.createProgram("P", ProgramGoal.HYPERTROPHY, t0)
+        val day = programs.getFull(program)!!.weeks.single().days.single().day
+        val pe = programs.addExercise(day.id, run, ProgramGoal.HYPERTROPHY)
+        programs.addExercise(day.id, bench, ProgramGoal.HYPERTROPHY)
+        programs.updateCardio(pe, 35, "locker")
+        assertEquals(1, programs.applySchemeToAll(program, null, SetScheme(4, 5, 5, 1, 60, ProgressionRule.LINEAR)), "nur die Kraftübung")
+        programs.addWeek(program, copyLast = true)
+
+        val json = de.gymtracker.data.program.ProgramJson.toJson(programs.export(program))
+        val copy = programs.getFull(programs.import(de.gymtracker.data.program.ProgramJson.fromJson(json), t0))!!
+        val planned = copy.weeks.flatMap { w -> w.days.flatMap { it.exercises } }.filter { it.exercise.id == run }
+        assertEquals(listOf<Int?>(35, 35), planned.map { it.plannedExercise.cardioMinutes })
+        assertTrue(planned.all { it.sets.isEmpty() })
+
+        val session = repo.startFromDay(day.id, t0)
+        val se = repo.getFull(session)!!.exercises.single { it.exercise.id == run }
+        assertTrue(se.sets.isEmpty())
+        assertEquals(35, repo.cardioTarget(se.sessionExercise.plannedExerciseId!!))
     }
 
     private suspend fun assertFailsWithIllegal(block: suspend () -> Unit) {

@@ -38,6 +38,8 @@ data class PlannedExerciseFile(
     val restSeconds: Int = 120,
     val notes: String = "",
     val sets: List<PlannedSetFile>,
+    /** Zieldauer einer Cardioübung; sie hat keine Sätze. */
+    val cardioMinutes: Int? = null,
 )
 
 data class PlannedSetFile(
@@ -67,7 +69,8 @@ object ProgramFileValidator {
                     val where = tr("Woche ${w + 1}, ${day.name.ifBlank { "Tag ${d + 1}" }}, Übung ${e + 1}", "Week ${w + 1}, ${day.name.ifBlank { "day ${d + 1}" }}, exercise ${e + 1}")
                     if (ex.exercise.name.isBlank()) errors += tr("$where: Übungsname fehlt", "$where: exercise name missing")
                     if (ex.restSeconds < 0 || ex.restSeconds > 3600) errors += tr("$where: Pause außerhalb 0..3600 s", "$where: rest outside 0..3600 s")
-                    if (ex.sets.isEmpty()) errors += tr("$where: keine Sätze", "$where: no sets")
+                    if (ex.cardioMinutes != null && ex.cardioMinutes !in PlanDefaults.CARDIO_MINUTES) errors += tr("$where: Cardio-Dauer außerhalb 1..600 min", "$where: cardio duration outside 1..600 min")
+                    if (ex.sets.isEmpty() && ex.cardioMinutes == null) errors += tr("$where: keine Sätze", "$where: no sets")
                     ex.sets.forEachIndexed { s, set ->
                         if (set.repsMin < 1 || set.repsMax < set.repsMin || set.repsMax > 100) {
                             errors += tr("$where, Satz ${s + 1}: Wiederholungen ungültig (${set.repsMin}-${set.repsMax})", "$where, set ${s + 1}: invalid reps (${set.repsMin}-${set.repsMax})")

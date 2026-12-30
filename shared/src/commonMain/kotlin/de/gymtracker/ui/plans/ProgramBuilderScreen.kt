@@ -1,5 +1,6 @@
 package de.gymtracker.ui.plans
 
+import de.gymtracker.ui.training.isCardio
 import de.gymtracker.core.program.dropIndex
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.snap
@@ -313,7 +314,14 @@ fun ProgramBuilderScreen(
         )
     }
     editScheme?.let { pe ->
-        SchemeDialog(
+        if (pe.exercise.isCardio) CardioTargetDialog(
+            pe = pe,
+            onDismiss = { editScheme = null },
+            onSave = { minutes, notes ->
+                viewModel.updateCardio(pe.plannedExercise.id, minutes, notes)
+                editScheme = null
+            },
+        ) else SchemeDialog(
             pe = pe,
             onDismiss = { editScheme = null },
             onSave = { scheme, superset, notes ->
@@ -495,7 +503,7 @@ private fun PlannedExerciseRow(
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Übungsmenü", "Exercise menu")) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
-                    text = { Text(tr("Sätze bearbeiten", "Edit sets")) },
+                    text = { Text(if (pe.exercise.isCardio) tr("Dauer bearbeiten", "Edit duration") else tr("Sätze bearbeiten", "Edit sets")) },
                     leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
                     onClick = { menu = false; onEdit() },
                 )
@@ -523,6 +531,7 @@ private fun PlannedExerciseRow(
 
 /** Kurze Zeile für den Plan-Editor: "2×8 · SS A", RIR und Pause nur, wenn in den Einstellungen aktiviert. */
 internal fun compactSummary(pe: PlannedExerciseWithSets, showRir: Boolean, showRest: Boolean): String {
+    pe.plannedExercise.cardioMinutes?.let { return "$it min" }
     val working = pe.sets.sortedBy { it.position }
     val first = working.firstOrNull() ?: return tr("keine Sätze", "no sets")
     val reps = if (first.repsMin == first.repsMax) "${first.repsMin}" else "${first.repsMin}–${first.repsMax}"
@@ -551,6 +560,31 @@ private fun HeaderDialog(name: String, goal: ProgramGoal, notes: String, onDismi
             }
         },
         confirmButton = { TextButton(onClick = { onSave(n, g, no) }, enabled = n.isNotBlank()) { Text(tr("Speichern", "Save")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Abbrechen", "Cancel")) } },
+    )
+}
+
+/** Zieldauer und Notiz einer Cardioübung im Plan. */
+@Composable
+private fun CardioTargetDialog(pe: PlannedExerciseWithSets, onDismiss: () -> Unit, onSave: (Int, String) -> Unit) {
+    val range = de.gymtracker.core.program.PlanDefaults.CARDIO_MINUTES
+    var text by remember { mutableStateOf((pe.plannedExercise.cardioMinutes ?: de.gymtracker.core.program.PlanDefaults.CARDIO_DEFAULT_MINUTES).toString()) }
+    var notes by remember { mutableStateOf(pe.plannedExercise.notes) }
+    val minutes = text.toIntOrNull()?.takeIf { it in range }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(pe.exercise.name) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    text, { text = it.filter(Char::isDigit) },
+                    label = { Text(tr("Dauer (Minuten)", "Duration (minutes)")) }, isError = minutes == null, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(notes, { notes = it }, label = { Text(tr("Notiz", "Note")) }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = { TextButton(onClick = { minutes?.let { onSave(it, notes) } }, enabled = minutes != null) { Text(tr("Speichern", "Save")) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Abbrechen", "Cancel")) } },
     )
 }

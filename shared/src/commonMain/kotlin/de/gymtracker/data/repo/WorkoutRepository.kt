@@ -8,6 +8,8 @@ import de.gymtracker.core.model.SetType
 import de.gymtracker.core.program.WeekdaySchedule
 import de.gymtracker.core.progression.Suggestion
 import de.gymtracker.core.watch.WorkoutVitals
+import de.gymtracker.core.workout.CardioEntry
+import de.gymtracker.core.workout.CardioMath
 import de.gymtracker.core.workout.DropSets
 import de.gymtracker.core.workout.WarmupCalculator
 import de.gymtracker.data.db.GymDatabase
@@ -129,7 +131,9 @@ class WorkoutRepository(
         sessionId
     }
 
-    /** Fügt eine Übung hinzu, inklusive eines ersten, vorbefüllten und noch offenen Satzes. */
+    private suspend fun isCardio(exerciseId: Long) = db.exerciseDao().isCardio(exerciseId) == true
+
+    /** Fügt eine Übung hinzu, inklusive eines ersten, vorbefüllten und noch offenen Satzes. Cardio hat keine Sätze. */
     suspend fun addExercise(sessionId: Long, exerciseId: Long): Long = db.withTransaction {
         val seId = dao.insertSessionExercise(
             SessionExerciseEntity(
@@ -138,7 +142,7 @@ class WorkoutRepository(
                 position = dao.maxExercisePosition(sessionId) + 1,
             ),
         )
-        addSet(seId)
+        if (!isCardio(exerciseId)) addSet(seId)
         seId
     }
 
@@ -176,6 +180,7 @@ class WorkoutRepository(
      */
     suspend fun finish(sessionId: Long, now: Instant): FinishResult = db.withTransaction {
         dao.deleteUncompletedSets(sessionId)
+        keepCardioNotes(sessionId)
         dao.deleteEmptyExercises(sessionId)
         if (dao.exerciseCount(sessionId) == 0 && dao.cardioCount(sessionId) == 0) {
             dao.deleteSessionById(sessionId)
@@ -183,6 +188,15 @@ class WorkoutRepository(
         } else {
             dao.finish(sessionId, now)
             FinishResult.SAVED
+        }
+    }
+
+    /** Der Platzhalter einer Cardioübung entfällt beim Beenden, seine Notiz zieht an die eingetragene Einheit um. */
+    private suspend fun keepCardioNotes(sessionId: Long) {
+        val full = dao.getFull(sessionId) ?: return
+        for (ex in full.exercises.filter { it.sessionExercise.notes.isNotBlank() }) {
+            val log = full.cardio.firstOrNull { it.exerciseId == ex.exercise.id && it.notes.isBlank() } ?: continue
+            dao.updateCardio(log.copy(notes = ex.sessionExercise.notes))
         }
     }
 
@@ -265,16 +279,17 @@ class WorkoutRepository(
         val mergedInto: Long?,
     )
 
-    suspend fun exerciseName(id: Long): String? = db.exerciseDao().getWithMuscles(id)?.exercise?.name
+    suspend fun exercise(id: Long): ExerciseEntity? = db.exerciseDao().getWithMuscles(id)?.exercise
+    suspend fun exerciseName(id: Long): String? = exercise(id)?.name
 
     /**
      * Verschiebt alle Sätze einer Übung auf eine andere Übung desselben Trainings (falsche Übung eingetragen).
      * Gibt es die Zielübung schon, werden die Sätze hinten angehängt, sonst ersetzt die Zielübung die alte an
-     * derselben Stelle. Die alte Übung entfällt. Gleiche Übung oder unbekannte Übung = null, keine Änderung.
+     * derselben Stelle. Die alte Übung entfällt. Gleiche Übung, unbekannte Übung oder Cardio = null, keine Änderung.
      */
     suspend fun transferSets(sessionExerciseId: Long, targetExerciseId: Long): TransferResult? = db.withTransaction {
         val src = dao.getSessionExercise(sessionExerciseId) ?: return@withTransaction null
-        if (src.exerciseId == targetExerciseId) return@withTransaction null
+        if (src.exerciseId == targetExerciseId || isCardio(targetExerciseId)) return@withTransaction null
         val sets = dao.setsOf(sessionExerciseId)
         val existing = dao.exercisesOf(src.sessionId).firstOrNull { it.exerciseId == targetExerciseId && it.id != src.id }
         if (existing == null) {
@@ -309,6 +324,7 @@ class WorkoutRepository(
      */
     suspend fun tidyEdited(sessionId: Long): Boolean = db.withTransaction {
         dao.deleteUncompletedSets(sessionId)
+        keepCardioNotes(sessionId)
         dao.deleteEmptyExercises(sessionId)
         if (dao.exerciseCount(sessionId) == 0 && dao.cardioCount(sessionId) == 0) {
             dao.deleteSessionById(sessionId)
@@ -440,6 +456,11 @@ class WorkoutRepository(
             created
         }
 
+        if (isCardio(newExerciseId)) {
+            dao.setsOf(targetId).filter { !it.isCompleted }.forEach { dao.deleteSet(it) }
+            return@withTransaction targetId
+        }
+
         val session = dao.getSession(se.sessionId)
         val suggestion = se.plannedExerciseId?.let { progression.suggest(it, session?.gymProfileId, newExerciseId) }
         val last = lastPerformance(newExerciseId)
@@ -460,9 +481,10 @@ class WorkoutRepository(
         targetId
     }
 
-    /** Ersatzübungen für den Tausch: gleicher Hauptmuskel, Equipment des Gyms der Session, ähnliche Bewegung zuerst. */
+    /** Ersatzübungen für den Tausch: gleicher Hauptmuskel, Equipment des Gyms der Session, ähnliche Bewegung zuerst. Für Cardio alle Cardioübungen. */
     suspend fun alternatives(sessionExerciseId: Long, limit: Int = 8): List<de.gymtracker.data.db.entity.ExerciseEntity> {
         val se = dao.getSessionExercise(sessionExerciseId) ?: return emptyList()
+        if (isCardio(se.exerciseId)) return db.exerciseDao().activeCardio().filter { it.id != se.exerciseId }
         val session = dao.getSession(se.sessionId)
         val gymDao = db.gymProfileDao()
         val gym = session?.gymProfileId?.let { gymDao.get(it)?.profile } ?: gymDao.getDefault()
@@ -498,6 +520,7 @@ class WorkoutRepository(
         val se = dao.getSessionExercise(sessionExerciseId) ?: return@withTransaction false
         val list = dao.exercisesOf(se.sessionId)
         val next = list.getOrNull(list.indexOfFirst { it.id == se.id } + 1) ?: return@withTransaction false
+        if (isCardio(se.exerciseId) || isCardio(next.exerciseId)) return@withTransaction false
         val group = se.supersetGroup ?: next.supersetGroup ?: ((list.mapNotNull { it.supersetGroup }.maxOrNull() ?: 0) + 1)
         list.filter { (it.supersetGroup != null && it.supersetGroup in setOf(se.supersetGroup, next.supersetGroup)) || it.id == se.id || it.id == next.id }
             .forEach { dao.updateSessionExercise(it.copy(supersetGroup = group)) }
@@ -515,13 +538,21 @@ class WorkoutRepository(
 
     // Cardio
 
-    suspend fun addCardio(sessionId: Long, activity: String, durationSeconds: Int, distanceMeters: Double?, now: Instant): Long {
-        require(durationSeconds > 0) { tr("Dauer muss größer als 0 sein", "Duration must be greater than 0") }
-        require(distanceMeters == null || distanceMeters > 0) { tr("Distanz muss größer als 0 sein", "Distance must be greater than 0") }
+    suspend fun addCardio(sessionId: Long, entry: CardioEntry, now: Instant): Long {
+        require(entry.durationSeconds > 0) { tr("Dauer muss größer als 0 sein", "Duration must be greater than 0") }
+        require(entry.distanceMeters.let { it == null || it > 0 }) { tr("Distanz muss größer als 0 sein", "Distance must be greater than 0") }
+        require(entry.inclinePercent.let { it == null || (it > 0 && it <= CardioMath.MAX_INCLINE) }) { tr("Steigung muss zwischen 0 und 40 % liegen", "Incline must be between 0 and 40 %") }
+        require(entry.kcal.let { it == null || it in 1..CardioMath.MAX_KCAL }) { tr("Kalorien müssen zwischen 1 und 10000 liegen", "Calories must be between 1 and 10000") }
         return dao.insertCardio(
-            CardioLogEntity(sessionId = sessionId, activity = activity, durationSeconds = durationSeconds, distanceMeters = distanceMeters, performedAt = now),
+            CardioLogEntity(
+                sessionId = sessionId, exerciseId = entry.exerciseId, activity = entry.activity, durationSeconds = entry.durationSeconds,
+                distanceMeters = entry.distanceMeters, inclinePercent = entry.inclinePercent, kcal = entry.kcal, performedAt = now,
+            ),
         )
     }
+
+    /** Zieldauer aus dem Plan in Minuten, null ohne Vorgabe. */
+    suspend fun cardioTarget(plannedExerciseId: Long): Int? = programDao.getPlannedExercise(plannedExerciseId)?.cardioMinutes
 
     suspend fun deleteCardio(log: CardioLogEntity) = dao.deleteCardio(log)
 

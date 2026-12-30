@@ -218,17 +218,64 @@ internal object FreeMotions {
             shapes = listOf(line(34, 5, 64, 5, 2.4), line(62, 5, 62, FLOOR, 2.2)),
         )
         // --- Cardio ---
+        val alternating = LimbMode.ALTERNATING
+        // Laufen und Gehen: Beine und Arme gegengleich, der nahe Arm schwingt gegen das nahe Bein.
+        fun runner(id: String, shapes: List<MotionShape>) = spec(
+            id, STAND, -82f, p(38, 34), p(58, 27), footA = p(61, 64), footB = p(32, 60), footMid = p(47, 59),
+            limbMode = alternating, focus = Focus.LEG, shapes = shapes,
+        ).copy(armsSwing = true)
+        val treadmill = listOf(pad(20, 69f, 80, 69f, 2.4), line(80, 68, 85, 32, 2.2), line(85, 32, 75, 34, 2.4))
+        l += runner("run", emptyList())
+        l += runner("treadmill_run", treadmill)
         l += spec(
-            "run", STAND, -84f, p(40, 35), p(56, 30), footA = p(62, 64), footB = p(32, 62), footMid = p(47, 58), farFoot = p(47, 67), elbowDir = 1,
-            focus = Focus.LEG, shapes = listOf(pad(22, 68.6f, 76, 68.6f, 1.8)),
+            "treadmill_walk", STAND, -88f, p(40, 36), p(54, 35), footA = p(57, 66), footB = p(37, 66), footMid = p(47, 63),
+            limbMode = alternating, focus = Focus.LEG, shapes = treadmill,
+        ).copy(armsSwing = true)
+        l += spec(
+            "elliptical", STAND, -88f, p(57, 28), p(67, 27), footA = p(59, 63), footB = p(35, 62), footMid = p(47, 57),
+            limbMode = alternating, focus = Focus.LEG,
+            shapes = listOf(line(28, FLOOR, 86, FLOOR, 2.4), line(74, FLOOR, 74, 24, 2.2), line(74, 24, 70, 24, 2.4), dot(74, 60, 7)),
+        ).copy(armsSwing = true)
+        l += spec(
+            "stepper", STAND, -78f, p(65, 34), p(65, 34), footA = p(49, 65), footB = p(53, 55), limbMode = alternating, focus = Focus.LEG,
+            shapes = listOf(line(36, FLOOR, 76, FLOOR, 2.4), line(72, FLOOR, 68, 28, 2.2), line(68, 34, 62, 34, 2.4)),
         )
+        l += spec(
+            "step_mill", STAND, -80f, p(64, 34), p(64, 34), footA = p(42, 66), footB = p(57, 56), footMid = p(46, 54),
+            limbMode = alternating, focus = Focus.LEG,
+            shapes = listOf(
+                line(32, 68.5f, 50, 68.5f, 2.2), line(50, 68.5f, 50, 58.5f, 2.2), line(50, 58.5f, 66, 58.5f, 2.2),
+                line(66, 58.5f, 66, 48.5f, 2.2), line(66, 48.5f, 80, 48.5f, 2.2), line(80, 48.5f, 80, FLOOR, 2.2),
+                line(58, 34, 80, 34, 2.0), line(78, 34, 78, 48, 2.0),
+            ),
+        )
+        fun rope(x: Number) = MotionShape(ShapeKind.LINK, x.toFloat(), 64f, 0f, 0f, Follow.HAND, 1.2f)
+        l += spec(
+            "jump_rope", p(46, 39), -90f, p(56, 35), p(55, 29), footA = p(47, 67), footB = p(47, 61), hipB = p(46, 33), focus = Focus.LEG,
+            shapes = listOf(rope(66), rope(30), line(30, 64, 40, 69, 1.2), line(40, 69, 56, 69, 1.2), line(56, 69, 66, 64, 1.2)),
+        )
+        l += spec(
+            "swim", p(60, 40), 180f, p(16, 38), p(50, 52), footA = p(88.5f, 38), footB = p(88.5f, 43), handMid = p(30, 58), limbMode = alternating,
+            shapes = listOf(line(4, 35, 14, 33.5f, 1.2), line(14, 33.5f, 24, 35, 1.2), line(70, 33.5f, 82, 35, 1.2), line(82, 35, 94, 33.5f, 1.2)),
+        ).copy(armsSwing = true, footAlongShin = true, modeLimb = Limb.LEG)
         l += spec(
             "carry", STAND, -90f, p(47, 37.5f), p(47, 37.5f), footA = p(56, 67), footB = p(40, 67), footMid = p(48, 61), farFoot = p(47, 67),
             focus = Focus.LEG,
         )
         l += spec(
-            "bike", p(42, 44), -62f, p(64, 33), p(64, 33), footA = p(46, 64), footB = p(58, 52), footMid = p(66, 64), focus = Focus.LEG,
+            "bike", p(42, 44), -62f, p(64, 33), p(64, 33), footA = p(46, 64), footB = p(58, 52), footMid = p(66, 64), limbMode = alternating, focus = Focus.LEG,
             shapes = listOf(pad(37, 46.5f, 46, 46.5f, 2.4), line(42, 48, 52, 62, 2.0), line(52, 62, 66, 34, 2.0), line(62, 32, 68, 32, 2.0), line(52, 62, 52, FLOOR, 2.0), line(44, FLOOR, 64, FLOOR, 2.4)),
+        )
+        l += l.single { it.id == "bike" }.let { b ->
+            b.copy(id = "fan_bike", handA = p(60, 30), handB = p(68, 32), armsSwing = true, shapes = b.shapes + listOf(line(52, 62, 72, 59, 2.0), dot(72, 59, 7)))
+        }
+        l += spec(
+            "recumbent_bike", p(28, 54), -112f, p(34, 55), p(34, 55), footA = p(53, 57), footB = p(47, 48), footMid = p(60, 48),
+            limbMode = alternating, focus = Focus.LEG,
+            shapes = listOf(
+                pad(22, 57.5f, 36, 57.5f), pad(18, 55, 11, 34), line(29, 59, 29, FLOOR, 2.2), line(18, FLOOR, 74, FLOOR, 2.4),
+                dot(62, 58, 6), line(62, 58, 72, 34, 2.0), line(72, 34, 68, 32, 2.2),
+            ),
         )
         l += spec(
             "row_erg", p(34, 60), -60f, p(62, 54), p(46, 46), footA = p(55, 64), hipB = p(22, 60), torsoB = -105f, focus = Focus.LEG,

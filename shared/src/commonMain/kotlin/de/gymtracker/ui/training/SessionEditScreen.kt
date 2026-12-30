@@ -60,7 +60,6 @@ import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.shared.resources.*
 import de.gymtracker.core.model.Rir
 import de.gymtracker.core.model.SetType
-import de.gymtracker.core.workout.CardioMath
 import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.data.db.entity.LoggedSetEntity
 
@@ -189,8 +188,8 @@ Box(Modifier.animateItem()) {
                 Card(Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(CardioMath.label(log.activity), style = MaterialTheme.typography.titleMedium)
-                            Text(CardioMath.summary(log.activity, log.durationSeconds, log.distanceMeters))
+                            Text(log.label(), style = MaterialTheme.typography.titleMedium)
+                            Text(log.summary())
                         }
                         IconButton(onClick = { viewModel.deleteCardio(log) }) { Icon(Icons.Filled.Delete, stringResource(Res.string.set_delete)) }
                     }
@@ -242,7 +241,11 @@ Box(Modifier.animateItem()) {
         )
     }
     if (showCardio) {
-        CardioDialog(onDismiss = { showCardio = false }, onSave = { a, s, m -> viewModel.addCardio(a, s, m); showCardio = false })
+        CardioDialog(onDismiss = { showCardio = false }, onSave = { viewModel.addCardio(it); showCardio = false })
+    }
+    val cardioPick by viewModel.cardioPick.collectAsState()
+    cardioPick?.let { ex ->
+        CardioDialog(onDismiss = { viewModel.cardioPick.value = null }, onSave = { viewModel.addCardio(it); viewModel.cardioPick.value = null }, exercise = ex)
     }
 }
 

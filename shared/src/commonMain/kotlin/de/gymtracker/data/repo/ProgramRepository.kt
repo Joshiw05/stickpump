@@ -7,6 +7,7 @@ import de.gymtracker.core.generator.GeneratedPlan
 import de.gymtracker.core.generator.GeneratorInput
 import de.gymtracker.core.generator.PlanGenerator
 import de.gymtracker.core.model.Equipment
+import de.gymtracker.core.model.ExerciseCategory
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.model.MuscleRole
 import de.gymtracker.core.model.ProgramGoal
@@ -138,9 +139,17 @@ class ProgramRepository(
 
     // Übungen und Satzschema
 
-    /** Fügt eine Übung mit zielabhängigem Standardschema an. */
+    /** Fügt eine Übung mit zielabhängigem Standardschema an, Cardio nur mit einer Zieldauer. */
     suspend fun addExercise(dayId: Long, exerciseId: Long, goal: ProgramGoal): Long = db.withTransaction {
         val exercise = exerciseDao.getWithMuscles(exerciseId)?.exercise ?: error("Exercise $exerciseId not found")
+        if (exercise.category == ExerciseCategory.CARDIO) {
+            return@withTransaction dao.insertPlannedExercise(
+                PlannedExerciseEntity(
+                    dayId = dayId, exerciseId = exerciseId, position = dao.maxExercisePosition(dayId) + 1,
+                    progressionRule = ProgressionRule.NONE, restSeconds = 0, cardioMinutes = PlanDefaults.CARDIO_DEFAULT_MINUTES,
+                ),
+            )
+        }
         val scheme = PlanDefaults.MANUAL
         val peId = dao.insertPlannedExercise(
             PlannedExerciseEntity(
@@ -162,9 +171,15 @@ class ProgramRepository(
     suspend fun applySchemeToAll(programId: Long, weekId: Long?, scheme: SetScheme): Int = db.withTransaction {
         val full = dao.getFull(programId) ?: return@withTransaction 0
         val targets = full.weeks.filter { weekId == null || it.week.id == weekId }
-            .flatMap { w -> w.days.flatMap { d -> d.exercises.map { it.plannedExercise } } }
+            .flatMap { w -> w.days.flatMap { d -> d.exercises.filter { it.exercise.category != ExerciseCategory.CARDIO }.map { it.plannedExercise } } }
         for (pe in targets) updateScheme(pe.id, scheme, pe.supersetGroup, pe.notes)
         targets.size
+    }
+
+    /** Zieldauer und Notiz einer geplanten Cardioübung. */
+    suspend fun updateCardio(plannedExerciseId: Long, minutes: Int, notes: String) {
+        require(minutes in PlanDefaults.CARDIO_MINUTES)
+        dao.getPlannedExercise(plannedExerciseId)?.let { dao.updatePlannedExercise(it.copy(cardioMinutes = minutes, notes = notes)) }
     }
 
     /** Ersetzt die Arbeitssätze einer geplanten Übung durch ein einheitliches Schema. */
@@ -366,6 +381,7 @@ class ProgramRepository(
                                     sets = pe.sets.sortedBy { it.position }.map { s ->
                                         PlannedSetFile(s.setType.name, s.repsMin, s.repsMax, s.targetRir, s.targetWeightKg, s.percentOf1Rm)
                                     },
+                                    cardioMinutes = pe.plannedExercise.cardioMinutes,
                                 )
                             },
                         )
@@ -383,7 +399,7 @@ class ProgramRepository(
     suspend fun import(file: ProgramFile, now: Instant): Long {
         val errors = ProgramFileValidator.validate(file)
         if (errors.isNotEmpty()) throw ImportException(errors)
-        return db.withTransaction { insertFile(file, ProgramSource.IMPORTED, now) { resolveExercise(it) }.first }
+        return db.withTransaction { insertFile(file, ProgramSource.IMPORTED, now) { resolveExercise(it.exercise, cardio = it.cardioMinutes != null) }.first }
     }
 
     /**
@@ -394,8 +410,8 @@ class ProgramRepository(
     suspend fun createFromTemplate(template: ProgramTemplate, includeDeload: Boolean, now: Instant): Pair<Long, List<String>> {
         val file = template.toProgramFile(includeDeload)
         return db.withTransaction {
-            val (id, skipped) = insertFile(file, ProgramSource.IMPORTED, now) { ref ->
-                ref.externalId?.let { exerciseDao.getByExternalId(it)?.id }
+            val (id, skipped) = insertFile(file, ProgramSource.IMPORTED, now) { e ->
+                e.exercise.externalId?.let { exerciseDao.getByExternalId(it)?.id }
             }
             if (skipped.isNotEmpty()) {
                 val program = dao.getFull(id)!!.program
@@ -410,7 +426,7 @@ class ProgramRepository(
         file: ProgramFile,
         source: ProgramSource,
         now: Instant,
-        resolve: suspend (ExerciseRef) -> Long?,
+        resolve: suspend (PlannedExerciseFile) -> Long?,
     ): Pair<Long, List<String>> {
         val goal = ProgramGoal.entries.firstOrNull { it.name == file.goal } ?: ProgramGoal.HYPERTROPHY
         val programId = dao.insertProgram(
@@ -427,7 +443,7 @@ class ProgramRepository(
                 var position = 0
                 d.exercises.forEach { e ->
                     val key = e.exercise.externalId ?: ("name:" + e.exercise.name.lowercase())
-                    val exerciseId = if (key in cache) cache[key] else resolve(e.exercise).also { cache[key] = it }
+                    val exerciseId = if (key in cache) cache[key] else resolve(e).also { cache[key] = it }
                     if (exerciseId == null) {
                         skipped += e.exercise.name
                         return@forEach
@@ -441,6 +457,7 @@ class ProgramRepository(
                             progressionRule = ProgressionRule.entries.firstOrNull { it.name == e.progressionRule } ?: ProgressionRule.DOUBLE_PROGRESSION,
                             restSeconds = e.restSeconds,
                             notes = e.notes,
+                            cardioMinutes = e.cardioMinutes,
                         ),
                     )
                     dao.insertPlannedSets(
@@ -463,14 +480,17 @@ class ProgramRepository(
         return programId to skipped.toList()
     }
 
-    private suspend fun resolveExercise(ref: ExerciseRef): Long {
+    private suspend fun resolveExercise(ref: ExerciseRef, cardio: Boolean): Long {
         ref.externalId?.let { exerciseDao.getByExternalId(it)?.let { e -> return e.id } }
         exerciseDao.findByName(ref.name.trim())?.let { return it.id }
         val equipment = Equipment.entries.firstOrNull { it.name == ref.equipment } ?: Equipment.OTHER
         val primary = ref.primary.mapNotNull { n -> Muscle.entries.firstOrNull { it.name == n } }.distinct()
         val secondary = ref.secondary.mapNotNull { n -> Muscle.entries.firstOrNull { it.name == n } }.distinct() - primary.toSet()
         return exerciseDao.insertWithMuscles(
-            ExerciseEntity(name = ref.name.trim(), equipment = equipment, isCustom = true),
+            ExerciseEntity(
+                name = ref.name.trim(), equipment = equipment, isCustom = true,
+                category = if (cardio) ExerciseCategory.CARDIO else ExerciseCategory.STRENGTH,
+            ),
             primary.map { ExerciseMuscleEntity(0, it, MuscleRole.PRIMARY) } + secondary.map { ExerciseMuscleEntity(0, it, MuscleRole.SECONDARY) },
         )
     }

@@ -154,7 +154,7 @@ object MotionResolver {
     }
 
     private val NO_PROP = setOf(
-        "run", "bike", "row_erg", "pushup", "plank", "pullup", "dip_bars", "bench_dip", "stretch", "leg_raise", "floor_crunch",
+        "run", "treadmill_run", "treadmill_walk", "bike", "fan_bike", "recumbent_bike", "row_erg", "elliptical", "stepper", "step_mill", "jump_rope", "swim", "pushup", "plank", "pullup", "dip_bars", "bench_dip", "stretch", "leg_raise", "floor_crunch",
         "leg_raise_bench", "decline_crunch", "inverted_row", "bench_squat_goblet",
     )
 
@@ -188,8 +188,16 @@ object MotionResolver {
         val cable = equipment == Equipment.CABLE || "kabelzug" in n
         when (category) {
             ExerciseCategory.CARDIO -> return when {
-                has(n, "bike", "bicycl", "cycl", "spinning") -> "bike"
+                has(n, "recumbent", "liegeergometer", "liegerad") -> "recumbent_bike"
+                has(n, "fan bike", "air bike", "assault") -> "fan_bike"
+                has(n, "bike", "bicycl", "cycl", "spinning", "fahrrad", "radfahren", "ergometer") -> "bike"
                 has(n, "row") -> "row_erg"
+                has(n, "elliptical", "crosstrainer") -> "elliptical"
+                has(n, "step mill", "stepmill", "treppe") -> "step_mill"
+                has(n, "stair", "stepper") -> "stepper"
+                has(n, "rope", "seilspring") -> "jump_rope"
+                has(n, "swim", "schwimm") -> "swim"
+                has(n, "treadmill", "laufband") -> if (has(n, "walk", "gehen")) "treadmill_walk" else "treadmill_run"
                 else -> "run"
             }
             ExerciseCategory.STRETCHING -> return "stretch"

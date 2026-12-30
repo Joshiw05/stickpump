@@ -5,21 +5,53 @@ import de.gymtracker.core.i18n.tr
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
+/** Eingaben einer Cardio-Einheit. [exerciseId] = Übung aus der Bibliothek, null = nur die Aktivität. */
+data class CardioEntry(
+    val activity: String,
+    val durationSeconds: Int,
+    val distanceMeters: Double? = null,
+    /** Steigung des Laufbands in Prozent. */
+    val inclinePercent: Double? = null,
+    val kcal: Int? = null,
+    val exerciseId: Long? = null,
+)
+
 /** Einfache Cardio-Auswertung aus Dauer und Distanz. */
 object CardioMath {
-    val ACTIVITIES = listOf("Laufen", "Gehen", "Radfahren", "Rudern", "Crosstrainer", "Schwimmen", "Sonstiges")
+    val ACTIVITIES = listOf("Laufen", "Laufband", "Gehen", "Radfahren", "Rudern", "Crosstrainer", "Treppensteiger", "Seilspringen", "Schwimmen", "Sonstiges")
+    const val MAX_INCLINE = 40.0
+    const val MAX_KCAL = 10_000
 
     /** Anzeigename; gespeichert wird immer der deutsche Wert aus [ACTIVITIES]. */
     fun label(activity: String): String = when (activity) {
         "Laufen" -> tr("Laufen", "Running")
+        "Laufband" -> tr("Laufband", "Treadmill")
         "Gehen" -> tr("Gehen", "Walking")
         "Radfahren" -> tr("Radfahren", "Cycling")
         "Rudern" -> tr("Rudern", "Rowing")
         "Crosstrainer" -> tr("Crosstrainer", "Elliptical")
+        "Treppensteiger" -> tr("Treppensteiger", "Stair climber")
+        "Seilspringen" -> tr("Seilspringen", "Jump rope")
         "Schwimmen" -> tr("Schwimmen", "Swimming")
         "Sonstiges" -> tr("Sonstiges", "Other")
         else -> activity
     }
+
+    /** Aktivität einer Übung aus der Bibliothek; unbekannte (eigene) behalten ihren Namen. */
+    fun activityOf(externalId: String?, name: String): String = when (externalId) {
+        "Running_Treadmill", "Walking_Treadmill" -> "Laufband"
+        "Trail_Running_Walking" -> "Laufen"
+        "Bicycling", "Bicycling_Stationary", "Recumbent_Bike", "Fan_Bike" -> "Radfahren"
+        "Rowing_Stationary" -> "Rudern"
+        "Elliptical_Trainer" -> "Crosstrainer"
+        "Stairmaster", "Step_Mill" -> "Treppensteiger"
+        "Rope_Jumping" -> "Seilspringen"
+        "Swimming_Freestyle" -> "Schwimmen"
+        else -> name
+    }
+
+    /** Steigung lässt sich nur am Laufband einstellen. */
+    fun hasIncline(activity: String) = activity == "Laufband"
 
     fun speedKmh(durationSeconds: Int, distanceMeters: Double?): Double? {
         if (distanceMeters == null || distanceMeters <= 0.0 || durationSeconds <= 0) return null
@@ -37,8 +69,8 @@ object CardioMath {
     /** Eine Nachkommastelle mit Komma, z. B. "5,2". */
     private fun oneDecimal(v: Double): String = (v * 10).roundToLong().let { "${it / 10}.${it % 10}".localDecimal() }
 
-    /** Zeile wie "30 min · 5,2 km · 5:46 min/km". Pace nur für Laufen und Gehen, sonst km/h. */
-    fun summary(activity: String, durationSeconds: Int, distanceMeters: Double?): String {
+    /** Zeile wie "30 min · 5,2 km · 5:46 min/km · 320 kcal". Pace nur für Laufen und Gehen, sonst km/h. */
+    fun summary(activity: String, durationSeconds: Int, distanceMeters: Double?, inclinePercent: Double? = null, kcal: Int? = null): String {
         val parts = mutableListOf("${durationSeconds / 60} min")
         if (distanceMeters != null && distanceMeters > 0) {
             parts += "${oneDecimal(distanceMeters / 1000.0)} km"
@@ -48,6 +80,8 @@ object CardioMath {
                 speedKmh(durationSeconds, distanceMeters)?.let { parts += "${oneDecimal(it)} km/h" }
             }
         }
+        if (inclinePercent != null) parts += oneDecimal(inclinePercent) + tr(" % Steigung", " % incline")
+        if (kcal != null) parts += "$kcal kcal"
         return parts.joinToString(" · ")
     }
 

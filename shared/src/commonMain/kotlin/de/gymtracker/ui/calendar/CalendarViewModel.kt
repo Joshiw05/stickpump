@@ -4,7 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.gymtracker.core.calendar.MonthGrid
 import de.gymtracker.core.time.today
-import de.gymtracker.core.workout.CardioMath
+import de.gymtracker.ui.training.label
+import de.gymtracker.ui.training.summary
 import de.gymtracker.core.workout.WorkoutMath
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
 import de.gymtracker.data.repo.WorkoutRepository
@@ -61,7 +62,7 @@ class CalendarViewModel(
                             HistoryItem(
                                 s, full.exercises.size, WorkoutMath.workingSetCount(sets), WorkoutMath.tonnageKg(sets),
                                 cardio = full.cardio.sortedBy { it.performedAt }
-                                    .map { "${CardioMath.label(it.activity)}: ${CardioMath.summary(it.activity, it.durationSeconds, it.distanceMeters)}" },
+                                    .map { "${it.label()}: ${it.summary()}" },
                             )
                         }
                     },

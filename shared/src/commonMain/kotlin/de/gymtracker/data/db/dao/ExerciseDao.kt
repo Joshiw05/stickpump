@@ -95,6 +95,12 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercise WHERE isArchived = 0 AND category = 'STRENGTH'")
     suspend fun activeStrength(): List<ExerciseWithMuscles>
 
+    @Query("SELECT * FROM exercise WHERE isArchived = 0 AND category = 'CARDIO' ORDER BY name COLLATE NOCASE")
+    suspend fun activeCardio(): List<ExerciseEntity>
+
+    @Query("SELECT category = 'CARDIO' FROM exercise WHERE id = :id")
+    suspend fun isCardio(id: Long): Boolean?
+
     @Query("SELECT COUNT(*) FROM exercise")
     suspend fun count(): Int
 

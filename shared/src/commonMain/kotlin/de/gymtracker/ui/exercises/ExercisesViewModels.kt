@@ -79,6 +79,8 @@ class ExercisesViewModel(
     /** Vorauswahl aus dem Übungs-Browser (Route `exercises/muscle/{muscle}`). */
     val muscle = MutableStateFlow(savedState.get<String>("muscle")?.let { m -> Muscle.entries.firstOrNull { it.name == m } })
     val strengthOnly = MutableStateFlow(true)
+    /** Nur Cardio, auch als Vorauswahl über die Route `exercises/muscle/CARDIO`. */
+    val cardioOnly = MutableStateFlow(savedState.get<String>("muscle") == ExerciseCategory.CARDIO.name)
     /** Unterkategorie des gewählten Muskels (z. B. obere Brust), null = alle. */
     val subgroup = MutableStateFlow<de.gymtracker.core.model.MuscleSubgroup?>(null)
 
@@ -90,8 +92,15 @@ class ExercisesViewModel(
     val exercises: StateFlow<List<ExerciseWithMuscles>> =
         combine(query, equipment, muscle) { q, e, m -> Triple(q, e, m) }
             .flatMapLatest { (q, e, m) -> repo.search(q, e, m) }
-            .combine(strengthOnly) { list, only ->
-                if (only) list.filter { it.exercise.category == ExerciseCategory.STRENGTH || it.exercise.isCustom } else list
+            .combine(combine(strengthOnly, cardioOnly, query) { s, c, q -> Triple(s, c, q.isNotBlank()) }) { list, (strength, cardio, searching) ->
+                when {
+                    cardio -> list.filter { it.exercise.category == ExerciseCategory.CARDIO }
+                    // Eine Suche findet auch Cardio, ohne dass man erst den Filter umstellen muss.
+                    strength -> list.filter {
+                        it.exercise.category == ExerciseCategory.STRENGTH || it.exercise.isCustom || (searching && it.exercise.category == ExerciseCategory.CARDIO)
+                    }
+                    else -> list
+                }
             }
             .combine(combine(brand, line) { b, l -> b to l }) { list, (b, l) ->
                 if (b == null && l == null) list else list.filter { catalog.index.matches(it.exercise.externalId, b, l) }
@@ -119,6 +128,10 @@ class ExercisesViewModel(
 
     fun variantOf(ex: ExerciseWithMuscles): de.gymtracker.core.catalog.ExerciseVariant =
         variantCache.getOrPut(ex.exercise.id to ex.exercise.name) {
+            // Cardiogeräte sind je eine eigene Übung, keine Varianten einer Grundübung.
+            if (ex.exercise.category == ExerciseCategory.CARDIO) {
+                return@getOrPut de.gymtracker.core.catalog.ExerciseVariant("cardio:${ex.exercise.id}", ex.exercise.name, "Standard")
+            }
             val pattern = if (ex.exercise.equipment == Equipment.MACHINE) catalog.motionFor(ex.exercise, ex.primary).id else null
             de.gymtracker.core.catalog.ExerciseGrouping.of(ex.exercise.name, ex.exercise.equipment, pattern)
         }

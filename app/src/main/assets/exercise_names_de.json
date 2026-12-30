@@ -1,5 +1,18 @@
 {
 "exercises": {
+"Running_Treadmill": "Laufen (Laufband)",
+"Walking_Treadmill": "Gehen (Laufband)",
+"Bicycling_Stationary": "Fahrradergometer",
+"Recumbent_Bike": "Liegeergometer",
+"Fan_Bike": "Air Bike (Fahrrad mit Armhebeln)",
+"Elliptical_Trainer": "Crosstrainer",
+"Rowing_Stationary": "Rudergerät",
+"Stairmaster": "Stepper",
+"Step_Mill": "Treppensteiger",
+"Rope_Jumping": "Seilspringen",
+"Bicycling": "Radfahren",
+"Trail_Running_Walking": "Laufen (draußen)",
+"Swimming_Freestyle": "Schwimmen (Kraul)",
 "3_4_Sit-Up": "Sit-up (Dreiviertel)",
 "Ab_Crunch_Machine": "Bauchmuskelmaschine (Crunch)",
 "Ab_Roller": "Bauchroller",

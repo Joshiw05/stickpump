@@ -6,6 +6,16 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.10.0 Beta (2026-12-30)
+
+Neu:
+- Cardio als Übungen: 13 Geräte und Sportarten (Laufband, Fahrrad, Crosstrainer, Rudergerät, Treppensteiger, Schwimmen usw.) in der Bibliothek, mit eigenem Filter und eigener Kachel.
+- Cardio im Plan mit Zieldauer, auch im geteilten Plan enthalten.
+- Im Training trägst du die Einheit direkt bei der Übung ein. Kalorien gehen überall, am Laufband zusätzlich die Steigung.
+- Eigene Animationen für alle Cardioübungen.
+
+Hinweis: Die Uhr zeigt Cardio noch nicht an.
+
 ## 5.9.3 Beta (2026-12-30)
 
 Neu:

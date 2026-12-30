@@ -9,6 +9,7 @@ import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.progression.GymLoadGrid
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -91,6 +92,11 @@ class SessionToolsTest {
         assertEquals("30 min · 5,2 km · 5:46 min/km", CardioMath.summary("Laufen", 1800, 5200.0))
         assertEquals("45 min · 20,0 km · 26,7 km/h", CardioMath.summary("Radfahren", 2700, 20000.0))
         assertEquals("20 min", CardioMath.summary("Rudern", 1200, null))
+        assertEquals("30 min · 5,0 km · 10,0 km/h · 2,5 % Steigung · 320 kcal", CardioMath.summary("Laufband", 1800, 5000.0, 2.5, 320))
+        assertEquals("Laufband", CardioMath.activityOf("Walking_Treadmill", "Gehen (Laufband)"))
+        assertEquals("Mein Gerät", CardioMath.activityOf(null, "Mein Gerät"))
+        assertTrue(CardioMath.hasIncline("Laufband"))
+        assertFalse(CardioMath.hasIncline("Laufen"))
         assertEquals(5.2, CardioMath.parsePositive("5,2"))
         assertNull(CardioMath.parsePositive("0"))
         assertNull(CardioMath.parsePositive("abc"))

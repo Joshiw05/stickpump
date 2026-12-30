@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import de.gymtracker.shared.resources.*
 import de.gymtracker.core.model.SetType
+import de.gymtracker.data.db.entity.CardioLogEntity
 import de.gymtracker.data.db.entity.SessionExerciseWithSets
 import de.gymtracker.data.machines.MachineCatalog
 import de.gymtracker.ui.common.ExerciseDemo
@@ -60,8 +61,9 @@ object WorkoutSelection {
     }
 }
 
-/** Alle Arbeitssätze abgehakt (und mindestens einer vorhanden). */
-fun isExerciseDone(ex: SessionExerciseWithSets): Boolean {
+/** Alle Arbeitssätze abgehakt (und mindestens einer vorhanden); Cardio, sobald eine Einheit in [cardio] steht. */
+fun isExerciseDone(ex: SessionExerciseWithSets, cardio: List<CardioLogEntity>): Boolean {
+    if (ex.exercise.isCardio) return cardio.of(ex).isNotEmpty()
     val working = ex.sets.filter { it.setType == SetType.WORKING }
     return working.isNotEmpty() && working.all { it.isCompleted }
 }
@@ -120,6 +122,7 @@ class MotionLookupViewModel(val catalog: MachineCatalog) : ViewModel()
 @Composable
 fun ExerciseStrip(
     exercises: List<SessionExerciseWithSets>,
+    cardio: List<CardioLogEntity>,
     currentId: Long?,
     catalog: MachineCatalog,
     onSelect: (Long) -> Unit,
@@ -132,9 +135,9 @@ fun ExerciseStrip(
         items(exercises, key = { it.sessionExercise.id }) { ex ->
             val id = ex.sessionExercise.id
             val active = id == currentId
-            val done = isExerciseDone(ex)
+            val done = isExerciseDone(ex, cardio)
             val working = ex.sets.filter { it.setType == SetType.WORKING }
-            val fraction = if (working.isEmpty()) 0f else working.count { it.isCompleted }.toFloat() / working.size
+            val fraction = if (working.isEmpty()) (if (done) 1f else 0f) else working.count { it.isCompleted }.toFloat() / working.size
             val motion = remember(ex.exercise) { catalog.motionFor(ex.exercise) }
             val group = ex.sessionExercise.supersetGroup
             val groupColor = group?.let(WorkoutMarks::supersetColor)
