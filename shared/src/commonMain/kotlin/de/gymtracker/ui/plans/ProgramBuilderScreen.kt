@@ -218,6 +218,10 @@ var lift by remember { mutableStateOf(0f) }
                             .zIndex(if (lift != 0f) 1f else 0f)
                             .onSizeChanged { height = it.height.coerceAtLeast(1) }
                             .graphicsLayer { translationY = lift }
+                            .background(
+                                if (lift != 0f) MaterialTheme.colorScheme.surfaceContainerHigh else androidx.compose.ui.graphics.Color.Transparent,
+                                androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                            )
                             .pointerInput(pe.plannedExercise.id) {
                                 detectDragGesturesAfterLongPress(
                                     onDrag = { change, amount -> change.consume(); lift += amount.y },
