@@ -6,6 +6,16 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.15.0 Beta (2026-12-31)
+
+Neu (Uhr-App, Handy und Uhr aktualisieren):
+- **Cardio auf der Uhr:** Cardioübungen aus dem Plan stehen jetzt auch auf der Uhr, mit Zeit, Distanz, Puls, Kalorien und Ring bis zur Zieldauer.
+- Nach dem Stoppen lassen sich Dauer und Distanz berichtigen, zum Beispiel nach der Anzeige am Laufband. Die Einheit landet im Training am Handy.
+- Die Distanz schätzt die Uhr ohne GPS, beim Laufen und Gehen aus den Schritten. Misst die Uhr keine, trägst du sie ein.
+
+Behoben:
+- Uhr: Der Ring in der Satzpause läuft mit.
+
 ## 5.14.0 Beta (2026-12-31)
 
 Neu:

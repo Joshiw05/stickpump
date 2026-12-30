@@ -67,7 +67,21 @@ data class WatchExercise(
     val name: String,
     val supersetGroup: Int? = null,
     val sets: List<WatchSet> = emptyList(),
+    /** Nur bei Cardio, dann ohne Sätze. */
+    val cardio: WatchCardio? = null,
 )
+
+@Serializable
+data class WatchCardio(
+    /** Gespeicherter Wert aus `CardioMath.ACTIVITIES` oder der Name einer eigenen Übung. */
+    val activity: String,
+    val targetMinutes: Int? = null,
+    val logs: List<WatchCardioLog> = emptyList(),
+)
+
+/** Eingetragene Einheit. [atMs] ist ihr Ende. */
+@Serializable
+data class WatchCardioLog(val atMs: Long, val durationSeconds: Int, val distanceMeters: Double? = null, val kcal: Int? = null)
 
 @Serializable
 data class WatchSet(
@@ -141,6 +155,18 @@ sealed interface WatchEvent {
     @SerialName("finish")
     data class Finish(override val id: String, override val workout: Long, val atMs: Long) : WatchEvent
 
+    /** Beendete Cardio-Einheit. Nur an ein Handy, das Cardio geschickt hat: Ältere könnten sonst die ganze Liste nicht lesen. */
+    @Serializable
+    @SerialName("cardio")
+    data class Cardio(
+        override val id: String,
+        override val workout: Long,
+        val exercise: Long,
+        val exerciseId: Long,
+        val activity: String,
+        val log: WatchCardioLog,
+    ) : WatchEvent
+
     /** Puls und Kalorien des ganzen Trainings, einmal am Ende. */
     @Serializable
     @SerialName("vitals")
@@ -149,7 +175,12 @@ sealed interface WatchEvent {
 
 /** Unbestätigte Eingaben der Uhr. [openedAtMs] ändert sich bei jedem Öffnen, damit sich die Uhr auch ohne Eingabe beim Handy meldet. */
 @Serializable
-data class WatchOutbox(val openedAtMs: Long = 0, val events: List<WatchEvent> = emptyList())
+data class WatchOutbox(
+    val openedAtMs: Long = 0,
+    val events: List<WatchEvent> = emptyList(),
+    /** Die Uhr kann Cardio. Älteren Uhren schickt das Handy diese Übungen nicht, dort stünden sie ohne Sätze da. */
+    val cardio: Boolean = false,
+)
 
 /** Platzhalter-IDs für Plantage: Vor dem Start gibt es noch keine Zeilen, also zählt die Stelle. */
 object WatchIds {

@@ -4,6 +4,8 @@ import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.model.ExerciseCategory
 import de.gymtracker.core.program.WeekdaySchedule
 import de.gymtracker.core.time.today
+import de.gymtracker.core.watch.WatchCardio
+import de.gymtracker.core.watch.WatchCardioLog
 import de.gymtracker.core.watch.WatchCodec
 import de.gymtracker.core.watch.WatchDay
 import de.gymtracker.core.watch.WatchEvent
@@ -15,12 +17,16 @@ import de.gymtracker.core.watch.WatchRest
 import de.gymtracker.core.watch.WatchSet
 import de.gymtracker.core.watch.WatchState
 import de.gymtracker.core.watch.WatchWorkout
+import de.gymtracker.core.workout.CardioEntry
+import de.gymtracker.core.workout.CardioMath
 import de.gymtracker.core.workout.RestTimerState
 import de.gymtracker.core.workout.WorkoutMath
 import de.gymtracker.data.KeyValueStore
 import de.gymtracker.data.LiveWorkout
 import de.gymtracker.data.RestNotifier
 import de.gymtracker.data.db.GymDatabase
+import de.gymtracker.data.db.entity.CardioLogEntity
+import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.LoggedSetEntity
 import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.SessionExerciseWithSets
@@ -76,6 +82,9 @@ class WatchSync(
     /** Letztes Öffnen der Uhr-App. 0 = noch nie: Ohne Uhr rechnet und sendet das Handy nichts. */
     private val seenAt = MutableStateFlow(prefs.getLong(KEY_SEEN, 0L))
 
+    /** Die Uhr-App ist neu genug für Cardio. */
+    private val cardio = MutableStateFlow(prefs.getBoolean(KEY_CARDIO, false))
+
     /** Stand für die Uhr, als Text für die Übertragung. Bleibt still, bis sich zum ersten Mal eine Uhr meldet. */
     val outgoing: Flow<String> get() = state.map(WatchCodec::encode)
 
@@ -98,7 +107,7 @@ class WatchSync(
                 workouts.observeHistory(), programs.observePrograms(false), weekdays.version, gyms.observeAll(), seenAt,
             ) { it.toList() }
         }
-        return combine(content, live.rest, settings.settings, applied) { _, _, _, _ -> }.conflate().map { current() }
+        return combine(content, live.rest, settings.settings, applied, cardio) { _, _, _, _, _ -> }.conflate().map { current() }
     }
 
     /**
@@ -132,14 +141,15 @@ class WatchSync(
                     name = name,
                     label = if (suggested && next?.scheduledToday == true) tr("Heute", "Today") else next?.weekdays?.get(dayId)?.let(WeekdaySchedule::longLabel).orEmpty(),
                     suggested = suggested,
-                    // Cardio kennt die Uhr noch nicht. Die Nummern bleiben die des ganzen Tages, siehe findExercise.
+                    // Die Nummern bleiben die des ganzen Tages, auch wenn eine ältere Uhr kein Cardio kennt, siehe findExercise.
                     exercises = workouts.previewDay(dayId).mapIndexedNotNull { e, p ->
-                        if (p.exercise.category == ExerciseCategory.CARDIO) null else WatchExercise(
+                        if (!p.exercise.fitsWatch()) null else WatchExercise(
                             id = WatchIds.exercise(e),
                             exerciseId = p.exercise.id,
                             name = p.exercise.name,
                             supersetGroup = p.entry.supersetGroup,
                             sets = p.sets.mapIndexed { i, s -> s.toWatch().copy(id = WatchIds.set(e, i)) },
+                            cardio = p.exercise.toCardio(p.entry.plannedExerciseId),
                         )
                     },
                 )
@@ -157,18 +167,27 @@ class WatchSync(
         )
     }
 
-    private fun SessionFull.toWatch() =
+    private fun ExerciseEntity.fitsWatch() = category != ExerciseCategory.CARDIO || this@WatchSync.cardio.value
+
+    private suspend fun ExerciseEntity.toCardio(plannedId: Long?, logs: List<CardioLogEntity> = emptyList()): WatchCardio? =
+        if (category != ExerciseCategory.CARDIO) null else WatchCardio(
+            CardioMath.activityOf(externalId, name), plannedId?.let { workouts.cardioTarget(it) },
+            logs.filter { it.exerciseId == id }.map { WatchCardioLog(it.performedAt.toEpochMilliseconds(), it.durationSeconds, it.distanceMeters, it.kcal) },
+        )
+
+    private suspend fun SessionFull.toWatch() =
         WatchWorkout(
             startedAtMs = session.startedAt.toEpochMilliseconds(),
             name = session.name,
             locker = session.lockerNumber,
-            exercises = ordered().filter { it.exercise.category != ExerciseCategory.CARDIO }.map { e ->
+            exercises = ordered().filter { it.exercise.fitsWatch() }.map { e ->
                 WatchExercise(
                     id = e.sessionExercise.id,
                     exerciseId = e.exercise.id,
                     name = e.exercise.name,
                     supersetGroup = e.sessionExercise.supersetGroup,
                     sets = e.orderedSets().map { it.toWatch() },
+                    cardio = e.exercise.toCardio(e.sessionExercise.plannedExerciseId, cardio),
                 )
             },
         )
@@ -191,7 +210,11 @@ class WatchSync(
             }
             // Erst jetzt melden: Beim allerersten Kontakt enthält der Stand dann schon die Eingaben.
             if (outbox.openedAtMs > 0) {
-                prefs.edit { putLong(KEY_SEEN, outbox.openedAtMs) }
+                prefs.edit {
+                    putLong(KEY_SEEN, outbox.openedAtMs)
+                    putBoolean(KEY_CARDIO, outbox.cardio)
+                }
+                cardio.value = outbox.cardio
                 seenAt.value = outbox.openedAtMs
             }
         }
@@ -211,6 +234,7 @@ class WatchSync(
         val running = session.endedAt == null
         when (event) {
             is WatchEvent.LogSet -> log(session, event)
+            is WatchEvent.Cardio -> logCardio(session, event)
             is WatchEvent.ReopenSet -> if (running) reopen(session, event)
             is WatchEvent.Rest -> if (running) {
                 live.rest.value = event.rest?.let { RestTimerState(it.totalSeconds, it.endAtMs) }?.takeIf { !it.isFinished(Clock.System.now().toEpochMilliseconds()) }
@@ -260,6 +284,21 @@ class WatchSync(
         target?.let { live.changed.emit(it) }
     }
 
+    private suspend fun logCardio(session: WorkoutSessionEntity, event: WatchEvent.Cardio) {
+        val full = dao.getFull(session.id) ?: return
+        val at = Instant.fromEpochMilliseconds(event.log.atMs)
+        if (event.log.durationSeconds <= 0 || full.cardio.any { it.performedAt == at }) return
+        workouts.addCardio(
+            session.id,
+            CardioEntry(
+                event.activity, event.log.durationSeconds, event.log.distanceMeters?.takeIf { it > 0 }, kcal = event.log.kcal?.takeIf { it in 1..CardioMath.MAX_KCAL },
+                exerciseId = event.exerciseId.takeIf { db.exerciseDao().exists(it) },
+            ),
+            at,
+        )
+        findExercise(full.ordered(), event.exercise, event.exerciseId)?.let { live.changed.emit(it.sessionExercise.id) }
+    }
+
     private suspend fun reopen(session: WorkoutSessionEntity, event: WatchEvent.ReopenSet) {
         val exercise = findExercise(dao.getFull(session.id)?.ordered().orEmpty(), event.exercise, null) ?: return
         val set = findSet(session, exercise.orderedSets(), event.set) ?: return
@@ -287,6 +326,7 @@ class WatchSync(
         const val PREFS = "watch"
         private const val KEY_APPLIED = "applied"
         private const val KEY_SEEN = "seenAt"
+        private const val KEY_CARDIO = "cardio"
         private const val REMEMBERED = 300
     }
 }

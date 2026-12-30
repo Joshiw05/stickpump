@@ -42,7 +42,7 @@ class WatchStoreTest {
         assertEquals("9", again.client.value.view()?.workout?.locker)
         assertEquals(2, sent.last().events.size)
         again.opened(5)
-        assertEquals(WatchOutbox(5, again.client.value.outbox), sent.last())
+        assertEquals(WatchOutbox(5, again.client.value.outbox, cardio = true), sent.last())
         again.received(WatchState(applied = again.client.value.outbox.map { it.id }))
         assertTrue(sent.last().events.isEmpty())
     }
@@ -79,5 +79,16 @@ class WatchStoreTest {
         val store = store()
         store.opened(1)
         assertNotNull(store.client.value.outbox.singleOrNull() as? WatchEvent.Vitals)
+    }
+
+    /** Vor und nach Cardio beginnt die Messung der Uhr neu, ihre Kalorien starten wieder bei null. */
+    @Test
+    fun caloriesAddUpAcrossMeasurements() {
+        val store = store()
+        store.received(WatchState(workout = WatchWorkout(start, "Push")))
+        store.record(start, sameMeasurement = false).calories(100.0)
+        store.record(start, sameMeasurement = false).calories(40.0)
+        store.received(WatchState())
+        assertEquals(140.0, (store.client.value.outbox.single() as WatchEvent.Vitals).vitals.kcal)
     }
 }

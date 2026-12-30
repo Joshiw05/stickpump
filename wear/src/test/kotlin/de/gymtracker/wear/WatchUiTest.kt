@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.onRoot
 import de.gymtracker.core.model.SetType
+import de.gymtracker.core.watch.WatchCardio
 import de.gymtracker.core.watch.WatchClient
 import de.gymtracker.core.watch.WatchDay
 import de.gymtracker.core.watch.WatchEvent
@@ -55,6 +56,7 @@ class WatchUiTest {
     private var client by mutableStateOf(WatchClient())
     private var bpm by mutableStateOf<Int?>(null)
     private var vitals by mutableStateOf<WorkoutVitals?>(null)
+    private var cardio by mutableStateOf(CardioLive())
     private var offer by mutableStateOf<UpdateOffer?>(null)
 
     private fun exercise(index: Int, name: String, kg: Double, sets: Int, done: Int = 0, preview: Boolean = false) = WatchExercise(
@@ -83,7 +85,7 @@ class WatchUiTest {
     private fun show(state: WatchState?) {
         rule.mainClock.autoAdvance = false
         client = WatchClient(snapshot = state)
-        rule.setContent { WatchTheme { WatchUi(client, bpm, vitals, offer) { change -> client = change(client) } } }
+        rule.setContent { WatchTheme { WatchUi(client, bpm, vitals, cardio, offer) { change -> client = change(client) } } }
         settle()
     }
 
@@ -339,5 +341,37 @@ class WatchUiTest {
         rule.onRoot().performTouchInput { swipeRight() }
         settle()
         shoot("11-klein-koerperdaten")
+    }
+
+    @Test
+    fun cardioIsMeasuredCorrectedAndSaved() {
+        bpm = 128
+        val treadmill = WatchExercise(9, 99, "Laufband", cardio = WatchCardio("Laufband", 20))
+        val workout = running().workout!!
+        show(WatchState(workout = workout.copy(locker = "1", exercises = listOf(treadmill) + workout.exercises)))
+        shoot("cardio-1-start")
+        tapIcon("Cardio starten")
+        client = client.copy(cardio = client.cardio!!.copy(startedAtMs = now - 754_000))
+        cardio = CardioLive(1_834.0, 142)
+        settle()
+        rule.onNodeWithText("1,83").assertIsDisplayed()
+        shoot("cardio-2-laeuft")
+        tapIcon("Cardio stoppen")
+        shoot("cardio-3-frage")
+        assertNull(client.cardio!!.stopped)
+        rule.onNode(androidx.compose.ui.test.hasClickAction() and hasContentDescription("Bestätigen") or hasContentDescription("Confirm")).performClick()
+        settle()
+        shoot("cardio-4-pruefen")
+        tap("1,83")
+        tap("2"); tap(","); tap("1"); tapIcon("OK")
+        rule.onNodeWithText("2,10").assertIsDisplayed()
+        tapIcon("Cardio speichern")
+        val event = client.outbox.last() as WatchEvent.Cardio
+        assertEquals(2_100.0, event.log.distanceMeters)
+        assertEquals(142, event.log.kcal)
+        assertTrue(event.log.durationSeconds in 750..770)
+        rule.onNodeWithText("Bankdrücken").assertIsDisplayed() // weiter mit der nächsten Übung
+        swipe()
+        shoot("cardio-5-uebungen")
     }
 }

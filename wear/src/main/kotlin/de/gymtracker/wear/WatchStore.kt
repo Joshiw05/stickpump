@@ -11,10 +11,14 @@ import de.gymtracker.core.watch.WatchEvent
 import de.gymtracker.core.watch.WatchOutbox
 import de.gymtracker.core.watch.WatchState
 import de.gymtracker.core.watch.WorkoutVitals
+import de.gymtracker.core.watch.keepCardio
 import de.gymtracker.core.watch.vitals
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
+/** null = die Uhr misst es nicht. */
+data class CardioLive(val distanceMeters: Double? = null, val kcal: Int? = null)
 
 /**
  * Gedächtnis der Uhr. Jede Eingabe wird erst gespeichert und dann verschickt, damit sie einen Neustart übersteht.
@@ -30,16 +34,19 @@ class WatchStore(private val prefs: SharedPreferences, private val push: (WatchO
     /** Laufende Aufzeichnung für die Anzeige, null ohne Messung. */
     val vitals = MutableStateFlow<WorkoutVitals?>(null)
 
+    /** Messwerte der laufenden Cardio-Einheit. */
+    val cardio = MutableStateFlow(CardioLive())
+
     private var openedAtMs = 0L
 
     @Synchronized
     fun update(change: (WatchClient) -> WatchClient) {
         val before = _client.value
-        val after = change(before)
+        val after = change(before).keepCardio(cardio.value.distanceMeters, cardio.value.kcal, System.currentTimeMillis())
         if (after == before) return
         prefs.edit(commit = true) { putString(KEY_CLIENT, WatchCodec.encode(after)) }
         _client.value = after
-        if (after.outbox != before.outbox) push(WatchOutbox(openedAtMs, after.outbox))
+        if (after.outbox != before.outbox) push(WatchOutbox(openedAtMs, after.outbox, cardio = true))
         sendFinishedRecording()
     }
 
@@ -47,7 +54,7 @@ class WatchStore(private val prefs: SharedPreferences, private val push: (WatchO
     @Synchronized
     fun opened(nowMs: Long) {
         openedAtMs = nowMs
-        push(WatchOutbox(openedAtMs, _client.value.outbox))
+        push(WatchOutbox(openedAtMs, _client.value.outbox, cardio = true))
         sendFinishedRecording()
     }
 
@@ -67,8 +74,9 @@ class WatchStore(private val prefs: SharedPreferences, private val push: (WatchO
      */
     @Synchronized
     fun record(workout: Long, sameMeasurement: Boolean): VitalsRecorder {
-        recorder?.takeIf { it.first == workout }?.let { return it.second }
-        val saved = savedRecording()?.takeIf { it.workout == workout }?.vitals
+        val current = recorder?.takeIf { it.first == workout }?.second
+        if (current != null && sameMeasurement) return current
+        val saved = current?.snapshot() ?: savedRecording()?.takeIf { it.workout == workout }?.vitals
         return VitalsRecorder(workout, if (sameMeasurement) saved?.copy(kcal = null) else saved).also { recorder = workout to it }
     }
 

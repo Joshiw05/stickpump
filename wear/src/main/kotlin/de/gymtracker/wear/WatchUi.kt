@@ -46,7 +46,9 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -113,6 +115,11 @@ import de.gymtracker.core.watch.WatchSet
 import de.gymtracker.core.watch.WatchState
 import de.gymtracker.core.watch.WatchUndo
 import de.gymtracker.core.watch.WatchWorkout
+import de.gymtracker.core.watch.WatchCardio
+import de.gymtracker.core.watch.WatchCardioLog
+import de.gymtracker.core.watch.WatchCardioRun
+import de.gymtracker.core.watch.changeCardio
+import de.gymtracker.core.watch.discardCardio
 import de.gymtracker.core.watch.edit
 import de.gymtracker.core.watch.endRest
 import de.gymtracker.core.watch.exercise
@@ -120,10 +127,14 @@ import de.gymtracker.core.watch.extendRest
 import de.gymtracker.core.watch.finish
 import de.gymtracker.core.watch.log
 import de.gymtracker.core.watch.reopen
+import de.gymtracker.core.watch.saveCardio
 import de.gymtracker.core.watch.set
 import de.gymtracker.core.watch.setLocker
 import de.gymtracker.core.watch.setRestEnabled
 import de.gymtracker.core.watch.start
+import de.gymtracker.core.watch.startCardio
+import de.gymtracker.core.watch.stopCardio
+import de.gymtracker.core.workout.CardioMath
 import de.gymtracker.core.workout.RestTimerState
 import de.gymtracker.core.workout.TimeFormat
 import kotlinx.coroutines.delay
@@ -146,7 +157,7 @@ private fun tickingNow(): Long = produceState(nowMs()) {
 data class UpdateOffer(val version: String, val status: UpdateStatus, val install: () -> Unit)
 
 @Composable
-fun WatchUi(client: WatchClient, bpm: Int?, vitals: WorkoutVitals?, offer: UpdateOffer?, update: Update) {
+fun WatchUi(client: WatchClient, bpm: Int?, vitals: WorkoutVitals?, cardio: CardioLive, offer: UpdateOffer?, update: Update) {
     val state = remember(client) { client.view() }
     val workout = state?.workout
     // Am Handy gestartet: Dort wird die Spindnummer schon abgefragt.
@@ -159,6 +170,7 @@ fun WatchUi(client: WatchClient, bpm: Int?, vitals: WorkoutVitals?, offer: Updat
                 item { ListHeader { Text(tr("Uhr-App veraltet", "Watch app outdated"), textAlign = TextAlign.Center) } }
                 if (offer != null) item { UpdateButton(offer) }
             }
+            workout != null && client.cardio?.workout == workout.startedAtMs -> CardioScreen(workout, client.cardio!!, cardio, bpm, update)
             workout != null -> WorkoutPages(state, workout, bpm, vitals, waiting = client.outbox.size, askLocker = startedHere == workout.startedAtMs, update)
             finished != null -> FinishedScreen(finished, state.unit) { update { it.copy(dismissed = finished.startedAtMs) } }
             state.days.isEmpty() -> Message(tr("Kein aktiver Plan", "No active plan"), tr("Wähle auf dem Handy einen Plan aus oder starte dort ein Training.", "Choose a plan on your phone or start a workout there."))
@@ -275,7 +287,16 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
         })
         return
     }
+    val startCardio = { e: WatchExercise ->
+        opened = null
+        selected = e.id
+        update { it.startCardio(e, nowMs()) }
+    }
     opened?.let(workout::exercise)?.let { e ->
+        if (e.cardio != null) {
+            BackHandler { opened = null }
+            return CardioStart(e) { startCardio(e) }
+        }
         ExerciseSets(
             state, workout, e, adding, bpm, changed,
             onBack = { opened = null },
@@ -319,10 +340,11 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
                     onExtendRest = { update { it.extendRest(30, nowMs()) } },
                     onEndRest = { update { it.endRest() } },
                     onFinish = { scope.launch { pager.animateScrollToPage(PAGE_CONTROLS) } },
+                    onStartCardio = startCardio,
                 )
                 PAGE_EXERCISES -> ExercisesPage(workout, exercise) { e ->
                     // Schon Sätze gemacht: erst die Liste zeigen, dort lassen sie sich ändern.
-                    if (e.sets.any { it.done }) opened = e.id else {
+                    if (e.cardio != null || e.sets.any { it.done }) opened = e.id else {
                         selected = e.id
                         scope.launch { pager.animateScrollToPage(PAGE_SET) }
                     }
@@ -363,12 +385,13 @@ private fun SetPage(
     onExtendRest: () -> Unit,
     onEndRest: () -> Unit,
     onFinish: () -> Unit,
+    onStartCardio: (WatchExercise) -> Unit,
 ) {
     val now = if (workout.rest == null) 0 else tickingNow()
     val rest = workout.rest?.takeIf { it.endAtMs > now }
     val set = exercise?.let(WatchFlow::nextSet)
     // Über die Stelle statt die ID: Nach einem Start ohne Handy ändern sich die IDs.
-    val view = SetView(exercise, set, rest, if (rest != null) "rest" else "${workout.exercises.indexOf(exercise)}/${exercise?.sets?.indexOf(set)}")
+    val view = SetView(exercise, set, rest, if (rest != null) "rest" else "${workout.exercises.indexOf(exercise)}/${exercise?.sets?.indexOf(set)}/${exercise?.cardio?.logs?.size}")
     val still = LocalReduceMotion.current
     AnimatedContent(
         view,
@@ -381,7 +404,7 @@ private fun SetPage(
     ) { shown ->
         // Das ausblendende Bild nimmt keine Eingaben mehr an, sonst zählte ein Doppeltipp denselben Satz zweimal.
         val live = shown.place == view.place
-        SetContent(state, workout, shown, now, bpm, changed, { e, s, t, w, r, rir -> if (live) onLog(e, s, t, w, r, rir) }, onExtendRest, onEndRest, onFinish)
+        SetContent(state, workout, shown, now, bpm, changed, { e, s, t, w, r, rir -> if (live) onLog(e, s, t, w, r, rir) }, onExtendRest, onEndRest, onFinish, onStartCardio)
     }
 }
 
@@ -397,17 +420,19 @@ private fun SetContent(
     onExtendRest: () -> Unit,
     onEndRest: () -> Unit,
     onFinish: () -> Unit,
+    onStartCardio: (WatchExercise) -> Unit,
 ) {
     val (exercise, set, rest) = view
     when {
-        rest != null -> RestScreen(rest, now, bpm, next = if (exercise == null || set == null) null else "${exercise.name}\n${setLabel(exercise, set)} · ${load(set, state.unit)}", onExtendRest, onEndRest)
+        rest != null -> RestScreen(rest, now, bpm, next = if (exercise?.cardio != null && WatchFlow.isOpen(exercise)) exercise.name else if (exercise == null || set == null) null else "${exercise.name}\n${setLabel(exercise, set)} · ${load(set, state.unit)}", onExtendRest, onEndRest)
         exercise == null -> Message(tr("Noch keine Übung", "No exercise yet"), tr("Füge auf dem Handy eine hinzu.", "Add one on your phone."))
+        exercise.cardio != null && WatchFlow.isOpen(exercise) -> CardioStart(exercise) { onStartCardio(exercise) }
         set == null -> FixedScreen { Column(
             Modifier.fillMaxSize().padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(tr("Alle Sätze erledigt", "All sets done"), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            Text(tr("Alles erledigt", "All done"), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Button(onClick = onFinish, label = { Text(tr("Beenden", "Stop")) })
         } }
         else -> SetInput(state, workout, exercise, set, bpm, changed) { s, type, weight, reps, rir -> onLog(exercise, s, type, weight, reps, rir) }
@@ -427,7 +452,7 @@ private fun setLabel(exercise: WatchExercise, set: WatchSet): String = when {
 }
 
 private fun load(set: WatchSet, unit: WeightUnit) =
-    if (set.weightKg > 0) "${unit.display(set.weightKg)} ${unit.symbol} × ${set.reps}" else "${set.reps} Wdh."
+    if (set.weightKg > 0) "${unit.display(set.weightKg)} ${unit.symbol} × ${set.reps}" else "${set.reps} " + tr("Wdh.", "reps")
 
 @Composable
 private fun SetInput(
@@ -515,6 +540,114 @@ private fun TypeScreen(current: SetType, onBack: () -> Unit, onPick: (SetType) -
     }
 }
 
+private fun cardioLine(cardio: WatchCardio): String =
+    cardio.logs.lastOrNull()?.let(::logLine) ?: cardio.targetMinutes?.let { tr("Ziel $it min", "Target $it min") } ?: "Cardio"
+
+private fun logLine(log: WatchCardioLog) =
+    listOfNotNull(TimeFormat.duration(log.durationSeconds.toLong()), log.distanceMeters?.let { CardioMath.kilometers(it) + " km" }).joinToString(" · ")
+
+/** Vor dem Start. Schon eingetragene Einheiten stehen darunter, eine weitere ist möglich. */
+@Composable
+private fun CardioStart(exercise: WatchExercise, onStart: () -> Unit) = FixedScreen {
+    val cardio = exercise.cardio ?: return@FixedScreen
+    Column(
+        Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, top = 24.dp, bottom = 52.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+    ) {
+        Text("Cardio", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        Text(exercise.name, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(cardioLine(cardio), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    }
+    EdgeButton(onStart, Modifier.align(Alignment.BottomCenter), buttonSize = EdgeButtonSize.Small) { Icon(Icons.Filled.PlayArrow, tr("Cardio starten", "Start cardio")) }
+}
+
+/** Laufende Einheit mit Zeit, Distanz und Puls, nach dem Stoppen die Bestätigung. */
+@Composable
+private fun CardioScreen(workout: WatchWorkout, run: WatchCardioRun, live: CardioLive, bpm: Int?, update: Update) {
+    val exercise = workout.exercise(run.exercise)
+    val name = exercise?.name ?: CardioMath.label(run.activity)
+    run.stopped?.let { return CardioReview(name, it, update) }
+    val seconds = (tickingNow() - run.startedAtMs).coerceAtLeast(0) / 1000
+    // Als Zustand, siehe [RestScreen].
+    val elapsed by rememberUpdatedState(seconds)
+    var confirm by remember { mutableStateOf(false) }
+    // Zurück darf eine laufende Einheit nicht beenden.
+    BackHandler { }
+    FixedScreen {
+        exercise?.cardio?.targetMinutes?.let { target ->
+            CircularProgressIndicator(progress = { (elapsed / (target * 60f)).coerceAtMost(1f) }, modifier = Modifier.fillMaxSize().padding(2.dp))
+        }
+        Column(
+            Modifier.fillMaxSize().padding(start = 22.dp, end = 22.dp, top = 26.dp, bottom = 52.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+        ) {
+            Text(name, Modifier.fillMaxWidth(0.8f).basicMarquee(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1, textAlign = TextAlign.Center)
+            Text(TimeFormat.duration(seconds), style = MaterialTheme.typography.numeralMedium.steady)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Fact("km", live.distanceMeters?.let(CardioMath::kilometers))
+                Fact(tr("Puls", "HR"), bpm?.takeIf { it > 0 }?.toString())
+                Fact("kcal", live.kcal?.toString())
+            }
+        }
+        EdgeButton({ confirm = true }, Modifier.align(Alignment.BottomCenter), buttonSize = EdgeButtonSize.Small) { Icon(Icons.Filled.Stop, tr("Cardio stoppen", "Stop cardio")) }
+    }
+    AlertDialog(
+        visible = confirm,
+        onDismissRequest = { confirm = false },
+        confirmButton = { AlertDialogDefaults.ConfirmButton({ confirm = false; update { it.stopCardio(live.distanceMeters, live.kcal, nowMs()) } }) },
+        title = { Text(tr("Cardio stoppen?", "Stop cardio?"), textAlign = TextAlign.Center) },
+    )
+}
+
+/** Dauer und Distanz lassen sich vor dem Speichern berichtigen: Am Gerät steht oft ein genauerer Wert als auf der Uhr. */
+@Composable
+private fun CardioReview(name: String, log: WatchCardioLog, update: Update) {
+    var typing by remember { mutableStateOf<CardioField?>(null) }
+    var discard by remember { mutableStateOf(false) }
+    val km = log.distanceMeters?.let(CardioMath::kilometers) ?: "–"
+    when (typing) {
+        CardioField.MINUTES -> return NumberPad(TimeFormat.duration(log.durationSeconds.toLong()) + " min", decimal = false) { text ->
+            text?.toIntOrNull()?.takeIf { it > 0 }?.let { m -> update { c -> c.changeCardio { it.copy(durationSeconds = m * 60) } } }
+            typing = null
+        }
+        CardioField.KILOMETERS -> return NumberPad("$km km", decimal = true) { text ->
+            if (text != null) update { c -> c.changeCardio { it.copy(distanceMeters = CardioMath.parsePositive(text)?.times(1000)) } }
+            typing = null
+        }
+        null -> Unit
+    }
+    BackHandler { discard = true }
+    FixedScreen {
+        Column(
+            Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, top = 24.dp, bottom = 50.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Text(name, Modifier.fillMaxWidth(0.75f).basicMarquee(), style = MaterialTheme.typography.titleSmall, maxLines = 1, textAlign = TextAlign.Center)
+            ReviewRow(TimeFormat.duration(log.durationSeconds.toLong()), "min", tr("Dauer eintippen", "Type duration"), Modifier.weight(1f)) { typing = CardioField.MINUTES }
+            ReviewRow(km, "km", tr("Distanz eintippen", "Type distance"), Modifier.weight(1f)) { typing = CardioField.KILOMETERS }
+        }
+        EdgeButton({ update { it.saveCardio() } }, Modifier.align(Alignment.BottomCenter), buttonSize = EdgeButtonSize.ExtraSmall) { Icon(Icons.Filled.Check, tr("Cardio speichern", "Save cardio")) }
+    }
+    AlertDialog(
+        visible = discard,
+        onDismissRequest = { discard = false },
+        confirmButton = { AlertDialogDefaults.ConfirmButton({ discard = false; update { it.discardCardio() } }) },
+        title = { Text(tr("Einheit verwerfen?", "Discard session?"), textAlign = TextAlign.Center) },
+    )
+}
+
+private enum class CardioField { MINUTES, KILOMETERS }
+
+@Composable
+private fun ReviewRow(value: String, unit: String, action: String, modifier: Modifier, onClick: () -> Unit) = Row(
+    modifier.fillMaxWidth().clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerLow).clickable(onClickLabel = action, onClick = onClick).wrapContentHeight(),
+    horizontalArrangement = Arrangement.Center,
+) {
+    Text(value, Modifier.alignByBaseline(), style = MaterialTheme.typography.numeralSmall.steady, maxLines = 1)
+    Spacer(Modifier.width(4.dp))
+    Text(unit, Modifier.alignByBaseline(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
 /** Trainingszeit und Körperdaten. */
 @Composable
 private fun StatusPage(workout: WatchWorkout, bpm: Int?, vitals: WorkoutVitals?) {
@@ -534,9 +667,9 @@ private fun StatusPage(workout: WatchWorkout, bpm: Int?, vitals: WorkoutVitals?)
                     Text(if (bpm > 0) bpm.toString() else "–", style = MaterialTheme.typography.numeralSmall.steady)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    Fact("Ø", vitals?.averageBpm)
-                    Fact("Max", vitals?.maxBpm)
-                    Fact("kcal", vitals?.kcal?.roundToInt())
+                    Fact("Ø", vitals?.averageBpm?.toString())
+                    Fact("Max", vitals?.maxBpm?.toString())
+                    Fact("kcal", vitals?.kcal?.roundToInt()?.toString())
                 }
             }
         }
@@ -544,8 +677,8 @@ private fun StatusPage(workout: WatchWorkout, bpm: Int?, vitals: WorkoutVitals?)
 }
 
 @Composable
-private fun Fact(name: String, value: Int?) = Column(Modifier.semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally) {
-    Text(value?.toString() ?: "–", style = MaterialTheme.typography.titleMedium.steady)
+private fun Fact(name: String, value: String?) = Column(Modifier.semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally) {
+    Text(value ?: "–", style = MaterialTheme.typography.titleMedium.steady)
     Text(name, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
@@ -625,8 +758,10 @@ private fun RirScreen(target: Int?, onBack: () -> Unit, onPick: (Int) -> Unit) {
 @Composable
 private fun RestScreen(rest: WatchRest, now: Long, bpm: Int?, next: String?, onExtend: () -> Unit, onEnd: () -> Unit) {
     val timer = RestTimerState(rest.totalSeconds, rest.endAtMs)
+    // Der Ring merkt sich den ersten Lambda-Ausdruck, darum liest er den Stand als Zustand.
+    val left by rememberUpdatedState(1f - timer.progress(now))
     FixedScreen {
-        CircularProgressIndicator(progress = { 1f - timer.progress(now) }, modifier = Modifier.fillMaxSize().padding(2.dp))
+        CircularProgressIndicator(progress = { left }, modifier = Modifier.fillMaxSize().padding(2.dp))
         Column(
             Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -654,7 +789,7 @@ private fun ExercisesPage(workout: WatchWorkout, current: WatchExercise?, onSele
     item { ListHeader { Text(tr("Übungen", "Exercises")) } }
     items(workout.exercises, key = { it.id }) { e ->
         val done = e.sets.count { it.done }
-        val complete = done == e.sets.size
+        val complete = !WatchFlow.isOpen(e)
         Button(
             onClick = { onSelect(e) },
             modifier = Modifier.fillMaxWidth(),
@@ -662,7 +797,7 @@ private fun ExercisesPage(workout: WatchWorkout, current: WatchExercise?, onSele
             secondaryLabel = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (complete) Icon(Icons.Filled.Check, tr("Erledigt", "Done"), Modifier.padding(end = 4.dp).size(16.dp), tint = MaterialTheme.colorScheme.tertiary)
-                    Text(tr("$done von ${e.sets.size} Sätzen", "$done of ${e.sets.size} sets"))
+                    Text(e.cardio?.let(::cardioLine) ?: tr("$done von ${e.sets.size} Sätzen", "$done of ${e.sets.size} sets"))
                 }
             },
             label = { Text(e.name, maxLines = 4, overflow = TextOverflow.Ellipsis) },
@@ -836,7 +971,7 @@ private fun FinishedScreen(finished: WatchFinished, unit: WeightUnit, onDismiss:
         verticalArrangement = Arrangement.Center,
     ) {
         val minutes = (finished.endedAtMs - finished.startedAtMs) / 60_000
-        val summary = tr("$minutes Min. · ${finished.workingSets} Sätze\n${unit.formatTonnage(finished.tonnageKg)}", "$minutes min · ${finished.workingSets} sets\n${unit.formatTonnage(finished.tonnageKg)}")
+        val summary = if (finished.workingSets == 0) tr("$minutes Min.", "$minutes min") else tr("$minutes Min. · ${finished.workingSets} Sätze\n${unit.formatTonnage(finished.tonnageKg)}", "$minutes min · ${finished.workingSets} sets\n${unit.formatTonnage(finished.tonnageKg)}")
         val locker = finished.locker
         if (locker != null) {
             Text(tr("Deine Spindnummer", "Your locker number"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
