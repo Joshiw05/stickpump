@@ -252,7 +252,7 @@ fun AppNav() {
             }
             composable("body/composition") {
                 ZoomTarget(this, ZOOM_COMPOSITION) {
-                    de.gymtracker.ui.body.BodyCompositionScreen(onBack = { navController.popBackStack() })
+                    de.gymtracker.ui.body.BodyCompositionScreen(onBack = { navController.popBackStack() }, onOpenAnalysis = { navController.navigate("body/analysis") })
                 }
             }
             composable("body") {

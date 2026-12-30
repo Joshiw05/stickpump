@@ -1,5 +1,13 @@
 package de.gymtracker.ui.training
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import kotlin.math.abs
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -59,12 +67,27 @@ private fun PulseLine(vitals: WorkoutVitals, description: String) {
     val minutes = vitals.bpm.size * vitals.stepSeconds / 60
     val style = MaterialTheme.typography.labelSmall
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    // Antippen oder waagerecht ziehen wählt einen Messwert; senkrechtes Ziehen scrollt weiter die Seite.
+    var picked by remember(vitals) { mutableStateOf<Int?>(null) }
+    fun nearest(x: Float, width: Int): Int? {
+        val at = (x / width.coerceAtLeast(1) * vitals.bpm.lastIndex).roundToInt()
+        return vitals.bpm.indices.filter { vitals.bpm[it] > 0 }.minByOrNull { abs(it - at) }
+    }
+    picked?.let {
+        val s = it * vitals.stepSeconds
+        val time = "${s / 60}:${(s % 60).toString().padStart(2, '0')}"
+        Text(tr("$time Min. · ${vitals.bpm[it]} Schläge/Min.", "$time min · ${vitals.bpm[it]} bpm"), style = MaterialTheme.typography.titleSmall)
+    }
     Row {
         Column(Modifier.height(96.dp).padding(end = 6.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Text(max.toString(), style = style, color = muted)
             Text(min.toString(), style = style, color = muted)
         }
-        Canvas(Modifier.weight(1f).height(96.dp).semantics { contentDescription = description }) {
+        Canvas(
+            Modifier.weight(1f).height(96.dp).semantics { contentDescription = description }
+                .pointerInput(vitals) { detectTapGestures { picked = nearest(it.x, size.width) } }
+                .pointerInput(vitals) { detectHorizontalDragGestures { change, _ -> picked = nearest(change.position.x, size.width) } },
+        ) {
             val pad = 6.dp.toPx()
             val span = (max - min).coerceAtLeast(1)
             val last = vitals.bpm.lastIndex.coerceAtLeast(1)
@@ -80,6 +103,11 @@ private fun PulseLine(vitals: WorkoutVitals, description: String) {
                 gap = bpm <= 0
             }
             drawPath(path, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            picked?.let { i ->
+                val x = size.width * i / last
+                drawLine(grid, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+                drawCircle(color, 5.dp.toPx(), Offset(x, pad + (size.height - 2 * pad) * (max - vitals.bpm[i]) / span))
+            }
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

@@ -181,7 +181,7 @@ private fun ShareBar(shares: List<Double>, colors: List<Color>) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BodyCompositionScreen(onBack: () -> Unit, viewModel: BodyCompositionViewModel = appViewModel()) {
+fun BodyCompositionScreen(onBack: () -> Unit, onOpenAnalysis: () -> Unit = {}, viewModel: BodyCompositionViewModel = appViewModel()) {
     val state by viewModel.state.collectAsState()
     val colors = MaterialTheme.appColors
     Scaffold(
@@ -219,6 +219,7 @@ fun BodyCompositionScreen(onBack: () -> Unit, viewModel: BodyCompositionViewMode
                 )
             }
             state.latest?.let { latest -> item { Values(latest, state) } }
+            item { BodyAnalysisEntry(onOpenAnalysis) }
             item {
                 Text(
                     tr("* geschätzt: Magermasse minus Knochenmasse. Anteile beziehen sich auf das Körpergewicht der Messung. ", "* estimated: lean mass minus bone mass. Shares refer to the body weight at the measurement. ") +
@@ -228,6 +229,19 @@ fun BodyCompositionScreen(onBack: () -> Unit, viewModel: BodyCompositionViewMode
                 )
             }
         }
+    }
+}
+
+/** Einstieg in die Körperanalyse. */
+@Composable
+internal fun BodyAnalysisEntry(onOpen: () -> Unit) {
+    AppCard(Modifier.fillMaxWidth(), onClick = onOpen) {
+        Text(tr("Körperanalyse", "Body analysis"), style = MaterialTheme.typography.titleMedium)
+        Text(
+            tr("Phasen erkennen und vergleichen: Körperfett und Kraft bei gleichem Gewicht.", "Detect and compare phases: body fat and strength at the same weight."),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
