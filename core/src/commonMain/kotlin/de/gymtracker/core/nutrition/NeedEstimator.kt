@@ -18,7 +18,13 @@ data class NeedEstimate(
 )
 
 /** Was für eine Schätzung noch fehlt. [weighDays], [spanDays] und [loggedShare] zeigen den aktuellen Stand. */
-data class MissingData(val weighDays: Int, val spanDays: Int, val loggedShare: Double) {
+data class MissingData(
+    val weighDays: Int,
+    val spanDays: Int,
+    val loggedShare: Double,
+    /** Tage, bis nach Start oder Zielwechsel der erste Tag ausgewertet ist; 0 = Karenz vorbei. */
+    val settleDaysLeft: Int = 0,
+) {
     val needsWeights: Boolean get() = weighDays < NeedEstimator.MIN_WEIGH_DAYS || spanDays < NeedEstimator.MIN_SPAN_DAYS
     val needsLogging: Boolean get() = loggedShare < NeedEstimator.MIN_LOGGED_SHARE
 }
@@ -69,12 +75,12 @@ object NeedEstimator {
         val points = raw.filter { abs(it.weightKg!! - mid) <= mid * WEIGHT_OUTLIER_SHARE }
 
         val span = if (points.isEmpty()) 0 else (points.last().day - points.first().day).toInt()
-        val lastFullDay = today - 1
-        // Ohne Wiegedaten zeigt der Anteil trotzdem, wie gut protokolliert wurde.
-        val days = if (span > 0) points.first().day until points.last().day else from..lastFullDay
+        // Alle Tage bis gestern, auch die ohne Wägung davor oder danach.
+        val days = from until today
         val logged = days.mapNotNull { d -> intake[d]?.takeIf { it >= restingKcal * INCOMPLETE_DAY_SHARE } }
         val dayCount = days.count()
-        val missing = MissingData(points.size, span, if (dayCount == 0) 0.0 else logged.size.toDouble() / dayCount)
+        val missing = MissingData(points.size, span, if (dayCount == 0) 0.0 else logged.size.toDouble() / dayCount,
+            (goalSinceDay + SETTLE_DAYS + 1 - today).toInt().coerceAtLeast(0))
         if (missing.needsWeights || missing.needsLogging) return NeedResult.NotEnough(missing)
 
         val meanDay = points.map { it.day.toDouble() }.average()
