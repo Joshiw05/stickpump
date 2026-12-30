@@ -31,7 +31,7 @@ object Changelog {
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
         ReleaseNote("5.11.1", listOf(
-            tr("Dock: nur noch Symbole, „Mehr“ hat ein Zahnrad", "Dock: icons only, “More” now has a gear"),
+            tr("Dock: flacher, nur noch Symbole, „Mehr“ hat ein Zahnrad", "Dock: slimmer, icons only, “More” now has a gear"),
         )),
         ReleaseNote("5.11.0", listOf(
             tr("iPhone: Schritte und Gewicht aus Apple Health per Kurzbefehl", "iPhone: steps and weight from Apple Health via shortcut"),

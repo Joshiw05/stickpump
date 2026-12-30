@@ -9,7 +9,7 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 ## 5.11.1 Beta (2026-12-30)
 
 Geändert:
-- Dock in Training und Ernährung: nur noch Symbole, ohne Text darunter (der Name erscheint weiter beim Ziehen). „Mehr“ hat ein Zahnrad.
+- Dock in Training und Ernährung: nur noch Symbole, ohne Text darunter (der Name erscheint weiter beim Ziehen). „Mehr“ hat ein Zahnrad. Die Leiste ist dadurch flacher.
 
 ## 5.11.0 Beta (2026-12-30)
 

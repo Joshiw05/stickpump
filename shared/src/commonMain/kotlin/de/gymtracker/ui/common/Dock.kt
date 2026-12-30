@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -266,6 +267,8 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
     Box(Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp)) {
         NavigationBar(
             modifier = Modifier
+                // Ohne Beschriftung reicht weniger als die 80 dp von Material.
+                .height(64.dp)
                 .shadow(12.dp, CircleShape).clip(CircleShape)
                 .background(scheme.surfaceVariant)
                 .border(1.dp, scheme.onSurface.copy(alpha = 0.14f), CircleShape)
