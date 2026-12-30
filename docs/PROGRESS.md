@@ -1182,3 +1182,7 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 
 ## 5.11.1 Dock ohne Beschriftung (30.12.2026)
 - Der Text stand auf schmalen Geräten über das Dock hinaus. Tabs haben nur noch Symbole, der Name bleibt als contentDescription und im Schild beim Ziehen.
+
+## 5.11.2 Körperdaten-Schalter, schnellerer App-Teil-Wechsel (30.12.2026)
+- `MassCard` zeigt Körperfett und Muskelmasse in kg oder %. Fettmasse = Gewicht der Messung mal Anteil (`BodyComposition.bodyFatKgPoints`).
+- `AppParts` baut den neuen Teil vor der Animation auf und nutzt dieselbe ruhige Bildzeit wie das Dock.

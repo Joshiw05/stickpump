@@ -46,6 +46,12 @@ class BodyCompositionTest {
         assertEquals(listOf(73.4, 74.0), BodyComposition.muscleMassPercentPoints(snaps).map { kotlin.math.round(it.value * 10) / 10.0 })
     }
 
+    @Test fun bodyFatInKgNeedsAWeight() {
+        val samples = listOf(BodyMetricSample("f0", 0, bodyFatPercent = 30.0)) + scale(day, 80.0, 20.0, 64.0, 3.0, 45.0, 1800.0)
+        val points = BodyComposition.bodyFatKgPoints(BodyComposition.snapshots(samples))
+        assertEquals(16.0, points.single().value, 1e-9)
+    }
+
     @Test fun separateDaysAreSeparateMeasurementsAndWeightOnlyOnesAreSkipped() {
         val samples = scale(0, 90.0, 24.0, 66.0, 3.0, 50.0, 2000.0) +
             BodyMetricSample("w-only", day, weightKg = 89.0) +

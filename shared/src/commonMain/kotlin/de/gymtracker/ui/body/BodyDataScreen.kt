@@ -43,6 +43,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -196,46 +197,20 @@ fun androidx.compose.foundation.lazy.LazyListScope.bodyTrendItems(state: BodyDat
         }
         if (state.bodyFat.isNotEmpty() || state.latestBodyFat != null) {
             item {
-                TrendCard(
-                    title = tr("Körperfett", "Body fat"),
-                    current = state.latestBodyFat?.bodyFatPercent?.let { fmtPercent(it) + " %" },
-                    change = state.bodyFatChange?.let { changeText(it) { d -> fmtPercent(kotlin.math.abs(d)) + tr(" %-Pkt.", " pp") } },
-                    points = state.bodyFat,
-                    average = emptyList(),
-                    lineColor = MaterialTheme.appColors.green,
-                    avgColor = MaterialTheme.appColors.green,
-                    valueText = { v -> fmtPercent(v) },
-                    legend = null,
-                    unitSuffix = " %",
+                MassCard(
+                    tr("Körperfett", "Body fat"), unit, MaterialTheme.appColors.green, percentFirst = true,
+                    kg = state.bodyFatKg, kgChange = state.bodyFatKgChange, percent = state.bodyFat, percentChange = state.bodyFatChange,
+                    latestPercent = state.latestBodyFat?.bodyFatPercent,
                 )
             }
         }
         if (state.muscleKg.isNotEmpty()) {
             item {
-                var asPercent by remember { mutableStateOf(false) }
-                val pts = if (asPercent) state.musclePercent else state.muscleKg
-                val ch = if (asPercent) state.musclePercentChange else state.muscleKgChange
-                val last = pts.lastOrNull()?.value
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TrendCard(
-                        title = tr("Muskelmasse*", "Muscle mass*"),
-                        current = last?.let { if (asPercent) fmtPercent(it) + " %" else unit.display(it) + " " + unit.symbol },
-                        change = ch?.let { c ->
-                            if (asPercent) changeText(c) { d -> fmtPercent(kotlin.math.abs(d)) + tr(" %-Pkt.", " pp") }
-                            else changeText(c) { d -> unit.display(kotlin.math.abs(d)) + " " + unit.symbol }
-                        },
-                        points = if (asPercent) pts else pts.map { TrendPoint(it.timeMs, unit.fromKg(it.value)) },
-                        average = emptyList(),
-                        lineColor = MaterialTheme.appColors.rirBlue,
-                        avgColor = MaterialTheme.appColors.rirBlue,
-                        valueText = { v -> fmtPercent(v) },
-                        legend = null,
-                        unitSuffix = if (asPercent) " %" else " " + unit.symbol,
+                    MassCard(
+                        tr("Muskelmasse*", "Muscle mass*"), unit, MaterialTheme.appColors.rirBlue, percentFirst = false,
+                        kg = state.muscleKg, kgChange = state.muscleKgChange, percent = state.musclePercent, percentChange = state.musclePercentChange,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        de.gymtracker.ui.common.StickFilterChip(selected = !asPercent, onClick = { asPercent = false }, label = { Text(unit.symbol) })
-                        de.gymtracker.ui.common.StickFilterChip(selected = asPercent, onClick = { asPercent = true }, label = { Text("%") })
-                    }
                     Text(
                         tr("* geschätzt: Magermasse minus Knochenmasse der Waage.", "* estimated: lean mass minus bone mass from your scale."),
                         style = MaterialTheme.typography.bodySmall,
@@ -244,6 +219,41 @@ fun androidx.compose.foundation.lazy.LazyListScope.bodyTrendItems(state: BodyDat
                 }
             }
         }
+}
+
+/** Verlauf einer Masse, oben rechts umschaltbar zwischen Gewicht und Anteil am Körpergewicht. */
+@Composable
+private fun MassCard(
+    title: String,
+    unit: WeightUnit,
+    color: Color,
+    percentFirst: Boolean,
+    kg: List<TrendPoint>,
+    kgChange: TrendChange?,
+    percent: List<TrendPoint>,
+    percentChange: TrendChange?,
+    latestPercent: Double? = percent.lastOrNull()?.value,
+) {
+    var chosen by rememberSaveable { mutableStateOf(percentFirst) }
+    // Ohne Gewicht in der Messung gibt es nur den Anteil.
+    val asPercent = chosen || kg.isEmpty()
+    TrendCard(
+        title = title,
+        current = if (asPercent) latestPercent?.let { fmtPercent(it) + " %" } else unit.display(kg.last().value) + " " + unit.symbol,
+        change = if (asPercent) percentChange?.let { changeText(it) { d -> fmtPercent(kotlin.math.abs(d)) + tr(" %-Pkt.", " pp") } }
+        else kgChange?.let { changeText(it) { d -> unit.display(kotlin.math.abs(d)) + " " + unit.symbol } },
+        points = if (asPercent) percent else kg.map { TrendPoint(it.timeMs, unit.fromKg(it.value)) },
+        average = emptyList(),
+        lineColor = color,
+        avgColor = color,
+        valueText = ::fmtPercent,
+        legend = null,
+        unitSuffix = if (asPercent) " %" else " " + unit.symbol,
+        action = if (kg.isEmpty()) null else ({
+            de.gymtracker.ui.common.StickFilterChip(selected = !asPercent, onClick = { chosen = false }, label = { Text(unit.symbol) })
+            de.gymtracker.ui.common.StickFilterChip(selected = asPercent, onClick = { chosen = true }, label = { Text("%") })
+        }),
+    )
 }
 
 private fun changeText(c: TrendChange, fmt: (Double) -> String): String {
@@ -267,9 +277,13 @@ internal fun TrendCard(
     valueText: (Double) -> String,
     legend: String?,
     unitSuffix: String = "",
+    action: (@Composable () -> Unit)? = null,
 ) {
     AppCard(Modifier.fillMaxWidth()) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            action?.invoke()
+        }
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(current ?: "–", style = MaterialTheme.typography.headlineMedium)
             change?.let {

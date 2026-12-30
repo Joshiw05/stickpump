@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.11.2", listOf(
+            tr("Körperfett und Muskelmasse: in der Karte zwischen kg und % umschalten", "Body fat and muscle mass: switch between kg and % in the card"),
+            tr("Wechsel zwischen Workout und Ernährung schneller und flüssiger", "Faster, smoother switch between workout and nutrition"),
+        )),
         ReleaseNote("5.11.1", listOf(
             tr("Dock: flacher, nur noch Symbole, „Mehr“ hat ein Zahnrad", "Dock: slimmer, icons only, “More” now has a gear"),
         )),
