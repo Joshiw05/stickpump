@@ -22,9 +22,9 @@ import de.gymtracker.core.backup.BackupNagLevel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.gymtracker.core.backup.AutoBackupPlanner
 import de.gymtracker.core.backup.BackupInterval
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.time.LocalizedDate
@@ -127,39 +127,32 @@ private fun BackupResultDialog(backup: BackupUi, viewModel: SettingsViewModel) {
 }
 
 /**
- * Im Dialog nach dem Training (nur Web): einmalig die Erklärung, danach nur bei fälliger Sicherung ein Knopf. Die Datei wird
- * schon beim Erscheinen gebaut, damit der Tipp sofort das Teilen-Blatt öffnet. Ruhige Stelle, nie während des Trainings.
+ * Im Dialog nach dem Training (nur Web): nach jedem Training ein dezenter Knopf, freiwillig. Beim ersten Mal mit kurzer
+ * Erklärung. Die Datei wird schon beim Erscheinen gebaut, damit der Tipp sofort das Teilen-Blatt öffnet.
  */
 @Composable
 fun BackupAfterWorkout(store: AutoBackupStore, viewModel: SettingsViewModel = appViewModel()) {
-    val config by store.config.collectAsState()
     val backup by viewModel.backupState.collectAsState()
     val graph = LocalAppGraph.current
     val save = rememberSaveFile("application/zip", viewModel::export)
     val intro = remember { !store.current.introSeen }
-    val now = Clock.System.now().toEpochMilliseconds()
-    val due = AutoBackupPlanner.isDue(config.lastSuccessMs, now, config.interval)
-    LaunchedEffect(Unit) { if (intro) store.markIntroSeen() }
-    LaunchedEffect(due) { if (due) runCatching { graph.backup.prepare() } }
-    if (intro || due) {
-        Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(tr("Sicherung", "Backup"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-                if (intro) tr(
-                    "Stickpump speichert alles nur auf diesem Gerät. Sichere regelmäßig, sonst gehen die Daten beim Löschen der App verloren.",
-                    "Stickpump stores everything only on this device. Back up regularly, or your data is lost when the app is deleted.",
-                ) else tr(
-                    "Dein neues Training ist noch nicht gesichert (${lastBackupText(config.lastSuccessMs).lowercase()}).",
-                    "Your new workout is not backed up yet (${lastBackupText(config.lastSuccessMs).lowercase()}).",
-                ),
-                style = MaterialTheme.typography.bodySmall,
-            )
-            if (due) Button(
-                onClick = { save("Stickpump-Sicherung-${today()}.zip") },
-                enabled = backup !is BackupUi.Working,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(tr("Jetzt sichern", "Back up now")) }
-        }
+    LaunchedEffect(Unit) {
+        if (intro) store.markIntroSeen()
+        runCatching { graph.backup.prepare() }
+    }
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (intro) Text(
+            tr(
+                "Stickpump speichert alles nur auf diesem Gerät. Ohne Sicherung sind die Daten beim Löschen der App weg.",
+                "Stickpump stores everything only on this device. Without a backup, your data is lost when the app is deleted.",
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(
+            onClick = { save("Stickpump-Sicherung-${today()}.zip") },
+            enabled = backup !is BackupUi.Working,
+        ) { Text(tr("Jetzt sichern (optional)", "Back up now (optional)")) }
     }
     BackupResultDialog(backup, viewModel)
 }
