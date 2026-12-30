@@ -48,6 +48,13 @@ class WatchStoreTest {
     }
 
     @Test
+    fun countingIsOffUntilChosenAndRemembered() {
+        assertEquals(false, store().countReps.value)
+        store().setCountReps(true)
+        assertEquals(true, store().countReps.value)
+    }
+
+    @Test
     fun pulseIsSentOnceWhenThePhoneEndsTheWorkout() {
         val running = WatchState(workout = WatchWorkout(start, "Push"))
         store().apply {

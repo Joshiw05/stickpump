@@ -1209,3 +1209,9 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - `WatchCardio`, `WatchCardioLog` und `WatchCardioRun` in `core/watch`, Regeln in `docs/UHR-PLAN.md`. Nur Cardioübungen aus dem Training, keine freie Auswahl auf der Uhr.
 - `WatchStore.record` setzt die Kalorien fort, wenn die Messung der Uhr mitten im Training neu beginnt.
 - Offen: auf einer echten Uhr nicht geprüft.
+
+## 6.0.0 Wiederholungszähler auf der Uhr (31.12.2026)
+- Erkennung als reine Logik in `core/watch/RepCounter`, mit künstlichen Bewegungen getestet. `RepSensor` liest das Gyroskop, `WorkoutService` startet es je Satz neu.
+- Ab Werk aus. Der Zählstand füllt nur das Feld, gespeichert wird beim Abhaken.
+- Letzter Punkt der Wunschliste, darum 6.0.0.
+- Offen: auf einer echten Uhr nicht geprüft. Schwellen in `RepCounter` nach echten Sätzen einstellen.

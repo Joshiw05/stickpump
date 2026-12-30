@@ -52,6 +52,7 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -120,6 +121,7 @@ import de.gymtracker.core.watch.WatchCardioLog
 import de.gymtracker.core.watch.WatchCardioRun
 import de.gymtracker.core.watch.changeCardio
 import de.gymtracker.core.watch.discardCardio
+import de.gymtracker.core.watch.doneSets
 import de.gymtracker.core.watch.edit
 import de.gymtracker.core.watch.endRest
 import de.gymtracker.core.watch.exercise
@@ -156,8 +158,18 @@ private fun tickingNow(): Long = produceState(nowMs()) {
 /** Neuere Uhr-App, passend zur Version des Handys. */
 data class UpdateOffer(val version: String, val status: UpdateStatus, val install: () -> Unit)
 
+/** Wiederholungszähler (Beta). */
+data class RepCounting(val enabled: Boolean, val count: RepCount?, val onEnable: (Boolean) -> Unit)
+
+/** null = die Uhr hat kein Gyroskop. */
+private val LocalRepCounting = compositionLocalOf<RepCounting?> { null }
+
 @Composable
-fun WatchUi(client: WatchClient, bpm: Int?, vitals: WorkoutVitals?, cardio: CardioLive, offer: UpdateOffer?, update: Update) {
+fun WatchUi(client: WatchClient, bpm: Int?, vitals: WorkoutVitals?, cardio: CardioLive, offer: UpdateOffer?, update: Update, counting: RepCounting? = null) =
+    CompositionLocalProvider(LocalRepCounting provides counting) { WatchContent(client, bpm, vitals, cardio, offer, update) }
+
+@Composable
+private fun WatchContent(client: WatchClient, bpm: Int?, vitals: WorkoutVitals?, cardio: CardioLive, offer: UpdateOffer?, update: Update) {
     val state = remember(client) { client.view() }
     val workout = state?.workout
     // Am Handy gestartet: Dort wird die Spindnummer schon abgefragt.
@@ -469,7 +481,10 @@ private fun SetInput(
     val place = "${workout.exercises.indexOf(exercise)}/${exercise.sets.indexOf(set)}/${set.weightKg}/${set.reps}"
     var weight by remember(place) { mutableStateOf(changed[exercise.exerciseId]?.takeIf { !set.done && set.type == SetType.WORKING && it.first == set.weightKg }?.second ?: set.weightKg) }
     var type by remember(place) { mutableStateOf(set.type) }
-    var reps by remember(place) { mutableStateOf(set.reps) }
+    // Von Hand geändert gilt vor gezählt, gezählt vor geplant.
+    var typedReps by remember(place) { mutableStateOf<Int?>(null) }
+    val counted = LocalRepCounting.current?.takeIf { it.enabled && !set.done }?.count?.takeIf { it.doneSets == workout.doneSets }?.reps
+    val reps = typedReps ?: counted ?: set.reps
     var ask by remember(place) { mutableStateOf<Ask?>(null) }
     fun log(rir: Int?) {
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -485,7 +500,7 @@ private fun SetInput(
             ask = null
         }
         Ask.REPS -> return NumberPad("$reps ${tr("Wdh.", "Reps")}", decimal = false) { text ->
-            text?.toIntOrNull()?.let { reps = it.coerceIn(0, 100) }
+            text?.toIntOrNull()?.let { typedReps = it.coerceIn(0, 100) }
             ask = null
         }
         null -> Unit
@@ -510,10 +525,14 @@ private fun SetInput(
                 value = if (weight > 0) unit.display(weight) else "–", unit = unit.symbol, name = tr("Gewicht", "Weight"), Modifier.weight(1f), onType = { ask = Ask.WEIGHT },
                 onStep = { up -> weight = WatchFlow.step(weight, up, unit) },
             )
-            Stepper(value = reps.toString(), unit = tr("Wdh.", "Reps"), name = tr("Wiederholungen", "Reps"), Modifier.weight(1f), onType = { ask = Ask.REPS }, onStep = { up -> reps = (reps + if (up) 1 else -1).coerceIn(0, 100) })
+            Stepper(value = reps.toString(), unit = if (typedReps == null && counted != null) tr("gezählt", "counted") else tr("Wdh.", "Reps"), name = tr("Wiederholungen", "Reps"), Modifier.weight(1f), onType = { ask = Ask.REPS }, onStep = { up -> typedReps = (reps + if (up) 1 else -1).coerceIn(0, 100) })
         }
         EdgeButton(
-            onClick = { if (state.showRir && type != SetType.WARMUP) ask = Ask.RIR else log(set.rir) },
+            onClick = {
+                // Ab jetzt steht die Zahl fest, die Hand bewegt sich weiter.
+                typedReps = reps
+                if (state.showRir && type != SetType.WARMUP) ask = Ask.RIR else log(set.rir)
+            },
             modifier = Modifier.align(Alignment.BottomCenter),
             enabled = reps > 0,
             buttonSize = EdgeButtonSize.ExtraSmall,
@@ -865,12 +884,20 @@ private fun ControlsPage(
 ) {
     var confirm by remember { mutableStateOf(false) }
     val now = tickingNow()
+    val counting = LocalRepCounting.current
     WatchList {
         item { ListHeader { Text(TimeFormat.duration((now - workout.startedAtMs) / 1000), style = MaterialTheme.typography.titleMedium.steady) } }
         if (undoLabel != null) item {
             FilledTonalButton(onUndo, Modifier.fillMaxWidth(), icon = { Icon(Icons.AutoMirrored.Filled.Undo, null) }, label = { Text(undoLabel) })
         }
         item { SwitchButton(workout.restEnabled, onRest, Modifier.fillMaxWidth(), label = { Text(tr("Pausentimer", "Rest timer")) }) }
+        if (counting != null) item {
+            SwitchButton(
+                counting.enabled, counting.onEnable, Modifier.fillMaxWidth(),
+                secondaryLabel = { Text(tr("Beta, über das Handgelenk", "Beta, from wrist motion"), maxLines = 2) },
+                label = { Text(tr("Wdh. zählen", "Count reps")) },
+            )
+        }
         item {
             FilledTonalButton(onLocker, Modifier.fillMaxWidth(), secondaryLabel = { Text(workout.locker ?: tr("Nicht eingetragen", "Not entered")) }, label = { Text(tr("Spindnummer", "Locker number")) })
         }

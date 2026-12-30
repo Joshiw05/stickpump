@@ -20,6 +20,9 @@ import kotlinx.coroutines.flow.asStateFlow
 /** null = die Uhr misst es nicht. */
 data class CardioLive(val distanceMeters: Double? = null, val kcal: Int? = null)
 
+/** Gezählte Wiederholungen des Satzes nach [doneSets] erledigten Sätzen. So landet ein Zählstand nie beim nächsten Satz. */
+data class RepCount(val doneSets: Int, val reps: Int)
+
 /**
  * Gedächtnis der Uhr. Jede Eingabe wird erst gespeichert und dann verschickt, damit sie einen Neustart übersteht.
  * [push] überträgt die Liste unbestätigter Eingaben ans Handy.
@@ -36,6 +39,17 @@ class WatchStore(private val prefs: SharedPreferences, private val push: (WatchO
 
     /** Messwerte der laufenden Cardio-Einheit. */
     val cardio = MutableStateFlow(CardioLive())
+
+    /** Zählstand des laufenden Satzes, null solange nichts erkannt ist. */
+    val reps = MutableStateFlow<RepCount?>(null)
+
+    private val _countReps = MutableStateFlow(prefs.getBoolean(KEY_COUNT_REPS, false))
+    val countReps: StateFlow<Boolean> = _countReps.asStateFlow()
+
+    fun setCountReps(on: Boolean) {
+        prefs.edit { putBoolean(KEY_COUNT_REPS, on) }
+        _countReps.value = on
+    }
 
     private var openedAtMs = 0L
 
@@ -102,6 +116,7 @@ class WatchStore(private val prefs: SharedPreferences, private val push: (WatchO
     companion object {
         const val PREFS = "watch"
         private const val KEY_CLIENT = "client"
+        private const val KEY_COUNT_REPS = "countReps"
         private const val KEY_RECORDING = "recording"
     }
 }

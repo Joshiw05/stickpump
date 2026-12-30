@@ -30,6 +30,9 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.0.0", listOf(
+            tr("Uhr: Wiederholungen automatisch zählen (Beta), einschalten auf der Uhr", "Watch: count reps automatically (beta), switch it on on the watch"),
+        )),
         ReleaseNote("5.15.0", listOf(
             tr("Uhr: Cardio mit Zeit, Distanz, Puls und Kalorien aufzeichnen", "Watch: record cardio with time, distance, heart rate and calories"),
         )),

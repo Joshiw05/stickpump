@@ -17,6 +17,8 @@ fun WatchWorkout.exercise(id: Long): WatchExercise? =
 fun WatchExercise.set(id: Long): WatchSet? =
     if (id < 0) sets.getOrNull(WatchIds.setIndex(id)) else sets.firstOrNull { it.id == id || (WatchIds.isAdded(id) && it.doneAtMs == id) }
 
+val WatchWorkout.doneSets: Int get() = exercises.sumOf { e -> e.sets.count { it.done } }
+
 /** Rechnet Eingaben der Uhr auf den Stand des Handys, damit die Uhr ohne Verbindung sofort richtig anzeigt. */
 object WatchReducer {
     fun apply(state: WatchState, event: WatchEvent): WatchState {
