@@ -166,6 +166,21 @@ BASE = {
 for k, v in BASE.items():
     P[k] = P[v]
 
+# Gym80 3024–5012: eigene Bewegungen und Texte, Muskeln wie das Grundmuster.
+P["gym_twister"] = (*P["rotary"][:5], ["Aufrecht sitzen, Oberkörper an die Polster, Oberschenkel seitlich fixieren.", "Oberkörper aus dem Rumpf zur Gegenseite drehen, Becken und Beine bleiben stehen.", "Kontrolliert zurückdrehen, die nächste Serie spiegelverkehrt."])
+P["gym_reverse_fly"] = (*P["rear_delt"][:5], ["Brust ans Polster, Arme auf Schulterhöhe nach vorn, Ellbogen leicht gebeugt.", "Arme in einem waagerechten Bogen nach außen und hinten führen.", "Schulterblätter zusammenziehen, dann kontrolliert zurück."])
+P["gym_abductor"] = (*P["abductor"][:5], ["Rücken ans Polster, Hände an die Griffe, Kniepolster außen.", "Beide Oberschenkel gleichzeitig nach außen drücken.", "Kontrolliert wieder schließen."])
+P["gym_adductor"] = (*P["adductor"][:5], ["Rücken ans Polster, Beine gespreizt, Kniepolster innen.", "Beide Oberschenkel gleichzeitig nach innen drücken, Knie fast schließen.", "Kontrolliert wieder öffnen."])
+P["gym_leg_press_seated"] = (*P["leg_press"][:5], ["Rücken an die Lehne, Füße hüftbreit auf die Platte, Knie etwa 90°.", "Beine strecken, bis die Knie fast gerade sind, Fersen bleiben auf der Platte.", "Kontrolliert zurück."])
+P["gym_shoulder_press"] = (*P["shoulder_press"][:5], ["Rücken an die Lehne, Griffe auf Schulterhöhe.", "Beide Griffe nach oben drücken, bis die Arme fast gestreckt sind.", "Kontrolliert bis auf Schulterhöhe absenken."])
+P["gym_back_ext"] = (*P["low_back"][:5], ["Füße abstützen, Polster am oberen Rücken, Rumpf nach vorn gebeugt.", "Das Polster nach hinten drücken, bis der Rumpf aufrecht bis leicht zurückgelehnt ist.", "Kontrolliert zurück."])
+P["gym_pulldown_dual"] = (P["pulldown"][0], ["LATS", "UPPER_BACK"], ["BICEPS"], *P["pulldown"][3:5], ["Vor den Turm setzen, Oberschenkel unter die Polster, beide Griffe über dem Kopf fassen.", "Die Griffe in einer Latzugbewegung nach unten ziehen, Brust aufrichten.", "Kontrolliert wieder nach oben führen."])
+P["gym_pulldown_single"] = (*P["gym_pulldown_dual"][:5], ["Vor den Turm setzen, Oberschenkel unter die Polster, einen Griff über dem Kopf fassen.", "Den Griff einarmig nach unten ziehen, Rumpf ruhig halten.", "Kontrolliert zurück, danach Seite wechseln."])
+P["gym_glute_kickback"] = (*P["glute_kick"][:5], ["Mit Blick nach vorn stehen, Griffe fassen, einen Fuß auf das Trittpad hinter dem Standbein.", "Das Trittpad mit dem Bein nach hinten drücken, Gesäß anspannen.", "Kontrolliert zurück, danach Seite wechseln."])
+P["gym_overhead_triceps"] = (*P["triceps"][:5], ["Sitzen, Griff hinter dem Kopf fassen, Oberarme zeigen nach oben.", "Nur die Unterarme nach oben strecken, die Oberarme bleiben still.", "Kontrolliert hinter den Kopf zurück."])
+P["gym_cable_crossover"] = (*P["cable_cross"][:5], ["Mittig stehen, ein Fuß leicht vorn, Rollen oben, Arme seitlich geöffnet.", "Beide Arme in einem Bogen vor der Hüfte zusammenführen.", "Kontrolliert wieder öffnen."])
+P["gym_crunch"] = (*P["crunch"][:5], ["Sitzen, Füße unter die Rollen klemmen, die beiden Griffe oben fassen.", "Arme und Füße in der Crunch-Bewegung zueinander führen.", "Kontrolliert wieder strecken."])
+
 def m(brand, line, typ, name, pattern, model=None, de=None, id_model=None):
     """[id_model]: Modell für die ID (stabil halten, wenn das Modell erst später ergänzt wurde)."""
     return dict(brand=brand, line=line, type=typ, name=name, model=model, pattern=pattern,
@@ -218,6 +233,30 @@ for model, name, pat in [
  ("3020","Lat Pulldown Machine","pulldown"),("3021","Butterfly with Pads","fly"),("3022","Butterfly","fly_straight"),("3023N","Incline Chest Press","incline_press"),
  ("3036","Dip Machine","dip_rear"),("3041","Chest Press Dual","chest_press_dual")]:
     M.append(m(G, "Sygnum", "STACK", name, pat, model))
+# Gym80 3024–5012 (5011/5012 sind Kombigeräte mit je zwei Übungen)
+for model, name, pat in [
+ ("3024","Rotary Twister","gym_twister"),
+ ("3025","Butterfly Reverse","gym_reverse_fly"),
+ ("3028","Abductor Machine","gym_abductor"),
+ ("3029","Adductor Machine","gym_adductor"),
+ ("3030","Seated Leg Press","gym_leg_press_seated"),
+ ("3032","Shoulder Press Machine","gym_shoulder_press"),
+ ("3038","Back Extension Machine","gym_back_ext"),
+ ("3044","Lat Pulldown Machine Dual","gym_pulldown_dual"),
+ ("3044","Lat Pulldown Machine Dual Single Arm","gym_pulldown_single"),
+ ("3069","Standing Glute Kickback","gym_glute_kickback"),
+ ("3095","Overhead Triceps Extension – Straight Bar","gym_overhead_triceps"),
+ ("3095","Overhead Triceps Extension – EZ Bar","gym_overhead_triceps"),
+ ("3095","Overhead Triceps Extension – Rope","gym_overhead_triceps"),
+ ("3095","Overhead Triceps Extension – V-Handle","gym_overhead_triceps"),
+ ("3095","Overhead Triceps Extension – Single Handle","gym_overhead_triceps"),
+ ("4012","Adjustable Cable Crossover","gym_cable_crossover"),
+ ("5011","Combo Abduction","gym_abductor"),
+ ("5011","Combo Adduction","gym_adductor"),
+ ("5012","Combo Abdominal","gym_crunch"),
+ ("5012","Combo Back Extension","gym_back_ext"),
+]:
+    M.append(m(G, "Sygnum", "STACK", name, pat, model))
 # Gym80 Pure Kraft (Plate-Loaded)
 for model, name, pat in [
  ("4018","T-Bar Row","tbar"),("4023","45 Degrees Linear Leg Press","leg_press"),("4026","Seated Calf Raise","calf_seated"),
@@ -227,6 +266,12 @@ for model, name, pat in [
  ("4321","Gluteus Kick Machine","glute_kick"),("4322","Seated Row Dual","row_seated"),("4324","45 Degrees Pivot Leg Press","leg_press_lever"),
  ("4325","Shoulder Lateral Raise Dual","lateral_raise")]:
     M.append(m(G, "Pure Kraft", "PLATE", name, pat, model))
+
+OWN_STEPS = {
+    "Combo Abduction": ["Beinpolster nach außen drehen und den Bewegungsbereich einstellen.", "Beide Oberschenkel gleichzeitig nach außen drücken.", "Kontrolliert wieder schließen."],
+    "Combo Adduction": ["Beinpolster nach innen drehen und den Bewegungsbereich einstellen.", "Beide Oberschenkel gleichzeitig nach innen drücken, Knie fast schließen.", "Kontrolliert wieder öffnen."],
+    "Combo Back Extension": ["Polster an den oberen Rücken stellen, Rumpf vorgebeugt.", "Rumpf nach hinten bis aufrecht oder leicht darüber strecken.", "Kontrolliert zurück."],
+}
 
 out, seen = [], set()
 for x in M:
@@ -242,7 +287,7 @@ for x in M:
     out.append(dict(
         id=mid, brand=x["brand"], line=x["line"], type=x["type"], model=x["model"],
         name=x["name"], primary=prim, secondary=sec, mechanic=mech, force=force,
-        instructions=instr, images=imgs, demoRef=ref, pattern=x["pattern"],
+        instructions=OWN_STEPS.get(x["name"], instr), images=imgs, demoRef=ref, pattern=x["pattern"],
     ))
 dest = ROOT / "app/src/main/assets/machines.json"
 dest.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")

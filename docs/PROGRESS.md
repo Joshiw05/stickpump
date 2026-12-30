@@ -1116,3 +1116,11 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - `AutoBackupStore`: `snoozedUntilMs`, `introSeen` (nicht Teil der Sicherung). `BackupService.prepare()` baut die ZIP vorab (`WebBackup`, gilt 5 Minuten), damit `navigator.share` den frischen Tipp nutzt. `onSaved` läuft nur nach erfolgreichem Teilen.
 - UI: `BackupReminderCard` mit drei Stufen, `BackupAfterWorkout` im Dialog nach dem Training, Punkt am Eintrag „Mehr“ (nur Training-Navigation, nicht in der Ernährungs-Navigation). Der Standard-Rhythmus der Web-App ist wöchentlich.
 - Geprüft in Chromium (390 px, Sicherung vom 20.12. eingelesen, `navigator.share` ersetzt): alle Stufen, Punkt, Abbruch (Karte bleibt), Erfolg, Zurückstellen, Dialog nach dem Training, nichts im Training. Nie auf einem iPhone. Android-Debug-Build gelaufen. versionCode 55.
+
+## Gym80 3024 bis 5012 (30.12.2026)
+- Gerätekatalog 115 auf 135: 20 Übungen (13 Maschinen; 3044 beid- und einarmig, 3095 je Griff, 5011 und 5012 je zwei), Grundlage ist Joshuas Bewegungsbeschreibung.
+- Neue Animationen in `Gym80Motions.kt` mit 6-s-Loop (`Tempo` je `MotionSpec`), neue Ansicht `MotionView.TOP` (3024, 3025, 3028, 3029, 5011).
+- Entscheidungen: Linie "Sygnum" für alle angenommen; "schräg" (3032, 3044) als Seiten- bzw. Vorderansicht.
+- Nach Joshuas Korrektur: Stapelposition je Gerät, 3030 fährt der Sitz (Platte fest), 3069 ist ein stehender Glute-Kickback, 5012 Bauch mit Fußrollen und Griffen oben, mitarbeitende Muskeln eingefärbt.
+- Offen: Abnahme der Animationen; 3024 (Oberkörper oder Sitz) am Gerät prüfen.
+- Offen: `scripts/build_machines.py` bricht ab ("keine Bilder für Machine_Bicep_Curl"), schon auf `main`; `machines.json` wurde von Hand ergänzt.

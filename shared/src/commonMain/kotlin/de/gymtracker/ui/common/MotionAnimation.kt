@@ -38,7 +38,6 @@ fun MotionAnimation(
     modifier: Modifier = Modifier,
     animate: Boolean = true,
     contentDescription: String? = null,
-    cycleMillis: Int = 3000,
 ) {
     // Die Phase wird erst beim Zeichnen gelesen: pro Bild wird nur neu gezeichnet, nicht neu komponiert.
     val phaseState = if (animate) {
@@ -46,7 +45,7 @@ fun MotionAnimation(
         transition.animateFloat(
             initialValue = 0f,
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(cycleMillis, easing = LinearEasing), RepeatMode.Restart),
+            animationSpec = infiniteRepeatable(tween(spec.tempo.millis, easing = LinearEasing), RepeatMode.Restart),
             label = "phase",
         )
     } else {
@@ -91,11 +90,11 @@ fun MotionAnimation(
                 }
             }
             val phase = phaseState?.value
-            val frame = still ?: MotionEngine.frame(spec, MotionEngine.progress(phase ?: 0f))
+            val frame = still ?: MotionEngine.frame(spec, MotionEngine.progress(phase ?: 0f, spec.tempo))
             if (phase != null) {
                 // Bewegungsspur: zwei blasse Vorgänger-Posen der arbeitenden Gliedmaßen.
                 for ((lag, alpha) in TRAILS) {
-                    val ghost = MotionEngine.frame(spec, MotionEngine.progress(phase - lag))
+                    val ghost = MotionEngine.frame(spec, MotionEngine.progress(phase - lag, spec.tempo))
                     val c = focus.copy(alpha = alpha)
                     for (g in ghost) if (g.role == DrawRole.BODY_FOCUS && g is DrawItem.Seg) item(g, c)
                 }
