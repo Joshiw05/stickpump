@@ -1,6 +1,5 @@
 package de.gymtracker.ui.common
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -9,8 +8,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ChipColors
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBarItem as Material3NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.runtime.Composable
@@ -75,11 +72,3 @@ fun FilterChip(
     colors = colors,
     border = FilterChipDefaults.filterChipBorder(enabled, selected, borderColor = MaterialTheme.colorScheme.outline),
 )
-
-@Composable
-fun RowScope.NavigationBarItem(selected: Boolean, onClick: () -> Unit, icon: @Composable () -> Unit, label: @Composable () -> Unit) =
-    Material3NavigationBarItem(
-        selected, onClick, icon = { Box(Modifier.selectBounce(selected)) { icon() } },
-        label = label,
-        colors = NavigationBarItemDefaults.colors(selectedTextColor = MaterialTheme.colorScheme.onSurface, indicatorColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)),
-    )

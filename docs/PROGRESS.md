@@ -1162,3 +1162,8 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 
 ## 5.9.2 Dock in der Ernährung (30.12.2026)
 - `DockBar` und `underDock` (ui/common/DockPadding.kt) für beide App-Teile.
+
+## 5.9.3 Dock-Animation (30.12.2026)
+- `ui/common/Dock.kt`: `DockState` bewegt beim Tab-Wechsel den Bildschirm selbst und erst, wenn der neue steht (`SteadyClock` hält Animationen bei langen Bildern an). Die Übergänge des NavHost ruhen dabei, sie gelten nur noch ohne Dock (Zurück-Taste, Unterseiten).
+- Grund: Dashboard und "Heute" brauchen für den Aufbau länger, als der alte Übergang dauerte.
+- Form der Auswahl um den Plus-Knopf: `core/dock/DockShape.kt`.

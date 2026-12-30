@@ -14,12 +14,12 @@ import androidx.compose.animation.slideOutHorizontally
 
 /**
  * Bildschirmübergänge nach Material Motion:
- * - zwischen Reitern des Docks federt der neue Bildschirm kurz aus der Richtung seines Reiters herein,
+ * - zwischen Reitern bewegt das Dock den Bildschirm selbst (`DockState`). Ohne Dock (Zurück-Taste) federt der neue Bildschirm kurz aus der Richtung seines Reiters herein,
  * - in die Tiefe (Detail, Editor) "Shared axis X" (kurzer Versatz nach links plus Überblendung), zurück spiegelbildlich.
  */
 internal object NavMotion {
     private const val DURATION = 280
-    private const val OUT = 90
+    private const val OUT = 60
     private val roots = TopLevelDestination.entries.map { it.route }
 
     /** +1 = neuer Reiter liegt rechts, -1 = links, null = kein Wechsel zwischen Reitern. */
@@ -30,8 +30,8 @@ internal object NavMotion {
     }
 
     private fun tabIn(side: Int): EnterTransition =
-        slideInHorizontally(spring(dampingRatio = 0.7f, stiffness = 600f)) { w -> side * w / 6 } +
-            scaleIn(spring(dampingRatio = 0.7f, stiffness = 600f), initialScale = 0.97f) + fadeIn(tween(OUT))
+        slideInHorizontally(spring(dampingRatio = 0.7f, stiffness = 1400f)) { w -> side * w / 6 } +
+            scaleIn(spring(dampingRatio = 0.7f, stiffness = 1400f), initialScale = 0.97f) + fadeIn(tween(OUT))
 
     private fun tabOut(side: Int): ExitTransition =
         slideOutHorizontally(tween(OUT * 2, easing = FastOutSlowInEasing)) { w -> -side * w / 10 } + fadeOut(tween(OUT))
@@ -57,8 +57,8 @@ internal object NavMotion {
     private fun exit(tabs: List<String>, from: String?, to: String?, forward: Boolean): ExitTransition =
         if (isZoom(from, to)) zoomOut() else tabSide(tabs, from, to)?.let(::tabOut) ?: axisOut(forward)
 
-    fun enter(from: String?, to: String?, tabs: List<String> = roots) = enter(tabs, from, to, forward = true)
-    fun exit(from: String?, to: String?, tabs: List<String> = roots) = exit(tabs, from, to, forward = true)
-    fun popEnter(from: String?, to: String?, tabs: List<String> = roots) = enter(tabs, from, to, forward = false)
-    fun popExit(from: String?, to: String?, tabs: List<String> = roots) = exit(tabs, from, to, forward = false)
+    fun enter(from: String?, to: String?, tabs: List<String> = roots, dock: Boolean = false) = if (dock) EnterTransition.None else enter(tabs, from, to, forward = true)
+    fun exit(from: String?, to: String?, tabs: List<String> = roots, dock: Boolean = false) = if (dock) ExitTransition.None else exit(tabs, from, to, forward = true)
+    fun popEnter(from: String?, to: String?, tabs: List<String> = roots, dock: Boolean = false) = if (dock) EnterTransition.None else enter(tabs, from, to, forward = false)
+    fun popExit(from: String?, to: String?, tabs: List<String> = roots, dock: Boolean = false) = if (dock) ExitTransition.None else exit(tabs, from, to, forward = false)
 }

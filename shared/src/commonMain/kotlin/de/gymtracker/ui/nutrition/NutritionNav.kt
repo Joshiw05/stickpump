@@ -4,6 +4,9 @@ import de.gymtracker.ui.nav.NavMotion
 import de.gymtracker.ui.common.underDock
 import de.gymtracker.ui.common.LocalDockPadding
 import de.gymtracker.ui.common.DockBar
+import de.gymtracker.ui.common.DockScreen
+import de.gymtracker.ui.common.DockTab
+import de.gymtracker.ui.common.rememberDockState
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.CompositionLocalProvider
 import de.gymtracker.core.i18n.tr
@@ -14,9 +17,7 @@ import de.gymtracker.shared.resources.Res
 import de.gymtracker.shared.resources.nav_more
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Icon
-import de.gymtracker.ui.common.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +53,12 @@ fun NutritionNav() {
     fun add(day: LocalDate, meal: Meal) = nav.navigate("$ADD/${day.toEpochDays()}/${meal.name}") { launchSingleTop = true }
 
     val docked = route in TABS
+    val dock = rememberDockState()
+    val tabs = listOf(
+        DockTab(tr("Heute", "Today")) { Icon(Icons.Filled.WbSunny, contentDescription = null) },
+        DockTab("Coach") { FloribaerHead() },
+        DockTab(stringResource(Res.string.nav_more)) { Icon(Icons.Filled.MoreHoriz, contentDescription = null) },
+    )
     Scaffold(
         bottomBar = {
             if (docked) {
@@ -59,40 +66,19 @@ fun NutritionNav() {
                     if (tab == TODAY) nav.popBackStack(TODAY, inclusive = false)
                     else nav.navigate(tab) { popUpTo(TODAY); launchSingleTop = true }
                 }
-                DockBar(onSwipe = { step ->
-                    val at = TABS.indexOf(nav.currentDestination?.route)
-                    if (at >= 0) TABS.getOrNull(at + step)?.let(::go)
-                }) {
-                    NavigationBarItem(
-                        selected = route == TODAY,
-                        onClick = { go(TODAY) },
-                        icon = { Icon(Icons.Filled.WbSunny, contentDescription = null) },
-                        label = { Text(tr("Heute", "Today")) },
-                    )
-                    NavigationBarItem(
-                        selected = route == COACH,
-                        onClick = { go(COACH) },
-                        icon = { FloribaerHead() },
-                        label = { Text("Coach") },
-                    )
-                    NavigationBarItem(
-                        selected = route == MORE,
-                        onClick = { go(MORE) },
-                        icon = { Icon(Icons.Filled.MoreHoriz, contentDescription = null) },
-                        label = { Text(stringResource(Res.string.nav_more), maxLines = 1) },
-                    )
-                }
+                DockBar(dock, tabs, TABS.indexOf(route), onSelect = { go(TABS[it]) })
             }
         },
     ) { padding ->
-        val dock = if (docked) padding.calculateBottomPadding() else 0.dp
-        CompositionLocalProvider(LocalDockPadding provides dock) {
+        val height = if (docked) padding.calculateBottomPadding() else 0.dp
+        CompositionLocalProvider(LocalDockPadding provides height) {
+        DockScreen(dock, tabs, Modifier.underDock(padding, height)) {
         NavHost(
-            nav, startDestination = TODAY, modifier = Modifier.underDock(padding, dock),
-            enterTransition = { NavMotion.enter(initialState.destination.route, targetState.destination.route, TABS) },
-            exitTransition = { NavMotion.exit(initialState.destination.route, targetState.destination.route, TABS) },
-            popEnterTransition = { NavMotion.popEnter(initialState.destination.route, targetState.destination.route, TABS) },
-            popExitTransition = { NavMotion.popExit(initialState.destination.route, targetState.destination.route, TABS) },
+            nav, startDestination = TODAY,
+            enterTransition = { NavMotion.enter(initialState.destination.route, targetState.destination.route, TABS, dock.switching) },
+            exitTransition = { NavMotion.exit(initialState.destination.route, targetState.destination.route, TABS, dock.switching) },
+            popEnterTransition = { NavMotion.popEnter(initialState.destination.route, targetState.destination.route, TABS, dock.switching) },
+            popExitTransition = { NavMotion.popExit(initialState.destination.route, targetState.destination.route, TABS, dock.switching) },
         ) {
             composable(TODAY) { TodayScreen(onAdd = ::add, logged = logged, onLoggedShown = { logged = emptyList() }) }
             composable(COACH) { CoachScreen(onEditGoal = { nav.navigate(SETUP) { launchSingleTop = true } }) }
@@ -106,6 +92,7 @@ fun NutritionNav() {
                 val back = { if (nav.currentBackStackEntry?.id == e.id) nav.popBackStack(); Unit }
                 FoodAddScreen(onBack = back, onLogged = { logged = it; back() })
             }
+        }
         }
         }
     }

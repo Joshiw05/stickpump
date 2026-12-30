@@ -2,6 +2,9 @@ package de.gymtracker.ui.nav
 
 import de.gymtracker.ui.common.underDock
 import de.gymtracker.ui.common.DockBar
+import de.gymtracker.ui.common.DockScreen
+import de.gymtracker.ui.common.DockTab
+import de.gymtracker.ui.common.rememberDockState
 import de.gymtracker.ui.common.LocalDockPadding
 import de.gymtracker.core.i18n.tr
 
@@ -35,11 +38,8 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import de.gymtracker.core.backup.BackupNag
 import de.gymtracker.ui.settings.rememberBackupNagLevel
-import de.gymtracker.ui.common.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -101,11 +101,9 @@ enum class TopLevelDestination(
 /** Einträge in der unteren Leiste und die Routen, die sie als "aktiv" markieren. */
 private data class BarItem(val destination: TopLevelDestination, val activeRoots: List<String>)
 
-private val leftItems = listOf(
+private val barItems = listOf(
     BarItem(TopLevelDestination.TODAY, listOf("today", "calendar")),
     BarItem(TopLevelDestination.PLANS, listOf("plans")),
-)
-private val rightItems = listOf(
     BarItem(TopLevelDestination.PROGRESS, listOf("progress")),
     BarItem(TopLevelDestination.MORE, listOf("more", "exercises", "settings", "body", "body/analysis", "body/composition")),
 )
@@ -181,6 +179,12 @@ fun AppNav() {
         )
     }
 
+    val dock = rememberDockState()
+    val tabs = barItems.map { i ->
+        DockTab(stringResource(i.destination.label), badge = i.destination == TopLevelDestination.MORE && BackupNag.showsDot(backupLevel)) {
+            Icon(i.destination.icon, contentDescription = null)
+        }
+    }
     Scaffold(
         bottomBar = {
             if (!inWorkout) {
@@ -197,39 +201,17 @@ fun AppNav() {
                         }
                     }
                 }
-                fun isActive(i: BarItem, route: String) = i.activeRoots.any { route == it || route.startsWith("$it/") }
-                DockBar(onSwipe = { step ->
-                    val tabs = leftItems + rightItems
-                    val at = tabs.indexOfFirst { isActive(it, navController.currentDestination?.route.orEmpty()) }
-                    if (at >= 0) tabs.getOrNull(at + step)?.let { go(it.destination.route) }
-                }) {
-                    @Composable
-                    fun item(i: BarItem) {
-                        val route = currentDestination?.route.orEmpty()
-                        val dot = i.destination == TopLevelDestination.MORE && BackupNag.showsDot(backupLevel)
-                        NavigationBarItem(
-                            selected = isActive(i, route),
-                            onClick = { go(i.destination.route) },
-                            icon = {
-                                if (dot) BadgedBox(badge = { Badge() }) { Icon(i.destination.icon, contentDescription = null) }
-                                else Icon(i.destination.icon, contentDescription = null)
-                            },
-                            label = { Text(stringResource(i.destination.label), maxLines = 1) },
-                        )
-                    }
-                    leftItems.forEach { item(it) }
-                    Box(Modifier.weight(1f).align(Alignment.CenterVertically), contentAlignment = Alignment.Center) {
-                        val label = stringResource(Res.string.nav_start_workout)
-                        FilledIconButton(
-                            onClick = { showStart = true },
-                            modifier = Modifier.size(56.dp).semantics { contentDescription = label },
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
-                            ),
-                        ) { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(30.dp)) }
-                    }
-                    rightItems.forEach { item(it) }
+                val route = currentDestination?.route.orEmpty()
+                DockBar(dock, tabs, barItems.indexOfFirst { i -> i.activeRoots.any { route == it || route.startsWith("$it/") } }, onSelect = { go(barItems[it].destination.route) }) {
+                    val label = stringResource(Res.string.nav_start_workout)
+                    FilledIconButton(
+                        onClick = { showStart = true },
+                        modifier = Modifier.size(56.dp).semantics { contentDescription = label },
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                    ) { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(30.dp)) }
                 }
             }
         },
@@ -237,16 +219,17 @@ fun AppNav() {
         // SharedTransitionLayout: Basis für den Kachel-Zoom (Dashboard-Kachel -> Kalender / Körperdaten).
         // Die Leiste schwebt über dem Inhalt: unten nicht abschneiden, nur den Bildschirmen die Höhe mitgeben.
         // Ohne Leiste (laufendes Training) bleibt der Systemabstand.
-        val dock = if (inWorkout) 0.dp else innerPadding.calculateBottomPadding()
-        SharedTransitionLayout(Modifier.underDock(innerPadding, dock).consumeWindowInsets(innerPadding)) {
-        CompositionLocalProvider(LocalSharedTransitionScope provides this, LocalDockPadding provides dock) {
+        val height = if (inWorkout) 0.dp else innerPadding.calculateBottomPadding()
+        DockScreen(dock, tabs, Modifier.underDock(innerPadding, height).consumeWindowInsets(innerPadding)) {
+        SharedTransitionLayout {
+        CompositionLocalProvider(LocalSharedTransitionScope provides this, LocalDockPadding provides height) {
         NavHost(
             navController = navController,
             startDestination = TopLevelDestination.TODAY.route,
-            enterTransition = { NavMotion.enter(initialState.destination.route, targetState.destination.route) },
-            exitTransition = { NavMotion.exit(initialState.destination.route, targetState.destination.route) },
-            popEnterTransition = { NavMotion.popEnter(initialState.destination.route, targetState.destination.route) },
-            popExitTransition = { NavMotion.popExit(initialState.destination.route, targetState.destination.route) },
+            enterTransition = { NavMotion.enter(initialState.destination.route, targetState.destination.route, dock = dock.switching) },
+            exitTransition = { NavMotion.exit(initialState.destination.route, targetState.destination.route, dock = dock.switching) },
+            popEnterTransition = { NavMotion.popEnter(initialState.destination.route, targetState.destination.route, dock = dock.switching) },
+            popExitTransition = { NavMotion.popExit(initialState.destination.route, targetState.destination.route, dock = dock.switching) },
         ) {
             composable(TopLevelDestination.MORE.route) {
                 de.gymtracker.ui.settings.SettingsHub(navController, de.gymtracker.ui.nutrition.AppPart.WORKOUT)
@@ -445,6 +428,7 @@ fun AppNav() {
                     },
                 )
             }
+        }
         }
         }
         }
