@@ -1159,3 +1159,6 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 ## 5.9.1 Dock und Ziehen (30.12.2026)
 - Kein unteres Padding mehr um die Navigation: `LocalDockPadding` gibt Bildschirmen die Dock-Höhe als Luft am Ende mit (neue Bildschirme mit Dock brauchen `dockPadding()`/`aboveDock()`).
 - Planeditor: Live-Verschieben beim Ziehen, Zielplatz in `core/program/DragReorder.kt`.
+
+## 5.9.2 Dock in der Ernährung (30.12.2026)
+- `DockBar` und `underDock` (ui/common/DockPadding.kt) für beide App-Teile.

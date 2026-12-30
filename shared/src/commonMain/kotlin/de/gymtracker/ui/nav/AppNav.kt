@@ -1,14 +1,8 @@
 package de.gymtracker.ui.nav
 
+import de.gymtracker.ui.common.underDock
+import de.gymtracker.ui.common.DockBar
 import de.gymtracker.ui.common.LocalDockPadding
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import de.gymtracker.core.i18n.tr
 
 import de.gymtracker.LocalAppGraph
@@ -41,7 +35,6 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import de.gymtracker.core.backup.BackupNag
@@ -191,31 +184,31 @@ fun AppNav() {
     Scaffold(
         bottomBar = {
             if (!inWorkout) {
-                // Schwebende Insel: Abstand zum Rand, rund, mit Schatten. Der Systemabstand liegt außerhalb der Insel.
-                NavigationBar(
-                    modifier = Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
-                        .shadow(8.dp, CircleShape).clip(CircleShape),
-                    windowInsets = WindowInsets(left = 8.dp, right = 8.dp),
-                ) {
-                    // Ein Tipp auf einen Eintrag führt immer zur Hauptseite dieses Bereichs, auch aus einem
-                    // Untermenü heraus (kein Wiederherstellen des zuletzt offenen Unterscreens).
-                    fun go(route: String) {
-                        val start = navController.graph.findStartDestination()
-                        if (route == start.route) {
-                            navController.popBackStack(start.id, inclusive = false)
-                        } else {
-                            navController.navigate(route) {
-                                popUpTo(start.id)
-                                launchSingleTop = true
-                            }
+                // Ein Tipp auf einen Eintrag führt immer zur Hauptseite dieses Bereichs, auch aus einem
+                // Untermenü heraus (kein Wiederherstellen des zuletzt offenen Unterscreens).
+                fun go(route: String) {
+                    val start = navController.graph.findStartDestination()
+                    if (route == start.route) {
+                        navController.popBackStack(start.id, inclusive = false)
+                    } else {
+                        navController.navigate(route) {
+                            popUpTo(start.id)
+                            launchSingleTop = true
                         }
                     }
+                }
+                fun isActive(i: BarItem, route: String) = i.activeRoots.any { route == it || route.startsWith("$it/") }
+                DockBar(onSwipe = { step ->
+                    val tabs = leftItems + rightItems
+                    val at = tabs.indexOfFirst { isActive(it, navController.currentDestination?.route.orEmpty()) }
+                    if (at >= 0) tabs.getOrNull(at + step)?.let { go(it.destination.route) }
+                }) {
                     @Composable
                     fun item(i: BarItem) {
                         val route = currentDestination?.route.orEmpty()
                         val dot = i.destination == TopLevelDestination.MORE && BackupNag.showsDot(backupLevel)
                         NavigationBarItem(
-                            selected = i.activeRoots.any { route == it || route.startsWith("$it/") },
+                            selected = isActive(i, route),
                             onClick = { go(i.destination.route) },
                             icon = {
                                 if (dot) BadgedBox(badge = { Badge() }) { Icon(i.destination.icon, contentDescription = null) }
@@ -245,15 +238,7 @@ fun AppNav() {
         // Die Leiste schwebt über dem Inhalt: unten nicht abschneiden, nur den Bildschirmen die Höhe mitgeben.
         // Ohne Leiste (laufendes Training) bleibt der Systemabstand.
         val dock = if (inWorkout) 0.dp else innerPadding.calculateBottomPadding()
-        val direction = LocalLayoutDirection.current
-        SharedTransitionLayout(
-            Modifier.padding(
-                start = innerPadding.calculateStartPadding(direction),
-                top = innerPadding.calculateTopPadding(),
-                end = innerPadding.calculateEndPadding(direction),
-                bottom = innerPadding.calculateBottomPadding() - dock,
-            ).consumeWindowInsets(innerPadding),
-        ) {
+        SharedTransitionLayout(Modifier.underDock(innerPadding, dock).consumeWindowInsets(innerPadding)) {
         CompositionLocalProvider(LocalSharedTransitionScope provides this, LocalDockPadding provides dock) {
         NavHost(
             navController = navController,

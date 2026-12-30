@@ -1,7 +1,12 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.ui.nav.NavMotion
+import de.gymtracker.ui.common.underDock
+import de.gymtracker.ui.common.LocalDockPadding
+import de.gymtracker.ui.common.DockBar
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.CompositionLocalProvider
 import de.gymtracker.core.i18n.tr
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreHoriz
 import de.gymtracker.ui.common.stringResource
@@ -9,7 +14,6 @@ import de.gymtracker.shared.resources.Res
 import de.gymtracker.shared.resources.nav_more
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
 import de.gymtracker.ui.common.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -35,6 +39,7 @@ private const val COACH = "nutrition/coach"
 private const val SETUP = "nutrition/setup"
 private const val ADD = "nutrition/add"
 private const val MORE = "nutrition/more"
+private val TABS = listOf(TODAY, COACH, MORE)
 
 /** Navigation der Ernährung: "Heute", "Coach" und "Mehr" (Einstellungen). Eintragen läuft über die Plus-Knöpfe der Mahlzeiten. */
 @Composable
@@ -46,25 +51,33 @@ fun NutritionNav() {
     val route = entry?.destination?.route
     fun add(day: LocalDate, meal: Meal) = nav.navigate("$ADD/${day.toEpochDays()}/${meal.name}") { launchSingleTop = true }
 
+    val docked = route in TABS
     Scaffold(
         bottomBar = {
-            if (route == TODAY || route == COACH || route == MORE) {
-                NavigationBar {
+            if (docked) {
+                fun go(tab: String) {
+                    if (tab == TODAY) nav.popBackStack(TODAY, inclusive = false)
+                    else nav.navigate(tab) { popUpTo(TODAY); launchSingleTop = true }
+                }
+                DockBar(onSwipe = { step ->
+                    val at = TABS.indexOf(nav.currentDestination?.route)
+                    if (at >= 0) TABS.getOrNull(at + step)?.let(::go)
+                }) {
                     NavigationBarItem(
                         selected = route == TODAY,
-                        onClick = { nav.popBackStack(TODAY, inclusive = false) },
+                        onClick = { go(TODAY) },
                         icon = { Icon(Icons.Filled.WbSunny, contentDescription = null) },
                         label = { Text(tr("Heute", "Today")) },
                     )
                     NavigationBarItem(
                         selected = route == COACH,
-                        onClick = { nav.navigate(COACH) { launchSingleTop = true } },
+                        onClick = { go(COACH) },
                         icon = { FloribaerHead() },
                         label = { Text("Coach") },
                     )
                     NavigationBarItem(
                         selected = route == MORE,
-                        onClick = { nav.navigate(MORE) { popUpTo(TODAY); launchSingleTop = true } },
+                        onClick = { go(MORE) },
                         icon = { Icon(Icons.Filled.MoreHoriz, contentDescription = null) },
                         label = { Text(stringResource(Res.string.nav_more), maxLines = 1) },
                     )
@@ -72,7 +85,15 @@ fun NutritionNav() {
             }
         },
     ) { padding ->
-        NavHost(nav, startDestination = TODAY, modifier = Modifier.padding(padding)) {
+        val dock = if (docked) padding.calculateBottomPadding() else 0.dp
+        CompositionLocalProvider(LocalDockPadding provides dock) {
+        NavHost(
+            nav, startDestination = TODAY, modifier = Modifier.underDock(padding, dock),
+            enterTransition = { NavMotion.enter(initialState.destination.route, targetState.destination.route, TABS) },
+            exitTransition = { NavMotion.exit(initialState.destination.route, targetState.destination.route, TABS) },
+            popEnterTransition = { NavMotion.popEnter(initialState.destination.route, targetState.destination.route, TABS) },
+            popExitTransition = { NavMotion.popExit(initialState.destination.route, targetState.destination.route, TABS) },
+        ) {
             composable(TODAY) { TodayScreen(onAdd = ::add, logged = logged, onLoggedShown = { logged = emptyList() }) }
             composable(COACH) { CoachScreen(onEditGoal = { nav.navigate(SETUP) { launchSingleTop = true } }) }
             composable(MORE) { de.gymtracker.ui.settings.SettingsHub(nav, AppPart.NUTRITION) }
@@ -85,6 +106,7 @@ fun NutritionNav() {
                 val back = { if (nav.currentBackStackEntry?.id == e.id) nav.popBackStack(); Unit }
                 FoodAddScreen(onBack = back, onLogged = { logged = it; back() })
             }
+        }
         }
     }
 }
