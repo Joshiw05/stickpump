@@ -1175,3 +1175,7 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Planformat bleibt Version 1 mit neuem Feld `cardioMinutes`; ältere App-Versionen lehnen Pläne mit Cardio ab ("keine Sätze").
 - Animationen: gegengleiche Beine (`LimbMode.ALTERNATING`) und Arme (`MotionSpec.armsSwing`).
 - Offen: Uhr zeigt Cardio nicht (kommt mit `feature/watch-cardio`).
+
+## 5.11.0 Apple Health per Kurzbefehl (30.12.2026)
+- `core/health/ShortcutImport.kt` liest den Text des Kurzbefehls, `data/health/ShortcutHealthGateway.kt` stellt ihn als Gesundheitsdienst bereit; Schritte-Karte, Schritte-Seite und Gewichts-Sync bleiben unverändert.
+- Offen: auf einem echten iPhone nie geprüft (Namen der Aktionen in der Kurzbefehle-App, Zwischenablage in der installierten Web-App).

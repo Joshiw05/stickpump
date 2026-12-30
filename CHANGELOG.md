@@ -6,6 +6,17 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.11.0 Beta (2026-12-30)
+
+Neu:
+- iPhone (Web-App): Schritte und Gewicht kommen über einen Kurzbefehl aus Apple Health. Die Anleitung zum Einrichten steht in der App unter „Mehr“, „Apple Health“, mit Knöpfen zum Kopieren von Name und Text. Solange nichts eingelesen wurde, weist das Dashboard darauf hin. Mit Körperwaage optional auch Körperfett und fettfreie Masse.
+
+Behoben:
+- Dock: Die Auswahl folgt dem Finger flüssig und bleibt auch beim Plus-Knopf sichtbar.
+
+Geändert:
+- Die Karte zur Körperzusammensetzung erscheint nur noch, wenn Werte da sind. Fehlende Freigaben gibst du unter Health Connect frei.
+
 ## 5.10.0 Beta (2026-12-30)
 
 Neu:

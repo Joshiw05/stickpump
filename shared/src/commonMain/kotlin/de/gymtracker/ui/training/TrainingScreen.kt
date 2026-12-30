@@ -66,6 +66,7 @@ fun TrainingScreen(
     onOpenSteps: () -> Unit = {},
     onOpenHistory: () -> Unit = {},
     onOpenSupport: () -> Unit = {},
+    onOpenHealth: () -> Unit = {},
     viewModel: TrainingViewModel = appViewModel(),
     dashboard: DashboardViewModel = appViewModel(),
 ) {
@@ -111,6 +112,7 @@ fun TrainingScreen(
         // Während eines Trainings nicht anbieten: Das Neuladen würde den Bildschirm wechseln.
         if (running == null) platform.appUpdate?.let { item { de.gymtracker.ui.settings.UpdateReadyCard(it) } }
         if (running == null) platform.appInstall?.let { item { de.gymtracker.ui.settings.InstallHintCard(it) } }
+        if (running == null) item { de.gymtracker.ui.settings.HealthShortcutHintCard(onOpenHealth) }
         item { de.gymtracker.ui.settings.SupportHintCard(history.size, running != null, onOpenSupport) }
         item {
             val r = running

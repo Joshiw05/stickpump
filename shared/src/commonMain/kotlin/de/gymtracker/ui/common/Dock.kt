@@ -35,6 +35,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MonotonicFrameClock
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,6 +71,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import de.gymtracker.core.dock.DockShape
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -77,6 +80,9 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/** Wie schnell die Auswahl den Finger einholt (1/s). */
+private const val FOLLOW = 28f
 
 class DockTab(val label: String, val badge: Boolean = false, val icon: @Composable () -> Unit)
 
@@ -107,6 +113,8 @@ class DockState(private val scope: CoroutineScope) {
     /** Angewählter Tab, solange er noch nicht offen ist: unter dem Finger oder gerade angetippt. */
     internal var target by mutableStateOf<Int?>(null)
     internal var finger by mutableStateOf<Float?>(null)
+    /** Nur der Wechsel zwischen Ziehen und nicht: [finger] selbst ändert sich je Bild und darf nichts neu aufbauen. */
+    internal val dragging by derivedStateOf { finger != null }
 
     /** Das Dock bewegt den Bildschirm selbst, die Übergänge der Navigation müssen dann ruhen. */
     var switching by mutableStateOf(false)
@@ -184,7 +192,7 @@ fun DockScreen(dock: DockState, tabs: List<DockTab>, modifier: Modifier = Modifi
             },
         ) { content() }
         AnimatedContent(
-            targetState = dock.target.takeIf { dock.finger != null && dock.screen.targetValue == 0f },
+            targetState = dock.target.takeIf { dock.dragging && dock.screen.targetValue == 0f },
             modifier = Modifier.align(BiasAlignment(0f, -0.2f)).fillMaxWidth().clearAndSetSemantics { },
             transitionSpec = {
                 val side = if ((targetState ?: 0) >= (initialState ?: 0)) 1 else -1
@@ -222,14 +230,36 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
     fun centers() = icons.map { it.x - bar.x }
 
     val pill = remember { Animatable(Float.NaN) }
-    LaunchedEffect(Unit) {
-        snapshotFlow { if (ready()) dock.finger ?: centers().getOrNull(dock.target ?: current) else null }.filterNotNull().collectLatest { x ->
-            if (pill.value.isNaN()) pill.snapTo(x)
-            else steady { pill.animateTo(x, if (dock.finger != null) spring(0.85f, 1800f) else spring(0.72f, 700f)) }
+    var dragSpeed by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(dock.dragging) {
+        if (dock.dragging) {
+            // Je Bild ein Stück zum Finger. Eine neue Animation je Fingerbewegung käme nie über ihr erstes Bild hinaus.
+            var last = withFrameNanos { it }
+            while (true) {
+                val now = withFrameNanos { it }
+                val seconds = ((now - last) / 1e9f).coerceIn(0.001f, 0.034f)
+                last = now
+                val finger = dock.finger ?: break
+                val from = pill.value.takeUnless { it.isNaN() } ?: finger
+                val to = from + (finger - from) * (1 - exp(-seconds * FOLLOW))
+                pill.snapTo(to)
+                dragSpeed = (to - from) / seconds
+            }
+        } else {
+            var velocity = dragSpeed
+            dragSpeed = 0f
+            snapshotFlow { if (ready()) centers().getOrNull(dock.target ?: current) else null }.filterNotNull().collectLatest { x ->
+                if (pill.value.isNaN()) pill.snapTo(x)
+                else {
+                    val start = velocity
+                    velocity = 0f
+                    steady { pill.animateTo(x, spring(0.72f, 700f), initialVelocity = if (start != 0f) start else pill.velocity) }
+                }
+            }
         }
     }
     DisposableEffect(Unit) { onDispose { if (dock.finger != null) dock.cancel() } }
-    val lift by animateFloatAsState(if (dock.finger != null) 1f else 0f, tween(100), label = "dock-lift")
+    val lift by animateFloatAsState(if (dock.dragging) 1f else 0f, tween(100), label = "dock-lift")
 
     Box(Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp)) {
         NavigationBar(
@@ -266,12 +296,13 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
                         drawRoundRect(color.copy(alpha = 0.07f * lift), home, base, CornerRadius(base.height / 2))
                     }
                     // Schnell heißt lang und flach.
-                    val speed = (abs(pill.velocity) / 2500.dp.toPx()).coerceAtMost(1f)
-                    val width = base.width * (1 + 0.45f * speed + 0.08f * lift)
+                    val speed = (abs(if (dock.dragging) dragSpeed else pill.velocity) / 2500.dp.toPx()).coerceAtMost(1f)
                     val height = base.height * (1 - 0.18f * speed + 0.12f * lift)
                     val hole = plus?.let { it - bar }
                     val warp = if (hole == null) 0f else DockShape.strength(x - hole.x, centers().minOf { abs(it - hole.x) })
                     val radius = 31.dp.toPx()
+                    // Am Knopf breiter als er, sonst verschwindet die Auswahl dahinter.
+                    val width = base.width * (1 + 0.45f * speed * (1 - warp) + 0.08f * lift) + 40.dp.toPx() * warp
                     val y = if (hole == null) rowY else rowY + (hole.y - rowY) * warp
                     val points = DockShape.outline(x, y, width, height, hole?.x ?: 0f, hole?.y ?: 0f, radius * warp)
                     val blob = Path().apply {
@@ -283,7 +314,7 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
                     else clipPath(Path().apply { addOval(Rect(hole, radius)) }, ClipOp.Difference) { drawPath(blob, color) }
                 },
             containerColor = Color.Transparent,
-            windowInsets = WindowInsets(left = 8.dp, right = 8.dp),
+            windowInsets = WindowInsets(left = 2.dp, right = 2.dp),
         ) {
             tabs.forEachIndexed { i, tab ->
                 if (center != null && i == tabs.size / 2) {
@@ -309,13 +340,11 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
         if (lift > 0f) {
             var label by remember { mutableStateOf("") }
             dock.target?.let { label = tabs[it].label }
-            // Etwas träger als die Auswahl, dadurch schwingt das Schild nach.
-            val x by animateFloatAsState(dock.finger ?: pill.targetValue, spring(0.8f, 700f), label = "dock-label")
             AnimatedContent(
                 label,
                 modifier = Modifier.layout { measurable, _ ->
                     val p = measurable.measure(Constraints())
-                    layout(0, 0) { p.place((x - p.width / 2).roundToInt(), -p.height - 6.dp.roundToPx()) }
+                    layout(0, 0) { p.place((pill.value - p.width / 2).roundToInt(), -p.height - 6.dp.roundToPx()) }
                 }.graphicsLayer {
                     alpha = lift
                     scaleX = 0.7f + 0.3f * lift
