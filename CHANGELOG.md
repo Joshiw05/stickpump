@@ -6,6 +6,20 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.0.2 Beta (2026-12-31)
+
+Animationen einheitlich:
+- Aufklappbare Bereiche gleiten auf und zu, der Pfeil dreht sich mit: Mahlzeiten, „Alle Nährwerte“, Phasen, Trainingstage im Plan, Notiz und Vorschlag im Training, Anleitung für Apple Health.
+- Blätter von unten gleiten nach einer Auswahl wieder hinaus, statt schlagartig zu verschwinden.
+- Schritte und Verlauf öffnen sich aus ihrer Kachel wie Kalender und Gewicht.
+- Scan, Foto-Erkennung und die Einrichtung wechseln mit derselben Bewegung wie alle anderen Bildschirme.
+
+Schneller:
+- Beim Öffnen einer Kachel wird der neue Bildschirm nur noch einmal berechnet statt in jedem Bild.
+- Karten tragen keine eigene Größenanimation mehr, das entlastet das Scrollen.
+- Das Dashboard lädt seine Trainings auf einmal statt einzeln und nicht mehr doppelt.
+- Android übersetzt den App-Code vorab. Das wirkt nicht sofort nach dem Update, sondern erst, wenn das Handy es im Leerlauf erledigt hat, meist über Nacht am Ladekabel.
+
 ## 6.0.1 Beta (2026-12-31)
 
 Behoben:

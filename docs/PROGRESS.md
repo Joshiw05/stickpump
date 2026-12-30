@@ -1225,3 +1225,11 @@ Eigene Durchsicht des Codes, Einzelheiten im CHANGELOG.
 - Coach: Wägungen vor Zielbeginn + 7 Tage bleiben außen vor (sie gehören zu anderem Essen), `MissingData` liefert dafür Startdatum, Anzahl und frühesten Auswertungstag.
 - `NutritionDao`: Sammel-Einträge und Vorlagen in einer Transaktion. Kein neues Datenbankschema.
 - Offen: Pausenende nicht auf einem echten Handy geprüft. Im tiefen Ruhezustand (Handy liegt lange still) darf Android den Wecker verzögern.
+
+## 6.0.2 Einheitliche Animationen, weniger Rechenarbeit (31.12.2026)
+- `Reveal`, `RevealArrow` und `BottomSheet` in `ui/common/Reveal.kt`: Neues Aufklappbares und neue Blätter nutzen diese, nicht `if (open)` oder `ModalBottomSheet`.
+- `NavMotion.step` für Schritte innerhalb eines Bildschirms.
+- Kachel-Zoom skaliert den einmal gemessenen Bildschirm (`scaleToBounds`) statt ihn je Bild neu zu messen.
+- `AppCard` ohne `animateContentSize`. `WorkoutRepository.getFull(ids)` lädt viele Trainings in einer Abfrage, kein neues Datenbankschema.
+- `app/src/main/baseline-prof.txt`: von Hand geschriebenes Profil für den eigenen Code.
+- Offen: Bildrate nicht auf einem echten Gerät gemessen.

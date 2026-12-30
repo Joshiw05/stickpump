@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.0.2", listOf(
+            tr("Animationen einheitlich: Aufklappen, Blätter von unten, Kacheln, Scan und Foto", "Consistent animations: expanding sections, bottom sheets, tiles, scan and photo"),
+            tr("Schneller: Kacheln öffnen, Scrollen, Dashboard laden", "Faster: opening tiles, scrolling, loading the dashboard"),
+        )),
         ReleaseNote("6.0.1", listOf(
             tr("Behoben: richtiger Gewichtsvorschlag nach einem Übungstausch, pünktliches Pausenende bei dunklem Bildschirm", "Fixed: correct weight suggestion after swapping an exercise, rest end on time with the screen off"),
             tr("Uhr: Satz mit einem Tipp hinzufügen, dabei frei wechseln, Knöpfe passen ins Rund", "Watch: add a set with one tap and keep switching pages, buttons fit the round screen"),

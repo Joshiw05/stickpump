@@ -132,6 +132,10 @@ interface SessionDao {
     @Query("SELECT * FROM workout_session WHERE id = :id")
     suspend fun getFull(id: Long): SessionFull?
 
+    @Transaction
+    @Query("SELECT * FROM workout_session WHERE id IN (:ids) ORDER BY startedAt DESC")
+    suspend fun getFull(ids: List<Long>): List<SessionFull>
+
     @Query("SELECT * FROM workout_session WHERE endedAt IS NOT NULL ORDER BY startedAt DESC")
     fun observeHistory(): Flow<List<WorkoutSessionEntity>>
 

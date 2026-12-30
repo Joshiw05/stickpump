@@ -51,6 +51,22 @@ class WorkoutRepositoryTest {
     }
 
     @Test
+    fun loadsManySessionsAtOnceNewestFirst() = runTest {
+        val ex = exercise()
+        val ids = (0..2).map { i ->
+            repo.startSession("T$i", t0.plus((i * 100).seconds)).also {
+                repo.addExercise(it, ex)
+                repo.updateSet(assertNotNull(repo.getFull(it)).exercises.single().sets.single().copy(weightKg = 50.0, reps = 5, isCompleted = true))
+                repo.finish(it, t0.plus((i * 100 + 50).seconds))
+            }
+        }
+        val all = repo.getFull(ids)
+        assertEquals(ids.reversed(), all.map { it.session.id })
+        assertEquals(ids.reversed().map { repo.getFull(it) }, all)
+        assertEquals(emptyList(), repo.getFull(emptyList<Long>()))
+    }
+
+    @Test
     fun addExerciseCreatesOpenPrefilledSet() = runTest {
         val ex = exercise()
         val s = repo.startSession("T", t0)

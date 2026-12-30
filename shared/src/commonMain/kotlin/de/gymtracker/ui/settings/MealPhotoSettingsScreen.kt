@@ -56,7 +56,7 @@ fun MealPhotoSettingsContent(
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
     SettingsPage(tr("Foto-Erkennung", "Photo recognition"), onBack) {
-        AppCard(Modifier.fillMaxWidth(), animateSize = false) {
+        AppCard(Modifier.fillMaxWidth()) {
             SwitchRow(tr("Mahlzeiten per Foto erkennen", "Recognize meals by photo"), if (enabled) tr("An", "On") else tr("Aus", "Off"), enabled, onEnabled)
         }
         // Belegter Speicher bleibt auch bei ausgeschalteter Funktion löschbar.

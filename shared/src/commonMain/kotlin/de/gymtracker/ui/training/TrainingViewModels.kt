@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
@@ -81,24 +83,28 @@ class TrainingViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private suspend fun historyItems(sessions: List<WorkoutSessionEntity>): List<HistoryItem> =
-        sessions.mapNotNull { s ->
-            repo.getFull(s.id)?.let { full ->
-                val sets = full.exercises.flatMap { it.sets }.map { it.toLite() }
-                HistoryItem(
-                    s, full.exercises.size, WorkoutMath.workingSetCount(sets), WorkoutMath.tonnageKg(sets),
-                    cardio = full.cardio.sortedBy { it.performedAt }.map { "${it.label()}: ${it.summary()}" },
-                )
-            }
+        repo.getFull(sessions.map { it.id }).map { full ->
+            val sets = full.exercises.flatMap { it.sets }.map { it.toLite() }
+            HistoryItem(
+                full.session, full.exercises.size, WorkoutMath.workingSetCount(sets), WorkoutMath.tonnageKg(sets),
+                cardio = full.cardio.sortedBy { it.performedAt }.map { "${it.label()}: ${it.summary()}" },
+            )
         }
+
+    /** Nur die Anzahl, für die Leiste: Sie braucht die Trainings selbst nicht zu laden. */
+    val workoutCount: StateFlow<Int> = repo.observeHistory().map { it.size }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     /** Letzte 100 Trainings für das Dashboard (Kacheln, Kennzahlen). */
     val history: StateFlow<List<HistoryItem>> = repo.observeHistory()
         .map { historyItems(it.take(100)) }
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Alle Trainings für die Verlaufsseite; wird nur berechnet, solange sie offen ist. */
     val allHistory: StateFlow<List<HistoryItem>?> = repo.observeHistory()
         .map { historyItems(it) }
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Trägt ein Training in der Vergangenheit ein. Liefert die ID oder eine Fehlermeldung. */

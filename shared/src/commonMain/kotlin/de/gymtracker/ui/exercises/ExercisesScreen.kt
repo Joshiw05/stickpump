@@ -1,5 +1,7 @@
 package de.gymtracker.ui.exercises
 
+import androidx.compose.material3.BottomSheetDefaults
+import de.gymtracker.ui.common.BottomSheet
 import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
@@ -41,7 +43,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import de.gymtracker.ui.common.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import de.gymtracker.ui.common.TextButton
@@ -214,7 +215,7 @@ fun ExercisesScreen(
     }
 
     sheet?.let { s ->
-        ModalBottomSheet(onDismissRequest = { sheet = null }) {
+        BottomSheet({ sheet = null }, BottomSheetDefaults.ContainerColor) { close ->
             Column(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -225,7 +226,7 @@ fun ExercisesScreen(
                     FilterSheet.BRAND -> BrandSheet(viewModel, brand, line, brandColor)
                     FilterSheet.OPTIONS -> OptionsSheet(strengthOnly, gymOnly, { viewModel.strengthOnly.value = it }, { viewModel.gymOnly.value = it })
                 }
-                TextButton(onClick = { sheet = null }, modifier = Modifier.align(Alignment.End)) { Text(tr("Fertig", "Done")) }
+                TextButton(onClick = { close { sheet = null } }, modifier = Modifier.align(Alignment.End)) { Text(tr("Fertig", "Done")) }
                 Spacer(Modifier.height(8.dp))
             }
         }
@@ -457,7 +458,7 @@ private fun VariantSheet(
     onAdd: (String) -> Unit,
     onPickNeutral: (MachineChoice) -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = de.gymtracker.ui.common.rememberKeyboardAwareSheetState()) {
+    BottomSheet(onDismiss, BottomSheetDefaults.ContainerColor) { close ->
         LazyColumn(Modifier.fillMaxWidth().navigationBarsPadding(), contentPadding = PaddingValues(bottom = 16.dp)) {
             item {
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
@@ -476,11 +477,11 @@ private fun VariantSheet(
             }
             if (group.machineChoices.isNotEmpty()) {
                 items(group.machineChoices, key = { "${it.motion}:${it.generic?.item?.exercise?.id ?: it.title}" }) { c ->
-                    MachineChoiceRow(c, catalog, accent, onPickNeutral = { onPickNeutral(c) }, onPick = onPick)
+                    MachineChoiceRow(c, catalog, accent, onPickNeutral = { close { onPickNeutral(c) } }, onPick = { close { onPick(it) } })
                 }
             } else items(group.variants, key = { it.item.exercise.id }) { v ->
                 Row(
-                    Modifier.fillMaxWidth().clickable { onPick(v.item.exercise.id) }.padding(horizontal = 20.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().clickable { close { onPick(v.item.exercise.id) } }.padding(horizontal = 20.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -507,7 +508,7 @@ private fun VariantSheet(
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             addable.forEach { label ->
                                 AssistChip(
-                                    onClick = { onAdd(label) },
+                                    onClick = { close { onAdd(label) } },
                                     label = { Text(label) },
                                     leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp)) },
                                 )

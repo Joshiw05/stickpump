@@ -158,7 +158,7 @@ private fun StepsChartCard(s: StepsSummary, today: LocalDate, service: String) {
     val pick = MaterialTheme.appColors.coral
     val goalColor = MaterialTheme.colorScheme.onSurfaceVariant
     val max = maxOf(s.days.max(), (s.goal * 1.1).toLong()).toFloat()
-    AppCard(Modifier.fillMaxWidth(), animateSize = false) {
+    AppCard(Modifier.fillMaxWidth()) {
         Text(dateText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         RollingNumber(value, "steps-day", style = MaterialTheme.typography.headlineMedium)
         Text(
@@ -208,7 +208,7 @@ private fun Axis(text: String) =
 
 @Composable
 private fun StepsFigures(s: StepsSummary, days: Int) {
-    AppCard(Modifier.fillMaxWidth(), animateSize = false) {
+    AppCard(Modifier.fillMaxWidth()) {
         Figure(tr("Durchschnitt pro Tag", "Daily average"), thousands(s.average))
         HorizontalDivider()
         Figure(tr("Bester Tag", "Best day"), thousands(s.best))

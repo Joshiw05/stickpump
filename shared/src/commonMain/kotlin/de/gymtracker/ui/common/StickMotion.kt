@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Density
@@ -76,6 +77,10 @@ object StickMotion {
 
     const val MENU_IN_MS = 180
     const val MENU_OUT_MS = 125
+
+    /** Aufklappbare Bereiche ([Reveal]). */
+    const val REVEAL_IN_MS = 220
+    const val REVEAL_OUT_MS = 150
 
     /** Bildschirmwechsel. */
     const val SCREEN_IN_MS = 280
@@ -197,8 +202,8 @@ private val ZOOM_CORNER: Dp = 24.dp
 
 /**
  * Markiert Kachel und Detail-Screen als dasselbe Element ([key] muss auf beiden Seiten gleich sein).
- * Skalierung: Inhalt wird auf die jeweils aktuelle Größe neu gemessen (RemeasureToBounds), Text wird also nie
- * gestreckt. Ohne die Scopes (z. B. in Vorschauen) bleibt die Kachel unverändert.
+ * Der Inhalt wird einmal in voller Größe gemessen und dann gleichmäßig skaliert. Neu messen in jedem Bild (RemeasureToBounds)
+ * war bei vollen Bildschirmen zu teuer. Ohne die Scopes (z. B. in Vorschauen) bleibt die Kachel unverändert.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -214,7 +219,7 @@ fun Modifier.zoomContainer(key: String): Modifier {
             enter = fadeIn(StickMotion.ease(180, delayMs = 60)),
             exit = fadeOut(StickMotion.ease(110)),
             boundsTransform = ZoomBounds,
-            resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
+            resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillWidth, Alignment.TopCenter),
             clipInOverlayDuringTransition = clip,
         )
     }

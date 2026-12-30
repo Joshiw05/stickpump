@@ -95,8 +95,8 @@ fun VersionScreen(onBack: () -> Unit, support: SupportViewModel = appViewModel()
                     }
                 },
         ) {}
-        LocalAppGraph.current.signing?.let { AppCard(Modifier.fillMaxWidth(), animateSize = false) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { SigningSection(it) } } }
-        if (LocalAppGraph.current.platform.hasUpdater) AppCard(Modifier.fillMaxWidth(), animateSize = false) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { UpdateSection() } }
+        LocalAppGraph.current.signing?.let { AppCard(Modifier.fillMaxWidth()) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { SigningSection(it) } } }
+        if (LocalAppGraph.current.platform.hasUpdater) AppCard(Modifier.fillMaxWidth()) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { UpdateSection() } }
         Changelog.releases.forEach { r ->
             SettingsCard(tr("Version ${r.version}", "Version ${r.version}") + if (r.version == current) tr(" (installiert)", " (installed)") else "") {
                 Text(

@@ -1,5 +1,7 @@
 package de.gymtracker.ui.nav
 
+import de.gymtracker.ui.training.ZOOM_HISTORY
+import de.gymtracker.ui.training.ZOOM_STEPS
 import de.gymtracker.ui.common.underDock
 import de.gymtracker.ui.common.DockBar
 import de.gymtracker.ui.common.DockScreen
@@ -119,8 +121,8 @@ fun AppNav() {
     val training: TrainingViewModel = appViewModel()
     val running by training.running.collectAsState()
     val nextDay by training.nextDay.collectAsState()
-    val history by training.history.collectAsState()
-    val backupLevel = rememberBackupNagLevel(LocalAppGraph.current.backupReminder, history.size)
+    val workouts by training.workoutCount.collectAsState()
+    val backupLevel = rememberBackupNagLevel(LocalAppGraph.current.backupReminder, workouts)
     val inWorkout = currentDestination?.route == "today/workout"
     var showStart by remember { mutableStateOf(false) }
 
@@ -234,13 +236,15 @@ fun AppNav() {
                 de.gymtracker.ui.settings.SettingsHub(navController, de.gymtracker.ui.nutrition.AppPart.WORKOUT)
             }
             composable("today/history") {
-                de.gymtracker.ui.training.HistoryScreen(
-                    onBack = { navController.popBackStack() },
-                    onOpenSession = { navController.navigate("today/session/$it") },
-                )
+                ZoomTarget(this, ZOOM_HISTORY) {
+                    de.gymtracker.ui.training.HistoryScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenSession = { navController.navigate("today/session/$it") },
+                    )
+                }
             }
             composable("today/steps") {
-                de.gymtracker.ui.training.StepsScreen(onBack = { navController.popBackStack() })
+                ZoomTarget(this, ZOOM_STEPS) { de.gymtracker.ui.training.StepsScreen(onBack = { navController.popBackStack() }) }
             }
             composable("body/composition") {
                 ZoomTarget(this, ZOOM_COMPOSITION) {

@@ -1,5 +1,8 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.ui.nav.NavMotion
+import androidx.compose.animation.AnimatedContent
+import de.gymtracker.ui.common.BottomSheet
 import de.gymtracker.ui.common.RollingNumber
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -35,7 +38,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import de.gymtracker.ui.common.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import de.gymtracker.ui.common.TextButton
@@ -79,11 +81,11 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PhotoSourceSheet(picker: PhotoPicker, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    BottomSheet(onDismiss, MaterialTheme.colorScheme.surfaceContainerHigh) { close ->
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(tr("Mahlzeit per Foto", "Meal by photo"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-            Button(onClick = { onDismiss(); picker.take() }, modifier = Modifier.fillMaxWidth()) { Text(tr("Foto aufnehmen", "Take photo")) }
-            FilledTonalButton(onClick = { onDismiss(); picker.choose() }, modifier = Modifier.fillMaxWidth()) { Text(tr("Aus Galerie wählen", "Choose from gallery")) }
+            Button(onClick = { close { onDismiss(); picker.take() } }, modifier = Modifier.fillMaxWidth()) { Text(tr("Foto aufnehmen", "Take photo")) }
+            FilledTonalButton(onClick = { close { onDismiss(); picker.choose() } }, modifier = Modifier.fillMaxWidth()) { Text(tr("Aus Galerie wählen", "Choose from gallery")) }
         }
     }
 }
@@ -97,7 +99,8 @@ internal fun MealPhotoScreen(meal: Meal, onMeal: (Meal) -> Unit, onOtherPhoto: (
     var editing by remember { mutableStateOf<Int?>(null) }
     var searching by remember { mutableStateOf(false) }
 
-    if (searching) {
+    AnimatedContent(searching, transitionSpec = { NavMotion.step(forward = targetState) }, label = "meal-photo-search") { search ->
+        if (search) {
         val row = state.rows.firstOrNull { it.id == editing }
         FoodPicker(
             initial = row?.detected.orEmpty(), search = viewModel::search,
@@ -107,8 +110,7 @@ internal fun MealPhotoScreen(meal: Meal, onMeal: (Meal) -> Unit, onOtherPhoto: (
                 searching = false
             },
         )
-        return
-    }
+        } else {
     BackHandler { viewModel.back() }
     MealPhotoContent(
         state, meal, onBack = viewModel::back, onMeal = onMeal, onHint = viewModel::setHint, onAnalyze = viewModel::analyze, onOtherPhoto = onOtherPhoto,
@@ -116,6 +118,9 @@ internal fun MealPhotoScreen(meal: Meal, onMeal: (Meal) -> Unit, onOtherPhoto: (
         onAdd = { editing = null; searching = true },
         onLog = { viewModel.log(meal, onLogged) },
     )
+        }
+    }
+    if (searching) return
     val row = state.rows.firstOrNull { it.id == editing }
     val food = row?.food ?: return
     AmountSheet(
@@ -148,11 +153,15 @@ fun MealPhotoContent(
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         MealHeader(meal, onBack, onMeal)
-        when (state.step) {
-            PhotoStep.DESCRIBE -> Describe(state, onHint, onAnalyze, onOtherPhoto, Modifier.weight(1f))
-            PhotoStep.WAIT -> Wait(state, onBack, animate, Modifier.weight(1f))
-            PhotoStep.RESULT -> Result(state, onBack, onRow, onAdd, onLog, Modifier.weight(1f))
-            null -> Unit
+        AnimatedContent(state.step, Modifier.weight(1f), transitionSpec = { NavMotion.step((targetState?.ordinal ?: -1) > (initialState?.ordinal ?: -1)) }, label = "meal-photo") { step ->
+            Column(Modifier.fillMaxSize()) {
+                when (step) {
+                    PhotoStep.DESCRIBE -> Describe(state, onHint, onAnalyze, onOtherPhoto, Modifier.weight(1f))
+                    PhotoStep.WAIT -> Wait(state, onBack, animate, Modifier.weight(1f))
+                    PhotoStep.RESULT -> Result(state, onBack, onRow, onAdd, onLog, Modifier.weight(1f))
+                    null -> Unit
+                }
+            }
         }
     }
 }
@@ -259,7 +268,7 @@ private fun Result(state: MealPhotoState, onChange: () -> Unit, onRow: (PhotoRow
     }
     val total = state.total
     val count = state.loggable.size
-    AppCard(Modifier.fillMaxWidth().padding(vertical = 8.dp), animateSize = false) {
+    AppCard(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             RollingNumber("${total.kcal.roundToInt().grouped()} kcal", null, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
             Text(tr("Schätzung, bitte prüfen", "Estimate, please check"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

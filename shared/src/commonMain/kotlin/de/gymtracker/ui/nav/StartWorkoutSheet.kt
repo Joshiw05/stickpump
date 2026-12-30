@@ -1,5 +1,7 @@
 package de.gymtracker.ui.nav
 
+import androidx.compose.material3.BottomSheetDefaults
+import de.gymtracker.ui.common.BottomSheet
 import de.gymtracker.core.i18n.tr
 
 import androidx.compose.foundation.layout.Column
@@ -19,9 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -39,7 +39,7 @@ fun StartWorkoutSheet(
     onPick: (StartChoice) -> Unit,
     onOpenPlans: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    BottomSheet(onDismiss, BottomSheetDefaults.ContainerColor, skipPartiallyExpanded = true) { close ->
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 12.dp)) {
             Text(
                 tr("Training starten", "Start workout"),
@@ -53,7 +53,7 @@ fun StartWorkoutSheet(
                     headline = tr("Laufendes Training fortsetzen", "Resume running workout"),
                     supporting = running.name.ifBlank { null },
                     icon = { Icon(Icons.Filled.PlayArrow, null, tint = MaterialTheme.colorScheme.primary) },
-                    onClick = { onPick(running) },
+                    onClick = { close { onPick(running) } },
                 )
                 Text(
                     tr("Ein anderes Training kannst du starten, sobald das laufende beendet oder verworfen ist.", "You can start another workout once the running one is finished or discarded."),
@@ -82,7 +82,7 @@ fun StartWorkoutSheet(
                                 tint = if (d.isNext) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         },
-                        onClick = { onPick(d) },
+                        onClick = { close { onPick(d) } },
                     )
                 }
                 HorizontalDivider(Modifier.padding(vertical = 4.dp))
@@ -91,13 +91,13 @@ fun StartWorkoutSheet(
                 headline = tr("Freies Training", "Free workout"),
                 supporting = tr("Ohne Plan, Übungen selbst hinzufügen", "No plan, add exercises yourself"),
                 icon = { Icon(Icons.Filled.Add, null) },
-                onClick = { onPick(StartChoice.Free) },
+                onClick = { close { onPick(StartChoice.Free) } },
             )
             Row(
                 headline = if (days.isEmpty()) tr("Plan anlegen oder aktivieren", "Create or activate a plan") else tr("Anderen Plan wählen", "Choose another plan"),
                 supporting = null,
                 icon = { Icon(Icons.AutoMirrored.Filled.List, null) },
-                onClick = onOpenPlans,
+                onClick = { close(onOpenPlans) },
             )
         }
     }

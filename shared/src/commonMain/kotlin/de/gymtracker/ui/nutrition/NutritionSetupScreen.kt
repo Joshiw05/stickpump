@@ -2,16 +2,12 @@
 
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.ui.nav.NavMotion
 import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.core.i18n.tr
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -29,7 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import de.gymtracker.ui.common.StickMotion
 import de.gymtracker.ui.common.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -169,11 +164,7 @@ fun NutritionSetupScreen(onCancel: () -> Unit, onDone: () -> Unit = {}, viewMode
             AnimatedContent(
                 targetState = page,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                transitionSpec = {
-                    val dir = if (targetState > initialState) 1 else -1
-                    (slideInHorizontally(StickMotion.ease(StickMotion.SCREEN_IN_MS)) { it * dir / 3 } + fadeIn(StickMotion.ease(StickMotion.SCREEN_IN_MS))) togetherWith
-                        (slideOutHorizontally(StickMotion.ease(StickMotion.SCREEN_OUT_MS)) { -it * dir / 3 } + fadeOut(StickMotion.ease(StickMotion.SCREEN_OUT_MS)))
-                },
+                transitionSpec = { NavMotion.step(forward = targetState > initialState) },
                 label = "nutrition-setup",
             ) { p ->
                 Column(

@@ -1,5 +1,7 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.ui.common.RevealArrow
+import de.gymtracker.ui.common.Reveal
 import androidx.compose.foundation.layout.fillMaxWidth
 import de.gymtracker.ui.common.IconButton
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -8,8 +10,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.Icon
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
@@ -96,12 +96,12 @@ private fun SetupSection(number: Int, section: Section, open: Boolean, onToggle:
     AppCard(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onToggle), verticalAlignment = Alignment.CenterVertically) {
             Text("$number. ${section.title}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(vertical = 4.dp))
-            Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = if (open) tr("Zuklappen", "Collapse") else tr("Aufklappen", "Expand"))
+            RevealArrow(open, contentDescription = if (open) tr("Zuklappen", "Collapse") else tr("Aufklappen", "Expand"))
         }
-        if (open) Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Reveal(open) { Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             section.copy?.let { (label, text) -> CopyButton(label, text) }
             section.steps.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
-        }
+        } }
     }
 }
 

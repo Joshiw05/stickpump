@@ -51,6 +51,9 @@ class WorkoutRepository(
     fun observeHistory(): Flow<List<WorkoutSessionEntity>> = dao.observeHistory()
     suspend fun getFull(id: Long): SessionFull? = dao.getFull(id)
 
+    /** Neueste zuerst. In Blöcken, weil SQLite nur 999 Werte je Abfrage sicher annimmt. */
+    suspend fun getFull(ids: List<Long>): List<SessionFull> = ids.chunked(500).flatMap { dao.getFull(it) }
+
     /** Startet eine leere Session. Läuft bereits eine, wird deren ID zurückgegeben. */
     suspend fun startSession(name: String, now: Instant, gymProfileId: Long? = null): Long =
         db.withTransaction {
