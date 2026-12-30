@@ -31,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import de.gymtracker.ui.common.appViewModel
+import de.gymtracker.ui.common.steady
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.gymtracker.AppState
@@ -133,7 +135,13 @@ private fun AppParts(start: AppPart, viewModel: AppPartsViewModel) {
     LaunchedEffect(part) {
         viewModel.opened(part)
         val open = part == AppPart.NUTRITION
-        reveal.animateTo(if (open) 1f else 0f, tween(REVEAL_MS, easing = FastOutSlowInEasing))
+        if (reveal.value == (if (open) 1f else 0f)) return@LaunchedEffect
+        // Erst den neuen Teil aufbauen, dann bewegen: Der Aufbau fräße sonst den Anfang der Animation.
+        if (!reveal.isRunning && reveal.value in setOf(0f, 1f)) {
+            reveal.snapTo(if (open) 0.001f else 0.999f)
+            repeat(2) { withFrameNanos { } }
+        }
+        steady { reveal.animateTo(if (open) 1f else 0f, tween(REVEAL_MS, easing = FastOutSlowInEasing)) }
     }
     // Benachrichtigung eines laufenden Trainings ein neuer oder ein geöffneter Plan führen immer ins Workout.
     val openWorkout by AppState.openWorkoutRequest.collectAsState()
@@ -188,7 +196,7 @@ private fun AppParts(start: AppPart, viewModel: AppPartsViewModel) {
     }
 }
 
-private const val REVEAL_MS = 700
+private const val REVEAL_MS = 320
 
 /**
  * Fläche um [center] mit Wellenrand, die bei [progress] = 1 alles bedeckt. Die Wellen sind flach und laufen zum Ende hin aus.

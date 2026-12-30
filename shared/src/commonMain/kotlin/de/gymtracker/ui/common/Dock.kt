@@ -105,7 +105,7 @@ private class SteadyClock(private val base: MonotonicFrameClock) : MonotonicFram
     private companion object { const val MAX_FRAME = 34_000_000L }
 }
 
-private suspend fun steady(block: suspend CoroutineScope.() -> Unit) {
+internal suspend fun steady(block: suspend CoroutineScope.() -> Unit) {
     val clock = currentCoroutineContext()[MonotonicFrameClock]
     if (clock == null) withContext(currentCoroutineContext(), block) else withContext(SteadyClock(clock), block)
 }

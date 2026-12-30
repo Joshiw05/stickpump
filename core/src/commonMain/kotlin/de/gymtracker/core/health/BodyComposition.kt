@@ -67,6 +67,12 @@ object BodyComposition {
         muscleMassPoints = lastDelta(snapshots) { it.muscleMassPercent },
     )
 
+    /** Verlauf der Fettmasse in kg; nur Messungen mit Körperfett und bekanntem Gewicht. */
+    fun bodyFatKgPoints(snapshots: List<BodyCompositionSnapshot>): List<TrendPoint> = snapshots.mapNotNull { s ->
+        val fat = s.bodyFatPercent ?: return@mapNotNull null
+        s.weightKg?.let { TrendPoint(s.timestampMs, it * fat / 100) }
+    }
+
     /** Verlauf der geschätzten Muskelmasse in kg; nur Messungen, die Magermasse und Knochenmasse haben. */
     fun muscleMassKgPoints(snapshots: List<BodyCompositionSnapshot>): List<TrendPoint> =
         snapshots.mapNotNull { s -> s.muscleMassKg?.let { TrendPoint(s.timestampMs, it) } }

@@ -48,6 +48,7 @@ class BodyDataRenderTest {
         BodyDataState(
             weights = w, weightAverage = BodyTrend.movingAverage(w), weightChange = BodyTrend.change(w),
             bodyFat = f, bodyFatChange = BodyTrend.change(f),
+            bodyFatKg = f.zip(w) { p, g -> TrendPoint(p.timeMs, p.value * g.value / 100) },
             muscleKg = mk, musclePercent = mp, muscleKgChange = BodyTrend.change(mk), musclePercentChange = BodyTrend.change(mp),
             loaded = true,
         )

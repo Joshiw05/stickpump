@@ -27,6 +27,8 @@ data class BodyDataState(
     val weightChange: TrendChange? = null,
     val bodyFat: List<TrendPoint> = emptyList(),
     val bodyFatChange: TrendChange? = null,
+    val bodyFatKg: List<TrendPoint> = emptyList(),
+    val bodyFatKgChange: TrendChange? = null,
     /** Geschätzte Muskelmasse (Magermasse minus Knochenmasse) im Zeitraum, in kg und als Anteil am Körpergewicht in %. */
     val muscleKg: List<TrendPoint> = emptyList(),
     val musclePercent: List<TrendPoint> = emptyList(),
@@ -78,6 +80,7 @@ class BodyDataViewModel(
                     leanMassKg = e.leanMassKg, boneMassKg = e.boneMassKg, bodyWaterKg = e.bodyWaterKg, bmrKcal = e.bmrKcal,
                 )
             })
+            val fk = BodyTrend.filter(BodyComposition.bodyFatKgPoints(snaps), r, nowMs)
             val mk = BodyTrend.filter(BodyComposition.muscleMassKgPoints(snaps), r, nowMs)
             val mp = BodyTrend.filter(BodyComposition.muscleMassPercentPoints(snaps), r, nowMs)
             return BodyDataState(
@@ -87,6 +90,8 @@ class BodyDataViewModel(
                 weightChange = BodyTrend.change(w),
                 bodyFat = f,
                 bodyFatChange = BodyTrend.change(f),
+                bodyFatKg = fk,
+                bodyFatKgChange = BodyTrend.change(fk),
                 muscleKg = mk,
                 musclePercent = mp,
                 muscleKgChange = BodyTrend.change(mk),
