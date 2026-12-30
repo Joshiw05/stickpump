@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -92,7 +93,7 @@ fun TrainingScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = dockPadding(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {

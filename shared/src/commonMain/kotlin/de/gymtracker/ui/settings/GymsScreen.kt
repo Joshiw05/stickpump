@@ -1,5 +1,7 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.ui.common.aboveDock
+import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
@@ -55,12 +57,12 @@ fun GymsScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showCreate = true }) { Icon(Icons.Filled.Add, contentDescription = tr("Neues Gym", "New gym")) }
+            FloatingActionButton(onClick = { showCreate = true }, modifier = Modifier.aboveDock()) { Icon(Icons.Filled.Add, contentDescription = tr("Neues Gym", "New gym")) }
         },
     ) { padding ->
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = dockPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {

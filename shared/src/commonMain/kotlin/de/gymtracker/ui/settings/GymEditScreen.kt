@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.common.LocalWeightUnit
 import de.gymtracker.core.model.WeightUnit
@@ -66,7 +67,7 @@ fun GymEditScreen(
     var editStack by remember { mutableStateOf<MachineStackEntity?>(null) }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbar, Modifier.aboveDock()) },
         topBar = {
             TopAppBar(
                 title = { Text(data?.profile?.name.orEmpty()) },
@@ -75,7 +76,7 @@ fun GymEditScreen(
         },
     ) { padding ->
         val g = data ?: return@Scaffold
-        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).aboveDock().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             GymForm(
                 profile = g.profile,
                 onSave = { viewModel.save(it); scope.launch { snackbar.showSnackbar(tr("Gespeichert", "Saved")) } },

@@ -1,5 +1,7 @@
 package de.gymtracker.ui.plans
 
+import de.gymtracker.ui.common.aboveDock
+import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.common.rememberSaveFile
 import de.gymtracker.ui.common.rememberOpenFile
@@ -88,14 +90,14 @@ fun PlansScreen(
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbar, Modifier.aboveDock()) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showCreate = true }) { Icon(Icons.Filled.Add, contentDescription = tr("Neuer Plan", "New plan")) }
+            FloatingActionButton(onClick = { showCreate = true }, modifier = Modifier.aboveDock()) { Icon(Icons.Filled.Add, contentDescription = tr("Neuer Plan", "New plan")) }
         },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = dockPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {

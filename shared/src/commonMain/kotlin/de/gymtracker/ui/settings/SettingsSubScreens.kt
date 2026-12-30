@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
 import de.gymtracker.LocalAppGraph
@@ -71,7 +72,7 @@ internal fun SettingsPage(title: String, onBack: () -> Unit, snackbarHost: @Comp
         },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).aboveDock().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             content()

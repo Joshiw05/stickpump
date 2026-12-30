@@ -1,5 +1,6 @@
 package de.gymtracker.ui.body
 
+import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.LocalAppGraph
 import de.gymtracker.core.workout.NumberInput
@@ -110,7 +111,7 @@ fun BodyDataScreen(
     ) { padding ->
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+            contentPadding = dockPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {

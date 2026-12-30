@@ -1,6 +1,10 @@
 package de.gymtracker.ui.nav
 
+import de.gymtracker.ui.common.LocalDockPadding
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
@@ -238,8 +242,19 @@ fun AppNav() {
         },
     ) { innerPadding ->
         // SharedTransitionLayout: Basis für den Kachel-Zoom (Dashboard-Kachel -> Kalender / Körperdaten).
-        SharedTransitionLayout(Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
-        CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+        // Die Leiste schwebt über dem Inhalt: unten nicht abschneiden, nur den Bildschirmen die Höhe mitgeben.
+        // Ohne Leiste (laufendes Training) bleibt der Systemabstand.
+        val dock = if (inWorkout) 0.dp else innerPadding.calculateBottomPadding()
+        val direction = LocalLayoutDirection.current
+        SharedTransitionLayout(
+            Modifier.padding(
+                start = innerPadding.calculateStartPadding(direction),
+                top = innerPadding.calculateTopPadding(),
+                end = innerPadding.calculateEndPadding(direction),
+                bottom = innerPadding.calculateBottomPadding() - dock,
+            ).consumeWindowInsets(innerPadding),
+        ) {
+        CompositionLocalProvider(LocalSharedTransitionScope provides this, LocalDockPadding provides dock) {
         NavHost(
             navController = navController,
             startDestination = TopLevelDestination.TODAY.route,

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -62,7 +63,7 @@ fun LandmarksScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appViewMo
             )
         },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = dockPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 AppCard(Modifier.fillMaxWidth(), animateSize = false) { Text(
                     tr("Gewichtete Sätze pro Muskel und Woche. MV: Erhaltung, MEV: Minimum für Wachstum, MAV: oberes Ende des produktiven Bereichs, ", "Weighted sets per muscle per week. MV: maintenance, MEV: minimum for growth, MAV: upper end of the productive range, ") +

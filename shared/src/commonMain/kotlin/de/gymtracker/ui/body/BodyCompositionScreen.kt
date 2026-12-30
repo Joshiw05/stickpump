@@ -1,5 +1,6 @@
 package de.gymtracker.ui.body
 
+import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -194,7 +195,7 @@ fun BodyCompositionScreen(onBack: () -> Unit, onOpenAnalysis: () -> Unit = {}, v
     ) { padding ->
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+            contentPadding = dockPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {

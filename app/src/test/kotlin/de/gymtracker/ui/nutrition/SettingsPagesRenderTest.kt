@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
 import android.view.PixelCopy
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -56,7 +58,8 @@ class SettingsPagesRenderTest {
     private fun ActivityScenario<MainActivity>.back() = onActivity { it.onBackPressedDispatcher.onBackPressed() }
 
     private fun ActivityScenario<MainActivity>.open(entry: String, name: String, expect: String) {
-        rule.onAllNodesWithText(entry, substring = true)[0].performScrollTo().performClick()
+        // Kein Fingertipp: performScrollTo kann den Eintrag unter der schwebenden Leiste stehen lassen.
+        rule.onAllNodesWithText(entry, substring = true)[0].performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         waitFor(expect)
         shot(name)
         back()

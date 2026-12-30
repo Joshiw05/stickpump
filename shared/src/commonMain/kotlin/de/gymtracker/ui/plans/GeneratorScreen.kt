@@ -1,5 +1,6 @@
 package de.gymtracker.ui.plans
 
+import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -101,7 +102,7 @@ fun GeneratorScreen(
         },
     ) { padding ->
         Column(
-            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.padding(padding).verticalScroll(rememberScrollState()).aboveDock().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Section(tr("Erfahrung", "Experience"), GlossaryTerm.EXPERIENCE) {

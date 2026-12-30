@@ -1,5 +1,6 @@
 package de.gymtracker.ui.progress
 
+import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
 import androidx.compose.foundation.background
@@ -104,7 +105,7 @@ fun ProgressScreen(viewModel: ProgressViewModel = appViewModel()) {
             modifier = Modifier.fillMaxSize(),
             beyondViewportPageCount = 1,
         ) { page ->
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).aboveDock().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 when (page) {
                     0 -> OverviewTab(viewModel)
                     1 -> VolumeTab(viewModel)

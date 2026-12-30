@@ -1,5 +1,6 @@
 package de.gymtracker.ui.body
 
+import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.health.PhaseLoad
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.filled.ExpandLess
@@ -123,7 +124,7 @@ fun BodyAnalysisScreen(onBack: () -> Unit, viewModel: BodyAnalysisViewModel = ap
     ) { padding ->
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = dockPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (state.loaded && state.phases.isEmpty()) {

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -75,7 +76,7 @@ fun VersionScreen(onBack: () -> Unit, support: SupportViewModel = appViewModel()
             }
         }
     }
-    SettingsPage(tr("Version und Patchnotes", "Version and patch notes"), onBack, snackbarHost = { SnackbarHost(snackbar) }) {
+    SettingsPage(tr("Version und Patchnotes", "Version and patch notes"), onBack, snackbarHost = { SnackbarHost(snackbar, Modifier.aboveDock()) }) {
         SettingsCard(
             "Stickpump $current",
             tr("Stand: ${Changelog.channelOf(current).label}. Kein volles Release. Alpha war alles vor der Signierung, Beta ist alles ab Version ${Changelog.FIRST_BETA}.", "Status: ${Changelog.channelOf(current).label}. Not a full release. Alpha was everything before signing, beta is everything from version ${Changelog.FIRST_BETA}."),
