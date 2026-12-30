@@ -1191,3 +1191,10 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Sätze hinzufügen, Satzart, Ziffernfeld, Übergänge und eine Seite mit Zeit und Körperdaten links vom Satz. Regeln in `docs/UHR-PLAN.md`.
 - `VitalsRecorder.snapshot` verändert die laufende Aufzeichnung nicht mehr.
 - Offen: auf einer echten Uhr nicht geprüft (Übergänge, Größe der Tippflächen).
+
+## 5.13.0 Bewegungen (31.12.2026)
+- `ui/common/StickMotion.kt` ist die einzige Stelle für Dauern und Verlauf (Ease-out 0.23, 1, 0.32, 1). Neue Animationen nehmen `StickMotion.ease(ms)`.
+- Buttons, Dialoge und Menüs immer aus `ui/common` importieren, nicht aus `material3`: Nur dort hängen `pressScale` und die Übergänge.
+- Dialoge: Android animiert das Fenster (`res/anim`), im Browser animiert Compose selbst (Start bei 0,95 statt 0,97, dort nicht einstellbar). Bottom Sheets behalten die Bewegung von Material.
+- `StickMotion.reduced` setzt nur die Web-App aus `prefers-reduced-motion`. Auf Android verkürzt das System die Animationen.
+- Offen: auf einem echten Gerät nicht geprüft.

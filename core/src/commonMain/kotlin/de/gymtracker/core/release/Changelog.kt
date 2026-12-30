@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.13.0", listOf(
+            tr("Buttons reagieren sichtbar auf Druck, Dialoge und Menüs öffnen weicher", "Buttons visibly respond to a press, dialogs and menus open more smoothly"),
+            tr("Web-App: „Bewegung reduzieren“ wird beachtet", "Web app: respects “Reduce motion”"),
+        )),
         ReleaseNote("5.12.0", listOf(
             tr("Uhr: Sätze hinzufügen, Satzart wählen, Gewicht und Wiederholungen eintippen", "Watch: add sets, pick the set type, type weight and reps"),
             tr("Uhr: neue Seite mit Trainingszeit, Puls und Kalorien (nach rechts wischen)", "Watch: new page with workout time, heart rate and calories (swipe right)"),

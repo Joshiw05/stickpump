@@ -6,6 +6,17 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.13.0 Beta (2026-12-31)
+
+Geändert:
+- Buttons und Auswahl-Chips werden beim Drücken kurz etwas kleiner, auch bei einem schnellen Tipp.
+- Dialoge öffnen aus der Mitte, Menüs wachsen aus ihrem Knopf heraus. Schließen geht schneller als Öffnen.
+- Bildschirmwechsel laufen einheitlich und unter 300 ms.
+- Web-App: Die Systemeinstellung „Bewegung reduzieren“ schaltet diese Übergänge ab.
+
+Behoben:
+- Plan anlegen: Das dritte Ziel wurde auf schmalen Bildschirmen gequetscht.
+
 ## 5.12.0 Beta (2026-12-30)
 
 Neu (Uhr-App, Handy und Uhr aktualisieren):
