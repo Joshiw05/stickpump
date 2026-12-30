@@ -152,7 +152,7 @@ class HistoryEditTest {
         assertNull(db.sessionDao().getSession(id))
         // Cardio rettet ein Training
         val id2 = repo.createBackfilled("lauf", now.minus(2.days), 30, now)
-        repo.addCardio(id2, "Laufen", 1800, 5000.0, now.minus(2.days))
+        repo.addCardio(id2, de.gymtracker.core.workout.CardioEntry("Laufen", 1800, 5000.0), now.minus(2.days))
         assertTrue(repo.tidyEdited(id2))
     }
 

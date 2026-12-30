@@ -24,13 +24,14 @@ object WorkoutBanners {
         val exercises = full.exercises.sortedBy { it.sessionExercise.position }
         val currentId = WorkoutSelection.resolve(
             order = exercises.map { it.sessionExercise.id },
-            doneIds = exercises.filter(::isExerciseDone).map { it.sessionExercise.id }.toSet(),
+            doneIds = exercises.filter { isExerciseDone(it, full.cardio) }.map { it.sessionExercise.id }.toSet(),
             selected = selectedId,
         )
         val current = exercises.firstOrNull { it.sessionExercise.id == currentId }
         val title = current?.exercise?.name ?: full.session.name.ifBlank { tr("Training läuft", "Workout in progress") }
         val text = when {
             current == null -> tr("Noch keine Übung", "No exercise yet")
+            current.exercise.isCardio -> full.cardio.of(current).lastOrNull()?.summary() ?: tr("Cardio", "Cardio")
             else -> {
                 val sets = current.sets.sortedBy { it.position }
                 val next = sets.firstOrNull { !it.isCompleted }

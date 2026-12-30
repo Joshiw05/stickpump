@@ -91,6 +91,7 @@ fun ExercisesScreen(
     val muscle by viewModel.muscle.collectAsState()
     val subgroup by viewModel.subgroup.collectAsState()
     val strengthOnly by viewModel.strengthOnly.collectAsState()
+    val cardioOnly by viewModel.cardioOnly.collectAsState()
     val gymOnly by viewModel.gymOnly.collectAsState()
     val groups by viewModel.groups.collectAsState()
     val brand by viewModel.brand.collectAsState()
@@ -131,6 +132,13 @@ fun ExercisesScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                item {
+                    de.gymtracker.ui.common.StickFilterChip(
+                        selected = cardioOnly,
+                        onClick = { viewModel.cardioOnly.value = !cardioOnly },
+                        label = { Text(tr("Cardio", "Cardio")) },
+                    )
+                }
                 item {
                     CategoryChip(
                         label = subgroup?.label?.let { "${muscle?.label} · $it" } ?: muscle?.label ?: tr("Muskel", "Muscle"),

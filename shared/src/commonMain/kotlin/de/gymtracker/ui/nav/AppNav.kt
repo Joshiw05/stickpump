@@ -390,6 +390,7 @@ fun AppNav() {
                     onBack = { navController.popBackStack() },
                     onSearchAll = { navController.navigate("exercises") },
                     onOpenMuscle = { m -> navController.navigate("exercises/muscle/${m.name}") },
+                    onOpenCardio = { navController.navigate("exercises/muscle/CARDIO") },
                 )
             }
             composable("exercises/muscle/{muscle}", arguments = listOf(navArgument("muscle") { type = NavType.StringType })) {

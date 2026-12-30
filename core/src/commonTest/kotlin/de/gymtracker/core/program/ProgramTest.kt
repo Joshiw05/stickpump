@@ -85,4 +85,16 @@ class ProgramCursorTest {
         assertEquals(10L, ProgramCursor.next(days, 999L))
         assertNull(ProgramCursor.next(emptyList(), 10L))
     }
+
+    @Test fun cardioNeedsMinutesInsteadOfSets() {
+        fun file(minutes: Int?) = ProgramFile(
+            name = "P", goal = "STRENGTH",
+            weeks = listOf(WeekFile(days = listOf(DayFile("A", listOf(
+                PlannedExerciseFile(ExerciseRef("Running_Treadmill", "Laufen", "MACHINE", emptyList(), emptyList()), sets = emptyList(), cardioMinutes = minutes),
+            ))))),
+        )
+        assertEquals(emptyList(), ProgramFileValidator.validate(file(20)))
+        assertEquals(1, ProgramFileValidator.validate(file(0)).size)
+        assertEquals(1, ProgramFileValidator.validate(file(null)).size)
+    }
 }

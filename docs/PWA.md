@@ -8,7 +8,7 @@ Voraussetzung ist iOS 18.2 (WebAssembly mit Speicherbereinigung).
 
 | Funktion | Web-App auf dem iPhone | Anmerkung |
 |---|---|---|
-| Training, Sätze, RIR, Supersätze, Drop-Sets, Warm-ups, Scheibenrechner, Übungstausch, Cardio | geht | gemeinsamer Code |
+| Training, Sätze, RIR, Supersätze, Drop-Sets, Warm-ups, Scheibenrechner, Übungstausch, Cardio (Übungen, Zieldauer, Steigung, Kalorien) | geht | gemeinsamer Code |
 | Pläne, Vorlagen, Generator, Progression, Gym-Profile | geht | gemeinsamer Code |
 | Dashboard, Levels, Körperkarte, Volumen, Kalender, Verlauf bearbeiten | geht | gemeinsamer Code |
 | Ernährung, Coach Floribär, eigene Lebensmittel | geht | gemeinsamer Code |

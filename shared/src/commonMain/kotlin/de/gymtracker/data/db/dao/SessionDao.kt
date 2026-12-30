@@ -46,6 +46,7 @@ interface SessionDao {
     suspend fun startedAt(startedAt: Instant): WorkoutSessionEntity?
 
     @Insert suspend fun insertCardio(log: CardioLogEntity): Long
+    @Update suspend fun updateCardio(log: CardioLogEntity)
     @Delete suspend fun deleteCardio(log: CardioLogEntity)
 
     @Query("SELECT * FROM logged_set WHERE sessionExerciseId = :sessionExerciseId ORDER BY position DESC LIMIT 1")

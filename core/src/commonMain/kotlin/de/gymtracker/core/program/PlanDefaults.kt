@@ -21,6 +21,9 @@ data class SetScheme(
 }
 
 object PlanDefaults {
+    /** Erlaubte Zieldauer einer Cardioübung in Minuten. */
+    val CARDIO_MINUTES = 1..600
+    const val CARDIO_DEFAULT_MINUTES = 20
 
     /** Standard beim manuellen Hinzufügen einer Übung: 2 Sätze à 8–12 Wdh., RIR 0, keine Pause, doppelte Progression. */
     val MANUAL = SetScheme(2, 8, 12, 0, 0, ProgressionRule.DOUBLE_PROGRESSION)

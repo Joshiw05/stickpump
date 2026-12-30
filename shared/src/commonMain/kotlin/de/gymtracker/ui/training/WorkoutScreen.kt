@@ -98,7 +98,6 @@ import de.gymtracker.core.model.Rir
 import de.gymtracker.core.model.SetType
 import de.gymtracker.core.progression.ProgressionAction
 import de.gymtracker.core.progression.Suggestion
-import de.gymtracker.core.workout.CardioMath
 import de.gymtracker.core.workout.NumberInput
 import de.gymtracker.core.workout.TimeFormat
 import de.gymtracker.data.db.entity.CardioLogEntity
@@ -129,6 +128,7 @@ fun WorkoutScreen(
     val message by viewModel.message.collectAsState()
     val supersetHint by viewModel.supersetHint.collectAsState()
     val revisions by viewModel.revisions.collectAsState()
+    val cardioTargets by viewModel.cardioTargets.collectAsState()
     val records by viewModel.records.collectAsState()
     var showFinish by remember { mutableStateOf(false) }
     var finishing by remember { mutableStateOf(false) }
@@ -229,9 +229,10 @@ fun WorkoutScreen(
         },
     ) { padding ->
         val exercises = full?.exercises.orEmpty().sortedBy { it.sessionExercise.position }
+        val cardio = full?.cardio.orEmpty()
         val currentId = WorkoutSelection.resolve(
             order = exercises.map { it.sessionExercise.id },
-            doneIds = exercises.filter(::isExerciseDone).map { it.sessionExercise.id }.toSet(),
+            doneIds = exercises.filter { isExerciseDone(it, cardio) }.map { it.sessionExercise.id }.toSet(),
             selected = selectedId,
         )
         val current = exercises.firstOrNull { it.sessionExercise.id == currentId }
@@ -264,6 +265,7 @@ fun WorkoutScreen(
         Column(Modifier.fillMaxSize().padding(padding)) {
             ExerciseStrip(
                 exercises = exercises,
+                cardio = cardio,
                 currentId = currentId,
                 catalog = motionLookup.catalog,
                 onSelect = viewModel::select,
@@ -278,6 +280,8 @@ fun WorkoutScreen(
                     item(key = "exercise-${current.sessionExercise.id}") {
                         ExerciseCard(
                             ex = current,
+                            cardio = cardio.of(current),
+                            cardioTarget = cardioTargets[current.sessionExercise.id],
                             previous = previous[current.exercise.id].orEmpty(),
                             suggestion = suggestions[current.sessionExercise.id],
                             revision = revisions[current.sessionExercise.id] ?: 0,
@@ -312,7 +316,7 @@ fun WorkoutScreen(
                         }
                     }
                 }
-                items(full?.cardio.orEmpty().sortedBy { it.performedAt }, key = { "cardio-${it.id}" }) { log ->
+                items(cardio.loose(exercises), key = { "cardio-${it.id}" }) { log ->
                     CardioCard(log, onDelete = { viewModel.deleteCardio(log) })
                 }
             }
@@ -323,10 +327,7 @@ fun WorkoutScreen(
     if (showCardio) {
         CardioDialog(
             onDismiss = { showCardio = false },
-            onSave = { activity, seconds, meters ->
-                viewModel.addCardio(activity, seconds, meters)
-                showCardio = false
-            },
+            onSave = { viewModel.addCardio(it); showCardio = false },
         )
     }
 
@@ -531,6 +532,9 @@ private fun Pill(text: String, onClick: () -> Unit, icon: androidx.compose.ui.gr
 @Composable
 private fun ExerciseCard(
     ex: SessionExerciseWithSets,
+    /** Eingetragene Einheiten und Zieldauer (Minuten), nur bei Cardio. */
+    cardio: List<CardioLogEntity>,
+    cardioTarget: Int?,
     previous: List<SetHistoryRow>,
     suggestion: Suggestion?,
     revision: Int,
@@ -574,6 +578,13 @@ private fun ExerciseCard(
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
             )
+            if (cardioTarget != null && ex.exercise.isCardio) {
+                Text(
+                    tr("Ziel: $cardioTarget min", "Target: $cardioTarget min"),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (setTotal > 0) {
                 Text(
                     stringResource(Res.string.workout_set_of, setNo, setTotal),
@@ -587,13 +598,15 @@ private fun ExerciseCard(
             item {
                 Pill(stringResource(Res.string.workout_chip_swap), { viewModel.loadAlternatives(ex.sessionExercise.id); showSwap = true }, Icons.Filled.SwapHoriz)
             }
-            item { Pill(tr("Verlauf", "History"), { viewModel.loadHistory(ex.exercise.id); showHistory = true }, Icons.Filled.History) }
+            if (!ex.exercise.isCardio) item { Pill(tr("Verlauf", "History"), { viewModel.loadHistory(ex.exercise.id); showHistory = true }, Icons.Filled.History) }
             item { Pill(stringResource(Res.string.workout_chip_note), { showNotes = !showNotes }, Icons.Filled.EditNote) }
             item {
                 Box {
                     Pill(stringResource(Res.string.workout_chip_more), { menu = true }, Icons.Filled.MoreHoriz)
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        if (ex.sessionExercise.supersetGroup == null) {
+                        if (ex.exercise.isCardio) {
+                            // Cardio kennt keine Supersätze.
+                        } else if (ex.sessionExercise.supersetGroup == null) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(Res.string.workout_superset_link)) },
                                 onClick = { viewModel.linkSuperset(ex.sessionExercise.id); menu = false },
@@ -747,6 +760,21 @@ private fun ExerciseCard(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        if (ex.exercise.isCardio) {
+            var logCardio by remember(ex.sessionExercise.id) { mutableStateOf(false) }
+            cardio.forEach { log -> key(log.id) { CardioCard(log, onDelete = { viewModel.deleteCardio(log) }) } }
+            Button(onClick = { logCardio = true }, modifier = Modifier.fillMaxWidth()) {
+                Text(if (cardio.isEmpty()) tr("Eintragen", "Log") else tr("Weitere Einheit eintragen", "Log another"))
+            }
+            if (logCardio) CardioDialog(
+                onDismiss = { logCardio = false },
+                onSave = { viewModel.addCardio(it); logCardio = false },
+                exercise = ex.exercise,
+                targetMinutes = cardioTarget,
+            )
+        }
+        // Abgehakte Sätze gibt es bei Cardio nie, die Tabelle entfällt.
+        if (ex.exercise.isCardio) return@Column
         SetHeader()
         var workingIndex = 0
         sets.forEach { set ->
@@ -1086,70 +1114,6 @@ fun setTypeLabel(t: SetType): org.jetbrains.compose.resources.StringResource = w
     SetType.DROP -> Res.string.set_type_drop
 }
 
-
-@Composable
-private fun CardioCard(log: CardioLogEntity, onDelete: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.DirectionsRun, null, tint = MaterialTheme.appColors.green, modifier = Modifier.padding(end = 12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(CardioMath.label(log.activity), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    CardioMath.summary(log.activity, log.durationSeconds, log.distanceMeters),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, stringResource(Res.string.set_delete)) }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun CardioDialog(onDismiss: () -> Unit, onSave: (String, Int, Double?) -> Unit) {
-    var activity by remember { mutableStateOf(CardioMath.ACTIVITIES.first()) }
-    var minutes by remember { mutableStateOf("") }
-    var km by remember { mutableStateOf("") }
-    val seconds = CardioMath.parsePositive(minutes)?.let { (it * 60).toInt() }
-    val distanceText = km.trim()
-    val meters = CardioMath.parsePositive(distanceText)?.let { it * 1000 }
-    val distanceInvalid = distanceText.isNotEmpty() && meters == null
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.workout_add_cardio)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    CardioMath.ACTIVITIES.forEach { a ->
-                        de.gymtracker.ui.common.StickFilterChip(selected = a == activity, onClick = { activity = a }, label = { Text(CardioMath.label(a)) })
-                    }
-                }
-                OutlinedTextField(
-                    value = minutes,
-                    onValueChange = { minutes = it },
-                    label = { Text(stringResource(Res.string.cardio_minutes)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                )
-                OutlinedTextField(
-                    value = km,
-                    onValueChange = { km = it },
-                    label = { Text(stringResource(Res.string.cardio_km)) },
-                    isError = distanceInvalid,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = seconds != null && seconds > 0 && !distanceInvalid, onClick = { onSave(activity, seconds!!, meters) }) {
-                Text(stringResource(Res.string.edit_save))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
-    )
-}
 
 /** Erklärung zum Kurzbefehl für den Systemtimer (iPhone, Web-App). */
 fun systemTimerHelpText() = tr(

@@ -41,6 +41,7 @@ import de.gymtracker.ui.common.appViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.gymtracker.core.machines.MotionResolver
+import de.gymtracker.core.machines.MotionSpec
 import de.gymtracker.core.model.BodyRegion
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.ExerciseCategory
@@ -76,10 +77,14 @@ internal val MUSCLE_PREVIEW: Map<Muscle, Pair<String, Equipment>> = mapOf(
 )
 
 class ExerciseBrowserViewModel(repo: ExerciseRepository) : ViewModel() {
+    val cardioCount: StateFlow<Int> = repo.search("", emptySet(), null)
+        .map { list -> list.count { it.exercise.category == ExerciseCategory.CARDIO } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
     /** Anzahl Kraftübungen (inkl. eigener) je primärem Muskel. */
     val counts: StateFlow<Map<Muscle, Int>> = repo.search("", emptySet(), null)
         .map { list ->
-            list.filter { it.exercise.category == ExerciseCategory.STRENGTH || it.exercise.isCustom }
+            list.filter { it.exercise.category == ExerciseCategory.STRENGTH || (it.exercise.isCustom && it.exercise.category != ExerciseCategory.CARDIO) }
                 .flatMap { it.primary.distinct() }
                 .groupingBy { it }.eachCount()
         }
@@ -93,9 +98,11 @@ fun ExerciseBrowserScreen(
     onBack: (() -> Unit)?,
     onSearchAll: () -> Unit,
     onOpenMuscle: (Muscle) -> Unit,
+    onOpenCardio: () -> Unit,
     viewModel: ExerciseBrowserViewModel = appViewModel(),
 ) {
     val counts by viewModel.counts.collectAsState()
+    val cardioCount by viewModel.cardioCount.collectAsState()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -134,6 +141,15 @@ fun ExerciseBrowserScreen(
                 }
                 items(muscles, key = { it.name }) { m -> MuscleTile(m, counts[m] ?: 0) { onOpenMuscle(m) } }
             }
+            if (cardioCount > 0) {
+                item(span = { GridItemSpan(maxLineSpan) }, key = "h-cardio") {
+                    Text(tr("Ausdauer", "Endurance"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+                }
+                item(key = "cardio") {
+                    val motion = remember { MotionResolver.resolve("Running, Treadmill", Equipment.MACHINE, ExerciseCategory.CARDIO) }
+                    BrowserTile(motion, tr("Cardio", "Cardio"), cardioCount, onOpenCardio)
+                }
+            }
         }
     }
 }
@@ -144,12 +160,17 @@ private fun MuscleTile(muscle: Muscle, count: Int, onClick: () -> Unit) {
         val (name, eq) = MUSCLE_PREVIEW[muscle] ?: (muscle.label to Equipment.OTHER)
         MotionResolver.resolve(name, eq, ExerciseCategory.STRENGTH, listOf(muscle))
     }
+    BrowserTile(motion, muscle.label, count, onClick)
+}
+
+@Composable
+private fun BrowserTile(motion: MotionSpec, label: String, count: Int, onClick: () -> Unit) {
     Column(
-        Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClickLabel = tr("Übungen für ${muscle.label} anzeigen", "Show exercises for ${muscle.label}"), onClick = onClick),
+        Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClickLabel = tr("Übungen für $label anzeigen", "Show exercises for $label"), onClick = onClick),
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f)) { ExerciseDemo(motion, Modifier.fillMaxSize(), animate = false) }
         Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-            Text(muscle.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
             Text(tr("$count Übungen", "$count exercises"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
