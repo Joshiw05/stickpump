@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.9.3", listOf(
+            tr("Dock: Auswahl folgt dem Finger und fließt um das Plus", "Dock: the selection follows your finger and flows around the plus"),
+            tr("Schnellere Tab-Animation, auch auf Dashboard und Heute", "Faster tab animation, now on Dashboard and Today too"),
+        )),
         ReleaseNote("5.9.2", listOf(
             tr("Wischen auf dem Dock wechselt den Tab", "Swipe on the dock to switch tabs"),
             tr("Schwebendes Dock auch in der Ernährung", "Floating dock in nutrition too"),
