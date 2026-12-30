@@ -15,6 +15,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ExerciseDao {
+    @Query("SELECT COUNT(*) > 0 FROM exercise WHERE id = :id")
+    suspend fun exists(id: Long): Boolean
+
     @Query("SELECT videoUri FROM exercise WHERE videoUri IS NOT NULL")
     suspend fun videoUris(): List<String>
 

@@ -80,7 +80,8 @@ class ProgramRepository(
     suspend fun updateProgram(program: ProgramEntity) = dao.updateProgram(program)
     suspend fun setActive(id: Long) = dao.setActive(id)
     suspend fun setArchived(id: Long, archived: Boolean) = dao.setArchived(id, archived)
-    suspend fun delete(id: Long) = dao.deleteProgram(id)
+    /** Löschen heißt: in den Papierkorb. */
+    suspend fun delete(id: Long) = db.trashProgram(id)
     suspend fun duplicate(id: Long, newName: String, now: Instant) = dao.duplicate(id, newName, now)
 
     suspend fun setFocus(programId: Long, focus: Set<Muscle>) = db.withTransaction {

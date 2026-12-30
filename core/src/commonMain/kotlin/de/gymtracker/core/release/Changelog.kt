@@ -30,6 +30,9 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.9.0", listOf(
+            tr("Papierkorb: gelöschte Pläne und Trainings 7 Tage wiederherstellen", "Trash: restore deleted plans and workouts for 7 days"),
+        )),
         ReleaseNote("5.8.0", listOf(
             tr("Planeditor: Trainingstag duplizieren und Übungen ziehen", "Plan editor: duplicate training days and drag exercises"),
             tr("Training: Reihenfolge vom letzten Mal", "Workout: order from last time"),

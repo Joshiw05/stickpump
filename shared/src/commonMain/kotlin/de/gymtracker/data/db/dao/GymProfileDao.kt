@@ -13,6 +13,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface GymProfileDao {
+    @Query("SELECT COUNT(*) > 0 FROM gym_profile WHERE id = :id")
+    suspend fun exists(id: Long): Boolean
+
 
     @Insert
     suspend fun insert(profile: GymProfileEntity): Long

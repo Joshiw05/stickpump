@@ -20,6 +20,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SessionDao {
+    @Query("SELECT * FROM session_vitals WHERE sessionId = :sessionId")
+    suspend fun vitalsOf(sessionId: Long): de.gymtracker.data.db.entity.SessionVitalsEntity?
+
     @Query("SELECT COUNT(*) FROM workout_session") suspend fun sessionCount(): Int
 
 
@@ -55,6 +58,12 @@ interface SessionDao {
             "ORDER BY startedAt DESC LIMIT 1) ORDER BY se.position",
     )
     suspend fun lastOrderOfDay(programDayId: Long, sessionId: Long): List<String>
+
+    @Query("SELECT id FROM workout_session WHERE programDayId = :programDayId")
+    suspend fun sessionIdsOfDay(programDayId: Long): List<Long>
+
+    @Query("UPDATE workout_session SET programDayId = :programDayId WHERE id = :sessionId")
+    suspend fun setProgramDay(sessionId: Long, programDayId: Long)
 
     @Query("SELECT * FROM session_exercise WHERE id = :id")
     suspend fun getSessionExercise(id: Long): SessionExerciseEntity?

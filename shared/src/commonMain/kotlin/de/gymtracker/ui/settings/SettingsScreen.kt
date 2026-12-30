@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import androidx.compose.material.icons.filled.Delete
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
 import de.gymtracker.LocalAppGraph
@@ -70,6 +71,7 @@ fun SettingsScreen(
     onOpenPhotos: () -> Unit = {},
     onOpenSupport: () -> Unit = {},
     onOpenDeveloper: () -> Unit = {},
+    onOpenTrash: () -> Unit = {},
     viewModel: SettingsViewModel = appViewModel(),
     support: SupportViewModel = appViewModel(),
 ) {
@@ -132,6 +134,7 @@ fun SettingsScreen(
             onOpenGeneral,
         )
         if (!platform.isDemo) SettingsEntry(Icons.Filled.Save, tr("Daten und Sicherung", "Data and backup"), if (platform.hasBackupFolder) tr("Sicherung, CSV, automatische Sicherung", "Backup, CSV, automatic backup") else tr("Sicherung, CSV, Erinnerung", "Backup, CSV, reminder"), onOpenData)
+        SettingsEntry(Icons.Filled.Delete, tr("Papierkorb", "Trash"), tr("Gelöschte Pläne und Trainings, 7 Tage lang", "Deleted plans and workouts, for 7 days"), onOpenTrash)
         if (platform.hasHealth) SettingsEntry(Icons.Filled.FavoriteBorder, platform.healthService, tr("Gewicht, Körperfett und Trainings abgleichen", "Sync weight, body fat and workouts"), onOpenHealth)
         if (de.gymtracker.core.support.SupportConfig.enabled && !platform.isDemo) {
             SettingsEntry(
@@ -257,6 +260,7 @@ fun SettingsHub(nav: androidx.navigation.NavController, area: AppPart) {
         onOpenCustomFoods = { nav.navigate("settings/foods") },
         onOpenPhotos = { nav.navigate("settings/photos") },
         onOpenSupport = { nav.navigate("settings/support") },
+        onOpenTrash = { nav.navigate("settings/trash") },
     )
 }
 
@@ -264,6 +268,7 @@ fun SettingsHub(nav: androidx.navigation.NavController, area: AppPart) {
 fun androidx.navigation.NavGraphBuilder.sharedSettingsRoutes(nav: androidx.navigation.NavController) {
     val back = { nav.popBackStack(); Unit }
     composable("settings/general") { GeneralSettingsScreen(onBack = back) }
+    composable("settings/trash") { TrashScreen(onBack = back) }
     composable("settings/data") { DataSettingsScreen(onBack = back) }
     composable("settings/health") { HealthSettingsScreen(onBack = back) }
     composable("settings/nutrition") {

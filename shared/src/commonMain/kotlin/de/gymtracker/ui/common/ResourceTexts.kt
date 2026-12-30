@@ -89,7 +89,7 @@ object ResourceTexts {
         "session_backfill" to ("Training nachtragen" to "Add past workout"),
         "session_backfill_title" to ("Training nachtragen" to "Add past workout"),
         "session_delete" to ("Löschen" to "Delete"),
-        "session_delete_text" to ("Das Training mit allen Sätzen wird endgültig gelöscht." to "The workout and all its sets will be deleted permanently."),
+        "session_delete_text" to ("Das Training kommt für 7 Tage in den Papierkorb." to "The workout goes to the trash for 7 days."),
         "session_delete_title" to ("Training löschen?" to "Delete workout?"),
         "session_duration_min" to ("Dauer (Minuten)" to "Duration (minutes)"),
         "session_edit" to ("Bearbeiten" to "Edit"),

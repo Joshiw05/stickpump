@@ -1,5 +1,7 @@
 package de.gymtracker.data.db.entity
 
+import de.gymtracker.data.db.InstantMillis
+import kotlinx.serialization.Serializable
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -15,7 +17,7 @@ import kotlin.time.Instant
 
 /** Trainingsplan: Program > Week > Day > PlannedExercise > PlannedSet. */
 @Entity(tableName = "program")
-data class ProgramEntity(
+@Serializable data class ProgramEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val goal: ProgramGoal,
@@ -24,7 +26,7 @@ data class ProgramEntity(
     val notes: String = "",
     val isActive: Boolean = false,
     val isArchived: Boolean = false,
-    val createdAt: Instant,
+    @Serializable(with = InstantMillis::class) val createdAt: Instant,
 )
 
 /** Fokus-Muskelgruppen eines Plans (bekommen mehr Wochenvolumen). */
@@ -35,7 +37,7 @@ data class ProgramEntity(
         ForeignKey(ProgramEntity::class, ["id"], ["programId"], onDelete = ForeignKey.CASCADE),
     ],
 )
-data class ProgramFocusEntity(
+@Serializable data class ProgramFocusEntity(
     val programId: Long,
     val muscle: Muscle,
 )
@@ -47,7 +49,7 @@ data class ProgramFocusEntity(
     ],
     indices = [Index(value = ["programId", "weekIndex"], unique = true)],
 )
-data class ProgramWeekEntity(
+@Serializable data class ProgramWeekEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val programId: Long,
     val weekIndex: Int,
@@ -62,7 +64,7 @@ data class ProgramWeekEntity(
     ],
     indices = [Index(value = ["weekId", "dayIndex"], unique = true)],
 )
-data class ProgramDayEntity(
+@Serializable data class ProgramDayEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val weekId: Long,
     val dayIndex: Int,
@@ -77,7 +79,7 @@ data class ProgramDayEntity(
     ],
     indices = [Index("dayId"), Index("exerciseId")],
 )
-data class PlannedExerciseEntity(
+@Serializable data class PlannedExerciseEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val dayId: Long,
     val exerciseId: Long,
@@ -96,7 +98,7 @@ data class PlannedExerciseEntity(
     ],
     indices = [Index("plannedExerciseId")],
 )
-data class PlannedSetEntity(
+@Serializable data class PlannedSetEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val plannedExerciseId: Long,
     val position: Int,

@@ -185,7 +185,7 @@ Box(Modifier.animateItem()) {
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
             title = { Text(tr("Plan löschen?", "Delete plan?")) },
-            text = { Text(tr("\"${p.name}\" wird endgültig gelöscht. Bereits absolvierte Trainings bleiben erhalten.", "\"${p.name}\" will be deleted permanently. Workouts already completed are kept.")) },
+            text = { Text(tr("\"${p.name}\" kommt für 7 Tage in den Papierkorb. Bereits absolvierte Trainings bleiben erhalten.", "\"${p.name}\" goes to the trash for 7 days. Workouts already completed are kept.")) },
             confirmButton = { TextButton(onClick = { viewModel.delete(p.id); confirmDelete = null }) { Text(tr("Löschen", "Delete")) } },
             dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(tr("Abbrechen", "Cancel")) } },
         )

@@ -1151,3 +1151,7 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Generator: Periodisierung optional (`weeks == 1` = Grundschema), bis zu 6 Fokusmuskeln.
 - Planeditor: Tag duplizieren; Übungen am Griff ziehen (Menü "Nach oben/unten" bleibt).
 - Training: Anzeige der Reihenfolge vom letzten Mal, ohne sie zu übernehmen.
+
+## 5.9.0 Papierkorb (30.12.2026)
+- Tabelle `trash` (DB 11): JSON-Abbild gelöschter Pläne und Trainings, 7 Tage wiederherstellbar; wird beim Löschen und beim Öffnen bereinigt.
+- Verwerfen eines laufenden Trainings bleibt endgültig. Eigene Übungen werden wie bisher nur archiviert.
