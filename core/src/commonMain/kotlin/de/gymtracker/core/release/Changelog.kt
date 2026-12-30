@@ -30,6 +30,12 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("5.7.4", listOf(
+            tr("Dock als schwebende Insel", "Dock as a floating island"),
+            tr("Fortschritt: „Erholung“ ersetzt „Levels“ und „Übungen“", "Progress: “Recovery” replaces “Levels” and “Exercises”"),
+            tr("Körperanalyse unter Körperzusammensetzung, Phasen eingeklappt, bewegtes Gewicht im Editor", "Body analysis under body composition, phases collapsed, weight moved in the editor"),
+            tr("Pulsverlauf: Werte durch Antippen", "Heart rate chart: tap to read values"),
+        )),
         ReleaseNote("5.7.3", listOf(
             tr("Nährwerte nach dem Barcode-Scan anpassen", "Adjust nutrition values after scanning a barcode"),
             tr("Einträge auf einen anderen Tag oder eine andere Mahlzeit kopieren", "Copy entries to another day or meal"),

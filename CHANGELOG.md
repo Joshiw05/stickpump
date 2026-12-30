@@ -6,6 +6,15 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 5.7.4 Beta (2026-12-30)
+
+Geändert:
+- **Dock:** schwebt als runde Insel über dem unteren Rand.
+- **Unterer Reiter:** heißt „Analyse“ statt „Levels“.
+- **Fortschritt:** „Erholung“ ersetzt den Reiter „Levels“; die Level-Ansicht und der Reiter „Übungen“ sind entfallen.
+- **Körperanalyse:** liegt unter Körperzusammensetzung (ohne Waagen-Daten weiter unter Körperdaten). Die Phasen sind eingeklappt, beim Bearbeiten steht das bewegte Gewicht dabei.
+- **Pulsverlauf:** Antippen oder Ziehen zeigt Zeit und Puls.
+
 ## 5.7.3 Beta (2026-12-30)
 
 Neu:
