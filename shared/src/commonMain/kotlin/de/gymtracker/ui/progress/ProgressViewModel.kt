@@ -35,7 +35,7 @@ class ProgressViewModel(
     val records = MutableStateFlow<List<RecordEntry>>(emptyList())
     val loaded = MutableStateFlow(false)
 
-    /** Wochen vor der aktuellen Woche, die im Volumen-Tab angezeigt werden (0 = aktuelle Woche). */
+    /** Wochen vor der aktuellen Woche, die im Reiter „Muskeln“ angezeigt werden (0 = aktuelle Woche). */
     val volumeWeeksAgo = MutableStateFlow(0)
 
     val bodyMap get() = stats.bodyMap

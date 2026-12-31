@@ -69,7 +69,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
 import kotlinx.datetime.toLocalDateTime
 
-private val TABS = listOf(tr("Übersicht", "Overview"), tr("Volumen", "Volume"), tr("Erholung", "Recovery"), tr("Rekorde", "Records"))
+private val TABS = listOf(tr("Übersicht", "Overview"), tr("Muskeln", "Muscles"), tr("Erholung", "Recovery"), tr("Rekorde", "Records"))
 private fun Instant.localDate() = toLocalDateTime(TimeZone.currentSystemDefault()).date
 
 @Composable
