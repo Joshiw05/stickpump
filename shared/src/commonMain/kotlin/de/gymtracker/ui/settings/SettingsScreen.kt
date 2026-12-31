@@ -1,5 +1,8 @@
 package de.gymtracker.ui.settings
 
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.clickable
 import de.gymtracker.ui.common.aboveDock
 import androidx.compose.material.icons.filled.Delete
 import de.gymtracker.core.i18n.tr
@@ -91,6 +94,7 @@ fun SettingsScreen(
             SettingsEntry(Icons.Filled.Search, tr("Übungen", "Exercises"), tr("Übungen und Geräte durchsuchen", "Browse exercises and equipment"), onOpenExercises)
 
             GroupTitle(tr("Training", "Workout"))
+            SettingsGroup {
             SettingsEntry(Icons.Filled.FitnessCenter, tr("Gym-Profile", "Gym profiles"), tr("Equipment, Scheiben, Hanteln, Gewichtsstapel", "Equipment, plates, dumbbells, weight stacks"), onOpenGyms)
             SettingsEntry(
                 Icons.Filled.Timer,
@@ -104,9 +108,10 @@ fun SettingsScreen(
                 tr("Nebenmuskel-Faktor ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}, Richtwerte", "Secondary muscle factor ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}, guidelines"),
                 onOpenVolume,
             )
-
+            }
         } else {
             GroupTitle(tr("Ernährung", "Nutrition"))
+            SettingsGroup {
             SettingsEntry(Icons.Filled.Restaurant, tr("Angaben und Ziel", "Details and goal"), nutrition ?: tr("Noch nicht eingerichtet", "Not set up yet"), onOpenNutrition)
             SettingsEntry(
                 Icons.Filled.LunchDining,
@@ -123,10 +128,11 @@ fun SettingsScreen(
                 val model by reader.model.collectAsState()
                 SettingsEntry(Icons.Filled.PhotoCamera, tr("Foto-Erkennung", "Photo recognition"), photoSummary(photosOn, model), onOpenPhotos)
             }
-
+            }
         }
 
         GroupTitle(tr("App", "App"))
+        SettingsGroup {
         platform.appInstall?.let { InstallEntry(it) }
         SettingsEntry(
             Icons.Filled.Settings,
@@ -164,8 +170,7 @@ fun SettingsScreen(
             tr("Versionsübersicht und Patchnotes", "Version overview and patch notes"),
             onOpenVersion,
         )
-
-
+        }
         Text(
             tr("Eigene Lizenz: privates Projekt. Die Anzeige der Level und Volumen-Bereiche sind grobe Richtwerte, keine Trainingsberatung.", "Own license: private project. The displayed levels and volume ranges are rough guidelines, not training advice."),
             style = MaterialTheme.typography.bodySmall,
@@ -184,10 +189,21 @@ private fun GroupTitle(text: String) {
     )
 }
 
+private val LocalInSettingsGroup = staticCompositionLocalOf { false }
+
+/** Fasst die Einträge eines Abschnitts in einer Karte zusammen. */
+@Composable
+private fun SettingsGroup(content: @Composable () -> Unit) {
+    AppCard(Modifier.fillMaxWidth()) {
+        CompositionLocalProvider(LocalInSettingsGroup provides true) { content() }
+    }
+}
+
+/** Zeile mit Symbol, Titel und Erklärung; außerhalb einer [SettingsGroup] mit eigener Karte. */
 @Composable
 internal fun SettingsEntry(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
-    AppCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    val row: @Composable (Modifier) -> Unit = { modifier ->
+        Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp), tint = MaterialTheme.colorScheme.secondary)
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
@@ -195,6 +211,11 @@ internal fun SettingsEntry(icon: ImageVector, title: String, subtitle: String, o
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+    if (LocalInSettingsGroup.current) {
+        row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp))
+    } else {
+        AppCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) { row(Modifier) }
     }
 }
 
