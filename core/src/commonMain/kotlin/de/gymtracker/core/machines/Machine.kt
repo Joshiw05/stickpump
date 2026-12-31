@@ -37,7 +37,7 @@ class MachineCatalogIndex(val machines: List<Machine>) {
     fun lines(brand: String?): List<String> =
         machines.filter { brand == null || it.brand == brand }.map { it.line }.distinct()
 
-    fun forExternalId(externalId: String?): Machine? = externalId?.let { byExternalId[it] }
+    fun forExternalId(externalId: String?): Machine? = externalId?.let { byExternalId[de.gymtracker.core.catalog.VariantId.source(it)] }
 
     /** Passt die Übung (per `externalId`) zu Hersteller/Linie? Ohne Filter passt alles. */
     fun matches(externalId: String?, brand: String?, line: String?): Boolean {

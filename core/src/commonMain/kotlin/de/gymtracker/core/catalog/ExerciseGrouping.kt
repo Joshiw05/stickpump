@@ -102,6 +102,10 @@ object ExerciseGrouping {
     fun machineSearchNames(pattern: String): List<String> =
         MACHINE_BASES[pattern]?.let { (_, de) -> listOf(de, englishBaseName(de)) }.orEmpty()
 
+    /** Namen einer Maschinen-Grundübung ("machine:row") auf Deutsch und Englisch. */
+    internal fun machineNamesOf(baseKey: String): List<String> =
+        MACHINE_BASES.values.firstOrNull { "machine:${it.first}" == baseKey }?.let { listOf(it.second, englishBaseName(it.second)) }.orEmpty()
+
     private fun englishBaseName(de: String): String = when (de) {
         "Ab Swing" -> "Ab swing"
         "Abduktoren-Maschine" -> "Hip abductor machine"
@@ -293,6 +297,7 @@ object ExerciseGrouping {
         "tbar_unsupported" to "ohne Brustauflage",
         "chest_press" to "Brustpresse",
         "decline_press" to "Negativ",
+        "rotary_kneeling" to "kniend",
     )
 
     /** Vereinheitlichte Bewegung eines Maschinenmusters (gleiche Bewegung = gleicher Wert). */
@@ -367,7 +372,7 @@ object ExerciseGrouping {
         else -> "free"
     }
 
-    private fun key(base: String): String = base.lowercase()
+    internal fun key(base: String): String = base.lowercase()
         .replace("bizepscurl", "curl")
         .replace(Regex("""curls\b"""), "curl")
         .replace(Regex("""[^a-zäöüß0-9]"""), "")

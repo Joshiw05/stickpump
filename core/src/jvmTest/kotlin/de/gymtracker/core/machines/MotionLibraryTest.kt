@@ -111,43 +111,48 @@ class MotionLibraryTest {
             val spec = MotionResolver.withProp(base, previewEquipment(id))
             if (mode == null) spec else MotionResolver.withLimbMode(spec, LimbMode.valueOf(mode)).let { it.copy(id = "${it.id}@$mode") }
         }
-        val s = 3
-        val cw = (MotionEngine.WIDTH * s).toInt()
-        val ch = (MotionEngine.HEIGHT * s).toInt() + 14
-        val cols = 3
-        val img = BufferedImage(cw * cols, ch * specs.size, BufferedImage.TYPE_INT_RGB)
-        val g = img.createGraphics()
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-        g.color = Color(0x1E1E1E); g.fillRect(0, 0, img.width, img.height)
-        specs.forEachIndexed { row, spec ->
-            listOf(0f, 0.5f, 1f).forEachIndexed { col, t ->
-                val ox = col * cw
-                val oy = row * ch
-                g.color = Color.GRAY
-                g.drawString("${spec.id} t=$t", ox + 4, oy + 12)
-                for (item in MotionEngine.frame(spec, t)) {
-                    g.color = when (item.role) {
-                        DrawRole.SHADOW -> Color(0x2A2A2A)
-                        DrawRole.FLOOR -> Color(0x555555)
-                        DrawRole.MACHINE -> Color(0x6B6B6B)
-                        DrawRole.MACHINE_MOVING -> Color(0x9A9A9A)
-                        DrawRole.BODY_FAR -> Color(0x8C8C8C)
-                        DrawRole.BODY -> Color(0xEDEDED)
-                        DrawRole.BODY_FOCUS -> Color(0xFF8A65)
+        renderSheet(specs, File("build/motion-preview.png"))
+    }
+}
+
+/** Kontaktbogen: je Animation eine Zeile mit Anfang, Mitte und Ende. */
+internal fun renderSheet(specs: List<MotionSpec>, file: File) {
+    val s = 3
+    val cw = (MotionEngine.WIDTH * s).toInt()
+    val ch = (MotionEngine.HEIGHT * s).toInt() + 14
+    val cols = 3
+    val img = BufferedImage(cw * cols, ch * specs.size, BufferedImage.TYPE_INT_RGB)
+    val g = img.createGraphics()
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+    g.color = Color(0x1E1E1E); g.fillRect(0, 0, img.width, img.height)
+    specs.forEachIndexed { row, spec ->
+        listOf(0f, 0.5f, 1f).forEachIndexed { col, t ->
+            val ox = col * cw
+            val oy = row * ch
+            g.color = Color.GRAY
+            g.drawString("${spec.id} t=$t", ox + 4, oy + 12)
+            for (item in MotionEngine.frame(spec, t)) {
+                g.color = when (item.role) {
+                    DrawRole.SHADOW -> Color(0x2A2A2A)
+                    DrawRole.FLOOR -> Color(0x555555)
+                    DrawRole.MACHINE -> Color(0x6B6B6B)
+                    DrawRole.MACHINE_MOVING -> Color(0x9A9A9A)
+                    DrawRole.BODY_FAR -> Color(0x8C8C8C)
+                    DrawRole.BODY -> Color(0xEDEDED)
+                    DrawRole.BODY_FOCUS -> Color(0xFF8A65)
+                }
+                when (item) {
+                    is DrawItem.Seg -> {
+                        g.stroke = BasicStroke(item.width * s, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+                        g.draw(Line2D.Float(ox + item.x1 * s, oy + 14 + item.y1 * s, ox + item.x2 * s, oy + 14 + item.y2 * s))
                     }
-                    when (item) {
-                        is DrawItem.Seg -> {
-                            g.stroke = BasicStroke(item.width * s, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
-                            g.draw(Line2D.Float(ox + item.x1 * s, oy + 14 + item.y1 * s, ox + item.x2 * s, oy + 14 + item.y2 * s))
-                        }
-                        is DrawItem.Dot -> g.fill(Ellipse2D.Float(ox + (item.x - item.r) * s, oy + 14 + (item.y - item.r) * s, item.r * 2 * s, item.r * 2 * s))
-                        is DrawItem.Oval -> g.fill(Ellipse2D.Float(ox + (item.cx - item.rx) * s, oy + 14 + (item.cy - item.ry) * s, item.rx * 2 * s, item.ry * 2 * s))
-                    }
+                    is DrawItem.Dot -> g.fill(Ellipse2D.Float(ox + (item.x - item.r) * s, oy + 14 + (item.y - item.r) * s, item.r * 2 * s, item.r * 2 * s))
+                    is DrawItem.Oval -> g.fill(Ellipse2D.Float(ox + (item.cx - item.rx) * s, oy + 14 + (item.cy - item.ry) * s, item.rx * 2 * s, item.ry * 2 * s))
                 }
             }
         }
-        g.dispose()
-        File("build").mkdirs()
-        ImageIO.write(img, "png", File("build/motion-preview.png"))
     }
+    g.dispose()
+    file.parentFile.mkdirs()
+    ImageIO.write(img, "png", file)
 }

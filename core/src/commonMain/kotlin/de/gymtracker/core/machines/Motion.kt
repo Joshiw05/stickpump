@@ -1,5 +1,7 @@
 package de.gymtracker.core.machines
 
+import de.gymtracker.core.catalog.GripHandle
+import de.gymtracker.core.catalog.GripHold
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.acos
@@ -184,6 +186,11 @@ data class MotionSpec(
     val overheadArms: Boolean = false,
     /** SIDE: starrer, abgewinkelter Hebel, der von oben vom festen Drehpunkt zur Hand führt. */
     val leverPivot: Pt? = null,
+    /** Gewählter Griff (siehe [GripMotions]): Form des Griffstücks und Handhaltung. */
+    val handle: GripHandle? = null,
+    val hold: GripHold? = null,
+    /** FRONT/TOP: Umlenkrolle über der Mitte, von der das Seil zum gemeinsamen Griffstück läuft. */
+    val handleTop: Pt? = null,
 ) {
     private val handsMove get() = handA != handB || handMid != null
     private val feetMove get() = footA != footB || footMid != null
@@ -299,26 +306,30 @@ object MotionEngine {
             return at(side * (HALF_SHOULDER + len * sin(a)), -len * cos(a))
         }
         // TORSO: Hände am Polster vor der Brust; ARM: gestreckt, leicht gebeugter Ellbogen; LEG: Hände an den Sitzgriffen.
-        fun elbow(s: Float) = when (spec.focus) {
+        // Rudern mit gewähltem Griff: Ellbogen und Hände stehen direkt fest (relativ zur Schulter).
+        fun joint(s: Float, a: Pt, b: Pt) = lerp(a, b, t).let { at(s * (HALF_SHOULDER + it.x), it.y) }
+        fun elbow(s: Float) = if (spec.elbowA != null) joint(s, spec.elbowA, spec.elbowB ?: spec.elbowA) else when (spec.focus) {
             Focus.TORSO -> at(s * 11f, -5f)
             Focus.LEG -> at(s * 12f, 6f)
             Focus.ARM -> arm(s, UPPER_ARM, 8f)
         }
-        fun hand(s: Float) = when (spec.focus) {
+        fun hand(s: Float) = if (spec.elbowA != null) joint(s, spec.handA, spec.handB) else when (spec.focus) {
             Focus.TORSO -> at(s * 3f, -9f)
             Focus.LEG -> at(s * 10f, -2f)
             Focus.ARM -> arm(s, UPPER_ARM + FOREARM - 1f, 0f)
         }
         // LEG: die Oberschenkel schwenken nahe der Hüfte, [sweep] ist der Winkel je Bein.
         // ARM (Reverse Butterfly): breitbeinig um die vordere Säule.
-        val spread = when (spec.focus) { Focus.LEG -> rad(sweep); Focus.ARM -> rad(32f); else -> 0f }
+        val spread = when (spec.focus) { Focus.LEG -> rad(sweep); Focus.ARM -> rad(if (spec.elbowA != null) 6f else 32f); else -> 0f }
         fun knee(s: Float) = Pt(TOP_CENTER.x + s * (HALF_HIP + THIGH * sin(spread)), TOP_CENTER.y - THIGH * cos(spread))
         fun ankle(s: Float) = knee(s).let { Pt(it.x + s * 1f, it.y - 7f) }
+        // Einarmiges Rudern: die andere Hand ruht auf dem Oberschenkel.
+        val rests = spec.elbowA != null && singleArm(spec)
         return Pose(
             hip = TOP_CENTER, shoulder = at(HALF_SHOULDER, 0f), head = at(0f, -1f),
             elbow = elbow(1f), hand = hand(1f), knee = knee(1f), ankle = ankle(1f),
             farKnee = knee(-1f), farAnkle = ankle(-1f), halfShoulder = HALF_SHOULDER,
-            farElbow = elbow(-1f), farHand = hand(-1f), farShoulder = at(-HALF_SHOULDER, 0f),
+            farElbow = if (rests) at(-HALF_SHOULDER - 3f, -4f) else elbow(-1f), farHand = if (rests) at(-HALF_HIP - 1f, -11f) else hand(-1f), farShoulder = at(-HALF_SHOULDER, 0f),
         )
     }
 
@@ -351,7 +362,8 @@ object MotionEngine {
         val torso = if (spec.torsoWorks) DrawRole.BODY_FOCUS else limbRole(spec, Focus.TORSO, false)
         val leg = if (spec.focus == Focus.LEG) DrawRole.BODY_FOCUS else DrawRole.BODY_FAR
         // Sitz. Mit Brustpolster (ARM) liegt er unter den Oberschenkeln, damit hinter dem Rücken nichts steht.
-        val seatY = if (spec.focus == Focus.ARM) p.hip.y - 6f else p.hip.y + 3f
+        val row = spec.elbowA != null
+        val seatY = if (spec.focus == Focus.ARM && !row) p.hip.y - 6f else p.hip.y + 3f
         seg(Pt(p.hip.x - 7f, seatY), Pt(p.hip.x + 7f, seatY), if (spec.focus == Focus.ARM) 6f else 10f, DrawRole.MACHINE)
         for ((knee, side) in listOf(p.knee to 1f, p.farKnee to -1f)) {
             seg(Pt(p.hip.x + side * HALF_HIP, p.hip.y), knee, 3.8f, leg)
@@ -374,6 +386,9 @@ object MotionEngine {
             val b = rotate(Pt(p.hip.x + 8f, p.hip.y - 11f), p.hip, now)
             seg(a, b, 3.6f, if (now == yaw) DrawRole.MACHINE else DrawRole.MACHINE_MOVING)
             for (side in listOf(-1f, 1f)) seg(Pt(p.hip.x + side * 9f, p.hip.y - 14f), Pt(p.hip.x + side * 9f, p.hip.y - 2f), 3.2f, DrawRole.MACHINE)
+        } else if (row) {
+            // Fußplatten vor den Füßen.
+            for (a in listOf(p.ankle, p.farAnkle)) seg(Pt(a.x - 3f, a.y - 2f), Pt(a.x + 3f, a.y - 2f), 2.2f, DrawRole.MACHINE)
         } else {
             // Säule vom Gewichtsblock nach vorn vor die Brust, daran das Brustpolster.
             seg(Pt(p.hip.x, p.hip.y - 27f), Pt(p.hip.x, p.hip.y - 6f), 2.4f, DrawRole.MACHINE)
@@ -385,7 +400,7 @@ object MotionEngine {
             out += DrawItem.Dot(h.x, h.y, 1.7f, arm)
         }
         // Oberhalb der Figur: Ausleger mit den beiden Drehpunkten, Hebel und Griffe.
-        if (spec.focus == Focus.ARM) {
+        if (spec.focus == Focus.ARM && !row) {
             val bars = topBars(p)
             seg(bars[1].pivot, bars[0].pivot, 2.4f, DrawRole.MACHINE)
             for (bar in bars) {
@@ -605,6 +620,7 @@ object MotionEngine {
             if (s.mirror && spec.view == MotionView.FRONT) drawShape(out, s, pose, poseA, mirrored = true)
         }
         drawProp(out, spec, pose)
+        drawHandle(out, spec, pose)
         if (!top) shadow(out, spec.floorY)?.let { out.add(1, it) }
         return out
     }
@@ -712,7 +728,11 @@ object MotionEngine {
                     }
                 }
             }
-            Prop.DUMBBELL -> for (h in hands) {
+            // Neutral gehalten und von vorn gesehen: Blick auf die Scheibe.
+            Prop.DUMBBELL -> if (spec.view == MotionView.FRONT && spec.hold == GripHold.NEUTRAL) for (h in hands) {
+                out += DrawItem.Dot(h.x, h.y, 3.2f, DrawRole.MACHINE_MOVING)
+                out += DrawItem.Dot(h.x, h.y, 1.0f, DrawRole.MACHINE)
+            } else for (h in hands) {
                 out += DrawItem.Seg(h.x - 2.6f, h.y, h.x + 2.6f, h.y, 1.0f, DrawRole.MACHINE_MOVING)
                 out += DrawItem.Dot(h.x - 2.8f, h.y, 1.9f, DrawRole.MACHINE_MOVING)
                 out += DrawItem.Dot(h.x + 2.8f, h.y, 1.9f, DrawRole.MACHINE_MOVING)
@@ -734,6 +754,62 @@ object MotionEngine {
                 out += DrawItem.Dot(c.x, c.y, 1.0f, DrawRole.MACHINE_MOVING)
             }
             Prop.BAND, Prop.NONE -> Unit
+        }
+    }
+
+    /** Griffstück am Seil bzw. an der Stange: Form nach [MotionSpec.handle], Handhaltung nach [MotionSpec.hold]. */
+    private fun drawHandle(out: MutableList<DrawItem>, spec: MotionSpec, pose: Pose) {
+        if (spec.handle == null && spec.hold == null && spec.handleTop == null) return
+        fun seg(x1: Float, y1: Float, x2: Float, y2: Float, w: Float) { out += DrawItem.Seg(x1, y1, x2, y2, w, DrawRole.MACHINE_MOVING) }
+        fun dot(x: Float, y: Float, r: Float) { out += DrawItem.Dot(x, y, r, DrawRole.MACHINE_MOVING) }
+        if (spec.view == MotionView.SIDE) {
+            val h = pose.hand
+            when (spec.handle) {
+                GripHandle.ROPE -> { seg(h.x, h.y, h.x + 0.6f, h.y + 4f, 1.4f); dot(h.x + 0.6f, h.y + 4f, 1.7f) }
+                GripHandle.V_BAR -> { seg(h.x - 2f, h.y + 2.6f, h.x + 1f, h.y - 1.6f, 1.6f); seg(h.x + 1f, h.y - 1.6f, h.x + 3f, h.y + 2.6f, 1.6f) }
+                GripHandle.SINGLE -> { seg(h.x - 2.4f, h.y + 1f, h.x + 2.4f, h.y + 1f, 1.8f); seg(h.x - 2.4f, h.y + 1f, h.x, h.y - 3f, 0.9f); seg(h.x + 2.4f, h.y + 1f, h.x, h.y - 3f, 0.9f) }
+                GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR -> dot(h.x, h.y, 2.1f)
+                else -> Unit
+            }
+            return
+        }
+        val c = pose.hip.x
+        val single = singleArm(spec)
+        val right = pose.hand
+        val left = if (single) right else if (spec.view == MotionView.TOP) pose.farHand else Pt(2 * c - pose.farHand.x, pose.farHand.y)
+        val hands = if (single) listOf(right) else listOf(left, right)
+        val y = right.y
+        val mid = if (single) right.x else c
+        // Punkt, an dem das Griffstück im Karabiner hängt.
+        val hook = Pt(mid, y - 5f)
+        when (spec.handle) {
+            GripHandle.WIDE_BAR -> { seg(left.x + 2f, y, right.x - 2f, y, 1.5f); seg(left.x - 3.5f, y + 2.4f, left.x + 2f, y, 1.5f); seg(right.x - 2f, y, right.x + 3.5f, y + 2.4f, 1.5f); seg(mid, y, hook.x, hook.y, 1f) }
+            GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR -> { seg(left.x - 3f, y, right.x + 3f, y, 1.5f); seg(mid, y, hook.x, hook.y, 1f) }
+            GripHandle.PARALLEL -> {
+                seg(left.x, y - 3.6f, right.x, y - 3.6f, 1.5f); seg(mid, y - 3.6f, hook.x, hook.y, 1f)
+                for (h in hands) { seg(h.x, y - 3.6f, h.x, y, 1.3f); dot(h.x, y, 2.3f) }
+            }
+            GripHandle.V_BAR -> for (h in hands) { seg(hook.x, hook.y, h.x, h.y, 1.8f); dot(h.x, h.y, 2.2f) }
+            GripHandle.MAG -> for (h in hands) {
+                val k = Pt(mid + (h.x - mid) * 0.55f, y - 3.4f)
+                seg(hook.x, hook.y + 1f, k.x, k.y, 2.8f); seg(k.x, k.y, h.x, h.y, 2.8f); dot(h.x, h.y, 2.5f)
+            }
+            GripHandle.ROPE -> for (h in hands) { seg(hook.x, hook.y, h.x, h.y, 1.3f); seg(h.x, h.y, h.x, h.y + 2.8f, 1.3f); dot(h.x, h.y + 2.8f, 1.7f) }
+            GripHandle.SINGLE -> for (h in hands) {
+                seg(h.x - 2.6f, h.y, h.x + 2.6f, h.y, 1.8f); seg(h.x - 2.6f, h.y, h.x, h.y - 3.6f, 0.9f); seg(h.x + 2.6f, h.y, h.x, h.y - 3.6f, 0.9f)
+                if (!single) seg(h.x, h.y - 3.6f, hook.x, hook.y - 1f, 0.8f)
+            }
+            null -> if (spec.handleTop != null) { seg(left.x - 3f, y, right.x + 3f, y, 1.5f); seg(mid, y, hook.x, hook.y, 1f) }
+        }
+        spec.handleTop?.let {
+            seg(it.x, it.y, hook.x, if (single) y - 3.6f else hook.y, 0.9f)
+            out += DrawItem.Dot(it.x, it.y, 1.8f, DrawRole.MACHINE)
+        }
+        // Untergriff: Handfläche zum Gesicht, die Finger liegen vor der Stange. Obergriff: die Stange verdeckt die Hand.
+        hands.forEachIndexed { i, h ->
+            val under = spec.hold == GripHold.UNDER || spec.hold == GripHold.NEUTRAL || (spec.hold == GripHold.MIXED && i == 0)
+            if (under) out += DrawItem.Dot(h.x, h.y, 1.7f, DrawRole.BODY_FOCUS)
+            else if (spec.hold != null && spec.prop != Prop.DUMBBELL) seg(h.x - 2.4f, h.y, h.x + 2.4f, h.y, 1.7f)
         }
     }
 

@@ -1,5 +1,6 @@
 package de.gymtracker.data.repo
 
+import de.gymtracker.core.catalog.VariantId
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.data.db.withTransaction
 import de.gymtracker.core.generator.CandidateExercise
@@ -489,6 +490,8 @@ class ProgramRepository(
         return exerciseDao.insertWithMuscles(
             ExerciseEntity(
                 name = ref.name.trim(), equipment = equipment, isCustom = true,
+                // Griffvarianten und herstellerneutrale Maschinen finden über die Kennung ihr Gerät und ihre Animation.
+                externalId = ref.externalId?.takeIf { VariantId.grip(it) != null || it.startsWith(de.gymtracker.data.machines.MachineCatalog.PATTERN_PREFIX) },
                 category = if (cardio) ExerciseCategory.CARDIO else ExerciseCategory.STRENGTH,
             ),
             primary.map { ExerciseMuscleEntity(0, it, MuscleRole.PRIMARY) } + secondary.map { ExerciseMuscleEntity(0, it, MuscleRole.SECONDARY) },

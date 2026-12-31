@@ -106,7 +106,7 @@
 "Cable_Deadlifts": "Kreuzheben am Kabelzug",
 "Cable_Hammer_Curls_-_Rope_Attachment": "Hammercurl am Kabelzug – Seilgriff",
 "Cable_Hip_Adduction": "Hüftadduktion am Kabelzug",
-"Cable_Incline_Pushdown": "Trizepsdrücken am Kabel auf Schrägbank",
+"Cable_Incline_Pushdown": "Gestrecktes Latziehen auf der Schrägbank",
 "Cable_Incline_Triceps_Extension": "Trizepsstrecken am Kabelzug auf Schrägbank",
 "Cable_Internal_Rotation": "Innenrotation am Kabelzug",
 "Cable_Iron_Cross": "Iron Cross am Kabelzug",
@@ -332,7 +332,7 @@
 "Lateral_Raise_-_With_Bands": "Seitheben mit Band",
 "Leg-Over_Floor_Press": "Floor Press mit überkreuztem Bein",
 "Leg_Extensions": "Beinstrecker",
-"Leg_Lift": "Beinheben",
+"Leg_Lift": "Beinheben nach hinten stehend",
 "Leg_Press": "Beinpresse",
 "Leg_Pull-In": "Beine anziehen",
 "Leverage_Chest_Press": "Brustdrücken an der Hebelmaschine",
@@ -807,6 +807,8 @@
 "Crunch Machine": "Crunchmaschine"
 },
 "previous": {
+"Leg_Lift": ["Beinheben"],
+"Cable_Incline_Pushdown": ["Trizepsdrücken am Kabel auf Schrägbank"],
 "Lying_Cable_Curl": [
 "Liegender Curl am Kabelzug",
 "Cable Curls liegend mit SZ-Stange (Kabelcurl auf der Bank)"

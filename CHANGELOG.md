@@ -6,6 +6,15 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.2.0 Beta (2026-12-31)
+
+- Jeder Übungstyp steht nur noch einmal in der Liste. Hanteln, Geräte und besondere Ausführungen stehen darunter. Flache, schräge und negative Brustpresse, Bankdrücken, Latzug und Klimmzug sind eigene Typen.
+- Griff wählbar, wo es sinnvoll ist: Griffweite, Griffhaltung und Griff (z. B. MAG-Griff, breite Stange, Parallelgriff). Immer freiwillig; jede Kombination hat eigene Gewichte und einen eigenen Verlauf.
+- Die Animation zeigt den gewählten Griff.
+- Muskelkacheln zählen Übungstypen statt einzelner Geräte.
+- Zwei irreführende Namen berichtigt: „Trizepsdrücken am Kabel auf Schrägbank“ ist „Gestrecktes Latziehen auf der Schrägbank“, „Beinheben“ ist „Beinheben nach hinten stehend“.
+- Pläne, Verlauf und eigene Übungen bleiben erhalten.
+
 ## 6.1.2 Beta (2026-12-31)
 
 - Die Übungssuche findet Wörter in beliebiger Reihenfolge ("reverse butt" findet auch das Gym80-Gerät "Butterfly Reverse").

@@ -23,6 +23,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** Deutsche und englische Begriffe finden dieselben Übungen, in beiden App-Sprachen. */
@@ -62,6 +63,15 @@ class ExerciseSearchLanguageTest {
             vm.query.value = query
             assertTrue(vm.exercises.first { it.isNotEmpty() }.isNotEmpty(), query)
         }
+        // Jeder Übungstyp steht genau einmal da, und ein Treffer bringt den ganzen Typ mit.
+        vm.query.value = "latzug"
+        assertEquals(1, vm.groups.first { l -> l.any { it.key == "lat_pulldown" } }.count { it.key == "lat_pulldown" })
+        vm.query.value = "4116"
+        val lat = vm.groups.first { l -> l.singleOrNull()?.matched?.size == 1 }.single()
+        assertTrue(lat.devices > 5 && "4116" in lat.preselected.first.title, lat.preselected.first.title)
+        vm.query.value = ""
+        val all = vm.groups.first { it.size > 100 }
+        assertEquals(emptyMap(), all.groupingBy { it.name.lowercase() }.eachCount().filterValues { it > 1 })
         db.close()
     }
 }

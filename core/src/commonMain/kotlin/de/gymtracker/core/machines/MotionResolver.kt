@@ -269,6 +269,7 @@ object MotionResolver {
                 !has(n, "renegade", "long bar") -> "row_bench"
             has(n, "upright cable row") -> "upright_row"
             has(n, "row") -> when {
+                machine && has(n, "high row", "hohes rudern") -> "high_row"
                 machine -> "row_seated"
                 has(n, "kneeling") && has(n, "high pulley") -> "cable_row_high_kneeling"
                 has(n, "rear-delt", "rear delt", "to neck") && !has(n, "dumbbell", "barbell") -> "cable_row_rear_delt"

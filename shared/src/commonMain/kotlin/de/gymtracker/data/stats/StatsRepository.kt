@@ -98,7 +98,7 @@ class StatsRepository(
         }
 
     suspend fun levels(): LevelsResult {
-        val sets = dao.strengthSets().map { SetRecord(it.externalId, it.startedAt, it.weightKg, it.reps, it.rir) }
+        val sets = dao.strengthSets().map { SetRecord(de.gymtracker.core.catalog.VariantId.source(it.externalId), it.startedAt, it.weightKg, it.reps, it.rir) }
         val best = StrengthLevels.bestE1rm(sets)
         val confirmed = StrengthLevels.confirmedE1rm(sets)
         val bw = profile.bodyWeightKg

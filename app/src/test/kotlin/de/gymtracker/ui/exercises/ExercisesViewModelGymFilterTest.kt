@@ -75,16 +75,16 @@ class ExercisesViewModelGymFilterTest {
 
         val groups = vm.groups.first { it.size == 2 }
         val free = groups.single { it.name == "Bizepscurl" }
-        assertEquals(setOf("Langhantel", "SZ-Stange"), free.variants.map { it.label }.toSet())
+        assertEquals(setOf("Langhantel", "SZ-Stange"), free.options.map { it.label }.toSet())
         val cable = groups.single { it.name == "Bizepscurl liegend am Kabelzug" }
         assertEquals(listOf("Gerade Stange", "Seil", "V-Griff", "Einzelgriff"), vm.addableVariants(cable))
 
         var created = -1L
         vm.addVariant(cable, "Seil") { created = it }
-        val after = vm.groups.first { gs -> gs.any { it.key == cable.key && it.variants.size == 2 } }
-        val rope = after.single { it.key == cable.key }.variants.single { it.label == "Seil" }
-        assertEquals(created, rope.item.exercise.id)
-        assertEquals(Equipment.CABLE, rope.item.exercise.equipment)
+        val after = vm.groups.first { gs -> gs.any { it.key == cable.key && it.options.size == 2 } }
+        val rope = after.single { it.key == cable.key }.options.single { it.label == "Seil" }
+        assertEquals(created, rope.preview.exercise.id)
+        assertEquals(Equipment.CABLE, rope.preview.exercise.equipment)
         collector.cancel()
     }
 
@@ -96,7 +96,9 @@ class ExercisesViewModelGymFilterTest {
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.groups.collect {} }
         val g = vm.groups.first { it.isNotEmpty() }.single()
         val addable = vm.addableVariants(g)
-        assertTrue(listOf("Einarmig", "Beidarmig", "Abwechselnd").all { it in addable }, addable.toString())
+        assertTrue(listOf("Einarmig", "Abwechselnd").all { it in addable }, addable.toString())
+        // Beidarmig ist hier schon die normale Ausführung.
+        assertTrue("Beidarmig" !in addable, addable.toString())
         val done = kotlinx.coroutines.CompletableDeferred<Long>()
         vm.addVariant(g, "Einarmig") { done.complete(it) }
         val id = done.await()
@@ -104,7 +106,7 @@ class ExercisesViewModelGymFilterTest {
         assertEquals(Equipment.DUMBBELL, created.exercise.equipment)
         val motion = de.gymtracker.data.machines.MachineCatalog(ApplicationProvider.getApplicationContext<android.content.Context>()).motionFor(created.exercise, created.primary)
         assertEquals(de.gymtracker.core.machines.LimbMode.SINGLE, motion.limbMode)
-        assertTrue("Einarmig" !in vm.addableVariants(vm.groups.first { gs -> gs.single().variants.size == 2 }.single()))
+        assertTrue("Einarmig" !in vm.addableVariants(vm.groups.first { gs -> gs.single().options.size == 2 }.single()))
         collector.cancel()
     }
 }
