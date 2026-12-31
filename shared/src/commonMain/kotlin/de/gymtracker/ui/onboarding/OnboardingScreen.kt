@@ -252,7 +252,7 @@ private fun PlanPage(viewModel: OnboardingViewModel) {
     when (form.mode) {
         PlanMode.TEMPLATE -> {
             Text(tr("Vorlage", "Template"), style = MaterialTheme.typography.titleSmall)
-            de.gymtracker.core.program.ProgramTemplates.ALL.forEach { t ->
+            de.gymtracker.core.program.ProgramTemplates.SORTED.forEach { t ->
                 ChoiceCard(
                     title = t.name,
                     text = tr("${t.level.label} · ${t.daysPerWeek} Tage pro Woche\n${t.description}", "${t.level.label} · ${t.daysPerWeek} days per week\n${t.description}"),

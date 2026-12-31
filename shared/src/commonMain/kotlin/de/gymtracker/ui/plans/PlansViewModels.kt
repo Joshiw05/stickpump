@@ -1,5 +1,7 @@
 package de.gymtracker.ui.plans
 
+import de.gymtracker.core.program.WeekdaySchedule
+import de.gymtracker.data.settings.WeekdayStore
 import de.gymtracker.core.i18n.tr
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -31,7 +33,14 @@ import kotlinx.datetime.DayOfWeek
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlansViewModel(
     private val repo: ProgramRepository,
+    private val weekdayStore: WeekdayStore,
 ) : ViewModel() {
+
+    /** Trainingstage der ersten Planwoche, für die Wochenleiste der Plankarte. */
+    suspend fun trainingDays(programId: Long): Set<DayOfWeek> {
+        val week = repo.getFull(programId)?.weeks?.minByOrNull { it.week.weekIndex } ?: return emptySet()
+        return WeekdaySchedule.assignNamed(week.days.sortedBy { it.day.dayIndex }.map { it.day.name }, weekdayStore.overrides(programId)).toSet()
+    }
 
     val showArchived = MutableStateFlow(false)
 

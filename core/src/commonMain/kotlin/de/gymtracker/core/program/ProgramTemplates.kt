@@ -360,6 +360,9 @@ object ProgramTemplates {
         ),
     )
 
+    /** Reihenfolge der Auswahl: erst Level, dann Trainingstage. */
+    val SORTED: List<ProgramTemplate> by lazy { ALL.sortedWith(compareBy({ it.level }, { it.daysPerWeek })) }
+
     val ALL: List<ProgramTemplate> = listOf(fullBodyBeginner, upperLower, pushPullLegs, strengthBlock)
 
     fun byId(id: String): ProgramTemplate? = ALL.firstOrNull { it.id == id }
