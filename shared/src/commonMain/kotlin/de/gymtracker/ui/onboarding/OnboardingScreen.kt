@@ -2,6 +2,7 @@
 
 package de.gymtracker.ui.onboarding
 
+import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.nav.NavMotion
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.LocalAppGraph
@@ -88,6 +89,8 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = ap
     val setup by nutrition.form.collectAsState()
     val preview by nutrition.preview.collectAsState()
     val platform = LocalAppGraph.current.platform
+    val planForm by viewModel.form.collectAsState()
+    val plan by viewModel.plan.collectAsState()
     val pages = OnboardingFlow.pages(parts, platform.hasHealth)
     val current = pages[page.coerceIn(pages.indices)]
     fun go(to: Int) {
@@ -139,11 +142,27 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = ap
             }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (page > 0) OutlinedButton(onClick = { go(page - 1) }, modifier = Modifier.weight(1f)) { Text(tr("Zurück", "Back")) }
+                // Auf der Plan-Seite legt derselbe Knopf erst den Plan an und führt danach weiter.
+                val create = current == OnboardingPage.PLAN && plan !is PlanState.Created
                 Button(
-                    onClick = { if (current.isLast) finish() else go(page + 1) },
-                    enabled = current.nutrition?.canAdvance(setup, preview) ?: OnboardingFlow.canAdvance(current, sexChosen = sex != null),
+                    onClick = { if (create) viewModel.createPlan() else if (current.isLast) finish() else go(page + 1) },
+                    enabled = if (create) planForm.ready && plan != PlanState.Busy
+                    else current.nutrition?.canAdvance(setup, preview) ?: OnboardingFlow.canAdvance(current, sexChosen = sex != null),
                     modifier = Modifier.weight(1f),
-                ) { Text(if (current.isLast) tr("Los geht's", "Let's go") else tr("Weiter", "Continue")) }
+                ) {
+                    Text(
+                        when {
+                            create && plan is PlanState.Failed -> tr("Nochmal versuchen", "Try again")
+                            create -> when (planForm.mode) {
+                                PlanMode.TEMPLATE -> if (planForm.ready) tr("Vorlage übernehmen", "Use template") else tr("Vorlage wählen", "Choose template")
+                                PlanMode.CUSTOM -> tr("Leeren Plan anlegen", "Create empty plan")
+                                PlanMode.GENERATE -> tr("Plan erstellen", "Create plan")
+                            }
+                            current.isLast -> tr("Los geht's", "Let's go")
+                            else -> tr("Weiter", "Continue")
+                        },
+                    )
+                }
             }
         }
     }
@@ -179,7 +198,7 @@ private fun LanguagePage() {
 private fun WelcomePage(platform: PlatformUi) {
     val spec = remember { MotionLibrary.all.getValue("squat").copy(prop = Prop.BARBELL) }
     Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
-        MotionAnimation(spec, Modifier.size(220.dp), animate = true, contentDescription = tr("Strichmännchen bei der Kniebeuge", "Stick figure doing a squat"))
+        MotionAnimation(spec, Modifier.size(220.dp), animate = true, boxed = false, contentDescription = tr("Strichmännchen bei der Kniebeuge", "Stick figure doing a squat"))
     }
     Text(tr("Willkommen bei Stickpump", "Welcome to Stickpump"), style = MaterialTheme.typography.headlineMedium)
     Text(
@@ -242,16 +261,14 @@ private fun PlanPage(viewModel: OnboardingViewModel) {
     val plan by viewModel.plan.collectAsState()
     Text(tr("Dein Trainingsplan", "Your training plan"), style = MaterialTheme.typography.headlineSmall)
     Text(
-        tr("Wie soll dein erster Plan entstehen? Du kannst ihn danach jederzeit frei bearbeiten.", "How should your first plan be created? You can edit it freely afterwards."),
+        tr("Du kannst ihn danach jederzeit frei bearbeiten.", "You can edit it freely afterwards."),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    PlanMode.entries.forEach { m ->
-        ChoiceCard(m.label, m.description, selected = form.mode == m, onClick = { viewModel.update { it.copy(mode = m) } })
-    }
+    de.gymtracker.ui.common.SegmentedRow(PlanMode.entries.map { it.label }, form.mode.ordinal, { i -> viewModel.update { it.copy(mode = PlanMode.entries[i]) } })
+    Text(form.mode.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     when (form.mode) {
         PlanMode.TEMPLATE -> {
-            Text(tr("Vorlage", "Template"), style = MaterialTheme.typography.titleSmall)
             de.gymtracker.core.program.ProgramTemplates.SORTED.forEach { t ->
                 ChoiceCard(
                     title = t.name,
@@ -267,82 +284,93 @@ private fun PlanPage(viewModel: OnboardingViewModel) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            LabelWithInfo(tr("Ziel", "Goal"), goalTerm(form.goal))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ProgramGoal.entries.forEach { g ->
-                    de.gymtracker.ui.common.StickFilterChip(selected = form.goal == g, onClick = { viewModel.update { it.copy(goal = g) } }, label = { Text(g.label()) })
-                }
-            }
+            AppCard(Modifier.fillMaxWidth()) { GoalChoice(form.goal) { g -> viewModel.update { it.copy(goal = g) } } }
         }
         PlanMode.GENERATE -> {
-            LabelWithInfo(tr("Erfahrung", "Experience"), GlossaryTerm.EXPERIENCE)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Experience.entries.forEach { e ->
-                    de.gymtracker.ui.common.StickFilterChip(selected = form.experience == e, onClick = { viewModel.update { it.copy(experience = e) } }, label = { Text(e.label) })
+            AppCard(Modifier.fillMaxWidth()) {
+                LabelWithInfo(tr("Erfahrung", "Experience"), GlossaryTerm.EXPERIENCE)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Experience.entries.forEach { e ->
+                        de.gymtracker.ui.common.StickFilterChip(selected = form.experience == e, onClick = { viewModel.update { it.copy(experience = e) } }, label = { Text(e.label) })
+                    }
+                }
+                Text(form.experience.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            AppCard(Modifier.fillMaxWidth()) { GoalChoice(form.goal) { g -> viewModel.update { it.copy(goal = g) } } }
+            AppCard(Modifier.fillMaxWidth()) {
+                LabelWithInfo(tr("Trainingstage pro Woche", "Training days per week"), GlossaryTerm.SPLIT)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    (2..6).forEach { d -> de.gymtracker.ui.common.StickFilterChip(selected = form.days == d, onClick = { viewModel.update { it.copy(days = d) } }, label = { Text("$d") }) }
+                }
+                Text(tr("Dauer pro Training", "Duration per workout"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(45, 60, 75, 90).forEach { m ->
+                        de.gymtracker.ui.common.StickFilterChip(selected = form.minutes == m, onClick = { viewModel.update { it.copy(minutes = m) } }, label = { Text(tr("$m min", "$m min")) })
+                    }
                 }
             }
-            Text(form.experience.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            LabelWithInfo(tr("Ziel", "Goal"), goalTerm(form.goal))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ProgramGoal.entries.forEach { g ->
-                    de.gymtracker.ui.common.StickFilterChip(selected = form.goal == g, onClick = { viewModel.update { it.copy(goal = g) } }, label = { Text(g.label()) })
+            var focusOpen by rememberSaveable { mutableStateOf(false) }
+            AppCard(Modifier.fillMaxWidth(), onClick = { focusOpen = !focusOpen }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        LabelWithInfo(tr("Fokus-Muskeln", "Focus muscles"), GlossaryTerm.FOCUS)
+                        Text(
+                            form.focus.joinToString { it.label }.ifEmpty { tr("Keine · optional, bis zu ${OnboardingPlanForm.MAX_FOCUS}", "None · optional, up to ${OnboardingPlanForm.MAX_FOCUS}") },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    de.gymtracker.ui.common.RevealArrow(focusOpen, null)
                 }
-            }
-            LabelWithInfo(tr("Trainingstage pro Woche", "Training days per week"), GlossaryTerm.SPLIT)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                (2..6).forEach { d -> de.gymtracker.ui.common.StickFilterChip(selected = form.days == d, onClick = { viewModel.update { it.copy(days = d) } }, label = { Text("$d") }) }
-            }
-            Text(tr("Dauer pro Training", "Duration per workout"), style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(45, 60, 75, 90).forEach { m ->
-                    de.gymtracker.ui.common.StickFilterChip(selected = form.minutes == m, onClick = { viewModel.update { it.copy(minutes = m) } }, label = { Text(tr("$m min", "$m min")) })
-                }
-            }
-            LabelWithInfo(tr("Fokus-Muskeln (optional, bis zu ${OnboardingPlanForm.MAX_FOCUS})", "Focus muscles (optional, up to ${OnboardingPlanForm.MAX_FOCUS})"), GlossaryTerm.FOCUS)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                de.gymtracker.core.model.Muscle.entries.filter { it != de.gymtracker.core.model.Muscle.NECK }.forEach { m ->
-                    de.gymtracker.ui.common.StickFilterChip(
-                        selected = m in form.focus,
-                        enabled = m in form.focus || form.focus.size < OnboardingPlanForm.MAX_FOCUS,
-                        onClick = { viewModel.update { it.copy(focus = if (m in it.focus) it.focus - m else it.focus + m) } },
-                        label = { Text(m.label) },
-                    )
+                de.gymtracker.ui.common.Reveal(focusOpen) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        de.gymtracker.core.model.Muscle.entries.filter { it != de.gymtracker.core.model.Muscle.NECK }.forEach { m ->
+                            de.gymtracker.ui.common.StickFilterChip(
+                                selected = m in form.focus,
+                                enabled = m in form.focus || form.focus.size < OnboardingPlanForm.MAX_FOCUS,
+                                onClick = { viewModel.update { it.copy(focus = if (m in it.focus) it.focus - m else it.focus + m) } },
+                                label = { Text(m.label) },
+                            )
+                        }
+                    }
                 }
             }
         }
     }
     when (val p = plan) {
-        PlanState.Idle -> Button(onClick = { viewModel.createPlan() }, enabled = form.ready, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                when (form.mode) {
-                    PlanMode.TEMPLATE -> if (form.ready) tr("Vorlage übernehmen", "Use template") else tr("Vorlage wählen", "Choose template")
-                    PlanMode.CUSTOM -> tr("Leeren Plan anlegen", "Create empty plan")
-                    PlanMode.GENERATE -> tr("Plan erstellen", "Create plan")
-                },
-            )
-        }
+        PlanState.Idle -> {}
         PlanState.Busy -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         is PlanState.Created -> Done(
             if (p.openBuilder) tr("Plan „${p.name}“ angelegt. Der Editor öffnet sich nach der Einrichtung.", "Plan “${p.name}” created. The editor opens after setup.") else tr("Plan „${p.name}“ erstellt und aktiviert.", "Plan “${p.name}” created and activated."),
         )
-        is PlanState.Failed -> {
-            Text(p.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            Button(onClick = { viewModel.createPlan() }) { Text(tr("Nochmal versuchen", "Try again")) }
+        is PlanState.Failed -> Text(p.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GoalChoice(goal: ProgramGoal, onSelect: (ProgramGoal) -> Unit) {
+    LabelWithInfo(tr("Ziel", "Goal"), goalTerm(goal))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ProgramGoal.entries.forEach { g ->
+            de.gymtracker.ui.common.StickFilterChip(selected = goal == g, onClick = { onSelect(g) }, label = { Text(g.label()) })
         }
     }
 }
 
-/** Auswahlkarte mit Rahmen in der Akzentfarbe, wenn gewählt. */
+/** Gefüllte Auswahlkarte, mit Rahmen in der Akzentfarbe, wenn gewählt. */
 @Composable
 internal fun ChoiceCard(title: String, text: String?, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth(), icon: ImageVector? = null) {
     val border by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        if (selected) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent,
         label = "choice-border",
     )
-    androidx.compose.material3.OutlinedCard(
+    androidx.compose.material3.Card(
         onClick = onClick,
         modifier = modifier,
-        border = androidx.compose.foundation.BorderStroke(if (selected) 2.dp else 1.dp, border),
+        shape = MaterialTheme.shapes.large,
+        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        border = androidx.compose.foundation.BorderStroke(2.dp, border),
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp))
