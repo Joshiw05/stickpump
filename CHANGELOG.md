@@ -8,7 +8,19 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 
 ## 6.1.0 Beta (2026-12-31)
 
-Neues Aussehen im laufenden Training:
+Neues Aussehen in der ganzen App, ohne Funktionen zu entfernen:
+- Dashboard mit kompakter Startkarte und vier Überblick-Kacheln.
+- Körper: Verlauf, Zusammensetzung und Analyse als Tabs auf einer Seite.
+- Pläne mit Aktionskacheln und Wochenleiste; Vorlagen als eigene Seite, sortiert nach Level und Trainingstagen.
+- Plan-Editor mit Tageskarten, Generator in Karten mit festem Knopf.
+- Übungen mit vier Filterkacheln und der Liste in einer Karte.
+- Auswertung mit Umschalter, Wert-Kacheln und Karten; Dezimalzahlen überall mit Komma.
+- Verlauf je Woche in einer Karte, Sätze im Trainingsdetail als Felder, Trainingstage im Kalender in Koralle.
+- Ernährung: Plus im Dock, „Essen eintragen“ auf „Heute“, Kalorien und Gewicht im Coach als Kacheln.
+- Einstellungen je Abschnitt in einer Karte, Gym-Profil in Karten.
+- Erster Start: Plan-Art als Umschalter, ein Knopf unten.
+
+Im laufenden Training:
 - Info, Tauschen, Verlauf, Notiz und Mehr sind ohne Wischen sichtbar.
 - Der Vorschlag zur Steigerung steht in einer Karte mit „Übernehmen“; Antippen zeigt die Begründung.
 - Die Sätze stehen in einer Karte, der laufende Satz ist farbig. Die Spalte „Auto“ heißt jetzt „Zuletzt“.

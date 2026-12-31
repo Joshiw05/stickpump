@@ -1235,7 +1235,8 @@ Eigene Durchsicht des Codes, Einzelheiten im CHANGELOG.
 - Gemessen im Browser mit 6-fach gebremster CPU (Bilder in der ersten Sekunde, 6.0.1 gegen 6.0.2): Kachel öffnen 22 gegen 21, zurück 27 gegen 37. Der längste Aussetzer (rund 0,2 s) kommt vom ersten Aufbau des Zielbildschirms und bleibt.
 - Offen: Bildrate nicht auf einem echten Gerät gemessen.
 
-## 6.1.0 Design: laufendes Training (31.12.2026)
-- Erste Seite aus dem gemeinsamen Design-Durchgang, nach abgenommenem Entwurf: Aktionskacheln, Vorschlagskarte, Satzkarte, aufklappbare Reihenfolge.
-- Keine Funktion entfernt, keine Logik geändert.
-- Offen: Dashboard und Seite „Körper“ (abgenommen), übrige Seiten im Durchgang.
+## 6.1.0 Design: ganze App (31.12.2026)
+- Gemeinsamer Design-Durchgang nach abgenommenen Entwürfen: Training, Dashboard, Körper, Pläne, Editor, Generator, Übungen, Auswertung, Verlauf, Kalender, Ernährung, Einstellungen, Gym-Profil, erster Start.
+- Keine Funktion entfernt. Körperzusammensetzung und Analyse sind jetzt Tabs der Seite "Körper"; neu sind "Essen eintragen"/Plus im Ernährungs-Dock.
+- Geprüft an Bildern der Web-Demo. Nicht geprüft: echtes Android-Gerät, iPhone, helles Theme.
+- Offen: Schnelleingabe "Cardio hinzufügen" im Trainingsmenü (unverändert), weitere Plan-Vorlagen.
