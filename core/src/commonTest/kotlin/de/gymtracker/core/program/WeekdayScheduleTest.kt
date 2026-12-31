@@ -14,6 +14,12 @@ import kotlinx.datetime.DayOfWeek.WEDNESDAY
 
 class WeekdayScheduleTest {
     @Test
+    fun movingADayKeepsWeekdaysInTheirSlots() {
+        assertEquals(listOf("Mo · Beine", "Mi · Brust", "Fr · Rücken"), WeekdaySchedule.reorderNames(listOf("Mo · Brust", "Mi · Rücken", "Fr · Beine"), 2, 0))
+        assertEquals(listOf("Rücken", "Beine", "Brust"), WeekdaySchedule.reorderNames(listOf("Brust", "Rücken", "Beine"), 0, 2))
+    }
+
+    @Test
     fun weekdayInNameIsUsedAndStrippedFromDisplay() {
         val names = listOf("Di · Brust Workout", "Mi · Rücken Workout", "Fr · Brust Workout", "Sa · Rücken Workout", "So · Beine Workout")
         assertEquals(

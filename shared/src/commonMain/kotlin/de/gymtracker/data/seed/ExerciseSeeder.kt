@@ -2,7 +2,10 @@ package de.gymtracker.data.seed
 
 import de.gymtracker.data.db.withTransaction
 import de.gymtracker.core.model.MuscleRole
+import de.gymtracker.core.catalog.ExerciseGrouping
+import de.gymtracker.core.catalog.VariantId
 import de.gymtracker.core.seed.MappedExercise
+import de.gymtracker.core.seed.MuscleTable
 import de.gymtracker.core.seed.SeedExercise
 import de.gymtracker.core.seed.SeedMapping
 import de.gymtracker.data.db.GymDatabase
@@ -59,35 +62,43 @@ class ExerciseSeeder(
     }
 
     /**
-     * Stellt die Muskeln mitgelieferter Übungen auf die korrigierte Zuordnung um (Hammer Curls, Butterfly, Flyes und
-     * Crossovers). Nur Übungen, deren Muskeln noch genau der alten Zuordnung entsprechen, werden geändert: Was der Nutzer
-     * angepasst hat, bleibt. Neu importierte Übungen haben die neue Zuordnung schon. Unabhängig von [SEED_VERSION].
+     * Stellt mitgelieferte Übungen und ihre Kopien (Griffvarianten, herstellerneutrale Geräte) auf die Muskeln der
+     * [MuscleTable] um. Nur Übungen, deren Muskeln noch genau einer früheren Zuordnung entsprechen, werden geändert: Was der
+     * Nutzer angepasst hat, bleibt.
      */
     suspend fun refreshMuscles() {
-        val seeds = parse(assets.text(ASSET_FILE))
-        val changed = seeds.mapNotNull { seed ->
-            val old = SeedMapping.map(seed, corrected = false)
-            val new = SeedMapping.map(seed)
-            if (old.primary == new.primary && old.secondary == new.secondary) null else Triple(seed.id, old, new)
+        val changes = parse(assets.text(ASSET_FILE)).map { seed ->
+            val old = listOf(SeedMapping.fromSource(seed, corrected = false), SeedMapping.fromSource(seed))
+            MuscleChange(seed.id, null, old.map { it.primary.toSet() to it.secondary.toSet() }, SeedMapping.map(seed).toMuscleEntities())
+        } + machines.seeds.map { seed ->
+            val catalog = seed.primary.map(Muscle::valueOf).toSet() to seed.secondary.map(Muscle::valueOf).toSet()
+            val old = if (seed.machine.externalId == CROSSOVER_ID) listOf(catalog, setOf(Muscle.CHEST) to setOf(Muscle.FRONT_DELTS)) else listOf(catalog)
+            MuscleChange(seed.machine.externalId, seed.pattern, old, seed.toMuscleEntities())
         }
-        if (changed.isEmpty()) return
+        val byId = changes.associateBy { it.externalId }
+        val byPattern = changes.filter { it.pattern != null }.groupBy { ExerciseGrouping.motionOf(it.pattern!!) }
         val dao = db.exerciseDao()
-        db.withTransaction {
-            val known = dao.getByExternalIds(changed.map { it.first }).filter { !it.isCustom }.associateBy { it.externalId }
-            for ((id, old, new) in changed) {
-                val exercise = known[id] ?: continue
-                val current = dao.getWithMuscles(exercise.id) ?: continue
-                if (current.primary.toSet() != old.primary.toSet() || current.secondary.toSet() != old.secondary.toSet()) continue
-                dao.updateWithMuscles(exercise, new.toMuscleEntities())
-            }
-            // Gym80 3014: untere Brust, sekundär die Arme statt vordere Schulter.
-            val crossover = machines.seeds.firstOrNull { it.machine.externalId == CROSSOVER_ID }
-            val old = crossover?.let { dao.getByExternalIds(listOf(CROSSOVER_ID)).firstOrNull { e -> !e.isCustom } }
-            val current = old?.let { dao.getWithMuscles(it.id) }
-            if (current != null && current.primary.toSet() == setOf(Muscle.CHEST) && current.secondary.toSet() == setOf(Muscle.FRONT_DELTS)) {
-                dao.updateWithMuscles(old, crossover.toMuscleEntities())
-            }
+        val updates = dao.getAllWithExternalId().mapNotNull { current ->
+            val id = current.exercise.externalId ?: return@mapNotNull null
+            val candidates = if (id.startsWith(MachineCatalog.PATTERN_PREFIX)) {
+                byPattern[ExerciseGrouping.motionOf(id.removePrefix(MachineCatalog.PATTERN_PREFIX))].orEmpty()
+            } else listOfNotNull(byId[VariantId.source(id)])
+            val muscles = current.primary.toSet() to current.secondary.toSet()
+            candidates.firstOrNull { muscles in it.old && it.newMuscles != muscles }?.let { current.exercise to it.new }
         }
+        for (chunk in updates.chunked(CHUNK)) db.withTransaction {
+            chunk.forEach { (exercise, muscles) -> dao.updateWithMuscles(exercise, muscles) }
+        }
+    }
+
+    /** Frühere Zuordnungen (Haupt- zu Nebenmuskeln) und die neue Zuordnung einer mitgelieferten Übung. */
+    private class MuscleChange(
+        val externalId: String,
+        val pattern: String?,
+        val old: List<Pair<Set<Muscle>, Set<Muscle>>>,
+        val new: List<ExerciseMuscleEntity>,
+    ) {
+        val newMuscles = new.partition { it.role == MuscleRole.PRIMARY }.let { (p, s) -> p.map { it.muscle }.toSet() to s.map { it.muscle }.toSet() }
     }
 
     /**
@@ -235,8 +246,8 @@ class ExerciseSeeder(
         private const val KEY_VERSION = "exercise_seed_version"
         /** Eigene Zählung für Korrekturen an den Muskeln vorhandener Seed-Übungen, damit sie nicht an [SEED_VERSION] hängt. */
         private const val KEY_MUSCLE_FIX = "exercise_muscle_fix"
-        private const val MUSCLE_FIX_VERSION = 2
-        private const val CROSSOVER_ID = "gym80-sygnum-3014-chest-crossover-machine"
+        private const val MUSCLE_FIX_VERSION = 3
+        private const val CROSSOVER_ID = "machine:gym80-sygnum-3014-chest-crossover-machine"
         private const val KEY_LANGUAGE = "exercise_language"
 
         fun parse(json: String): List<SeedExercise> =
@@ -285,9 +296,11 @@ internal fun MachineSeed.toEntity() = ExerciseEntity(
     imagePaths = emptyList(),
 )
 
-internal fun MachineSeed.toMuscleEntities(): List<ExerciseMuscleEntity> =
-    primary.map { ExerciseMuscleEntity(0, Muscle.valueOf(it), MuscleRole.PRIMARY) } +
-        secondary.map { ExerciseMuscleEntity(0, Muscle.valueOf(it), MuscleRole.SECONDARY) }
+internal fun MachineSeed.toMuscleEntities(): List<ExerciseMuscleEntity> {
+    val corrected = MuscleTable.of(machine.externalId)
+    return (corrected?.primary ?: primary.map(Muscle::valueOf)).map { ExerciseMuscleEntity(0, it, MuscleRole.PRIMARY) } +
+        (corrected?.secondary ?: secondary.map(Muscle::valueOf)).map { ExerciseMuscleEntity(0, it, MuscleRole.SECONDARY) }
+}
 
 /** Deutsche Namen aus `exercise_names_de.json` (eigene Übersetzung): Seed-ID bzw. englischer Gerätename -> Deutsch. */
 internal class GermanNames(

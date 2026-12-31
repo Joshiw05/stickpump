@@ -184,6 +184,23 @@ class ProgramRepositoryTest {
         .sortedBy { it.plannedExercise.position }.map { it.plannedExercise.id }
 
     @Test
+    fun movingADayKeepsItsExercisesAndTheOrderContiguous() = runTest {
+        val id = repo.createProgram("P", ProgramGoal.HYPERTROPHY, t0)
+        val first = repo.getFull(id)!!.weeks.single().days.single().day
+        val pe = repo.addExercise(first.id, bench(), ProgramGoal.HYPERTROPHY)
+        repo.addDay(first.weekId, "Tag 2")
+        repo.addDay(first.weekId, "Tag 3")
+        suspend fun days() = repo.getFull(id)!!.weeks.single().days.sortedBy { it.day.dayIndex }
+
+        repo.moveDay(first.weekId, first.id, 2)
+        assertEquals(listOf("Tag 2", "Tag 3", "Tag 1"), days().map { it.day.name })
+        assertEquals(listOf(0, 1, 2), days().map { it.day.dayIndex })
+        assertEquals(pe, days().last().exercises.single().plannedExercise.id)
+        repo.moveDay(first.weekId, first.id, 1) // schon unten: keine Änderung
+        assertEquals(listOf("Tag 2", "Tag 3", "Tag 1"), days().map { it.day.name })
+    }
+
+    @Test
     fun weeksAndDaysCanBeAddedCopiedAndDeleted() = runTest {
         val id = repo.createProgram("P", ProgramGoal.HYPERTROPHY, t0)
         val day = repo.getFull(id)!!.weeks.single().days.single().day

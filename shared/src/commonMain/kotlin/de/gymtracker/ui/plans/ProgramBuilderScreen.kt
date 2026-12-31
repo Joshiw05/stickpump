@@ -65,6 +65,10 @@ import de.gymtracker.ui.common.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -141,7 +145,19 @@ fun ProgramBuilderScreen(
         val week = weeks[weekIdx]
         var drag by remember { mutableStateOf<Drag?>(null) }
         val heights = remember { mutableMapOf<Long, Int>() }
+        val listState = rememberLazyListState()
+        val dayIds = week.days.sortedBy { it.day.dayIndex }.map { it.day.id }
+        val latestDayIds by rememberUpdatedState(dayIds)
+        var dayDrag by remember { mutableStateOf<Drag?>(null) }
+        // Beim Ziehen klappen alle Tage zu und die Liste rückt zusammen; der gezogene Tag bleibt trotzdem unter dem Finger.
+        var dayTop by remember { mutableFloatStateOf(0f) }
+        fun dayOffset(id: Long): Float? = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "day-$id" }?.offset?.toFloat()
+        val draggedDay = dayDrag?.takeIf { it.order == dayIds }?.id
+        val dayLift by remember { derivedStateOf { dayDrag?.let { d -> dayOffset(d.id)?.let { dayTop - it } } ?: 0f } }
+        LaunchedEffect(dayIds) { dayDrag = null }
+        val placement = if (drag == null && dayDrag == null) StickMotion.ease<androidx.compose.ui.unit.IntOffset>(StickMotion.REVEAL_IN_MS) else null
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = dockPadding(),
         ) {
@@ -195,11 +211,42 @@ fun ProgramBuilderScreen(
             days.forEachIndexed { pos, day ->
                 val dayId = day.day.id
                 val exercises = day.exercises.sortedBy { it.plannedExercise.position }
-                val open = dayId !in collapsed
+                val open = dayId !in collapsed && draggedDay == null
                 item(key = "day-$dayId", contentType = "day") {
+                    val dragged = draggedDay == dayId
+                    val shift = dragShift(dayIds, heights, dayId, draggedDay, dayLift)
+                    // Verschwindet der gezogene Tag aus der Liste, endet der Zug ohne onDragEnd.
+                    DisposableEffect(dayId) { onDispose { if (dayDrag?.id == dayId) dayDrag = null } }
                     // Rückt beim Auf- und Zuklappen des Tages darüber mit, statt zu springen.
                     DayHeader(
-                        modifier = Modifier.animateItem(placementSpec = if (drag == null) StickMotion.ease(StickMotion.REVEAL_IN_MS) else null),
+                        modifier = Modifier.animateItem(placementSpec = placement)
+                            .zIndex(if (dragged) 1f else 0f)
+                            .onSizeChanged { heights[dayId] = it.height }
+                            .graphicsLayer { translationY = if (dragged) dayLift else shift },
+                        dragged = dragged,
+                        dragHandle = Modifier.pointerInput(dayId) {
+                            detectDragGestures(
+                                onDragStart = { dayOffset(dayId)?.let { dayTop = it; dayDrag = Drag(dayId, latestDayIds, 0f) } },
+                                onDrag = { change, amount -> change.consume(); dayTop += amount.y },
+                                onDragEnd = {
+                                    val order = latestDayIds
+                                    val h = order.map { heights[it] ?: 1 }
+                                    val start = order.indexOf(dayId)
+                                    val end = dropIndex(h, start, dayLift)
+                                    val from = dayOffset(dayId)
+                                    if (dayDrag == null || end == start || from == null) {
+                                        dayDrag = null
+                                    } else {
+                                        dayTop = from + if (end > start) h.subList(start + 1, end + 1).sum() else -h.subList(end, start).sum()
+                                        viewModel.moveDay(dayId, end - start)
+                                    }
+                                },
+                                onDragCancel = { dayDrag = null },
+                            )
+                        },
+                        canMoveUp = pos > 0,
+                        canMoveDown = pos < days.lastIndex,
+                        onMove = { viewModel.moveDay(dayId, it) },
                         day = day,
                         open = open,
                         onToggle = { collapsed = if (open) collapsed + dayId else collapsed - dayId },
@@ -216,22 +263,10 @@ fun ProgramBuilderScreen(
                         val ids by rememberUpdatedState(exercises.map { it.plannedExercise.id })
                         // Nach dem Speichern passt die Reihenfolge nicht mehr zum Zug, dann gelten die Versätze nicht weiter.
                         val active = drag?.takeIf { it.order == ids }
-                        val index = ids.indexOf(id)
                         val dragged = active?.id == id
-                        val from = active?.let { ids.indexOf(it.id) } ?: -1
-                        val to = active?.let { dropIndex(ids.map { e -> heights[e] ?: 1 }, from, it.lift) } ?: -1
-                        val room = active?.let { (heights[it.id] ?: 0).toFloat() } ?: 0f
-                        val shift by animateFloatAsState(
-                            when {
-                                active == null || dragged -> 0f
-                                index in (from + 1)..to -> -room
-                                index in to..<from -> room
-                                else -> 0f
-                            },
-                            if (active != null) spring() else snap(),
-                        )
+                        val shift = dragShift(ids, heights, id, active?.id, active?.lift ?: 0f)
                         Box(
-                            Modifier.animateItem(placementSpec = if (drag == null) StickMotion.ease(StickMotion.REVEAL_IN_MS) else null)
+                            Modifier.animateItem(placementSpec = placement)
                                 .zIndex(if (dragged) 1f else 0f)
                                 .onSizeChanged { heights[id] = it.height }
                                 .graphicsLayer { translationY = if (active == null) 0f else if (dragged) active.lift else shift }
@@ -401,12 +436,17 @@ private fun DayHeader(
     onDelete: () -> Unit,
     weekday: String,
     onWeekday: () -> Unit,
+    dragHandle: Modifier,
+    dragged: Boolean,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onMove: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var menu by remember { mutableStateOf(false) }
     val count = day.exercises.size
     androidx.compose.material3.Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = if (dragged) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = if (open) 0.dp else 22.dp, bottomEnd = if (open) 0.dp else 22.dp),
         modifier = modifier.fillMaxWidth().padding(top = 10.dp),
     ) {
@@ -426,11 +466,14 @@ private fun DayHeader(
                 open,
                 contentDescription = if (open) tr("Einklappen", "Collapse") else tr("Ausklappen", "Expand"),
             )
+            if (canMoveUp || canMoveDown) DragGrip(dragHandle)
             Box {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Tagesmenü", "Day menu")) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text(tr("Umbenennen", "Rename")) }, onClick = { menu = false; onRename() })
                     DropdownMenuItem(text = { Text(tr("Wochentag festlegen", "Set weekday")) }, onClick = { menu = false; onWeekday() })
+                    if (canMoveUp) DropdownMenuItem(text = { Text(tr("Nach oben", "Move up")) }, onClick = { menu = false; onMove(-1) })
+                    if (canMoveDown) DropdownMenuItem(text = { Text(tr("Nach unten", "Move down")) }, onClick = { menu = false; onMove(1) })
                     DropdownMenuItem(text = { Text(tr("Duplizieren", "Duplicate")) }, onClick = { menu = false; onDuplicate() })
                     DropdownMenuItem(text = { Text(tr("Tag löschen", "Delete day")) }, onClick = { menu = false; onDelete() })
                 }
@@ -440,6 +483,31 @@ private fun DayHeader(
 }
 
 private data class Drag(val id: Long, val order: List<Long>, val lift: Float)
+
+@Composable
+private fun DragGrip(modifier: Modifier) {
+    Box(modifier.size(width = 32.dp, height = 48.dp), contentAlignment = Alignment.Center) {
+        Icon(Icons.Filled.DragHandle, contentDescription = tr("Zum Verschieben ziehen", "Drag to move"), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+    }
+}
+
+/** Versatz der Zeile [id], solange [dragged] gezogen wird: Überholte Nachbarn machen Platz. */
+@Composable
+private fun dragShift(ids: List<Long>, heights: Map<Long, Int>, id: Long, dragged: Long?, lift: Float): Float {
+    val target = if (dragged == null || dragged == id) 0f else {
+        val from = ids.indexOf(dragged)
+        val to = dropIndex(ids.map { heights[it] ?: 1 }, from, lift)
+        val room = (heights[dragged] ?: 0).toFloat()
+        when (ids.indexOf(id)) {
+            in (from + 1)..to -> -room
+            in to..<from -> room
+            else -> 0f
+        }
+    }
+    // Ohne laufenden Zug sofort 0, sonst sprängen die Zeilen nach dem Speichern.
+    val shift by animateFloatAsState(target, if (dragged != null) spring() else snap())
+    return if (dragged == null) 0f else shift
+}
 
 @Composable
 private fun PlannedExerciseRow(
@@ -495,9 +563,7 @@ private fun PlannedExerciseRow(
                     maxLines = 1,
                 )
             }
-            Box(dragHandle.size(width = 32.dp, height = 48.dp), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.DragHandle, contentDescription = tr("Zum Verschieben ziehen", "Drag to move"), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-            }
+            DragGrip(dragHandle)
             Box {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Übungsmenü", "Exercise menu")) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {

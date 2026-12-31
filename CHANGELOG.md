@@ -6,6 +6,13 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.2.1 Beta (2026-12-31)
+
+- Trainingstage im Plan lassen sich verschieben: am Griff ziehen oder im Tagesmenü „Nach oben“ und „Nach unten“. Der Wochentag bleibt am Platz.
+- Neue Volumen-Richtwerte nach aktuellen Studien, für jeden Muskel gleich: Erhalt ab 3, Aufbau ab 4, hoch ab 18, sehr hoch ab 29 gewichteten Sätzen pro Woche. Eigene Werte bleiben.
+- Trainierte Muskeln bei 333 Übungen berichtigt, zum Beispiel Kniebeugen (Adduktoren statt Beinbeuger und Waden), Rudern (hintere Schulter) und Latzug (keine Schulter). Selbst geänderte Muskeln bleiben. Volumen und Statistik früherer Wochen werden damit neu berechnet.
+- Gym80 3014 (Brust-Crossover): vordere Schulter statt Arme als Nebenmuskel.
+
 ## 6.2.0 Beta (2026-12-31)
 
 - Jeder Übungstyp steht nur noch einmal in der Liste. Hanteln, Geräte und besondere Ausführungen stehen darunter. Flache, schräge und negative Brustpresse, Bankdrücken, Latzug und Klimmzug sind eigene Typen.

@@ -53,6 +53,13 @@ object WeekdaySchedule {
     /** Tagesname ohne eingebautes Wochentagskürzel ("Di · Brust Workout" → "Brust Workout"). */
     fun cleanName(name: String): String = NAME_PREFIX.replaceFirst(name, "").ifBlank { name }
 
+    /** Tagesnamen nach dem Verschieben von [from] nach [to]: Ein Wochentagskürzel im Namen bleibt an seinem Platz. */
+    fun reorderNames(names: List<String>, from: Int, to: Int): List<String> {
+        val prefixes = names.map { NAME_PREFIX.find(it)?.value.orEmpty() }
+        val moved = names.map(::cleanName).toMutableList().apply { add(to, removeAt(from)) }
+        return moved.mapIndexed { i, name -> prefixes[i] + name }
+    }
+
     /**
      * Wochentage der Tage einer Woche: eigene Zuordnung, sonst ein Kürzel im Namen (importierte oder
      * erzeugte Pläne), sonst die Standardverteilung.

@@ -241,7 +241,7 @@ class ExerciseSeederTest {
         val hammer = assertNotNull(dao.getByExternalId(idOf("Incline Hammer Curls")))
         val butterfly = assertNotNull(dao.getByExternalId(idOf("Butterfly")))
         // Alter Stand: so war die Zuordnung vor der Korrektur.
-        val oldHammer = SeedMapping.map(all.getValue(idOf("Incline Hammer Curls")), corrected = false)
+        val oldHammer = SeedMapping.fromSource(all.getValue(idOf("Incline Hammer Curls")), corrected = false)
         dao.updateWithMuscles(hammer, oldHammer.primary.map { de.gymtracker.data.db.entity.ExerciseMuscleEntity(0, it, de.gymtracker.core.model.MuscleRole.PRIMARY) } +
             oldHammer.secondary.map { de.gymtracker.data.db.entity.ExerciseMuscleEntity(0, it, de.gymtracker.core.model.MuscleRole.SECONDARY) })
         // Butterfly hat der Nutzer selbst angepasst (Trizeps als Nebenmuskel).
@@ -258,6 +258,30 @@ class ExerciseSeederTest {
         // Zweiter Lauf ändert nichts mehr.
         seeder.refreshMuscles()
         assertEquals(listOf(Muscle.TRICEPS), assertNotNull(dao.getWithMuscles(butterfly.id)).secondary)
+    }
+
+    @Test
+    fun refreshMusclesUpdatesMachinesAndCopies() = runTest {
+        seeder.seed()
+        val dao = db.exerciseDao()
+        val repo = ExerciseRepository(dao)
+        val crossover = assertNotNull(dao.getByExternalId("machine:gym80-sygnum-3014-chest-crossover-machine"))
+        repo.save(crossover, setOf(Muscle.CHEST), setOf(Muscle.BICEPS, Muscle.TRICEPS))
+        val oldPress = setOf(Muscle.QUADS) to setOf(Muscle.GLUTES, Muscle.HAMSTRINGS)
+        val neutral = repo.save(ExerciseEntity(externalId = "pattern:leg_press", name = "Beinpresse", equipment = Equipment.MACHINE, isCustom = true), oldPress.first, oldPress.second)
+        val grip = repo.save(
+            ExerciseEntity(externalId = "variant:Wide-Grip_Lat_Pulldown#WIDE,,", name = "Latzug weit", equipment = Equipment.CABLE, isCustom = true),
+            setOf(Muscle.LATS), setOf(Muscle.BICEPS, Muscle.SIDE_DELTS, Muscle.UPPER_BACK),
+        )
+        val edited = repo.save(ExerciseEntity(externalId = "variant:Wide-Grip_Lat_Pulldown#NARROW,,", name = "Latzug eng", equipment = Equipment.CABLE, isCustom = true), setOf(Muscle.LATS), setOf(Muscle.ABS))
+
+        seeder.refreshMuscles()
+
+        suspend fun secondary(id: Long) = assertNotNull(dao.getWithMuscles(id)).secondary.toSet()
+        assertEquals(setOf(Muscle.FRONT_DELTS), secondary(crossover.id))
+        assertEquals(setOf(Muscle.GLUTES, Muscle.ADDUCTORS), secondary(neutral))
+        assertEquals(setOf(Muscle.BICEPS, Muscle.UPPER_BACK), secondary(grip))
+        assertEquals(setOf(Muscle.ABS), secondary(edited))
     }
 
     @Test
