@@ -79,7 +79,7 @@
     <string name="workout_warmups_all">Warm-up sets for all exercises</string>
     <string name="workout_add_warmups">Add warm-up sets</string>
     <string name="workout_add_cardio">Add cardio</string>
-    <string name="workout_apply_suggestion">Apply suggestion</string>
+    <string name="workout_apply_suggestion">Apply</string>
     <string name="workout_swap_exercise">Swap exercise</string>
     <string name="workout_swap_title">Swap %1$s</string>
     <string name="workout_swap_none">No suitable alternative found for the equipment of this gym.</string>
@@ -120,7 +120,7 @@
     <string name="workout_chip_note">Note</string>
     <string name="workout_chip_more">More</string>
     <string name="workout_set_of">Set %1$d of %2$d</string>
-    <string name="set_col_auto">Auto</string>
+    <string name="set_col_auto">Last</string>
     <string name="workout_empty_day">No exercise in this workout yet.</string>
     <string name="workout_rest_tap">Choose rest</string>
     <string name="nav_dashboard">Dashboard</string>

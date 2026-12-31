@@ -6,6 +6,14 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.1.0 Beta (2026-12-31)
+
+Neues Aussehen im laufenden Training:
+- Info, Tauschen, Verlauf, Notiz und Mehr sind ohne Wischen sichtbar.
+- Der Vorschlag zur Steigerung steht in einer Karte mit „Übernehmen“; Antippen zeigt die Begründung.
+- Die Sätze stehen in einer Karte, der laufende Satz ist farbig. Die Spalte „Auto“ heißt jetzt „Zuletzt“.
+- „Reihenfolge letztes Mal“ ist eine aufklappbare, nummerierte Liste.
+
 ## 6.0.2 Beta (2026-12-31)
 
 Animationen einheitlich:

@@ -30,6 +30,9 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.1.0", listOf(
+            tr("Neues Aussehen im laufenden Training: alle Aktionen sichtbar, Sätze und Vorschlag in Karten, Reihenfolge zum Aufklappen", "New look for the running workout: all actions visible, sets and suggestion in cards, collapsible order"),
+        )),
         ReleaseNote("6.0.2", listOf(
             tr("Animationen einheitlich: Aufklappen, Blätter von unten, Kacheln, Scan und Foto", "Consistent animations: expanding sections, bottom sheets, tiles, scan and photo"),
             tr("Weniger Rechenarbeit: zurück zum Dashboard, Karten, Trainings laden", "Less work for the phone: back to the dashboard, cards, loading workouts"),
