@@ -863,7 +863,8 @@ private fun SetHeader() {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         val style = MaterialTheme.typography.labelMedium
         val color = MaterialTheme.colorScheme.onSurfaceVariant
-        Text(stringResource(Res.string.set_col_set), style = style, color = color, modifier = Modifier.width(SET_WIDTH))
+        // Mittig über dem 40 dp breiten Nummernfeld, nicht über der ganzen Spalte.
+        Box(Modifier.width(SET_WIDTH)) { Text(stringResource(Res.string.set_col_set), style = style, color = color, modifier = Modifier.width(40.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
         Text(stringResource(Res.string.set_col_auto), style = style, color = color, modifier = Modifier.width(autoWidth()), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Text(unit.symbol, style = style, color = color, modifier = Modifier.weight(1.2f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Text(stringResource(Res.string.set_col_reps), style = style, color = color, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
