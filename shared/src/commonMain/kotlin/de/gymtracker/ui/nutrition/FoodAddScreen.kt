@@ -98,6 +98,7 @@ import de.gymtracker.data.nutrition.BarcodeResult
 import de.gymtracker.data.nutrition.FoodItem
 import de.gymtracker.data.nutrition.FoodRepository
 import de.gymtracker.data.nutrition.NutritionRepository
+import de.gymtracker.core.nutrition.PackageSplit
 import de.gymtracker.ui.common.StickFilterChip
 import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.ui.theme.appColors
@@ -630,7 +631,14 @@ fun AmountContent(
     onCopy: (() -> Unit)? = null,
 ) {
     fun text(g: Double) = NumberInput.formatWeight(g).localDecimal()
-    val portion = portionG?.takeIf { it > 0 }
+    // Portionsrechner (nach dem Scan): Packung geteilt durch Anzahl ersetzt die Portion aus der Datenbank.
+    // shortcut: gilt nur für diesen Eintrag, gemerkt wird die Menge in Gramm. Speichern je Lebensmittel, falls gewünscht.
+    var packageInput by rememberSaveable { mutableStateOf("") }
+    var piecesInput by rememberSaveable { mutableStateOf("") }
+    var splitting by rememberSaveable { mutableStateOf(false) }
+    val packageG = NumberInput.parseWeight(packageInput)
+    val piece = PackageSplit.pieceGrams(packageG, piecesInput.toIntOrNull())
+    val portion = piece ?: portionG?.takeIf { it > 0 }
     var input by rememberSaveable { mutableStateOf(if (startByPortion && portion != null) text((initialG / portion * 100).roundToInt() / 100.0) else text(initialG)) }
     // Mit Portionsgröße schaltet ein Wechsel zwischen Gramm und Portionen um; das Feld zählt dann in der gewählten Einheit.
     var byPortion by rememberSaveable { mutableStateOf(startByPortion && portion != null) }
@@ -658,7 +666,7 @@ fun AmountContent(
         }
         if (portion != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             StickFilterChip(selected = !byPortion, onClick = { if (byPortion) { input = text(amount ?: 0.0); byPortion = false } }, label = { Text(tr("Gramm", "Grams")) })
-            StickFilterChip(selected = byPortion, onClick = { if (!byPortion) { input = text(((amount ?: 0.0) / portion * 100).roundToInt() / 100.0); byPortion = true } }, label = { Text(tr("Portion (je ${text(portion)} g)", "Serving (${text(portion)} g each)")) })
+            StickFilterChip(selected = byPortion, onClick = { if (!byPortion) { input = text(((amount ?: 0.0) / portion * 100).roundToInt() / 100.0); byPortion = true } }, label = { Text(if (piece != null) tr("Stück (je ${text(portion)} g)", "Piece (${text(portion)} g each)") else tr("Portion (je ${text(portion)} g)", "Serving (${text(portion)} g each)")) })
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             val now = amount ?: 0.0
@@ -670,7 +678,7 @@ fun AmountContent(
                 value = input,
                 onValueChange = { input = it },
                 singleLine = true,
-                suffix = { Text(if (byPortion) tr("Portionen", "servings") else "g") },
+                suffix = { Text(if (!byPortion) "g" else if (piece != null) tr("Stück", "pieces") else tr("Portionen", "servings")) },
                 isError = amount == null,
                 supportingText = if (amount == null) ({ Text(tr("1 bis 5.000 g", "1 to 5,000 g")) }) else null,
                 textStyle = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
@@ -681,8 +689,46 @@ fun AmountContent(
                 Icon(Icons.Filled.Add, contentDescription = if (byPortion) tr("Eine Portion mehr", "One serving more") else tr("10 Gramm mehr", "10 grams more"))
             }
         }
-        if (choices.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            choices.forEach { (label, g) -> StickFilterChip(selected = amount == g, onClick = { input = show(g) }, label = { Text(label) }) }
+        val allChoices = choices + listOfNotNull(packageG?.takeIf { piece != null }?.let { tr("Ganze Packung", "Whole package") to it })
+        if (allChoices.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            allChoices.forEach { (label, g) -> StickFilterChip(selected = amount == g, onClick = { input = show(g) }, label = { Text(label) }) }
+        }
+        // Nur nach dem Scan (dann gibt es "Nährwerte anpassen").
+        if (onAdjust != null) {
+            // Beim Tippen: sobald beides stimmt, zählt das Feld oben in Stück und beginnt bei 1.
+            fun split(total: String, pieces: String) {
+                val before = piece
+                packageInput = total
+                piecesInput = pieces
+                val after = PackageSplit.pieceGrams(NumberInput.parseWeight(total), pieces.toIntOrNull())
+                if (after != null) {
+                    if (before == null) input = "1"
+                    byPortion = true
+                } else if (before != null) {
+                    byPortion = false
+                    input = text(initialG)
+                }
+            }
+            TextButton(onClick = { splitting = !splitting }) {
+                Text(tr("Packung aufteilen", "Split package"))
+                RevealArrow(splitting, contentDescription = if (splitting) tr("einklappen", "collapse") else tr("ausklappen", "expand"))
+            }
+            Reveal(splitting) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = packageInput, onValueChange = { split(it, piecesInput) }, singleLine = true,
+                        label = { Text(tr("Ganze Packung", "Whole package")) }, suffix = { Text("g") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                        modifier = Modifier.weight(1f),
+                    )
+                    OutlinedTextField(
+                        value = piecesInput, onValueChange = { split(packageInput, it) }, singleLine = true,
+                        label = { Text(tr("Anzahl Teile", "Pieces")) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
         fun g(v: Double) = text((v * 10).roundToInt() / 10.0) + " g"
         Text(
