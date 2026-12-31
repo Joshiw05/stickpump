@@ -30,6 +30,11 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.2.1", listOf(
+            tr("Trainingstage im Plan lassen sich verschieben, am Griff oder über das Tagesmenü", "Training days in a plan can be moved, by the handle or from the day menu"),
+            tr("Neue Volumen-Richtwerte nach aktuellen Studien; eigene Werte bleiben", "New volume guidelines based on current studies; your own values are kept"),
+            tr("Trainierte Muskeln bei 333 Übungen berichtigt; auch frühere Wochen werden neu berechnet", "Corrected the trained muscles of 333 exercises; earlier weeks are recalculated too"),
+        )),
         ReleaseNote("6.2.0", listOf(
             tr("Jeder Übungstyp steht nur noch einmal in der Liste; Hanteln, Geräte und Ausführungen stehen darunter", "Every exercise type is listed only once, with its weights, machines and variations beneath it"),
             tr("Griffweite, Griffhaltung und Griff wählbar, wo es sinnvoll ist, mit eigenem Verlauf und passender Animation", "Choose grip width, hand position and handle where it makes sense, with separate history and matching animation"),

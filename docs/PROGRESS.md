@@ -1264,6 +1264,16 @@ Entscheidungen:
 
 Offen: Prüfung aller Animationen (Laufen, Wadenheben).
 
+## 6.2.1 (2026-12-31)
+Erledigt:
+- Trainingstage verschieben (`ProgramRepository.moveDay`, Griff und Menü im Plan-Editor). Beim Ziehen klappen alle Tage zu. Gilt für die angezeigte Woche.
+- Volumen-Richtwerte einheitlich 3 / 4 / 18 / 29, Quellen in `docs/DATA_SOURCES.md`.
+- `core/seed/MuscleTable`: korrigierte Muskeln für 333 Übungen. `ExerciseSeeder.refreshMuscles` stellt bestehende Installationen samt Griffvarianten und neutralen Geräten um; vom Nutzer Geändertes bleibt.
+
+Offen:
+- „Innenrotation“ zählt noch zur hinteren Schulter (fachlich falsch, es gibt keinen passenden Muskel in der App).
+- Nach dem Einspielen einer älteren Sicherung gilt wieder deren Muskelzuordnung.
+
 ## 6.1.2 (2026-12-31)
 - Erledigt: Übungssuche wortweise (`core/catalog/ExerciseSearch`), deutsche und englische Namen in beiden App-Sprachen.
 - Offen: Doppelungen und "eine Hauptübung je Bewegung" warten auf die Prüfung der Liste durch den Nutzer.

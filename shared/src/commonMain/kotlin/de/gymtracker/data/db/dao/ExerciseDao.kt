@@ -81,6 +81,10 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercise WHERE id = :id")
     suspend fun getWithMuscles(id: Long): ExerciseWithMuscles?
 
+    @Transaction
+    @Query("SELECT * FROM exercise WHERE externalId IS NOT NULL")
+    suspend fun getAllWithExternalId(): List<ExerciseWithMuscles>
+
     @Query("SELECT * FROM exercise WHERE externalId IN (:externalIds)")
     suspend fun getByExternalIds(externalIds: List<String>): List<ExerciseEntity>
 

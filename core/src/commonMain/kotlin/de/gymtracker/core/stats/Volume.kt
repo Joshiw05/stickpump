@@ -38,15 +38,14 @@ enum class VolumeZone(val label: String) {
     MAINTENANCE(tr("Erhalt", "Maintenance")),
     PRODUCTIVE(tr("Aufbau", "Growth")),
     HIGH(tr("Hoch", "High")),
-    OVER(tr("Über dem Maximum", "Above maximum")),
+    OVER(tr("Sehr hoch", "Very high")),
 }
 
 /**
  * Volumen-Landmarks in gewichteten Sätzen pro Woche: MV (Erhalt), MEV (Mindestumfang für Aufbau),
- * MAV (oberes Ende des produktiven Bereichs), MRV (maximal erholbar). Eigene Richtwerte in Anlehnung an
- * gängige Trainingsliteratur, keine exakten Grenzen; individuell stark verschieden.
- * Muskeln, die bei Verbundübungen stark mitarbeiten (vordere Schulter, Gesäß, Nacken, Adduktoren/Abduktoren),
- * haben ein kleines MEV größer 0: Ein einzelner Nebenmuskel-Satz gilt noch nicht als Aufbau.
+ * MAV (oberes Ende des produktiven Bereichs), MRV (darüber kaum noch Zusatznutzen und wenig Daten).
+ * Die Standardwerte gelten für jeden Muskel gleich, weil die Studien keine belastbaren Unterschiede zeigen
+ * (Pelland 2025, Bickel 2011, siehe `docs/DATA_SOURCES.md`). Individuell stark verschieden.
  */
 data class VolumeLandmarks(val mv: Double, val mev: Double, val mav: Double, val mrv: Double) {
     init {
@@ -63,7 +62,8 @@ data class VolumeLandmarks(val mv: Double, val mev: Double, val mav: Double, val
     }
 
     companion object {
-        fun defaults(m: Muscle): VolumeLandmarks = DEFAULTS.getValue(m)
+        @Suppress("UNUSED_PARAMETER")
+        fun defaults(m: Muscle): VolumeLandmarks = DEFAULT
 
         /** Eigene Werte je Muskel ("CHEST=6,10,16,22;LATS=…"); fehlende oder ungültige Einträge bleiben Standard. */
         fun decodeOverrides(text: String?): Map<Muscle, VolumeLandmarks> {
@@ -85,26 +85,6 @@ data class VolumeLandmarks(val mv: Double, val mev: Double, val mav: Double, val
         /** Obergrenze für eigene Eingaben (Sätze pro Woche und Muskel). */
         const val MAX_SETS = 100.0
 
-        private val DEFAULTS: Map<Muscle, VolumeLandmarks> = mapOf(
-            Muscle.CHEST to VolumeLandmarks(6.0, 10.0, 16.0, 22.0),
-            Muscle.LATS to VolumeLandmarks(6.0, 8.0, 14.0, 22.0),
-            Muscle.UPPER_BACK to VolumeLandmarks(6.0, 8.0, 14.0, 22.0),
-            Muscle.TRAPS to VolumeLandmarks(0.0, 2.0, 8.0, 16.0),
-            Muscle.LOWER_BACK to VolumeLandmarks(0.0, 2.0, 6.0, 10.0),
-            Muscle.FRONT_DELTS to VolumeLandmarks(0.0, 2.0, 8.0, 12.0),
-            Muscle.SIDE_DELTS to VolumeLandmarks(0.0, 8.0, 16.0, 26.0),
-            Muscle.REAR_DELTS to VolumeLandmarks(0.0, 6.0, 14.0, 24.0),
-            Muscle.NECK to VolumeLandmarks(0.0, 2.0, 4.0, 10.0),
-            Muscle.BICEPS to VolumeLandmarks(4.0, 8.0, 16.0, 26.0),
-            Muscle.TRICEPS to VolumeLandmarks(4.0, 6.0, 12.0, 18.0),
-            Muscle.FOREARMS to VolumeLandmarks(0.0, 2.0, 8.0, 16.0),
-            Muscle.ABS to VolumeLandmarks(0.0, 4.0, 12.0, 22.0),
-            Muscle.QUADS to VolumeLandmarks(6.0, 8.0, 14.0, 20.0),
-            Muscle.HAMSTRINGS to VolumeLandmarks(4.0, 6.0, 12.0, 18.0),
-            Muscle.GLUTES to VolumeLandmarks(0.0, 4.0, 8.0, 16.0),
-            Muscle.ADDUCTORS to VolumeLandmarks(0.0, 3.0, 6.0, 12.0),
-            Muscle.ABDUCTORS to VolumeLandmarks(0.0, 3.0, 6.0, 12.0),
-            Muscle.CALVES to VolumeLandmarks(6.0, 8.0, 14.0, 20.0),
-        ).also { check(it.keys == Muscle.entries.toSet()) { "Landmarks für jeden Muskel nötig" } }
+        private val DEFAULT = VolumeLandmarks(3.0, 4.0, 18.0, 29.0)
     }
 }

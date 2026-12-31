@@ -67,7 +67,7 @@ fun LandmarksScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appViewMo
             item {
                 AppCard(Modifier.fillMaxWidth()) { Text(
                     tr("Gewichtete Sätze pro Muskel und Woche. MV: Erhaltung, MEV: Minimum für Wachstum, MAV: oberes Ende des produktiven Bereichs, ", "Weighted sets per muscle per week. MV: maintenance, MEV: minimum for growth, MAV: upper end of the productive range, ") +
-                        tr("MRV: maximal erholbar. Die Standardwerte sind grobe Näherungen und individuell sehr verschieden.", "MRV: maximum recoverable. The defaults are rough approximations and vary a lot between people."),
+                        tr("MRV: darüber kaum noch Zusatznutzen. Die Standardwerte stammen aus Studien und gelten für alle Muskeln gleich; individuell sind sie sehr verschieden.", "MRV: hardly any extra benefit beyond this. The defaults come from studies and are the same for every muscle; they vary a lot between people."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 ) }

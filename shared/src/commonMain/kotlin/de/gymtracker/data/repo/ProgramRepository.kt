@@ -138,6 +138,19 @@ class ProgramRepository(
         dao.days(weekId).forEachIndexed { i, d -> if (d.dayIndex != i) dao.updateDay(d.copy(dayIndex = i)) }
     }
 
+    /** Verschiebt einen Tag innerhalb der Woche um [delta] Plätze. Der Wochentag gehört zum Platz, auch wenn er im Namen steht. */
+    suspend fun moveDay(weekId: Long, dayId: Long, delta: Int) = db.withTransaction {
+        val days = dao.days(weekId)
+        val from = days.indexOfFirst { it.id == dayId }
+        val to = from + delta
+        if (from < 0 || to !in days.indices) return@withTransaction
+        val names = WeekdaySchedule.reorderNames(days.map { it.name }, from, to)
+        val moved = days.toMutableList().apply { add(to, removeAt(from)) }.mapIndexed { i, d -> d.copy(dayIndex = i, name = names[i]) } - days.toSet()
+        // Jeder Platz ist je Woche eindeutig, deshalb erst auf freie (negative) Plätze ausweichen.
+        moved.forEach { dao.updateDay(it.copy(dayIndex = -1 - it.dayIndex)) }
+        moved.forEach { dao.updateDay(it) }
+    }
+
     // Übungen und Satzschema
 
     /** Fügt eine Übung mit zielabhängigem Standardschema an, Cardio nur mit einer Zieldauer. */

@@ -36,11 +36,18 @@ data class MappedExercise(
 
 object SeedMapping {
 
+    /** Übung mit den Muskeln aus [MuscleTable], sonst mit denen der Quelle. */
+    fun map(seed: SeedExercise): MappedExercise {
+        val source = fromSource(seed)
+        val muscles = MuscleTable.of(seed.id) ?: return source
+        return source.copy(primary = muscles.primary, secondary = muscles.secondary)
+    }
+
     /**
-     * [corrected] = false liefert die Zuordnung vor der Korrektur vom Dezember 2026. Der Seeder erkennt daran, welche
-     * vorhandenen Übungen noch unverändert sind und gefahrlos auf die neue Zuordnung umgestellt werden dürfen.
+     * Zuordnung früherer Versionen: ohne [MuscleTable], mit [corrected] = false auch ohne die erste Korrektur vom Dezember 2026.
+     * Der Seeder erkennt daran, welche vorhandenen Übungen noch unverändert sind und umgestellt werden dürfen.
      */
-    fun map(seed: SeedExercise, corrected: Boolean = true): MappedExercise {
+    fun fromSource(seed: SeedExercise, corrected: Boolean = true): MappedExercise {
         val primary = seed.primaryMuscles.flatMap { muscles(it, seed.name, corrected) }.distinct()
         // Ein Muskel ist nie gleichzeitig primär und sekundär.
         var secondary = seed.secondaryMuscles.flatMap { muscles(it, seed.name, corrected) }.distinct() - primary.toSet()

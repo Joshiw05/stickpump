@@ -207,6 +207,11 @@ class ProgramBuilderViewModel(
         viewModelScope.launch { repo.renameDay(day, name.trim()) }
     }
 
+    fun moveDay(id: Long, delta: Int) {
+        val w = currentWeek()?.week ?: return
+        viewModelScope.launch { repo.moveDay(w.id, id, delta) }
+    }
+
     fun deleteDay(day: ProgramDayEntity) = viewModelScope.launch { repo.deleteDay(day.weekId, day.id) }
 
     fun updateScheme(plannedExerciseId: Long, scheme: SetScheme, superset: Int?, notes: String) =
