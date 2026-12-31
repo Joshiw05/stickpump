@@ -20,7 +20,6 @@ import de.gymtracker.ui.common.LocalSharedTransitionScope
 import de.gymtracker.ui.common.LocalZoomVisibilityScope
 import de.gymtracker.ui.common.zoomContainer
 import de.gymtracker.ui.training.ZOOM_TRAININGS
-import de.gymtracker.ui.body.ZOOM_COMPOSITION
 import de.gymtracker.ui.training.ZOOM_WEIGHT
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -106,7 +105,7 @@ private val barItems = listOf(
     BarItem(TopLevelDestination.TODAY, listOf("today", "calendar")),
     BarItem(TopLevelDestination.PLANS, listOf("plans")),
     BarItem(TopLevelDestination.PROGRESS, listOf("progress")),
-    BarItem(TopLevelDestination.MORE, listOf("more", "exercises", "settings", "body", "body/analysis", "body/composition")),
+    BarItem(TopLevelDestination.MORE, listOf("more", "exercises", "settings", "body")),
 )
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -246,22 +245,13 @@ fun AppNav() {
             composable("today/steps") {
                 ZoomTarget(this, ZOOM_STEPS) { de.gymtracker.ui.training.StepsScreen(onBack = { navController.popBackStack() }) }
             }
-            composable("body/composition") {
-                ZoomTarget(this, ZOOM_COMPOSITION) {
-                    de.gymtracker.ui.body.BodyCompositionScreen(onBack = { navController.popBackStack() }, onOpenAnalysis = { navController.navigate("body/analysis") })
-                }
-            }
             composable("body") {
                 ZoomTarget(this, ZOOM_WEIGHT) {
                     de.gymtracker.ui.body.BodyDataScreen(
                         onBack = { navController.popBackStack() },
                         onOpenSettings = { navController.navigate(TopLevelDestination.MORE.route) },
-                        onOpenAnalysis = { navController.navigate("body/analysis") },
                     )
                 }
-            }
-            composable("body/analysis") {
-                de.gymtracker.ui.body.BodyAnalysisScreen(onBack = { navController.popBackStack() })
             }
             composable(TopLevelDestination.CALENDAR.route) {
                 ZoomTarget(this, ZOOM_TRAININGS) {

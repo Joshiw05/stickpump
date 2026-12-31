@@ -105,25 +105,16 @@ private val Good = Color(0xFF4CC38A)
 private val Bad = Color(0xFFF0605A)
 
 /** Körperanalyse: Phasen erkennen und Körperfett, Fett-/fettfreie Masse und Kraft bei gleichem Gewicht vergleichen. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BodyAnalysisScreen(onBack: () -> Unit, viewModel: BodyAnalysisViewModel = appViewModel()) {
+internal fun BodyAnalysisTab(viewModel: BodyAnalysisViewModel = appViewModel()) {
     val health = LocalAppGraph.current.platform.healthService
     val state by viewModel.state.collectAsState()
     val unit = LocalWeightUnit.current
     var editing by remember { mutableStateOf<Int?>(null) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.reloadStrength() }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(tr("Körperanalyse", "Body analysis")) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Zurück", "Back")) } },
-            )
-        },
-    ) { padding ->
         LazyColumn(
-            Modifier.fillMaxSize().padding(padding),
+            Modifier.fillMaxSize(),
             contentPadding = dockPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -132,7 +123,7 @@ fun BodyAnalysisScreen(onBack: () -> Unit, viewModel: BodyAnalysisViewModel = ap
                     AppCard(Modifier.fillMaxWidth()) {
                         Text(tr("Noch zu wenige Daten", "Not enough data yet"), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            tr("Für die Analyse braucht es Gewichtsmessungen über mehrere Wochen. Trag dein Gewicht unter Körperdaten ein", "The analysis needs weight measurements over several weeks. Enter your weight under Body data") +
+                            tr("Für die Analyse braucht es Gewichtsmessungen über mehrere Wochen. Trag dein Gewicht unter Verlauf ein", "The analysis needs weight measurements over several weeks. Enter your weight under History") +
                                 tr(" oder verbinde $health.", " or connect $health."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -161,7 +152,6 @@ fun BodyAnalysisScreen(onBack: () -> Unit, viewModel: BodyAnalysisViewModel = ap
             if (state.loads.any { it.sessions > 0 }) item { LoadCard(state, unit) }
             item { LegendCard() }
         }
-    }
 
     editing?.let { idx ->
         val row = state.phases.getOrNull(idx)

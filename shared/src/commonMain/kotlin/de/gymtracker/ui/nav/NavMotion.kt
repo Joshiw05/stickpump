@@ -44,7 +44,7 @@ internal object NavMotion {
             fadeOut(StickMotion.ease(StickMotion.SCREEN_OUT_MS))
 
     /** Dashboard-Kachel <-> Ziel-Screen: die Bewegung kommt vom Kachel-Zoom, die Screens blenden nur über. */
-    private val zoomTargets = setOf(TopLevelDestination.CALENDAR.route, "body", "body/composition", "today/steps", "today/history")
+    private val zoomTargets = setOf(TopLevelDestination.CALENDAR.route, "body", "today/steps", "today/history")
     private fun isZoom(a: String?, b: String?) =
         (a == TopLevelDestination.TODAY.route && b in zoomTargets) || (b == TopLevelDestination.TODAY.route && a in zoomTargets)
 

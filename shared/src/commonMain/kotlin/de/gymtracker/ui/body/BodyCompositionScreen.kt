@@ -2,6 +2,9 @@ package de.gymtracker.ui.body
 
 import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.ui.common.dockPadding
+import de.gymtracker.ui.common.LocalWeightUnit
+import de.gymtracker.ui.common.OutlinedButton
+import androidx.compose.foundation.layout.size
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -59,7 +62,6 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.math.roundToInt
 
 /** Schlüssel für den Kachel-Zoom: gleicher Wert auf der Karte und auf dem Ziel-Screen (siehe AppNav). */
-const val ZOOM_COMPOSITION = "zoom-composition"
 
 private fun fmtDay(ms: Long) =
     Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault()).date.format(LocalizedDate.full)
@@ -73,59 +75,6 @@ private fun signed(points: Double?): String? = points?.let {
         else -> "±"
     }
     sign + NumberInput.formatDecimals(abs(it), 1) + " %"
-}
-
-/** Karte fürs Dashboard unter "Überblick". Ohne Werte erscheint sie nicht. */
-@Composable
-fun BodyCompositionCard(onOpen: () -> Unit, viewModel: BodyCompositionViewModel = appViewModel()) {
-    val state by viewModel.state.collectAsState()
-    val platform = LocalAppGraph.current.platform
-    val latest = state.latest
-    val request = de.gymtracker.ui.settings.rememberHealthRequest { viewModel.onPermissionsResult() }
-    val notice by viewModel.notice.collectAsState()
-    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { viewModel.recheckPermissions() }
-    val service = platform.healthService
-    if (latest == null) return
-    val colors = MaterialTheme.appColors
-    val fat = latest.bodyFatPercent
-    val muscle = latest.muscleMassPercent
-    AppCard(
-        modifier = Modifier.fillMaxWidth().zoomContainer(ZOOM_COMPOSITION).semantics(mergeDescendants = true) {
-            contentDescription = tr("Körperzusammensetzung: Fettanteil ${pct(fat)}, Muskelmasse ${pct(muscle)}", "Body composition: body fat ${pct(fat)}, muscle mass ${pct(muscle)}")
-        },
-        onClick = onOpen,
-    ) {
-        Text(tr("Körperzusammensetzung", "Body composition"), style = MaterialTheme.typography.titleMedium)
-        Text(
-            tr("Letzte Messung · ${fmtDay(latest.timestampMs)}", "Last measurement · ${fmtDay(latest.timestampMs)}"),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Value(tr("Fettanteil", "Body fat percentage"), pct(fat), signed(state.change.bodyFatPoints), Modifier.weight(1f))
-            Value(tr("Muskelmasse*", "Muscle mass*"), pct(muscle), signed(state.change.muscleMassPoints), Modifier.weight(1f))
-        }
-        val parts = listOf(latest.muscleMassPercent, fat, latest.boneMassPercent)
-        if (parts.all { it != null }) {
-            Spacer(Modifier.height(12.dp))
-            ShareBar(parts.map { it!! }, listOf(colors.green, colors.violet, MaterialTheme.colorScheme.outline))
-            Text(
-                tr("Muskeln · Fett · Knochen", "Muscle · Fat · Bone"),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 6.dp),
-            )
-        }
-        if (state.canConnect) {
-            TextButton(onClick = { request(viewModel.permissions) }) { Text(tr("Weitere Werte erlauben", "Allow more values")) }
-            NoticeText(notice, service, platform::openHealthPermissions)
-        }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(tr("*geschätzt", "*estimated"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
 }
 
 @Composable
@@ -143,46 +92,27 @@ private fun NoticeText(notice: BodyCompositionViewModel.Notice?, service: String
     }
 }
 
+/** Tab "Zusammensetzung" der Körper-Seite. */
 @Composable
-private fun Value(label: String, value: String, change: String?, modifier: Modifier = Modifier) {
-    Column(modifier) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        RollingNumber(value, "composition-$label", style = MaterialTheme.typography.titleLarge)
-        change?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.green) }
-    }
-}
-
-/** Balken aus Anteilen (Prozent); der Rest bleibt leer. */
-@Composable
-private fun ShareBar(shares: List<Double>, colors: List<Color>) {
-    Row(Modifier.fillMaxWidth().height(12.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        shares.forEachIndexed { i, s ->
-            Box(
-                Modifier.weight(s.coerceAtLeast(1.0).toFloat()).height(12.dp)
-                    .background(colors[i], RoundedCornerShape(6.dp)),
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun BodyCompositionScreen(onBack: () -> Unit, onOpenAnalysis: () -> Unit = {}, viewModel: BodyCompositionViewModel = appViewModel()) {
+internal fun BodyCompositionTab(viewModel: BodyCompositionViewModel = appViewModel()) {
     val state by viewModel.state.collectAsState()
+    val notice by viewModel.notice.collectAsState()
     val colors = MaterialTheme.appColors
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(tr("Körperzusammensetzung", "Body composition")) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Zurück", "Back")) } },
-            )
-        },
-    ) { padding ->
+    val platform = LocalAppGraph.current.platform
+    val request = de.gymtracker.ui.settings.rememberHealthRequest { viewModel.onPermissionsResult() }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { viewModel.recheckPermissions() }
         LazyColumn(
-            Modifier.fillMaxSize().padding(padding),
+            Modifier.fillMaxSize(),
             contentPadding = dockPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            state.latest?.let { latest -> item { Values(latest, state) } }
+            if (state.canConnect) item {
+                Column {
+                    OutlinedButton(onClick = { request(viewModel.permissions) }, modifier = Modifier.fillMaxWidth()) { Text(tr("Weitere Werte erlauben", "Allow more values")) }
+                    NoticeText(notice, platform.healthService, platform::openHealthPermissions)
+                }
+            }
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(BodyRange.entries.toList()) { r ->
@@ -204,8 +134,6 @@ fun BodyCompositionScreen(onBack: () -> Unit, onOpenAnalysis: () -> Unit = {}, v
                     unitSuffix = " %",
                 )
             }
-            state.latest?.let { latest -> item { Values(latest, state) } }
-            item { BodyAnalysisEntry(onOpenAnalysis) }
             item {
                 Text(
                     tr("* geschätzt: Magermasse minus Knochenmasse. Anteile beziehen sich auf das Körpergewicht der Messung. ", "* estimated: lean mass minus bone mass. Shares refer to the body weight at the measurement. ") +
@@ -215,52 +143,69 @@ fun BodyCompositionScreen(onBack: () -> Unit, onOpenAnalysis: () -> Unit = {}, v
                 )
             }
         }
-    }
-}
-
-/** Einstieg in die Körperanalyse. */
-@Composable
-internal fun BodyAnalysisEntry(onOpen: () -> Unit) {
-    AppCard(Modifier.fillMaxWidth(), onClick = onOpen) {
-        Text(tr("Körperanalyse", "Body analysis"), style = MaterialTheme.typography.titleMedium)
-        Text(
-            tr("Phasen erkennen und vergleichen: Körperfett und Kraft bei gleichem Gewicht.", "Detect and compare phases: body fat and strength at the same weight."),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
 }
 
 @Composable
 private fun Values(s: BodyCompositionSnapshot, state: BodyCompositionState) {
-    AppCard(Modifier.fillMaxWidth()) {
-        Text(tr("Letzte Messung · ${fmtDay(s.timestampMs)}", "Last measurement · ${fmtDay(s.timestampMs)}"), style = MaterialTheme.typography.titleMedium)
-        val rows = buildList {
-            state.bmi?.let { add(Triple(tr("Body-Mass-Index", "Body mass index"), NumberInput.formatDecimals(it, 1), state.bmiClass)) }
-            s.bmrKcal?.let { add(Triple(tr("Grundumsatz", "Basal metabolic rate"), "${it.roundToInt()} kcal", null)) }
-            s.leanMassPercent?.let { add(Triple(tr("Magermasse", "Lean mass"), pct(it), null)) }
-            s.muscleMassPercent?.let { add(Triple(tr("Muskelmasse*", "Muscle mass*"), pct(it), null)) }
-            s.boneMassPercent?.let { add(Triple(tr("Knochenmasse", "Bone mass"), pct(it), null)) }
-            s.bodyWaterPercent?.let { add(Triple(tr("Körperwasser", "Body water"), pct(it), null)) }
-        }
-        rows.forEachIndexed { i, (label, value, bmiClass) ->
-            if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(label, style = MaterialTheme.typography.bodyLarge)
-                    bmiClass?.let {
-                        val (text, color) = when (it) {
-                            BodyComposition.BmiClass.UNDER -> tr("Niedrig", "Low") to MaterialTheme.appColors.rirBlue
-                            BodyComposition.BmiClass.NORMAL -> tr("Normal", "Normal") to MaterialTheme.appColors.rirGreen
-                            BodyComposition.BmiClass.OVER -> tr("Hoch", "High") to MaterialTheme.appColors.rirYellow
-                        }
-                        Text(text, style = MaterialTheme.typography.labelLarge, color = color)
-                    }
+    val unit = LocalWeightUnit.current
+    val colors = MaterialTheme.appColors
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val outline = MaterialTheme.colorScheme.outline
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        AppCard(Modifier.fillMaxWidth()) {
+            Text(tr("Letzte Messung · ${fmtDay(s.timestampMs)}", "Last measurement · ${fmtDay(s.timestampMs)}"), style = MaterialTheme.typography.bodySmall, color = muted)
+            s.weightKg?.let { Text(unit.display(it) + " " + unit.symbol, style = MaterialTheme.typography.headlineMedium) }
+            val parts = listOfNotNull(
+                s.bodyFatPercent?.let { Triple(tr("Fettmasse", "Fat mass"), it, colors.green) },
+                s.muscleMassPercent?.let { Triple(tr("Muskelmasse*", "Muscle mass*"), it, colors.coral) },
+                s.boneMassPercent?.let { Triple(tr("Knochenmasse", "Bone mass"), it, colors.violet) },
+            )
+            val rest = (100.0 - parts.sumOf { it.second }).coerceAtLeast(0.0)
+            val all = if (parts.isEmpty()) parts else parts + Triple(tr("Übriges", "Other"), rest, outline)
+            if (all.isNotEmpty()) ShareBar(all.map { it.second }, all.map { it.third })
+            all.forEach { (label, percent, color) ->
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.size(10.dp).background(color, RoundedCornerShape(3.dp)))
+                    Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    s.weightKg?.let { Text(unit.display(it * percent / 100) + " " + unit.symbol, style = MaterialTheme.typography.titleSmall) }
+                    Text(pct(percent), style = MaterialTheme.typography.bodyMedium, color = muted)
                 }
-                Text(value, style = MaterialTheme.typography.bodyLarge)
-                Spacer(Modifier.width(4.dp))
             }
         }
-        if (rows.isEmpty()) Text(tr("Keine Werte.", "No values."), style = MaterialTheme.typography.bodySmall)
+        val bmiText = state.bmiClass?.let {
+            when (it) {
+                BodyComposition.BmiClass.UNDER -> tr("Niedrig", "Low")
+                BodyComposition.BmiClass.NORMAL -> tr("Normal", "Normal")
+                BodyComposition.BmiClass.OVER -> tr("Hoch", "High")
+            }
+        }
+        val tiles = listOfNotNull(
+            s.bodyWaterPercent?.let { listOf(tr("Körperwasser", "Body water"), pct(it), null) },
+            s.bmrKcal?.let { listOf(tr("Grundumsatz", "Basal metabolic rate"), "${it.roundToInt()} kcal", null) },
+            state.bmi?.let { listOf("BMI", NumberInput.formatDecimals(it, 1), bmiText) },
+            s.leanMassPercent?.let { listOf(tr("Magermasse", "Lean mass"), pct(it), null) },
+        )
+        tiles.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (label, value, note) ->
+                    AppCard(Modifier.weight(1f)) {
+                        Text(label!!, style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1)
+                        Text(value!!, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                        Text(note ?: "", style = MaterialTheme.typography.labelSmall, color = muted)
+                    }
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShareBar(shares: List<Double>, colors: List<Color>) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        shares.forEachIndexed { i, s ->
+            Box(Modifier.weight(s.coerceAtLeast(1.0).toFloat()).height(12.dp).background(colors[i], RoundedCornerShape(6.dp)))
+        }
     }
 }

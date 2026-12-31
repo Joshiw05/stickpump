@@ -30,6 +30,10 @@ import androidx.compose.material.icons.filled.Delete
 import de.gymtracker.ui.common.AlertDialog
 import de.gymtracker.ui.common.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Icon
 import de.gymtracker.ui.common.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -85,34 +89,40 @@ import kotlinx.datetime.toLocalDateTime
 private fun fmtDate(ms: Long, f: DateTimeFormat<LocalDate> = LocalizedDate.full) = Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault()).date.format(f)
 private fun fmtPercent(v: Double) = NumberInput.formatDecimals(v, 1)
 
-/** Körperdaten: Gewichts- und Körperfettverlauf, Messungen, manuelle Eingabe. */
+/** Körper: Verlauf, Zusammensetzung und Analyse auf einer Seite; "+" trägt das Gewicht ein. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BodyDataScreen(
     onBack: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenAnalysis: () -> Unit = {},
     viewModel: BodyDataViewModel = appViewModel(),
 ) {
     val health = LocalAppGraph.current.platform.healthService
     val state by viewModel.state.collectAsState()
     val unit = LocalWeightUnit.current
-    val composition: BodyCompositionViewModel = appViewModel()
-    val hasComposition = composition.state.collectAsState().value.latest != null
+    var tab by rememberSaveable { mutableStateOf(0) }
+    var metric by rememberSaveable { mutableStateOf(BodyTrend.WEIGHT) }
+    var allEntries by rememberSaveable { mutableStateOf(false) }
     var showAdd by remember { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<BodyMetricEntity?>(null) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(tr("Körperdaten", "Body data")) },
+                title = { Text(tr("Körper", "Body")) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Zurück", "Back")) } },
                 actions = { IconButton(onClick = { showAdd = true }) { Icon(Icons.Filled.Add, tr("Gewicht eintragen", "Log weight")) } },
             )
         },
     ) { padding ->
-        LazyColumn(
-            Modifier.fillMaxSize().padding(padding),
+        Column(Modifier.fillMaxSize().padding(padding)) {
+        TabRow(selectedTabIndex = tab) {
+            listOf(tr("Verlauf", "History"), tr("Zusammensetzung", "Composition"), tr("Analyse", "Analysis")).forEachIndexed { i, title ->
+                Tab(selected = tab == i, onClick = { tab = i }, text = { Text(title, maxLines = 1) })
+            }
+        }
+        if (tab == 1) BodyCompositionTab() else if (tab == 2) BodyAnalysisTab() else LazyColumn(
+            Modifier.fillMaxSize(),
             contentPadding = dockPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -141,21 +151,25 @@ fun BodyDataScreen(
                 }
             }
             if (state.entries.isNotEmpty()) {
-                // Mit Waagen-Daten liegt die Analyse unter Körperzusammensetzung; ohne sie bleibt sie hier erreichbar.
-                if (!hasComposition) item { BodyAnalysisEntry(onOpenAnalysis) }
-                bodyTrendItems(state, unit)
+                val shown = metric.takeIf { it in state.trends } ?: BodyTrend.WEIGHT
+                if (state.trends.size > 1) item { TrendSelector(state, unit, shown) { metric = it } }
+                bodyTrendItems(state, unit, shown)
                 item {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(tr("Messungen", "Measurements"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
-                        TextButton(onClick = { showAdd = true }) { Text(tr("Gewicht eintragen", "Log weight")) }
+                        if (state.entries.size > SHOWN_ENTRIES) TextButton(onClick = { allEntries = !allEntries }) {
+                            Text(if (allEntries) tr("Weniger", "Less") else tr("Alle ${state.entries.size}", "All ${state.entries.size}"))
+                        }
                     }
                 }
-                items(state.entries, key = { it.id }) { e ->
+                items(if (allEntries) state.entries else state.entries.take(SHOWN_ENTRIES), key = { it.id }) { e ->
 Box(Modifier.animateItem()) {
                     EntryRow(e, unit, onDelete = { toDelete = e })
                 }
 }
+                item { Button(onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth()) { Text(tr("Gewicht eintragen", "Log weight")) } }
             }
+        }
         }
     }
 
@@ -180,9 +194,40 @@ Box(Modifier.animateItem()) {
     }
 }
 
-/** Die Verlaufskarten von „Körperdaten“: Gewicht, Körperfett und geschätzte Muskelmasse (kg oder %). */
-fun androidx.compose.foundation.lazy.LazyListScope.bodyTrendItems(state: BodyDataState, unit: WeightUnit) {
-        item {
+private const val SHOWN_ENTRIES = 4
+
+enum class BodyTrend { WEIGHT, FAT, MUSCLE }
+
+private val BodyDataState.trends: List<BodyTrend>
+    get() = listOfNotNull(BodyTrend.WEIGHT, BodyTrend.FAT.takeIf { bodyFat.isNotEmpty() || latestBodyFat != null }, BodyTrend.MUSCLE.takeIf { muscleKg.isNotEmpty() })
+
+/** Eine Kachel je Größe mit dem letzten Wert; die gewählte bestimmt das Diagramm darunter. */
+@Composable
+private fun TrendSelector(state: BodyDataState, unit: WeightUnit, selected: BodyTrend, onSelect: (BodyTrend) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        state.trends.forEach { t ->
+            val (label, value, color) = when (t) {
+                BodyTrend.WEIGHT -> Triple(tr("Gewicht", "Weight"), state.latestWeight?.weightKg?.let { unit.display(it) + " " + unit.symbol }, MaterialTheme.appColors.violet)
+                BodyTrend.FAT -> Triple(tr("Körperfett", "Body fat"), state.latestBodyFat?.bodyFatPercent?.let { fmtPercent(it) + " %" }, MaterialTheme.appColors.green)
+                BodyTrend.MUSCLE -> Triple(tr("Muskeln*", "Muscle*"), state.muscleKg.lastOrNull()?.let { unit.display(it.value) + " " + unit.symbol }, MaterialTheme.appColors.rirBlue)
+            }
+            Surface(
+                selected = t == selected, onClick = { onSelect(t) }, modifier = Modifier.weight(1f),
+                shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = if (t == selected) BorderStroke(2.dp, color) else null,
+            ) {
+                Column(Modifier.padding(12.dp)) {
+                    Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    Text(value ?: "–", style = MaterialTheme.typography.titleMedium, color = color, maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+/** Die Verlaufskarten von „Körper“: Gewicht, Körperfett und geschätzte Muskelmasse (kg oder %). */
+fun androidx.compose.foundation.lazy.LazyListScope.bodyTrendItems(state: BodyDataState, unit: WeightUnit, only: BodyTrend? = null) {
+        if (only == null || only == BodyTrend.WEIGHT) item {
             TrendCard(
                 title = tr("Gewicht", "Weight"),
                 current = state.latestWeight?.weightKg?.let { unit.display(it) + " " + unit.symbol },
@@ -196,7 +241,7 @@ fun androidx.compose.foundation.lazy.LazyListScope.bodyTrendItems(state: BodyDat
                 unitSuffix = " " + unit.symbol,
             )
         }
-        if (state.bodyFat.isNotEmpty() || state.latestBodyFat != null) {
+        if ((only == null || only == BodyTrend.FAT) && (state.bodyFat.isNotEmpty() || state.latestBodyFat != null)) {
             item {
                 MassCard(
                     tr("Körperfett", "Body fat"), unit, MaterialTheme.appColors.green, percentFirst = true,
@@ -205,7 +250,7 @@ fun androidx.compose.foundation.lazy.LazyListScope.bodyTrendItems(state: BodyDat
                 )
             }
         }
-        if (state.muscleKg.isNotEmpty()) {
+        if ((only == null || only == BodyTrend.MUSCLE) && state.muscleKg.isNotEmpty()) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     MassCard(
