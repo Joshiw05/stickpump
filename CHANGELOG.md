@@ -10,7 +10,7 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 
 - Kalender: Der ausgewählte Tag ist auch auf Trainingstagen umrandet.
 - Übung im Plan bearbeiten: „Supersatz-Nr.“ bricht nicht mehr um.
-- Reverse Butterfly: Griffe kommen von vorn, Brustpolster sichtbar, nichts hinter dem Rücken.
+- Reverse Butterfly nach dem Gym80-Gerät: Drehpunkte oben, Hebel und Griffe nach vorn, Brustpolster, breitbeiniger Sitz.
 - Übungsübersicht: alle Kacheln gleich hoch, gleiche Abstände.
 
 ## 6.1.0 Beta (2026-12-31)

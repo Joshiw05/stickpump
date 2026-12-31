@@ -1248,6 +1248,6 @@ Eigene Durchsicht des Codes, Einzelheiten im CHANGELOG.
 ## 6.1.1 Rückmeldungen vom Gerät (31.12.2026)
 - Kalender: Auswahlrand in Textfarbe statt Akzentfarbe (war auf Trainingstagen unsichtbar).
 - Plan-Dialog: Pause und Supersatz je in eigener Zeile.
-- Von-oben-Ansicht mit Armen (`gym_reverse_fly`): Sitz unter den Oberschenkeln, Brustpolster breiter, Hebel dem Arm voraus; Test `ReverseFlyMotionTest`.
+- Von-oben-Ansicht `gym_reverse_fly` nach Fotos des Gym80-Geräts: Drehpunkte oben neben dem Kopf, Hebel dem Arm voraus, Brustpolster an der vorderen Säule, Beine gespreizt; Test `ReverseFlyMotionTest`.
 - Übungsübersicht: Kacheltext immer drei Zeilen.
 - Offen: auf dem Gerät bestätigen.
