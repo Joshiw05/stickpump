@@ -41,7 +41,6 @@
     <string name="training_resume">Fortsetzen</string>
     <string name="training_history">Verlauf</string>
     <string name="training_history_empty">Noch keine Trainings. Starte dein erstes Training.</string>
-    <string name="training_history_line">%1$s · %2$d Min. · %3$d Übungen · %4$d Arbeitssätze · %5$s</string>
     <string name="workout_finish">Beenden</string>
     <string name="workout_finish_title">Training beenden?</string>
     <string name="workout_finish_text">Nicht abgehakte Sätze werden verworfen. Ohne abgehakte Sätze wird das Training nicht gespeichert.</string>

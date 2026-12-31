@@ -1,5 +1,13 @@
 package de.gymtracker.ui.training
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import de.gymtracker.core.program.WeekdaySchedule
+import de.gymtracker.core.time.LocalizedDate
+import de.gymtracker.ui.common.AppCard
+import kotlinx.datetime.format
 import de.gymtracker.ui.common.zoomContainer
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
@@ -113,7 +121,14 @@ fun HistoryScreen(onBack: () -> Unit, onOpenSession: (Long) -> Unit, viewModel: 
                                 }
                             }
                         }
-                        items(items, key = { it.session.id }) { h -> HistoryCard(h, unit, onClick = { onOpenSession(h.session.id) }) }
+                        item(key = "week-${week.year}-${week.week}") {
+                            AppCard(Modifier.fillMaxWidth()) {
+                                items.forEachIndexed { i, h ->
+                                    if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    HistoryRow(h, unit, onClick = { onOpenSession(h.session.id) })
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -121,21 +136,24 @@ fun HistoryScreen(onBack: () -> Unit, onOpenSession: (Long) -> Unit, viewModel: 
     }
 }
 
+/** Eine Zeile im Wochenblock: Tag links, daneben Name und Kennzahlen. */
 @Composable
-private fun HistoryCard(h: HistoryItem, unit: de.gymtracker.core.model.WeightUnit, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(h.session.name.ifBlank { h.session.startedAt.formatDate() }, style = MaterialTheme.typography.titleMedium)
+private fun HistoryRow(h: HistoryItem, unit: de.gymtracker.core.model.WeightUnit, onClick: () -> Unit) {
+    val date = h.session.startedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(
+            Modifier.width(56.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp)).padding(vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(date.format(LocalizedDate.dayMonth), style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            Text(WeekdaySchedule.shortLabel(date.dayOfWeek), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Text(h.session.name.ifBlank { h.session.startedAt.formatDate() }, style = MaterialTheme.typography.titleSmall)
             val minutes = h.session.duration()?.inWholeMinutes ?: 0
+            val tonnage = unit.formatTonnage(h.tonnageKg)
             Text(
-                stringResource(
-                    Res.string.training_history_line,
-                    h.session.startedAt.formatDate(),
-                    minutes,
-                    h.exerciseCount,
-                    h.workingSets,
-                    unit.formatTonnage(h.tonnageKg),
-                ),
+                tr("$minutes Min. · ${h.exerciseCount} Übungen · ${h.workingSets} Sätze · $tonnage", "$minutes min · ${h.exerciseCount} exercises · ${h.workingSets} sets · $tonnage"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -143,5 +161,6 @@ private fun HistoryCard(h: HistoryItem, unit: de.gymtracker.core.model.WeightUni
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

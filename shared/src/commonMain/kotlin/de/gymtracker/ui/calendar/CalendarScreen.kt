@@ -1,5 +1,7 @@
 package de.gymtracker.ui.calendar
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import de.gymtracker.ui.theme.appColors
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.background
@@ -17,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -86,7 +87,7 @@ fun CalendarScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            AppCard { Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = viewModel::previousMonth) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(Res.string.calendar_prev_month))
                 }
@@ -104,7 +105,7 @@ fun CalendarScreen(
                 IconButton(onClick = viewModel::nextMonth) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(Res.string.calendar_next_month))
                 }
-            }
+            } }
         }
         item {
             AppCard {
@@ -141,16 +142,16 @@ fun CalendarScreen(
         }
         selected?.let { day ->
             item {
-                Text(day.format(LocalizedDate.weekdayLong), style = MaterialTheme.typography.titleMedium)
-            }
-            if (items.isEmpty()) {
-                item {
-                    Text(
-                        stringResource(Res.string.calendar_no_training),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                if (items.isEmpty()) {
+                    AppCard(Modifier.fillMaxWidth()) {
+                        Text(day.format(LocalizedDate.weekdayLong), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(Res.string.calendar_no_training), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                } else {
+                    Text(day.format(LocalizedDate.weekdayLong), style = MaterialTheme.typography.titleMedium)
                 }
-            } else {
+            }
+            if (items.isNotEmpty()) {
                 items(items, key = { it.session.id }) { h ->
 Box(Modifier.animateItem()) { SessionCard(h, onClick = { onOpenSession(h.session.id) }) }
 }
@@ -171,22 +172,24 @@ private fun DayCell(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(12.dp)
+    val coral = MaterialTheme.appColors.coral
     val description = date.format(LocalizedDate.dayMonthLong) +
         if (trained) tr(", Training", ", workout") else ""
     Box(modifier.padding(2.dp).aspectRatio(1f), contentAlignment = Alignment.Center) {
         Box(
             Modifier
                 .fillMaxSize()
-                .clip(CircleShape)
+                .clip(shape)
                 .background(
                     when {
-                        trained && inMonth -> scheme.primary
+                        trained && inMonth -> coral
                         isSelected -> scheme.surfaceContainerHighest
                         else -> androidx.compose.ui.graphics.Color.Transparent
                     },
                 )
                 .then(
-                    if (isSelected || isToday) Modifier.border(2.dp, if (isSelected) scheme.secondary else scheme.outline, CircleShape)
+                    if (isSelected || isToday) Modifier.border(2.dp, if (isSelected) scheme.secondary else scheme.outline, shape)
                     else Modifier,
                 )
                 .clickable(onClick = onClick)
@@ -197,7 +200,7 @@ private fun DayCell(
                 date.day.toString(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = when {
-                    trained && inMonth -> scheme.onPrimary
+                    trained && inMonth -> androidx.compose.ui.graphics.Color(0xFF1A1A1A)
                     inMonth -> scheme.onSurface
                     else -> scheme.onSurfaceVariant.copy(alpha = 0.4f)
                 },

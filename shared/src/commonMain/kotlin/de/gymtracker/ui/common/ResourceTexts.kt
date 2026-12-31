@@ -119,7 +119,6 @@ object ResourceTexts {
         "set_type_working" to ("Arbeitssatz" to "Working set"),
         "training_history" to ("Verlauf" to "History"),
         "training_history_empty" to ("Noch keine Trainings. Starte dein erstes Training." to "No workouts yet. Start your first workout."),
-        "training_history_line" to ("%1\$s · %2\$d Min. · %3\$d Übungen · %4\$d Arbeitssätze · %5\$s" to "%1\$s · %2\$d min · %3\$d exercises · %4\$d working sets · %5\$s"),
         "training_resume" to ("Fortsetzen" to "Resume"),
         "training_running" to ("Training läuft" to "Workout in progress"),
         "training_start" to ("Training starten" to "Start workout"),

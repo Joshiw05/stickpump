@@ -1,5 +1,15 @@
 package de.gymtracker.ui.training
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.ui.text.style.TextOverflow
+import de.gymtracker.core.program.WeekdaySchedule
+import de.gymtracker.ui.common.AppCard
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import de.gymtracker.ui.common.dockPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -43,7 +53,7 @@ import de.gymtracker.ui.common.LocalWeightUnit
 import de.gymtracker.ui.training.formatDate
 
 /** Schreibgeschützte Ansicht einer abgeschlossenen Session. Bearbeiten folgt in Phase 9. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SessionDetailScreen(
     onBack: () -> Unit,
@@ -59,13 +69,16 @@ fun SessionDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(full?.session?.startedAt?.formatDate().orEmpty()) },
+                title = {
+                    val s = full?.session
+                    Text(s?.name?.ifBlank { null } ?: s?.startedAt?.formatDate().orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) }
                 },
                 actions = {
-                    TextButton(onClick = { full?.session?.id?.let(onEdit) }) { Text(stringResource(Res.string.session_edit)) }
-                    TextButton(onClick = { confirmDelete = true }) { Text(stringResource(Res.string.session_delete)) }
+                    FilledTonalButton(onClick = { full?.session?.id?.let(onEdit) }) { Text(stringResource(Res.string.session_edit)) }
+                    FilledTonalButton(onClick = { confirmDelete = true }, modifier = Modifier.padding(horizontal = 8.dp)) { Text(stringResource(Res.string.session_delete)) }
                 },
             )
         },
@@ -78,10 +91,14 @@ fun SessionDetailScreen(
         ) {
             item {
                 val minutes = f.session.duration()?.inWholeMinutes ?: 0
-                Text(
-                    stringResource(Res.string.session_summary, minutes, unit.formatTonnage(f.tonnageKg())),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                val date = f.session.startedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date
+                AppCard(Modifier.fillMaxWidth()) {
+                    Text(
+                        "${WeekdaySchedule.shortLabel(date.dayOfWeek)}, ${f.session.startedAt.formatDate()} · " +
+                            stringResource(Res.string.session_summary, minutes, unit.formatTonnage(f.tonnageKg())),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
             }
             vitals?.let { v -> item(key = "vitals") { VitalsCard(v) } }
             items(f.cardio.sortedBy { it.performedAt }, key = { "cardio-${it.id}" }) { log ->
@@ -111,15 +128,20 @@ fun SessionDetailScreen(
                             style = MaterialTheme.typography.titleMedium,
                         )
                         var n = 0
-                        ex.sets.sortedBy { it.position }.forEach { s ->
-                            val label = when (s.setType) {
-                                SetType.WARMUP -> "W"
-                                SetType.DROP -> "D"
-                                SetType.WORKING -> (++n).toString()
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            ex.sets.sortedBy { it.position }.forEach { s ->
+                                val label = when (s.setType) {
+                                    SetType.WARMUP -> "W"
+                                    SetType.DROP -> "D"
+                                    SetType.WORKING -> (++n).toString()
+                                }
+                                val partial = if (s.repType == RepType.PARTIAL && s.partialReps > 0) " +${s.partialReps}T" else ""
+                                val rir = s.rir?.takeIf { appSettings.showRir }?.let { " · RIR ${Rir.of(it).label}" }.orEmpty()
+                                Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) {
+                                    Text("$label ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.alignByBaseline())
+                                    Text("${unit.display(s.weightKg)} ${unit.symbol} × ${s.reps}$partial$rir", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.alignByBaseline())
+                                }
                             }
-                            val partial = if (s.repType == RepType.PARTIAL && s.partialReps > 0) " +${s.partialReps}T" else ""
-                            val rir = s.rir?.takeIf { appSettings.showRir }?.let { " · RIR ${Rir.of(it).label}" }.orEmpty()
-                            Text("$label  ${unit.display(s.weightKg)} ${unit.symbol} × ${s.reps}$partial$rir")
                         }
                         if (ex.sessionExercise.notes.isNotBlank()) {
                             Text(ex.sessionExercise.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
