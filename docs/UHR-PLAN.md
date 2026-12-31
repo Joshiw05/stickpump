@@ -35,6 +35,9 @@ Plus und Minus ändern das Gewicht immer um 0,5 kg (lb: 1 lb), unabhängig vom G
 ## Sätze hinzufügen und Satzart (5.12.0)
 - Kein neues Ereignis im Protokoll, sonst könnten ältere Handy-Apps die ganze Liste nicht lesen. Ein hinzugefügter Satz ist ein `LogSet` mit seinem Zeitpunkt als ID (`WatchIds.isAdded`).
   Handy und Uhr erkennen ihn am Zeitpunkt des Abhakens wieder. Zurücknehmen entfernt ihn.
+- Seit 6.0.3: Meldet das Handy `setEditing`, gehen Hinzufügen und Löschen sofort als `addSet` und `removeSet` ans Handy. Der offene Satz trägt dort seinen Zeitpunkt in `completedAt` als Kennung.
+  Bei älteren Handy-Apps bleibt ein hinzugefügter Satz bis zum Abhaken nur auf der Uhr (`WatchClient.added`).
+- Gelöscht wird nie der letzte Satz einer Übung und nichts, solange das Handy den Start von der Uhr nicht bestätigt hat (Sätze zählen dann nach ihrer Stelle).
 - Die Satzart steht im `LogSet`. Ein Drop-Satz hängt sich an den letzten erledigten Satz davor.
 
 ## Cardio (5.15.0)
@@ -45,6 +48,7 @@ Plus und Minus ändern das Gewicht immer um 0,5 kg (lb: 1 lb), unabhängig vom G
 - Offen: auf einer echten Uhr nicht geprüft, vor allem welche Sportarten die Galaxy Watch 6 mit Distanz misst.
 
 ## Wiederholungszähler (6.0.0, Beta)
+- Seit 6.0.3: Eine Umkehr zählt erst ab einem Drehwinkel (gegen Zittern), Wege unter 70 % des üblichen sind Teilwiederholungen und zählen nicht. Nur mit künstlichen Bewegungen geprüft.
 - Gyroskop mit 50 Hz. Eine Wiederholung ist eine Drehung des Handgelenks hin und zurück um die Achse mit der meisten Bewegung. Es zählt die letzte zusammenhängende Folge ab drei.
 - Läuft im Dienst statt in der Oberfläche, weil der Bildschirm beim Satz meist dunkel ist. Start nach der Pause, Neustart nach jedem Satz, höchstens 10 Minuten am Stück.
 - Der Zählstand trägt die Zahl der erledigten Sätze mit sich, so landet er nie beim nächsten Satz. Von Hand geändert gilt vor gezählt. Mit dem Abhaken steht die Zahl fest.

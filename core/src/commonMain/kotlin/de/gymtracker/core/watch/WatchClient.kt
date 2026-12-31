@@ -32,6 +32,13 @@ object WatchReducer {
             is WatchEvent.LogSet -> w.log(event)
             // Ein hinzugefügter Satz verschwindet beim Zurücknehmen wieder.
             is WatchEvent.ReopenSet -> w.updateSet(event.exercise, event.set) { if (WatchIds.isAdded(event.set)) null else it.copy(done = false) }
+            is WatchEvent.AddSet -> w.copy(
+                exercises = w.exercises.map { e ->
+                    if (e.id != w.exercise(event.exercise)?.id || e.set(event.atMs) != null) e
+                    else e.copy(sets = e.sets + WatchSet(event.atMs, weightKg = event.weightKg, reps = event.reps, rir = event.rir, doneAtMs = event.atMs))
+                },
+            )
+            is WatchEvent.RemoveSet -> w.updateSet(event.exercise, event.set) { null }
             is WatchEvent.Rest -> w.copy(rest = event.rest)
             is WatchEvent.RestEnabled -> w.copy(restEnabled = event.enabled, rest = w.rest.takeIf { event.enabled })
             is WatchEvent.Locker -> w.copy(locker = event.number)
@@ -93,6 +100,10 @@ data class WatchCardioRun(
     val stopped: WatchCardioLog? = null,
 )
 
+/** Hinzugefügter, noch offener Satz, den eine ältere Handy-App erst mit dem Abhaken erfährt. */
+@Serializable
+data class WatchAdded(val workout: Long, val exercise: Long, val set: WatchSet)
+
 /** Alles, was sich die Uhr merkt: letzter Stand des Handys und noch nicht bestätigte Eingaben. */
 @Serializable
 data class WatchClient(
@@ -102,9 +113,18 @@ data class WatchClient(
     val dismissed: Long = 0,
     /** Laufende oder gestoppte, noch nicht gespeicherte Cardio-Einheit. */
     val cardio: WatchCardioRun? = null,
+    val added: List<WatchAdded> = emptyList(),
 ) {
     /** Was die Uhr anzeigt. */
-    fun view(): WatchState? = snapshot?.let { outbox.fold(it, WatchReducer::apply) }
+    fun view(): WatchState? {
+        val state = snapshot?.let { outbox.fold(it, WatchReducer::apply) } ?: return null
+        val workout = state.workout ?: return state
+        val own = added.filter { it.workout == workout.startedAtMs }
+        if (own.isEmpty()) return state
+        return state.copy(
+            workout = workout.copy(exercises = workout.exercises.map { e -> e.copy(sets = e.sets + own.filter { it.exercise == e.id }.map { it.set }) }),
+        )
+    }
 
     fun received(state: WatchState): WatchClient {
         val applied = state.applied.toSet()

@@ -127,6 +127,7 @@ class WatchSync(
         return content.copy(
             appVersion = appVersion, language = de.gymtracker.core.i18n.AppLocale.language.tag, unit = s.unit, showRir = s.showRir, restSeconds = s.restSeconds, warmupRestSeconds = s.warmupRestSeconds,
             applied = ids,
+            setEditing = true,
         )
     }
 
@@ -235,6 +236,8 @@ class WatchSync(
         when (event) {
             is WatchEvent.LogSet -> log(session, event)
             is WatchEvent.Cardio -> logCardio(session, event)
+            is WatchEvent.AddSet -> if (running) add(session, event)
+            is WatchEvent.RemoveSet -> if (running) remove(session, event)
             is WatchEvent.ReopenSet -> if (running) reopen(session, event)
             is WatchEvent.Rest -> if (running) {
                 live.rest.value = event.rest?.let { RestTimerState(it.totalSeconds, it.endAtMs) }?.takeIf { !it.isFinished(Clock.System.now().toEpochMilliseconds()) }
@@ -282,6 +285,26 @@ class WatchSync(
             exerciseRow
         }
         target?.let { live.changed.emit(it) }
+    }
+
+    private suspend fun add(session: WorkoutSessionEntity, event: WatchEvent.AddSet) {
+        val exercise = findExercise(dao.getFull(session.id)?.ordered().orEmpty(), event.exercise, event.exerciseId) ?: return
+        val sets = exercise.orderedSets()
+        if (findSet(session, sets, event.atMs) != null) return
+        dao.insertSet(
+            LoggedSetEntity(
+                sessionExerciseId = exercise.sessionExercise.id, position = (sets.lastOrNull()?.position ?: -1) + 1,
+                // Offen, der Zeitpunkt ist nur die Kennung der Uhr. Beim Abhaken am Handy wird er überschrieben.
+                weightKg = event.weightKg, reps = event.reps, rir = event.rir, isCompleted = false, completedAt = Instant.fromEpochMilliseconds(event.atMs),
+            ),
+        )
+        live.changed.emit(exercise.sessionExercise.id)
+    }
+
+    private suspend fun remove(session: WorkoutSessionEntity, event: WatchEvent.RemoveSet) {
+        val exercise = findExercise(dao.getFull(session.id)?.ordered().orEmpty(), event.exercise, event.exerciseId) ?: return
+        dao.deleteSet(findSet(session, exercise.orderedSets(), event.set) ?: return)
+        live.changed.emit(exercise.sessionExercise.id)
     }
 
     private suspend fun logCardio(session: WorkoutSessionEntity, event: WatchEvent.Cardio) {
