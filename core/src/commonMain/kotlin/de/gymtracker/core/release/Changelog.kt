@@ -34,6 +34,7 @@ object Changelog {
             tr("Neues Aussehen in der ganzen App: Dashboard, Pläne, Auswertung, Ernährung, Einstellungen und erster Start", "New look across the app: dashboard, plans, analysis, nutrition, settings and first start"),
             tr("Im laufenden Training: alle Aktionen sichtbar, Sätze und Vorschlag in Karten, Reihenfolge zum Aufklappen", "Running workout: all actions visible, sets and suggestion in cards, collapsible order"),
             tr("Vorlagen sortiert nach Level und Trainingstagen, runde Auswahl im Dock", "Templates sorted by level and training days, round selection in the dock"),
+            tr("Portionsrechner nach dem Scan und Wischen im Dock nach oben zwischen Workout und Ernährung", "Serving calculator after scanning, and swipe up on the dock to switch between workout and nutrition"),
         )),
         ReleaseNote("6.0.2", listOf(
             tr("Animationen einheitlich: Aufklappen, Blätter von unten, Kacheln, Scan und Foto", "Consistent animations: expanding sections, bottom sheets, tiles, scan and photo"),

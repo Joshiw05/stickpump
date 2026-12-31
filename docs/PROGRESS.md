@@ -1238,5 +1238,9 @@ Eigene Durchsicht des Codes, Einzelheiten im CHANGELOG.
 ## 6.1.0 Design: ganze App (31.12.2026)
 - Gemeinsamer Design-Durchgang nach abgenommenen Entwürfen: Training, Dashboard, Körper, Pläne, Editor, Generator, Übungen, Auswertung, Verlauf, Kalender, Ernährung, Einstellungen, Gym-Profil, erster Start.
 - Keine Funktion entfernt. Körperzusammensetzung und Analyse sind jetzt Tabs der Seite "Körper"; neu ist "Essen eintragen" auf "Heute". Die Auswahl im Dock ist rund.
+- Portionsrechner nach dem Scan (`core/nutrition/PackageSplit`), gilt je Eintrag und wird nicht am Lebensmittel gespeichert.
+- Wischen im Dock nach oben wechselt den App-Teil (`partSwipe`); der Knopf oben bleibt.
+- Konzentrische Ecken über `ui/common/Concentric.kt` (`Nested`, `nestedShape`); Pillen und Kreise bleiben. Neue Kästen in Karten nehmen Theme-Formen oder `nestedShape`.
+- Navigation "Statistik" statt "Analyse", Reiter "Muskeln" statt "Volumen". Kacheln Muskeln und Volumen führen an verschiedene Stellen.
 - Geprüft an Bildern der Web-Demo. Nicht geprüft: echtes Android-Gerät, iPhone, helles Theme.
 - Offen: Schnelleingabe "Cardio hinzufügen" im Trainingsmenü (unverändert), weitere Plan-Vorlagen.

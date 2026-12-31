@@ -17,6 +17,9 @@ Neues Aussehen in der ganzen App, ohne Funktionen zu entfernen:
 - Auswertung mit Umschalter, Wert-Kacheln und Karten; Dezimalzahlen überall mit Komma.
 - Verlauf je Woche in einer Karte, Sätze im Trainingsdetail als Felder, Trainingstage im Kalender in Koralle.
 - Ernährung: „Essen eintragen“ auf „Heute“, Kalorien und Gewicht im Coach als Kacheln.
+- Portionsrechner nach dem Barcode-Scan: Packung in Teile teilen, in Stück eintragen.
+- Im Dock nach oben wischen wechselt zwischen Workout und Ernährung.
+- Ecken sind konzentrisch, die Auswahl im Dock ist rund. Statistik mit Überschrift, Reiter „Muskeln“.
 - Einstellungen je Abschnitt in einer Karte, Gym-Profil in Karten.
 - Erster Start: Plan-Art als Umschalter, ein Knopf unten.
 
