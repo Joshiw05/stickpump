@@ -1,5 +1,7 @@
 package de.gymtracker.ui.exercises
 
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.background
@@ -170,8 +172,15 @@ private fun BrowserTile(motion: MotionSpec, label: String, count: Int, onClick: 
     ) {
         Box(Modifier.padding(6.dp).fillMaxWidth().aspectRatio(4f / 3f).clip(de.gymtracker.ui.common.nestedShape(de.gymtracker.ui.common.concentric(22.dp, 6.dp)))) { ExerciseDemo(motion, Modifier.fillMaxSize(), animate = false) }
         Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2)
-            Text(tr("$count Übungen", "$count exercises"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Ein Text mit immer drei Zeilen: alle Kacheln sind gleich hoch, die Zahl steht direkt unter dem Namen.
+            val small = MaterialTheme.typography.labelSmall.toSpanStyle().copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                buildAnnotatedString {
+                    append(label + "\n")
+                    withStyle(small) { append(tr("$count Übungen", "$count exercises")) }
+                },
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, minLines = 3, maxLines = 3,
+            )
         }
     }
 }

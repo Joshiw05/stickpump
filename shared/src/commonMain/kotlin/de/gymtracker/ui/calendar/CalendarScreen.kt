@@ -190,7 +190,7 @@ private fun DayCell(
                     },
                 )
                 .then(
-                    if (isSelected || isToday) Modifier.border(2.dp, if (isSelected) scheme.secondary else scheme.outline, shape)
+                    if (isSelected || isToday) Modifier.border(2.dp, if (isSelected) scheme.onSurface else scheme.outline, shape)
                     else Modifier,
                 )
                 .clickable(onClick = onClick)

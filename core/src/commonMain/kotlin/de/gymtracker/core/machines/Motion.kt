@@ -335,9 +335,9 @@ object MotionEngine {
 
     private class TopBar(val pivot: Pt, val tip: Pt, val hand: Pt)
 
-    /** Je Seite eine Stange um die Schulterachse, leicht außerhalb des Arms, damit sie sichtbar bleibt; der Griff reicht zur Hand. */
+    /** Je Seite eine Stange um die Schulterachse, dem Arm leicht voraus: Der Griff kommt von vorn zur Hand. */
     private fun topBars(p: Pose) = listOf(Triple(p.shoulder, p.hand, 1f), Triple(p.farShoulder, p.farHand, -1f)).map { (sh, hand, side) ->
-        val out = rotate(hand, sh, side * 14f)
+        val out = rotate(hand, sh, -side * 14f)
         TopBar(sh, Pt(sh.x + (out.x - sh.x) * 1.2f, sh.y + (out.y - sh.y) * 1.2f), hand)
     }
 
@@ -346,7 +346,9 @@ object MotionEngine {
         val arm = limbRole(spec, Focus.ARM, false)
         val torso = if (spec.torsoWorks) DrawRole.BODY_FOCUS else limbRole(spec, Focus.TORSO, false)
         val leg = if (spec.focus == Focus.LEG) DrawRole.BODY_FOCUS else DrawRole.BODY_FAR
-        seg(Pt(p.hip.x - 7f, p.hip.y + 3f), Pt(p.hip.x + 7f, p.hip.y + 3f), 10f, DrawRole.MACHINE)
+        // Sitz. Mit Brustpolster (ARM) liegt er unter den Oberschenkeln, damit hinter dem Rücken nichts steht.
+        val seatY = if (spec.focus == Focus.ARM) p.hip.y - 6f else p.hip.y + 3f
+        seg(Pt(p.hip.x - 7f, seatY), Pt(p.hip.x + 7f, seatY), if (spec.focus == Focus.ARM) 6f else 10f, DrawRole.MACHINE)
         for ((knee, side) in listOf(p.knee to 1f, p.farKnee to -1f)) {
             seg(Pt(p.hip.x + side * HALF_HIP, p.hip.y), knee, 3.8f, leg)
             seg(knee, if (side > 0) p.ankle else p.farAnkle, 3.4f, leg)
@@ -370,7 +372,7 @@ object MotionEngine {
             for (side in listOf(-1f, 1f)) seg(Pt(p.hip.x + side * 9f, p.hip.y - 14f), Pt(p.hip.x + side * 9f, p.hip.y - 2f), 3.2f, DrawRole.MACHINE)
         } else {
             // Zwei Schwenkarme um senkrechte Achsen über den Schultern, Brustpolster vorn.
-            seg(Pt(p.hip.x - 6f, p.hip.y - 5f), Pt(p.hip.x + 6f, p.hip.y - 5f), 3.6f, DrawRole.MACHINE)
+            seg(Pt(p.hip.x - 8f, p.hip.y - 6f), Pt(p.hip.x + 8f, p.hip.y - 6f), 4.6f, DrawRole.MACHINE)
             // Starre Stangen: Querträger von vorn zu den Drehachsen über den Schultern, die Stange dreht mit fester Länge.
             for (bar in topBars(p)) {
                 seg(Pt(bar.pivot.x, p.hip.y - 25f), bar.pivot, 1.6f, DrawRole.MACHINE)

@@ -1244,3 +1244,10 @@ Eigene Durchsicht des Codes, Einzelheiten im CHANGELOG.
 - Navigation "Statistik" statt "Analyse", Reiter "Muskeln" statt "Volumen". Kacheln Muskeln und Volumen führen an verschiedene Stellen.
 - Geprüft an Bildern der Web-Demo. Nicht geprüft: echtes Android-Gerät, iPhone, helles Theme.
 - Offen: Schnelleingabe "Cardio hinzufügen" im Trainingsmenü (unverändert), weitere Plan-Vorlagen.
+
+## 6.1.1 Rückmeldungen vom Gerät (31.12.2026)
+- Kalender: Auswahlrand in Textfarbe statt Akzentfarbe (war auf Trainingstagen unsichtbar).
+- Plan-Dialog: Pause und Supersatz je in eigener Zeile.
+- Von-oben-Ansicht mit Armen (`gym_reverse_fly`): Sitz unter den Oberschenkeln, Brustpolster breiter, Hebel dem Arm voraus; Test `ReverseFlyMotionTest`.
+- Übungsübersicht: Kacheltext immer drei Zeilen.
+- Offen: auf dem Gerät bestätigen.

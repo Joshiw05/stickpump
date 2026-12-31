@@ -6,6 +6,13 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.1.1 Beta (2026-12-31)
+
+- Kalender: Der ausgewählte Tag ist auch auf Trainingstagen umrandet.
+- Übung im Plan bearbeiten: „Supersatz-Nr.“ bricht nicht mehr um.
+- Reverse Butterfly: Griffe kommen von vorn, Brustpolster sichtbar, nichts hinter dem Rücken.
+- Übungsübersicht: alle Kacheln gleich hoch, gleiche Abstände.
+
 ## 6.1.0 Beta (2026-12-31)
 
 Neues Aussehen in der ganzen App, ohne Funktionen zu entfernen:

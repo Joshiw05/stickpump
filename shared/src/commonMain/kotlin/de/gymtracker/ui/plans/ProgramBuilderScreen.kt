@@ -633,10 +633,8 @@ private fun SchemeDialog(
                     OutlinedTextField(repsMin, { repsMin = it.filter(Char::isDigit) }, label = { Text(tr("Wdh. von", "Reps from")) }, trailingIcon = { InfoButton(GlossaryTerm.REP_RANGE) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                     OutlinedTextField(repsMax, { repsMax = it.filter(Char::isDigit) }, label = { Text("bis") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(rest, { rest = it.filter(Char::isDigit) }, label = { Text(tr("Pause (s)", "Rest (s)")) }, trailingIcon = { InfoButton(GlossaryTerm.REST) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
-                    OutlinedTextField(superset, { superset = it.filter(Char::isDigit).take(2) }, label = { Text(tr("Supersatz-Nr.", "Superset no.")) }, trailingIcon = { InfoButton(GlossaryTerm.SUPERSET) }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
-                }
+                OutlinedTextField(rest, { rest = it.filter(Char::isDigit) }, label = { Text(tr("Pause (s)", "Rest (s)")) }, trailingIcon = { InfoButton(GlossaryTerm.REST) }, singleLine = true, keyboardOptions = num, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(superset, { superset = it.filter(Char::isDigit).take(2) }, label = { Text(tr("Supersatz-Nr.", "Superset no.")) }, trailingIcon = { InfoButton(GlossaryTerm.SUPERSET) }, singleLine = true, keyboardOptions = num, modifier = Modifier.fillMaxWidth())
                 LabelWithInfo(tr("Progression", "Progression"), rule.glossary(), MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ProgressionRule.entries.forEach { de.gymtracker.ui.common.StickFilterChip(selected = rule == it, onClick = { rule = it }, label = { Text(it.label()) }) }
