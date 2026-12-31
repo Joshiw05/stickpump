@@ -56,11 +56,14 @@ fun AssistChip(
 }
 
 @Composable
-fun SuggestionChip(onClick: () -> Unit, label: @Composable () -> Unit, modifier: Modifier = Modifier) =
+fun SuggestionChip(onClick: () -> Unit, label: @Composable () -> Unit, modifier: Modifier = Modifier) {
+    val source = remember { MutableInteractionSource() }
     androidx.compose.material3.SuggestionChip(
-        onClick, label, modifier,
+        onClick, label, modifier.pressScale(source),
         border = SuggestionChipDefaults.suggestionChipBorder(enabled = true, borderColor = MaterialTheme.colorScheme.outline),
+        interactionSource = source,
     )
+}
 
 @Composable
 fun FilterChip(

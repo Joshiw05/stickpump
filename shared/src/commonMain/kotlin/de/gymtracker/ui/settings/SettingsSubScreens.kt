@@ -83,7 +83,7 @@ internal fun SettingsPage(title: String, onBack: () -> Unit, snackbarHost: @Comp
 /** Karte einer Einstellungsseite: Titel, optional eine kurze Zeile, darunter der Inhalt mit gleichmäßigem Abstand. */
 @Composable
 internal fun SettingsCard(title: String, description: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    AppCard(modifier.fillMaxWidth(), animateSize = false) {
+    AppCard(modifier.fillMaxWidth()) {
         Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         if (description != null) {
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))

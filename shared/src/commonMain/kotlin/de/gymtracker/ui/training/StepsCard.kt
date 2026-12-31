@@ -71,7 +71,6 @@ private fun StepsData(s: StepsSummary, today: LocalDate, service: String, onOpen
     AppCard(
         modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$title: ${thousands(s.today)}, $goalText. $average" },
         onClick = onOpen,
-        animateSize = false,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))

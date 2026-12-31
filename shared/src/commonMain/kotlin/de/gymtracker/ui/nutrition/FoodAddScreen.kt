@@ -1,5 +1,10 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.ui.nav.NavMotion
+import androidx.compose.animation.AnimatedContent
+import de.gymtracker.ui.common.BottomSheet
+import de.gymtracker.ui.common.RevealArrow
+import de.gymtracker.ui.common.Reveal
 import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
@@ -28,8 +33,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Remove
@@ -47,7 +50,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import de.gymtracker.ui.common.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.SnackbarHost
@@ -217,6 +219,9 @@ class FoodAddViewModel(
     }
 }
 
+/** Was der Bildschirm zum Eintragen gerade zeigt. Weiter hinten heißt tiefer, das bestimmt die Richtung des Übergangs. */
+private enum class AddPart { LIST, SCAN, PHOTO }
+
 /** Suche mit zuletzt gegessenen Lebensmitteln. Nach dem Eintragen bleibt die Seite offen für das nächste. */
 @Composable
 fun FoodAddScreen(onBack: () -> Unit, onLogged: (List<Long>) -> Unit = {}, viewModel: FoodAddViewModel = appViewModel(), shareVm: CustomFoodsViewModel = appViewModel()) {
@@ -254,7 +259,9 @@ fun FoodAddScreen(onBack: () -> Unit, onLogged: (List<Long>) -> Unit = {}, viewM
     // Immer angemeldet: Android kann die App beenden, solange die Kamera offen ist, und liefert das Foto danach hier ab.
     val photoPicker = photos?.rememberPicker(onPhoto = { photoVm?.setPhoto(it) }, onProblem = { viewModel.message.value = it })
     Box(Modifier.fillMaxSize().imePadding()) {
-        if (scanning) {
+        val part = if (scanning) AddPart.SCAN else if (photoVm != null && photoStep != null) AddPart.PHOTO else AddPart.LIST
+        AnimatedContent(part, transitionSpec = { NavMotion.step(forward = targetState > initialState) }, label = "food-add") { shown ->
+        if (shown == AddPart.SCAN) {
             BarcodeScanScreen(
                 active = picked == null && unknownCode == null && offer == null,
                 onBack = { scanning = false },
@@ -269,7 +276,7 @@ fun FoodAddScreen(onBack: () -> Unit, onLogged: (List<Long>) -> Unit = {}, viewM
                     }
                 },
             )
-        } else if (photoVm != null && photoStep != null) {
+        } else if (shown == AddPart.PHOTO && photoVm != null) {
             MealPhotoScreen(meal, viewModel::setMeal, onOtherPhoto = { choosePhoto = true }, onLogged = onLogged, viewModel = photoVm)
         } else FoodAddContent(
             meal, query, state, onScan = { scanning = true }, canScan = platform.canScan,
@@ -277,6 +284,7 @@ fun FoodAddScreen(onBack: () -> Unit, onLogged: (List<Long>) -> Unit = {}, viewM
             onPick = { picked = it }, onCreate = { creating = true }, onQuick = { quick = true }, onTemplate = { template = it },
             onPhoto = if (photoPicker != null) ({ choosePhoto = true }) else null,
         )
+        }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
     if (choosePhoto && photoPicker != null) PhotoSourceSheet(photoPicker, onDismiss = { choosePhoto = false })
@@ -577,11 +585,15 @@ internal fun AmountSheet(
     onAdjust: (() -> Unit)? = null,
     onCopy: (() -> Unit)? = null,
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = de.gymtracker.ui.common.rememberKeyboardAwareSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) { AmountContent(name, brand, per100, initialG, choices, confirm, onConfirm, onDelete, details, portionG, deleteLabel = deleteLabel, onOther = onOther, onForget = onForget, onAdjust = onAdjust, onCopy = onCopy) }
+    BottomSheet(
+        onDismiss, MaterialTheme.colorScheme.surfaceContainerHigh, skipPartiallyExpanded = true,
+    ) { close ->
+        fun closing(then: (() -> Unit)?) = then?.let { { close(it) } }
+        AmountContent(
+            name, brand, per100, initialG, choices, confirm, { g -> close { onConfirm(g) } }, closing(onDelete), details, portionG, deleteLabel = deleteLabel,
+            onOther = closing(onOther), onForget = closing(onForget), onAdjust = closing(onAdjust), onCopy = closing(onCopy),
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -673,11 +685,13 @@ fun AmountContent(
         )
         Button(onClick = { amount?.let(onConfirm) }, enabled = amount != null, modifier = Modifier.fillMaxWidth()) { Text(confirm) }
         details?.let { d ->
-            TextButton(onClick = { showAll = !showAll }) {
-                Text(tr("Alle Nährwerte", "All nutrition values"))
-                Icon(if (showAll) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = if (showAll) tr("einklappen", "collapse") else tr("ausklappen", "expand"))
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                TextButton(onClick = { showAll = !showAll }) {
+                    Text(tr("Alle Nährwerte", "All nutrition values"))
+                    RevealArrow(showAll, contentDescription = if (showAll) tr("einklappen", "collapse") else tr("ausklappen", "expand"))
+                }
+                Reveal(showAll) { AllNutrients(sum, d.forAmount(amount ?: 0.0)) }
             }
-            if (showAll) AllNutrients(sum, d.forAmount(amount ?: 0.0))
         }
         onForget?.let { TextButton(onClick = it) { Text(tr("Gemerkte Wahl löschen", "Delete saved choice")) } }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {

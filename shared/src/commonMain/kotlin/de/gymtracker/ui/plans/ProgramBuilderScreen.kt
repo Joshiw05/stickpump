@@ -1,5 +1,7 @@
 package de.gymtracker.ui.plans
 
+import androidx.compose.animation.animateContentSize
+import de.gymtracker.ui.common.StickMotion
 import de.gymtracker.ui.training.isCardio
 import de.gymtracker.core.program.dropIndex
 import androidx.compose.animation.core.spring
@@ -41,8 +43,6 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Tune
 import de.gymtracker.ui.common.AlertDialog
@@ -153,7 +153,7 @@ fun ProgramBuilderScreen(
             if (program.program.notes.isNotBlank()) {
                 item {
                     var open by remember { mutableStateOf(false) }
-                    Card(Modifier.fillMaxWidth().clickable { open = !open }) {
+                    Card(Modifier.fillMaxWidth().animateContentSize(StickMotion.ease(StickMotion.REVEAL_IN_MS)).clickable { open = !open }) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
                                 if (program.program.source == de.gymtracker.core.model.ProgramSource.GENERATED) tr("Warum dieser Plan", "Why this plan") else tr("Notizen", "Notes"),
@@ -205,7 +205,9 @@ fun ProgramBuilderScreen(
                 val exercises = day.exercises.sortedBy { it.plannedExercise.position }
                 val open = dayId !in collapsed
                 item(key = "day-$dayId", contentType = "day") {
+                    // Rückt beim Auf- und Zuklappen des Tages darüber mit, statt zu springen.
                     DayHeader(
+                        modifier = Modifier.animateItem(placementSpec = if (drag == null) StickMotion.ease(StickMotion.REVEAL_IN_MS) else null),
                         day = day,
                         open = open,
                         onToggle = { collapsed = if (open) collapsed + dayId else collapsed - dayId },
@@ -237,7 +239,7 @@ fun ProgramBuilderScreen(
                             if (active != null) spring() else snap(),
                         )
                         Box(
-                            Modifier.animateItem(placementSpec = if (drag == null) spring() else null)
+                            Modifier.animateItem(placementSpec = if (drag == null) StickMotion.ease(StickMotion.REVEAL_IN_MS) else null)
                                 .zIndex(if (dragged) 1f else 0f)
                                 .onSizeChanged { heights[id] = it.height }
                                 .graphicsLayer { translationY = if (active == null) 0f else if (dragged) active.lift else shift }
@@ -404,13 +406,14 @@ private fun DayHeader(
     onDelete: () -> Unit,
     weekday: String,
     onWeekday: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var menu by remember { mutableStateOf(false) }
     val count = day.exercises.size
     androidx.compose.material3.Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        modifier = modifier.fillMaxWidth().padding(top = 6.dp),
     ) {
         Row(
             Modifier.clickable(onClick = onToggle).padding(start = 14.dp, top = 4.dp, bottom = 4.dp),
@@ -424,8 +427,8 @@ private fun DayHeader(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Icon(
-                if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+            de.gymtracker.ui.common.RevealArrow(
+                open,
                 contentDescription = if (open) tr("Einklappen", "Collapse") else tr("Ausklappen", "Expand"),
             )
             Box {

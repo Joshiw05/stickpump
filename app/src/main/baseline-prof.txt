@@ -1,0 +1,6 @@
+# Android übersetzt diesen Code vorab statt erst beim Benutzen. Ohne Eintrag ruckeln Bildschirme und Übergänge nach jedem Update.
+# Von Hand geschrieben (Platzhalter), die Bibliotheken bringen ihre eigenen Profile mit.
+HSPLde/gymtracker/ui/**->**(**)**
+HSPLde/gymtracker/data/**->**(**)**
+HSPLde/gymtracker/core/**->**(**)**
+Lde/gymtracker/**;

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.Reveal
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.common.WorkoutScreenEffects
 import androidx.compose.foundation.background
@@ -388,7 +389,7 @@ private fun SuggestionLine(s: Suggestion, onApply: () -> Unit) {
             style = MaterialTheme.typography.bodySmall,
             color = color,
         )
-        if (expanded) Text(s.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Reveal(expanded) { Text(s.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
     TextButton(onClick = onApply, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
         Text(stringResource(Res.string.workout_apply_suggestion), style = MaterialTheme.typography.labelMedium)
@@ -750,16 +751,18 @@ private fun ExerciseCard(
                 onDismiss = { showPlates = false },
             )
         }
-        if (showNotes) {
+        // Notiz und Folgendes in einer Spalte: Der Abstand gehört zur Notiz und klappt mit ihr auf und zu.
+        Column {
+        Reveal(showNotes) {
             var notes by remember(ex.sessionExercise.id) { mutableStateOf(ex.sessionExercise.notes) }
             OutlinedTextField(
                 value = notes,
                 onValueChange = { notes = it; viewModel.updateExerciseNotes(ex.sessionExercise, it) },
                 label = { Text(stringResource(Res.string.exercise_notes)) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
             )
         }
-        if (ex.exercise.isCardio) {
+        if (!ex.exercise.isCardio) SetHeader() else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             var logCardio by remember(ex.sessionExercise.id) { mutableStateOf(false) }
             cardio.forEach { log -> key(log.id) { CardioCard(log, onDelete = { viewModel.deleteCardio(log) }) } }
             Button(onClick = { logCardio = true }, modifier = Modifier.fillMaxWidth()) {
@@ -772,9 +775,9 @@ private fun ExerciseCard(
                 targetMinutes = cardioTarget,
             )
         }
+        }
         // Abgehakte Sätze gibt es bei Cardio nie, die Tabelle entfällt.
         if (ex.exercise.isCardio) return@Column
-        SetHeader()
         var workingIndex = 0
         sets.forEach { set ->
             val label = when (set.setType) {

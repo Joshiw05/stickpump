@@ -1,10 +1,10 @@
 package de.gymtracker.ui.body
 
+import de.gymtracker.ui.common.RevealArrow
+import de.gymtracker.ui.common.Reveal
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.health.PhaseLoad
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.LocalAppGraph
 import de.gymtracker.core.workout.NumberInput
@@ -350,9 +350,9 @@ private fun PhaseListCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(tr("Phasen (${state.phases.size})", "Phases (${state.phases.size})"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
-            Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
+            RevealArrow(open, contentDescription = null)
         }
-        if (!open) return@AppCard
+        Reveal(open) {
         Text(tr("Zwei Phasen zum Vergleichen anhaken.", "Tick two phases to compare."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         state.phases.forEachIndexed { i, row ->
             if (i > 0) HorizontalDivider()
@@ -401,6 +401,7 @@ private fun PhaseListCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
         }
     }
 }

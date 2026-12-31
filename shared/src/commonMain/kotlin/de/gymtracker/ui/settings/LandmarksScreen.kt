@@ -65,7 +65,7 @@ fun LandmarksScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appViewMo
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = dockPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                AppCard(Modifier.fillMaxWidth(), animateSize = false) { Text(
+                AppCard(Modifier.fillMaxWidth()) { Text(
                     tr("Gewichtete Sätze pro Muskel und Woche. MV: Erhaltung, MEV: Minimum für Wachstum, MAV: oberes Ende des produktiven Bereichs, ", "Weighted sets per muscle per week. MV: maintenance, MEV: minimum for growth, MAV: upper end of the productive range, ") +
                         tr("MRV: maximal erholbar. Die Standardwerte sind grobe Näherungen und individuell sehr verschieden.", "MRV: maximum recoverable. The defaults are rough approximations and vary a lot between people."),
                     style = MaterialTheme.typography.bodySmall,
@@ -75,7 +75,7 @@ fun LandmarksScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appViewMo
             items(Muscle.entries, key = { it.name }) { m ->
                 val lm = settings.landmarks(m)
                 val custom = m in settings.landmarkOverrides
-                AppCard(Modifier.fillMaxWidth(), onClick = { editing = m }, animateSize = false) {
+                AppCard(Modifier.fillMaxWidth(), onClick = { editing = m }) {
                     Text(m.label, style = MaterialTheme.typography.titleMedium)
                     Text(
                         "MV ${fmt(lm.mv)} · MEV ${fmt(lm.mev)} · MAV ${fmt(lm.mav)} · MRV ${fmt(lm.mrv)}" + if (custom) tr(" · angepasst", " · customized") else "",

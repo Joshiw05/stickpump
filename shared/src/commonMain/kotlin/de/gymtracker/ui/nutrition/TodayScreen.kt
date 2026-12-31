@@ -1,5 +1,7 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.ui.common.RevealArrow
+import de.gymtracker.ui.common.Reveal
 import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.ui.common.dockPadding
@@ -32,7 +34,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import de.gymtracker.ui.common.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -410,8 +411,8 @@ private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Un
             if (entries.isNotEmpty()) {
                 Text("${entries.total().kcal.roundToInt().grouped()} kcal")
                 // Der Pfeil sitzt rechts, damit Titel und Untertitel aller Karten am gleichen linken Rand beginnen.
-                Icon(
-                    if (expanded) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                RevealArrow(
+                    expanded,
                     contentDescription = if (expanded) tr("Zuklappen", "Collapse") else tr("Aufklappen", "Expand"),
                     modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -424,7 +425,7 @@ private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Un
         if (copyCount > 0) TextButton(onClick = onCopy) {
             Text(tr("Vom Vortag übernehmen ($copyCount)", "Copy from the day before ($copyCount)"))
         }
-        if (expanded) Column(
+        Reveal(expanded) { Column(
             Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 12.dp),
         ) {
@@ -448,7 +449,7 @@ private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Un
                     )
                 }
             }
-        }
+        } }
     }
 }
 

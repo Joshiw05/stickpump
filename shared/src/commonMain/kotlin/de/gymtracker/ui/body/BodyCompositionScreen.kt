@@ -94,7 +94,6 @@ fun BodyCompositionCard(onOpen: () -> Unit, viewModel: BodyCompositionViewModel 
             contentDescription = tr("Körperzusammensetzung: Fettanteil ${pct(fat)}, Muskelmasse ${pct(muscle)}", "Body composition: body fat ${pct(fat)}, muscle mass ${pct(muscle)}")
         },
         onClick = onOpen,
-        animateSize = false,
     ) {
         Text(tr("Körperzusammensetzung", "Body composition"), style = MaterialTheme.typography.titleMedium)
         Text(

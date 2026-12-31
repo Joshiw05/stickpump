@@ -49,7 +49,7 @@ fun StepsGoalCard(service: String, modifier: Modifier = Modifier, viewModel: Ste
         viewModel.set(next)
         text = next.toString()
     }
-    AppCard(modifier.fillMaxWidth(), animateSize = false) {
+    AppCard(modifier.fillMaxWidth()) {
         Text(tr("Tagesziel Schritte", "Daily step goal"), style = MaterialTheme.typography.titleMedium)
         Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             IconButton(onClick = { change(-Steps.GOAL_STEP) }) { Icon(Icons.Filled.Remove, tr("Ziel senken", "Lower goal")) }

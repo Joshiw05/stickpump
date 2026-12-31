@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.zoomContainer
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.clickable
@@ -45,7 +46,7 @@ import kotlinx.datetime.toLocalDateTime
 /** Kompakte Verlaufs-Kachel fürs Dashboard: Anzahl und letztes Training, Tippen öffnet die Verlaufsseite. */
 @Composable
 fun HistoryTile(history: List<HistoryItem>, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    Card(Modifier.fillMaxWidth().zoomContainer(ZOOM_HISTORY).clickable(onClick = onClick)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 val last = history.firstOrNull()

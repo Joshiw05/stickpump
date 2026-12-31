@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.ui.common.StickMotion
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -52,7 +53,7 @@ private val VerifyStep.label: String
  */
 @Composable
 fun UpdateVerifyPanel(state: VerifyState) {
-    AppCard(Modifier.fillMaxWidth().animateContentSize()) {
+    AppCard(Modifier.fillMaxWidth()) {
         Text(
             when {
                 state.failed != null -> tr("Prüfung fehlgeschlagen, nichts wird installiert", "Check failed, nothing will be installed")
@@ -104,7 +105,7 @@ private fun VerifyRow(s: StepState) {
                 StepStatus.PENDING -> Box(Modifier.size(8.dp))
             }
         }
-        Column(Modifier.weight(1f).animateContentSize()) {
+        Column(Modifier.weight(1f).animateContentSize(StickMotion.ease(StickMotion.REVEAL_IN_MS))) {
             Text(s.step.label, style = MaterialTheme.typography.bodyMedium, color = if (s.status == StepStatus.PENDING) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
             if (s.detail.isNotBlank() && s.status != StepStatus.RUNNING) {
                 Text(s.detail, style = MaterialTheme.typography.bodySmall, color = tint)

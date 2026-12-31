@@ -1,5 +1,6 @@
 package de.gymtracker.ui.nav
 
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.spring
@@ -8,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import de.gymtracker.ui.common.StickMotion
 
 /**
@@ -42,12 +44,15 @@ internal object NavMotion {
             fadeOut(StickMotion.ease(StickMotion.SCREEN_OUT_MS))
 
     /** Dashboard-Kachel <-> Ziel-Screen: die Bewegung kommt vom Kachel-Zoom, die Screens blenden nur über. */
-    private val zoomTargets = setOf(TopLevelDestination.CALENDAR.route, "body")
+    private val zoomTargets = setOf(TopLevelDestination.CALENDAR.route, "body", "body/composition", "today/steps", "today/history")
     private fun isZoom(a: String?, b: String?) =
         (a == TopLevelDestination.TODAY.route && b in zoomTargets) || (b == TopLevelDestination.TODAY.route && a in zoomTargets)
 
     private fun zoomIn(): EnterTransition = fadeIn(StickMotion.ease(StickMotion.SCREEN_IN_MS))
     private fun zoomOut(): ExitTransition = fadeOut(StickMotion.ease(StickMotion.SCREEN_OUT_MS))
+
+    /** Schritte innerhalb eines Bildschirms (Einrichtung, Scan, Foto): dieselbe Bewegung wie zwischen Bildschirmen. */
+    fun step(forward: Boolean): ContentTransform = axis(forward) togetherWith axisOut(forward)
 
     private fun enter(tabs: List<String>, from: String?, to: String?, forward: Boolean): EnterTransition =
         if (isZoom(from, to)) zoomIn() else tabSide(tabs, from, to)?.let(::tabIn) ?: axis(forward)

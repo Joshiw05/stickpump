@@ -2,6 +2,7 @@
 
 package de.gymtracker.ui.onboarding
 
+import de.gymtracker.ui.nav.NavMotion
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.LocalAppGraph
 import de.gymtracker.ui.PlatformUi
@@ -13,10 +14,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,7 +46,6 @@ import androidx.compose.material3.MaterialTheme
 import de.gymtracker.ui.common.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import de.gymtracker.ui.common.StickMotion
 import de.gymtracker.ui.common.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -118,11 +114,7 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = ap
             AnimatedContent(
                 targetState = page,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                transitionSpec = {
-                    val dir = if (forward) 1 else -1
-                    (slideInHorizontally(StickMotion.ease(StickMotion.SCREEN_IN_MS)) { it * dir / 3 } + fadeIn(StickMotion.ease(StickMotion.SCREEN_IN_MS))) togetherWith
-                        (slideOutHorizontally(StickMotion.ease(StickMotion.SCREEN_OUT_MS)) { -it * dir / 3 } + fadeOut(StickMotion.ease(StickMotion.SCREEN_OUT_MS)))
-                },
+                transitionSpec = { NavMotion.step(forward = forward) },
                 label = "onboarding-page",
             ) { p ->
                 Column(

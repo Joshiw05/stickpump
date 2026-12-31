@@ -54,7 +54,6 @@ fun InsightCard(
     AppCard(
         modifier = modifier.then(zoom).semantics(mergeDescendants = true) { contentDescription = description },
         onClick = onClick,
-        animateSize = false,
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium)
         Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -76,6 +75,8 @@ private val CHART_HEIGHT = 108.dp
 /** Schlüssel für den Kachel-Zoom: gleicher Wert auf Kachel und Ziel-Screen (siehe AppNav). */
 const val ZOOM_TRAININGS = "zoom-trainings"
 const val ZOOM_WEIGHT = "zoom-weight"
+const val ZOOM_STEPS = "zoom-steps"
+const val ZOOM_HISTORY = "zoom-history"
 
 /** Linie mit hohlen Punkten. Ohne Verlauf (weniger als 2 Werte) nur eine gestrichelte Grundlinie. */
 @Composable

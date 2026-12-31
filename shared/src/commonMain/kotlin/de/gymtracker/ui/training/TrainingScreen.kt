@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.zoomContainer
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.clickable
@@ -220,7 +221,7 @@ fun TrainingScreen(
             StepsCard(
                 state = stepsState, today = today, service = platform.healthService,
                 onAllow = { dashboard.stepsPermission?.let { stepsLauncher(setOf(it)) } },
-                onOpen = onOpenSteps,
+                onOpen = onOpenSteps, modifier = Modifier.zoomContainer(ZOOM_STEPS),
             )
         }
         item {
