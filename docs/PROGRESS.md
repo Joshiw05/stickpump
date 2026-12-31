@@ -1252,6 +1252,18 @@ Eigene Durchsicht des Codes, Einzelheiten im CHANGELOG.
 - Übungsübersicht: Kacheltext immer drei Zeilen.
 - Offen: auf dem Gerät bestätigen.
 
+## 6.2.0 (2026-12-31)
+Erledigt:
+- `core/catalog/ExerciseTypes`: Tabelle der Übungstypen, aus 527 Gruppen werden rund 290 Typen. `Grip` und `VariantId` für Griffweite, Griffhaltung und Griff.
+- `core/machines/GripMotions`: Animation passend zum Griff (Vorderansicht bei Latzug, Klimmzug, Drücken, Curl, Liegestütz; Draufsicht beim Kabelrudern).
+- Auswahlblatt mit Ausführung, Gerät und Griff. Griffvarianten werden erst beim Übernehmen als eigene Übung angelegt (`externalId` `variant:<Quelle>#…`).
+
+Entscheidungen:
+- Keine Übung wird gelöscht. Reine Doppelungen werden nur einmal gezeigt; benutzte und eigene Übungen bleiben immer erreichbar.
+- Griffe nur, wo die Hände wirklich wählen können (keine bei Beinpresse, Butterfly oder Hebelgeräten mit festem Griff).
+
+Offen: Prüfung aller Animationen (Laufen, Wadenheben).
+
 ## 6.1.2 (2026-12-31)
 - Erledigt: Übungssuche wortweise (`core/catalog/ExerciseSearch`), deutsche und englische Namen in beiden App-Sprachen.
 - Offen: Doppelungen und "eine Hauptübung je Bewegung" warten auf die Prüfung der Liste durch den Nutzer.

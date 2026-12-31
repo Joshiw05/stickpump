@@ -84,6 +84,10 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercise WHERE externalId IN (:externalIds)")
     suspend fun getByExternalIds(externalIds: List<String>): List<ExerciseEntity>
 
+    /** Übungen, die in einem Plan oder Training stehen. */
+    @Query("SELECT exerciseId FROM planned_exercise UNION SELECT exerciseId FROM session_exercise")
+    fun observeUsedIds(): Flow<List<Long>>
+
     @Query("SELECT * FROM exercise WHERE externalId = :externalId")
     suspend fun getByExternalId(externalId: String): ExerciseEntity?
 

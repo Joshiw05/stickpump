@@ -309,33 +309,37 @@ class ExerciseSeederTest {
             it.launch { vm.groups.collect {} }
         }
         val groups = vm.groups.first { it.isNotEmpty() }
-        val dump = groups.filter { it.machineChoices.isNotEmpty() }.joinToString("\n") { g ->
-            "## ${g.name}\n" + g.machineChoices.joinToString("\n") { c -> "  ${c.title} [${c.generic?.item?.exercise?.name ?: "neu"}] <- " + c.brands.joinToString(" | ") { it.label } }
-        }
-        System.getenv("DUMP_DIR")?.let { java.io.File(it, "machine_choices.txt").writeText(dump) }
-        // Antippen darf bei keiner Gruppe abstürzen (2.3.0: single() bei mehreren Ausführungen).
-        groups.forEach { vm.directPick(it) }
-        assertEquals(null, vm.directPick(groups.single { it.key == "machine:fly" }), "mehrere Ausführungen: Auswahlblatt")
+        // Antippen darf bei keinem Typ abstürzen.
+        groups.forEach { vm.directPick(it); it.preselected }
+        // Jeder Typ steht genau einmal da.
+        assertEquals(emptyMap(), groups.groupingBy { it.name.lowercase() }.eachCount().filterValues { it > 1 })
+        fun fly(l: List<de.gymtracker.ui.exercises.ExerciseGroup>) = l.single { it.key == "butterfly" }
+        assertEquals(null, vm.directPick(fly(groups)), "mehrere Ausführungen: Auswahlblatt")
         assertEquals(null, vm.directPick(groups.single { it.key == "machine:ab_swing" }), "nur Herstellergerät: Auswahlblatt mit neutraler Ausführung")
-        val fly = groups.single { it.key == "machine:fly" }
-        assertEquals(2, fly.machineChoices.size, dump)
-        val straight = fly.machineChoices.single { it.generic != null }
-        assertEquals(2, straight.brands.size)
-        val bent = fly.machineChoices.single { it.generic == null }
-        assertEquals("Butterfly (Arme angewinkelt, mit Polstern)", bent.title)
-        assertEquals(1, bent.brands.size)
+        assertEquals(5, fly(groups).devices)
+        val bent = fly(groups).options.single { it.label == "Arme angewinkelt, mit Polstern" }
+        assertTrue(bent.create != null)
         // Neutrale Ausführung wird einmal angelegt und danach wiederverwendet.
-        val createdD = kotlinx.coroutines.CompletableDeferred<Long>()
-        vm.pickNeutral(bent) { createdD.complete(it) }
-        val created = createdD.await()
-        val again = vm.groups.first { l -> l.single { it.key == "machine:fly" }.machineChoices.all { it.generic != null } }
-        val merged = again.single { it.key == "machine:fly" }
-        assertEquals(2, merged.machineChoices.size)
-        assertEquals(created, merged.machineChoices.single { it.motion == "fly_bent" }.generic!!.item.exercise.id)
-        assertEquals("fly", de.gymtracker.data.machines.MachineCatalog(context).motionFor(merged.machineChoices.single { it.motion == "fly_bent" }.generic!!.item.exercise).id)
-        val second = kotlinx.coroutines.CompletableDeferred<Long>()
-        vm.pickNeutral(bent) { second.complete(it) }
-        assertEquals(created, second.await())
+        suspend fun pick(g: de.gymtracker.ui.exercises.ExerciseGroup, o: de.gymtracker.ui.exercises.ExerciseOption, grip: de.gymtracker.core.catalog.Grip) =
+            kotlinx.coroutines.CompletableDeferred<Long>().also { d -> vm.pick(g, o, grip) { d.complete(it) } }.await()
+        val none = de.gymtracker.core.catalog.Grip.NONE
+        val created = pick(fly(groups), bent, none)
+        val merged = fly(vm.groups.first { l -> fly(l).options.none { it.label == bent.label && it.create != null } })
+        assertEquals(created, merged.options.single { it.label == bent.label }.preview.exercise.id)
+        assertEquals("fly", de.gymtracker.data.machines.MachineCatalog(context).motionFor(merged.options.single { it.label == bent.label }.preview.exercise).id)
+        assertEquals(created, pick(fly(groups), bent, none))
+
+        // Griff an einem Gerät: neue Übung unter demselben Gerät, beim zweiten Mal dieselbe.
+        val lat = groups.single { it.key == "lat_pulldown" }
+        val station = lat.options.single { "4116" in it.title }
+        val grip = de.gymtracker.core.catalog.Grip(de.gymtracker.core.catalog.GripWidth.WIDE, null, de.gymtracker.core.catalog.GripHandle.MAG)
+        val mag = pick(lat, station, grip)
+        assertEquals(mag, pick(lat, station, grip))
+        val after = vm.groups.first { l -> l.single { it.key == "lat_pulldown" }.options.single { it.key == station.key }.members.size == 2 }.single { it.key == "lat_pulldown" }
+        assertEquals(lat.options.size, after.options.size)
+        assertEquals(grip, after.options.single { it.key == station.key }.members.single { it.second.exercise.id == mag }.first)
+        // Beinpresse: keine Griffauswahl.
+        assertTrue(groups.single { it.key == "machine:leg_press" }.options.all { it.axes.isEmpty })
         job.coroutineContext[kotlinx.coroutines.Job]?.cancel()
     }
 

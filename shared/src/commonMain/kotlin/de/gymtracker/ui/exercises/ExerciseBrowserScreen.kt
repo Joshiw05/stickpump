@@ -51,6 +51,8 @@ import de.gymtracker.core.model.Muscle
 import de.gymtracker.data.repo.ExerciseRepository
 import de.gymtracker.ui.common.ExerciseDemo
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -78,18 +80,19 @@ internal val MUSCLE_PREVIEW: Map<Muscle, Pair<String, Equipment>> = mapOf(
     Muscle.CALVES to ("Standing Calf Raises" to Equipment.MACHINE),
 )
 
-class ExerciseBrowserViewModel(repo: ExerciseRepository) : ViewModel() {
+class ExerciseBrowserViewModel(repo: ExerciseRepository, catalog: de.gymtracker.data.machines.MachineCatalog) : ViewModel() {
     val cardioCount: StateFlow<Int> = repo.search("", emptySet(), null)
-        .map { list -> list.count { it.exercise.category == ExerciseCategory.CARDIO } }
+        .map { list -> list.filter { it.exercise.category == ExerciseCategory.CARDIO }.distinctBy { catalog.placeOf(it).typeKey }.size }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
-    /** Anzahl Kraftübungen (inkl. eigener) je primärem Muskel. */
+    /** Anzahl Übungstypen (inkl. eigener Kraftübungen) je primärem Muskel, wie in der Liste dahinter. */
     val counts: StateFlow<Map<Muscle, Int>> = repo.search("", emptySet(), null)
         .map { list ->
             list.filter { it.exercise.category == ExerciseCategory.STRENGTH || (it.exercise.isCustom && it.exercise.category != ExerciseCategory.CARDIO) }
-                .flatMap { it.primary.distinct() }
-                .groupingBy { it }.eachCount()
+                .flatMap { e -> catalog.placeOf(e).typeKey.let { type -> e.primary.map { it to type } } }
+                .distinct().groupingBy { it.first }.eachCount()
         }
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 }
 

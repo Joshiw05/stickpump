@@ -1,5 +1,6 @@
 package de.gymtracker.data.repo
 
+import de.gymtracker.core.catalog.VariantId
 import de.gymtracker.core.gym.GymLoadSpec
 import de.gymtracker.core.model.SetType
 import de.gymtracker.core.progression.GymLoadGrid
@@ -32,7 +33,9 @@ class ProgressionService(
         val exercise = db.exerciseDao().getWithMuscles(exerciseId)?.exercise ?: return null
         val gymDao = db.gymProfileDao()
         val gym = gymProfileId?.let { gymDao.get(it)?.profile } ?: gymDao.getDefault()
-        val stack = gym?.let { gymDao.stackFor(it.id, exerciseId) }
+        // Eine Griffvariante läuft am selben Gerät: ohne eigenen Stapel gilt der ihrer Vorlage.
+        val source = exercise.externalId?.takeIf { VariantId.grip(it) != null }?.let { db.exerciseDao().getByExternalId(VariantId.source(it)) }
+        val stack = gym?.let { g -> gymDao.stackFor(g.id, exerciseId) ?: source?.let { gymDao.stackFor(g.id, it.id) } }
         val spec = gym?.loadSpec() ?: GymLoadSpec()
         return LoadContext(GymLoadGrid(exercise.equipment, spec, stack?.spec()), spec)
     }

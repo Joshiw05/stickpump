@@ -23,6 +23,9 @@ class ExerciseRepository(
 
     suspend fun getByExternalId(externalId: String): ExerciseEntity? = dao.getByExternalId(externalId)
 
+    /** Übungen, die in einem Plan oder Training stehen. */
+    fun observeUsedIds(): Flow<Set<Long>> = dao.observeUsedIds().map { it.toSet() }
+
     suspend fun activeStrength(): List<ExerciseWithMuscles> = dao.activeStrength()
 
     companion object {

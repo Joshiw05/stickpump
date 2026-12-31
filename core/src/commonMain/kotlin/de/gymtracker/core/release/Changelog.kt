@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.2.0", listOf(
+            tr("Jeder Übungstyp steht nur noch einmal in der Liste; Hanteln, Geräte und Ausführungen stehen darunter", "Every exercise type is listed only once, with its weights, machines and variations beneath it"),
+            tr("Griffweite, Griffhaltung und Griff wählbar, wo es sinnvoll ist, mit eigenem Verlauf und passender Animation", "Choose grip width, hand position and handle where it makes sense, with separate history and matching animation"),
+        )),
         ReleaseNote("6.1.2", listOf(
             tr("Die Übungssuche findet Wörter in beliebiger Reihenfolge, auch Gerätenamen wie \"Butterfly Reverse\".", "Exercise search matches words in any order, including machine names such as \"Butterfly Reverse\"."),
             tr("Deutsche und englische Namen treffen in beiden App-Sprachen.", "German and English names match in both app languages."),
