@@ -38,6 +38,18 @@ class ExerciseTypesTest {
         assertEquals("Kurzhantel · Enger Griff", place("Drücken mit Kurzhanteln – enger Griff", Equipment.DUMBBELL).option)
     }
 
+    @Test fun similarExercisesShareTheirTypeButLookalikesDoNot() {
+        assertEquals("spider_curl", place("Curl mit Kurzhanteln bäuchlings auf der Schrägbank", Equipment.DUMBBELL).typeKey)
+        assertEquals("incline_curl", place("Schrägbank-Curl für den inneren Bizeps", Equipment.DUMBBELL).typeKey)
+        assertEquals("rear_delt_row", place("Rudern hintere Schulter am Kabelzug mit Seil", Equipment.CABLE).typeKey)
+        assertEquals("tbar", place("T-Bar-Rudern mit Griff", Equipment.BARBELL).typeKey)
+        assertEquals("tbar", place("Gym80 · T-Bar-Rudern (4018)", Equipment.MACHINE, "tbar").typeKey)
+        assertEquals("leg_pull_in" to "Sitzend", place("Beinanziehen sitzend auf flacher Bank", Equipment.BODYWEIGHT).let { it.typeKey to it.option })
+        // Klingen ähnlich, trainieren aber Bauch statt Gesäß und Latissimus statt Trizeps.
+        assertEquals("reverse_crunch", place("Beckenheben mit gebeugten Knien", Equipment.BODYWEIGHT).typeKey)
+        assertEquals("straight_arm_pulldown", place("Gestrecktes Latziehen auf der Schrägbank", Equipment.CABLE).typeKey)
+    }
+
     @Test fun ownExercisesFindTheirType() {
         assertEquals("rear_delt" to "", place("Reverse Butterfly", Equipment.MACHINE, "rear_delt", seed = false).let { it.typeKey to it.option })
         assertEquals("curl" to "Kurzhantel · Einarmig", place("Bizepscurl – Einarmig", Equipment.DUMBBELL, seed = false).let { it.typeKey to it.option })

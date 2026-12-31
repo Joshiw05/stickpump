@@ -71,7 +71,7 @@ object ExerciseTypes {
         // Rücken
         type("lat_pulldown", "Latzug", "Lat pulldown", "machine|pulldown", "cable|Latziehen", "cable|Latziehen am Kabelzug", "cable|Latziehen zur Brust", "cable|Latziehen zum Nacken|Zum Nacken",
             "cable|Latziehen mit vollem Bewegungsumfang")
-        type("straight_arm_pulldown", "Gestrecktes Latziehen", "Straight-arm pulldown", "cable|Gestrecktes Latziehen")
+        type("straight_arm_pulldown", "Gestrecktes Latziehen", "Straight-arm pulldown", "cable|Gestrecktes Latziehen", "cable|Gestrecktes Latziehen auf der Schrägbank|Schrägbank")
         type("pullup", "Klimmzug", "Pull-up", "body|Klimmzug", "body|Klimmzüge", "free|Klimmzug", "free|Klimmzug im Wechselgriff|Wechselgriff", "free|Klimmzug mit Bandunterstützung|Bandunterstützung",
             "free|Klimmzug von Seite zu Seite|Seite zu Seite", "body|Klimmzug zum Nacken|Zum Nacken", "free|Gironda-Brustbein-Klimmzüge|Zum Brustbein (Gironda)", "machine|assist|Maschine mit Unterstützung")
         type("cable_row", "Rudern am Kabelzug", "Seated cable row", "cable|Rudern sitzend am Kabelzug", "cable|Rudern am Kabelzug erhöht|Erhöht", "cable|Shotgun-Rudern|Shotgun")
@@ -79,6 +79,8 @@ object ExerciseTypes {
         type("bent_row", "Vorgebeugtes Rudern", "Bent-over row", "free|Vorgebeugtes Rudern", "free|Rudern", "smith|Vorgebeugtes Rudern an der Multipresse|Multipresse", "free|Rudern mit langer Stange|Lange Stange")
         type("bench_row", "Rudern auf der Schrägbank", "Incline bench row", "free|Rudern auf der Schrägbank")
         type("inverted_row", "Umgekehrtes Rudern", "Inverted row", "free|Umgekehrtes Rudern", "free|Umgekehrtes Rudern mit Schlingen|Schlingen", "free|Rudern am Schlingentrainer|Schlingentrainer", "free|Rudern mit Körpergewicht")
+        type("rear_delt_row", "Rudern für hintere Schulter", "Rear delt row", "free|Rudern für hintere Schulter", "cable|Rudern hintere Schulter am Kabelzug|Kabelzug")
+        type("tbar", "T-Bar-Rudern", "T-bar row", "machine|tbar", "free|T-Bar-Rudern mit Griff")
         type("shrug", "Schulterheben (Shrugs)", "Shrugs", "free|Schulterheben", "free|Schulterheben hinter dem Rücken|Hinter dem Rücken", "smith|Schulterheben hinter dem Rücken an der Multipresse|Multipresse · Hinter dem Rücken",
             "cable|Schulterheben am Kabelzug|Kabelzug")
         type("back_extension", "Rückenstrecker auf der Bank", "Back extension bench", "free|Rückenstrecker", "free|Rückenstrecker mit Gewichtsball|Gewichtsball", "body|Rückenstrecker ohne Hyperextension-Bank|Ohne Bank")
@@ -105,7 +107,8 @@ object ExerciseTypes {
         type("rear_delt", "Reverse Butterfly", "Reverse pec fly", "machine|rear_delt", "cable|Fliegende hintere Schulter am Kabelzug|Kabelzug")
         type("reverse_flyes", "Reverse Fliegende", "Reverse fly", "free|Reverse Fliegende", "free|Reverse Fliegende mit Außenrotation|Mit Außenrotation", "free|Reverse Fliegende am Schlitten|Schlitten", "free|Fliegende für den Rücken",
             "free|Hintere Schulter Heben sitzend vorgebeugt|Sitzend vorgebeugt", "free|Hintere Schulter heben liegend|Liegend", "free|Seitheben hintere Schulter liegend|Liegend",
-            "free|Vorgebeugtes Seitheben hintere Schulter , Kopf auf Bank|Kopf auf der Bank")
+            "free|Vorgebeugtes Seitheben hintere Schulter , Kopf auf Bank|Kopf auf der Bank", "cable|Vorgebeugtes Seitheben am unteren Kabelzug|Kabelzug")
+        type("linear_jammer", "Linear Jammer", "Linear jammer", "free|Linear Jammer", "free|Landmine Linear Jammer|Mit Griff und Kniebeuge")
         type("upright_row", "Aufrechtes Rudern", "Upright row", "free|Aufrechtes Rudern", "cable|Aufrechtes Rudern am Kabelzug|Kabelzug")
         type("external_rotation", "Außenrotation", "External rotation", "free|Außenrotation", "cable|Außenrotation am Kabelzug|Kabelzug")
         type("internal_rotation", "Innenrotation", "Internal rotation", "free|Innenrotation", "cable|Innenrotation am Kabelzug|Kabelzug")
@@ -113,7 +116,9 @@ object ExerciseTypes {
         type("curl", "Bizepscurl", "Biceps curl", "free|Bizepscurl", "free|Bizepscurl sitzend|Sitzend")
         type("cable_curl", "Bizepscurl am Kabelzug", "Cable curl", "cable|Bizepscurl am Kabelzug", "cable|Curls am hohen Kabelzug|Hoher Zug")
         type("lying_cable_curl", "Bizepscurl liegend am Kabelzug", "Lying cable curl", "cable|Bizepscurl liegend am Kabelzug")
-        type("incline_curl", "Schrägbank-Bizepscurl", "Incline curl", "free|Schrägbank-Bizepscurl")
+        type("incline_curl", "Schrägbank-Bizepscurl", "Incline curl", "free|Schrägbank-Bizepscurl", "free|Schrägbank-Curl für den inneren Bizeps|Innerer Bizeps")
+        // Brust an der Bank, im Gegensatz zum Schrägbank-Bizepscurl mit dem Rücken an der Bank.
+        type("spider_curl", "Spider Curl", "Spider curl", "free|Spider Curl", "free|Curl bäuchlings auf der Schrägbank", "free|Curl liegend an der Schrägbank", "free|Bizepscurl über Schrägbank|Stehend")
         type("hammer_curl", "Hammercurl", "Hammer curl", "free|Hammercurl", "free|Hammercurl quer vor dem Körper|Quer vor dem Körper", "cable|Hammercurl am Kabelzug|Kabelzug", "free|Schrägbank-Hammercurls|Schrägbank")
         type("concentration_curl", "Konzentrationscurl", "Concentration curl", "free|Konzentrationscurl", "free|Konzentrationscurl sitzend|Sitzend")
         type("reverse_curl", "Reverse Curl", "Reverse curl", "free|Reverse Curl", "cable|Reverse Curl am Kabelzug|Kabelzug")
@@ -160,7 +165,8 @@ object ExerciseTypes {
         type("crunch", "Crunch", "Crunch", "body|Crunch", "body|Crunches", "free|Crunch", "free|Crunch auf dem Gymnastikball|Gymnastikball", "body|Negativ-Crunch|Negativ")
         type("cable_crunch", "Crunch am Kabelzug", "Cable crunch", "cable|Crunch am Kabelzug", "cable|Crunch sitzend am Kabelzug|Sitzend")
         type("oblique_crunch", "Seitliche Crunches", "Oblique crunches", "body|Seitliche Crunches", "body|Negativ-Crunch für die schrägen Bauchmuskeln|Negativ")
-        type("reverse_crunch", "Reverse Crunch", "Reverse crunch", "body|Reverse Crunch", "body|Negativ-Reverse-Crunch|Negativ", "cable|Reverse Crunch am Kabelzug|Kabelzug", "free|Reverse Crunch am Schlingentrainer|Schlingentrainer")
+        type("reverse_crunch", "Reverse Crunch", "Reverse crunch", "body|Reverse Crunch", "body|Negativ-Reverse-Crunch|Negativ", "body|Beckenheben mit gebeugten Knien|Beckenheben", "cable|Reverse Crunch am Kabelzug|Kabelzug", "free|Reverse Crunch am Schlingentrainer|Schlingentrainer")
+        type("leg_pull_in", "Beine anziehen", "Leg pull-in", "body|Beine anziehen", "body|Beine anziehen auf flacher Bank|Auf der Bank", "body|Beinanziehen sitzend|Sitzend", "body|Beinanziehen sitzend auf flacher Bank|Sitzend")
         type("situp", "Sit-up", "Sit-up", "body|Sit-up", "free|Sit-up")
         type("rollout", "Ab-Rollout", "Ab rollout", "free|Ab-Rollout", "free|Langhantel-Rollout von der Bank|Von der Bank", "free|Bauchroller|Bauchroller")
         type("russian_twist", "Russian Twist", "Russian twist", "body|Russian Twist", "cable|Russian Twist am Kabelzug|Kabelzug")
@@ -344,5 +350,6 @@ object ExerciseTypes {
         "bauchroller" to "Ab roller", "mit kniehub" to "Knee raise", "von der bank" to "From a bench", "auf den knien" to "On knees", "am boden" to "On the floor", "hohe box" to "High box", "mit rotation" to "With rotation",
         "offene handfläche" to "Open palm", "lange stange" to "Long bar", "schlingen" to "Straps", "gestreckte beine" to "Straight legs", "hängende stange" to "Suspended bar", "plate movers" to "Plate movers",
         "zum brustbein (gironda)" to "To the sternum (Gironda)", "auf kurzhantel" to "On dumbbells", "füße auf dem gymnastikball" to "Feet on exercise ball", "speed-band" to "Speed band",
+        "innerer bizeps" to "Inner biceps", "mit griff und kniebeuge" to "With handle and squat", "beckenheben" to "Hip raise", "auf der bank" to "On a bench",
     )
 }

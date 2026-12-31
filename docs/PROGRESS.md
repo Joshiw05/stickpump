@@ -1254,7 +1254,7 @@ Eigene Durchsicht des Codes, Einzelheiten im CHANGELOG.
 
 ## 6.2.0 (2026-12-31)
 Erledigt:
-- `core/catalog/ExerciseTypes`: Tabelle der Übungstypen, aus 527 Gruppen werden rund 290 Typen. `Grip` und `VariantId` für Griffweite, Griffhaltung und Griff.
+- `core/catalog/ExerciseTypes`: Tabelle der Übungstypen, aus 469 Krafteinträgen werden 279 Typen. `Grip` und `VariantId` für Griffweite, Griffhaltung und Griff.
 - `core/machines/GripMotions`: Animation passend zum Griff (Vorderansicht bei Latzug, Klimmzug, Drücken, Curl, Liegestütz; Draufsicht beim Kabelrudern).
 - Auswahlblatt mit Ausführung, Gerät und Griff. Griffvarianten werden erst beim Übernehmen als eigene Übung angelegt (`externalId` `variant:<Quelle>#…`).
 

@@ -12,6 +12,7 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - Griff wählbar, wo es sinnvoll ist: Griffweite, Griffhaltung und Griff (z. B. MAG-Griff, breite Stange, Parallelgriff). Immer freiwillig; jede Kombination hat eigene Gewichte und einen eigenen Verlauf.
 - Die Animation zeigt den gewählten Griff.
 - Muskelkacheln zählen Übungstypen statt einzelner Geräte.
+- Zwei irreführende Namen berichtigt: „Trizepsdrücken am Kabel auf Schrägbank“ ist „Gestrecktes Latziehen auf der Schrägbank“, „Beinheben“ ist „Beinheben nach hinten stehend“.
 - Pläne, Verlauf und eigene Übungen bleiben erhalten.
 
 ## 6.1.2 Beta (2026-12-31)
