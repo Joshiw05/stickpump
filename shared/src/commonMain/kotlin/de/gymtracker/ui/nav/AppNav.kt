@@ -258,7 +258,7 @@ fun AppNav() {
                     de.gymtracker.ui.calendar.CalendarScreen(onBack = { navController.popBackStack() }, onOpenSession = { navController.navigate("today/session/$it") })
                 }
             }
-            composable(TopLevelDestination.PROGRESS.route) { de.gymtracker.ui.progress.ProgressScreen() }
+            composable(TopLevelDestination.PROGRESS.route) { de.gymtracker.ui.progress.ProgressScreen(onOpenBody = { navController.navigate("body") }) }
             composable(TopLevelDestination.TODAY.route) {
                 CompositionLocalProvider(LocalZoomVisibilityScope provides this) {
                     TrainingScreen(

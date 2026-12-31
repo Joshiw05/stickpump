@@ -23,12 +23,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import de.gymtracker.ui.common.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ScrollableTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,6 +39,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import de.gymtracker.ui.common.AppCard
+import de.gymtracker.ui.theme.appColors
 import de.gymtracker.ui.common.appViewModel
 import de.gymtracker.core.model.BodyRegion
 import de.gymtracker.core.model.Muscle
@@ -72,7 +73,7 @@ private val TABS = listOf(tr("Übersicht", "Overview"), tr("Volumen", "Volume"),
 private fun Instant.localDate() = toLocalDateTime(TimeZone.currentSystemDefault()).date
 
 @Composable
-fun ProgressScreen(viewModel: ProgressViewModel = appViewModel()) {
+fun ProgressScreen(viewModel: ProgressViewModel = appViewModel(), onOpenBody: () -> Unit = {}) {
     val secondaryWeight = LocalAppSettings.current.secondaryWeight
     // Läuft bei jedem Öffnen der Seite und wenn sich die Gewichtung der Nebenmuskeln ändert.
     LaunchedEffect(secondaryWeight) { viewModel.refresh() }
@@ -92,25 +93,22 @@ fun ProgressScreen(viewModel: ProgressViewModel = appViewModel()) {
         }
     }
     Column(Modifier.fillMaxSize()) {
-        ScrollableTabRow(selectedTabIndex = pager.currentPage, edgePadding = 8.dp) {
-            TABS.forEachIndexed { i, t ->
-                Tab(
-                    selected = pager.currentPage == i,
-                    onClick = { scope.launch { pager.animateScrollToPage(i) } },
-                    text = { Text(t) },
-                )
-            }
-        }
+        de.gymtracker.ui.common.SegmentedRow(
+            TABS,
+            pager.currentPage,
+            { scope.launch { pager.animateScrollToPage(it) } },
+            Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+        )
         androidx.compose.foundation.pager.HorizontalPager(
             state = pager,
             modifier = Modifier.fillMaxSize(),
             beyondViewportPageCount = 1,
         ) { page ->
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).aboveDock().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).aboveDock().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when (page) {
                     0 -> OverviewTab(viewModel)
                     1 -> VolumeTab(viewModel)
-                    2 -> RecoveryTab(viewModel)
+                    2 -> RecoveryTab(viewModel, onOpenBody)
                     else -> RecordsTab(viewModel)
                 }
             }
@@ -145,30 +143,33 @@ private fun OverviewTab(vm: ProgressViewModel) {
     val previous = weekly.getOrNull(weekly.lastIndex - 1)
     val streak = de.gymtracker.core.stats.Summaries.weekStreak(weekly)
 
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(tr("Diese Woche", "This week"), style = MaterialTheme.typography.titleMedium)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Stat(tr("Trainings", "Workouts"), current.sessions.toString(), previous?.let { delta(current.sessions.toDouble() - it.sessions, "") })
-                Stat(tr("Sätze", "Sets"), current.workingSets.toString(), previous?.let { delta(current.workingSets.toDouble() - it.workingSets, "") })
-                Stat(tr("Volumen", "Volume"), unit.formatTonnage(current.tonnageKg), previous?.let { tonnageDelta(current.tonnageKg - it.tonnageKg, unit) })
-                Stat(tr("Dauer", "Duration"), TimeFormat.duration(current.durationSeconds).let { it }, null)
-            }
-            Text(
-                if (streak > 0) tr("Serie: $streak Wochen in Folge mit Training", "Streak: $streak weeks in a row with training") else tr("Noch keine Wochenserie", "No weekly streak yet"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Stat(tr("Trainings", "Workouts"), current.sessions.toString(), previous?.let { delta(current.sessions.toDouble() - it.sessions, "") }, Modifier.weight(1f))
+        Stat(tr("Sätze", "Sets"), current.workingSets.toString(), previous?.let { delta(current.workingSets.toDouble() - it.workingSets, "") }, Modifier.weight(1f))
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Stat(tr("Volumen", "Volume"), unit.formatTonnage(current.tonnageKg), previous?.let { tonnageDelta(current.tonnageKg - it.tonnageKg, unit) }, Modifier.weight(1f))
+        Stat(tr("Dauer", "Duration"), weekDuration(current.durationSeconds), null, Modifier.weight(1f))
+    }
+    AppCard(Modifier.fillMaxWidth()) {
+        Text(
+            if (streak > 0) tr("Serie: $streak Wochen in Folge mit Training", "Streak: $streak weeks in a row with training") else tr("Noch keine Wochenserie", "No weekly streak yet"),
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(tr("Letzte ${weekly.size} Wochen", "Last ${weekly.size} weeks"), style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Metric.entries.forEach { m -> de.gymtracker.ui.common.StickFilterChip(selected = metric == m, onClick = { metric = m }, label = { Text(m.label) }) }
+    AppCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(tr("Letzte ${weekly.size} Wochen", "Last ${weekly.size} weeks"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 de.gymtracker.ui.common.InfoButton(if (metric == Metric.SETS) de.gymtracker.core.glossary.GlossaryTerm.WORKING_SET else de.gymtracker.core.glossary.GlossaryTerm.VOLUME)
             }
+            de.gymtracker.ui.common.SegmentedRow(
+                Metric.entries.map { it.label },
+                metric.ordinal,
+                { metric = Metric.entries[it] },
+                container = MaterialTheme.colorScheme.surfaceContainerLow,
+            )
             val idx = if (selected in weekly.indices) selected else weekly.lastIndex
             BarChart(
                 values = weekly.map { it.value(metric) },
@@ -184,6 +185,7 @@ private fun OverviewTab(vm: ProgressViewModel) {
                     }
                     tr("KW ${weekNumber(w.weekStart)} (ab ${w.weekStart.localDate().format(LocalizedDate.dayMonth)}): $v", "Wk ${weekNumber(w.weekStart)} (from ${w.weekStart.localDate().format(LocalizedDate.dayMonth)}): $v")
                 },
+                color = MaterialTheme.appColors.coral,
                 description = tr("Säulendiagramm ${metric.label} pro Woche der letzten ${weekly.size} Wochen", "Bar chart ${metric.label} per week for the last ${weekly.size} weeks"),
             )
         }
@@ -197,17 +199,27 @@ private fun tonnageDelta(diffKg: Double, unit: WeightUnit): String = when (unit)
 }
 
 private fun delta(d: Double, unit: String): String = when {
-    d > 0.0 -> "+" + NumberInput.formatWeight(d) + unit + tr(" zur Vorwoche", " vs. last week")
-    d < 0.0 -> NumberInput.formatWeight(d) + unit + tr(" zur Vorwoche", " vs. last week")
-    else -> tr("wie Vorwoche", "same as last week")
+    d > 0.0 -> "+" + NumberInput.formatWeight(d).localDecimal() + unit
+    d < 0.0 -> "−" + NumberInput.formatWeight(-d).localDecimal() + unit
+    else -> "="
 }
 
+/** Wochendauer kompakt: ab einer Stunde "2:01 h", darunter Minuten. */
+private fun weekDuration(seconds: Long): String =
+    if (seconds >= 3600) "${seconds / 3600}:${(seconds % 3600 / 60).toString().padStart(2, '0')} h" else "${seconds / 60} min"
+
+/** Wert-Kachel; rechts oben die Änderung zur Vorwoche. */
 @Composable
-private fun Stat(label: String, value: String, note: String?) {
-    Column(horizontalAlignment = Alignment.Start) {
-        RollingNumber(value, "progress-$label", style = MaterialTheme.typography.titleLarge)
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (note != null) Text(note.replace(tr(" zur Vorwoche", " vs. last week"), " ↔"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun Stat(label: String, value: String, note: String?, modifier: Modifier = Modifier) {
+    val spoken = note?.let { tr("Änderung zur Vorwoche: ", "Change vs. last week: ") + it }
+    AppCard(modifier) {
+        Row(verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                RollingNumber(value, "progress-$label", style = MaterialTheme.typography.titleLarge)
+                Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (note != null) Text(note, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { contentDescription = spoken!! })
+        }
     }
 }
 
@@ -238,7 +250,7 @@ private fun VolumeTab(vm: ProgressViewModel) {
     val start = week.weekStart.localDate()
     val end = start.plusDays(6)
 
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    AppCard(Modifier.fillMaxWidth()) { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { vm.shiftVolumeWeek(1) }, enabled = ago < ProgressViewModel.WEEKS - 1) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, tr("Vorherige Woche", "Previous week"))
         }
@@ -249,7 +261,7 @@ private fun VolumeTab(vm: ProgressViewModel) {
         IconButton(onClick = { vm.shiftVolumeWeek(-1) }, enabled = ago > 0) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, tr("Nächste Woche", "Next week"))
         }
-    }
+    } }
 
     if (week.muscles.isEmpty()) {
         EmptyHint(tr("In dieser Woche gibt es keine abgeschlossenen Arbeitssätze.", "There are no completed working sets this week."))
@@ -262,38 +274,60 @@ private fun VolumeTab(vm: ProgressViewModel) {
             val z = BodyMap.slugs(side).getValue(slug).mapNotNull { zones[it] }.maxByOrNull { it.ordinal } ?: return@mapNotNull null
             zoneColor(z).takeIf { it != Color.Unspecified }?.let { slug to it }
         }.toMap()
-    BodyMapView(
-        data = vm.bodyMap,
-        frontColors = colorsFor(BodySide.FRONT),
-        backColors = colorsFor(BodySide.BACK),
-        description = tr("Körperkarte: Wochenvolumen je Muskel. ", "Body map: weekly volume per muscle. ") + week.muscles.entries.sortedBy { it.key.ordinal }
-            .joinToString { tr("${it.key.label} ${NumberInput.formatWeight(it.value)} Sätze, ${zones.getValue(it.key).label}", "${it.key.label} ${NumberInput.formatWeight(it.value)} sets, ${zones.getValue(it.key).label}") },
-        modifier = Modifier.height(320.dp),
-    )
-    BodyMapCredit()
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        VolumeZone.entries.filter { it != VolumeZone.NONE }.forEach { z -> Legend(zoneColor(z), z.label) }
-    }
-
-    Text(tr("Nach Körperregion", "By body region"), style = MaterialTheme.typography.titleMedium)
-    val regions = week.regions
-    BodyRegion.entries.forEach { r ->
-        val sets = regions[r] ?: 0.0
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(r.label)
-            Text(NumberInput.formatWeight(sets) + tr(" Sätze", " sets"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    AppCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            BodyMapView(
+                data = vm.bodyMap,
+                frontColors = colorsFor(BodySide.FRONT),
+                backColors = colorsFor(BodySide.BACK),
+                description = tr("Körperkarte: Wochenvolumen je Muskel. ", "Body map: weekly volume per muscle. ") + week.muscles.entries.sortedBy { it.key.ordinal }
+                    .joinToString { tr("${it.key.label} ${NumberInput.formatWeight(it.value).localDecimal()} Sätze, ${zones.getValue(it.key).label}", "${it.key.label} ${NumberInput.formatWeight(it.value)} sets, ${zones.getValue(it.key).label}") },
+                modifier = Modifier.height(320.dp),
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                VolumeZone.entries.filter { it != VolumeZone.NONE }.forEach { z -> Legend(zoneColor(z), z.label) }
+            }
+            BodyMapCredit()
         }
     }
 
-    Text(tr("Nach Muskel", "By muscle"), style = MaterialTheme.typography.titleMedium)
-    Text(
-        tr("Gewichtete Arbeitssätze: Hauptmuskel 1, Nebenmuskel ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}. Aufwärmsätze zählen nicht. Die Bereiche sind grobe Richtwerte, in den Einstellungen änderbar.", "Weighted working sets: main muscle 1, secondary muscle ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}. Warm-up sets do not count. The ranges are rough guidelines and can be changed in Settings."),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Muscle.entries.forEach { m ->
-        val sets = week.muscles[m] ?: 0.0
-        VolumeRow(m, sets, settings.landmarks(m))
+    AppCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(tr("Nach Körperregion", "By body region"), style = MaterialTheme.typography.titleMedium)
+            val regions = week.regions
+            val most = BodyRegion.entries.maxOf { regions[it] ?: 0.0 }.coerceAtLeast(1.0)
+            BodyRegion.entries.forEach { r ->
+                val sets = regions[r] ?: 0.0
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(r.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Box(Modifier.weight(1.6f)) {
+                        if (sets > 0) Box(Modifier.fillMaxWidth((sets / most).toFloat()).height(6.dp).background(MaterialTheme.appColors.coral, RoundedCornerShape(3.dp)))
+                    }
+                    Text(
+                        NumberInput.formatWeight(sets).localDecimal() + tr(" Sätze", " sets"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
+
+    AppCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(tr("Nach Muskel", "By muscle"), style = MaterialTheme.typography.titleMedium)
+            Text(
+                tr("Gewichtete Arbeitssätze: Hauptmuskel 1, Nebenmuskel ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}. Aufwärmsätze zählen nicht. Die Bereiche sind grobe Richtwerte, in den Einstellungen änderbar.", "Weighted working sets: main muscle 1, secondary muscle ${NumberInput.formatWeight(settings.secondaryWeight).localDecimal()}. Warm-up sets do not count. The ranges are rough guidelines and can be changed in Settings."),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Muscle.entries.forEach { m ->
+                val sets = week.muscles[m] ?: 0.0
+                VolumeRow(m, sets, settings.landmarks(m))
+            }
+        }
     }
 }
 
@@ -315,7 +349,7 @@ private fun VolumeRow(m: Muscle, sets: Double, lm: VolumeLandmarks) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(m.label, style = MaterialTheme.typography.bodyMedium)
             Text(
-                NumberInput.formatWeight(sets) + " · " + zone.label,
+                NumberInput.formatWeight(sets).localDecimal() + " · " + zone.label,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -337,8 +371,8 @@ private fun VolumeRow(m: Muscle, sets: Double, lm: VolumeLandmarks) {
 // Erholung
 
 @Composable
-private fun RecoveryTab(vm: ProgressViewModel) {
-    BodyDataCard()
+private fun RecoveryTab(vm: ProgressViewModel, onOpenBody: () -> Unit) {
+    BodyDataCard(onOpenBody)
     RecoveryMap(vm)
 }
 
@@ -359,37 +393,44 @@ private fun RecoveryMap(vm: ProgressViewModel) {
         BodyMap.slugValues(side, recovery.mapValues { it.value.status.rank.toDouble() }).mapValues { (_, rank) ->
             recoveryColor(RecoveryStatus.entries.first { it.rank == rank.toInt() })
         }
-    BodyMapView(
-        data = vm.bodyMap,
-        frontColors = colorsFor(BodySide.FRONT),
-        backColors = colorsFor(BodySide.BACK),
-        description = tr("Körperkarte: Erholung je Muskel. ", "Body map: recovery per muscle. ") + recovery.entries.sortedBy { it.key.ordinal }
-            .joinToString { "${it.key.label}: ${it.value.status.label}" },
-        modifier = Modifier.height(320.dp),
-    )
-    BodyMapCredit()
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        RecoveryStatus.entries.forEach { st ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Box(Modifier.size(12.dp).background(recoveryColor(st), RoundedCornerShape(3.dp)))
-                Text(st.label, style = MaterialTheme.typography.labelSmall)
+    AppCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            BodyMapView(
+                data = vm.bodyMap,
+                frontColors = colorsFor(BodySide.FRONT),
+                backColors = colorsFor(BodySide.BACK),
+                description = tr("Körperkarte: Erholung je Muskel. ", "Body map: recovery per muscle. ") + recovery.entries.sortedBy { it.key.ordinal }
+                    .joinToString { "${it.key.label}: ${it.value.status.label}" },
+                modifier = Modifier.height(320.dp),
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                RecoveryStatus.entries.forEach { st -> Legend(recoveryColor(st), st.label) }
             }
+            BodyMapCredit()
         }
     }
     val tired = recovery.entries
         .filter { it.value.status == RecoveryStatus.FATIGUED || it.value.status == RecoveryStatus.RECOVERING }
         .sortedByDescending { it.value.fatigue }
-    if (tired.isEmpty()) {
-        Text(
-            if (recovery.values.all { it.status == RecoveryStatus.UNTRAINED }) tr("In den letzten 7 Tagen kein Training.", "No training in the last 7 days.")
-            else tr("Alles erholt.", "All recovered."),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    } else {
-        tired.forEach { (m, r) ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(m.label, style = MaterialTheme.typography.bodyMedium)
-                Text(tr("${r.status.label} · erholt in ca. ${r.hoursUntilRecovered} h", "${r.status.label} · recovered in about ${r.hoursUntilRecovered} h"), style = MaterialTheme.typography.bodyMedium)
+    AppCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (tired.isEmpty()) {
+                Text(
+                    if (recovery.values.all { it.status == RecoveryStatus.UNTRAINED }) tr("In den letzten 7 Tagen kein Training.", "No training in the last 7 days.")
+                    else tr("Alles erholt.", "All recovered."),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            } else {
+                tired.forEach { (m, r) ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(10.dp).background(recoveryColor(r.status), RoundedCornerShape(5.dp)))
+                        Text(m.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(start = 10.dp))
+                        // Farbe allein trägt nicht: der Status steht für Screenreader mit im Text.
+                        val spoken = "${r.status.label}, "
+                        val time = tr("erholt in ca. ${r.hoursUntilRecovered} h", "recovered in about ${r.hoursUntilRecovered} h")
+                        Text(time, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { contentDescription = spoken + time })
+                    }
+                }
             }
         }
     }

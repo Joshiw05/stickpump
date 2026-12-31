@@ -3,6 +3,8 @@ package de.gymtracker.ui.progress
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.workout.NumberInput
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,9 +34,9 @@ class BodyDataViewModel(dao: BodyMetricDao) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
-/** Körperdaten (Gewicht, Körperfett) mit Quelle und Datum. Erscheint nur, wenn Werte vorliegen. */
+/** Körperdaten (Gewicht, Körperfett) in einer Zeile mit Quelle und Datum; führt zur Körper-Seite. */
 @Composable
-fun BodyDataCard(vm: BodyDataViewModel = appViewModel()) {
+fun BodyDataCard(onClick: () -> Unit, vm: BodyDataViewModel = appViewModel()) {
     val weight by vm.weight.collectAsState()
     val fat by vm.bodyFat.collectAsState()
     if (weight == null && fat == null) return
@@ -42,17 +44,22 @@ fun BodyDataCard(vm: BodyDataViewModel = appViewModel()) {
     val health = LocalAppGraph.current.platform.healthService
     fun source(e: BodyMetricEntity) =
         (if (e.source == MetricSource.HEALTH_CONNECT) health else tr("manuell", "manual")) + ", " + Instant.fromEpochMilliseconds(e.timestampMs).formatDate()
-    AppCard(Modifier.fillMaxWidth()) {
-        Column {
-            Text(tr("Körperdaten", "Body data"), style = MaterialTheme.typography.titleMedium)
-            weight?.weightKg?.let {
-                Text(tr("Gewicht: ${unit.display(it)} ${unit.symbol}", "Weight: ${unit.display(it)} ${unit.symbol}"), style = MaterialTheme.typography.bodyLarge)
-                Text(source(weight!!), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val values = listOfNotNull(
+        weight?.weightKg?.let { "${unit.display(it)} ${unit.symbol}" },
+        fat?.bodyFatPercent?.let { tr("${NumberInput.formatDecimals(it, 1)} % Fett", "${NumberInput.formatDecimals(it, 1)} % fat") },
+    )
+    AppCard(Modifier.fillMaxWidth(), onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(values.joinToString(" · "), style = MaterialTheme.typography.titleSmall)
+                // Verschiedene Quellen oder Tage: beide nennen.
+                Text(
+                    listOfNotNull(weight?.let { source(it) }, fat?.let { source(it) }).distinct().joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            fat?.bodyFatPercent?.let {
-                Text(tr("Körperfett: ${NumberInput.formatDecimals(it, 1)} %", "Body fat: ${NumberInput.formatDecimals(it, 1)} %"), style = MaterialTheme.typography.bodyLarge)
-                Text(source(fat!!), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            Text(tr("Körper ›", "Body ›"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
