@@ -54,9 +54,10 @@ Voraussetzung ist iOS 18.2 (WebAssembly mit Speicherbereinigung).
 ```
 gradle -p web wasmJsBrowserDistribution
 python3 scripts/build_pwa.py        # web/build/Stickpump-PWA-<Version>.zip
+python3 scripts/build_demo.py       # web/build/Stickpump-Demo-<Version>.zip, gehört zu jedem Web-Build
 ```
 Der Inhalt des ZIP gehört direkt in den Ordner der Subdomain (`public_html/app`), einschließlich der versteckten Datei `.htaccess`. Alte Dateien dürfen liegen bleiben.
-Zum Aktualisieren `sw.js` zuletzt hochladen, damit niemand eine halbe Version lädt. Die CI baut das ZIP bei jedem Pull Request, der Release-Workflow hängt es an jedes Release.
+Zum Aktualisieren `sw.js` zuletzt hochladen, damit niemand eine halbe Version lädt. Die CI baut beide ZIPs bei jedem Pull Request, der Release-Workflow hängt sie an jedes Release. Das Demo-ZIP gehört bei jeder Version nach `stickpump.de/demo`.
 
 ## Demo auf der Webseite
 `python3 scripts/build_demo.py` macht aus der fertigen Web-App den Ordner `web/build/demo` für `stickpump.de/demo`. Es ist dieselbe App mit `data-demo` in der `index.html`:
