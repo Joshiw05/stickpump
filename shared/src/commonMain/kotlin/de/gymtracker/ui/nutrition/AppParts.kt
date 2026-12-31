@@ -227,6 +227,13 @@ class RevealWave(private val progress: Float, private val center: Offset, privat
     }
 }
 
+/** Derselbe Wechsel wie über den Knopf, für die Wischgeste im Dock. [from] ist der Ursprung der Welle. */
+@Composable
+fun partSwipe(target: AppPart): (Offset) -> Unit {
+    val switch = LocalPartSwitch.current
+    return { from -> switch(target, from) }
+}
+
 /** Runder Button in der Ecke, zeigt immer das Ziel des Wechsels. */
 @Composable
 fun PartSwitchButton(target: AppPart, modifier: Modifier = Modifier) {

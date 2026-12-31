@@ -54,6 +54,7 @@ fun NutritionNav() {
     val route = entry?.destination?.route
     fun add(day: LocalDate, meal: Meal, start: String = "") = nav.navigate("$ADD/${day.toEpochDays()}/${meal.name}?start=$start") { launchSingleTop = true }
 
+    val toWorkout = partSwipe(AppPart.WORKOUT)
     val docked = route in TABS
     val dock = rememberDockState()
     val tabs = listOf(
@@ -68,7 +69,7 @@ fun NutritionNav() {
                     if (tab == TODAY) nav.popBackStack(TODAY, inclusive = false)
                     else nav.navigate(tab) { popUpTo(TODAY); launchSingleTop = true }
                 }
-                DockBar(dock, tabs, TABS.indexOf(route), onSelect = { go(TABS[it]) })
+                DockBar(dock, tabs, TABS.indexOf(route), onSelect = { go(TABS[it]) }, onSwipeUp = toWorkout)
             }
         },
     ) { padding ->

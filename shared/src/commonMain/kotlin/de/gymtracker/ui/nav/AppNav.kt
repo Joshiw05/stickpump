@@ -113,6 +113,7 @@ private val barItems = listOf(
 fun AppNav() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
+    val toNutrition = de.gymtracker.ui.nutrition.partSwipe(de.gymtracker.ui.nutrition.AppPart.NUTRITION)
     var progressTarget by remember { mutableStateOf<de.gymtracker.ui.progress.ProgressTarget?>(null) }
     val currentDestination = backStackEntry?.destination
 
@@ -203,7 +204,7 @@ fun AppNav() {
                     }
                 }
                 val route = currentDestination?.route.orEmpty()
-                DockBar(dock, tabs, barItems.indexOfFirst { i -> i.activeRoots.any { route == it || route.startsWith("$it/") } }, onSelect = { go(barItems[it].destination.route) }) {
+                DockBar(dock, tabs, barItems.indexOfFirst { i -> i.activeRoots.any { route == it || route.startsWith("$it/") } }, onSelect = { go(barItems[it].destination.route) }, onSwipeUp = toNutrition) {
                     val label = stringResource(Res.string.nav_start_workout)
                     FilledIconButton(
                         onClick = { showStart = true },

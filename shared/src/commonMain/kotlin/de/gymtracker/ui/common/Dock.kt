@@ -1,5 +1,6 @@
 package de.gymtracker.ui.common
 
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -184,6 +185,9 @@ class DockState(private val scope: CoroutineScope) {
     }
 }
 
+/** So weit muss man im Dock nach oben wischen, damit der App-Teil wechselt. */
+private val SWIPE_SWITCH = 36.dp
+
 @Composable
 fun rememberDockState(): DockState {
     val scope = rememberCoroutineScope()
@@ -230,7 +234,7 @@ fun DockScreen(dock: DockState, tabs: List<DockTab>, modifier: Modifier = Modifi
  */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int) -> Unit, center: (@Composable () -> Unit)? = null) {
+fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int) -> Unit, onSwipeUp: ((Offset) -> Unit)? = null, center: (@Composable () -> Unit)? = null) {
     val scheme = MaterialTheme.colorScheme
     val current by rememberUpdatedState(selected)
     val select by rememberUpdatedState(onSelect)
@@ -272,7 +276,34 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
     DisposableEffect(Unit) { onDispose { if (dock.finger != null) dock.cancel() } }
     val lift by animateFloatAsState(if (dock.dragging) 1f else 0f, tween(100), label = "dock-lift")
 
-    Box(Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp)) {
+    // Nach oben wischen wechselt den App-Teil. Die Insel geht dabei gedämpft mit und federt zurück.
+    val swipe by rememberUpdatedState(onSwipeUp)
+    val rise = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    Box(
+        Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
+            .onGloballyPositioned { origin = it.boundsInRoot().topLeft }
+            .pointerInput(Unit) {
+                var up = 0f
+                var at = Offset.Zero
+                fun settle() { scope.launch { rise.animateTo(0f, spring(0.6f, 500f)) } }
+                detectVerticalDragGestures(
+                    onDragStart = { up = 0f; at = it },
+                    onDragEnd = {
+                        settle()
+                        if (up > SWIPE_SWITCH.toPx()) swipe?.invoke(origin + at)
+                    },
+                    onDragCancel = { settle() },
+                ) { change, dy ->
+                    if (swipe == null) return@detectVerticalDragGestures
+                    change.consume()
+                    up -= dy
+                    scope.launch { rise.snapTo(-(up * 0.25f).coerceIn(0f, 14.dp.toPx())) }
+                }
+            }
+            .graphicsLayer { translationY = rise.value },
+    ) {
         NavigationBar(
             modifier = Modifier
                 // Ohne Beschriftung reicht weniger als die 80 dp von Material.
