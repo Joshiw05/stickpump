@@ -1237,6 +1237,6 @@ Eigene Durchsicht des Codes, Einzelheiten im CHANGELOG.
 
 ## 6.1.0 Design: ganze App (31.12.2026)
 - Gemeinsamer Design-Durchgang nach abgenommenen Entwürfen: Training, Dashboard, Körper, Pläne, Editor, Generator, Übungen, Auswertung, Verlauf, Kalender, Ernährung, Einstellungen, Gym-Profil, erster Start.
-- Keine Funktion entfernt. Körperzusammensetzung und Analyse sind jetzt Tabs der Seite "Körper"; neu sind "Essen eintragen"/Plus im Ernährungs-Dock.
+- Keine Funktion entfernt. Körperzusammensetzung und Analyse sind jetzt Tabs der Seite "Körper"; neu ist "Essen eintragen" auf "Heute". Die Auswahl im Dock ist rund.
 - Geprüft an Bildern der Web-Demo. Nicht geprüft: echtes Android-Gerät, iPhone, helles Theme.
 - Offen: Schnelleingabe "Cardio hinzufügen" im Trainingsmenü (unverändert), weitere Plan-Vorlagen.

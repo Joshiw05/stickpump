@@ -1,13 +1,7 @@
 package de.gymtracker.ui.nutrition
 
 import de.gymtracker.core.time.today
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import de.gymtracker.ui.nav.NavMotion
 import de.gymtracker.ui.common.underDock
 import de.gymtracker.ui.common.LocalDockPadding
@@ -74,17 +68,7 @@ fun NutritionNav() {
                     if (tab == TODAY) nav.popBackStack(TODAY, inclusive = false)
                     else nav.navigate(tab) { popUpTo(TODAY); launchSingleTop = true }
                 }
-                DockBar(dock, tabs, TABS.indexOf(route), onSelect = { go(TABS[it]) }) {
-                    val label = tr("Essen eintragen", "Log food")
-                    FilledIconButton(
-                        onClick = { add(today(), Meal.forHour(currentHour())) },
-                        modifier = Modifier.size(56.dp).semantics { contentDescription = label },
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                        ),
-                    ) { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(30.dp)) }
-                }
+                DockBar(dock, tabs, TABS.indexOf(route), onSelect = { go(TABS[it]) })
             }
         },
     ) { padding ->

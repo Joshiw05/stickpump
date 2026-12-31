@@ -16,7 +16,7 @@ Neues Aussehen in der ganzen App, ohne Funktionen zu entfernen:
 - Übungen mit vier Filterkacheln und der Liste in einer Karte.
 - Auswertung mit Umschalter, Wert-Kacheln und Karten; Dezimalzahlen überall mit Komma.
 - Verlauf je Woche in einer Karte, Sätze im Trainingsdetail als Felder, Trainingstage im Kalender in Koralle.
-- Ernährung: Plus im Dock, „Essen eintragen“ auf „Heute“, Kalorien und Gewicht im Coach als Kacheln.
+- Ernährung: „Essen eintragen“ auf „Heute“, Kalorien und Gewicht im Coach als Kacheln.
 - Einstellungen je Abschnitt in einer Karte, Gym-Profil in Karten.
 - Erster Start: Plan-Art als Umschalter, ein Knopf unten.
 

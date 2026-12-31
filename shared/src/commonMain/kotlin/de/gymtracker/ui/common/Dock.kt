@@ -301,7 +301,7 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
                     if (x.isNaN() || !ready() || current < 0) return@drawBehind
                     val color = scheme.onSurface.copy(alpha = 0.14f)
                     val rowY = icons[0].y - bar.y
-                    val base = Size(60.dp.toPx(), 32.dp.toPx())
+                    val base = Size(40.dp.toPx(), 40.dp.toPx())
                     // Der offene Tab bleibt beim Ziehen blass markiert.
                     if (lift > 0f) {
                         val home = Offset(centers()[current] - base.width / 2, rowY - base.height / 2)
@@ -329,7 +329,7 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
             windowInsets = WindowInsets(left = 2.dp, right = 2.dp),
         ) {
             tabs.forEachIndexed { i, tab ->
-                if (center != null && i == (tabs.size + 1) / 2) {
+                if (center != null && i == tabs.size / 2) {
                     Box(Modifier.weight(1f).align(Alignment.CenterVertically), contentAlignment = Alignment.Center) {
                         Box(Modifier.onGloballyPositioned { plus = it.boundsInRoot().center }) { center() }
                     }

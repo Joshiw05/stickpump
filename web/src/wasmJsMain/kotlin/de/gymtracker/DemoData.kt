@@ -119,7 +119,7 @@ internal suspend fun WebGraph.fillDemo() {
             BodyMetricEntity(
                 timestampMs = minOf(today.minusDays(ago).at(7, 0, zone), now).toEpochMilliseconds(), weightKg = weightOn(ago),
                 bodyFatPercent = ((17.0 + ago * 0.025) * 10).roundToInt() / 10.0, source = MetricSource.MANUAL,
-                leanMassKg = 66.5,
+                leanMassKg = 66.5 - (ago / 7) * 0.08, boneMassKg = 3.3,
             )
         },
     )
