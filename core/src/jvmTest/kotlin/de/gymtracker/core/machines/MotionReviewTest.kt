@@ -80,4 +80,19 @@ class MotionReviewTest {
         assertEquals(emptySet(), MotionResolver.BY_NAME.values.toSet() - MotionLibrary.all.keys)
         assertEquals(setOf("superman", "mountain climbers"), MotionResolver.BY_NAME.keys - names)
     }
+
+    /** Starre Hebel: Der Abstand vom Drehpunkt zum Griff bleibt über die ganze Bewegung gleich. */
+    @Test fun leversKeepTheirLength() {
+        for ((id, pivot) in mapOf("machine_bench_lying" to Pt(24f, 38f), "chest_press_dual" to Pt(47f, 64f))) {
+            val lengths = (0..10).map { i -> MotionEngine.pose(motion(id), i / 10f).hand.let { kotlin.math.hypot(it.x - pivot.x, it.y - pivot.y) } }
+            assertTrue(lengths.max() - lengths.min() < 1f, "$id: $lengths")
+        }
+    }
+
+    @Test fun plateRisesWithTheLeverOfTheHammerPress() {
+        val s = motion("hammer_chest_press")
+        assertEquals(null, s.stackX)
+        fun plate(t: Float) = MotionEngine.frame(s, t).filterIsInstance<DrawItem.Dot>().single { it.role == DrawRole.MACHINE_MOVING && it.r == 5.4f }
+        assertTrue(plate(1f).y < plate(0f).y - 2f)
+    }
 }

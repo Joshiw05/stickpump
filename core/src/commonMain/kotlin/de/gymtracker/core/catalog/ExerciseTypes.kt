@@ -203,6 +203,11 @@ object ExerciseTypes {
         "stuhl-kniebeuge" to (null to "Stuhl-Kniebeuge"),
     )
 
+    /** Ausführungen (Typ und deutscher Wert), die die App nicht von sich aus zum Anlegen anbietet. Schon angelegte bleiben erhalten. */
+    private val NOT_OFFERED = setOf("chest_press" to "Liegend", "chest_press" to "Einarmig")
+
+    fun isOffered(typeKey: String, option: String): Boolean = (typeKey to option) !in NOT_OFFERED
+
     /** Hauptbewegung der Typen mit mehreren Bewegungen; alle anderen heißen nach ihrer Bewegung. */
     private val MAIN_MOTIONS = setOf(
         "fly_straight", "crunch", "glute_kick", "high_row", "incline_press", "leg_press", "pulldown", "pulldown_front", "squat_machine", "tbar", "chest_press", "decline_press", "assist_dip_chin",

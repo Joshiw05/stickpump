@@ -362,6 +362,11 @@ class ExerciseSeederTest {
         val after = vm.groups.first { l -> l.single { it.key == "lat_pulldown" }.options.single { it.key == station.key }.members.size == 2 }.single { it.key == "lat_pulldown" }
         assertEquals(lat.options.size, after.options.size)
         assertEquals(grip, after.options.single { it.key == station.key }.members.single { it.second.exercise.id == mag }.first)
+        // Brustpresse: "Liegend" und "Einarmig" werden nicht mehr angeboten, das Gerät IL-HBP bleibt.
+        val press = groups.single { it.key == "chest_press" }
+        assertTrue(press.options.none { !it.isDevice && it.label == "Liegend" })
+        assertTrue(press.options.any { "IL-HBP" in it.title })
+        assertTrue("Einarmig" !in vm.addableVariants(press))
         // Beinpresse: keine Griffauswahl.
         assertTrue(groups.single { it.key == "machine:leg_press" }.options.all { it.axes.isEmpty })
         job.coroutineContext[kotlinx.coroutines.Job]?.cancel()

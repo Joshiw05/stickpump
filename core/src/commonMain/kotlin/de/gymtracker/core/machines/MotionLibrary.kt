@@ -91,10 +91,25 @@ object MotionLibrary {
         val sh = shoulderOf(SEAT_HIP, SEAT_TORSO)
 
         // --- Drücken ---
-        list += seated(
-            "chest_press", handA = p(sh.x + 5, sh.y + 5), handB = p(sh.x + 21, sh.y + 3),
-            extra = listOf(link(sh.x + 6, 12, Follow.HAND), dot(sh.x + 5, sh.y + 5, 2.0, Follow.HAND), line(sh.x + 6, 12, sh.x + 6, 6, 2.2), line(sh.x + 6, 6, 18, 6, 2.2)),
-        )
+        run {
+            // Hebel hängt von oben; Gewichtsstapel direkt hinter der Lehne, das Seil läuft vom Drehpunkt über die Umlenkrolle zu den Gewichten.
+            val pivot = p(sh.x + 6, 10)
+            val lever = listOf(link(pivot.x, pivot.y, Follow.HAND), dot(sh.x + 5, sh.y + 5, 2.0, Follow.HAND), dot(pivot.x, pivot.y, 2.4))
+            val press = seated(
+                "chest_press", handA = p(sh.x + 5, sh.y + 5), handB = p(sh.x + 21, sh.y + 3),
+                extra = lever + listOf(line(29, 5, pivot.x, 5, 2.2), line(pivot.x, 5, pivot.x, pivot.y, 2.2), line(29, 5, 29, 12, 2.2), line(29, 7.8, pivot.x, 7.8, 0.8), dot(29, 7.8, 1.6)),
+            ).copy(stackX = 29f)
+            list += press
+            // Hammer Strength Plate-Loaded: gleicher Hebel an einem Gestell, die Scheiben sitzen am Hebel.
+            list += press.copy(
+                id = "hammer_chest_press", stackX = null,
+                shapes = seat(SEAT_HIP, SEAT_TORSO) + listOf(
+                    line(24, 5, pivot.x, 5, 2.6), line(pivot.x, 5, pivot.x, pivot.y, 2.6), line(24, 5, 24, MotionEngine.FLOOR_Y, 2.6), line(18, MotionEngine.FLOOR_Y, 46, MotionEngine.FLOOR_Y, 2.2),
+                    dot(24, 56, 6.2), dot(24, 56, 1.4), dot(24, 42, 6.2), dot(24, 42, 1.4),
+                    MotionShape(ShapeKind.DISC, pivot.x, pivot.y, -32f, 13f, Follow.HAND, 5.4f),
+                ) + lever,
+            )
+        }
         run {
             val hip = p(48, 54)
             val t = -115f

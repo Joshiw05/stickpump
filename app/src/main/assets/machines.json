@@ -978,7 +978,7 @@
    "Leverage_Chest_Press/1.webp"
   ],
   "demoRef": "Leverage_Chest_Press",
-  "pattern": "chest_press"
+  "pattern": "hammer_chest_press"
  },
  {
   "id": "hammer-strength-plate-loaded-abdominal-oblique-crunch",
@@ -1033,7 +1033,7 @@
    "Leverage_Chest_Press/1.webp"
   ],
   "demoRef": "Leverage_Chest_Press",
-  "pattern": "chest_press"
+  "pattern": "hammer_chest_press"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-d-y-row",
@@ -2228,7 +2228,7 @@
    "Leverage_Chest_Press/1.webp"
   ],
   "demoRef": "Leverage_Chest_Press",
-  "pattern": "chest_press"
+  "pattern": "chest_press_dual"
  },
  {
   "id": "gym80-sygnum-3017-kneeling-chinning-dipping-machine",

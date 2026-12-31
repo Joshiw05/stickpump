@@ -33,7 +33,7 @@ data class Tempo(val millis: Int, val start: Float, val toB: Float, val holdB: F
 enum class Focus { ARM, LEG, TORSO }
 /** HAND_Y: folgt nur der senkrechten Bewegung der Hand (Schlitten auf einer Führungsschiene). */
 enum class Follow { NONE, HAND, FOOT, KNEE, ELBOW, HIP, SHOULDER, HAND_Y, FAR_FOOT }
-enum class ShapeKind { LINE, PAD, DOT, LINK }
+enum class ShapeKind { LINE, PAD, DOT, LINK, DISC }
 
 /** Gerät in der Hand (freie Gewichte, Kabel, Band). */
 enum class Prop { NONE, BARBELL, EZ_BAR, DUMBBELL, KETTLEBELL, CABLE, BAND, PLATE }
@@ -70,6 +70,7 @@ data class Rock(
  * Teil des Geräts. Koordinaten gelten für Pose A; mit [follow] wandert das Teil mit dem Gelenk mit.
  * LINE/PAD: Strecke (x1,y1)-(x2,y2), PAD ist dick (Polster). DOT: Kreis bei (x1,y1), Radius [width].
  * LINK: Hebel/Seil von festem Punkt (x1,y1) zum Gelenk plus Versatz (x2,y2).
+ * DISC: Gewichtsscheibe (Radius [width]) am Hebel, der um (x1,y1) zum Gelenk schwenkt: [x2] Grad neben dem Hebel, [y2] vom Drehpunkt entfernt.
  * [mirror]: in der Vorderansicht zusätzlich gespiegelt an x = 50 zeichnen.
  */
 data class MotionShape(
@@ -898,6 +899,13 @@ object MotionEngine {
             ShapeKind.LINE -> out += DrawItem.Seg(mx(a.x, m), a.y, mx(b.x, m), b.y, s.width, role)
             ShapeKind.PAD -> out += DrawItem.Seg(mx(a.x, m), a.y, mx(b.x, m), b.y, s.width.coerceAtLeast(2.6f), role)
             ShapeKind.DOT -> out += DrawItem.Dot(mx(a.x, m), a.y, s.width, role)
+            ShapeKind.DISC -> {
+                val angle = atan2(j.y - s.y1, j.x - s.x1) + rad(s.x2)
+                val c = Pt(s.x1 + s.y2 * cos(angle), s.y1 + s.y2 * sin(angle))
+                out += DrawItem.Seg(mx(s.x1, m), s.y1, mx(c.x, m), c.y, 1.8f, DrawRole.MACHINE_MOVING)
+                out += DrawItem.Dot(mx(c.x, m), c.y, s.width, DrawRole.MACHINE_MOVING)
+                out += DrawItem.Dot(mx(c.x, m), c.y, 1.3f, DrawRole.MACHINE)
+            }
             ShapeKind.LINK -> if (s.chain) {
                 chainLinks(out, mx(s.x1, m), s.y1, mx(j.x + s.x2, m), j.y + s.y2, s.width)
             } else out += DrawItem.Seg(mx(s.x1, m), s.y1, mx(j.x + s.x2, m), j.y + s.y2, s.width, DrawRole.MACHINE_MOVING)
