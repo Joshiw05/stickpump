@@ -143,42 +143,50 @@ private fun GymForm(profile: GymProfileEntity, onSave: (GymProfileEntity) -> Uni
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         AppCard(Modifier.fillMaxWidth()) {
-            OutlinedTextField(name, { name = it }, label = { Text(tr("Name", "Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Text(tr("Verfügbares Equipment", "Available equipment"), style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Equipment.entries.forEach { e ->
-                    de.gymtracker.ui.common.StickFilterChip(
-                        selected = e in equipment,
-                        onClick = { equipment = if (e in equipment) equipment - e else equipment + e },
-                        label = { Text(e.label) },
-                    )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(name, { name = it }, label = { Text(tr("Name", "Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Text(tr("Verfügbares Equipment", "Available equipment"), style = MaterialTheme.typography.titleSmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Equipment.entries.forEach { e ->
+                        de.gymtracker.ui.common.StickFilterChip(
+                            selected = e in equipment,
+                            onClick = { equipment = if (e in equipment) equipment - e else equipment + e },
+                            label = { Text(e.label) },
+                        )
+                    }
                 }
             }
         }
         AppCard(Modifier.fillMaxWidth()) {
-            Text(tr("Langhantel", "Barbell"), style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(bar, { bar = it }, label = { Text(tr("Stange (${unit.symbol})", "Bar (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
-                OutlinedTextField(ez, { ez = it }, label = { Text(tr("SZ-Stange (${unit.symbol})", "EZ bar (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
-            }
-            OutlinedTextField(
-                plates, { plates = it },
-                label = { Text(tr("Scheiben pro Seite (${unit.symbol})", "Plates per side (${unit.symbol})")) },
-                supportingText = { Text(tr("Mit Leerzeichen trennen, Komma als Dezimalzeichen", "Separate with spaces, comma as decimal separator")) },
-                singleLine = true, modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        AppCard(Modifier.fillMaxWidth()) {
-            Text(tr("Kurzhanteln", "Dumbbells"), style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(dbMin, { dbMin = it }, label = { Text(tr("Min (${unit.symbol})", "Min (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
-                OutlinedTextField(dbMax, { dbMax = it }, label = { Text(tr("Max (${unit.symbol})", "Max (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
-                OutlinedTextField(dbStep, { dbStep = it }, label = { Text(tr("Schritt (${unit.symbol})", "Step (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(tr("Langhantel", "Barbell"), style = MaterialTheme.typography.titleSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(bar, { bar = it }, label = { Text(tr("Stange (${unit.symbol})", "Bar (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+                    OutlinedTextField(ez, { ez = it }, label = { Text(tr("SZ-Stange (${unit.symbol})", "EZ bar (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+                }
+                OutlinedTextField(
+                    plates, { plates = it },
+                    label = { Text(tr("Scheiben pro Seite (${unit.symbol})", "Plates per side (${unit.symbol})")) },
+                    supportingText = { Text(tr("Mit Leerzeichen trennen, Komma als Dezimalzeichen", "Separate with spaces, comma as decimal separator")) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
         AppCard(Modifier.fillMaxWidth()) {
-            Text(tr("Kabelzug", "Cable machine"), style = MaterialTheme.typography.titleSmall)
-            OutlinedTextField(cable, { cable = it }, label = { Text(tr("Schritt (${unit.symbol})", "Step (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.fillMaxWidth())
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(tr("Kurzhanteln", "Dumbbells"), style = MaterialTheme.typography.titleSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(dbMin, { dbMin = it }, label = { Text(tr("Min (${unit.symbol})", "Min (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+                    OutlinedTextField(dbMax, { dbMax = it }, label = { Text(tr("Max (${unit.symbol})", "Max (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+                    OutlinedTextField(dbStep, { dbStep = it }, label = { Text(tr("Schritt (${unit.symbol})", "Step (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+                }
+            }
+        }
+        AppCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(tr("Kabelzug", "Cable machine"), style = MaterialTheme.typography.titleSmall)
+                OutlinedTextField(cable, { cable = it }, label = { Text(tr("Schritt (${unit.symbol})", "Step (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.fillMaxWidth())
+            }
         }
         if (!valid) Text(tr("Bitte Eingaben prüfen (alle Werte > 0, Max ≥ Min).", "Please check your input (all values > 0, max ≥ min)."), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         Button(
