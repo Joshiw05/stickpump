@@ -27,6 +27,7 @@ interface SessionDao {
 
 
     @Insert suspend fun insertSession(session: WorkoutSessionEntity): Long
+    @Query("UPDATE workout_session SET lockerNumber = :number WHERE id = :id") suspend fun setLocker(id: Long, number: String?)
     @Update suspend fun updateSession(session: WorkoutSessionEntity)
 
     @Insert suspend fun insertSessionExercise(exercise: SessionExerciseEntity): Long

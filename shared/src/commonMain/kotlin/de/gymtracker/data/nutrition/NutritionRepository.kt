@@ -82,7 +82,7 @@ class NutritionRepository(
      * Liefert die neuen IDs, damit "Rückgängig" genau diese Einträge wieder entfernen kann.
      */
     suspend fun copyDay(from: LocalDate, to: LocalDate, meals: Set<Meal>): List<Long> =
-        dao.entriesOn(from.toEpochDays()).filter { it.meal in meals }.map { dao.insertEntry(it.copy(id = 0, day = to.toEpochDays())) }
+        dao.insertEntries(dao.entriesOn(from.toEpochDays()).filter { it.meal in meals }.map { it.copy(id = 0, day = to.toEpochDays()) })
 
     /** Kopiert einen Eintrag mit Menge und Nährwerten auf [day] und [meal]; liefert die neue ID. */
     suspend fun copyEntry(entry: FoodEntryEntity, day: LocalDate, meal: Meal): Long =
@@ -96,9 +96,10 @@ class NutritionRepository(
         require(clean.isNotEmpty()) { tr("Gib der Vorlage einen Namen.", "Give the template a name.") }
         require(clean.length <= MAX_TEMPLATE_NAME) { tr("Der Name ist zu lang.", "The name is too long.") }
         require(entries.isNotEmpty()) { tr("Die Mahlzeit ist leer.", "The meal is empty.") }
-        val id = dao.insertTemplate(MealTemplateEntity(name = clean))
-        dao.insertTemplateItems(entries.map { MealTemplateItemEntity(templateId = id, name = it.name, amountG = it.amountG, per100 = it.per100, foodId = it.foodId, customFoodId = it.customFoodId) })
-        return id
+        return dao.insertTemplateWithItems(
+            MealTemplateEntity(name = clean),
+            entries.map { MealTemplateItemEntity(templateId = 0, name = it.name, amountG = it.amountG, per100 = it.per100, foodId = it.foodId, customFoodId = it.customFoodId) },
+        )
     }
 
     suspend fun deleteTemplate(id: Long) = dao.deleteTemplate(id)
@@ -109,12 +110,14 @@ class NutritionRepository(
         require(factor > 0 && factor <= MAX_TEMPLATE_FACTOR) { tr("Der Faktor muss zwischen 0 und $MAX_TEMPLATE_FACTOR liegen.", "The factor must be between 0 and $MAX_TEMPLATE_FACTOR.") }
         val amounts = template.items.map { it.amountG * factor }
         amounts.forEach(::requireAmount)
-        return template.items.zip(amounts).map { (i, g) ->
-            dao.insertEntry(FoodEntryEntity(day = day.toEpochDays(), meal = meal, name = i.name, amountG = g, per100 = i.per100, foodId = i.foodId, customFoodId = i.customFoodId))
-        }
+        return dao.insertEntries(
+            template.items.zip(amounts).map { (i, g) ->
+                FoodEntryEntity(day = day.toEpochDays(), meal = meal, name = i.name, amountG = g, per100 = i.per100, foodId = i.foodId, customFoodId = i.customFoodId)
+            },
+        )
     }
 
-    suspend fun deleteAll(entryIds: List<Long>) = entryIds.forEach { dao.deleteEntry(it) }
+    suspend fun deleteAll(entryIds: List<Long>) = dao.deleteEntries(entryIds)
 
     /** Bekannte Angaben als Vorbelegung der Einrichtung. */
     suspend fun setupDraft(): NutritionSetup {

@@ -29,10 +29,12 @@ import de.gymtracker.data.db.dao.SessionDao
 import de.gymtracker.data.db.entity.BodyMetricEntity
 import kotlin.math.roundToInt
 import kotlin.time.Instant
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -75,10 +77,10 @@ class BodyAnalysisViewModel(
 
     val state: StateFlow<BodyAnalysisState> = combine(bodyDao.observeAll(), store.state, selection, strengthSets, sessionLoads) { all, prefs, sel, sets, loads ->
         build(all, prefs, sel, sets, zone, loads)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BodyAnalysisState())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BodyAnalysisState())
 
     fun reloadStrength() {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.Default) {
             sessionLoads.value = sessionDao.sessionStats(Instant.fromEpochMilliseconds(0))
                 .map { SessionLoad(it.startedAt.toLocalDateTime(zone).date.toEpochDays(), it.tonnageKg, it.workingSets) }
             strengthSets.value = sessionDao.recordSets()

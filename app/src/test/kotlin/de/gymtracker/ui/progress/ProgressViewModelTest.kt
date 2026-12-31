@@ -73,6 +73,7 @@ class ProgressViewModelTest {
         }
 
         vm = ProgressViewModel(StatsRepository(db, ProfileStore(ctx), SettingsStore(ctx), ctx), workouts)
+        vm.refresh()
         real { while (!vm.loaded.value) delay(10) }
 
         assertEquals(ProgressViewModel.WEEKS, vm.weekly.value.size)

@@ -27,6 +27,7 @@ class RestTimerServiceTest {
 
     @Before
     fun setUp() {
+        org.robolectric.shadows.ShadowAlarmManager.setAutoSchedule(true)
         AppState.inForeground = false
     }
 

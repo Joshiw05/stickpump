@@ -210,6 +210,6 @@ class NutritionRenderTest {
     @Test
     fun coachNeedsData() = render(
         "coach-daten",
-        coach(CheckInStatus.NEEDS_DATA, "Ich brauche noch etwas mehr Daten. Dein Ziel bleibt so lange gleich.", listOf("Gewogen: 2 Tage über 5 Tage verteilt. Ich brauche mindestens 6 über 14 Tage."), null),
+        coach(CheckInStatus.NEEDS_DATA, "Ich brauche noch etwas mehr Daten. Dein Ziel bleibt so lange gleich.", listOf("Wägungen zählen erst ab dem 29.12., eine Woche nach dem Start deines Ziels. Die 13 davor gehören zu deinem früheren Essen und würden den Bedarf verfälschen.", "Bisher zählen 1 von 6 nötigen Wiegetagen, verteilt über mindestens 14 Tage. Auswerten kann ich frühestens in 13 Tagen."), null),
     )
 }

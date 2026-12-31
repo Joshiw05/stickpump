@@ -142,4 +142,28 @@ class NutritionCoachTest {
         val rate = (body[120].weightKg!! - body[92].weightKg!!) / 4 / body[92].weightKg!! * 100
         assertEquals(-0.7, rate, 0.1)
     }
+
+    /** Fall vom 30.12.2026: Das Diagramm zeigt viele Wägungen, gezählt wird nur eine. Das muss der Coach erklären. */
+    @Test
+    fun explainsWhyOlderWeighInsDoNotCount() {
+        val day = kotlinx.datetime.LocalDate(2026, 12, 30).toEpochDays()
+        val i = input(PhaseType.BULK, 0.0, 3400.0, 3420, lastCheckIn = null).copy(
+            today = day, goalSinceDay = day - 8,
+            body = (1..14).map { BodyDay(day - it, 83.0, null) }, intake = (1..14).associate { day - it to 3400.0 },
+        )
+        val r = NutritionCoach.review(i)
+        assertEquals(CheckInStatus.NEEDS_DATA, r.status)
+        assertTrue("ab dem 29.12." in r.reasons[0] && "Die 13 davor" in r.reasons[0], r.reasons.toString())
+        assertTrue("zählen 1 von 6" in r.reasons[1] && "in 13 Tagen" in r.reasons[1], r.reasons.toString())
+        // Genau dann, bei täglichem Wiegen und Protokollieren, wertet er auch wirklich aus.
+        fun later(days: Long) = NutritionCoach.review(
+            i.copy(
+                today = day + days,
+                body = (-14..days).map { BodyDay(day + it, 83.0, null) },
+                intake = (-14 until days).associate { day + it to 3400.0 },
+            ),
+        ).status
+        assertEquals(CheckInStatus.NEEDS_DATA, later(12))
+        assertTrue(later(13) != CheckInStatus.NEEDS_DATA)
+    }
 }

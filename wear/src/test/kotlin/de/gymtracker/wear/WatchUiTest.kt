@@ -217,15 +217,41 @@ class WatchUiTest {
     fun setsCanBeAdded() {
         show(running(4))
         swipe()
-        tap("Bankdrücken")
-        rule.onRoot().performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(0f, -height * 0.9f), 300); up() }
-        settle()
         shoot("17-satz-hinzufuegen")
-        tap("Satz hinzufügen")
+        tapIcon("Satz hinzufügen: Bankdrücken")
         rule.onNodeWithText("Neuer Satz").assertIsDisplayed()
         shoot("17-neuer-satz")
         tapIcon("Satz erledigt")
         assertEquals(5, client.view()!!.workout!!.exercises[0].sets.count { it.done })
+        tap("Weiter") // Pause
+        rule.onNodeWithText("Satz 1/3").assertIsDisplayed()
+    }
+
+    /** Während ein neuer Satz offen ist, bleiben die anderen Seiten und Übungen erreichbar. */
+    @Test
+    fun pagesStayReachableWhileAddingASet() {
+        show(running(4, WatchRest(120, now + 90_000)))
+        swipe()
+        tapIcon("Satz hinzufügen: Bankdrücken")
+        rule.onNodeWithText("Neuer Satz").assertIsDisplayed()
+        swipe()
+        shoot("17-neuer-satz-uebungen")
+        tapIcon("Neuen Satz verwerfen: Bankdrücken")
+        tapIcon("Satz hinzufügen: Bankdrücken")
+        rule.onNodeWithText("Neuer Satz").assertIsDisplayed()
+        swipe()
+        tap("Hoist · Brustpresse (RS-2301)")
+        rule.onNodeWithText("Neuer Satz").assertDoesNotExist()
+        assertTrue(client.outbox.isEmpty())
+    }
+
+    @Test
+    fun setCanBeAddedWhenAllIsDone() {
+        val w = running().workout!!
+        show(WatchState(workout = w.copy(exercises = w.exercises.take(1).map { e -> e.copy(sets = e.sets.map { it.copy(done = true) }) })))
+        shoot("19-alles-erledigt")
+        tap("Satz")
+        rule.onNodeWithText("Neuer Satz").assertIsDisplayed()
     }
 
     @Test

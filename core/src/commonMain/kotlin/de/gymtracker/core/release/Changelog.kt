@@ -30,6 +30,12 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.0.1", listOf(
+            tr("Behoben: richtiger Gewichtsvorschlag nach einem Übungstausch, pünktliches Pausenende bei dunklem Bildschirm", "Fixed: correct weight suggestion after swapping an exercise, rest end on time with the screen off"),
+            tr("Uhr: Satz mit einem Tipp hinzufügen, dabei frei wechseln, Knöpfe passen ins Rund", "Watch: add a set with one tap and keep switching pages, buttons fit the round screen"),
+            tr("Coach „Warum?“: erklärt, ab wann Wägungen zählen und wann er auswertet", "Coach “Why?”: explains from when weigh-ins count and when it can evaluate"),
+            tr("Schneller: Eintippen im Training, Übungssuche, Fortschritt", "Faster: typing during a workout, exercise search, progress"),
+        )),
         ReleaseNote("6.0.0", listOf(
             tr("Uhr: Wiederholungen automatisch zählen (Beta), einschalten auf der Uhr", "Watch: count reps automatically (beta), switch it on on the watch"),
         )),

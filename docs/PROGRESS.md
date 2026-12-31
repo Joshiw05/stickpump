@@ -1215,3 +1215,13 @@ Auswahl von Joshua aus den Umsetzungsideen: A1, A2, A4, A5, B6, B7, B10, B12, da
 - Ab Werk aus. Der Zählstand füllt nur das Feld, gespeichert wird beim Abhaken.
 - Letzter Punkt der Wunschliste, darum 6.0.0.
 - Offen: auf einer echten Uhr nicht geprüft. Schwellen in `RepCounter` nach echten Sätzen einstellen.
+
+## 6.0.1 Fehler und Geschwindigkeit (31.12.2026)
+Eigene Durchsicht des Codes, Einzelheiten im CHANGELOG.
+- `WorkoutViewModel`: Vorschlag und Zieldauer werden je Session-Übung und tatsächlicher Übung einmal geladen, auch wenn es keinen gibt. Rekorde rechnen nur neu, wenn sich abgehakte Sätze ändern.
+- `RestTimerService`: `AlarmManager` statt `Handler.postDelayed`, wie auf der Uhr.
+- Rechenarbeit von Übungsliste, Fortschritt, Körperanalyse und Tausch-Auswahl läuft auf `Dispatchers.Default`. Im Browser gibt es nur einen Thread, dort bringt das nichts.
+- Uhr: Der neue Satz ist Teil der Satzseite statt eines eigenen Bildschirms, die Seiten bleiben wischbar. Plus je Übung in der Übungsliste.
+- Coach: Wägungen vor Zielbeginn + 7 Tage bleiben außen vor (sie gehören zu anderem Essen), `MissingData` liefert dafür Startdatum, Anzahl und frühesten Auswertungstag.
+- `NutritionDao`: Sammel-Einträge und Vorlagen in einer Transaktion. Kein neues Datenbankschema.
+- Offen: Pausenende nicht auf einem echten Handy geprüft. Im tiefen Ruhezustand (Handy liegt lange still) darf Android den Wecker verzögern.
