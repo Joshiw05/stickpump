@@ -113,6 +113,7 @@ private val barItems = listOf(
 fun AppNav() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
+    var progressTarget by remember { mutableStateOf<de.gymtracker.ui.progress.ProgressTarget?>(null) }
     val currentDestination = backStackEntry?.destination
 
     // Der "+"-Button öffnet eine Auswahl: laufendes Training fortsetzen, einen Tag des aktiven Plans
@@ -258,7 +259,7 @@ fun AppNav() {
                     de.gymtracker.ui.calendar.CalendarScreen(onBack = { navController.popBackStack() }, onOpenSession = { navController.navigate("today/session/$it") })
                 }
             }
-            composable(TopLevelDestination.PROGRESS.route) { de.gymtracker.ui.progress.ProgressScreen(onOpenBody = { navController.navigate("body") }) }
+            composable(TopLevelDestination.PROGRESS.route) { de.gymtracker.ui.progress.ProgressScreen(onOpenBody = { navController.navigate("body") }, target = progressTarget, onTargetOpened = { progressTarget = null }) }
             composable(TopLevelDestination.TODAY.route) {
                 CompositionLocalProvider(LocalZoomVisibilityScope provides this) {
                     TrainingScreen(
@@ -267,7 +268,7 @@ fun AppNav() {
                         onBackfilled = { navController.navigate("today/session/$it/edit") },
                         onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
                         onOpenBody = { navController.navigate("body") },
-                        onOpenProgress = { navController.navigate(TopLevelDestination.PROGRESS.route) },
+                        onOpenProgress = { progressTarget = it; navController.navigate(TopLevelDestination.PROGRESS.route) },
                         onOpenSteps = { navController.navigate("today/steps") },
                         onOpenHistory = { navController.navigate("today/history") },
                         onOpenSupport = { navController.navigate("settings/support") },

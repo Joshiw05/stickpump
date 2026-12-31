@@ -66,7 +66,7 @@ fun TrainingScreen(
     onBackfilled: (Long) -> Unit,
     onOpenCalendar: () -> Unit = {},
     onOpenBody: () -> Unit = {},
-    onOpenProgress: () -> Unit = {},
+    onOpenProgress: (de.gymtracker.ui.progress.ProgressTarget) -> Unit = {},
     onOpenSteps: () -> Unit = {},
     onOpenHistory: () -> Unit = {},
     onOpenSupport: () -> Unit = {},

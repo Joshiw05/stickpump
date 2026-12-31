@@ -73,13 +73,21 @@ private val TABS = listOf(tr("Übersicht", "Overview"), tr("Volumen", "Volume"),
 private fun Instant.localDate() = toLocalDateTime(TimeZone.currentSystemDefault()).date
 
 @Composable
-fun ProgressScreen(viewModel: ProgressViewModel = appViewModel(), onOpenBody: () -> Unit = {}) {
+fun ProgressScreen(viewModel: ProgressViewModel = appViewModel(), onOpenBody: () -> Unit = {}, target: ProgressTarget? = null, onTargetOpened: () -> Unit = {}) {
     val secondaryWeight = LocalAppSettings.current.secondaryWeight
     // Läuft bei jedem Öffnen der Seite und wenn sich die Gewichtung der Nebenmuskeln ändert.
     LaunchedEffect(secondaryWeight) { viewModel.refresh() }
     // Tabs per Wischen wechseln (Pager) oder per Tippen auf den Reiter.
     val pager = androidx.compose.foundation.pager.rememberPagerState(pageCount = { TABS.size })
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var metric by remember { mutableStateOf(Metric.SETS) }
+    // Sprung von einer Dashboard-Kachel: einmal ausführen, danach gilt wieder, was man selbst wählt.
+    LaunchedEffect(target) {
+        if (target == null) return@LaunchedEffect
+        if (target == ProgressTarget.TONNAGE) metric = Metric.TONNAGE
+        pager.scrollToPage(if (target == ProgressTarget.MUSCLES) 1 else 0)
+        onTargetOpened()
+    }
     // In der iPhone-Web-App kann eine Wischgeste ohne Loslassen enden, dann bliebe die Seite halb verschoben stehen.
     LaunchedEffect(pager) {
         androidx.compose.runtime.snapshotFlow { pager.currentPageOffsetFraction }.collectLatest { offset ->
@@ -106,7 +114,7 @@ fun ProgressScreen(viewModel: ProgressViewModel = appViewModel(), onOpenBody: ()
         ) { page ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).aboveDock().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when (page) {
-                    0 -> OverviewTab(viewModel)
+                    0 -> OverviewTab(viewModel, metric) { metric = it }
                     1 -> VolumeTab(viewModel)
                     2 -> RecoveryTab(viewModel, onOpenBody)
                     else -> RecordsTab(viewModel)
@@ -117,6 +125,9 @@ fun ProgressScreen(viewModel: ProgressViewModel = appViewModel(), onOpenBody: ()
 }
 
 // Übersicht
+
+/** Ziel einer Dashboard-Kachel in der Auswertung: Sätze je Muskel oder der Tonnage-Verlauf. */
+enum class ProgressTarget { MUSCLES, TONNAGE }
 
 private enum class Metric(val label: String) { SETS(tr("Sätze", "Sets")), TONNAGE(tr("Volumen", "Volume")), SESSIONS(tr("Trainings", "Workouts")) }
 
@@ -129,11 +140,10 @@ private fun WeekSummary.value(m: Metric): Float = when (m) {
 private fun weekNumber(start: Instant): Int = start.localDate().isoWeek().second
 
 @Composable
-private fun OverviewTab(vm: ProgressViewModel) {
+private fun OverviewTab(vm: ProgressViewModel, metric: Metric, onMetric: (Metric) -> Unit) {
     val unit = LocalWeightUnit.current
     val weekly by vm.weekly.collectAsState()
     val loaded by vm.loaded.collectAsState()
-    var metric by remember { mutableStateOf(Metric.SETS) }
     var selected by remember { mutableIntStateOf(-1) }
     if (weekly.isEmpty() || weekly.all { it.sessions == 0 }) {
         if (loaded) EmptyHint(tr("Noch keine abgeschlossenen Trainings. Sobald du ein Training beendest, erscheint hier deine Übersicht.", "No completed workouts yet. As soon as you finish a workout, your overview appears here."))
@@ -167,7 +177,7 @@ private fun OverviewTab(vm: ProgressViewModel) {
             de.gymtracker.ui.common.SegmentedRow(
                 Metric.entries.map { it.label },
                 metric.ordinal,
-                { metric = Metric.entries[it] },
+                { onMetric(Metric.entries[it]) },
                 container = MaterialTheme.colorScheme.surfaceContainerLow,
             )
             val idx = if (selected in weekly.indices) selected else weekly.lastIndex

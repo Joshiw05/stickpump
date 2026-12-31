@@ -172,7 +172,7 @@ fun OverviewTiles(
     tonnageText: String,
     onOpenCalendar: () -> Unit,
     onOpenBody: () -> Unit,
-    onOpenProgress: () -> Unit,
+    onOpenProgress: (de.gymtracker.ui.progress.ProgressTarget) -> Unit,
 ) {
     val colors = MaterialTheme.appColors
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -205,13 +205,13 @@ fun OverviewTiles(
             InsightCard(
                 title = muscles, subtitle = tr("Woche", "Week"), value = weekSets.toString(), unit = sets,
                 description = "$muscles: $weekSets $sets",
-                modifier = Modifier.weight(1f), onClick = onOpenProgress,
+                modifier = Modifier.weight(1f), onClick = { onOpenProgress(de.gymtracker.ui.progress.ProgressTarget.MUSCLES) },
             ) { BodyMapView(bodyMap, zoneColors(BodySide.FRONT), zoneColors(BodySide.BACK), muscles, Modifier.width(110.dp)) }
             val volume = tr("Volumen", "Volume")
             InsightCard(
                 title = volume, subtitle = tr("8 Wochen", "8 weeks"), value = tonnageText.substringBeforeLast(' '), unit = tonnageText.substringAfterLast(' '),
                 description = "$volume: $tonnageText",
-                modifier = Modifier.weight(1f), onClick = onOpenProgress,
+                modifier = Modifier.weight(1f), onClick = { onOpenProgress(de.gymtracker.ui.progress.ProgressTarget.TONNAGE) },
             ) { MiniBars(weeklyTonnage, colors.coral) }
         }
     }
