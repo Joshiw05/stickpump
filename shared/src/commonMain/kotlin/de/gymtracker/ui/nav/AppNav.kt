@@ -298,6 +298,7 @@ fun AppNav() {
                     },
                     onCreate = {},
                     showCreate = false,
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable(
@@ -359,6 +360,7 @@ fun AppNav() {
                     },
                     onCreate = {},
                     showCreate = false,
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable("settings/training") { TrainingSettingsScreen(onBack = { navController.popBackStack() }) }
@@ -391,12 +393,14 @@ fun AppNav() {
                 ExercisesScreen(
                     onOpen = { navController.navigate("exercises/detail/$it") },
                     onCreate = { navController.navigate("exercises/edit/0") },
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable("exercises") {
                 ExercisesScreen(
                     onOpen = { navController.navigate("exercises/detail/$it") },
                     onCreate = { navController.navigate("exercises/edit/0") },
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable(
