@@ -123,13 +123,13 @@ fun ExerciseBrowserScreen(
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Surface(
                     onClick = onSearchAll,
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     androidx.compose.foundation.layout.Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Search, null)
-                        Text(tr("Alle Übungen durchsuchen (Deutsch oder Englisch, Gerät, Marke)", "Search all exercises (German or English, machine, brand)"), modifier = Modifier.padding(start = 12.dp))
+                        Text(tr("Suchen: Name, Gerät, Marke", "Search: name, machine, brand"), modifier = Modifier.padding(start = 12.dp))
                     }
                 }
             }
@@ -166,11 +166,11 @@ private fun MuscleTile(muscle: Muscle, count: Int, onClick: () -> Unit) {
 @Composable
 private fun BrowserTile(motion: MotionSpec, label: String, count: Int, onClick: () -> Unit) {
     Column(
-        Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClickLabel = tr("Übungen für $label anzeigen", "Show exercises for $label"), onClick = onClick),
+        Modifier.clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(onClickLabel = tr("Übungen für $label anzeigen", "Show exercises for $label"), onClick = onClick),
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f)) { ExerciseDemo(motion, Modifier.fillMaxSize(), animate = false) }
+        Box(Modifier.padding(6.dp).fillMaxWidth().aspectRatio(4f / 3f).clip(de.gymtracker.ui.common.nestedShape(de.gymtracker.ui.common.concentric(22.dp, 6.dp)))) { ExerciseDemo(motion, Modifier.fillMaxSize(), animate = false) }
         Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2)
             Text(tr("$count Übungen", "$count exercises"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

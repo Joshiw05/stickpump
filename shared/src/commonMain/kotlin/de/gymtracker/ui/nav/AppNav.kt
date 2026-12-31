@@ -20,7 +20,6 @@ import de.gymtracker.ui.common.LocalSharedTransitionScope
 import de.gymtracker.ui.common.LocalZoomVisibilityScope
 import de.gymtracker.ui.common.zoomContainer
 import de.gymtracker.ui.training.ZOOM_TRAININGS
-import de.gymtracker.ui.body.ZOOM_COMPOSITION
 import de.gymtracker.ui.training.ZOOM_WEIGHT
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -106,7 +105,7 @@ private val barItems = listOf(
     BarItem(TopLevelDestination.TODAY, listOf("today", "calendar")),
     BarItem(TopLevelDestination.PLANS, listOf("plans")),
     BarItem(TopLevelDestination.PROGRESS, listOf("progress")),
-    BarItem(TopLevelDestination.MORE, listOf("more", "exercises", "settings", "body", "body/analysis", "body/composition")),
+    BarItem(TopLevelDestination.MORE, listOf("more", "exercises", "settings", "body")),
 )
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -114,6 +113,8 @@ private val barItems = listOf(
 fun AppNav() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
+    val toNutrition = de.gymtracker.ui.nutrition.partSwipe(de.gymtracker.ui.nutrition.AppPart.NUTRITION)
+    var progressTarget by remember { mutableStateOf<de.gymtracker.ui.progress.ProgressTarget?>(null) }
     val currentDestination = backStackEntry?.destination
 
     // Der "+"-Button öffnet eine Auswahl: laufendes Training fortsetzen, einen Tag des aktiven Plans
@@ -203,7 +204,7 @@ fun AppNav() {
                     }
                 }
                 val route = currentDestination?.route.orEmpty()
-                DockBar(dock, tabs, barItems.indexOfFirst { i -> i.activeRoots.any { route == it || route.startsWith("$it/") } }, onSelect = { go(barItems[it].destination.route) }) {
+                DockBar(dock, tabs, barItems.indexOfFirst { i -> i.activeRoots.any { route == it || route.startsWith("$it/") } }, onSelect = { go(barItems[it].destination.route) }, onSwipeUp = toNutrition) {
                     val label = stringResource(Res.string.nav_start_workout)
                     FilledIconButton(
                         onClick = { showStart = true },
@@ -246,29 +247,20 @@ fun AppNav() {
             composable("today/steps") {
                 ZoomTarget(this, ZOOM_STEPS) { de.gymtracker.ui.training.StepsScreen(onBack = { navController.popBackStack() }) }
             }
-            composable("body/composition") {
-                ZoomTarget(this, ZOOM_COMPOSITION) {
-                    de.gymtracker.ui.body.BodyCompositionScreen(onBack = { navController.popBackStack() }, onOpenAnalysis = { navController.navigate("body/analysis") })
-                }
-            }
             composable("body") {
                 ZoomTarget(this, ZOOM_WEIGHT) {
                     de.gymtracker.ui.body.BodyDataScreen(
                         onBack = { navController.popBackStack() },
                         onOpenSettings = { navController.navigate(TopLevelDestination.MORE.route) },
-                        onOpenAnalysis = { navController.navigate("body/analysis") },
                     )
                 }
-            }
-            composable("body/analysis") {
-                de.gymtracker.ui.body.BodyAnalysisScreen(onBack = { navController.popBackStack() })
             }
             composable(TopLevelDestination.CALENDAR.route) {
                 ZoomTarget(this, ZOOM_TRAININGS) {
                     de.gymtracker.ui.calendar.CalendarScreen(onBack = { navController.popBackStack() }, onOpenSession = { navController.navigate("today/session/$it") })
                 }
             }
-            composable(TopLevelDestination.PROGRESS.route) { de.gymtracker.ui.progress.ProgressScreen() }
+            composable(TopLevelDestination.PROGRESS.route) { de.gymtracker.ui.progress.ProgressScreen(onOpenBody = { navController.navigate("body") }, target = progressTarget, onTargetOpened = { progressTarget = null }) }
             composable(TopLevelDestination.TODAY.route) {
                 CompositionLocalProvider(LocalZoomVisibilityScope provides this) {
                     TrainingScreen(
@@ -277,7 +269,7 @@ fun AppNav() {
                         onBackfilled = { navController.navigate("today/session/$it/edit") },
                         onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
                         onOpenBody = { navController.navigate("body") },
-                        onOpenComposition = { navController.navigate("body/composition") },
+                        onOpenProgress = { progressTarget = it; navController.navigate(TopLevelDestination.PROGRESS.route) },
                         onOpenSteps = { navController.navigate("today/steps") },
                         onOpenHistory = { navController.navigate("today/history") },
                         onOpenSupport = { navController.navigate("settings/support") },
@@ -308,6 +300,7 @@ fun AppNav() {
                     },
                     onCreate = {},
                     showCreate = false,
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable(
@@ -369,6 +362,7 @@ fun AppNav() {
                     },
                     onCreate = {},
                     showCreate = false,
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable("settings/training") { TrainingSettingsScreen(onBack = { navController.popBackStack() }) }
@@ -401,12 +395,14 @@ fun AppNav() {
                 ExercisesScreen(
                     onOpen = { navController.navigate("exercises/detail/$it") },
                     onCreate = { navController.navigate("exercises/edit/0") },
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable("exercises") {
                 ExercisesScreen(
                     onOpen = { navController.navigate("exercises/detail/$it") },
                     onCreate = { navController.navigate("exercises/edit/0") },
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable(

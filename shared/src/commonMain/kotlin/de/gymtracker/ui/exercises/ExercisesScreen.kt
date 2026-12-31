@@ -1,5 +1,13 @@
 package de.gymtracker.ui.exercises
 
+import de.gymtracker.ui.common.nestedShape
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.BottomSheetDefaults
 import de.gymtracker.ui.common.BottomSheet
 import de.gymtracker.ui.common.aboveDock
@@ -85,6 +93,7 @@ fun ExercisesScreen(
     onOpen: (Long) -> Unit,
     onCreate: () -> Unit,
     showCreate: Boolean = true,
+    onBack: (() -> Unit)? = null,
     viewModel: ExercisesViewModel = appViewModel(),
 ) {
     val query by viewModel.query.collectAsState()
@@ -113,104 +122,77 @@ fun ExercisesScreen(
         if (direct != null) onOpen(direct) else openGroup = g
     }
 
-    Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { viewModel.query.value = it },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                placeholder = { Text(stringResource(Res.string.exercises_search)) },
-                leadingIcon = { Icon(Icons.Filled.Search, null) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.query.value = "" }) { Icon(Icons.Filled.Clear, tr("Suche leeren", "Clear search")) }
-                    }
-                },
-                singleLine = true,
-            )
-            // Eine Zeile mit vier farbigen Filtergruppen statt vieler Chip-Reihen.
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item {
-                    de.gymtracker.ui.common.StickFilterChip(
-                        selected = cardioOnly,
-                        onClick = { viewModel.cardioOnly.value = !cardioOnly },
-                        label = { Text(tr("Cardio", "Cardio")) },
-                    )
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(start = if (onBack != null) 4.dp else 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Zurück", "Back")) }
+            Text(tr("Übungen", "Exercises"), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+        }
+        TextField(
+            value = query,
+            onValueChange = { viewModel.query.value = it },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            placeholder = { Text(stringResource(Res.string.exercises_search)) },
+            leadingIcon = { Icon(Icons.Filled.Search, null) },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { viewModel.query.value = "" }) { Icon(Icons.Filled.Clear, tr("Suche leeren", "Clear search")) }
                 }
-                item {
-                    CategoryChip(
-                        label = subgroup?.label?.let { "${muscle?.label} · $it" } ?: muscle?.label ?: tr("Muskel", "Muscle"),
-                        active = muscle != null,
-                        color = muscleColor,
-                        onClick = { sheet = FilterSheet.MUSCLE },
-                    )
-                }
-                item {
-                    CategoryChip(
-                        label = when (equipment.size) {
-                            0 -> tr("Gerät", "Machine")
-                            1 -> equipment.first().label
-                            else -> tr("${equipment.size} Geräte", "${equipment.size} machines")
-                        },
-                        active = equipment.isNotEmpty(),
-                        color = equipmentColor,
-                        onClick = { sheet = FilterSheet.EQUIPMENT },
-                    )
-                }
-                item {
-                    CategoryChip(
-                        label = listOfNotNull(brand, line).joinToString(" · ").ifEmpty { tr("Hersteller", "Manufacturer") },
-                        active = brand != null,
-                        color = brandColor,
-                        onClick = { sheet = FilterSheet.BRAND },
-                    )
-                }
-                item {
-                    CategoryChip(
-                        label = listOfNotNull(tr("Nur Kraft", "Strength only").takeIf { strengthOnly }, tr("Mein Gym", "My gym").takeIf { gymOnly }).joinToString(" · ").ifEmpty { tr("Alle Übungen", "All exercises") },
-                        active = gymOnly || !strengthOnly,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        onClick = { sheet = FilterSheet.OPTIONS },
-                    )
-                }
-                if (muscle != null || equipment.isNotEmpty() || brand != null) {
-                    item {
-                        TextButton(onClick = viewModel::clearFilters) { Text(tr("Zurücksetzen", "Reset")) }
-                    }
-                }
-            }
+            },
+            singleLine = true,
+            shape = MaterialTheme.shapes.large,
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+            ),
+        )
+        // Vier gleich große Kacheln: jede zeigt, was gerade gewählt ist.
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val all = tr("Alle", "All")
+            FilterTile(tr("Muskel", "Muscle"), subgroup?.label ?: muscle?.label ?: all, muscleColor, Modifier.weight(1f)) { sheet = FilterSheet.MUSCLE }
+            FilterTile(
+                tr("Gerät", "Machine"),
+                when (equipment.size) { 0 -> all; 1 -> equipment.first().label; else -> "${equipment.size}" },
+                equipmentColor, Modifier.weight(1f),
+            ) { sheet = FilterSheet.EQUIPMENT }
+            FilterTile(tr("Hersteller", "Brand"), listOfNotNull(brand, line).joinToString(" · ").ifEmpty { all }, brandColor, Modifier.weight(1f)) { sheet = FilterSheet.BRAND }
+            val shown = listOfNotNull("Cardio".takeIf { cardioOnly }, tr("Mein Gym", "My gym").takeIf { gymOnly }, tr("Kraft", "Strength").takeIf { strengthOnly && !cardioOnly })
+            FilterTile(tr("Auswahl", "Show"), shown.joinToString(" · ").ifEmpty { all }, MaterialTheme.colorScheme.onSurfaceVariant, Modifier.weight(1f)) { sheet = FilterSheet.OPTIONS }
+        }
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 tr("${groups.size} Übungen", "${groups.size} exercises"),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp),
+                modifier = Modifier.weight(1f).padding(vertical = 12.dp),
             )
-            if (groups.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(Res.string.exercises_empty))
-                }
-            } else {
-                LazyColumn(contentPadding = dockPadding(side = 0.dp, bottom = 88.dp)) {
-                    items(groups, key = { it.key }, contentType = { "group" }) { g ->
-                        GroupRow(
-                            group = g,
-                            catalog = viewModel.catalog,
-                            accent = muscleColor,
-                            onClick = { choose(g) },
-                            onPreview = { preview = g },
-                        )
+            if (muscle != null || equipment.isNotEmpty() || brand != null) TextButton(onClick = viewModel::clearFilters) { Text(tr("Zurücksetzen", "Reset")) }
+            if (showCreate) TextButton(onClick = onCreate) { Text("+ " + stringResource(Res.string.exercises_add)) }
+        }
+        if (groups.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(stringResource(Res.string.exercises_empty))
+            }
+        } else {
+            LazyColumn(contentPadding = dockPadding(side = 0.dp, bottom = 16.dp)) {
+                itemsIndexed(groups, key = { _, g -> g.key }, contentType = { _, _ -> "group" }) { i, g ->
+                    // Alle Zeilen zusammen bilden eine Karte: nur die äußeren Ecken sind rund.
+                    val top = if (i == 0) 22.dp else 0.dp
+                    val bottom = if (i == groups.lastIndex) 22.dp else 0.dp
+                    Box(Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(top, top, bottom, bottom)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                        de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+                            GroupRow(
+                                group = g,
+                                catalog = viewModel.catalog,
+                                accent = muscleColor,
+                                onClick = { choose(g) },
+                                onPreview = { preview = g },
+                            )
+                        }
                     }
                 }
             }
-        }
-        if (showCreate) {
-            FloatingActionButton(
-                onClick = onCreate,
-                modifier = Modifier.align(Alignment.BottomEnd).aboveDock().padding(16.dp),
-            ) { Icon(Icons.Filled.Add, stringResource(Res.string.exercises_add)) }
         }
     }
 
@@ -224,7 +206,7 @@ fun ExercisesScreen(
                     FilterSheet.MUSCLE -> MuscleSheet(muscle, subgroup, muscleColor, viewModel::selectMuscle, viewModel::selectSubgroup)
                     FilterSheet.EQUIPMENT -> EquipmentSheet(equipment, equipmentColor, viewModel::toggleEquipment)
                     FilterSheet.BRAND -> BrandSheet(viewModel, brand, line, brandColor)
-                    FilterSheet.OPTIONS -> OptionsSheet(strengthOnly, gymOnly, { viewModel.strengthOnly.value = it }, { viewModel.gymOnly.value = it })
+                    FilterSheet.OPTIONS -> OptionsSheet(cardioOnly, strengthOnly, gymOnly, { viewModel.cardioOnly.value = it }, { viewModel.strengthOnly.value = it }, { viewModel.gymOnly.value = it })
                 }
                 TextButton(onClick = { close { sheet = null } }, modifier = Modifier.align(Alignment.End)) { Text(tr("Fertig", "Done")) }
                 Spacer(Modifier.height(8.dp))
@@ -252,6 +234,17 @@ fun ExercisesScreen(
             onDismiss = { preview = null },
             onChoose = { preview = null; choose(g) },
         )
+    }
+}
+
+@Composable
+private fun FilterTile(label: String, value: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
+    Surface(onClick = onClick, modifier = modifier, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.padding(top = 8.dp))
+            Text(value, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp))
+            Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(3.dp).background(color))
+        }
     }
 }
 
@@ -311,7 +304,7 @@ private fun MuscleSheet(
         val subs = muscle?.takeIf { it.region == region }?.let { MuscleSubgroup.of(it) }.orEmpty()
         if (subs.isNotEmpty()) {
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = 0.08f)).padding(10.dp),
+                Modifier.fillMaxWidth().clip(nestedShape(12.dp)).background(color.copy(alpha = 0.08f)).padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(tr("${muscle?.label}: Bereich", "${muscle?.label}: area"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -376,8 +369,15 @@ private fun BrandSheet(viewModel: ExercisesViewModel, brand: String?, line: Stri
 }
 
 @Composable
-private fun OptionsSheet(strengthOnly: Boolean, gymOnly: Boolean, onStrength: (Boolean) -> Unit, onGym: (Boolean) -> Unit) {
-    SheetTitle(tr("Anzeige", "Display"), MaterialTheme.colorScheme.onSurfaceVariant)
+private fun OptionsSheet(cardioOnly: Boolean, strengthOnly: Boolean, gymOnly: Boolean, onCardio: (Boolean) -> Unit, onStrength: (Boolean) -> Unit, onGym: (Boolean) -> Unit) {
+    SheetTitle(tr("Auswahl", "Show"), MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Cardio")
+            Text(tr("Nur Ausdauerübungen", "Endurance exercises only"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        de.gymtracker.ui.common.StickSwitch(checked = cardioOnly, onCheckedChange = onCardio)
+    }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(Res.string.exercises_strength_only))
@@ -398,7 +398,7 @@ private fun OptionsSheet(strengthOnly: Boolean, gymOnly: Boolean, onStrength: (B
 private fun Thumb(ex: ExerciseWithMuscles, catalog: MachineCatalog, size: Int, onClick: (() -> Unit)?) {
     val motion = remember(ex.exercise.id, ex.exercise.name) { catalog.motionFor(ex.exercise, ex.primary) }
     Box(
-        Modifier.size(size.dp).clip(RoundedCornerShape(10.dp)).let { if (onClick != null) it.clickable(onClick = onClick) else it },
+        Modifier.size(size.dp).clip(nestedShape(10.dp)).let { if (onClick != null) it.clickable(onClick = onClick) else it },
     ) {
         ExerciseDemo(motion = motion, modifier = Modifier.fillMaxSize(), animate = false)
         if (onClick != null) {
@@ -416,13 +416,13 @@ private fun Thumb(ex: ExerciseWithMuscles, catalog: MachineCatalog, size: Int, o
 private fun GroupRow(group: ExerciseGroup, catalog: MachineCatalog, accent: Color, onClick: () -> Unit, onPreview: () -> Unit) {
     val ex = group.first
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Thumb(ex, catalog, 64, onClick = onPreview)
+        Thumb(ex, catalog, 48, onClick = onPreview)
         Column(Modifier.weight(1f)) {
-            Text(group.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(group.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 text = ex.primary.joinToString(" · ") { it.label },
                 style = MaterialTheme.typography.bodySmall,
@@ -573,7 +573,7 @@ private fun PreviewDialog(group: ExerciseGroup, catalog: MachineCatalog, onDismi
             Modifier.clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Box(Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(16.dp))) {
+            Box(Modifier.fillMaxWidth().height(240.dp).clip(nestedShape(16.dp))) {
                 ExerciseDemo(motion = motion, modifier = Modifier.fillMaxSize(), animate = true, contentDescription = group.name)
             }
             Text(group.name, style = MaterialTheme.typography.titleLarge)

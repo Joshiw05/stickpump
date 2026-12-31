@@ -117,68 +117,72 @@ fun SessionEditScreen(
         ) {
             item {
                 Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        var name by remember(f.session.id) { mutableStateOf(f.session.name) }
-                        OutlinedTextField(
-                            value = name,
-                            onValueChange = { name = it; viewModel.setName(it) },
-                            label = { Text(stringResource(Res.string.session_name)) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        DateTimeFields(start.toLocal(), onChange = { viewModel.setTimes(it.toInstant(), minutes) })
-                        var duration by remember(f.session.id, minutes) { mutableStateOf(minutes.toString()) }
-                        OutlinedTextField(
-                            value = duration,
-                            onValueChange = { text ->
-                                duration = text.filter(Char::isDigit)
-                                duration.toIntOrNull()?.takeIf { it > 0 }?.let { viewModel.setTimes(start, it) }
-                            },
-                            label = { Text(stringResource(Res.string.session_duration_min)) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.width(200.dp),
-                        )
-                        Text(
-                            stringResource(Res.string.session_edit_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            var name by remember(f.session.id) { mutableStateOf(f.session.name) }
+                            OutlinedTextField(
+                                value = name,
+                                onValueChange = { name = it; viewModel.setName(it) },
+                                label = { Text(stringResource(Res.string.session_name)) },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            DateTimeFields(start.toLocal(), onChange = { viewModel.setTimes(it.toInstant(), minutes) })
+                            var duration by remember(f.session.id, minutes) { mutableStateOf(minutes.toString()) }
+                            OutlinedTextField(
+                                value = duration,
+                                onValueChange = { text ->
+                                    duration = text.filter(Char::isDigit)
+                                    duration.toIntOrNull()?.takeIf { it > 0 }?.let { viewModel.setTimes(start, it) }
+                                },
+                                label = { Text(stringResource(Res.string.session_duration_min)) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.width(200.dp),
+                            )
+                            Text(
+                                stringResource(Res.string.session_edit_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
             items(f.exercises.sortedBy { it.sessionExercise.position }, key = { "ex-${it.sessionExercise.id}" }) { ex ->
 Box(Modifier.animateItem()) {
                 Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(ex.exercise.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                            var menu by remember { mutableStateOf(false) }
-                            Box {
-                                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(Res.string.more_options)) }
-                                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(Res.string.session_transfer_sets)) },
-                                        onClick = { menu = false; transferFrom = ex.sessionExercise.id; onTransfer() },
-                                    )
+                    de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(ex.exercise.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                                var menu by remember { mutableStateOf(false) }
+                                Box {
+                                    IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(Res.string.more_options)) }
+                                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(Res.string.session_transfer_sets)) },
+                                            onClick = { menu = false; transferFrom = ex.sessionExercise.id; onTransfer() },
+                                        )
+                                    }
+                                }
+                                IconButton(onClick = { viewModel.deleteExercise(ex.sessionExercise) }) {
+                                    Icon(Icons.Filled.Delete, stringResource(Res.string.workout_remove_exercise))
                                 }
                             }
-                            IconButton(onClick = { viewModel.deleteExercise(ex.sessionExercise) }) {
-                                Icon(Icons.Filled.Delete, stringResource(Res.string.workout_remove_exercise))
+                            var n = 0
+                            ex.sets.sortedBy { it.position }.forEach { set ->
+                                val label = when (set.setType) {
+                                    SetType.WARMUP -> "W"
+                                    SetType.DROP -> "D"
+                                    SetType.WORKING -> (++n).toString()
+                                }
+                                key(set.id) { EditSetRow(set, label, onChange = viewModel::updateSet, onDelete = { viewModel.deleteSet(set) }) }
                             }
-                        }
-                        var n = 0
-                        ex.sets.sortedBy { it.position }.forEach { set ->
-                            val label = when (set.setType) {
-                                SetType.WARMUP -> "W"
-                                SetType.DROP -> "D"
-                                SetType.WORKING -> (++n).toString()
+                            TextButton(onClick = { viewModel.addSet(ex.sessionExercise) }) {
+                                Icon(Icons.Filled.Add, null)
+                                Text(stringResource(Res.string.workout_add_set), modifier = Modifier.padding(start = 4.dp))
                             }
-                            key(set.id) { EditSetRow(set, label, onChange = viewModel::updateSet, onDelete = { viewModel.deleteSet(set) }) }
-                        }
-                        TextButton(onClick = { viewModel.addSet(ex.sessionExercise) }) {
-                            Icon(Icons.Filled.Add, null)
-                            Text(stringResource(Res.string.workout_add_set), modifier = Modifier.padding(start = 4.dp))
                         }
                     }
                 }
@@ -186,12 +190,14 @@ Box(Modifier.animateItem()) {
 }
             items(f.cardio.sortedBy { it.performedAt }, key = { "cardio-${it.id}" }) { log ->
                 Card(Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(log.label(), style = MaterialTheme.typography.titleMedium)
-                            Text(log.summary())
+                    de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(log.label(), style = MaterialTheme.typography.titleMedium)
+                                Text(log.summary())
+                            }
+                            IconButton(onClick = { viewModel.deleteCardio(log) }) { Icon(Icons.Filled.Delete, stringResource(Res.string.set_delete)) }
                         }
-                        IconButton(onClick = { viewModel.deleteCardio(log) }) { Icon(Icons.Filled.Delete, stringResource(Res.string.set_delete)) }
                     }
                 }
             }

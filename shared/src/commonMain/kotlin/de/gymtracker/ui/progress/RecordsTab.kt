@@ -11,7 +11,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
+import de.gymtracker.ui.common.AppCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -107,9 +108,11 @@ internal fun RecordsTab(vm: ProgressViewModel) {
     // Neueste zuerst; je Tag eine Überschrift, je Übung an diesem Tag eine Karte.
     shown.groupBy { it.record.time.formatDate() }.forEach { (day, entries) ->
         Text(day, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        entries.groupBy { it.exerciseName }.forEach { (name, recs) ->
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        AppCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                entries.groupBy { it.exerciseName }.entries.forEachIndexed { i, (name, recs) ->
+                    if (i > 0) HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                    val best = recs.maxByOrNull { it.record.weightKg }!!.record
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(shape = CircleShape, color = colors.rirYellow, modifier = Modifier.size(28.dp)) {
                             Box(contentAlignment = Alignment.Center) {
@@ -118,7 +121,6 @@ internal fun RecordsTab(vm: ProgressViewModel) {
                         }
                         Column(Modifier.weight(1f).padding(start = 10.dp)) {
                             Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 2)
-                            val best = recs.maxByOrNull { it.record.weightKg }!!.record
                             Text(
                                 unit.display(best.weightKg) + " " + unit.symbol + " × " + best.reps,
                                 style = MaterialTheme.typography.labelSmall,
@@ -127,14 +129,15 @@ internal fun RecordsTab(vm: ProgressViewModel) {
                         }
                     }
                     recs.sortedBy { it.record.type.ordinal }.forEach { e ->
-                        Row(Modifier.fillMaxWidth().padding(start = 38.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(recordLabel(e.record.type), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                            Text(recordShortValue(e.record, unit), style = MaterialTheme.typography.bodyMedium)
+                        val r = e.record
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(recordLabel(r.type), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                            // Das Gewicht steht schon oben, außer der Wdh.-Rekord gehört zu einem anderen.
                             Text(
-                                "  " + recordGainText(e.record, unit),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.green,
+                                if (r.type == RecordType.REPS_AT_WEIGHT && r.weightKg == best.weightKg) tr("${r.value.toInt()} Wdh.", "${r.value.toInt()} reps") else recordShortValue(r, unit),
+                                style = MaterialTheme.typography.bodyMedium,
                             )
+                            Text("  " + recordGainText(r, unit), style = MaterialTheme.typography.labelSmall, color = colors.green)
                         }
                     }
                 }

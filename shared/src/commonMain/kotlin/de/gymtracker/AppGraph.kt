@@ -195,7 +195,7 @@ abstract class AppGraph {
         initializer { GymEditViewModel(createSavedStateHandle(), gyms) }
 
         initializer { TrainingViewModel(workouts, programs, gyms, weekdays) }
-        initializer { DashboardViewModel(profile, db.bodyMetricDao(), StepsRepository(healthGateway) { healthSettings.stepsGoal.value }) }
+        initializer { DashboardViewModel(profile, db.bodyMetricDao(), StepsRepository(healthGateway) { healthSettings.stepsGoal.value }, stats) }
         initializer { de.gymtracker.ui.training.StepsGoalViewModel(healthSettings) }
         initializer { de.gymtracker.ui.training.StepsViewModel(StepsRepository(healthGateway) { healthSettings.stepsGoal.value }) }
         initializer { WorkoutViewModel(workouts, haptics, progression, restNotifier, settings, exercises, machines, liveWorkout) }
@@ -210,7 +210,7 @@ abstract class AppGraph {
         initializer { ExerciseDetailViewModel(createSavedStateHandle(), exercises, gyms, machines, workouts) }
         initializer { ExerciseEditViewModel(createSavedStateHandle(), exercises) }
 
-        initializer { PlansViewModel(programs) }
+        initializer { PlansViewModel(programs, weekdays) }
         initializer { ProgramBuilderViewModel(createSavedStateHandle(), programs, weekdays) }
         initializer { PlanDisplayViewModel(machines, settings) }
         initializer { GeneratorViewModel(programs, gyms) }

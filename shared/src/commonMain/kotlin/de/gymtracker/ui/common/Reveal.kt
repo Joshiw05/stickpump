@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 /** Aufklappbarer Bereich: gleitet auf und zu. Ändert sich der Inhalt, während er offen ist, wächst er ebenso weich mit. */
@@ -77,5 +78,5 @@ fun BottomSheet(
             scope.launch { sheetState.hide() }.invokeOnCompletion { closing.value = false; then() }
         }
     }
-    ModalBottomSheet(onDismissRequest, sheetState = sheetState, containerColor = containerColor) { content(close) }
+    ModalBottomSheet(onDismissRequest, sheetState = sheetState, containerColor = containerColor) { Nested(28.dp, 20.dp) { content(close) } }
 }

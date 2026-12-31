@@ -416,6 +416,8 @@ class WorkoutViewModel(
             }
             val full = repo.runningSessionId()?.let { repo.getFull(it) }
             val exercises = full?.exercises.orEmpty().sortedBy { it.sessionExercise.position }
+            // Inzwischen beendet oder verworfen: keine Pause mehr starten.
+            if (closing) return@launch
             // Pausen laufen nur, wenn sie in diesem Training eingeschaltet wurden.
             val restEnabled = settings.current.restEnabledFor(full?.session?.id)
             val after = RestRules.afterSet(

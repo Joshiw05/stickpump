@@ -38,6 +38,7 @@ fun MotionAnimation(
     modifier: Modifier = Modifier,
     animate: Boolean = true,
     contentDescription: String? = null,
+    boxed: Boolean = true,
 ) {
     // Die Phase wird erst beim Zeichnen gelesen: pro Bild wird nur neu gezeichnet, nicht neu komponiert.
     val phaseState = if (animate) {
@@ -70,7 +71,7 @@ fun MotionAnimation(
     val still = remember(spec, animate) { if (animate) null else MotionEngine.frame(spec, 0f) }
     Box(
         modifier
-            .background(scheme.surfaceVariant)
+            .background(if (boxed) scheme.surfaceVariant else Color.Transparent)
             .semantics { if (contentDescription != null) this.contentDescription = contentDescription },
     ) {
         Canvas(Modifier.fillMaxSize()) {

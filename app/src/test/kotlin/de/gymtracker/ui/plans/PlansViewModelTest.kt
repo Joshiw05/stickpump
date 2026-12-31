@@ -90,7 +90,7 @@ class PlansViewModelTest {
     fun importShowsPreviewFirstAndSavesOnlyAfterConfirm() = runTest {
         val src = repo.createProgram("Mein Plan", ProgramGoal.STRENGTH, Clock.System.now())
         val json = de.gymtracker.data.program.ProgramJson.toJson(repo.export(src))
-        val vm = PlansViewModel(repo)
+        val vm = PlansViewModel(repo, de.gymtracker.data.settings.WeekdayStore(ApplicationProvider.getApplicationContext<android.content.Context>()))
         val file = object : de.gymtracker.ui.common.PickedFile {
             override suspend fun readText() = json
             override suspend fun writeText(text: String) = error("nur lesen")

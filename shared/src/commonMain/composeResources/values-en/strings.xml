@@ -41,7 +41,6 @@
     <string name="training_resume">Resume</string>
     <string name="training_history">History</string>
     <string name="training_history_empty">No workouts yet. Start your first workout.</string>
-    <string name="training_history_line">%1$s · %2$d min · %3$d exercises · %4$d working sets · %5$s</string>
     <string name="workout_finish">Finish</string>
     <string name="workout_finish_title">Finish workout?</string>
     <string name="workout_finish_text">Sets that are not checked off are discarded. A workout without checked sets is not saved.</string>
@@ -79,7 +78,7 @@
     <string name="workout_warmups_all">Warm-up sets for all exercises</string>
     <string name="workout_add_warmups">Add warm-up sets</string>
     <string name="workout_add_cardio">Add cardio</string>
-    <string name="workout_apply_suggestion">Apply suggestion</string>
+    <string name="workout_apply_suggestion">Apply</string>
     <string name="workout_swap_exercise">Swap exercise</string>
     <string name="workout_swap_title">Swap %1$s</string>
     <string name="workout_swap_none">No suitable alternative found for the equipment of this gym.</string>
@@ -120,12 +119,12 @@
     <string name="workout_chip_note">Note</string>
     <string name="workout_chip_more">More</string>
     <string name="workout_set_of">Set %1$d of %2$d</string>
-    <string name="set_col_auto">Auto</string>
+    <string name="set_col_auto">Last</string>
     <string name="workout_empty_day">No exercise in this workout yet.</string>
     <string name="workout_rest_tap">Choose rest</string>
     <string name="nav_dashboard">Dashboard</string>
     <string name="nav_workout">Workout</string>
-    <string name="nav_levels">Analysis</string>
+    <string name="nav_levels">Statistics</string>
     <string name="nav_more">More</string>
     <string name="nav_start_workout">Start or resume workout</string>
     <string name="more_title">More</string>

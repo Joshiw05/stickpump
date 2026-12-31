@@ -1234,3 +1234,13 @@ Eigene Durchsicht des Codes, Einzelheiten im CHANGELOG.
 - `app/src/main/baseline-prof.txt`: von Hand geschriebenes Profil für den eigenen Code.
 - Gemessen im Browser mit 6-fach gebremster CPU (Bilder in der ersten Sekunde, 6.0.1 gegen 6.0.2): Kachel öffnen 22 gegen 21, zurück 27 gegen 37. Der längste Aussetzer (rund 0,2 s) kommt vom ersten Aufbau des Zielbildschirms und bleibt.
 - Offen: Bildrate nicht auf einem echten Gerät gemessen.
+
+## 6.1.0 Design: ganze App (31.12.2026)
+- Gemeinsamer Design-Durchgang nach abgenommenen Entwürfen: Training, Dashboard, Körper, Pläne, Editor, Generator, Übungen, Auswertung, Verlauf, Kalender, Ernährung, Einstellungen, Gym-Profil, erster Start.
+- Keine Funktion entfernt. Körperzusammensetzung und Analyse sind jetzt Tabs der Seite "Körper"; neu ist "Essen eintragen" auf "Heute". Die Auswahl im Dock ist rund.
+- Portionsrechner nach dem Scan (`core/nutrition/PackageSplit`), gilt je Eintrag und wird nicht am Lebensmittel gespeichert.
+- Wischen im Dock nach oben wechselt den App-Teil (`partSwipe`); der Knopf oben bleibt.
+- Konzentrische Ecken über `ui/common/Concentric.kt` (`Nested`, `nestedShape`); Pillen und Kreise bleiben. Neue Kästen in Karten nehmen Theme-Formen oder `nestedShape`.
+- Navigation "Statistik" statt "Analyse", Reiter "Muskeln" statt "Volumen". Kacheln Muskeln und Volumen führen an verschiedene Stellen.
+- Geprüft an Bildern der Web-Demo. Nicht geprüft: echtes Android-Gerät, iPhone, helles Theme.
+- Offen: Schnelleingabe "Cardio hinzufügen" im Trainingsmenü (unverändert), weitere Plan-Vorlagen.

@@ -1,6 +1,15 @@
 package de.gymtracker.ui.training
 
 import de.gymtracker.ui.common.RollingNumber
+import de.gymtracker.core.i18n.tr
+import de.gymtracker.core.model.Muscle
+import de.gymtracker.core.stats.BodyMap
+import de.gymtracker.data.stats.BodyMapData
+import de.gymtracker.core.stats.BodySide
+import de.gymtracker.ui.common.LocalAppSettings
+import de.gymtracker.ui.progress.BodyMapView
+import de.gymtracker.ui.progress.zoneColor
+import kotlin.math.roundToInt
 import de.gymtracker.ui.common.zoomContainer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.Canvas
@@ -147,44 +156,82 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(text, style = MaterialTheme.typography.titleLarge, modifier = modifier.padding(top = 8.dp))
 }
 
-/** Die Dashboard-Abschnitte "Insights & Analytics" und "Gewohnheiten". */
+/** "Überblick": vier Kacheln, die je in die passende Seite führen. */
 @Composable
-fun DashboardSections(
-    lastSets: List<Int>,
+fun OverviewTiles(
     habitDays: List<Boolean?>,
     daysThisWeek: Int,
     bodyWeightText: String,
     weightUnit: String,
-    insightsTitle: String,
-    workoutsTitle: String,
-    workoutsSubtitle: String,
-    setsValue: String,
-    setsUnit: String,
-    weightTitle: String,
-    weightSubtitle: String,
-    habitsTitle: String,
-    habitsSubtitle: String,
-    thisWeekText: String,
+    bodyFatPercent: Double?,
+    weightTrend: List<Double>,
+    bodyMap: BodyMapData,
+    weekMuscles: Map<Muscle, Double>,
+    weekSets: Int,
+    weeklyTonnage: List<Double>,
+    tonnageText: String,
     onOpenCalendar: () -> Unit,
     onOpenBody: () -> Unit,
-    weightTrend: List<Double> = emptyList(),
+    onOpenProgress: (de.gymtracker.ui.progress.ProgressTarget) -> Unit,
 ) {
     val colors = MaterialTheme.appColors
-    // Eine Übersicht statt zwei "Workouts"-Karten: Trainings (30 Tage, diese Woche) und Gewicht nebeneinander.
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionTitle(insightsTitle)
+        SectionTitle(tr("Überblick", "Overview"))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            val trainings = tr("Trainings", "Workouts")
+            val thisWeek = tr("diese Woche", "this week")
             InsightCard(
-                title = workoutsTitle, subtitle = habitsSubtitle, value = thisWeekText.substringBefore(' '),
-                unit = thisWeekText.substringAfter(' ', ""),
-                description = "$workoutsTitle, $habitsSubtitle: $thisWeekText",
+                title = trainings, subtitle = tr("5 Wochen", "5 weeks"), value = daysThisWeek.toString(), unit = thisWeek,
+                description = "$trainings: $daysThisWeek $thisWeek",
                 modifier = Modifier.weight(1f), onClick = onOpenCalendar, zoomKey = ZOOM_TRAININGS,
             ) { WeekTiles(habitDays, colors.coral, colors.tileOff, tile = 9.dp) }
+            val body = tr("Körper", "Body")
+            val unit = weightUnit + (bodyFatPercent?.let { tr(" · ${it.roundToInt()} % Fett", " · ${it.roundToInt()}% fat") } ?: "")
             InsightCard(
-                title = weightTitle, subtitle = weightSubtitle, value = bodyWeightText, unit = weightUnit,
-                description = "$weightTitle: $bodyWeightText $weightUnit",
+                title = body, subtitle = tr("Trend", "Trend"), value = bodyWeightText, unit = unit,
+                description = "$body: $bodyWeightText $unit",
                 modifier = Modifier.weight(1f), onClick = onOpenBody, zoomKey = ZOOM_WEIGHT,
             ) { MiniLine(weightTrend, colors.violet) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            val muscles = tr("Muskeln", "Muscles")
+            val sets = tr("Sätze", "sets")
+            val settings = LocalAppSettings.current
+            val zones = weekMuscles.mapValues { (m, n) -> settings.landmarks(m).zone(n) }
+            fun zoneColors(side: BodySide) = BodyMap.slugValues(side, weekMuscles).mapNotNull { (slug, _) ->
+                val zone = BodyMap.slugs(side).getValue(slug).mapNotNull { zones[it] }.maxByOrNull { it.ordinal } ?: return@mapNotNull null
+                zoneColor(zone).takeIf { it != Color.Unspecified }?.let { slug to it }
+            }.toMap()
+            InsightCard(
+                title = muscles, subtitle = tr("Woche", "Week"), value = weekSets.toString(), unit = sets,
+                description = "$muscles: $weekSets $sets",
+                modifier = Modifier.weight(1f), onClick = { onOpenProgress(de.gymtracker.ui.progress.ProgressTarget.MUSCLES) },
+            ) { BodyMapView(bodyMap, zoneColors(BodySide.FRONT), zoneColors(BodySide.BACK), muscles, Modifier.width(110.dp)) }
+            val volume = tr("Volumen", "Volume")
+            InsightCard(
+                title = volume, subtitle = tr("8 Wochen", "8 weeks"), value = tonnageText.substringBeforeLast(' '), unit = tonnageText.substringAfterLast(' '),
+                description = "$volume: $tonnageText",
+                modifier = Modifier.weight(1f), onClick = { onOpenProgress(de.gymtracker.ui.progress.ProgressTarget.TONNAGE) },
+            ) { MiniBars(weeklyTonnage, colors.coral) }
+        }
+    }
+}
+
+/** Ein Balken je Woche, die laufende Woche (rechts) kräftig. */
+@Composable
+fun MiniBars(values: List<Double>, color: Color) {
+    Canvas(Modifier.fillMaxWidth().height(72.dp).clearAndSetSemantics { }) {
+        val max = values.maxOrNull()?.takeIf { it > 0 } ?: return@Canvas
+        val gap = 4.dp.toPx()
+        val w = (size.width - gap * (values.size - 1)) / values.size
+        values.forEachIndexed { i, v ->
+            val h = (v / max).toFloat() * size.height
+            drawRoundRect(
+                color = if (i == values.lastIndex) color else color.copy(alpha = 0.45f),
+                topLeft = Offset(i * (w + gap), size.height - h),
+                size = Size(w, h),
+                cornerRadius = CornerRadius(3.dp.toPx()),
+            )
         }
     }
 }

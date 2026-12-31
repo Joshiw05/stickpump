@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.nestedShape
 import de.gymtracker.ui.common.Reveal
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.common.WorkoutScreenEffects
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -43,6 +43,8 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.MoreVert
@@ -81,6 +83,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,6 +93,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import de.gymtracker.ui.common.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import de.gymtracker.ui.common.appViewModel
@@ -298,13 +302,7 @@ fun WorkoutScreen(
                             onRepsDone = onRepsDone,
                         )
                     }
-                    if (lastOrder.isNotEmpty()) item(key = "last-order") {
-                        Text(
-                            tr("Reihenfolge letztes Mal: ", "Order last time: ") + lastOrder.mapIndexed { i, name -> "${i + 1}. $name" }.joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    if (lastOrder.isNotEmpty()) item(key = "last-order") { LastOrderCard(lastOrder, current.exercise.name) }
                 } else {
                     item {
                         Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -361,7 +359,7 @@ fun WorkoutScreen(
                     TextButton(onClick = {
                         showFinish = false
                         viewModel.discard { onClose() }
-                    }) { Text(stringResource(Res.string.workout_discard)) }
+                    }) { Text(stringResource(Res.string.workout_discard), color = MaterialTheme.colorScheme.error) }
                     TextButton(onClick = { showFinish = false }) { Text(stringResource(Res.string.cancel)) }
                 }
             },
@@ -373,26 +371,38 @@ fun WorkoutScreen(
 private val LocalShowRir = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 @Composable
-private fun SuggestionLine(s: Suggestion, onApply: () -> Unit) {
+private fun SuggestionCard(s: Suggestion, onApply: () -> Unit) {
     val unit = LocalWeightUnit.current
     var expanded by remember { mutableStateOf(false) }
     val reps = s.reps.distinct().let { if (it.size == 1) "${s.sets}×${it.single()}" else s.reps.joinToString("/") }
     val weight = if (s.weightKg > 0) unit.display(s.weightKg) + " ${unit.symbol} × " else ""
+    val rir = s.targetRir?.takeIf { LocalShowRir.current }?.let { " @ RIR $it" } ?: ""
     val color = when (s.action) {
         ProgressionAction.INCREASE_WEIGHT, ProgressionAction.INCREASE_REPS -> MaterialTheme.colorScheme.primary
         ProgressionAction.DECREASE_WEIGHT, ProgressionAction.DELOAD -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Column(Modifier.clickable(onClickLabel = tr("Begründung ein- oder ausblenden", "Show or hide reasoning")) { expanded = !expanded }) {
-        Text(
-            tr("Smart Progression: ${actionLabel(s.action)} · $weight$reps", "Smart progression: ${actionLabel(s.action)} · $weight$reps") + (s.targetRir?.takeIf { LocalShowRir.current }?.let { " @ RIR $it" } ?: "") + if (expanded) "" else " ⓘ",
-            style = MaterialTheme.typography.bodySmall,
-            color = color,
-        )
-        Reveal(expanded) { Text(s.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-    }
-    TextButton(onClick = onApply, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
-        Text(stringResource(Res.string.workout_apply_suggestion), style = MaterialTheme.typography.labelMedium)
+    Surface(
+        onClick = { expanded = !expanded },
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth().semantics { stateDescription = if (expanded) tr("Begründung offen", "Reasoning shown") else tr("Begründung zu", "Reasoning hidden") },
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        tr("Smart Progression: ${actionLabel(s.action)}", "Smart progression: ${actionLabel(s.action)}"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = color,
+                    )
+                    Text("$weight$reps$rir", style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                }
+                Text("ⓘ", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                TextButton(onClick = onApply) { Text(stringResource(Res.string.workout_apply_suggestion)) }
+            }
+            Reveal(expanded) { Text(s.reason, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
     }
 }
 
@@ -454,7 +464,7 @@ private fun WorkoutTopBar(
                 Row(
                     Modifier
                         .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(nestedShape(12.dp))
                         .clickable(onClickLabel = stringResource(Res.string.workout_rest_tap), onClick = { restMenu = true })
                         .padding(horizontal = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -514,16 +524,53 @@ private fun WorkoutTopBar(
 }
 
 @Composable
-private fun Pill(text: String, onClick: () -> Unit, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+private fun ActionTile(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier.heightIn(min = 48.dp),
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = modifier.heightIn(min = 56.dp),
     ) {
-        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (icon != null) Icon(icon, null, modifier = Modifier.size(18.dp))
-            Text(text, style = MaterialTheme.typography.titleSmall)
+        Column(Modifier.padding(horizontal = 2.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Icon(icon, null, modifier = Modifier.size(20.dp))
+            Text(text, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.ActionTile(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) =
+    ActionTile(text, icon, Modifier.weight(1f), onClick)
+
+/** Reihenfolge der Übungen vom letzten Mal, zugeklappt nur eine Zeile. */
+@Composable
+fun LastOrderCard(names: List<String>, current: String) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    de.gymtracker.ui.common.AppCard(Modifier.fillMaxWidth(), onClick = { open = !open }) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(tr("Reihenfolge letztes Mal", "Order last time"), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            Text(
+                if (names.size == 1) tr("1 Übung", "1 exercise") else tr("${names.size} Übungen", "${names.size} exercises"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null)
+        }
+        Reveal(open) {
+            Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                names.forEachIndexed { i, name ->
+                    val active = name == current
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Box(
+                            Modifier.size(32.dp).background(if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant, nestedShape(10.dp)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("${i + 1}", style = MaterialTheme.typography.titleSmall, color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
+                        }
+                        Text(name, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
         }
     }
 }
@@ -560,7 +607,7 @@ private fun ExerciseCard(
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             if (supersetGroup != null) {
                 val c = WorkoutMarks.supersetColor(supersetGroup)
-                Surface(color = c.copy(alpha = 0.16f), shape = RoundedCornerShape(8.dp)) {
+                Surface(color = c.copy(alpha = 0.16f), shape = nestedShape(8.dp)) {
                     Row(Modifier.padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(8.dp).clip(CircleShape).background(c))
                         Text(
@@ -575,7 +622,7 @@ private fun ExerciseCard(
             }
             Text(
                 ex.exercise.name + (ex.sessionExercise.replacedExerciseId?.let { " ⇄" } ?: ""),
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
             )
             if (cardioTarget != null && ex.exercise.isCardio) {
@@ -588,21 +635,18 @@ private fun ExerciseCard(
             if (setTotal > 0) {
                 Text(
                     stringResource(Res.string.workout_set_of, setNo, setTotal),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { Pill(stringResource(Res.string.workout_chip_info), { showInfo = true }, Icons.Filled.BarChart) }
-            item {
-                Pill(stringResource(Res.string.workout_chip_swap), { viewModel.loadAlternatives(ex.sessionExercise.id); showSwap = true }, Icons.Filled.SwapHoriz)
-            }
-            if (!ex.exercise.isCardio) item { Pill(tr("Verlauf", "History"), { viewModel.loadHistory(ex.exercise.id); showHistory = true }, Icons.Filled.History) }
-            item { Pill(stringResource(Res.string.workout_chip_note), { showNotes = !showNotes }, Icons.Filled.EditNote) }
-            item {
-                Box {
-                    Pill(stringResource(Res.string.workout_chip_more), { menu = true }, Icons.Filled.MoreHoriz)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ActionTile(stringResource(Res.string.workout_chip_info), Icons.Filled.BarChart) { showInfo = true }
+            ActionTile(stringResource(Res.string.workout_chip_swap), Icons.Filled.SwapHoriz) { viewModel.loadAlternatives(ex.sessionExercise.id); showSwap = true }
+            if (!ex.exercise.isCardio) ActionTile(tr("Verlauf", "History"), Icons.Filled.History) { viewModel.loadHistory(ex.exercise.id); showHistory = true }
+            ActionTile(stringResource(Res.string.workout_chip_note), Icons.Filled.EditNote) { showNotes = !showNotes }
+                Box(Modifier.weight(1f)) {
+                    ActionTile(stringResource(Res.string.workout_chip_more), Icons.Filled.MoreHoriz, Modifier.fillMaxWidth()) { menu = true }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         if (ex.exercise.isCardio) {
                             // Cardio kennt keine Supersätze.
@@ -629,7 +673,6 @@ private fun ExerciseCard(
                         )
                     }
                 }
-            }
         }
         if (previous.isNotEmpty()) {
             Text(
@@ -640,7 +683,7 @@ private fun ExerciseCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (suggestion != null) Column { SuggestionLine(suggestion, onApply = { viewModel.applySuggestion(ex.sessionExercise.id) }) }
+        if (suggestion != null) SuggestionCard(suggestion, onApply = { viewModel.applySuggestion(ex.sessionExercise.id) })
         if (showInfo) {
             AlertDialog(
                 onDismissRequest = { showInfo = false },
@@ -649,7 +692,7 @@ private fun ExerciseCard(
                     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         de.gymtracker.ui.common.ExerciseDemo(
                             motion,
-                            Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(12.dp)),
+                            Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(nestedShape(12.dp)),
                             contentDescription = tr("Bewegungsablauf: ${ex.exercise.name}", "Movement: ${ex.exercise.name}"),
                         )
                         Text(ex.exercise.equipment.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -709,7 +752,7 @@ private fun ExerciseCard(
                                 ) {
                                     val altMotion = remember(o.preview.exercise.id) { catalog.motionFor(o.preview.exercise, o.preview.primary) }
                                     Box(
-                                        Modifier.padding(end = 10.dp).size(48.dp).clip(RoundedCornerShape(10.dp))
+                                        Modifier.padding(end = 10.dp).size(48.dp).clip(nestedShape(10.dp))
                                             .background(MaterialTheme.colorScheme.surfaceVariant),
                                     ) { de.gymtracker.ui.common.ExerciseDemo(altMotion, Modifier.fillMaxSize(), animate = false) }
                                     Column(Modifier.weight(1f)) {
@@ -762,7 +805,7 @@ private fun ExerciseCard(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
             )
         }
-        if (!ex.exercise.isCardio) SetHeader() else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (ex.exercise.isCardio) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             var logCardio by remember(ex.sessionExercise.id) { mutableStateOf(false) }
             cardio.forEach { log -> key(log.id) { CardioCard(log, onDelete = { viewModel.deleteCardio(log) }) } }
             Button(onClick = { logCardio = true }, modifier = Modifier.fillMaxWidth()) {
@@ -778,19 +821,27 @@ private fun ExerciseCard(
         }
         // Abgehakte Sätze gibt es bei Cardio nie, die Tabelle entfällt.
         if (ex.exercise.isCardio) return@Column
-        var workingIndex = 0
-        sets.forEach { set ->
-            val label = when (set.setType) {
-                SetType.WARMUP -> "W"
-                SetType.DROP -> "D"
-                SetType.WORKING -> (++workingIndex).toString()
+        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            de.gymtracker.ui.common.Nested(22.dp, 8.dp) {
+                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SetHeader()
+                    var workingIndex = 0
+                    val activeId = sets.firstOrNull { !it.isCompleted }?.id
+                    sets.forEach { set ->
+                        val label = when (set.setType) {
+                            SetType.WARMUP -> "W"
+                            SetType.DROP -> "D"
+                            SetType.WORKING -> (++workingIndex).toString()
+                        }
+                        val auto = if (set.setType == SetType.WORKING) previous.filter { it.setType == SetType.WORKING }.getOrNull(workingIndex - 1) else null
+                        key(set.id, revision) { SetRow(set, label, set.id == activeId, auto, records[set.id].orEmpty(), viewModel, focusTarget, onRepsDone) }
+                    }
+                    TextButton(onClick = { viewModel.addSet(ex.sessionExercise.id) }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Filled.Add, null)
+                        Text(stringResource(Res.string.workout_add_set), modifier = Modifier.padding(start = 4.dp))
+                    }
+                }
             }
-            val auto = if (set.setType == SetType.WORKING) previous.filter { it.setType == SetType.WORKING }.getOrNull(workingIndex - 1) else null
-            key(set.id, revision) { SetRow(set, label, auto, records[set.id].orEmpty(), viewModel, focusTarget, onRepsDone) }
-        }
-        TextButton(onClick = { viewModel.addSet(ex.sessionExercise.id) }) {
-            Icon(Icons.Filled.Add, null)
-            Text(stringResource(Res.string.workout_add_set), modifier = Modifier.padding(start = 4.dp))
         }
     }
 }
@@ -798,10 +849,13 @@ private fun ExerciseCard(
 /** Welches Feld als Nächstes den Fokus bekommen soll (Gewicht oder Wiederholungen eines Satzes). */
 private data class SetFocusTarget(val setId: Long, val reps: Boolean)
 
-private val AUTO_WIDTH = 92.dp
 private val SET_WIDTH = 40.dp
 private val RIR_WIDTH = 48.dp
 private val CHECK_WIDTH = 48.dp
+
+/** Mit RIR-Spalte ist die Tabelle enger, "Zuletzt" lässt dann auch die Einheit weg. */
+@Composable
+private fun autoWidth() = if (LocalShowRir.current) 72.dp else 88.dp
 
 @Composable
 private fun SetHeader() {
@@ -809,8 +863,9 @@ private fun SetHeader() {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         val style = MaterialTheme.typography.labelMedium
         val color = MaterialTheme.colorScheme.onSurfaceVariant
-        Text(stringResource(Res.string.set_col_set), style = style, color = color, modifier = Modifier.width(SET_WIDTH))
-        Text(stringResource(Res.string.set_col_auto), style = style, color = color, modifier = Modifier.width(AUTO_WIDTH))
+        // Mittig über dem 40 dp breiten Nummernfeld, nicht über der ganzen Spalte.
+        Box(Modifier.width(SET_WIDTH)) { Text(stringResource(Res.string.set_col_set), style = style, color = color, modifier = Modifier.width(40.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+        Text(stringResource(Res.string.set_col_auto), style = style, color = color, modifier = Modifier.width(autoWidth()), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Text(unit.symbol, style = style, color = color, modifier = Modifier.weight(1.2f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Text(stringResource(Res.string.set_col_reps), style = style, color = color, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         if (LocalShowRir.current) {
@@ -852,7 +907,7 @@ private fun SetCell(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(nestedShape(12.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
@@ -876,6 +931,7 @@ private fun SetCell(
 private fun SetRow(
     set: LoggedSetEntity,
     label: String,
+    active: Boolean,
     auto: SetHistoryRow?,
     records: Set<de.gymtracker.core.stats.RecordType>,
     vm: WorkoutViewModel,
@@ -930,7 +986,7 @@ private fun SetRow(
 
     Column {
         Row(
-            Modifier.fillMaxWidth().background(doneTint, RoundedCornerShape(12.dp)),
+            Modifier.fillMaxWidth().background(doneTint, nestedShape(12.dp)),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -938,8 +994,8 @@ private fun SetRow(
                 val typeColor = WorkoutMarks.setTypeColor(set.setType)
                 Surface(
                     onClick = { menu = true },
-                    shape = CircleShape,
-                    color = typeColor?.copy(alpha = 0.18f) ?: MaterialTheme.colorScheme.surfaceVariant,
+                    shape = nestedShape(12.dp),
+                    color = typeColor?.copy(alpha = 0.18f) ?: if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                     border = typeColor?.let { androidx.compose.foundation.BorderStroke(1.5.dp, it) },
                     modifier = Modifier.size(40.dp).semantics { contentDescription = tr("Satz $label, Satztyp und weitere Aktionen", "Set $label, set type and more actions") },
                 ) {
@@ -947,7 +1003,7 @@ private fun SetRow(
                         Text(
                             label,
                             style = MaterialTheme.typography.titleSmall,
-                            color = typeColor ?: MaterialTheme.colorScheme.onSurface,
+                            color = typeColor ?: if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                             fontWeight = if (typeColor != null) androidx.compose.ui.text.font.FontWeight.Bold else null,
                         )
                     }
@@ -990,9 +1046,9 @@ private fun SetRow(
             // Auto: Leistung beim letzten Mal; Tippen übernimmt Gewicht und Wiederholungen.
             Box(
                 Modifier
-                    .width(AUTO_WIDTH)
+                    .width(autoWidth())
                     .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(nestedShape(12.dp))
                     .clickable(enabled = auto != null, onClickLabel = tr("Werte vom letzten Mal übernehmen", "Use values from last time")) {
                         if (auto != null) {
                             weight = unit.format(auto.weightKg)
@@ -1004,7 +1060,7 @@ private fun SetRow(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        if (auto != null) "${unit.display(auto.weightKg)} ${unit.symbol} × ${auto.reps}" else "–",
+                        if (auto == null) "–" else if (LocalShowRir.current) "${unit.display(auto.weightKg)}×${auto.reps}" else "${unit.display(auto.weightKg)} ${unit.symbol} × ${auto.reps}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

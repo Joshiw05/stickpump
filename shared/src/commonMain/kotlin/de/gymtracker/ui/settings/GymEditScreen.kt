@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.common.LocalWeightUnit
@@ -140,37 +141,53 @@ private fun GymForm(profile: GymProfileEntity, onSave: (GymProfileEntity) -> Uni
         dbMinV != null && dbMaxV != null && dbStepV != null && dbStepV > 0 && dbMaxV >= dbMinV && cableV != null && cableV > 0
     val dec = KeyboardOptions(keyboardType = KeyboardType.Decimal)
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(name, { name = it }, label = { Text(tr("Name", "Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Text(tr("Verfügbares Equipment", "Available equipment"), style = MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Equipment.entries.forEach { e ->
-                de.gymtracker.ui.common.StickFilterChip(
-                    selected = e in equipment,
-                    onClick = { equipment = if (e in equipment) equipment - e else equipment + e },
-                    label = { Text(e.label) },
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        AppCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(name, { name = it }, label = { Text(tr("Name", "Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Text(tr("Verfügbares Equipment", "Available equipment"), style = MaterialTheme.typography.titleSmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Equipment.entries.forEach { e ->
+                        de.gymtracker.ui.common.StickFilterChip(
+                            selected = e in equipment,
+                            onClick = { equipment = if (e in equipment) equipment - e else equipment + e },
+                            label = { Text(e.label) },
+                        )
+                    }
+                }
+            }
+        }
+        AppCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(tr("Langhantel", "Barbell"), style = MaterialTheme.typography.titleSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(bar, { bar = it }, label = { Text(tr("Stange (${unit.symbol})", "Bar (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+                    OutlinedTextField(ez, { ez = it }, label = { Text(tr("SZ-Stange (${unit.symbol})", "EZ bar (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+                }
+                OutlinedTextField(
+                    plates, { plates = it },
+                    label = { Text(tr("Scheiben pro Seite (${unit.symbol})", "Plates per side (${unit.symbol})")) },
+                    supportingText = { Text(tr("Mit Leerzeichen trennen, Komma als Dezimalzeichen", "Separate with spaces, comma as decimal separator")) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
-        Text(tr("Langhantel", "Barbell"), style = MaterialTheme.typography.titleSmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(bar, { bar = it }, label = { Text(tr("Stange (${unit.symbol})", "Bar (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
-            OutlinedTextField(ez, { ez = it }, label = { Text(tr("SZ-Stange (${unit.symbol})", "EZ bar (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+        AppCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(tr("Kurzhanteln", "Dumbbells"), style = MaterialTheme.typography.titleSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(dbMin, { dbMin = it }, label = { Text(tr("Min (${unit.symbol})", "Min (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+                    OutlinedTextField(dbMax, { dbMax = it }, label = { Text(tr("Max (${unit.symbol})", "Max (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+                    OutlinedTextField(dbStep, { dbStep = it }, label = { Text(tr("Schritt (${unit.symbol})", "Step (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+                }
+            }
         }
-        OutlinedTextField(
-            plates, { plates = it },
-            label = { Text(tr("Scheiben pro Seite (${unit.symbol})", "Plates per side (${unit.symbol})")) },
-            supportingText = { Text(tr("Mit Leerzeichen trennen, Komma als Dezimalzeichen", "Separate with spaces, comma as decimal separator")) },
-            singleLine = true, modifier = Modifier.fillMaxWidth(),
-        )
-        Text(tr("Kurzhanteln", "Dumbbells"), style = MaterialTheme.typography.titleSmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(dbMin, { dbMin = it }, label = { Text(tr("Min (${unit.symbol})", "Min (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
-            OutlinedTextField(dbMax, { dbMax = it }, label = { Text(tr("Max (${unit.symbol})", "Max (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
-            OutlinedTextField(dbStep, { dbStep = it }, label = { Text(tr("Schritt (${unit.symbol})", "Step (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.weight(1f))
+        AppCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(tr("Kabelzug", "Cable machine"), style = MaterialTheme.typography.titleSmall)
+                OutlinedTextField(cable, { cable = it }, label = { Text(tr("Schritt (${unit.symbol})", "Step (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.fillMaxWidth())
+            }
         }
-        Text(tr("Kabelzug", "Cable machine"), style = MaterialTheme.typography.titleSmall)
-        OutlinedTextField(cable, { cable = it }, label = { Text(tr("Schritt (${unit.symbol})", "Step (${unit.symbol})")) }, singleLine = true, keyboardOptions = dec, modifier = Modifier.fillMaxWidth())
         if (!valid) Text(tr("Bitte Eingaben prüfen (alle Werte > 0, Max ≥ Min).", "Please check your input (all values > 0, max ≥ min)."), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         Button(
             enabled = valid,
@@ -208,13 +225,15 @@ private fun StacksSection(g: GymProfileWithStacks, onEdit: (MachineStackEntity) 
         }
         g.stacks.sortedBy { it.name.lowercase() }.forEach { s ->
             Card(Modifier.fillMaxWidth().clickable { onEdit(s) }) {
-                Column(Modifier.padding(12.dp)) {
-                    Text(s.name, style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stackSummary(s, unit),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text(s.name, style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stackSummary(s, unit),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

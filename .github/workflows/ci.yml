@@ -66,10 +66,13 @@ jobs:
           gradle-version: 8.14.3
       - run: gradle --no-daemon -p web :core:wasmJsNodeTest wasmJsBrowserDistribution
       - run: python3 scripts/build_pwa.py
+      - run: python3 scripts/build_demo.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: pwa
-          path: web/build/Stickpump-PWA-*.zip
+          path: |
+            web/build/Stickpump-PWA-*.zip
+            web/build/Stickpump-Demo-*.zip
           if-no-files-found: error
           retention-days: 14
   # iOS-Tests des gemeinsamen Codes im Simulator, nur von Hand (braucht einen Mac).

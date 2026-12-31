@@ -1,5 +1,10 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.ui.common.nestedShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import de.gymtracker.LocalAppGraph
+import kotlinx.datetime.toLocalDateTime
 import de.gymtracker.ui.common.RevealArrow
 import de.gymtracker.ui.common.Reveal
 import de.gymtracker.ui.common.RollingNumber
@@ -183,7 +188,7 @@ class TodayViewModel(private val repo: NutritionRepository) : ViewModel() {
 
 
 @Composable
-fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, logged: List<Long> = emptyList(), onLoggedShown: () -> Unit = {}, viewModel: TodayViewModel = appViewModel()) {
+fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, onAddWith: (LocalDate, Meal, String) -> Unit = { day, meal, _ -> onAdd(day, meal) }, logged: List<Long> = emptyList(), onLoggedShown: () -> Unit = {}, viewModel: TodayViewModel = appViewModel()) {
     val state by viewModel.state.collectAsState()
     var editing by remember { mutableStateOf<FoodEntryEntity?>(null) }
     var copying by remember { mutableStateOf<FoodEntryEntity?>(null) }
@@ -212,8 +217,12 @@ fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, logged: List<Long> = emptyList
             onLoggedShown() // auch beim Verlassen der Seite, sonst käme die Meldung bei jeder Rückkehr wieder
         }
     }
+    val canScan = LocalAppGraph.current.platform.canScan
     Box(Modifier.fillMaxSize()) {
-        TodayContent(state, onMove = viewModel::move, onAdd = { onAdd(state.day, it) }, onEdit = { editing = it }, onCopy = viewModel::copyFromPrevious, onSaveTemplate = { savingTemplate = it })
+        TodayContent(state, onMove = viewModel::move, onAdd = { onAdd(state.day, it) }, onEdit = { editing = it }, onCopy = viewModel::copyFromPrevious, onSaveTemplate = { savingTemplate = it },
+            onQuick = { onAddWith(state.day, Meal.forHour(currentHour()), "quick") },
+            onScan = if (canScan) ({ onAddWith(state.day, Meal.forHour(currentHour()), "scan") }) else null,
+        )
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).aboveDock())
     }
     savingTemplate?.let { entries ->
@@ -272,7 +281,7 @@ private fun CopyEntryDialog(entry: FoodEntryEntity, onDismiss: () -> Unit, onCop
 }
 
 @Composable
-fun TodayContent(state: TodayState, onMove: (Int) -> Unit, onAdd: (Meal) -> Unit, onEdit: (FoodEntryEntity) -> Unit, onCopy: (Set<Meal>) -> Unit = {}, onSaveTemplate: (List<FoodEntryEntity>) -> Unit = {}) {
+fun TodayContent(state: TodayState, onMove: (Int) -> Unit, onAdd: (Meal) -> Unit, onEdit: (FoodEntryEntity) -> Unit, onCopy: (Set<Meal>) -> Unit = {}, onSaveTemplate: (List<FoodEntryEntity>) -> Unit = {}, onQuick: () -> Unit = {}, onScan: (() -> Unit)? = null) {
     val swipeThreshold = with(LocalDensity.current) { 64.dp.toPx() }
     LazyColumn(
         // Nach rechts wischen = vorheriger Tag, nach links = nächster Tag (wie die Pfeile oben).
@@ -290,8 +299,8 @@ fun TodayContent(state: TodayState, onMove: (Int) -> Unit, onAdd: (Meal) -> Unit
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         when (state.day) {
                             state.today -> tr("Heute", "Today")
@@ -299,33 +308,34 @@ fun TodayContent(state: TodayState, onMove: (Int) -> Unit, onAdd: (Meal) -> Unit
                             else -> tr("Tagebuch", "Diary")
                         },
                         style = MaterialTheme.typography.headlineMedium,
-                        modifier = Modifier.semantics { heading() },
+                        modifier = Modifier.weight(1f).semantics { heading() },
                     )
-                    // Der Pfeil sitzt mittig in seiner 48-dp-Fläche, so schließt er optisch mit dem Titel ab.
-                    Row(Modifier.offset(x = (-12).dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { onMove(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = tr("Vorheriger Tag", "Previous day")) }
-                        Text(state.day.format(LocalizedDate.weekdayShort), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        IconButton(onClick = { onMove(1) }, enabled = state.day < state.today) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = tr("Nächster Tag", "Next day"))
+                    if (state.copyable.isNotEmpty()) {
+                        var menu by remember { mutableStateOf(false) }
+                        Box {
+                            IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Mehr", "More")) }
+                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(tr("Leere Mahlzeiten vom Vortag übernehmen", "Copy empty meals from the day before")) },
+                                    onClick = { menu = false; onCopy(state.copyable) },
+                                )
+                            }
                         }
                     }
+                    PartSwitchButton(AppPart.WORKOUT)
                 }
-                if (state.copyable.isNotEmpty()) {
-                    var menu by remember { mutableStateOf(false) }
-                    Box(Modifier.align(Alignment.Top)) {
-                        IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Mehr", "More")) }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(
-                                text = { Text(tr("Leere Mahlzeiten vom Vortag übernehmen", "Copy empty meals from the day before")) },
-                                onClick = { menu = false; onCopy(state.copyable) },
-                            )
-                        }
+                // Der Pfeil sitzt mittig in seiner 48-dp-Fläche, so schließt er optisch mit dem Titel ab.
+                Row(Modifier.offset(x = (-12).dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { onMove(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = tr("Vorheriger Tag", "Previous day")) }
+                    Text(state.day.format(LocalizedDate.weekdayShort), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    IconButton(onClick = { onMove(1) }, enabled = state.day < state.today) {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = tr("Nächster Tag", "Next day"))
                     }
                 }
-                PartSwitchButton(AppPart.WORKOUT, Modifier.align(Alignment.Top))
             }
         }
-        state.target?.let { t -> item { BalanceCard(state.entries, t) } }
+        state.target?.let { t -> item { BalanceCard(state.entries, t, onAdd = { onAdd(Meal.forHour(currentHour())) }, onQuick = onQuick, onScan = onScan) } }
+        item { Text(tr("Mahlzeiten", "Meals"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 4.dp).semantics { heading() }) }
         items(Meal.entries, key = { it.name }) { meal ->
             MealCard(
                 meal, state.entries.filter { it.meal == meal }, onAdd = { onAdd(meal) }, onEdit = onEdit,
@@ -338,12 +348,13 @@ fun TodayContent(state: TodayState, onMove: (Int) -> Unit, onAdd: (Meal) -> Unit
 }
 
 @Composable
-private fun BalanceCard(entries: List<FoodEntryEntity>, t: CalorieTargetEntity) {
+private fun BalanceCard(entries: List<FoodEntryEntity>, t: CalorieTargetEntity, onAdd: () -> Unit, onQuick: () -> Unit, onScan: (() -> Unit)?) {
     val sum = entries.total()
     val eaten = sum.kcal.roundToInt()
     val left = t.kcal - eaten
-    val leftText = if (left >= 0) tr("kcal übrig", "kcal left") else tr("kcal über dem Ziel", "kcal over the target")
+    val leftText = if (left >= 0) "kcal" else tr("kcal über dem Ziel", "kcal over the target")
     AppCard(Modifier.fillMaxWidth()) {
+        if (left >= 0) Text(tr("Noch übrig", "Left"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             RollingNumber(abs(left).grouped(), "kcal-left", style = MaterialTheme.typography.displaySmall, modifier = Modifier.alignByBaseline())
             Text(leftText, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).alignByBaseline())
@@ -358,6 +369,11 @@ private fun BalanceCard(entries: List<FoodEntryEntity>, t: CalorieTargetEntity) 
             Macro(tr("Eiweiß", "Protein"), sum.proteinG, t.proteinG, MaterialTheme.appColors.coral, Modifier.weight(1f))
             Macro(tr("Kohlenh.", "Carbs"), sum.carbsG, t.carbsG, MaterialTheme.appColors.rirBlue, Modifier.weight(1f))
             Macro(tr("Fett", "Fat"), sum.fatG, t.fatG, MaterialTheme.appColors.violet, Modifier.weight(1f))
+        }
+        Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(top = 14.dp)) { Text(tr("Essen eintragen", "Log food")) }
+        Row(Modifier.fillMaxWidth()) {
+            if (onScan != null) TextButton(onClick = onScan, modifier = Modifier.weight(1f)) { Text(tr("Barcode scannen", "Scan barcode")) }
+            TextButton(onClick = onQuick, modifier = Modifier.weight(1f)) { Text(tr("Direkt eintragen", "Quick entry")) }
         }
     }
 }
@@ -420,13 +436,14 @@ private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Un
             if (entries.isNotEmpty()) IconButton(onClick = onSaveTemplate) {
                 Icon(Icons.Filled.StarBorder, contentDescription = tr("${meal.label} als Vorlage speichern", "Save ${meal.label} as template"))
             }
+            if (copyCount > 0) {
+                val copyLabel = tr("${meal.label} vom Vortag übernehmen ($copyCount)", "Copy ${meal.label} from the day before ($copyCount)")
+                FilledTonalButton(onClick = onCopy, modifier = Modifier.semantics { contentDescription = copyLabel }) { Text(tr("Vortag ($copyCount)", "Day before ($copyCount)")) }
+            }
             FilledTonalIconButton(onClick = onAdd) { Icon(Icons.Filled.Add, contentDescription = tr("${meal.label}: Lebensmittel eintragen", "${meal.label}: log food")) }
         }
-        if (copyCount > 0) TextButton(onClick = onCopy) {
-            Text(tr("Vom Vortag übernehmen ($copyCount)", "Copy from the day before ($copyCount)"))
-        }
         Reveal(expanded) { Column(
-            Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp))
+            Modifier.fillMaxWidth().padding(top = 12.dp).clip(nestedShape(16.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 12.dp),
         ) {
             entries.forEachIndexed { i, e ->
@@ -484,3 +501,5 @@ fun TemplateSaveContent(
         }
     }
 }
+
+internal fun currentHour(): Int = kotlin.time.Clock.System.now().toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).hour

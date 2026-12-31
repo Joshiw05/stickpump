@@ -40,9 +40,10 @@ fun BarChart(
     valueText: (Int) -> String,
     modifier: Modifier = Modifier,
     description: String = "",
+    color: Color = Color.Unspecified,
 ) {
     require(values.size == labels.size) { tr("values und labels müssen gleich lang sein", "values and labels must have the same length") }
-    val bar = MaterialTheme.colorScheme.primary
+    val bar = color.takeIf { it != Color.Unspecified } ?: MaterialTheme.colorScheme.primary
     val muted = bar.copy(alpha = 0.35f)
     val axis = MaterialTheme.colorScheme.outlineVariant
     Column(modifier) {
@@ -102,9 +103,10 @@ fun LineChart(
     valueText: (Int) -> String,
     modifier: Modifier = Modifier,
     description: String = "",
+    color: Color = Color.Unspecified,
 ) {
     require(values.size == labels.size) { tr("values und labels müssen gleich lang sein", "values and labels must have the same length") }
-    val line = MaterialTheme.colorScheme.primary
+    val line = color.takeIf { it != Color.Unspecified } ?: MaterialTheme.colorScheme.primary
     val surface = MaterialTheme.colorScheme.surface
     val grid = MaterialTheme.colorScheme.outlineVariant
     Column(modifier) {

@@ -1,6 +1,5 @@
 package de.gymtracker.ui.settings
 
-import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Box
@@ -15,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import de.gymtracker.ui.common.AlertDialog
 import de.gymtracker.ui.common.AssistChip
 import androidx.compose.material3.Card
@@ -35,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.gymtracker.ui.common.AppCard
@@ -55,9 +54,6 @@ fun GymsScreen(
                 title = { Text(tr("Gym-Profile", "Gym profiles")) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Zurück", "Back")) } },
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { showCreate = true }, modifier = Modifier.aboveDock()) { Icon(Icons.Filled.Add, contentDescription = tr("Neues Gym", "New gym")) }
         },
     ) { padding ->
         LazyColumn(
@@ -91,6 +87,11 @@ Box(Modifier.animateItem()) {
                 }
             }
 }
+            item(key = "create") {
+                AppCard(Modifier.fillMaxWidth(), onClick = { showCreate = true }) {
+                    Text(tr("+ Gym-Profil anlegen", "+ Add gym profile"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.align(Alignment.CenterHorizontally))
+                }
+            }
         }
     }
     if (showCreate) {

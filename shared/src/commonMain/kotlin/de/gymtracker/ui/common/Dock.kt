@@ -1,5 +1,6 @@
 package de.gymtracker.ui.common
 
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -184,6 +185,9 @@ class DockState(private val scope: CoroutineScope) {
     }
 }
 
+/** So weit muss man im Dock nach oben wischen, damit der App-Teil wechselt. */
+private val SWIPE_SWITCH = 36.dp
+
 @Composable
 fun rememberDockState(): DockState {
     val scope = rememberCoroutineScope()
@@ -228,8 +232,9 @@ fun DockScreen(dock: DockState, tabs: List<DockTab>, modifier: Modifier = Modifi
  * außerhalb der Insel. Die Auswahl gleitet zum neuen Tab und fließt dabei um den Knopf in der Mitte ([center]). Beim Ziehen
  * folgt sie dem Finger, ein Schild nennt den Tab, und erst das Loslassen öffnet ihn.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int) -> Unit, center: (@Composable () -> Unit)? = null) {
+fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int) -> Unit, onSwipeUp: ((Offset) -> Unit)? = null, center: (@Composable () -> Unit)? = null) {
     val scheme = MaterialTheme.colorScheme
     val current by rememberUpdatedState(selected)
     val select by rememberUpdatedState(onSelect)
@@ -271,7 +276,34 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
     DisposableEffect(Unit) { onDispose { if (dock.finger != null) dock.cancel() } }
     val lift by animateFloatAsState(if (dock.dragging) 1f else 0f, tween(100), label = "dock-lift")
 
-    Box(Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp)) {
+    // Nach oben wischen wechselt den App-Teil. Die Insel geht dabei gedämpft mit und federt zurück.
+    val swipe by rememberUpdatedState(onSwipeUp)
+    val rise = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    Box(
+        Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
+            .onGloballyPositioned { origin = it.boundsInRoot().topLeft }
+            .pointerInput(Unit) {
+                var up = 0f
+                var at = Offset.Zero
+                fun settle() { scope.launch { rise.animateTo(0f, spring(0.6f, 500f)) } }
+                detectVerticalDragGestures(
+                    onDragStart = { up = 0f; at = it },
+                    onDragEnd = {
+                        settle()
+                        if (up > SWIPE_SWITCH.toPx()) swipe?.invoke(origin + at)
+                    },
+                    onDragCancel = { settle() },
+                ) { change, dy ->
+                    if (swipe == null) return@detectVerticalDragGestures
+                    change.consume()
+                    up -= dy
+                    scope.launch { rise.snapTo(-(up * 0.25f).coerceIn(0f, 14.dp.toPx())) }
+                }
+            }
+            .graphicsLayer { translationY = rise.value },
+    ) {
         NavigationBar(
             modifier = Modifier
                 // Ohne Beschriftung reicht weniger als die 80 dp von Material.
@@ -301,7 +333,7 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
                     if (x.isNaN() || !ready() || current < 0) return@drawBehind
                     val color = scheme.onSurface.copy(alpha = 0.14f)
                     val rowY = icons[0].y - bar.y
-                    val base = Size(60.dp.toPx(), 32.dp.toPx())
+                    val base = Size(40.dp.toPx(), 40.dp.toPx())
                     // Der offene Tab bleibt beim Ziehen blass markiert.
                     if (lift > 0f) {
                         val home = Offset(centers()[current] - base.width / 2, rowY - base.height / 2)
@@ -334,19 +366,26 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
                         Box(Modifier.onGloballyPositioned { plus = it.boundsInRoot().center }) { center() }
                     }
                 }
-                NavigationBarItem(
-                    selected = i == (dock.target ?: selected),
-                    onClick = { if (i == selected) onSelect(i) else dock.open(i, selected, onSelect) },
-                    icon = {
-                        Box(
-                            Modifier.onGloballyPositioned { icons[i] = it.boundsInRoot().center }
-                                .semantics { contentDescription = tab.label },
-                        ) {
-                            if (tab.badge) BadgedBox(badge = { Badge() }) { tab.icon() } else tab.icon()
-                        }
-                    },
-                    colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
-                )
+                // Der eingebaute Druck- und Hover-Schimmer ist oval. Die runde Auswahl reicht, der Tastaturfokus bleibt sichtbar.
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.material3.LocalRippleConfiguration provides androidx.compose.material3.RippleConfiguration(
+                        rippleAlpha = androidx.compose.material.ripple.RippleAlpha(draggedAlpha = 0f, focusedAlpha = 0.1f, hoveredAlpha = 0f, pressedAlpha = 0f),
+                    ),
+                ) {
+                    NavigationBarItem(
+                        selected = i == (dock.target ?: selected),
+                        onClick = { if (i == selected) onSelect(i) else dock.open(i, selected, onSelect) },
+                        icon = {
+                            Box(
+                                Modifier.onGloballyPositioned { icons[i] = it.boundsInRoot().center }
+                                    .semantics { contentDescription = tab.label },
+                            ) {
+                                if (tab.badge) BadgedBox(badge = { Badge() }) { tab.icon() } else tab.icon()
+                            }
+                        },
+                        colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
+                    )
+                }
             }
         }
         if (lift > 0f) {

@@ -1,5 +1,27 @@
 package de.gymtracker.ui.plans
 
+import androidx.compose.foundation.layout.offset
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.DayOfWeek
+import de.gymtracker.core.time.today
+import de.gymtracker.core.program.WeekdaySchedule
+import de.gymtracker.ui.theme.appColors
+import de.gymtracker.ui.common.Reveal
+import de.gymtracker.ui.common.AppCard
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.backhandler.BackHandler
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.produceState
+import androidx.compose.material3.Surface
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.ViewList
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.ui.Alignment
 import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
@@ -90,58 +112,71 @@ fun PlansScreen(
         }
     }
 
+    if (showTemplates) {
+        TemplatePage(
+            onBack = { showTemplates = false },
+            onPick = { template, deload ->
+                showTemplates = false
+                viewModel.createFromTemplate(template, deload, onOpen)
+            },
+        )
+        return
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar, Modifier.aboveDock()) },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { showCreate = true }, modifier = Modifier.aboveDock()) { Icon(Icons.Filled.Add, contentDescription = tr("Neuer Plan", "New plan")) }
-        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = dockPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item { Text(tr("Pläne", "Plans"), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() }) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    de.gymtracker.ui.common.Button(onClick = onGenerate, modifier = Modifier.weight(1f)) { Text(tr("Plan generieren", "Generate plan")) }
-                    OutlinedButton(onClick = { showTemplates = true }, modifier = Modifier.weight(1f)) { Text(tr("Vorlage wählen", "Choose template")) }
+                    PlanAction(Icons.Filled.AutoAwesome, tr("Generieren", "Generate"), onGenerate, Modifier.weight(1f))
+                    PlanAction(Icons.Filled.ViewList, tr("Vorlage", "Template"), { showTemplates = true }, Modifier.weight(1f))
+                    PlanAction(Icons.Filled.FileDownload, tr("Importieren", "Import"), { openFile() }, Modifier.weight(1f))
                 }
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     de.gymtracker.ui.common.StickFilterChip(selected = !archived, onClick = { viewModel.showArchived.value = false }, label = { Text(tr("Aktuell", "Current")) })
                     de.gymtracker.ui.common.StickFilterChip(selected = archived, onClick = { viewModel.showArchived.value = true }, label = { Text(tr("Archiv", "Archive")) })
-                    Box(Modifier.weight(1f))
-                    OutlinedButton(onClick = { openFile() }) {
-                        Text(tr("Importieren", "Import"))
-                    }
                 }
             }
             if (programs.isEmpty()) {
                 item {
                     Text(
-                        if (archived) tr("Keine archivierten Pläne.", "No archived plans.") else tr("Noch kein Plan. Lege mit + einen an oder importiere eine Datei.", "No plan yet. Create one with + or import a file."),
+                        if (archived) tr("Keine archivierten Pläne.", "No archived plans.") else tr("Noch kein Plan. Generiere einen, wähle eine Vorlage oder lege unten einen eigenen an.", "No plan yet. Generate one, choose a template or create your own below."),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             items(programs, key = { it.id }) { p ->
-Box(Modifier.animateItem()) {
-                ProgramCard(
-                    program = p,
-                    onOpen = { onOpen(p.id) },
-                    onActivate = { viewModel.activate(p.id) },
-                    onDuplicate = { viewModel.duplicate(p) },
-                    onArchive = { viewModel.setArchived(p.id, !p.isArchived) },
-                    onShare = { viewModel.share(p.id, shareFile) },
-                    onExport = {
-                        viewModel.pendingExportId = p.id
-                        saveFile(PlanFiles.fileName(p.name))
-                    },
-                    onDelete = { confirmDelete = p },
-                )
+                val days by produceState(emptySet<DayOfWeek>(), p) { value = viewModel.trainingDays(p.id) }
+                Box(Modifier.animateItem()) {
+                    ProgramCard(
+                        program = p,
+                        days = days,
+                        onOpen = { onOpen(p.id) },
+                        onActivate = { viewModel.activate(p.id) },
+                        onDuplicate = { viewModel.duplicate(p) },
+                        onArchive = { viewModel.setArchived(p.id, !p.isArchived) },
+                        onShare = { viewModel.share(p.id, shareFile) },
+                        onExport = {
+                            viewModel.pendingExportId = p.id
+                            saveFile(PlanFiles.fileName(p.name))
+                        },
+                        onDelete = { confirmDelete = p },
+                    )
+                }
             }
-}
+            item {
+                AppCard(Modifier.fillMaxWidth(), onClick = { showCreate = true }) {
+                    Text(tr("+ Eigenen Plan anlegen", "+ Create your own plan"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.align(Alignment.CenterHorizontally))
+                }
+            }
         }
     }
 
@@ -162,16 +197,6 @@ Box(Modifier.animateItem()) {
             },
             confirmButton = { TextButton(onClick = viewModel::confirmImport) { Text(tr("Importieren", "Import")) } },
             dismissButton = { TextButton(onClick = viewModel::dismissImport) { Text(tr("Abbrechen", "Cancel")) } },
-        )
-    }
-
-    if (showTemplates) {
-        TemplatePickerDialog(
-            onDismiss = { showTemplates = false },
-            onPick = { template, deload ->
-                showTemplates = false
-                viewModel.createFromTemplate(template, deload, onOpen)
-            },
         )
     }
 
@@ -198,6 +223,7 @@ Box(Modifier.animateItem()) {
 @Composable
 private fun ProgramCard(
     program: ProgramEntity,
+    days: Set<DayOfWeek>,
     onOpen: () -> Unit,
     onActivate: () -> Unit,
     onDuplicate: () -> Unit,
@@ -207,20 +233,22 @@ private fun ProgramCard(
     onDelete: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
-    Card(
-        Modifier.fillMaxWidth().clickable(onClick = onOpen),
-        colors = if (program.isActive) CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer) else CardDefaults.cardColors(),
-    ) {
-        Row(Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val today = today(TimeZone.currentSystemDefault()).dayOfWeek
+    AppCard(Modifier.fillMaxWidth(), onClick = onOpen) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
                 Text(program.name, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    program.goal.label() + " · " + program.source.label(),
+                    listOfNotNull(
+                        days.size.takeIf { it > 0 }?.let { tr("$it× pro Woche", "$it× per week") },
+                        program.goal.label(),
+                        program.source.label(),
+                    ).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (program.isActive) AssistChip(onClick = {}, label = { Text(tr("Aktiv", "Active")) })
             }
+            if (program.isActive) Badge(tr("Aktiv", "Active"))
             Box {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Mehr", "More")) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -238,6 +266,40 @@ private fun ProgramCard(
                 }
             }
         }
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            DayOfWeek.entries.forEach { d ->
+                val planned = d in days
+                val color = when {
+                    planned && d == today -> MaterialTheme.appColors.coral
+                    planned -> MaterialTheme.colorScheme.surfaceVariant
+                    else -> Color.Transparent
+                }
+                Surface(color = color, shape = MaterialTheme.shapes.small) {
+                    Text(
+                        WeekdaySchedule.shortLabel(d), style = MaterialTheme.typography.labelMedium,
+                        color = if (planned && d == today) Color.Black else if (planned) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlanAction(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier) {
+    AppCard(modifier, onClick = onClick) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Icon(icon, contentDescription = null)
+            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun Badge(text: String) {
+    Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small) {
+        Text(text, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
     }
 }
 
@@ -264,65 +326,58 @@ private fun CreateProgramDialog(onDismiss: () -> Unit, onCreate: (String, Progra
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-/** Auswahl einer Programmvorlage: Liste mit Kurzbeschreibung und Level, danach optional Deload-Woche. */
+/** Vorlagen als eigene Seite, nach Level und Trainingstagen sortiert; Antippen klappt eine Vorlage auf. */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun TemplatePickerDialog(onDismiss: () -> Unit, onPick: (ProgramTemplate, Boolean) -> Unit) {
-    var selected by remember { mutableStateOf<ProgramTemplate?>(null) }
+private fun TemplatePage(onBack: () -> Unit, onPick: (ProgramTemplate, Boolean) -> Unit) {
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
     var deload by remember { mutableStateOf(false) }
-    val current = selected
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(current?.name ?: tr("Vorlage wählen", "Choose template")) },
-        text = {
-            if (current == null) {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(ProgramTemplates.ALL, key = { it.id }) { t ->
-                        Card(onClick = { selected = t; deload = false }, modifier = Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(t.name, style = MaterialTheme.typography.titleSmall)
-                                Text(
-                                    tr("${t.level.label} · ${t.goal.label} · ${t.weeks.size} ${if (t.weeks.size == 1) "Woche" else "Wochen"}", "${t.level.label} · ${t.goal.label} · ${t.weeks.size} ${if (t.weeks.size == 1) "week" else "weeks"}"),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (t.level == TemplateLevel.BEGINNER) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
-                                )
-                                Text(t.description, style = MaterialTheme.typography.bodySmall)
+    BackHandler(onBack = onBack)
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = dockPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Row(Modifier.offset(x = (-12).dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Zurück", "Back")) }
+                Text(tr("Vorlagen", "Templates"), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+            }
+        }
+        ProgramTemplates.SORTED.groupBy { it.level }.forEach { (level, templates) ->
+            item { Text(level.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() }) }
+            items(templates, key = { it.id }) { t ->
+                val expanded = open == t.id
+                AppCard(Modifier.fillMaxWidth(), onClick = { open = if (expanded) null else t.id; deload = false }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(t.name, style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                tr("${t.goal.label} · ${t.weeks.size} ${if (t.weeks.size == 1) "Woche" else "Wochen"}", "${t.goal.label} · ${t.weeks.size} ${if (t.weeks.size == 1) "week" else "weeks"}"),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Badge("${t.daysPerWeek}×")
+                    }
+                    Reveal(expanded) {
+                        Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(t.description, style = MaterialTheme.typography.bodyMedium)
+                            t.notes.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                            if (t.goal == ProgramGoal.STRENGTH) {
+                                de.gymtracker.ui.common.LabelWithInfo(tr("Trainingsmaximum", "Training max"), de.gymtracker.core.glossary.GlossaryTerm.TRAINING_MAX, style = MaterialTheme.typography.labelLarge)
                             }
+                            if (t.optionalDeload != null) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    androidx.compose.material3.Checkbox(checked = deload, onCheckedChange = { deload = it })
+                                    Text(tr("Deload-Woche anhängen (optional)", "Append deload week (optional)"), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                                    de.gymtracker.ui.common.InfoButton(de.gymtracker.core.glossary.GlossaryTerm.DELOAD)
+                                }
+                            }
+                            Text(
+                                tr("Übungen, die in deiner Datenbank fehlen, werden ausgelassen. Pausen folgen deiner Einstellung, alles lässt sich danach im Plan ändern.", "Exercises missing from your database are left out. Rests follow your setting, everything can be changed in the plan afterwards."),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            de.gymtracker.ui.common.Button(onClick = { onPick(t, deload) }, modifier = Modifier.fillMaxWidth()) { Text(tr("Diese Vorlage wählen", "Use this template")) }
                         }
                     }
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(current.description, style = MaterialTheme.typography.bodyMedium)
-                    current.notes.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
-                    if (current.goal == ProgramGoal.STRENGTH) {
-                        de.gymtracker.ui.common.LabelWithInfo(
-                            tr("Trainingsmaximum", "Training max"),
-                            de.gymtracker.core.glossary.GlossaryTerm.TRAINING_MAX,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
-                    if (current.optionalDeload != null) {
-                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            androidx.compose.material3.Checkbox(checked = deload, onCheckedChange = { deload = it })
-                            Text(tr("Deload-Woche anhängen (optional)", "Append deload week (optional)"), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                            de.gymtracker.ui.common.InfoButton(de.gymtracker.core.glossary.GlossaryTerm.DELOAD)
-                        }
-                    }
-                    Text(
-                        tr("Übungen, die in deiner Datenbank fehlen, werden ausgelassen. Pausen folgen deiner Einstellung, alles lässt sich danach im Plan ändern.", "Exercises missing from your database are left out. Rests follow your setting, everything can be changed in the plan afterwards."),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                 }
             }
-        },
-        confirmButton = {
-            if (current != null) TextButton(onClick = { onPick(current, deload) }) { Text(tr("Plan anlegen", "Create plan")) }
-        },
-        dismissButton = {
-            if (current != null) TextButton(onClick = { selected = null }) { Text(tr("Zurück", "Back")) }
-            else TextButton(onClick = onDismiss) { Text(tr("Abbrechen", "Cancel")) }
-        },
-    )
+        }
+    }
 }
