@@ -329,7 +329,7 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
             windowInsets = WindowInsets(left = 2.dp, right = 2.dp),
         ) {
             tabs.forEachIndexed { i, tab ->
-                if (center != null && i == tabs.size / 2) {
+                if (center != null && i == (tabs.size + 1) / 2) {
                     Box(Modifier.weight(1f).align(Alignment.CenterVertically), contentAlignment = Alignment.Center) {
                         Box(Modifier.onGloballyPositioned { plus = it.boundsInRoot().center }) { center() }
                     }
