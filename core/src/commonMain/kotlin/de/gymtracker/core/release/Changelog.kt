@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.1.2", listOf(
+            tr("Die Übungssuche findet Wörter in beliebiger Reihenfolge, auch Gerätenamen wie \"Butterfly Reverse\".", "Exercise search matches words in any order, including machine names such as \"Butterfly Reverse\"."),
+            tr("Deutsche und englische Namen treffen in beiden App-Sprachen.", "German and English names match in both app languages."),
+        )),
         ReleaseNote("6.1.1", listOf(
             tr("Ausgewählter Kalendertag ist umrandet, gleiche Abstände in der Übungsübersicht", "Selected calendar day is outlined, even spacing in the exercise overview"),
             tr("Reverse Butterfly richtig dargestellt, „Supersatz-Nr.“ ohne Umbruch", "Reverse butterfly animation fixed, superset number field no longer wraps"),

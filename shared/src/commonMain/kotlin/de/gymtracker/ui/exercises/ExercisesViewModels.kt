@@ -1,6 +1,7 @@
 package de.gymtracker.ui.exercises
 
 import de.gymtracker.core.i18n.tr
+import de.gymtracker.core.catalog.ExerciseSearch
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -92,8 +93,12 @@ class ExercisesViewModel(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val exercises: StateFlow<List<ExerciseWithMuscles>> =
-        combine(query, equipment, muscle) { q, e, m -> Triple(q, e, m) }
-            .flatMapLatest { (q, e, m) -> repo.search(q, e, m) }
+        combine(equipment, muscle) { e, m -> e to m }
+            .flatMapLatest { (e, m) -> repo.search("", e, m) }
+            .combine(query) { list, q ->
+                val words = ExerciseSearch.words(q)
+                if (words.isEmpty()) list else list.filter { ExerciseSearch.matches(words, searchText(it)) }
+            }
             .combine(combine(strengthOnly, cardioOnly, query) { s, c, q -> Triple(s, c, q.isNotBlank()) }) { list, (strength, cardio, searching) ->
                 when {
                     cardio -> list.filter { it.exercise.category == ExerciseCategory.CARDIO }
@@ -140,6 +145,17 @@ class ExercisesViewModel(
             val pattern = if (ex.exercise.equipment == Equipment.MACHINE) catalog.motionFor(ex.exercise, ex.primary).id else null
             de.gymtracker.core.catalog.ExerciseGrouping.of(ex.exercise.name, ex.exercise.equipment, pattern)
         }
+
+    private val searchCache = de.gymtracker.data.ConcurrentCache<Pair<Long, String>, String>()
+
+    /** Deutsche und englische Namen der Übung und ihrer Maschinen-Hauptübung, unabhängig von der App-Sprache. */
+    private fun searchText(ex: ExerciseWithMuscles): String = searchCache.getOrPut(ex.exercise.id to ex.exercise.name) {
+        val e = ex.exercise
+        val machine = if (e.equipment == Equipment.MACHINE) {
+            de.gymtracker.core.catalog.ExerciseGrouping.machineSearchNames(catalog.motionFor(e, ex.primary).id)
+        } else emptyList()
+        ExerciseSearch.haystack(listOfNotNull(e.name, e.nameEn, catalog.germanName(e.externalId), variantOf(ex).baseName) + machine)
+    }
 
     private fun group(list: List<ExerciseWithMuscles>): List<ExerciseGroup> =
         list.groupBy { variantOf(it).baseKey }

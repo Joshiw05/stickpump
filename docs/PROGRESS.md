@@ -1251,3 +1251,7 @@ Eigene Durchsicht des Codes, Einzelheiten im CHANGELOG.
 - Von-oben-Ansicht `gym_reverse_fly` nach Fotos des Gym80-Geräts: Drehpunkte oben neben dem Kopf, Hebel dem Arm voraus, Brustpolster an der vorderen Säule, Beine gespreizt; Test `ReverseFlyMotionTest`.
 - Übungsübersicht: Kacheltext immer drei Zeilen.
 - Offen: auf dem Gerät bestätigen.
+
+## 6.1.2 (2026-12-31)
+- Erledigt: Übungssuche wortweise (`core/catalog/ExerciseSearch`), deutsche und englische Namen in beiden App-Sprachen.
+- Offen: Doppelungen und "eine Hauptübung je Bewegung" warten auf die Prüfung der Liste durch den Nutzer.
