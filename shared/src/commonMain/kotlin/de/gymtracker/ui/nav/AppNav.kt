@@ -277,7 +277,7 @@ fun AppNav() {
                         onBackfilled = { navController.navigate("today/session/$it/edit") },
                         onOpenCalendar = { navController.navigate(TopLevelDestination.CALENDAR.route) },
                         onOpenBody = { navController.navigate("body") },
-                        onOpenComposition = { navController.navigate("body/composition") },
+                        onOpenProgress = { navController.navigate(TopLevelDestination.PROGRESS.route) },
                         onOpenSteps = { navController.navigate("today/steps") },
                         onOpenHistory = { navController.navigate("today/history") },
                         onOpenSupport = { navController.navigate("settings/support") },

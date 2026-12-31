@@ -6,6 +6,10 @@ import de.gymtracker.data.db.dao.BodyMetricDao
 import de.gymtracker.data.health.StepsRepository
 import de.gymtracker.data.health.StepsState
 import de.gymtracker.data.stats.ProfileStore
+import de.gymtracker.data.stats.StatsRepository
+import de.gymtracker.core.model.Muscle
+import kotlin.time.Clock
+import kotlinx.datetime.TimeZone
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,7 +25,19 @@ class DashboardViewModel(
     private val profile: ProfileStore,
     metrics: BodyMetricDao,
     private val steps: StepsRepository,
+    private val stats: StatsRepository,
 ) : ViewModel() {
+    private val _weekMuscles = MutableStateFlow<Map<Muscle, Double>>(emptyMap())
+    /** Satzvolumen je Muskel in der laufenden Woche, für die Kachel "Muskeln". */
+    val weekMuscles: StateFlow<Map<Muscle, Double>> = _weekMuscles
+    val bodyMap get() = stats.bodyMap
+
+    fun refreshWeek() {
+        viewModelScope.launch {
+            _weekMuscles.value = stats.weeklyVolume(Clock.System.now(), TimeZone.currentSystemDefault(), 1).last().muscles
+        }
+    }
+
     /** Ändert sich ein Messwert, wird das Profilgewicht neu gelesen (Sync kann es gesetzt haben). */
     val bodyWeightKg: StateFlow<Double> = metrics.observeLatestWeight()
         .map { profile.bodyWeightKg }
