@@ -9,24 +9,24 @@ import kotlin.math.sin
  * Das Gewicht in der Hand ([Prop]) setzt [MotionResolver] passend zum Equipment.
  */
 internal object FreeMotions {
-    private fun p(x: Number, y: Number) = Pt(x.toFloat(), y.toFloat())
-    private fun line(x1: Number, y1: Number, x2: Number, y2: Number, w: Number = 1.8f) =
+    fun p(x: Number, y: Number) = Pt(x.toFloat(), y.toFloat())
+    fun line(x1: Number, y1: Number, x2: Number, y2: Number, w: Number = 1.8f) =
         MotionShape(ShapeKind.LINE, x1.toFloat(), y1.toFloat(), x2.toFloat(), y2.toFloat(), Follow.NONE, w.toFloat())
-    private fun pad(x1: Number, y1: Number, x2: Number, y2: Number, w: Number = 3.2f) =
+    fun pad(x1: Number, y1: Number, x2: Number, y2: Number, w: Number = 3.2f) =
         MotionShape(ShapeKind.PAD, x1.toFloat(), y1.toFloat(), x2.toFloat(), y2.toFloat(), Follow.NONE, w.toFloat())
 
-    private fun dot(x: Number, y: Number, r: Number = 1.8f) =
+    fun dot(x: Number, y: Number, r: Number = 1.8f) =
         MotionShape(ShapeKind.DOT, x.toFloat(), y.toFloat(), 0f, 0f, Follow.NONE, r.toFloat())
 
     private fun rad(d: Float) = d * PI.toFloat() / 180f
-    private fun sh(hip: Pt, torso: Float) =
+    fun sh(hip: Pt, torso: Float) =
         Pt(hip.x + MotionEngine.TORSO_LEN * cos(rad(torso)), hip.y + MotionEngine.TORSO_LEN * sin(rad(torso)))
 
     private const val BENCH_ELBOW = 1
     private const val KICKBACK_ELBOW = 1
-    private val STAND = p(46, 38)
+    val STAND = p(46, 38)
     private val FOOT = p(47, 67)
-    private val FLOOR = MotionEngine.FLOOR_Y
+    val FLOOR = MotionEngine.FLOOR_Y
 
     /** Flachbank, Oberkante y = 50. */
     private val bench = listOf(pad(22, 50.5f, 64, 50.5f), line(26, 52, 26, FLOOR), line(60, 52, 60, FLOOR))
@@ -48,8 +48,20 @@ internal object FreeMotions {
         )
     }
 
+    /** Schrägbank unter der Brust (bauchlings). */
+    fun inclineSupport(hip: Pt, torso: Float): List<MotionShape> {
+        val s = sh(hip, torso)
+        val nx = 0.643f; val ny = 0.766f
+        val o = 6.2f
+        return listOf(
+            pad(hip.x + nx * o - 1f, hip.y + ny * o, s.x + nx * o - 1f, s.y + ny * o),
+            pad(hip.x - 2, hip.y + 9, hip.x + 8, hip.y + 9),
+            line(hip.x + 3, hip.y + 10, hip.x + 3, FLOOR), line(hip.x + 14, hip.y + 4, hip.x + 20, FLOOR),
+        )
+    }
+
     /** Flache Bank mit Oberkante [top] von [x1] bis [x2]. */
-    private fun flat(x1: Number, x2: Number, top: Number = 50f): List<MotionShape> {
+    fun flat(x1: Number, x2: Number, top: Number = 50f): List<MotionShape> {
         val a = x1.toFloat(); val b = x2.toFloat(); val t = top.toFloat()
         return listOf(pad(a, t + 0.5f, b, t + 0.5f), line(a + 4, t + 2, a + 4, FLOOR), line(b - 4, t + 2, b - 4, FLOOR))
     }
@@ -61,7 +73,7 @@ internal object FreeMotions {
             line(a + 0.6f, FLOOR - 0.6f, b - 0.6f, FLOOR - 0.6f, 1.2))
     }
 
-    private fun spec(
+    fun spec(
         id: String, hip: Pt, torso: Float, handA: Pt, handB: Pt, footA: Pt = FOOT, footB: Pt = footA,
         hipB: Pt? = null, torsoB: Float? = null, handMid: Pt? = null, footMid: Pt? = null, farFoot: Pt? = null,
         elbowDir: Int = 1, kneeDir: Int = -1, focus: Focus = Focus.ARM, shapes: List<MotionShape> = emptyList(),
@@ -141,7 +153,8 @@ internal object FreeMotions {
             "pushup", p(41, 54), -25.8f, p(61, 67), p(61, 67), footA = p(14, 67), hipB = p(43.1f, 60), torsoB = -13.5f, elbowDir = 1, kneeDir = 1,
         )
         l += spec(
-            "plank", p(40, 56.5f), -20.5f, p(71, 66.5f), p(71, 66.5f), footA = p(12, 67), hipB = p(40, 54.5f), elbowDir = 1, kneeDir = 1, focus = Focus.TORSO,
+            // Unterarmstütz: Ellbogen unter der Schulter, der Körper bleibt gerade und hebt sich nur beim Atmen etwas.
+            "plank", p(40.6f, 60.4f), -12.8f, p(73, 66.5f), p(73, 66.5f), footA = p(10.5f, 67), hipB = p(40.6f, 59.2f), torsoB = -10.6f, focus = Focus.TORSO,
         )
         l += spec(
             // Barren-Dips: frei hängend, Unterschenkel nach hinten angewinkelt, Füße nie am Boden.
@@ -219,68 +232,77 @@ internal object FreeMotions {
         )
         // --- Cardio ---
         val alternating = LimbMode.ALTERNATING
-        // Laufen und Gehen: Beine und Arme gegengleich, der nahe Arm schwingt gegen das nahe Bein.
-        fun runner(id: String, shapes: List<MotionShape>) = spec(
-            id, STAND, -82f, p(38, 34), p(58, 27), footA = p(61, 64), footB = p(32, 60), footMid = p(47, 59),
-            limbMode = alternating, focus = Focus.LEG, shapes = shapes,
-        ).copy(armsSwing = true)
+        // Laufen und Gehen: Standbein am Boden nach hinten, Schwungbein angehoben mit gebeugtem Knie nach vorn; Arme gegengleich.
+        fun gait(id: String, hip: Pt, torso: Float, back: Pt, front: Pt, steps: List<Pt>, bob: Float, ms: Int, shapes: List<MotionShape>) =
+            spec(id, hip, torso, back, front, footA = steps[0], footB = steps[steps.size / 2], limbMode = alternating, focus = Focus.LEG, shapes = shapes)
+                .copy(footCycle = steps, armsSwing = true, hipBob = bob, footRoll = true, tempo = MotionEngine.DEFAULT_TEMPO.copy(millis = ms))
+        val runSteps = listOf(p(54, 65.5f), p(46, 66.5f), p(37, 66), p(28.5f, 61), p(26, 52), p(37, 50), p(50, 52), p(58, 58))
+        val walkSteps = listOf(p(56, 65.5f), p(52, 66.7f), p(48, 66.7f), p(44, 66.7f), p(40, 66.3f), p(36, 64.5f), p(34.5f, 60.5f), p(40, 60), p(48, 62), p(54, 63))
+        fun runner(id: String, shapes: List<MotionShape>) = gait(id, p(45, 39), -80f, p(42.5f, 32), p(61, 25), runSteps, 0.9f, 1100, shapes)
+        fun walker(id: String, shapes: List<MotionShape>) = gait(id, p(45, 38.4f), -87f, p(38, 36), p(55, 34), walkSteps, 0.4f, 1500, shapes)
         val treadmill = listOf(pad(20, 69f, 80, 69f, 2.4), line(80, 68, 85, 32, 2.2), line(85, 32, 75, 34, 2.4))
         l += runner("run", emptyList())
+        l += walker("walk", emptyList())
         l += runner("treadmill_run", treadmill)
+        l += walker("treadmill_walk", treadmill)
+        /** Pedalkreis bzw. -ellipse: oben nach vorn, unten nach hinten. */
+        fun pedals(c: Pt, rx: Float, ry: Float) = List(8) { i -> rad(45f * i + 90f).let { p(c.x + rx * sin(it), c.y - ry * cos(it)) } }
+        fun MotionSpec.pedaling(c: Pt, rx: Float, ry: Float, hub: Pt, ms: Int) = pedals(c, rx, ry).let { path ->
+            val cranks = listOf(Follow.FOOT, Follow.FAR_FOOT).flatMap { f ->
+                val a = path[if (f == Follow.FOOT) 0 else 4]
+                listOf(MotionShape(ShapeKind.LINK, hub.x, hub.y, 1f, 1.8f, f, 1.6f), MotionShape(ShapeKind.LINE, a.x - 1.5f, a.y + 2.2f, a.x + 5.5f, a.y + 2.2f, f, 1.6f))
+            }
+            copy(footA = path[0], footB = path[4], footMid = null, footCycle = path, shapes = shapes + cranks, tempo = MotionEngine.DEFAULT_TEMPO.copy(millis = ms))
+        }
         l += spec(
-            "treadmill_walk", STAND, -88f, p(40, 36), p(54, 35), footA = p(57, 66), footB = p(37, 66), footMid = p(47, 63),
-            limbMode = alternating, focus = Focus.LEG, shapes = treadmill,
-        ).copy(armsSwing = true)
-        l += spec(
-            "elliptical", STAND, -88f, p(57, 28), p(67, 27), footA = p(59, 63), footB = p(35, 62), footMid = p(47, 57),
-            limbMode = alternating, focus = Focus.LEG,
+            "elliptical", STAND, -88f, p(57, 28), p(67, 27), limbMode = alternating, focus = Focus.LEG,
             shapes = listOf(line(28, FLOOR, 86, FLOOR, 2.4), line(74, FLOOR, 74, 24, 2.2), line(74, 24, 70, 24, 2.4), dot(74, 60, 7)),
-        ).copy(armsSwing = true)
+        ).copy(armsSwing = true).pedaling(p(47, 60.5f), 11f, 4f, p(74, 60), 1600)
         l += spec(
             "stepper", STAND, -78f, p(65, 34), p(65, 34), footA = p(49, 65), footB = p(53, 55), limbMode = alternating, focus = Focus.LEG,
-            shapes = listOf(line(36, FLOOR, 76, FLOOR, 2.4), line(72, FLOOR, 68, 28, 2.2), line(68, 34, 62, 34, 2.4)),
+            shapes = listOf(line(36, FLOOR, 76, FLOOR, 2.4), line(72, FLOOR, 68, 28, 2.2), line(68, 34, 62, 34, 2.4)) +
+                listOf(Follow.FOOT to p(49, 65), Follow.FAR_FOOT to p(53, 55)).flatMap { (f, a) ->
+                    listOf(MotionShape(ShapeKind.PAD, a.x - 2f, a.y + 2.4f, a.x + 7f, a.y + 2.4f, f, 2.6f), MotionShape(ShapeKind.LINK, 71f, 60f, 6f, 2.4f, f, 1.6f))
+                },
         )
+        // Treppe: Der Fuß tritt oben auf und fährt mit der Stufe nach unten, das andere Bein steigt nach.
+        val climb = listOf(p(57, 55.5f), p(53.75f, 58), p(50.5f, 60.5f), p(47.25f, 63), p(44, 65.5f), p(43, 58), p(49, 51), p(56, 51))
         l += spec(
-            "step_mill", STAND, -80f, p(64, 34), p(64, 34), footA = p(42, 66), footB = p(57, 56), footMid = p(46, 54),
-            limbMode = alternating, focus = Focus.LEG,
-            shapes = listOf(
-                line(32, 68.5f, 50, 68.5f, 2.2), line(50, 68.5f, 50, 58.5f, 2.2), line(50, 58.5f, 66, 58.5f, 2.2),
-                line(66, 58.5f, 66, 48.5f, 2.2), line(66, 48.5f, 80, 48.5f, 2.2), line(80, 48.5f, 80, FLOOR, 2.2),
-                line(58, 34, 80, 34, 2.0), line(78, 34, 78, 48, 2.0),
-            ),
-        )
-        fun rope(x: Number) = MotionShape(ShapeKind.LINK, x.toFloat(), 64f, 0f, 0f, Follow.HAND, 1.2f)
+            "step_mill", p(46, 37), -80f, p(64, 33), p(64, 33), footA = climb[0], footB = climb[4], limbMode = alternating, focus = Focus.LEG,
+            shapes = listOf(line(58, 33, 84, 33, 2.0), line(84, 33, 84, FLOOR, 2.2), line(30, FLOOR, 84, FLOOR, 2.2)),
+        ).copy(footCycle = climb, treads = p(-13, 10), tempo = MotionEngine.DEFAULT_TEMPO.copy(millis = 2200))
         l += spec(
             "jump_rope", p(46, 39), -90f, p(56, 35), p(55, 29), footA = p(47, 67), footB = p(47, 61), hipB = p(46, 33), focus = Focus.LEG,
-            shapes = listOf(rope(66), rope(30), line(30, 64, 40, 69, 1.2), line(40, 69, 56, 69, 1.2), line(56, 69, 66, 64, 1.2)),
-        )
+        ).copy(jumpRope = true, tempo = MotionEngine.DEFAULT_TEMPO.copy(millis = 1000))
+        // Kraulen in Bauchlage: Hand zieht unter Wasser nach hinten und schwingt über Wasser nach vorn, Beine schlagen dreimal je Armzug.
+        val stroke = listOf(p(83, 39), p(78, 53), p(66, 61), p(50, 56), p(43, 44), p(50, 27), p(64, 20), p(78, 27))
+        val flutter = List(6) { p(11.5f, if (it % 2 == 0) 37 else 43) }
         l += spec(
-            "swim", p(60, 40), 180f, p(16, 38), p(50, 52), footA = p(88.5f, 38), footB = p(88.5f, 43), handMid = p(30, 58), limbMode = alternating,
-            shapes = listOf(line(4, 35, 14, 33.5f, 1.2), line(14, 33.5f, 24, 35, 1.2), line(70, 33.5f, 82, 35, 1.2), line(82, 35, 94, 33.5f, 1.2)),
-        ).copy(armsSwing = true, footAlongShin = true, modeLimb = Limb.LEG)
+            "swim", p(40, 40), 0f, stroke[0], stroke[4], footA = flutter[0], footB = flutter[1], limbMode = alternating,
+            shapes = listOf(line(96, 35, 86, 33.5f, 1.2), line(86, 33.5f, 76, 35, 1.2), line(30, 33.5f, 18, 35, 1.2), line(18, 35, 6, 33.5f, 1.2)),
+        ).copy(armsSwing = true, footAlongShin = true, modeLimb = Limb.LEG, handCycle = stroke, footCycle = flutter, tempo = MotionEngine.DEFAULT_TEMPO.copy(millis = 2000))
         l += spec(
-            "carry", STAND, -90f, p(47, 37.5f), p(47, 37.5f), footA = p(56, 67), footB = p(40, 67), footMid = p(48, 61), farFoot = p(47, 67),
-            focus = Focus.LEG,
-        )
+            "carry", p(45, 38.4f), -90f, p(46, 37.5f), p(46, 37.5f), footA = walkSteps[0], footB = walkSteps[5], focus = Focus.LEG,
+        ).copy(footCycle = walkSteps, hipBob = 0.4f, footRoll = true, tempo = MotionEngine.DEFAULT_TEMPO.copy(millis = 1600))
         l += spec(
-            "bike", p(42, 44), -62f, p(64, 33), p(64, 33), footA = p(46, 64), footB = p(58, 52), footMid = p(66, 64), limbMode = alternating, focus = Focus.LEG,
+            "bike", p(42, 44), -62f, p(64, 33), p(64, 33), limbMode = alternating, focus = Focus.LEG,
             shapes = listOf(pad(37, 46.5f, 46, 46.5f, 2.4), line(42, 48, 52, 62, 2.0), line(52, 62, 66, 34, 2.0), line(62, 32, 68, 32, 2.0), line(52, 62, 52, FLOOR, 2.0), line(44, FLOOR, 64, FLOOR, 2.4)),
-        )
+        ).pedaling(p(50.5f, 58.5f), 5.5f, 5.5f, p(52, 60.5f), 1100)
         l += l.single { it.id == "bike" }.let { b ->
             b.copy(id = "fan_bike", handA = p(60, 30), handB = p(68, 32), armsSwing = true, shapes = b.shapes + listOf(line(52, 62, 72, 59, 2.0), dot(72, 59, 7)))
         }
         l += spec(
-            "recumbent_bike", p(28, 54), -112f, p(34, 55), p(34, 55), footA = p(53, 57), footB = p(47, 48), footMid = p(60, 48),
-            limbMode = alternating, focus = Focus.LEG,
+            "recumbent_bike", p(28, 54), -112f, p(34, 55), p(34, 55), limbMode = alternating, focus = Focus.LEG,
             shapes = listOf(
                 pad(22, 57.5f, 36, 57.5f), pad(18, 55, 11, 34), line(29, 59, 29, FLOOR, 2.2), line(18, FLOOR, 74, FLOOR, 2.4),
                 dot(62, 58, 6), line(62, 58, 72, 34, 2.0), line(72, 34, 68, 32, 2.2),
             ),
-        )
+        ).pedaling(p(51, 52), 5f, 5f, p(52, 54), 1200)
         l += spec(
             "row_erg", p(34, 60), -60f, p(62, 54), p(46, 46), footA = p(55, 64), hipB = p(22, 60), torsoB = -105f, focus = Focus.LEG,
             cableAnchor = p(84, 60), shapes = listOf(line(8, 65.5f, 86, 65.5f, 2.2), pad(55, 60, 58, 67, 2.4)),
         )
+        l += BodyMotions.build()
         return l
     }
 
@@ -344,16 +366,9 @@ internal object FreeMotions {
         // Rudern bauchlings auf der Schrägbank (Brust gestützt), Füße auf den Zehen dahinter.
         run {
             val hip = p(34, 43); val t = -40f; val s = sh(hip, t)
-            val nx = 0.643f; val ny = 0.766f
-            val o = 6.2f
             l += spec(
                 "row_incline_bench", hip, t, p(s.x + 2, s.y + 21.3f), p(s.x - 5.5f, s.y + 11), footA = p(24, 67), kneeDir = -1,
-                bench = BenchType.INCLINE,
-                shapes = listOf(
-                    pad(hip.x + nx * o - 1f, hip.y + ny * o, s.x + nx * o - 1f, s.y + ny * o),
-                    pad(hip.x - 2, hip.y + 9, hip.x + 8, hip.y + 9),
-                    line(hip.x + 3, hip.y + 10, hip.x + 3, FLOOR), line(hip.x + 14, hip.y + 4, hip.x + 20, FLOOR),
-                ),
+                bench = BenchType.INCLINE, shapes = inclineSupport(hip, t),
             )
         }
         // Überzüge quer... hier längs auf der Flachbank: Arme gestreckt von über der Brust bis hinter den Kopf.
@@ -363,13 +378,13 @@ internal object FreeMotions {
         )
         // Wadenheben sitzend mit Gewicht auf den Knien.
         run {
-            val hip = p(42, 50); val fA = p(57, 64); val fB = p(57, 60.5f)
+            val hip = p(42, 50); val fA = p(57, 64); val fB = p(57, 59.5f)
             val kA = MotionEngine.ik(hip, fA, MotionEngine.THIGH, MotionEngine.SHIN, -1).first
             val kB = MotionEngine.ik(hip, fB, MotionEngine.THIGH, MotionEngine.SHIN, -1).first
             l += spec(
                 "calf_seated_free", hip, -92f, p(kA.x - 1, kA.y - 3), p(kB.x - 1, kB.y - 3), footA = fA, footB = fB, focus = Focus.LEG,
-                bench = BenchType.FLAT, shapes = flat(24, 50, 52.5f) + listOf(pad(55, 66.3f, 65, 66.3f, 2.6)),
-            )
+                bench = BenchType.FLAT, shapes = flat(24, 50, 52.5f) + listOf(pad(59.5f, 66.3f, 66, 66.3f, 2.6)),
+            ).copy(toeAnchor = p(61.7f, 63.8f))
         }
         // Step-up auf den Kasten: nahes Bein steigt, das hintere Bein folgt.
         run {

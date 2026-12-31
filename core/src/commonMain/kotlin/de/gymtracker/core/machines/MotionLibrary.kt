@@ -20,6 +20,15 @@ object MotionLibrary {
     private fun link(x: Number, y: Number, f: Follow, w: Number = 1.4f) =
         MotionShape(ShapeKind.LINK, x.toFloat(), y.toFloat(), 0f, 0f, f, w.toFloat())
 
+    /** Links und rechts vertauscht. */
+    private fun MotionSpec.mirrored(): MotionSpec {
+        fun m(q: Pt) = Pt(100f - q.x, q.y)
+        return copy(
+            hip = m(hip), torso = 180f - torso, handA = m(handA), handB = m(handB), footA = m(footA), footB = m(footB), footMid = footMid?.let(::m),
+            stackX = stackX?.let { 100f - it }, shapes = shapes.map { it.copy(x1 = 100f - it.x1, x2 = if (it.kind == ShapeKind.LINK) -it.x2 else 100f - it.x2) },
+        )
+    }
+
     private fun rad(d: Float) = d * PI.toFloat() / 180f
     private fun shoulderOf(hip: Pt, torso: Float) =
         Pt(hip.x + MotionEngine.TORSO_LEN * cos(rad(torso)), hip.y + MotionEngine.TORSO_LEN * sin(rad(torso)))
@@ -307,9 +316,9 @@ object MotionLibrary {
         )
         list += MotionSpec(
             id = "leg_curl_lying", focus = Focus.LEG, hip = p(52, 47), torso = 180f,
-            handA = p(25, 57), handB = p(25, 57), footA = p(81, 48), footB = p(66, 31), kneeDir = 1, stackX = 92f,
+            handA = p(25, 57), handB = p(25, 57), footA = p(81, 48), footB = p(66, 31), stackX = 92f,
             shapes = listOf(pad(22, 51, 66, 51), line(26, 52, 26, 68, 2.0), line(60, 52, 60, 68, 2.0), pad(75, 45, 80, 45, Follow.FOOT), link(67, 50, Follow.FOOT, 1.6)),
-        )
+        ).mirrored() // Bauchlage: Kopf rechts, sonst läge die Figur auf dem Rücken.
         list += MotionSpec(
             id = "leg_curl_standing", focus = Focus.LEG, hip = p(46, 37.5), torso = -84f,
             handA = p(56, 26), handB = p(56, 26), footA = p(47, 67), footB = p(31, 55), farFoot = p(47, 67),
@@ -324,6 +333,13 @@ object MotionLibrary {
                 handA = p(42, 55), handB = p(42, 55), footA = p(53, 42), footB = p(66, 33), kneeDir = -1,
                 shapes = seat(hip, t, backLen = 22f) + listOf(line(53, 35, 59, 49, 2.6, Follow.FOOT), line(70, 30, 92, 68, 1.6), line(56, 42, 70, 30, 1.2, Follow.FOOT)),
             )
+            // Wadenpresse an der Beinpresse: Knie fast gestreckt, nur die Fußballen drücken die Platte weg.
+            val a = p(62, 35.8f)
+            list += list.last().let { lp ->
+                lp.copy(id = "calf_press", footA = a, footB = p(64.2f, 34.2f), shapes = lp.shapes.map { s ->
+                    if (s.follow != Follow.FOOT) s else s.copy(x1 = s.x1 + a.x - lp.footA.x, y1 = s.y1 + a.y - lp.footA.y, x2 = s.x2 + a.x - lp.footA.x, y2 = s.y2 + a.y - lp.footA.y)
+                })
+            }
         }
         fun squat(id: String, t: Float, hipA: Pt, hipB: Pt, foot: Pt, rail: Boolean): MotionSpec {
             val sA = shoulderOf(hipA, t)
@@ -354,8 +370,8 @@ object MotionLibrary {
         }
         list += MotionSpec(
             id = "calf_seated", focus = Focus.LEG, hip = legSeat, torso = -95f,
-            handA = p(57, 46), handB = p(57, 46), footA = p(61, 67.5f), footB = p(61, 64), stackX = null,
-            shapes = seat(legSeat, -95f, back = false) + listOf(pad(53, 47.8f, 64, 47.8f, Follow.FOOT), line(64, 47.8f, 66, 68, 1.6), pad(61, 68.6f, 68, 68.6f, w = 2.0)),
+            handA = p(57, 46), handB = p(57, 41.5f), footA = p(61, 66.7f), footB = p(61, 61.8f), toeAnchor = p(65.6f, 66.2f), stackX = null,
+            shapes = seat(legSeat, -95f, back = false) + listOf(pad(53, 47.8f, 64, 47.8f, Follow.FOOT), line(64, 47.8f, 66, 68, 1.6), pad(63.5f, 68.4f, 69, 68.4f, w = 2.0)),
         )
         // Hoist RPL-5363 Seated Calf Raise (Scheibenbelastung): sitzend, das Polster liegt auf den Oberschenkeln, Griffe oben am Polster,
         // der Hebel trägt vorn unten eine Scheibe auf einem Horn. Ballen auf der Fußplatte, Fersen heben Polster, Hebel und Scheibe.
@@ -394,7 +410,7 @@ object MotionLibrary {
             id = "glute_ham", focus = Focus.LEG, hip = p(54, 40), torso = 180f,
             handA = p(30, 55), handB = p(30, 55), footA = p(55, 67), footB = p(83, 41), footMid = p(78, 66), stackX = null,
             shapes = listOf(pad(24, 44, 55, 44), line(30, 45, 30, 68, 2.0), line(50, 45, 50, 68, 2.0), pad(56, 63, 61, 63, Follow.FOOT), link(56, 45, Follow.FOOT, 1.6)),
-        )
+        ).mirrored() // Bauchlage
         // --- Rumpf ---
         run {
             val hip = SEAT_HIP
