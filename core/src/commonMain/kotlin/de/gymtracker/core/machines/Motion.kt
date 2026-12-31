@@ -310,7 +310,8 @@ object MotionEngine {
             Focus.ARM -> arm(s, UPPER_ARM + FOREARM - 1f, 0f)
         }
         // LEG: die Oberschenkel schwenken nahe der Hüfte, [sweep] ist der Winkel je Bein.
-        val spread = if (spec.focus == Focus.LEG) rad(sweep) else 0f
+        // ARM (Reverse Butterfly): breitbeinig um die vordere Säule.
+        val spread = when (spec.focus) { Focus.LEG -> rad(sweep); Focus.ARM -> rad(32f); else -> 0f }
         fun knee(s: Float) = Pt(TOP_CENTER.x + s * (HALF_HIP + THIGH * sin(spread)), TOP_CENTER.y - THIGH * cos(spread))
         fun ankle(s: Float) = knee(s).let { Pt(it.x + s * 1f, it.y - 7f) }
         return Pose(
@@ -333,12 +334,15 @@ object MotionEngine {
         for (x in listOf(-6.5f, 6.5f)) out += DrawItem.Dot(c.x + x, c.y, 1.1f, DrawRole.MACHINE_MOVING)
     }
 
-    private class TopBar(val pivot: Pt, val tip: Pt, val hand: Pt)
+    private class TopBar(val pivot: Pt, val joint: Pt, val hand: Pt)
 
-    /** Je Seite eine Stange um die Schulterachse, leicht außerhalb des Arms, damit sie sichtbar bleibt; der Griff reicht zur Hand. */
+    /**
+     * Schwenkarme wie beim Gym80 Reverse Butterfly: Drehpunkte oben neben dem Kopf, der Hebel läuft dem Arm etwas voraus
+     * und knickt dann zum senkrechten Griff ab.
+     */
     private fun topBars(p: Pose) = listOf(Triple(p.shoulder, p.hand, 1f), Triple(p.farShoulder, p.farHand, -1f)).map { (sh, hand, side) ->
-        val out = rotate(hand, sh, side * 14f)
-        TopBar(sh, Pt(sh.x + (out.x - sh.x) * 1.2f, sh.y + (out.y - sh.y) * 1.2f), hand)
+        val pivot = Pt(sh.x - side * 3.5f, sh.y)
+        TopBar(pivot, rotate(hand, pivot, -side * 13f), hand)
     }
 
     private fun drawTop(out: MutableList<DrawItem>, spec: MotionSpec, p: Pose) {
@@ -346,7 +350,9 @@ object MotionEngine {
         val arm = limbRole(spec, Focus.ARM, false)
         val torso = if (spec.torsoWorks) DrawRole.BODY_FOCUS else limbRole(spec, Focus.TORSO, false)
         val leg = if (spec.focus == Focus.LEG) DrawRole.BODY_FOCUS else DrawRole.BODY_FAR
-        seg(Pt(p.hip.x - 7f, p.hip.y + 3f), Pt(p.hip.x + 7f, p.hip.y + 3f), 10f, DrawRole.MACHINE)
+        // Sitz. Mit Brustpolster (ARM) liegt er unter den Oberschenkeln, damit hinter dem Rücken nichts steht.
+        val seatY = if (spec.focus == Focus.ARM) p.hip.y - 6f else p.hip.y + 3f
+        seg(Pt(p.hip.x - 7f, seatY), Pt(p.hip.x + 7f, seatY), if (spec.focus == Focus.ARM) 6f else 10f, DrawRole.MACHINE)
         for ((knee, side) in listOf(p.knee to 1f, p.farKnee to -1f)) {
             seg(Pt(p.hip.x + side * HALF_HIP, p.hip.y), knee, 3.8f, leg)
             seg(knee, if (side > 0) p.ankle else p.farAnkle, 3.4f, leg)
@@ -369,23 +375,26 @@ object MotionEngine {
             seg(a, b, 3.6f, if (now == yaw) DrawRole.MACHINE else DrawRole.MACHINE_MOVING)
             for (side in listOf(-1f, 1f)) seg(Pt(p.hip.x + side * 9f, p.hip.y - 14f), Pt(p.hip.x + side * 9f, p.hip.y - 2f), 3.2f, DrawRole.MACHINE)
         } else {
-            // Zwei Schwenkarme um senkrechte Achsen über den Schultern, Brustpolster vorn.
-            seg(Pt(p.hip.x - 6f, p.hip.y - 5f), Pt(p.hip.x + 6f, p.hip.y - 5f), 3.6f, DrawRole.MACHINE)
-            // Starre Stangen: Querträger von vorn zu den Drehachsen über den Schultern, die Stange dreht mit fester Länge.
-            for (bar in topBars(p)) {
-                seg(Pt(bar.pivot.x, p.hip.y - 25f), bar.pivot, 1.6f, DrawRole.MACHINE)
-                seg(bar.pivot, bar.tip, 2.4f, DrawRole.MACHINE_MOVING)
-                out += DrawItem.Dot(bar.pivot.x, bar.pivot.y, 2.4f, DrawRole.MACHINE)
-            }
-            seg(Pt(p.hip.x - HALF_SHOULDER, p.hip.y - 25f), Pt(p.hip.x + HALF_SHOULDER, p.hip.y - 25f), 2.4f, DrawRole.MACHINE)
+            // Säule vom Gewichtsblock nach vorn vor die Brust, daran das Brustpolster.
+            seg(Pt(p.hip.x, p.hip.y - 27f), Pt(p.hip.x, p.hip.y - 6f), 2.4f, DrawRole.MACHINE)
+            seg(Pt(p.hip.x - 8f, p.hip.y - 6f), Pt(p.hip.x + 8f, p.hip.y - 6f), 4.6f, DrawRole.MACHINE)
         }
         seg(p.farShoulder, p.shoulder, 7.0f, torso)
         for ((sh, e, h) in listOf(Triple(p.shoulder, p.elbow, p.hand), Triple(p.farShoulder, p.farElbow, p.farHand))) {
             seg(sh, e, 3.2f, arm); seg(e, h, 2.9f, arm)
             out += DrawItem.Dot(h.x, h.y, 1.7f, arm)
         }
-        // Griffe quer zum Hebel, über der Hand gezeichnet.
-        if (spec.focus == Focus.ARM) for (bar in topBars(p)) seg(bar.tip, bar.hand, 2.4f, DrawRole.MACHINE_MOVING)
+        // Oberhalb der Figur: Ausleger mit den beiden Drehpunkten, Hebel und Griffe.
+        if (spec.focus == Focus.ARM) {
+            val bars = topBars(p)
+            seg(bars[1].pivot, bars[0].pivot, 2.4f, DrawRole.MACHINE)
+            for (bar in bars) {
+                seg(bar.pivot, bar.joint, 2.2f, DrawRole.MACHINE_MOVING)
+                seg(bar.joint, bar.hand, 2.2f, DrawRole.MACHINE_MOVING)
+                out += DrawItem.Dot(bar.pivot.x, bar.pivot.y, 2.4f, DrawRole.MACHINE)
+                out += DrawItem.Dot(bar.hand.x, bar.hand.y, 1.5f, DrawRole.MACHINE_MOVING)
+            }
+        }
         out += DrawItem.Dot(p.head.x, p.head.y, HEAD_R, DrawRole.BODY)
     }
 

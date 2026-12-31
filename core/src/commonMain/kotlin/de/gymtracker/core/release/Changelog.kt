@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.1.1", listOf(
+            tr("Ausgewählter Kalendertag ist umrandet, gleiche Abstände in der Übungsübersicht", "Selected calendar day is outlined, even spacing in the exercise overview"),
+            tr("Reverse Butterfly richtig dargestellt, „Supersatz-Nr.“ ohne Umbruch", "Reverse butterfly animation fixed, superset number field no longer wraps"),
+        )),
         ReleaseNote("6.1.0", listOf(
             tr("Neues Aussehen in der ganzen App: Dashboard, Pläne, Auswertung, Ernährung, Einstellungen und erster Start", "New look across the app: dashboard, plans, analysis, nutrition, settings and first start"),
             tr("Im laufenden Training: alle Aktionen sichtbar, Sätze und Vorschlag in Karten, Reihenfolge zum Aufklappen", "Running workout: all actions visible, sets and suggestion in cards, collapsible order"),
