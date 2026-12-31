@@ -257,9 +257,34 @@ class WatchUiTest {
         shoot("17-neuer-satz-entfernen")
         repeat(6) { scrollDown() }
         shoot("17-neuer-satz-entfernen-unten")
-        tap("Neuen Satz entfernen")
+        tap("Satz entfernen")
         assertEquals(4, client.view()!!.workout!!.exercises[0].sets.size)
         assertTrue(client.outbox.isEmpty())
+    }
+
+    @Test
+    fun setsAreSentToThePhoneAndCanBeRemovedThere() {
+        show(running(1).copy(setEditing = true))
+        swipe()
+        tapIcon("Satz hinzufügen: Bankdrücken")
+        assertTrue(client.outbox.single() is WatchEvent.AddSet)
+        swipe()
+        shoot("21-satz-entfernen")
+        tap("Satz entfernen")
+        assertEquals(4, client.view()!!.workout!!.exercises[0].sets.size)
+        assertTrue(client.outbox.last() is WatchEvent.RemoveSet)
+    }
+
+    @Test
+    fun doneSetIsRemovedOnTheSecondTap() {
+        show(running(1).copy(setEditing = true))
+        swipe()
+        tap("Bankdrücken")
+        shoot("21-erledigten-satz-entfernen")
+        tapIcon("Entfernen: Satz 1/4")
+        assertTrue(client.outbox.isEmpty())
+        tapIcon("Wirklich entfernen: Satz 1/4")
+        assertEquals(3, client.view()!!.workout!!.exercises[0].sets.size)
     }
 
     @Test

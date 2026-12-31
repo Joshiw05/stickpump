@@ -20,11 +20,27 @@ fun WatchClient.start(dayId: Long, nowMs: Long): WatchClient {
 fun WatchClient.addSet(exercise: WatchExercise, nowMs: Long): WatchClient {
     val workout = running ?: return this
     val set = WatchFlow.extraSet(exercise, nowMs)
+    if (view()?.setEditing == true) {
+        return send(WatchEvent.AddSet(newId(), workout.startedAtMs, set.id, exercise.id, exercise.exerciseId, set.weightKg, set.reps, set.rir))
+    }
     return copy(added = added.filter { it.workout == workout.startedAtMs } + WatchAdded(workout.startedAtMs, exercise.id, set))
 }
 
-/** Verwirft einen hinzugefügten Satz, solange er offen ist. */
-fun WatchClient.removeAdded(setId: Long): WatchClient = copy(added = added.filter { it.set.id != setId })
+/**
+ * Der letzte Satz einer Übung bleibt. Vor der Antwort des Handys auf einen Start von der Uhr zählen Sätze nach ihrer Stelle,
+ * dann würde ein Löschen die folgenden verschieben.
+ */
+fun WatchClient.canRemove(exercise: WatchExercise, set: WatchSet): Boolean =
+    exercise.sets.size > 1 && (added.any { it.set.id == set.id } || (view()?.setEditing == true && set.id > 0))
+
+fun WatchClient.removeSet(exercise: WatchExercise, set: WatchSet): WatchClient {
+    val workout = running ?: return this
+    if (!canRemove(exercise, set)) return this
+    if (added.any { it.set.id == set.id }) return removeAdded(set.id)
+    return send(WatchEvent.RemoveSet(newId(), workout.startedAtMs, exercise.id, exercise.exerciseId, set.id))
+}
+
+private fun WatchClient.removeAdded(setId: Long): WatchClient = copy(added = added.filter { it.set.id != setId })
 
 /** Hakt einen Satz mit den eingegebenen Werten ab (ein hinzugefügter Satz kommt dabei dazu, siehe [WatchFlow.extraSet]) und startet die Pause nach denselben Regeln wie das Handy. */
 fun WatchClient.log(exercise: WatchExercise, set: WatchSet, weightKg: Double, reps: Int, rir: Int?, nowMs: Long, type: SetType = set.type): WatchClient {

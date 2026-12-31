@@ -11,7 +11,8 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 Uhr:
 - Wiederholungszähler: Zittern zählt nicht mehr als viele Wiederholungen.
 - Halbe Wiederholungen zählen nicht mit (weniger als 70 % des üblichen Wegs).
-- „+“ fügt den Satz im Hintergrund hinzu, du bleibst bei deinem Satz. Ans Handy geht er mit dem Abhaken, entfernen kannst du ihn in der Satzliste der Übung.
+- „+“ fügt den Satz im Hintergrund hinzu, du bleibst bei deinem Satz. Er erscheint sofort am Handy (Handy-App ebenfalls 6.0.3, sonst erst mit dem Abhaken).
+- Sätze entfernen: offene auf der Steuerungsseite oder in der Satzliste, erledigte in der Satzliste mit zweitem Tipp.
 
 ## 6.0.2 Beta (2026-12-31)
 

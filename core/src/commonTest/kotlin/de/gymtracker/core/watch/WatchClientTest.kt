@@ -196,11 +196,31 @@ class WatchClientTest {
         assertEquals(exercise.sets[0], WatchFlow.nextSet(client.view()!!.workout!!.exercises[0]))
         assertTrue(client.outbox.isEmpty())
         assertEquals(client, WatchCodec.client(WatchCodec.encode(client)))
-        assertEquals(exercise.sets.size, client.removeAdded(at).view()!!.workout!!.exercises[0].sets.size)
+        assertEquals(exercise.sets.size, client.removeSet(client.view()!!.workout!!.exercises[0], sets().last()).view()!!.workout!!.exercises[0].sets.size)
         client = client.log(exercise, sets().last(), 60.0, 8, null, at + 1)
         assertTrue(client.added.isEmpty())
         assertEquals(exercise.sets.size + 1, sets().size)
         assertTrue(sets().last().done)
+    }
+
+    @Test
+    fun setsAreAddedAndRemovedOnThePhone() {
+        val at = 1_700_000_000_000L
+        val exercise = running.workout!!.exercises[0]
+        var client = WatchClient(snapshot = running.copy(setEditing = true)).addSet(exercise, at)
+        fun first() = client.view()!!.workout!!.exercises[0]
+        assertEquals(at, (client.outbox.single() as WatchEvent.AddSet).atMs)
+        assertEquals(exercise.sets.size + 1, first().sets.size)
+        assertEquals(client, WatchCodec.client(WatchCodec.encode(client)))
+        client = client.removeSet(first(), exercise.sets[0])
+        assertEquals(exercise.sets[0].id, (client.outbox.last() as WatchEvent.RemoveSet).set)
+        assertEquals(exercise.sets.size, first().sets.size)
+        // Der letzte Satz bleibt.
+        val single = first().copy(sets = first().sets.take(1))
+        assertEquals(client, client.removeSet(single, single.sets[0]))
+        // Ältere Handy-App: geplante Sätze lassen sich nicht löschen.
+        val old = WatchClient(snapshot = running)
+        assertEquals(old, old.removeSet(exercise, exercise.sets[0]))
     }
 
     @Test

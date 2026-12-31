@@ -32,7 +32,8 @@ object Changelog {
     val releases: List<ReleaseNote> = listOf(
         ReleaseNote("6.0.3", listOf(
             tr("Uhr: Zittern und halbe Wiederholungen zählt der Zähler nicht mehr", "Watch: the rep counter ignores tremor and partial reps"),
-            tr("Uhr: „+“ fügt einen Satz im Hintergrund hinzu, du bleibst bei deinem Satz", "Watch: “+” adds a set in the background, you stay on your set"),
+            tr("Uhr: „+“ fügt einen Satz im Hintergrund hinzu, er erscheint sofort am Handy", "Watch: “+” adds a set in the background, it shows up on the phone right away"),
+            tr("Uhr: Sätze entfernen", "Watch: remove sets"),
         )),
         ReleaseNote("6.0.2", listOf(
             tr("Animationen einheitlich: Aufklappen, Blätter von unten, Kacheln, Scan und Foto", "Consistent animations: expanding sections, bottom sheets, tiles, scan and photo"),

@@ -32,6 +32,13 @@ object WatchReducer {
             is WatchEvent.LogSet -> w.log(event)
             // Ein hinzugefügter Satz verschwindet beim Zurücknehmen wieder.
             is WatchEvent.ReopenSet -> w.updateSet(event.exercise, event.set) { if (WatchIds.isAdded(event.set)) null else it.copy(done = false) }
+            is WatchEvent.AddSet -> w.copy(
+                exercises = w.exercises.map { e ->
+                    if (e.id != w.exercise(event.exercise)?.id || e.set(event.atMs) != null) e
+                    else e.copy(sets = e.sets + WatchSet(event.atMs, weightKg = event.weightKg, reps = event.reps, rir = event.rir, doneAtMs = event.atMs))
+                },
+            )
+            is WatchEvent.RemoveSet -> w.updateSet(event.exercise, event.set) { null }
             is WatchEvent.Rest -> w.copy(rest = event.rest)
             is WatchEvent.RestEnabled -> w.copy(restEnabled = event.enabled, rest = w.rest.takeIf { event.enabled })
             is WatchEvent.Locker -> w.copy(locker = event.number)
@@ -93,7 +100,7 @@ data class WatchCardioRun(
     val stopped: WatchCardioLog? = null,
 )
 
-/** Auf der Uhr hinzugefügter, noch offener Satz. Das Handy erfährt von ihm erst mit dem Abhaken, siehe [WatchIds.isAdded]. */
+/** Hinzugefügter, noch offener Satz, den eine ältere Handy-App erst mit dem Abhaken erfährt. */
 @Serializable
 data class WatchAdded(val workout: Long, val exercise: Long, val set: WatchSet)
 

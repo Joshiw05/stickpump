@@ -33,6 +33,8 @@ data class WatchState(
     val finished: WatchFinished? = null,
     /** IDs der zuletzt verarbeiteten Ereignisse. Die Uhr streicht sie aus ihrer Liste. */
     val applied: List<String> = emptyList(),
+    /** Die Handy-App versteht [WatchEvent.AddSet] und [WatchEvent.RemoveSet]. */
+    val setEditing: Boolean = false,
 )
 
 @Serializable
@@ -138,6 +140,25 @@ sealed interface WatchEvent {
     @SerialName("reopen")
     data class ReopenSet(override val id: String, override val workout: Long, val exercise: Long, val set: Long) : WatchEvent
 
+    /** Neuer, noch offener Satz. [atMs] ist seine Kennung, siehe [WatchIds.isAdded]. Nur bei [WatchState.setEditing]. */
+    @Serializable
+    @SerialName("addSet")
+    data class AddSet(
+        override val id: String,
+        override val workout: Long,
+        val atMs: Long,
+        val exercise: Long,
+        val exerciseId: Long,
+        val weightKg: Double,
+        val reps: Int,
+        val rir: Int?,
+    ) : WatchEvent
+
+    /** Satz gelöscht. Nur bei [WatchState.setEditing]. */
+    @Serializable
+    @SerialName("removeSet")
+    data class RemoveSet(override val id: String, override val workout: Long, val exercise: Long, val exerciseId: Long, val set: Long) : WatchEvent
+
     /** Pause gestartet, geändert oder (null) beendet. */
     @Serializable
     @SerialName("rest")
@@ -192,7 +213,7 @@ object WatchIds {
 
     /**
      * Auf der Uhr hinzugefügte Sätze heißen wie ihr Zeitpunkt. Den kennt auch das Handy, und keine Datenbank-ID wird so groß.
-     * Ein eigenes Ereignis gibt es dafür nicht: Ältere Handy-Apps könnten sonst die ganze Liste nicht lesen.
+     * Ältere Handy-Apps kennen [WatchEvent.AddSet] nicht und erfahren den Satz erst mit dem Abhaken.
      */
     fun isAdded(setId: Long): Boolean = setId >= 1_000_000_000_000L
 }

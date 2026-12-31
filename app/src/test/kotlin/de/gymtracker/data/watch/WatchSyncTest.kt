@@ -3,6 +3,9 @@ package de.gymtracker.data.watch
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.assertFalse
+import de.gymtracker.core.watch.removeSet
+import de.gymtracker.core.watch.addSet
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.Mechanic
 import de.gymtracker.core.model.Muscle
@@ -262,6 +265,39 @@ class WatchSyncTest {
         client = client.reopen(WatchUndo(start, bench().id, extra.id)).exchange(sync)
         assertEquals(2, rows().size)
         assertEquals(2, bench().sets.size)
+    }
+
+    @Test
+    fun openSetsAreAddedAndRemovedOnThePhoneRightAway(): Unit = runBlocking {
+        val sync = sync()
+        val start = now - 60_000
+        var client = WatchClient().exchange(sync).start(dayId, start).exchange(sync)
+        fun bench() = client.view()!!.workout!!.exercises[0]
+        suspend fun rows() = session(start)!!.exercises.first { it.exercise.name == "Bankdrücken" }.sets.sortedBy { it.position }
+        val planned = bench().sets.size
+        client = client.addSet(bench(), start + 1_000).exchange(sync)
+        assertEquals(planned + 1, rows().size)
+        assertFalse(rows().last().isCompleted)
+        client = client.log(bench(), bench().sets.last(), 62.5, 6, null, start + 2_000).exchange(sync)
+        assertEquals(planned + 1, rows().size)
+        assertTrue(rows().last().isCompleted)
+        client = client.removeSet(bench(), bench().sets.first()).exchange(sync)
+        assertEquals(planned, rows().size)
+        assertEquals(planned, bench().sets.size)
+    }
+
+    @Test
+    fun addedSetLoggedBeforeThePhoneAnsweredCountsOnce(): Unit = runBlocking {
+        val sync = sync()
+        val start = now - 60_000
+        var client = WatchClient().exchange(sync).start(dayId, start).exchange(sync)
+        fun bench() = client.view()!!.workout!!.exercises[0]
+        val planned = bench().sets.size
+        val at = 1_700_000_000_000L
+        client = client.addSet(bench(), at)
+        client = client.log(bench(), bench().sets.last(), 62.5, 6, null, start + 2_000).exchange(sync)
+        assertEquals(planned + 1, bench().sets.size)
+        assertEquals(planned + 1, session(start)!!.exercises.first { it.exercise.name == "Bankdrücken" }.sets.size)
     }
 
     @Test

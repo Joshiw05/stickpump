@@ -35,7 +35,9 @@ Plus und Minus ändern das Gewicht immer um 0,5 kg (lb: 1 lb), unabhängig vom G
 ## Sätze hinzufügen und Satzart (5.12.0)
 - Kein neues Ereignis im Protokoll, sonst könnten ältere Handy-Apps die ganze Liste nicht lesen. Ein hinzugefügter Satz ist ein `LogSet` mit seinem Zeitpunkt als ID (`WatchIds.isAdded`).
   Handy und Uhr erkennen ihn am Zeitpunkt des Abhakens wieder. Zurücknehmen entfernt ihn.
-- Seit 6.0.3 bleibt ein hinzugefügter Satz bis zum Abhaken offen nur auf der Uhr (`WatchClient.added`), die Ansicht bleibt beim laufenden Satz. Das Handy erfährt erst mit dem `LogSet` von ihm.
+- Seit 6.0.3: Meldet das Handy `setEditing`, gehen Hinzufügen und Löschen sofort als `addSet` und `removeSet` ans Handy. Der offene Satz trägt dort seinen Zeitpunkt in `completedAt` als Kennung.
+  Bei älteren Handy-Apps bleibt ein hinzugefügter Satz bis zum Abhaken nur auf der Uhr (`WatchClient.added`).
+- Gelöscht wird nie der letzte Satz einer Übung und nichts, solange das Handy den Start von der Uhr nicht bestätigt hat (Sätze zählen dann nach ihrer Stelle).
 - Die Satzart steht im `LogSet`. Ein Drop-Satz hängt sich an den letzten erledigten Satz davor.
 
 ## Cardio (5.15.0)

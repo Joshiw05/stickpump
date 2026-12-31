@@ -1237,5 +1237,6 @@ Eigene Durchsicht des Codes, Einzelheiten im CHANGELOG.
 
 ## 6.0.3 Uhr: Zähler ruhiger, Satz im Hintergrund (31.12.2026)
 - `RepCounter` arbeitet mit dem Drehwinkel statt nur mit der Geschwindigkeit; Teilwiederholungen zählen nicht.
-- Hinzugefügte Sätze warten offen in `WatchClient.added`, kein neues Ereignis im Protokoll.
+- Sätze hinzufügen und entfernen gehen sofort ans Handy (`addSet`, `removeSet`, nur wenn das Handy `setEditing` meldet; sonst wie bisher).
+- Ohne Verbindung zum Handy zurückgenommene, auf der Uhr hinzugefügte Sätze verschwinden dabei ganz.
 - Offen: auf einer echten Uhr nicht geprüft, Schwellen nur mit künstlichen Bewegungen abgestimmt. Ruckeln um 40 Grad zweimal pro Sekunde sieht wie Teilwiederholungen aus.

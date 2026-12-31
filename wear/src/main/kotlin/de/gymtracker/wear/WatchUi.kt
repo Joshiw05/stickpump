@@ -15,12 +15,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.draw.clip
 import androidx.wear.compose.foundation.LocalReduceMotion
+import de.gymtracker.core.watch.removeSet
+import de.gymtracker.core.watch.canRemove
 import de.gymtracker.core.watch.WatchIds
-import de.gymtracker.core.watch.removeAdded
 import de.gymtracker.core.watch.addSet
 import de.gymtracker.core.watch.WorkoutVitals
 import kotlin.math.roundToInt
@@ -188,7 +190,7 @@ private fun WatchContent(client: WatchClient, bpm: Int?, vitals: WorkoutVitals?,
                 if (offer != null) item { UpdateButton(offer) }
             }
             workout != null && client.cardio?.workout == workout.startedAtMs -> CardioScreen(workout, client.cardio!!, cardio, bpm, update)
-            workout != null -> WorkoutPages(state, workout, bpm, vitals, waiting = client.outbox.size, askLocker = startedHere == workout.startedAtMs, update)
+            workout != null -> WorkoutPages(client, state, workout, bpm, vitals, waiting = client.outbox.size, askLocker = startedHere == workout.startedAtMs, update)
             finished != null -> FinishedScreen(finished, state.unit) { update { it.copy(dismissed = finished.startedAtMs) } }
             state.days.isEmpty() -> Message(tr("Kein aktiver Plan", "No active plan"), tr("Wähle auf dem Handy einen Plan aus oder starte dort ein Training.", "Choose a plan on your phone or start a workout there."))
             else -> DaysScreen(state, client.outbox.size, offer, onStart = { day ->
@@ -283,7 +285,7 @@ private const val PAGE_CONTROLS = 3
 
 /** Vier Seiten zum Wischen: Zeit und Körperdaten, Satz (oder Pause, Startseite), Übungen, Steuerung. */
 @Composable
-private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vitals: WorkoutVitals?, waiting: Int, askLocker: Boolean, update: Update) {
+private fun WorkoutPages(client: WatchClient, state: WatchState, workout: WatchWorkout, bpm: Int?, vitals: WorkoutVitals?, waiting: Int, askLocker: Boolean, update: Update) {
     val pager = rememberPagerState(PAGE_SET) { 4 }
     val scope = rememberCoroutineScope()
     var selected by rememberSaveable(workout.startedAtMs) { mutableStateOf<Long?>(null) }
@@ -321,7 +323,8 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
             state, workout, e, bpm, changed,
             onBack = { opened = null },
             onAdd = { add(e) },
-            onRemove = { set -> update { it.removeAdded(set.id) } },
+            removable = { client.canRemove(e, it) },
+            onRemove = { set -> update { it.removeSet(e, set) } },
             onNext = {
                 selected = e.id
                 opened = null
@@ -364,6 +367,9 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
                 }
                 else -> ControlsPage(
                     workout, waiting,
+                    // Der letzte offene Satz der Übung, an der man gerade ist.
+                    remove = exercise?.let { e -> e.sets.lastOrNull { !it.done && client.canRemove(e, it) }?.let { e to it } },
+                    onRemove = { e, set -> update { it.removeSet(e, set) } },
                     undoLabel = undo?.takeIf { u -> workout.done(u) }?.let { tr("Letzten Satz zurücknehmen", "Undo last set") },
                     onUndo = {
                         undo?.let { u ->
@@ -845,10 +851,12 @@ private fun ExerciseSets(
     changed: MutableMap<Long, Pair<Double, Double>>,
     onBack: () -> Unit,
     onAdd: () -> Unit,
+    removable: (WatchSet) -> Boolean,
     onRemove: (WatchSet) -> Unit,
     onNext: () -> Unit,
     onEdit: (WatchSet, SetType, Double, Int, Int?) -> Unit,
 ) {
+    var confirm by remember { mutableStateOf<Long?>(null) }
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
     val set = editing?.let(exercise::set)?.takeIf { it.done }
     BackHandler { if (set != null) editing = null else onBack() }
@@ -862,13 +870,20 @@ private fun ExerciseSets(
     WatchList {
         item { ListHeader { Text(exercise.name, maxLines = 4, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) } }
         items(exercise.sets.filter { it.done }, key = { it.id }) { done ->
-            FilledTonalButton(
-                onClick = { editing = done.id },
-                modifier = Modifier.fillMaxWidth(),
-                icon = { Icon(Icons.Filled.Edit, tr("Ändern", "Change")) },
-                secondaryLabel = { Text(setLabel(exercise, done)) },
-                label = { Text(load(done, state.unit)) },
-            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                FilledTonalButton(
+                    onClick = { editing = done.id },
+                    modifier = Modifier.weight(1f),
+                    icon = { Icon(Icons.Filled.Edit, tr("Ändern", "Change")) },
+                    secondaryLabel = { Text(setLabel(exercise, done)) },
+                    label = { Text(load(done, state.unit)) },
+                )
+                // Ein erledigter Satz ist erst beim zweiten Tipp weg.
+                if (removable(done)) FilledTonalIconButton({ if (confirm == done.id) onRemove(done) else confirm = done.id }, Modifier.size(width = 40.dp, height = BUTTON)) {
+                    if (confirm == done.id) Icon(Icons.Filled.Check, tr("Wirklich entfernen: ${setLabel(exercise, done)}", "Really remove: ${setLabel(exercise, done)}"))
+                    else Icon(Icons.Filled.Delete, tr("Entfernen: ${setLabel(exercise, done)}", "Remove: ${setLabel(exercise, done)}"))
+                }
+            }
         }
         WatchFlow.nextSet(exercise)?.let { next ->
             item { Button(onNext, Modifier.fillMaxWidth(), secondaryLabel = { Text(setLabel(exercise, next)) }, label = { Text(tr("Weiter", "Continue")) }) }
@@ -876,8 +891,8 @@ private fun ExerciseSets(
         item {
             FilledTonalButton(onAdd, Modifier.fillMaxWidth(), icon = { Icon(Icons.Filled.Add, null) }, label = { Text(tr("Satz hinzufügen", "Add set")) })
         }
-        exercise.sets.lastOrNull { !it.done && WatchIds.isAdded(it.id) }?.let { new ->
-            item { FilledTonalButton({ onRemove(new) }, Modifier.fillMaxWidth(), icon = { Icon(Icons.Filled.Close, null) }, label = { Text(tr("Neuen Satz entfernen", "Remove new set")) }) }
+        exercise.sets.lastOrNull { !it.done && removable(it) }?.let { open ->
+            item { FilledTonalButton({ onRemove(open) }, Modifier.fillMaxWidth(), icon = { Icon(Icons.Filled.Delete, null) }, label = { Text(tr("Satz entfernen", "Remove set")) }) }
         }
         item { FilledTonalButton(onBack, Modifier.fillMaxWidth(), label = { Text(tr("Zurück", "Back")) }) }
     }
@@ -887,6 +902,8 @@ private fun ExerciseSets(
 private fun ControlsPage(
     workout: WatchWorkout,
     waiting: Int,
+    remove: Pair<WatchExercise, WatchSet>?,
+    onRemove: (WatchExercise, WatchSet) -> Unit,
     undoLabel: String?,
     onUndo: () -> Unit,
     onRest: (Boolean) -> Unit,
@@ -900,6 +917,13 @@ private fun ControlsPage(
         item { ListHeader { Text(TimeFormat.duration((now - workout.startedAtMs) / 1000), style = MaterialTheme.typography.titleMedium.steady) } }
         if (undoLabel != null) item {
             FilledTonalButton(onUndo, Modifier.fillMaxWidth(), icon = { Icon(Icons.AutoMirrored.Filled.Undo, null) }, label = { Text(undoLabel) })
+        }
+        if (remove != null) item {
+            FilledTonalButton(
+                { onRemove(remove.first, remove.second) }, Modifier.fillMaxWidth(), icon = { Icon(Icons.Filled.Delete, null) },
+                secondaryLabel = { Text(remove.first.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                label = { Text(tr("Satz entfernen", "Remove set")) },
+            )
         }
         item { SwitchButton(workout.restEnabled, onRest, Modifier.fillMaxWidth(), label = { Text(tr("Pausentimer", "Rest timer")) }) }
         if (counting != null) item {
