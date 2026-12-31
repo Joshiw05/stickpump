@@ -1,5 +1,8 @@
 package de.gymtracker.ui.plans
 
+import de.gymtracker.ui.common.RevealArrow
+import de.gymtracker.ui.common.Reveal
+import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
@@ -92,6 +95,7 @@ fun GeneratorScreen(
     var experience by remember { mutableStateOf(Experience.ADVANCED) }
     var activate by remember { mutableStateOf(true) }
     var focus by remember { mutableStateOf(setOf<Muscle>()) }
+    var focusOpen by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -100,11 +104,22 @@ fun GeneratorScreen(
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Zurück", "Back")) } },
             )
         },
+        bottomBar = {
+            Button(
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth().aboveDock().padding(horizontal = 16.dp, vertical = 8.dp),
+                onClick = { viewModel.generate(GeneratorInput(goal, days, minutes, if (!periodize) 1 else if (deload) PERIODIZED_WEEKS + 1 else PERIODIZED_WEEKS, periodize && deload, focus, experience), activate, onCreated) },
+            ) {
+                if (busy) CircularProgressIndicator(Modifier.padding(end = 8.dp)) else Text(tr("Plan erstellen", "Create plan"))
+            }
+        },
     ) { padding ->
         Column(
-            Modifier.padding(padding).verticalScroll(rememberScrollState()).aboveDock().padding(16.dp),
+            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            AppCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Section(tr("Erfahrung", "Experience"), GlossaryTerm.EXPERIENCE) {
                 Experience.entries.forEach { de.gymtracker.ui.common.StickFilterChip(selected = experience == it, onClick = { experience = it }, label = { Text(it.label) }) }
             }
@@ -112,6 +127,10 @@ fun GeneratorScreen(
             Section(tr("Ziel", "Goal"), goalTerm(goal)) {
                 ProgramGoal.entries.forEach { de.gymtracker.ui.common.StickFilterChip(selected = goal == it, onClick = { goal = it }, label = { Text(it.label()) }) }
             }
+            }
+            }
+            AppCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Section(tr("Trainingstage pro Woche", "Training days per week"), GlossaryTerm.SPLIT) {
                 (2..6).forEach { d -> de.gymtracker.ui.common.StickFilterChip(selected = days == d, onClick = { days = d }, label = { Text("$d") }) }
             }
@@ -119,6 +138,10 @@ fun GeneratorScreen(
             Section(tr("Dauer pro Training", "Duration per workout")) {
                 listOf(45, 60, 75, 90).forEach { m -> de.gymtracker.ui.common.StickFilterChip(selected = minutes == m, onClick = { minutes = m }, label = { Text("$m min") }) }
             }
+            }
+            }
+            AppCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     LabelWithInfo(tr("Periodisierung", "Periodization"), GlossaryTerm.PERIODIZATION)
@@ -133,7 +156,18 @@ fun GeneratorScreen(
                 }
                 de.gymtracker.ui.common.StickSwitch(checked = deload, onCheckedChange = { deload = it }, modifier = Modifier.semantics { contentDescription = tr("Deload-Woche am Ende", "Deload week at the end") })
             }
-            LabelWithInfo(tr("Fokus-Muskeln (optional, bis zu $MAX_FOCUS)", "Focus muscles (optional, up to $MAX_FOCUS)"), GlossaryTerm.FOCUS)
+            }
+            }
+            AppCard(Modifier.fillMaxWidth(), onClick = { focusOpen = !focusOpen }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        LabelWithInfo(tr("Fokus-Muskeln", "Focus muscles"), GlossaryTerm.FOCUS)
+                        Text(tr("Optional, bis zu $MAX_FOCUS", "Optional, up to $MAX_FOCUS"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text(if (focus.isEmpty()) tr("Keine", "None") else "${focus.size}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    RevealArrow(focusOpen, null)
+                }
+                Reveal(focusOpen) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Muscle.entries.filter { it != Muscle.NECK }.forEach { m ->
                     de.gymtracker.ui.common.StickFilterChip(
@@ -144,6 +178,10 @@ fun GeneratorScreen(
                     )
                 }
             }
+                }
+            }
+            AppCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(tr("Als aktiven Plan setzen", "Set as active plan"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                 de.gymtracker.ui.common.StickSwitch(checked = activate, onCheckedChange = { activate = it }, modifier = Modifier.semantics { contentDescription = tr("Als aktiven Plan setzen", "Set as active plan") })
@@ -153,12 +191,7 @@ fun GeneratorScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Button(
-                enabled = !busy,
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { viewModel.generate(GeneratorInput(goal, days, minutes, if (!periodize) 1 else if (deload) PERIODIZED_WEEKS + 1 else PERIODIZED_WEEKS, periodize && deload, focus, experience), activate, onCreated) },
-            ) {
-                if (busy) CircularProgressIndicator(Modifier.padding(end = 8.dp)) else Text(tr("Plan erstellen", "Create plan"))
+            }
             }
         }
     }

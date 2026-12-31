@@ -1,5 +1,8 @@
 package de.gymtracker.ui.plans
 
+import de.gymtracker.ui.common.RevealArrow
+import de.gymtracker.ui.common.Reveal
+import de.gymtracker.ui.common.AppCard
 import androidx.compose.animation.animateContentSize
 import de.gymtracker.ui.common.StickMotion
 import de.gymtracker.ui.training.isCardio
@@ -123,7 +126,7 @@ fun ProgramBuilderScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(program?.program?.name ?: "") },
+                title = { Text(program?.program?.name ?: "", style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Zurück", "Back")) } },
                 actions = {
                     IconButton(onClick = { bulkEdit = true }) { Icon(Icons.Filled.Tune, contentDescription = tr("Werte für alle Übungen", "Values for all exercises")) }
@@ -141,32 +144,21 @@ fun ProgramBuilderScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = dockPadding(),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             item {
-                Text(
-                    program.program.goal.label() + if (program.focus.isNotEmpty()) tr(" · Fokus: ", " · Focus: ") + program.focus.joinToString { it.muscle.name.lowercase().replace('_', ' ') } else "",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (program.program.notes.isNotBlank()) {
-                item {
-                    var open by remember { mutableStateOf(false) }
-                    Card(Modifier.fillMaxWidth().animateContentSize(StickMotion.ease(StickMotion.REVEAL_IN_MS)).clickable { open = !open }) {
-                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(
-                                if (program.program.source == de.gymtracker.core.model.ProgramSource.GENERATED) tr("Warum dieser Plan", "Why this plan") else tr("Notizen", "Notes"),
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Text(
-                                program.program.notes,
-                                style = MaterialTheme.typography.bodySmall,
-                                maxLines = if (open) Int.MAX_VALUE else 3,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            )
+                var open by remember { mutableStateOf(false) }
+                val notes = program.program.notes
+                val title = if (program.program.source == de.gymtracker.core.model.ProgramSource.GENERATED) tr("Warum dieser Plan", "Why this plan") else tr("Notizen", "Notes")
+                val facts = program.program.goal.label() + if (program.focus.isNotEmpty()) tr(" · Fokus: ", " · Focus: ") + program.focus.joinToString { it.muscle.label } else ""
+                AppCard(Modifier.fillMaxWidth().padding(bottom = 6.dp), onClick = { open = !open }.takeIf { notes.isNotBlank() }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            if (notes.isNotBlank()) Text(title, style = MaterialTheme.typography.titleSmall)
+                            Text(facts, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
+                        if (notes.isNotBlank()) RevealArrow(open, null)
                     }
+                    Reveal(open) { Text(notes, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp)) }
                 }
             }
             item {
@@ -244,8 +236,8 @@ fun ProgramBuilderScreen(
                                 .onSizeChanged { heights[id] = it.height }
                                 .graphicsLayer { translationY = if (active == null) 0f else if (dragged) active.lift else shift }
                                 .background(
-                                    if (dragged) MaterialTheme.colorScheme.surfaceContainerHigh else androidx.compose.ui.graphics.Color.Transparent,
-                                    androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                                    if (dragged) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    androidx.compose.foundation.shape.RoundedCornerShape(if (dragged) 12.dp else 0.dp),
                                 )
                         ) {
                         val i = exercises.indexOf(pe)
@@ -285,17 +277,20 @@ fun ProgramBuilderScreen(
                     }
                     }
                     item(key = "add-$dayId", contentType = "add") {
-                        TextButton(
-                            onClick = { viewModel.prepareAddExercise(dayId); onAddExercise() },
-                            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+                        androidx.compose.material3.Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp),
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Text(tr("Übung hinzufügen", "Add exercise"), modifier = Modifier.padding(start = 6.dp))
+                            TextButton(onClick = { viewModel.prepareAddExercise(dayId); onAddExercise() }) {
+                                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Text(tr("Übung hinzufügen", "Add exercise"), modifier = Modifier.padding(start = 6.dp))
+                            }
                         }
                     }
                 }
             }
-            item { OutlinedButton(onClick = viewModel::addDay, modifier = Modifier.fillMaxWidth()) { Text(tr("Trainingstag hinzufügen", "Add training day")) } }
+            item { OutlinedButton(onClick = viewModel::addDay, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) { Text(tr("Trainingstag hinzufügen", "Add training day")) } }
         }
 
         if (editHeader) {
@@ -411,9 +406,9 @@ private fun DayHeader(
     var menu by remember { mutableStateOf(false) }
     val count = day.exercises.size
     androidx.compose.material3.Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
-        modifier = modifier.fillMaxWidth().padding(top = 6.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = if (open) 0.dp else 22.dp, bottomEnd = if (open) 0.dp else 22.dp),
+        modifier = modifier.fillMaxWidth().padding(top = 10.dp),
     ) {
         Row(
             Modifier.clickable(onClick = onToggle).padding(start = 14.dp, top = 4.dp, bottom = 4.dp),
