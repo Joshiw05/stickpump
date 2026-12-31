@@ -19,6 +19,9 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.draw.clip
 import androidx.wear.compose.foundation.LocalReduceMotion
+import de.gymtracker.core.watch.WatchIds
+import de.gymtracker.core.watch.removeAdded
+import de.gymtracker.core.watch.addSet
 import de.gymtracker.core.watch.WorkoutVitals
 import kotlin.math.roundToInt
 import androidx.compose.foundation.basicMarquee
@@ -286,14 +289,10 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
     var selected by rememberSaveable(workout.startedAtMs) { mutableStateOf<Long?>(null) }
     var undo by remember(workout.startedAtMs) { mutableStateOf<WatchUndo?>(null) }
     var opened by rememberSaveable(workout.startedAtMs) { mutableStateOf<Long?>(null) }
-    // Neuer Satz (Übung und Vorlage), noch nicht abgehakt. Er steht auf der Satzseite, Wischen geht also weiter.
-    var adding by remember(workout.startedAtMs) { mutableStateOf<Pair<Long, WatchSet>?>(null) }
-    val extra = adding?.let { (id, set) -> workout.exercise(id)?.let { it to set } }
+    // Der neue Satz hängt hinten an, alles andere bleibt, wo es ist.
     val add = { e: WatchExercise ->
-        opened = null
-        adding = e.id to WatchFlow.extraSet(e, nowMs())
-        scope.launch { pager.scrollToPage(PAGE_SET) }
-        Unit
+        if (selected == null) selected = WatchFlow.current(workout, selected)?.id
+        update { it.addSet(e, nowMs()) }
     }
     // Geändertes Gewicht je Übung (Plan zu neu): gilt auch für die nächsten Sätze, für die der Plan dasselbe vorgesehen hatte.
     val changed = remember(workout.startedAtMs) { mutableStateMapOf<Long, Pair<Double, Double>>() }
@@ -309,7 +308,6 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
         return
     }
     val startCardio = { e: WatchExercise ->
-        adding = null
         opened = null
         selected = e.id
         update { it.startCardio(e, nowMs()) }
@@ -323,8 +321,8 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
             state, workout, e, bpm, changed,
             onBack = { opened = null },
             onAdd = { add(e) },
+            onRemove = { set -> update { it.removeAdded(set.id) } },
             onNext = {
-                adding = null
                 selected = e.id
                 opened = null
                 scope.launch { pager.scrollToPage(PAGE_SET) }
@@ -334,23 +332,19 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
         return
     }
     val exercise = WatchFlow.current(workout, selected)
-    BackHandler(extra != null && pager.currentPage == PAGE_SET) { adding = null }
     // Die Seitenpunkte blenden sich aus, sonst liegen sie auf dem Knopf am unteren Rand.
     HorizontalPagerScaffold(pager, pageIndicatorAnimationSpec = PagerScaffoldDefaults.FadeOutAnimationSpec) {
         HorizontalPager(pager) { page ->
             when (page) {
                 PAGE_STATUS -> StatusPage(workout, bpm, vitals)
                 PAGE_SET -> SetPage(
-                    state, workout, extra?.first ?: exercise, extra?.second, bpm, changed,
+                    state, workout, exercise, bpm, changed,
                     onLog = { e, set, type, weight, reps, rir ->
-                        // Nach einem zusätzlichen Satz geht es dort weiter, wo man vorher war.
-                        val added = extra != null
-                        adding = null
                         update { client ->
                             client.log(e, set, weight, reps, rir, nowMs(), type).also { after ->
                                 val view = after.view()
                                 val next = view?.workout?.let { WatchFlow.afterSet(view, it, set.id, nowMs()).nextExercise }
-                                if (!added) selected = next ?: e.id
+                                selected = next ?: e.id
                             }
                         }
                         undo = WatchUndo(workout.startedAtMs, e.id, set.id)
@@ -361,10 +355,9 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
                     onStartCardio = startCardio,
                     onAdd = add,
                 )
-                PAGE_EXERCISES -> ExercisesPage(workout, extra?.first ?: exercise, extra?.first, onAdd = { e -> if (e.id == extra?.first?.id) adding = null else add(e) }) { e ->
-                    adding = null
-                    // Schon Sätze gemacht: erst die Liste zeigen, dort lassen sie sich ändern.
-                    if (e.cardio != null || e.sets.any { it.done }) opened = e.id else {
+                PAGE_EXERCISES -> ExercisesPage(workout, exercise, onAdd = add) { e ->
+                    // Schon Sätze gemacht oder hinzugefügt: erst die Liste zeigen, dort lassen sie sich ändern oder entfernen.
+                    if (e.cardio != null || e.sets.any { it.done || WatchIds.isAdded(it.id) }) opened = e.id else {
                         selected = e.id
                         scope.launch { pager.animateScrollToPage(PAGE_SET) }
                     }
@@ -373,7 +366,6 @@ private fun WorkoutPages(state: WatchState, workout: WatchWorkout, bpm: Int?, vi
                     workout, waiting,
                     undoLabel = undo?.takeIf { u -> workout.done(u) }?.let { tr("Letzten Satz zurücknehmen", "Undo last set") },
                     onUndo = {
-                        adding = null
                         undo?.let { u ->
                             update { it.reopen(u) }
                             selected = u.exercise
@@ -400,7 +392,6 @@ private fun SetPage(
     state: WatchState,
     workout: WatchWorkout,
     exercise: WatchExercise?,
-    adding: WatchSet?,
     bpm: Int?,
     changed: MutableMap<Long, Pair<Double, Double>>,
     onLog: (WatchExercise, WatchSet, SetType, Double, Int, Int?) -> Unit,
@@ -411,10 +402,10 @@ private fun SetPage(
     onAdd: (WatchExercise) -> Unit,
 ) {
     val now = if (workout.rest == null) 0 else tickingNow()
-    val rest = workout.rest?.takeIf { it.endAtMs > now && adding == null }
-    val set = adding ?: exercise?.let(WatchFlow::nextSet)
+    val rest = workout.rest?.takeIf { it.endAtMs > now }
+    val set = exercise?.let(WatchFlow::nextSet)
     // Über die Stelle statt die ID: Nach einem Start ohne Handy ändern sich die IDs.
-    val view = SetView(exercise, set, rest, if (rest != null) "rest" else if (adding != null) "add/${workout.exercises.indexOf(exercise)}" else "${workout.exercises.indexOf(exercise)}/${exercise?.sets?.indexOf(set)}/${exercise?.cardio?.logs?.size}")
+    val view = SetView(exercise, set, rest, if (rest != null) "rest" else "${workout.exercises.indexOf(exercise)}/${exercise?.sets?.indexOf(set)}/${exercise?.cardio?.logs?.size}")
     val still = LocalReduceMotion.current
     AnimatedContent(
         view,
@@ -472,7 +463,6 @@ private fun typeLabel(type: SetType): String = when (type) {
 
 private fun setLabel(exercise: WatchExercise, set: WatchSet): String = when {
     set.type != SetType.WORKING -> typeLabel(set.type)
-    set !in exercise.sets -> tr("Neuer Satz", "New set")
     else -> exercise.sets.filter { it.type == SetType.WORKING }.let { tr("Satz ${it.indexOf(set) + 1}/${it.size}", "Set ${it.indexOf(set) + 1}/${it.size}") }
 }
 
@@ -818,7 +808,7 @@ private fun RestScreen(rest: WatchRest, now: Long, bpm: Int?, next: String?, onE
 }
 
 @Composable
-private fun ExercisesPage(workout: WatchWorkout, current: WatchExercise?, adding: WatchExercise?, onAdd: (WatchExercise) -> Unit, onSelect: (WatchExercise) -> Unit) = WatchList {
+private fun ExercisesPage(workout: WatchWorkout, current: WatchExercise?, onAdd: (WatchExercise) -> Unit, onSelect: (WatchExercise) -> Unit) = WatchList {
     item { ListHeader { Text(tr("Übungen", "Exercises")) } }
     items(workout.exercises, key = { it.id }) { e ->
         val done = e.sets.count { it.done }
@@ -837,10 +827,9 @@ private fun ExercisesPage(workout: WatchWorkout, current: WatchExercise?, adding
                 },
                 label = { Text(e.name, maxLines = 4, overflow = TextOverflow.Ellipsis) },
             )
-            // Ein Satz mehr mit einem Tipp; ist er schon offen, bricht derselbe Knopf ab.
+            // Ein Satz mehr mit einem Tipp, die Satzzahl daneben zählt mit.
             if (e.cardio == null) FilledTonalIconButton({ onAdd(e) }, Modifier.size(width = 40.dp, height = BUTTON)) {
-                if (e.id == adding?.id) Icon(Icons.Filled.Close, tr("Neuen Satz verwerfen: ${e.name}", "Discard new set: ${e.name}"))
-                else Icon(Icons.Filled.Add, tr("Satz hinzufügen: ${e.name}", "Add set: ${e.name}"))
+                Icon(Icons.Filled.Add, tr("Satz hinzufügen: ${e.name}", "Add set: ${e.name}"))
             }
         }
     }
@@ -856,6 +845,7 @@ private fun ExerciseSets(
     changed: MutableMap<Long, Pair<Double, Double>>,
     onBack: () -> Unit,
     onAdd: () -> Unit,
+    onRemove: (WatchSet) -> Unit,
     onNext: () -> Unit,
     onEdit: (WatchSet, SetType, Double, Int, Int?) -> Unit,
 ) {
@@ -885,6 +875,9 @@ private fun ExerciseSets(
         }
         item {
             FilledTonalButton(onAdd, Modifier.fillMaxWidth(), icon = { Icon(Icons.Filled.Add, null) }, label = { Text(tr("Satz hinzufügen", "Add set")) })
+        }
+        exercise.sets.lastOrNull { !it.done && WatchIds.isAdded(it.id) }?.let { new ->
+            item { FilledTonalButton({ onRemove(new) }, Modifier.fillMaxWidth(), icon = { Icon(Icons.Filled.Close, null) }, label = { Text(tr("Neuen Satz entfernen", "Remove new set")) }) }
         }
         item { FilledTonalButton(onBack, Modifier.fillMaxWidth(), label = { Text(tr("Zurück", "Back")) }) }
     }

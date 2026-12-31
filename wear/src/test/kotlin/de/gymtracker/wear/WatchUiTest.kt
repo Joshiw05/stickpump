@@ -3,9 +3,9 @@ package de.gymtracker.wear
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Path
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -158,6 +158,7 @@ class WatchUiTest {
         assertEquals(true, on)
     }
 
+    private fun scrollDown() { rule.onRoot().performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(0f, -height * 0.35f), 300); up() }; settle() }
     private fun swipe() { rule.onRoot().performTouchInput { swipeLeft() }; settle() }
 
     @Test
@@ -213,35 +214,51 @@ class WatchUiTest {
         assertEquals(SetType.DROP, client.view()!!.workout!!.exercises[0].sets[1].type)
     }
 
+    /** Der neue Satz hängt hinten an, die Uhr bleibt beim laufenden Satz. */
     @Test
-    fun setsCanBeAdded() {
-        show(running(4))
+    fun setsAreAddedInTheBackground() {
+        show(running(1))
         swipe()
         shoot("17-satz-hinzufuegen")
         tapIcon("Satz hinzufügen: Bankdrücken")
-        rule.onNodeWithText("Neuer Satz").assertIsDisplayed()
-        shoot("17-neuer-satz")
-        tapIcon("Satz erledigt")
-        assertEquals(5, client.view()!!.workout!!.exercises[0].sets.count { it.done })
-        tap("Weiter") // Pause
-        rule.onNodeWithText("Satz 1/3").assertIsDisplayed()
+        rule.onNodeWithText("1/5 Sätze").assertIsDisplayed()
+        shoot("17-satz-hinzugefuegt")
+        rule.onRoot().performTouchInput { swipeRight() }
+        settle()
+        rule.onNodeWithText("Satz 2/5").assertIsDisplayed()
+        assertTrue(client.outbox.isEmpty())
     }
 
-    /** Während ein neuer Satz offen ist, bleiben die anderen Seiten und Übungen erreichbar. */
+    /** Auch an einer fertigen Übung: Die Uhr springt nicht zurück. Abhaken meldet den Satz dem Handy. */
     @Test
-    fun pagesStayReachableWhileAddingASet() {
-        show(running(4, WatchRest(120, now + 90_000)))
+    fun setAddedToAFinishedExerciseDoesNotJumpBack() {
+        show(running(4))
         swipe()
         tapIcon("Satz hinzufügen: Bankdrücken")
-        rule.onNodeWithText("Neuer Satz").assertIsDisplayed()
+        rule.onRoot().performTouchInput { swipeRight() }
+        settle()
+        rule.onNodeWithText("Satz 1/3").assertIsDisplayed()
         swipe()
-        shoot("17-neuer-satz-uebungen")
-        tapIcon("Neuen Satz verwerfen: Bankdrücken")
+        tap("Bankdrücken")
+        repeat(3) { scrollDown() }
+        tap("Weiter")
+        rule.onNodeWithText("Satz 5/5").assertIsDisplayed()
+        tapIcon("Satz erledigt")
+        assertEquals(5, client.view()!!.workout!!.exercises[0].sets.count { it.done })
+        assertTrue(client.added.isEmpty())
+    }
+
+    @Test
+    fun addedSetCanBeRemoved() {
+        show(running(4))
+        swipe()
         tapIcon("Satz hinzufügen: Bankdrücken")
-        rule.onNodeWithText("Neuer Satz").assertIsDisplayed()
-        swipe()
-        tap("Hoist · Brustpresse (RS-2301)")
-        rule.onNodeWithText("Neuer Satz").assertDoesNotExist()
+        tap("Bankdrücken")
+        shoot("17-neuer-satz-entfernen")
+        repeat(6) { scrollDown() }
+        shoot("17-neuer-satz-entfernen-unten")
+        tap("Neuen Satz entfernen")
+        assertEquals(4, client.view()!!.workout!!.exercises[0].sets.size)
         assertTrue(client.outbox.isEmpty())
     }
 
@@ -251,7 +268,7 @@ class WatchUiTest {
         show(WatchState(workout = w.copy(exercises = w.exercises.take(1).map { e -> e.copy(sets = e.sets.map { it.copy(done = true) }) })))
         shoot("19-alles-erledigt")
         tap("Satz")
-        rule.onNodeWithText("Neuer Satz").assertIsDisplayed()
+        rule.onNodeWithText("Satz 5/5").assertIsDisplayed()
     }
 
     @Test

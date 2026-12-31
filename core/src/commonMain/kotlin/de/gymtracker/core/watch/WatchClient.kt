@@ -93,6 +93,10 @@ data class WatchCardioRun(
     val stopped: WatchCardioLog? = null,
 )
 
+/** Auf der Uhr hinzugefügter, noch offener Satz. Das Handy erfährt von ihm erst mit dem Abhaken, siehe [WatchIds.isAdded]. */
+@Serializable
+data class WatchAdded(val workout: Long, val exercise: Long, val set: WatchSet)
+
 /** Alles, was sich die Uhr merkt: letzter Stand des Handys und noch nicht bestätigte Eingaben. */
 @Serializable
 data class WatchClient(
@@ -102,9 +106,18 @@ data class WatchClient(
     val dismissed: Long = 0,
     /** Laufende oder gestoppte, noch nicht gespeicherte Cardio-Einheit. */
     val cardio: WatchCardioRun? = null,
+    val added: List<WatchAdded> = emptyList(),
 ) {
     /** Was die Uhr anzeigt. */
-    fun view(): WatchState? = snapshot?.let { outbox.fold(it, WatchReducer::apply) }
+    fun view(): WatchState? {
+        val state = snapshot?.let { outbox.fold(it, WatchReducer::apply) } ?: return null
+        val workout = state.workout ?: return state
+        val own = added.filter { it.workout == workout.startedAtMs }
+        if (own.isEmpty()) return state
+        return state.copy(
+            workout = workout.copy(exercises = workout.exercises.map { e -> e.copy(sets = e.sets + own.filter { it.exercise == e.id }.map { it.set }) }),
+        )
+    }
 
     fun received(state: WatchState): WatchClient {
         val applied = state.applied.toSet()

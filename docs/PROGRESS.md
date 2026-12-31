@@ -1234,3 +1234,8 @@ Eigene Durchsicht des Codes, Einzelheiten im CHANGELOG.
 - `app/src/main/baseline-prof.txt`: von Hand geschriebenes Profil für den eigenen Code.
 - Gemessen im Browser mit 6-fach gebremster CPU (Bilder in der ersten Sekunde, 6.0.1 gegen 6.0.2): Kachel öffnen 22 gegen 21, zurück 27 gegen 37. Der längste Aussetzer (rund 0,2 s) kommt vom ersten Aufbau des Zielbildschirms und bleibt.
 - Offen: Bildrate nicht auf einem echten Gerät gemessen.
+
+## 6.0.3 Uhr: Zähler ruhiger, Satz im Hintergrund (31.12.2026)
+- `RepCounter` arbeitet mit dem Drehwinkel statt nur mit der Geschwindigkeit; Teilwiederholungen zählen nicht.
+- Hinzugefügte Sätze warten offen in `WatchClient.added`, kein neues Ereignis im Protokoll.
+- Offen: auf einer echten Uhr nicht geprüft, Schwellen nur mit künstlichen Bewegungen abgestimmt. Ruckeln um 40 Grad zweimal pro Sekunde sieht wie Teilwiederholungen aus.

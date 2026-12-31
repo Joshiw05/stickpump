@@ -187,6 +187,23 @@ class WatchClientTest {
     }
 
     @Test
+    fun addedSetsWaitAtTheEnd() {
+        val exercise = running.workout!!.exercises[0]
+        val at = 1_700_000_000_000L // wie auf der Uhr: ein echter Zeitpunkt, daran erkennt man neue Sätze
+        var client = WatchClient(snapshot = running).addSet(exercise, at)
+        fun sets() = client.view()!!.workout!!.exercises[0].sets
+        assertEquals(exercise.sets.size + 1, sets().size)
+        assertEquals(exercise.sets[0], WatchFlow.nextSet(client.view()!!.workout!!.exercises[0]))
+        assertTrue(client.outbox.isEmpty())
+        assertEquals(client, WatchCodec.client(WatchCodec.encode(client)))
+        assertEquals(exercise.sets.size, client.removeAdded(at).view()!!.workout!!.exercises[0].sets.size)
+        client = client.log(exercise, sets().last(), 60.0, 8, null, at + 1)
+        assertTrue(client.added.isEmpty())
+        assertEquals(exercise.sets.size + 1, sets().size)
+        assertTrue(sets().last().done)
+    }
+
+    @Test
     fun keypadText() {
         fun type(keys: String, decimal: Boolean = true) = keys.fold("") { text, key -> WatchFlow.typed(text, key, decimal) }
         assertEquals("82,5", type("82,5"))
