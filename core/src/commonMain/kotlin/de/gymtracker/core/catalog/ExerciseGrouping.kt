@@ -96,7 +96,13 @@ object ExerciseGrouping {
      * Hoist, Hammer Strength oder Gym80 sind nur die Variante (welche Maschine).
      */
     /** Anzeigename einer Maschinen-Grundübung; die deutschen Namen in den Tabellen bleiben Schlüssel und Standard. */
-    private fun machineBaseName(de: String): String = if (!AppLocale.isEnglish) de else when (de) {
+    private fun machineBaseName(de: String): String = if (AppLocale.isEnglish) englishBaseName(de) else de
+
+    /** Name der Maschinen-Grundübung auf Deutsch und Englisch, unabhängig von der App-Sprache (für die Suche). */
+    fun machineSearchNames(pattern: String): List<String> =
+        MACHINE_BASES[pattern]?.let { (_, de) -> listOf(de, englishBaseName(de)) }.orEmpty()
+
+    private fun englishBaseName(de: String): String = when (de) {
         "Ab Swing" -> "Ab swing"
         "Abduktoren-Maschine" -> "Hip abductor machine"
         "Adduktoren-Maschine" -> "Hip adductor machine"

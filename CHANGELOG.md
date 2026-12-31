@@ -6,6 +6,11 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.1.2 Beta (2026-12-31)
+
+- Die Übungssuche findet Wörter in beliebiger Reihenfolge ("reverse butt" findet auch das Gym80-Gerät "Butterfly Reverse").
+- Deutsche und englische Namen treffen in beiden App-Sprachen.
+
 ## 6.1.1 Beta (2026-12-31)
 
 - Kalender: Der ausgewählte Tag ist auch auf Trainingstagen umrandet.

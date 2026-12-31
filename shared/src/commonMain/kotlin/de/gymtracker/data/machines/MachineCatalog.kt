@@ -75,6 +75,15 @@ class MachineCatalog(private val assets: AssetSource) {
         val primary: List<de.gymtracker.core.model.Muscle>,
     )
 
+    private val germanNames by lazy { de.gymtracker.data.seed.GermanNames.load(assets) }
+
+    /** Deutscher Name einer Seed- oder Geräteübung; in der englischen App steht er nicht in der Datenbank. */
+    fun germanName(externalId: String?): String? {
+        if (externalId == null) return null
+        germanNames.exercises[externalId]?.let { return it }
+        return seedsByExternalId[externalId]?.let { germanNames.machines[it.machine.name] }
+    }
+
     private val motionCache = ConcurrentCache<MotionKey, de.gymtracker.core.machines.MotionSpec>()
 
     private val seedsByExternalId: Map<String, MachineSeed> by lazy { seeds.associateBy { it.machine.externalId } }
