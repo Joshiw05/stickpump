@@ -1,5 +1,6 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.nav.NavMotion
 import androidx.compose.animation.AnimatedContent
 import de.gymtracker.ui.common.BottomSheet
@@ -127,6 +128,8 @@ class FoodAddViewModel(
     private val foods: FoodRepository,
     private val repo: NutritionRepository,
 ) : ViewModel() {
+    /** "scan" oder "quick": die Seite öffnet direkt im Scanner bzw. in der Direkteingabe. */
+    val start: String = saved.get<String>("start").orEmpty()
     private val day = LocalDate.fromEpochDays(checkNotNull(saved.get<Long>("day")))
     private val _meal = MutableStateFlow(Meal.valueOf(checkNotNull(saved.get<String>("meal"))))
     val meal: StateFlow<Meal> = _meal.asStateFlow()
@@ -231,8 +234,8 @@ fun FoodAddScreen(onBack: () -> Unit, onLogged: (List<Long>) -> Unit = {}, viewM
     val message by viewModel.message.collectAsState()
     var picked by remember { mutableStateOf<FoodChoice?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
-    var scanning by rememberSaveable { mutableStateOf(false) }
-    var quick by rememberSaveable { mutableStateOf(false) }
+    var scanning by rememberSaveable { mutableStateOf(viewModel.start == "scan") }
+    var quick by rememberSaveable { mutableStateOf(viewModel.start == "quick") }
     var template by remember { mutableStateOf<MealTemplateWithItems?>(null) }
     /** Frisch angelegtes Produkt aus einem Scan, zu dem noch die Frage nach dem Teilen offen ist. */
     var offer by remember { mutableStateOf<Pair<CustomFoodEntity, FoodItem>?>(null) }
@@ -446,7 +449,10 @@ fun FoodAddContent(
             if (state.results?.isEmpty() == true) item {
                 Text(tr("Nichts gefunden.", "Nothing found."), modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp))
             }
-            items(list) { c -> FoodRow(c, onClick = { onPick(c) }) }
+            // Zuletzt Gegessenes ist kurz und steht zusammen in einer Karte, Treffer der Suche bleiben eine lange Liste.
+            if (state.results == null) {
+                if (list.isNotEmpty()) item { AppCard(Modifier.fillMaxWidth()) { list.forEach { c -> FoodRow(c, onClick = { onPick(c) }) } } }
+            } else items(list) { c -> FoodRow(c, onClick = { onPick(c) }) }
             item { TextButton(onClick = onCreate, modifier = Modifier.padding(vertical = 8.dp)) { Text(tr("Eigenes Lebensmittel anlegen", "Create custom food")) } }
         }
     }

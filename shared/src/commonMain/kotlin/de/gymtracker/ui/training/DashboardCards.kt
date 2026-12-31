@@ -219,7 +219,7 @@ fun OverviewTiles(
 
 /** Ein Balken je Woche, die laufende Woche (rechts) kräftig. */
 @Composable
-private fun MiniBars(values: List<Double>, color: Color) {
+fun MiniBars(values: List<Double>, color: Color) {
     Canvas(Modifier.fillMaxWidth().height(72.dp).clearAndSetSemantics { }) {
         val max = values.maxOrNull()?.takeIf { it > 0 } ?: return@Canvas
         val gap = 4.dp.toPx()

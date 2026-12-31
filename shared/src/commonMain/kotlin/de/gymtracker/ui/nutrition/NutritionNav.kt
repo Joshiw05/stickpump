@@ -1,5 +1,13 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.core.time.today
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import de.gymtracker.ui.nav.NavMotion
 import de.gymtracker.ui.common.underDock
 import de.gymtracker.ui.common.LocalDockPadding
@@ -50,7 +58,7 @@ fun NutritionNav() {
     /** Frisch per Foto eingetragene Lebensmittel, "Heute" bietet dazu "Rückgängig" an. */
     var logged by remember { mutableStateOf<List<Long>>(emptyList()) }
     val route = entry?.destination?.route
-    fun add(day: LocalDate, meal: Meal) = nav.navigate("$ADD/${day.toEpochDays()}/${meal.name}") { launchSingleTop = true }
+    fun add(day: LocalDate, meal: Meal, start: String = "") = nav.navigate("$ADD/${day.toEpochDays()}/${meal.name}?start=$start") { launchSingleTop = true }
 
     val docked = route in TABS
     val dock = rememberDockState()
@@ -66,7 +74,17 @@ fun NutritionNav() {
                     if (tab == TODAY) nav.popBackStack(TODAY, inclusive = false)
                     else nav.navigate(tab) { popUpTo(TODAY); launchSingleTop = true }
                 }
-                DockBar(dock, tabs, TABS.indexOf(route), onSelect = { go(TABS[it]) })
+                DockBar(dock, tabs, TABS.indexOf(route), onSelect = { go(TABS[it]) }) {
+                    val label = tr("Essen eintragen", "Log food")
+                    FilledIconButton(
+                        onClick = { add(today(), Meal.forHour(currentHour())) },
+                        modifier = Modifier.size(56.dp).semantics { contentDescription = label },
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                    ) { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(30.dp)) }
+                }
             }
         },
     ) { padding ->
@@ -80,14 +98,14 @@ fun NutritionNav() {
             popEnterTransition = { NavMotion.popEnter(initialState.destination.route, targetState.destination.route, TABS, dock.switching) },
             popExitTransition = { NavMotion.popExit(initialState.destination.route, targetState.destination.route, TABS, dock.switching) },
         ) {
-            composable(TODAY) { TodayScreen(onAdd = ::add, logged = logged, onLoggedShown = { logged = emptyList() }) }
+            composable(TODAY) { TodayScreen(onAdd = { day, meal -> add(day, meal) }, onAddWith = ::add, logged = logged, onLoggedShown = { logged = emptyList() }) }
             composable(COACH) { CoachScreen(onEditGoal = { nav.navigate(SETUP) { launchSingleTop = true } }) }
             composable(MORE) { de.gymtracker.ui.settings.SettingsHub(nav, AppPart.NUTRITION) }
             sharedSettingsRoutes(nav)
             composable(SETUP) { NutritionSetupScreen(onCancel = { nav.popBackStack() }, onDone = { nav.popBackStack() }) }
             composable(
-                "$ADD/{day}/{meal}",
-                arguments = listOf(navArgument("day") { type = NavType.LongType }, navArgument("meal") { type = NavType.StringType }),
+                "$ADD/{day}/{meal}?start={start}",
+                arguments = listOf(navArgument("day") { type = NavType.LongType }, navArgument("meal") { type = NavType.StringType }, navArgument("start") { type = NavType.StringType; defaultValue = "" }),
             ) { e ->
                 val back = { if (nav.currentBackStackEntry?.id == e.id) nav.popBackStack(); Unit }
                 FoodAddScreen(onBack = back, onLogged = { logged = it; back() })
