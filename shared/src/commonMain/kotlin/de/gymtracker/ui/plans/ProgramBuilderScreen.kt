@@ -456,72 +456,74 @@ private fun PlannedExerciseRow(
 ) {
     var menu by remember { mutableStateOf(false) }
     val group = pe.plannedExercise.supersetGroup
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-            .clickable(onClick = onEdit)
-            .padding(start = 4.dp, top = 2.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // Supersatz-Markierung wie im Workout: farbiger Balken links.
-        Box(
+    de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+        Row(
             Modifier
-                .size(width = 4.dp, height = 40.dp)
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp))
-                .background(group?.let { de.gymtracker.ui.training.WorkoutMarks.supersetColor(it) } ?: androidx.compose.ui.graphics.Color.Transparent),
-        )
-        val motion = remember(pe.exercise.id) { display.motionFor(pe.exercise) }
-        Box(
-            Modifier
-                .padding(start = 6.dp, end = 12.dp)
-                .size(44.dp)
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),
+                .fillMaxWidth()
+                .clip(de.gymtracker.ui.common.nestedShape(12.dp))
+                .clickable(onClick = onEdit)
+                .padding(start = 4.dp, top = 2.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            de.gymtracker.ui.common.ExerciseDemo(motion, Modifier.fillMaxSize(), contentDescription = null, animate = false)
-        }
-        Column(Modifier.weight(1f)) {
-            Text(
-                pe.exercise.name,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 2,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            // Supersatz-Markierung wie im Workout: farbiger Balken links.
+            Box(
+                Modifier
+                    .size(width = 4.dp, height = 40.dp)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp))
+                    .background(group?.let { de.gymtracker.ui.training.WorkoutMarks.supersetColor(it) } ?: androidx.compose.ui.graphics.Color.Transparent),
             )
-            Text(
-                compactSummary(pe, showRir, showRest),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-            )
-        }
-        Box(dragHandle.size(width = 32.dp, height = 48.dp), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.DragHandle, contentDescription = tr("Zum Verschieben ziehen", "Drag to move"), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-        }
-        Box {
-            IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Übungsmenü", "Exercise menu")) }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(
-                    text = { Text(if (pe.exercise.isCardio) tr("Dauer bearbeiten", "Edit duration") else tr("Sätze bearbeiten", "Edit sets")) },
-                    leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
-                    onClick = { menu = false; onEdit() },
+            val motion = remember(pe.exercise.id) { display.motionFor(pe.exercise) }
+            Box(
+                Modifier
+                    .padding(start = 6.dp, end = 12.dp)
+                    .size(44.dp)
+                    .clip(de.gymtracker.ui.common.nestedShape(10.dp)),
+            ) {
+                de.gymtracker.ui.common.ExerciseDemo(motion, Modifier.fillMaxSize(), contentDescription = null, animate = false)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    pe.exercise.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
-                DropdownMenuItem(
-                    text = { Text(tr("Nach oben", "Move up")) },
-                    leadingIcon = { Icon(Icons.Filled.ArrowUpward, contentDescription = null) },
-                    enabled = canMoveUp,
-                    onClick = { menu = false; onMove(-1) },
+                Text(
+                    compactSummary(pe, showRir, showRest),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
                 )
-                DropdownMenuItem(
-                    text = { Text(tr("Nach unten", "Move down")) },
-                    leadingIcon = { Icon(Icons.Filled.ArrowDownward, contentDescription = null) },
-                    enabled = canMoveDown,
-                    onClick = { menu = false; onMove(1) },
-                )
-                DropdownMenuItem(
-                    text = { Text(tr("Entfernen", "Remove")) },
-                    leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-                    onClick = { menu = false; onRemove() },
-                )
+            }
+            Box(dragHandle.size(width = 32.dp, height = 48.dp), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.DragHandle, contentDescription = tr("Zum Verschieben ziehen", "Drag to move"), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            }
+            Box {
+                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Übungsmenü", "Exercise menu")) }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(if (pe.exercise.isCardio) tr("Dauer bearbeiten", "Edit duration") else tr("Sätze bearbeiten", "Edit sets")) },
+                        leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                        onClick = { menu = false; onEdit() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(tr("Nach oben", "Move up")) },
+                        leadingIcon = { Icon(Icons.Filled.ArrowUpward, contentDescription = null) },
+                        enabled = canMoveUp,
+                        onClick = { menu = false; onMove(-1) },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(tr("Nach unten", "Move down")) },
+                        leadingIcon = { Icon(Icons.Filled.ArrowDownward, contentDescription = null) },
+                        enabled = canMoveDown,
+                        onClick = { menu = false; onMove(1) },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(tr("Entfernen", "Remove")) },
+                        leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                        onClick = { menu = false; onRemove() },
+                    )
+                }
             }
         }
     }

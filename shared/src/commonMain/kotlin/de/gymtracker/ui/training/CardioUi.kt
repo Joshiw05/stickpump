@@ -59,13 +59,15 @@ fun List<CardioLogEntity>.loose(exercises: List<SessionExerciseWithSets>): List<
 @Composable
 internal fun CardioCard(log: CardioLogEntity, onDelete: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.DirectionsRun, null, tint = MaterialTheme.appColors.green, modifier = Modifier.padding(end = 12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(log.label(), style = MaterialTheme.typography.titleMedium)
-                Text(log.summary(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.DirectionsRun, null, tint = MaterialTheme.appColors.green, modifier = Modifier.padding(end = 12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(log.label(), style = MaterialTheme.typography.titleMedium)
+                    Text(log.summary(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, stringResource(Res.string.set_delete)) }
             }
-            IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, stringResource(Res.string.set_delete)) }
         }
     }
 }

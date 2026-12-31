@@ -168,7 +168,7 @@ private fun BrowserTile(motion: MotionSpec, label: String, count: Int, onClick: 
     Column(
         Modifier.clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(onClickLabel = tr("Übungen für $label anzeigen", "Show exercises for $label"), onClick = onClick),
     ) {
-        Box(Modifier.padding(6.dp).fillMaxWidth().aspectRatio(4f / 3f).clip(MaterialTheme.shapes.medium)) { ExerciseDemo(motion, Modifier.fillMaxSize(), animate = false) }
+        Box(Modifier.padding(6.dp).fillMaxWidth().aspectRatio(4f / 3f).clip(de.gymtracker.ui.common.nestedShape(de.gymtracker.ui.common.concentric(22.dp, 6.dp)))) { ExerciseDemo(motion, Modifier.fillMaxSize(), animate = false) }
         Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
             Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2)
             Text(tr("$count Übungen", "$count exercises"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

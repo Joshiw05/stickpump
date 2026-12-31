@@ -821,8 +821,8 @@ private fun ExerciseCard(
         }
         // Abgehakte Sätze gibt es bei Cardio nie, die Tabelle entfällt.
         if (ex.exercise.isCardio) return@Column
-        de.gymtracker.ui.common.Nested(22.dp, 8.dp) {
-            Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            de.gymtracker.ui.common.Nested(22.dp, 8.dp) {
                 Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SetHeader()
                     var workingIndex = 0

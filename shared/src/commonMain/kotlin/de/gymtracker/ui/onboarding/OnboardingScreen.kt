@@ -372,13 +372,15 @@ internal fun ChoiceCard(title: String, text: String?, selected: Boolean, onClick
         colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         border = androidx.compose.foundation.BorderStroke(2.dp, border),
     ) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (selected) Icon(Icons.Filled.CheckCircle, contentDescription = tr("gewählt", "selected"), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             }
-            if (selected) Icon(Icons.Filled.CheckCircle, contentDescription = tr("gewählt", "selected"), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -423,14 +425,16 @@ fun IconHeader(icon: ImageVector, title: String) {
 @Composable
 fun OptionCard(icon: ImageVector, title: String, text: String, action: String, onAction: () -> Unit, done: String? = null) {
     ElevatedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text(title, style = MaterialTheme.typography.titleMedium)
+        de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                }
+                Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (done != null) Done(done)
+                OutlinedButton(onClick = onAction) { Text(action) }
             }
-            Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (done != null) Done(done)
-            OutlinedButton(onClick = onAction) { Text(action) }
         }
     }
 }

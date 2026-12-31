@@ -56,25 +56,27 @@ import kotlinx.datetime.toLocalDateTime
 @Composable
 fun HistoryTile(history: List<HistoryItem>, onClick: () -> Unit) {
     Card(Modifier.fillMaxWidth().zoomContainer(ZOOM_HISTORY).clickable(onClick = onClick)) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                val last = history.firstOrNull()
-                if (last == null) {
-                    Text(stringResource(Res.string.training_history_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                } else {
-                    Text(
-                        if (history.size >= 100) tr("100+ Trainings", "100+ workouts") else if (history.size == 1) tr("1 Training", "1 workout") else tr("${history.size} Trainings", "${history.size} workouts"),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        tr("Zuletzt: ${last.session.name.ifBlank { tr("Training", "Workout") }} · ${last.session.startedAt.formatDate()}", "Last: ${last.session.name.ifBlank { "Workout" }} · ${last.session.startedAt.formatDate()}"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                    )
+        de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    val last = history.firstOrNull()
+                    if (last == null) {
+                        Text(stringResource(Res.string.training_history_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        Text(
+                            if (history.size >= 100) tr("100+ Trainings", "100+ workouts") else if (history.size == 1) tr("1 Training", "1 workout") else tr("${history.size} Trainings", "${history.size} workouts"),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            tr("Zuletzt: ${last.session.name.ifBlank { tr("Training", "Workout") }} · ${last.session.startedAt.formatDate()}", "Last: ${last.session.name.ifBlank { "Workout" }} · ${last.session.startedAt.formatDate()}"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                    }
                 }
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = tr("Verlauf öffnen", "Open history"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = tr("Verlauf öffnen", "Open history"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

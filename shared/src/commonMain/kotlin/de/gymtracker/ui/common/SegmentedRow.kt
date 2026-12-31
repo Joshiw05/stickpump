@@ -28,7 +28,7 @@ fun SegmentedRow(
     modifier: Modifier = Modifier,
     container: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ) {
-    val outer = nestedRadius(14.dp)
+    val outer = concentric(22.dp, 16.dp)
     Row(
         modifier.fillMaxWidth().clip(RoundedCornerShape(outer)).background(container).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),

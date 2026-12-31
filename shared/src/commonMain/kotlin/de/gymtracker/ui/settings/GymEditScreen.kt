@@ -225,13 +225,15 @@ private fun StacksSection(g: GymProfileWithStacks, onEdit: (MachineStackEntity) 
         }
         g.stacks.sortedBy { it.name.lowercase() }.forEach { s ->
             Card(Modifier.fillMaxWidth().clickable { onEdit(s) }) {
-                Column(Modifier.padding(12.dp)) {
-                    Text(s.name, style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stackSummary(s, unit),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text(s.name, style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stackSummary(s, unit),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

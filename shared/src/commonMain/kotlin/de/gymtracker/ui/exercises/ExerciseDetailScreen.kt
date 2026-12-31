@@ -127,27 +127,31 @@ fun ExerciseDetailScreen(
             }
             val history by viewModel.history.collectAsState()
             Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(tr("Verlauf · letzte Trainingstage", "History · latest training days"), style = MaterialTheme.typography.titleSmall)
-                    de.gymtracker.ui.training.ExerciseHistoryList(history)
+                de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(tr("Verlauf · letzte Trainingstage", "History · latest training days"), style = MaterialTheme.typography.titleSmall)
+                        de.gymtracker.ui.training.ExerciseHistoryList(history)
+                    }
                 }
             }
             val g = gym
             if (g != null && ex.equipment in stackEquipment) {
                 val stack = g.stacks.firstOrNull { it.exerciseId == ex.id }
                 Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(tr("Gewichtsstapel · ${g.profile.name}", "Weight stack · ${g.profile.name}"), style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            stack?.let { de.gymtracker.ui.settings.stackSummary(it, de.gymtracker.ui.common.LocalWeightUnit.current) } ?: tr("Noch nicht festgelegt", "Not set yet"),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        OutlinedButton(onClick = {
-                            stackDialog = stack ?: de.gymtracker.data.db.entity.MachineStackEntity(
-                                gymProfileId = g.profile.id, exerciseId = ex.id, name = ex.name, minKg = 0.0, maxKg = 0.0, stepKg = 0.0,
+                    de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(tr("Gewichtsstapel · ${g.profile.name}", "Weight stack · ${g.profile.name}"), style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                stack?.let { de.gymtracker.ui.settings.stackSummary(it, de.gymtracker.ui.common.LocalWeightUnit.current) } ?: tr("Noch nicht festgelegt", "Not set yet"),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                        }) { Text(if (stack == null) tr("Stapel festlegen", "Set stack") else tr("Stapel bearbeiten", "Edit stack")) }
+                            OutlinedButton(onClick = {
+                                stackDialog = stack ?: de.gymtracker.data.db.entity.MachineStackEntity(
+                                    gymProfileId = g.profile.id, exerciseId = ex.id, name = ex.name, minKg = 0.0, maxKg = 0.0, stepKg = 0.0,
+                                )
+                            }) { Text(if (stack == null) tr("Stapel festlegen", "Set stack") else tr("Stapel bearbeiten", "Edit stack")) }
+                        }
                     }
                 }
             }

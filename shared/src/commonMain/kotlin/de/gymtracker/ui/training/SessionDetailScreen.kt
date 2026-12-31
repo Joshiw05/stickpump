@@ -92,7 +92,7 @@ fun SessionDetailScreen(
             item {
                 val minutes = f.session.duration()?.inWholeMinutes ?: 0
                 val date = f.session.startedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date
-                de.gymtracker.ui.common.Nested(18.dp, 12.dp) {
+                de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
                     AppCard(Modifier.fillMaxWidth()) {
                         Text(
                             "${WeekdaySchedule.shortLabel(date.dayOfWeek)}, ${f.session.startedAt.formatDate()} · " +
@@ -104,8 +104,8 @@ fun SessionDetailScreen(
             }
             vitals?.let { v -> item(key = "vitals") { VitalsCard(v) } }
             items(f.cardio.sortedBy { it.performedAt }, key = { "cardio-${it.id}" }) { log ->
-                de.gymtracker.ui.common.Nested(18.dp, 12.dp) {
-                    Card(Modifier.fillMaxWidth()) {
+                Card(Modifier.fillMaxWidth()) {
+                    de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(log.label(), style = MaterialTheme.typography.titleMedium)
                             Text(log.summary())
@@ -115,8 +115,8 @@ fun SessionDetailScreen(
                 }
             }
             items(f.exercises.sortedBy { it.sessionExercise.position }, key = { it.sessionExercise.id }) { ex ->
-                de.gymtracker.ui.common.Nested(18.dp, 12.dp) {
-                    Card(Modifier.fillMaxWidth()) {
+                Card(Modifier.fillMaxWidth()) {
+                    de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
                       androidx.compose.foundation.layout.Row(Modifier.padding(12.dp)) {
                         // Strichfigur der Übung (Startpose), wie in Plan und Übungsliste.
                         val motion = remember(ex.exercise) { viewModel.catalog.motionFor(ex.exercise) }

@@ -115,7 +115,7 @@ private val LightColors = lightColorScheme(
 private val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(10.dp),
     small = RoundedCornerShape(16.dp),
-    medium = RoundedCornerShape(18.dp),
+    medium = RoundedCornerShape(22.dp),
     large = RoundedCornerShape(22.dp),
     extraLarge = RoundedCornerShape(28.dp),
 )

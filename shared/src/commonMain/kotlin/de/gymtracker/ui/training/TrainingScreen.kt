@@ -129,11 +129,13 @@ fun TrainingScreen(
                     Modifier.fillMaxWidth().clickable(onClick = onOpenWorkout),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                 ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(Res.string.training_running), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(Res.string.training_started_at, r.startedAt.formatTime()))
-                        Button(onClick = onOpenWorkout, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(Res.string.training_resume))
+                    de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(stringResource(Res.string.training_running), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(Res.string.training_started_at, r.startedAt.formatTime()))
+                            Button(onClick = onOpenWorkout, modifier = Modifier.fillMaxWidth()) {
+                                Text(stringResource(Res.string.training_resume))
+                            }
                         }
                     }
                 }

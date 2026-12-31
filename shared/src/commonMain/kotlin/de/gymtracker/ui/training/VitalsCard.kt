@@ -39,14 +39,16 @@ fun VitalsCard(vitals: WorkoutVitals, modifier: Modifier = Modifier) {
     val average = vitals.averageBpm
     val max = vitals.maxBpm
     Card(modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(tr("Puls und Kalorien", "Heart rate and calories"), style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                average?.let { Value(it.toString(), tr("Ø Puls", "Avg heart rate")) }
-                max?.let { Value(it.toString(), tr("Höchster Puls", "Max heart rate")) }
-                vitals.kcal?.let { Value(it.roundToInt().toString(), tr("kcal mit Grundumsatz", "kcal incl. basal metabolism")) }
+        de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(tr("Puls und Kalorien", "Heart rate and calories"), style = MaterialTheme.typography.titleMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    average?.let { Value(it.toString(), tr("Ø Puls", "Avg heart rate")) }
+                    max?.let { Value(it.toString(), tr("Höchster Puls", "Max heart rate")) }
+                    vitals.kcal?.let { Value(it.roundToInt().toString(), tr("kcal mit Grundumsatz", "kcal incl. basal metabolism")) }
+                }
+                if (average != null && max != null) PulseLine(vitals, tr("Pulsverlauf, im Schnitt $average, höchstens $max Schläge pro Minute", "Heart rate over time, average $average, maximum $max beats per minute"))
             }
-            if (average != null && max != null) PulseLine(vitals, tr("Pulsverlauf, im Schnitt $average, höchstens $max Schläge pro Minute", "Heart rate over time, average $average, maximum $max beats per minute"))
         }
     }
 }
