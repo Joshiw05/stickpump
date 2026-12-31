@@ -1,5 +1,6 @@
 package de.gymtracker.ui.plans
 
+import androidx.compose.foundation.layout.offset
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.DayOfWeek
 import de.gymtracker.core.time.today
@@ -270,7 +271,7 @@ private fun ProgramCard(
                 val planned = d in days
                 val color = when {
                     planned && d == today -> MaterialTheme.appColors.coral
-                    planned -> MaterialTheme.colorScheme.surfaceContainerHighest
+                    planned -> MaterialTheme.colorScheme.surfaceVariant
                     else -> Color.Transparent
                 }
                 Surface(color = color, shape = MaterialTheme.shapes.small) {
@@ -297,7 +298,7 @@ private fun PlanAction(icon: ImageVector, label: String, onClick: () -> Unit, mo
 
 @Composable
 private fun Badge(text: String) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = MaterialTheme.shapes.small) {
+    Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small) {
         Text(text, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
     }
 }
@@ -334,7 +335,7 @@ private fun TemplatePage(onBack: () -> Unit, onPick: (ProgramTemplate, Boolean) 
     BackHandler(onBack = onBack)
     LazyColumn(Modifier.fillMaxSize(), contentPadding = dockPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.offset(x = (-12).dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Zurück", "Back")) }
                 Text(tr("Vorlagen", "Templates"), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
             }

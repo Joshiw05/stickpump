@@ -142,7 +142,7 @@ private fun HistoryRow(h: HistoryItem, unit: de.gymtracker.core.model.WeightUnit
     val date = h.session.startedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(
-            Modifier.width(56.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp)).padding(vertical = 6.dp),
+            Modifier.width(56.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)).padding(vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(date.format(LocalizedDate.dayMonth), style = MaterialTheme.typography.titleSmall, maxLines = 1)
@@ -151,7 +151,8 @@ private fun HistoryRow(h: HistoryItem, unit: de.gymtracker.core.model.WeightUnit
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(h.session.name.ifBlank { h.session.startedAt.formatDate() }, style = MaterialTheme.typography.titleSmall)
             val minutes = h.session.duration()?.inWholeMinutes ?: 0
-            val tonnage = unit.formatTonnage(h.tonnageKg)
+            // Zahl und Einheit nicht auf zwei Zeilen trennen.
+            val tonnage = unit.formatTonnage(h.tonnageKg).replace(' ', '\u00a0')
             Text(
                 tr("$minutes Min. · ${h.exerciseCount} Übungen · ${h.workingSets} Sätze · $tonnage", "$minutes min · ${h.exerciseCount} exercises · ${h.workingSets} sets · $tonnage"),
                 style = MaterialTheme.typography.bodySmall,

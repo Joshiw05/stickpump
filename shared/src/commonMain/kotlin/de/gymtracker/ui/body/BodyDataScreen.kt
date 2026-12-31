@@ -31,8 +31,6 @@ import de.gymtracker.ui.common.AlertDialog
 import de.gymtracker.ui.common.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Icon
 import de.gymtracker.ui.common.IconButton
@@ -116,11 +114,10 @@ fun BodyDataScreen(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-        TabRow(selectedTabIndex = tab) {
-            listOf(tr("Verlauf", "History"), tr("Zusammensetzung", "Composition"), tr("Analyse", "Analysis")).forEachIndexed { i, title ->
-                Tab(selected = tab == i, onClick = { tab = i }, text = { Text(title, maxLines = 1) })
-            }
-        }
+        de.gymtracker.ui.common.SegmentedRow(
+            listOf(tr("Verlauf", "History"), tr("Zusammensetzung", "Composition"), tr("Analyse", "Analysis")),
+            tab, { tab = it }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
         if (tab == 1) BodyCompositionTab() else if (tab == 2) BodyAnalysisTab() else LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = dockPadding(),

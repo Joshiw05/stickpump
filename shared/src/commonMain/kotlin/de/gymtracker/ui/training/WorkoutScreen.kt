@@ -358,7 +358,7 @@ fun WorkoutScreen(
                     TextButton(onClick = {
                         showFinish = false
                         viewModel.discard { onClose() }
-                    }) { Text(stringResource(Res.string.workout_discard)) }
+                    }) { Text(stringResource(Res.string.workout_discard), color = MaterialTheme.colorScheme.error) }
                     TextButton(onClick = { showFinish = false }) { Text(stringResource(Res.string.cancel)) }
                 }
             },

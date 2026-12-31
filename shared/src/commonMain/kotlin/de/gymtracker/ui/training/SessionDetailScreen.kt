@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.ui.text.style.TextOverflow
 import de.gymtracker.core.program.WeekdaySchedule
 import de.gymtracker.ui.common.AppCard
@@ -71,14 +70,14 @@ fun SessionDetailScreen(
             TopAppBar(
                 title = {
                     val s = full?.session
-                    Text(s?.name?.ifBlank { null } ?: s?.startedAt?.formatDate().orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(s?.name?.ifBlank { null } ?: s?.startedAt?.formatDate().orEmpty(), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) }
                 },
                 actions = {
-                    FilledTonalButton(onClick = { full?.session?.id?.let(onEdit) }) { Text(stringResource(Res.string.session_edit)) }
-                    FilledTonalButton(onClick = { confirmDelete = true }, modifier = Modifier.padding(horizontal = 8.dp)) { Text(stringResource(Res.string.session_delete)) }
+                    TextButton(onClick = { full?.session?.id?.let(onEdit) }) { Text(stringResource(Res.string.session_edit)) }
+                    TextButton(onClick = { confirmDelete = true }) { Text(stringResource(Res.string.session_delete)) }
                 },
             )
         },
@@ -137,7 +136,7 @@ fun SessionDetailScreen(
                                 }
                                 val partial = if (s.repType == RepType.PARTIAL && s.partialReps > 0) " +${s.partialReps}T" else ""
                                 val rir = s.rir?.takeIf { appSettings.showRir }?.let { " · RIR ${Rir.of(it).label}" }.orEmpty()
-                                Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) {
+                                Row(Modifier.background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) {
                                     Text("$label ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.alignByBaseline())
                                     Text("${unit.display(s.weightKg)} ${unit.symbol} × ${s.reps}$partial$rir", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.alignByBaseline())
                                 }

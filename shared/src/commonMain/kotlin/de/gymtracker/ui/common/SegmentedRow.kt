@@ -19,7 +19,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-/** Umschalter mit gleich breiten Feldern in einer Leiste. */
+/** Umschalter mit Feldern in einer Leiste. */
 @Composable
 fun SegmentedRow(
     labels: List<String>,
@@ -35,8 +35,9 @@ fun SegmentedRow(
         labels.forEachIndexed { i, label ->
             val on = i == selected
             Box(
-                Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                    .background(if (on) MaterialTheme.colorScheme.surfaceContainerHighest else androidx.compose.ui.graphics.Color.Transparent)
+                // Längere Wörter bekommen mehr Platz, damit nichts abgeschnitten wird.
+                Modifier.weight(label.length + 6f).clip(RoundedCornerShape(10.dp))
+                    .background(if (on) MaterialTheme.colorScheme.surfaceVariant else androidx.compose.ui.graphics.Color.Transparent)
                     .selectable(selected = on, role = Role.Tab, onClick = { onSelect(i) })
                     .heightIn(min = 40.dp).padding(horizontal = 4.dp),
                 contentAlignment = Alignment.Center,
