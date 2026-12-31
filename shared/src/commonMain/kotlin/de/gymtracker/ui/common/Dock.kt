@@ -228,6 +228,7 @@ fun DockScreen(dock: DockState, tabs: List<DockTab>, modifier: Modifier = Modifi
  * außerhalb der Insel. Die Auswahl gleitet zum neuen Tab und fließt dabei um den Knopf in der Mitte ([center]). Beim Ziehen
  * folgt sie dem Finger, ein Schild nennt den Tab, und erst das Loslassen öffnet ihn.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int) -> Unit, center: (@Composable () -> Unit)? = null) {
     val scheme = MaterialTheme.colorScheme
@@ -334,19 +335,26 @@ fun DockBar(dock: DockState, tabs: List<DockTab>, selected: Int, onSelect: (Int)
                         Box(Modifier.onGloballyPositioned { plus = it.boundsInRoot().center }) { center() }
                     }
                 }
-                NavigationBarItem(
-                    selected = i == (dock.target ?: selected),
-                    onClick = { if (i == selected) onSelect(i) else dock.open(i, selected, onSelect) },
-                    icon = {
-                        Box(
-                            Modifier.onGloballyPositioned { icons[i] = it.boundsInRoot().center }
-                                .semantics { contentDescription = tab.label },
-                        ) {
-                            if (tab.badge) BadgedBox(badge = { Badge() }) { tab.icon() } else tab.icon()
-                        }
-                    },
-                    colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
-                )
+                // Der eingebaute Druck- und Hover-Schimmer ist oval. Die runde Auswahl reicht, der Tastaturfokus bleibt sichtbar.
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.material3.LocalRippleConfiguration provides androidx.compose.material3.RippleConfiguration(
+                        rippleAlpha = androidx.compose.material.ripple.RippleAlpha(draggedAlpha = 0f, focusedAlpha = 0.1f, hoveredAlpha = 0f, pressedAlpha = 0f),
+                    ),
+                ) {
+                    NavigationBarItem(
+                        selected = i == (dock.target ?: selected),
+                        onClick = { if (i == selected) onSelect(i) else dock.open(i, selected, onSelect) },
+                        icon = {
+                            Box(
+                                Modifier.onGloballyPositioned { icons[i] = it.boundsInRoot().center }
+                                    .semantics { contentDescription = tab.label },
+                            ) {
+                                if (tab.badge) BadgedBox(badge = { Badge() }) { tab.icon() } else tab.icon()
+                            }
+                        },
+                        colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
+                    )
+                }
             }
         }
         if (lift > 0f) {

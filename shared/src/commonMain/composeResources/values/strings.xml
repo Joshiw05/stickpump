@@ -124,7 +124,7 @@
     <string name="workout_rest_tap">Pause wählen</string>
     <string name="nav_dashboard">Dashboard</string>
     <string name="nav_workout">Workout</string>
-    <string name="nav_levels">Analyse</string>
+    <string name="nav_levels">Statistik</string>
     <string name="nav_more">Mehr</string>
     <string name="nav_start_workout">Training starten oder fortsetzen</string>
     <string name="more_title">Mehr</string>

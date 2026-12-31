@@ -1,5 +1,6 @@
 package de.gymtracker.ui.progress
 
+import androidx.compose.ui.semantics.heading
 import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.core.i18n.tr
@@ -101,6 +102,7 @@ fun ProgressScreen(viewModel: ProgressViewModel = appViewModel(), onOpenBody: ()
         }
     }
     Column(Modifier.fillMaxSize()) {
+        Text(tr("Statistik", "Statistics"), Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
         de.gymtracker.ui.common.SegmentedRow(
             TABS,
             pager.currentPage,

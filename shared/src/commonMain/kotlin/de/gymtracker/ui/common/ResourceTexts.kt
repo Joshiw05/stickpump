@@ -68,7 +68,7 @@ object ResourceTexts {
         "nav_calendar" to ("Kalender" to "Calendar"),
         "nav_dashboard" to ("Dashboard" to "Dashboard"),
         "nav_exercises" to ("Übungen" to "Exercises"),
-        "nav_levels" to ("Analyse" to "Analysis"),
+        "nav_levels" to ("Statistik" to "Statistics"),
         "nav_more" to ("Mehr" to "More"),
         "nav_plans" to ("Pläne" to "Plans"),
         "nav_progress" to ("Fortschritt" to "Progress"),
