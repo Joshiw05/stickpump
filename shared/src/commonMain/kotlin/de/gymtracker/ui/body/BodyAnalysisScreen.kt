@@ -1,5 +1,6 @@
 package de.gymtracker.ui.body
 
+import de.gymtracker.ui.common.nestedShape
 import de.gymtracker.ui.common.RevealArrow
 import de.gymtracker.ui.common.Reveal
 import de.gymtracker.ui.common.dockPadding
@@ -476,7 +477,7 @@ private fun StatusChip(status: ChangeStatus, text: String) {
         fontWeight = FontWeight.SemiBold,
         color = fg,
         modifier = Modifier
-            .background(bg, RoundedCornerShape(9.dp))
+            .background(bg, nestedShape(9.dp))
             .padding(horizontal = 8.dp, vertical = 3.dp)
             .semantics { contentDescription = text + suffix },
     )

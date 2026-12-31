@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.nestedShape
 import de.gymtracker.ui.common.Reveal
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.common.WorkoutScreenEffects
@@ -463,7 +464,7 @@ private fun WorkoutTopBar(
                 Row(
                     Modifier
                         .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(nestedShape(12.dp))
                         .clickable(onClickLabel = stringResource(Res.string.workout_rest_tap), onClick = { restMenu = true })
                         .padding(horizontal = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -561,7 +562,7 @@ fun LastOrderCard(names: List<String>, current: String) {
                     val active = name == current
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(
-                            Modifier.size(32.dp).background(if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp)),
+                            Modifier.size(32.dp).background(if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant, nestedShape(10.dp)),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text("${i + 1}", style = MaterialTheme.typography.titleSmall, color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
@@ -606,7 +607,7 @@ private fun ExerciseCard(
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             if (supersetGroup != null) {
                 val c = WorkoutMarks.supersetColor(supersetGroup)
-                Surface(color = c.copy(alpha = 0.16f), shape = RoundedCornerShape(8.dp)) {
+                Surface(color = c.copy(alpha = 0.16f), shape = nestedShape(8.dp)) {
                     Row(Modifier.padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(8.dp).clip(CircleShape).background(c))
                         Text(
@@ -691,7 +692,7 @@ private fun ExerciseCard(
                     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         de.gymtracker.ui.common.ExerciseDemo(
                             motion,
-                            Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(12.dp)),
+                            Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(nestedShape(12.dp)),
                             contentDescription = tr("Bewegungsablauf: ${ex.exercise.name}", "Movement: ${ex.exercise.name}"),
                         )
                         Text(ex.exercise.equipment.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -751,7 +752,7 @@ private fun ExerciseCard(
                                 ) {
                                     val altMotion = remember(o.preview.exercise.id) { catalog.motionFor(o.preview.exercise, o.preview.primary) }
                                     Box(
-                                        Modifier.padding(end = 10.dp).size(48.dp).clip(RoundedCornerShape(10.dp))
+                                        Modifier.padding(end = 10.dp).size(48.dp).clip(nestedShape(10.dp))
                                             .background(MaterialTheme.colorScheme.surfaceVariant),
                                     ) { de.gymtracker.ui.common.ExerciseDemo(altMotion, Modifier.fillMaxSize(), animate = false) }
                                     Column(Modifier.weight(1f)) {
@@ -820,23 +821,25 @@ private fun ExerciseCard(
         }
         // Abgehakte Sätze gibt es bei Cardio nie, die Tabelle entfällt.
         if (ex.exercise.isCardio) return@Column
-        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-            Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SetHeader()
-                var workingIndex = 0
-                val activeId = sets.firstOrNull { !it.isCompleted }?.id
-                sets.forEach { set ->
-                    val label = when (set.setType) {
-                        SetType.WARMUP -> "W"
-                        SetType.DROP -> "D"
-                        SetType.WORKING -> (++workingIndex).toString()
+        de.gymtracker.ui.common.Nested(22.dp, 8.dp) {
+            Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SetHeader()
+                    var workingIndex = 0
+                    val activeId = sets.firstOrNull { !it.isCompleted }?.id
+                    sets.forEach { set ->
+                        val label = when (set.setType) {
+                            SetType.WARMUP -> "W"
+                            SetType.DROP -> "D"
+                            SetType.WORKING -> (++workingIndex).toString()
+                        }
+                        val auto = if (set.setType == SetType.WORKING) previous.filter { it.setType == SetType.WORKING }.getOrNull(workingIndex - 1) else null
+                        key(set.id, revision) { SetRow(set, label, set.id == activeId, auto, records[set.id].orEmpty(), viewModel, focusTarget, onRepsDone) }
                     }
-                    val auto = if (set.setType == SetType.WORKING) previous.filter { it.setType == SetType.WORKING }.getOrNull(workingIndex - 1) else null
-                    key(set.id, revision) { SetRow(set, label, set.id == activeId, auto, records[set.id].orEmpty(), viewModel, focusTarget, onRepsDone) }
-                }
-                TextButton(onClick = { viewModel.addSet(ex.sessionExercise.id) }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Filled.Add, null)
-                    Text(stringResource(Res.string.workout_add_set), modifier = Modifier.padding(start = 4.dp))
+                    TextButton(onClick = { viewModel.addSet(ex.sessionExercise.id) }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Filled.Add, null)
+                        Text(stringResource(Res.string.workout_add_set), modifier = Modifier.padding(start = 4.dp))
+                    }
                 }
             }
         }
@@ -903,7 +906,7 @@ private fun SetCell(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(nestedShape(12.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
@@ -982,7 +985,7 @@ private fun SetRow(
 
     Column {
         Row(
-            Modifier.fillMaxWidth().background(doneTint, RoundedCornerShape(12.dp)),
+            Modifier.fillMaxWidth().background(doneTint, nestedShape(12.dp)),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -990,7 +993,7 @@ private fun SetRow(
                 val typeColor = WorkoutMarks.setTypeColor(set.setType)
                 Surface(
                     onClick = { menu = true },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = nestedShape(12.dp),
                     color = typeColor?.copy(alpha = 0.18f) ?: if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                     border = typeColor?.let { androidx.compose.foundation.BorderStroke(1.5.dp, it) },
                     modifier = Modifier.size(40.dp).semantics { contentDescription = tr("Satz $label, Satztyp und weitere Aktionen", "Set $label, set type and more actions") },
@@ -1044,7 +1047,7 @@ private fun SetRow(
                 Modifier
                     .width(autoWidth())
                     .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(nestedShape(12.dp))
                     .clickable(enabled = auto != null, onClickLabel = tr("Werte vom letzten Mal übernehmen", "Use values from last time")) {
                         if (auto != null) {
                             weight = unit.format(auto.weightKg)

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.nestedShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -142,7 +143,7 @@ private fun HistoryRow(h: HistoryItem, unit: de.gymtracker.core.model.WeightUnit
     val date = h.session.startedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(
-            Modifier.width(56.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)).padding(vertical = 6.dp),
+            Modifier.width(56.dp).background(MaterialTheme.colorScheme.surfaceVariant, nestedShape(12.dp)).padding(vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(date.format(LocalizedDate.dayMonth), style = MaterialTheme.typography.titleSmall, maxLines = 1)

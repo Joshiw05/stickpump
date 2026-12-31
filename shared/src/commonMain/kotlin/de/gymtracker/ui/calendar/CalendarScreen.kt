@@ -1,5 +1,6 @@
 package de.gymtracker.ui.calendar
 
+import de.gymtracker.ui.common.nestedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import de.gymtracker.ui.theme.appColors
 import de.gymtracker.ui.common.dockPadding
@@ -172,7 +173,7 @@ private fun DayCell(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(12.dp)
+    val shape = nestedShape(12.dp)
     val coral = MaterialTheme.appColors.coral
     val description = date.format(LocalizedDate.dayMonthLong) +
         if (trained) tr(", Training", ", workout") else ""

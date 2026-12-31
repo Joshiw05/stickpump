@@ -25,11 +25,11 @@ fun AppCard(
     if (onClick != null) {
         val source = remember { MutableInteractionSource() }
         Card(onClick = onClick, modifier = modifier.pressScale(source), shape = shape, colors = colors, interactionSource = source) {
-            Column(inner, content = content)
+            Column(inner) { Nested(22.dp, 16.dp) { content() } }
         }
     } else {
         Card(modifier = modifier, shape = shape, colors = colors) {
-            Column(inner, content = content)
+            Column(inner) { Nested(22.dp, 16.dp) { content() } }
         }
     }
 }

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.nestedShape
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -91,62 +92,68 @@ fun SessionDetailScreen(
             item {
                 val minutes = f.session.duration()?.inWholeMinutes ?: 0
                 val date = f.session.startedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date
-                AppCard(Modifier.fillMaxWidth()) {
-                    Text(
-                        "${WeekdaySchedule.shortLabel(date.dayOfWeek)}, ${f.session.startedAt.formatDate()} · " +
-                            stringResource(Res.string.session_summary, minutes, unit.formatTonnage(f.tonnageKg())),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                de.gymtracker.ui.common.Nested(18.dp, 12.dp) {
+                    AppCard(Modifier.fillMaxWidth()) {
+                        Text(
+                            "${WeekdaySchedule.shortLabel(date.dayOfWeek)}, ${f.session.startedAt.formatDate()} · " +
+                                stringResource(Res.string.session_summary, minutes, unit.formatTonnage(f.tonnageKg())),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
             }
             vitals?.let { v -> item(key = "vitals") { VitalsCard(v) } }
             items(f.cardio.sortedBy { it.performedAt }, key = { "cardio-${it.id}" }) { log ->
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(log.label(), style = MaterialTheme.typography.titleMedium)
-                        Text(log.summary())
-                        if (log.notes.isNotBlank()) Text(log.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                de.gymtracker.ui.common.Nested(18.dp, 12.dp) {
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(log.label(), style = MaterialTheme.typography.titleMedium)
+                            Text(log.summary())
+                            if (log.notes.isNotBlank()) Text(log.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
             items(f.exercises.sortedBy { it.sessionExercise.position }, key = { it.sessionExercise.id }) { ex ->
-                Card(Modifier.fillMaxWidth()) {
-                  androidx.compose.foundation.layout.Row(Modifier.padding(12.dp)) {
-                    // Strichfigur der Übung (Startpose), wie in Plan und Übungsliste.
-                    val motion = remember(ex.exercise) { viewModel.catalog.motionFor(ex.exercise) }
-                    androidx.compose.foundation.layout.Box(
-                        Modifier
-                            .padding(end = 12.dp)
-                            .size(64.dp)
-                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
-                    ) { de.gymtracker.ui.common.ExerciseDemo(motion, Modifier.fillMaxSize(), animate = false) }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            ex.exercise.name + (ex.sessionExercise.replacedExerciseId?.let { " ⇄" } ?: ""),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        var n = 0
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            ex.sets.sortedBy { it.position }.forEach { s ->
-                                val label = when (s.setType) {
-                                    SetType.WARMUP -> "W"
-                                    SetType.DROP -> "D"
-                                    SetType.WORKING -> (++n).toString()
-                                }
-                                val partial = if (s.repType == RepType.PARTIAL && s.partialReps > 0) " +${s.partialReps}T" else ""
-                                val rir = s.rir?.takeIf { appSettings.showRir }?.let { " · RIR ${Rir.of(it).label}" }.orEmpty()
-                                Row(Modifier.background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) {
-                                    Text("$label ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.alignByBaseline())
-                                    Text("${unit.display(s.weightKg)} ${unit.symbol} × ${s.reps}$partial$rir", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.alignByBaseline())
+                de.gymtracker.ui.common.Nested(18.dp, 12.dp) {
+                    Card(Modifier.fillMaxWidth()) {
+                      androidx.compose.foundation.layout.Row(Modifier.padding(12.dp)) {
+                        // Strichfigur der Übung (Startpose), wie in Plan und Übungsliste.
+                        val motion = remember(ex.exercise) { viewModel.catalog.motionFor(ex.exercise) }
+                        androidx.compose.foundation.layout.Box(
+                            Modifier
+                                .padding(end = 12.dp)
+                                .size(64.dp)
+                                .clip(nestedShape(12.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                        ) { de.gymtracker.ui.common.ExerciseDemo(motion, Modifier.fillMaxSize(), animate = false) }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                ex.exercise.name + (ex.sessionExercise.replacedExerciseId?.let { " ⇄" } ?: ""),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            var n = 0
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                ex.sets.sortedBy { it.position }.forEach { s ->
+                                    val label = when (s.setType) {
+                                        SetType.WARMUP -> "W"
+                                        SetType.DROP -> "D"
+                                        SetType.WORKING -> (++n).toString()
+                                    }
+                                    val partial = if (s.repType == RepType.PARTIAL && s.partialReps > 0) " +${s.partialReps}T" else ""
+                                    val rir = s.rir?.takeIf { appSettings.showRir }?.let { " · RIR ${Rir.of(it).label}" }.orEmpty()
+                                    Row(Modifier.background(MaterialTheme.colorScheme.surfaceVariant, nestedShape(8.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) {
+                                        Text("$label ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.alignByBaseline())
+                                        Text("${unit.display(s.weightKg)} ${unit.symbol} × ${s.reps}$partial$rir", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.alignByBaseline())
+                                    }
                                 }
                             }
+                            if (ex.sessionExercise.notes.isNotBlank()) {
+                                Text(ex.sessionExercise.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
-                        if (ex.sessionExercise.notes.isNotBlank()) {
-                            Text(ex.sessionExercise.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                      }
                     }
-                  }
                 }
             }
         }

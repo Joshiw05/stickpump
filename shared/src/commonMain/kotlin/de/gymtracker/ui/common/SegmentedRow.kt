@@ -28,15 +28,16 @@ fun SegmentedRow(
     modifier: Modifier = Modifier,
     container: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ) {
+    val outer = nestedRadius(14.dp)
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(container).padding(4.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(outer)).background(container).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         labels.forEachIndexed { i, label ->
             val on = i == selected
             Box(
                 // Längere Wörter bekommen mehr Platz, damit nichts abgeschnitten wird.
-                Modifier.weight(label.length + 6f).clip(RoundedCornerShape(10.dp))
+                Modifier.weight(label.length + 6f).clip(RoundedCornerShape(concentric(outer, 4.dp)))
                     .background(if (on) MaterialTheme.colorScheme.surfaceVariant else androidx.compose.ui.graphics.Color.Transparent)
                     .selectable(selected = on, role = Role.Tab, onClick = { onSelect(i) })
                     .heightIn(min = 40.dp).padding(horizontal = 4.dp),

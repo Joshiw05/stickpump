@@ -1,5 +1,6 @@
 package de.gymtracker.ui.exercises
 
+import de.gymtracker.ui.common.nestedShape
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -180,13 +181,15 @@ fun ExercisesScreen(
                     val top = if (i == 0) 22.dp else 0.dp
                     val bottom = if (i == groups.lastIndex) 22.dp else 0.dp
                     Box(Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(top, top, bottom, bottom)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
-                        GroupRow(
-                            group = g,
-                            catalog = viewModel.catalog,
-                            accent = muscleColor,
-                            onClick = { choose(g) },
-                            onPreview = { preview = g },
-                        )
+                        de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
+                            GroupRow(
+                                group = g,
+                                catalog = viewModel.catalog,
+                                accent = muscleColor,
+                                onClick = { choose(g) },
+                                onPreview = { preview = g },
+                            )
+                        }
                     }
                 }
             }
@@ -301,7 +304,7 @@ private fun MuscleSheet(
         val subs = muscle?.takeIf { it.region == region }?.let { MuscleSubgroup.of(it) }.orEmpty()
         if (subs.isNotEmpty()) {
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = 0.08f)).padding(10.dp),
+                Modifier.fillMaxWidth().clip(nestedShape(12.dp)).background(color.copy(alpha = 0.08f)).padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(tr("${muscle?.label}: Bereich", "${muscle?.label}: area"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -395,7 +398,7 @@ private fun OptionsSheet(cardioOnly: Boolean, strengthOnly: Boolean, gymOnly: Bo
 private fun Thumb(ex: ExerciseWithMuscles, catalog: MachineCatalog, size: Int, onClick: (() -> Unit)?) {
     val motion = remember(ex.exercise.id, ex.exercise.name) { catalog.motionFor(ex.exercise, ex.primary) }
     Box(
-        Modifier.size(size.dp).clip(RoundedCornerShape(10.dp)).let { if (onClick != null) it.clickable(onClick = onClick) else it },
+        Modifier.size(size.dp).clip(nestedShape(10.dp)).let { if (onClick != null) it.clickable(onClick = onClick) else it },
     ) {
         ExerciseDemo(motion = motion, modifier = Modifier.fillMaxSize(), animate = false)
         if (onClick != null) {
@@ -570,7 +573,7 @@ private fun PreviewDialog(group: ExerciseGroup, catalog: MachineCatalog, onDismi
             Modifier.clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Box(Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(16.dp))) {
+            Box(Modifier.fillMaxWidth().height(240.dp).clip(nestedShape(16.dp))) {
                 ExerciseDemo(motion = motion, modifier = Modifier.fillMaxSize(), animate = true, contentDescription = group.name)
             }
             Text(group.name, style = MaterialTheme.typography.titleLarge)

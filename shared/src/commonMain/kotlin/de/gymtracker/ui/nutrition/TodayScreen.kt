@@ -1,5 +1,6 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.ui.common.nestedShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import de.gymtracker.LocalAppGraph
@@ -442,7 +443,7 @@ private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Un
             FilledTonalIconButton(onClick = onAdd) { Icon(Icons.Filled.Add, contentDescription = tr("${meal.label}: Lebensmittel eintragen", "${meal.label}: log food")) }
         }
         Reveal(expanded) { Column(
-            Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp))
+            Modifier.fillMaxWidth().padding(top = 12.dp).clip(nestedShape(16.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 12.dp),
         ) {
             entries.forEachIndexed { i, e ->
