@@ -166,9 +166,30 @@ class ExercisesViewModelGymFilterTest {
         assertEquals(listOf(null, "Einarmig"), press[1].choices.map { it.limb })
         val upright = vm.optionRows(groups.first { it.key == "upright_row" }).first { it.title == "Kabelzug" }
         assertEquals(3, upright.choices.first().axes.handles.size)
+        // Bankdrücken: eine Zeile je Hantel, Varianten darunter, nichts doppelt.
+        val bench = vm.optionRows(groups.first { it.key == "bench" })
+        assertEquals(listOf("Langhantel", "Kurzhantel", "Multipresse", "SZ-Stange"), bench.map { it.title })
+        assertEquals(listOf("Board Press", "Guillotine", "Ketten", "Pin Press"), bench[0].kinds)
+        assertEquals("Langhantel · Ketten", bench[0].withKind("Ketten", bench[0].choices.first())!!.label)
+        assertEquals(listOf(de.gymtracker.core.catalog.GripWidth.NARROW), bench[1].choices.first().axes.widths)
+        // "Mittel" bleibt beim Wechsel zu "Ketten" gewählt und darf dort keine zweite Übung anlegen.
+        val chains = bench[0].withKind("Ketten", bench[0].choices.first())!!
+        val picked = kotlinx.coroutines.CompletableDeferred<Long>()
+        vm.pick(groups.first { it.key == "bench" }, chains, de.gymtracker.core.catalog.Grip(de.gymtracker.core.catalog.GripWidth.MEDIUM)) { picked.complete(it) }
+        assertEquals(chains.members.single().second.exercise.id, picked.await())
+        // Die gewählte Armführung bleibt beim Wechsel der Variante, wo es sie gibt.
+        val press1 = vm.optionRows(groups.first { it.key == "overhead_press" }).first { it.title == "Kurzhantel" }
+        assertEquals("Kurzhantel · Stehend · Einarmig", press1.withKind("Stehend", press1.choices.first { it.limb == "Einarmig" })!!.label)
         // Keine Ausführung und kein Gerät geht verloren oder steht doppelt da.
         for (g in groups) {
             assertTrue(vm.optionRows(g).none { r -> listOf("Einarmig", "Beidarmig", "Abwechselnd", "Einbeinig").any { it in r.title } }, g.name)
+            val rows = vm.optionRows(g)
+            assertEquals(rows.size, rows.map { it.title }.toSet().size, g.name)
+            for (r in rows) {
+                val chips = r.choices.map { r.kind(it) to it.limb }
+                assertEquals(chips.size, chips.toSet().size, "${g.name}, ${r.title}: $chips")
+                if (r.kinds.isNotEmpty()) for (c in r.choices) assertTrue(r.kind(c) == null || r.kind(c) in r.kinds, g.name)
+            }
             val shown = vm.optionRows(g).flatMap { it.choices + it.devices }.map { it.key }.filterNot { it.startsWith("limb:") }
             assertEquals(g.options.map { it.key }.sorted(), shown.sorted(), g.name)
         }

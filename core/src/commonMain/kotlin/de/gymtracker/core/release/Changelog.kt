@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.3.5", listOf(
+            tr("Übungsauswahl aufgeräumt: Unter „Ausführung“ steht jede Hantel und jede Station nur noch einmal. Besondere Ausführungen wie „Ketten“, „Board Press“ oder „Sitzend“ wählst du darunter bei „Variante“.", "Tidier exercise picker: each weight or station is listed only once under “Variation”. Special versions such as “Chains”, “Board press” or “Seated” are now chosen below under “Type”."),
+            tr("Doppelte Einträge zusammengeführt, zum Beispiel „Guillotine“ und „Zum Hals“. Der enge Griff beim Kurzhantel-Bankdrücken steht jetzt bei „Griffweite“. Dein Verlauf bleibt erhalten.", "Merged duplicate entries, for example “Guillotine” and “To the neck”. The narrow grip for the dumbbell bench press is now found under “Grip width”. Your history is kept."),
+        )),
         ReleaseNote("6.3.4", listOf(
             tr("Dashboard: Die Kachel „Körper“ bricht bei Gewichten wie 82,22 kg nicht mehr um und bleibt so hoch wie ihre Nachbarin. Der Fettanteil steht jetzt oben neben „Trend“.", "Dashboard: the “Body” tile no longer wraps for weights like 82.22 kg and stays as tall as its neighbour. Body fat now sits at the top next to “Trend”."),
             tr("Übungsdetails: Lange Übungsnamen stehen in zwei Zeilen und werden nicht mehr abgeschnitten.", "Exercise details: long exercise names use two lines and are no longer cut off."),

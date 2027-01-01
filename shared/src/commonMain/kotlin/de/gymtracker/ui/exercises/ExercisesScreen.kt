@@ -518,11 +518,15 @@ private fun TypeSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (!option.isDevice && row.choices.any { it.limb != null }) {
-                val plain = row.choices.firstOrNull { it.limb == null }
+            if (!option.isDevice) GripChips(tr("Variante", "Type"), row.kinds, row.kind(option), accent, { ExerciseTypes.optionTitle(it, it) }) { k ->
+                row.withKind(k, option)?.let(select)
+            }
+            val sameKind = row.choices.filter { row.kind(it) == row.kind(option) }
+            if (!option.isDevice && sameKind.any { it.limb != null }) {
+                val plain = sameKind.firstOrNull { it.limb == null }
                 GripChips(
-                    if (row.choices.any { it.limb == "Einbeinig" }) tr("Beine", "Legs") else tr("Arme", "Arms"),
-                    row.choices.filter { it.limb != null }, option.takeIf { it.limb != null }, accent,
+                    if (sameKind.any { it.limb == "Einbeinig" }) tr("Beine", "Legs") else tr("Arme", "Arms"),
+                    sameKind.filter { it.limb != null }, option.takeIf { it.limb != null }, accent,
                     { o -> o.limb!!.let { ExerciseTypes.optionTitle(it, it) } },
                 ) { o -> (o ?: plain)?.let(select) }
             }
