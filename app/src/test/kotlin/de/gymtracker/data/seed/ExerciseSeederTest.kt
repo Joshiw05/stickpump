@@ -284,6 +284,11 @@ class ExerciseSeederTest {
             ExerciseEntity(externalId = "variant:Wide-Grip_Lat_Pulldown#WIDE,,", name = "Latzug weit", equipment = Equipment.CABLE, isCustom = true),
             setOf(Muscle.LATS), setOf(Muscle.BICEPS, Muscle.SIDE_DELTS, Muscle.UPPER_BACK),
         )
+        // Stand von 6.2.1 bis 6.3.1, so steht es auf aktuellen Geräten.
+        val recent = repo.save(
+            ExerciseEntity(externalId = "variant:Wide-Grip_Lat_Pulldown#NEUTRAL,,", name = "Latzug neutral", equipment = Equipment.CABLE, isCustom = true),
+            setOf(Muscle.LATS), setOf(Muscle.BICEPS, Muscle.UPPER_BACK),
+        )
         val edited = repo.save(ExerciseEntity(externalId = "variant:Wide-Grip_Lat_Pulldown#NARROW,,", name = "Latzug eng", equipment = Equipment.CABLE, isCustom = true), setOf(Muscle.LATS), setOf(Muscle.ABS))
 
         seeder.refreshMuscles()
@@ -291,7 +296,9 @@ class ExerciseSeederTest {
         suspend fun secondary(id: Long) = assertNotNull(dao.getWithMuscles(id)).secondary.toSet()
         assertEquals(setOf(Muscle.FRONT_DELTS), secondary(crossover.id))
         assertEquals(setOf(Muscle.GLUTES, Muscle.ADDUCTORS), secondary(neutral))
-        assertEquals(setOf(Muscle.BICEPS, Muscle.UPPER_BACK), secondary(grip))
+        val pulldown = setOf(Muscle.BICEPS, Muscle.UPPER_BACK, Muscle.TRAPS, Muscle.FOREARMS)
+        assertEquals(pulldown, secondary(grip))
+        assertEquals(pulldown, secondary(recent))
         assertEquals(setOf(Muscle.ABS), secondary(edited))
     }
 

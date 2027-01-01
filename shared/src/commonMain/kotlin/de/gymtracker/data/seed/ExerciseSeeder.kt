@@ -69,11 +69,11 @@ class ExerciseSeeder(
     suspend fun refreshMuscles() {
         val changes = parse(assets.text(ASSET_FILE)).map { seed ->
             val old = listOf(SeedMapping.fromSource(seed, corrected = false), SeedMapping.fromSource(seed))
-            MuscleChange(seed.id, null, old.map { it.primary.toSet() to it.secondary.toSet() }, SeedMapping.map(seed).toMuscleEntities())
+            MuscleChange(seed.id, null, old.map { it.primary.toSet() to it.secondary.toSet() } + before(seed.id), SeedMapping.map(seed).toMuscleEntities())
         } + machines.seeds.map { seed ->
             val catalog = seed.primary.map(Muscle::valueOf).toSet() to seed.secondary.map(Muscle::valueOf).toSet()
             val old = if (seed.machine.externalId == CROSSOVER_ID) listOf(catalog, setOf(Muscle.CHEST) to setOf(Muscle.FRONT_DELTS)) else listOf(catalog)
-            MuscleChange(seed.machine.externalId, seed.pattern, old, seed.toMuscleEntities())
+            MuscleChange(seed.machine.externalId, seed.pattern, old + before(seed.machine.externalId), seed.toMuscleEntities())
         }
         val byId = changes.associateBy { it.externalId }
         val byPattern = changes.filter { it.pattern != null }.groupBy { ExerciseGrouping.motionOf(it.pattern!!) }
@@ -90,6 +90,8 @@ class ExerciseSeeder(
             chunk.forEach { (exercise, muscles) -> dao.updateWithMuscles(exercise, muscles) }
         }
     }
+
+    private fun before(externalId: String) = listOfNotNull(MuscleTable.before(externalId)?.let { it.primary.toSet() to it.secondary.toSet() })
 
     /** Frühere Zuordnungen (Haupt- zu Nebenmuskeln) und die neue Zuordnung einer mitgelieferten Übung. */
     private class MuscleChange(
@@ -246,7 +248,7 @@ class ExerciseSeeder(
         private const val KEY_VERSION = "exercise_seed_version"
         /** Eigene Zählung für Korrekturen an den Muskeln vorhandener Seed-Übungen, damit sie nicht an [SEED_VERSION] hängt. */
         private const val KEY_MUSCLE_FIX = "exercise_muscle_fix"
-        private const val MUSCLE_FIX_VERSION = 3
+        private const val MUSCLE_FIX_VERSION = 4
         private const val CROSSOVER_ID = "machine:gym80-sygnum-3014-chest-crossover-machine"
         private const val KEY_LANGUAGE = "exercise_language"
 
