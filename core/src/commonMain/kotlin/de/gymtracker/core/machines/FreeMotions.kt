@@ -232,7 +232,7 @@ internal object FreeMotions {
         l += spec("curl", STAND, -90f, p(47.5f, 37.8f), p(53.1f, 18.6f), handMid = p(63.3f, 29.8f), elbowDir = 1)
         l += spec("face_pull", STAND, -90f, p(67, 18), p(52, 14), cableAnchor = p(94, 17), shapes = listOf(line(94, 6, 94, FLOOR, 2.0))).copy(elbowOut = true)
         l += spec(
-            "pullup", p(47, 52), -88f, p(48, 6), p(48, 6), footA = p(36, 62), footB = p(36, 50), hipB = p(46, 40), kneeDir = 1,
+            "pullup", p(47, 49.5f), -88f, p(48, 6), p(48, 6), footA = p(36, 62), footB = p(36, 50), hipB = p(46, 40), kneeDir = 1,
             shapes = listOf(line(34, 5, 64, 5, 2.4), line(62, 5, 62, FLOOR, 2.2)),
         )
         // --- Cardio ---
@@ -308,6 +308,12 @@ internal object FreeMotions {
             cableAnchor = p(84, 60), shapes = listOf(line(8, 65.5f, 86, 65.5f, 2.2), pad(55, 60, 58, 67, 2.4)),
         )
         l += BodyMotions.build()
+        l += NamedMotions.build()
+        // Mit einer Stange liegt das Gewicht auf dem Rücken statt in den hängenden Händen.
+        for (id in listOf("lunge", "step_up", "split_squat_bench")) l += l.single { it.id == id }.let { s ->
+            val a = sh(s.hip, s.torso); val b = sh(s.hipB ?: s.hip, s.torsoB ?: s.torso)
+            s.copy(id = "${id}_bar", handA = p(a.x - 1, a.y + 3), handB = p(b.x - 1, b.y + 3))
+        }
         return l
     }
 

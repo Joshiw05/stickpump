@@ -78,7 +78,7 @@ object MotionLibrary {
 
     /** Bizeps-Curls: der Oberarm steht still, nur der Unterarm bewegt sich. */
     private val PIN_ELBOW = setOf(
-        "curl", "curl_seated", "incline_curl", "concentration_curl", "preacher_curl", "cable_curl_lying", "cable_curl_lying_high",
+        "curl", "curl_seated", "curl_lying", "incline_curl", "concentration_curl", "preacher_curl", "cable_curl_lying", "cable_curl_lying_high",
         "biceps", "hoist_biceps_curl", "hammer_mts_biceps",
     )
 

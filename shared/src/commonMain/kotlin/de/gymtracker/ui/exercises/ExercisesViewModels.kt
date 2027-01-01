@@ -254,7 +254,10 @@ class ExercisesViewModel(
             }
             if (legs && (Equipment.CABLE in equipment || Equipment.MACHINE in equipment)) add("Einbeinig")
         }
-        return options.filter { o -> group.options.none { o in it.label } && ExerciseTypes.isOffered(group.key, o) }
+        val existing = implements.filterValues { it in equipment }.keys
+        return options.filter { o ->
+            group.options.none { o in it.label } && ExerciseTypes.isOffered(group.key, o, existing) && !(legs && o == "SZ-Stange")
+        }
     }
 
     /** Legt den Übungstyp mit einer weiteren Ausführung als eigene Übung an und meldet die ID. */

@@ -52,7 +52,7 @@ object ExerciseTypes {
     init {
         // Brust
         type("bench", "Bankdrücken", "Bench press", "free|Bankdrücken", "smith|Bankdrücken an der Multipresse|Multipresse", "free|Bankdrücken mit Reverse-Band|Reverse-Band",
-            "free|Board Press|Board Press", "free|Pin Presses|Pin Press", "free|Guillotine-Bankdrücken|Guillotine", "free|Drücken", "free|Reverse Bankdrücken für Trizeps|Untergriff")
+            "free|Board Press|Board Press", "free|Pin Presses|Pin Press", "free|Guillotine-Bankdrücken|Guillotine", "free|Bankdrücken zum Hals|Zum Hals", "free|Bankdrücken zum Hals (Neck Press)|Zum Hals", "free|Drücken", "free|Reverse Bankdrücken für Trizeps|Untergriff")
         type("incline_bench", "Schrägbankdrücken", "Incline bench press", "free|Schrägbankdrücken", "smith|Schrägbankdrücken an der Multipresse|Multipresse")
         type("decline_bench", "Negativ-Bankdrücken", "Decline bench press", "free|Negativ-Bankdrücken", "smith|Negativ-Bankdrücken an der Multipresse|Multipresse", "smith|Negativ-Drücken an der Multipresse|Multipresse")
         type("floor_press", "Floor Press (Bodendrücken)", "Floor press", "free|Floor Press", "free|Bodendrücken", "free|Floor Press mit überkreuztem Bein|Überkreuztes Bein")
@@ -99,9 +99,10 @@ object ExerciseTypes {
         type("arnold", "Arnold-Press", "Arnold press", "free|Arnold-Press")
         type("push_press", "Push Press", "Push press", "free|Push Press")
         type("neck_press", "Nackendrücken", "Neck press", "free|Nackendrücken")
-        type("lateral_raise", "Seitheben", "Lateral raise", "free|Seitheben", "free|Seitheben sitzend|Sitzend", "free|Seitheben liegend|Liegend", "free|Seitheben auf der Schrägbank|Schrägbank")
+        type("lateral_raise", "Seitheben", "Lateral raise", "free|Seitheben", "free|Seitheben mit gebeugten Armen|Gebeugte Arme", "free|Seitheben sitzend|Sitzend", "free|Seitheben liegend|Liegend", "free|Seitheben auf der Schrägbank|Schrägbank")
         type("lateral_raise_cable", "Seitheben am Kabelzug", "Cable lateral raise", "cable|Seitheben am Kabelzug", "cable|Seitheben am unteren Kabelzug", "cable|Seitheben sitzend am Kabelzug|Sitzend")
-        type("front_raise", "Frontheben", "Front raise", "free|Frontheben", "free|Frontheben auf der Schrägbank|Schrägbank", "free|Frontheben über Kopf|Über Kopf", "free|Frontheben mit gestreckten Armen über Kopf|Über Kopf",
+        type("front_lateral_raise", "Seitheben mit Frontheben", "Front and lateral raise", "free|Seitheben mit Frontheben", "free|Front- und Seitheben im Wechsel|Im Wechsel")
+        type("front_raise", "Frontheben", "Front raise", "free|Frontheben", "free|Frontheben mit einer Kurzhantel", "free|Frontheben auf der Schrägbank|Schrägbank", "free|Frontheben über Kopf|Über Kopf", "free|Frontheben mit gestreckten Armen über Kopf|Über Kopf",
             "cable|Frontheben am Kabelzug|Kabelzug")
         type("incline_raise", "Schulterheben auf der Schrägbank", "Incline shoulder raise", "free|Schulterheben auf der Schrägbank")
         type("rear_delt", "Reverse Butterfly", "Reverse pec fly", "machine|rear_delt", "cable|Fliegende hintere Schulter am Kabelzug|Kabelzug")
@@ -113,12 +114,12 @@ object ExerciseTypes {
         type("external_rotation", "Außenrotation", "External rotation", "free|Außenrotation", "cable|Außenrotation am Kabelzug|Kabelzug")
         type("internal_rotation", "Innenrotation", "Internal rotation", "free|Innenrotation", "cable|Innenrotation am Kabelzug|Kabelzug")
         // Bizeps
-        type("curl", "Bizepscurl", "Biceps curl", "free|Bizepscurl", "free|Bizepscurl sitzend|Sitzend")
+        type("curl", "Bizepscurl", "Biceps curl", "free|Bizepscurl", "free|Bizepscurl in Rückenlage|Rückenlage", "free|Bizepscurl sitzend|Sitzend")
         type("cable_curl", "Bizepscurl am Kabelzug", "Cable curl", "cable|Bizepscurl am Kabelzug", "cable|Curls am hohen Kabelzug|Hoher Zug")
         type("lying_cable_curl", "Bizepscurl liegend am Kabelzug", "Lying cable curl", "cable|Bizepscurl liegend am Kabelzug")
         type("incline_curl", "Schrägbank-Bizepscurl", "Incline curl", "free|Schrägbank-Bizepscurl", "free|Schrägbank-Curl für den inneren Bizeps|Innerer Bizeps")
         // Brust an der Bank, im Gegensatz zum Schrägbank-Bizepscurl mit dem Rücken an der Bank.
-        type("spider_curl", "Spider Curl", "Spider curl", "free|Spider Curl", "free|Curl bäuchlings auf der Schrägbank", "free|Curl liegend an der Schrägbank", "free|Bizepscurl über Schrägbank|Stehend")
+        type("spider_curl", "Spider Curl", "Spider curl", "free|Spider Curl", "free|Spider Curl auf hoher Flachbank|Hohe Flachbank", "free|Curl bäuchlings auf der Schrägbank", "free|Curl liegend an der Schrägbank", "free|Bizepscurl über Schrägbank|Stehend")
         type("hammer_curl", "Hammercurl", "Hammer curl", "free|Hammercurl", "free|Hammercurl quer vor dem Körper|Quer vor dem Körper", "cable|Hammercurl am Kabelzug|Kabelzug", "free|Schrägbank-Hammercurls|Schrägbank")
         type("concentration_curl", "Konzentrationscurl", "Concentration curl", "free|Konzentrationscurl", "free|Konzentrationscurl sitzend|Sitzend")
         type("reverse_curl", "Reverse Curl", "Reverse curl", "free|Reverse Curl", "cable|Reverse Curl am Kabelzug|Kabelzug")
@@ -204,9 +205,41 @@ object ExerciseTypes {
     )
 
     /** Ausführungen (Typ und deutscher Wert), die die App nicht von sich aus zum Anlegen anbietet. Schon angelegte bleiben erhalten. */
-    private val NOT_OFFERED = setOf("chest_press" to "Liegend", "chest_press" to "Einarmig")
+    private val NOT_OFFERED = setOf(
+        "chest_press" to "Liegend", "chest_press" to "Einarmig",
+        // Schon einarmig bzw. abwechselnd, oder beide Hände halten ein Gewicht.
+        "concentration_curl" to "Einarmig", "get_up" to "Einarmig", "get_up" to "Abwechselnd", "free:renegaderow" to "Einarmig",
+        "free:wechselseitigesseesawdrücken" to "Einarmig", "free:wechselseitigesseesawdrücken" to "Abwechselnd",
+        "free:wippendrücken" to "Einarmig", "free:wippendrücken" to "Abwechselnd",
+    )
 
-    fun isOffered(typeKey: String, option: String): Boolean = (typeKey to option) !in NOT_OFFERED
+    private val BARS = setOf("Langhantel", "SZ-Stange")
+    private val HAND_WEIGHTS = setOf("Kurzhantel", "Kettlebell")
+    /** Übungen mit Kurzhantel oder Kettlebell, die auch mit einer Stange üblich sind. */
+    private val ALSO_WITH_BAR = setOf("split_squat", "jerk", "push_press", "free:thruster", "free:splitjerk", "free:splitsnatch", "free:überkopfkniebeugen", "free:plikniebeuge", "free:deadclean")
+    /** Übungen mit Stange, die auch mit Kurzhantel oder Kettlebell üblich sind. */
+    private val ALSO_WITH_HAND_WEIGHT = setOf(
+        "jump_squat", "glute_bridge", "free:hipthrust", "free:rumänischeskreuzheben", "sumo", "free:dragcurl", "free:reversescottcurl", "free:seitlichesplitkniebeuge", "free:fingercurl",
+        "free:powerclean", "free:umsetzenunddrücken", "rear_delt_row", "free:situpmitdrücken", "free:fronthebenundpullover", "free:gestreckteshebenaufderschrägbank",
+        "free:seitlicheskreuzheben", "free:rumpfdrehensitzend", "free:kniendekniebeuge", "free:unterarmcurlhinterdemrücken",
+    )
+    /** Übungen, die es nur mit genau diesem Gewicht gibt: kein Gerätetausch und keine einarmige Fassung. */
+    private val FIXED_WEIGHT = setOf(
+        "free:achterschwung", "free:kettlebellzwischendenbeinendurchreichen", "free:kettlebellhalo", "free:kettlebellhalomitüberkopfstrecken", "free:kettlebellpirateships",
+        "free:bottomsupumsetzenausdemhang", "free:plyoliegestützeaufkettlebells", "free:fliegendemitkörpergewicht", "cable:überkopfcurlamkabelzug",
+    )
+
+    /**
+     * Wird [option] bei diesem Übungstyp als zusätzliche Ausführung angeboten? [existing]: Hantelarten, die es dort schon gibt.
+     * Stange und einzelnes Gewicht sind nur austauschbar, wo beides üblich ist (kein Seitheben mit der Langhantel).
+     */
+    fun isOffered(typeKey: String, option: String, existing: Set<String> = emptySet()): Boolean = when {
+        (typeKey to option) in NOT_OFFERED || typeKey in FIXED_WEIGHT -> false
+        existing.isEmpty() -> true
+        option in BARS -> existing.any { it in BARS } || typeKey in ALSO_WITH_BAR
+        option in HAND_WEIGHTS -> existing.any { it in HAND_WEIGHTS } || typeKey in ALSO_WITH_HAND_WEIGHT
+        else -> true
+    }
 
     /** Hauptbewegung der Typen mit mehreren Bewegungen; alle anderen heißen nach ihrer Bewegung. */
     private val MAIN_MOTIONS = setOf(

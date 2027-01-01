@@ -774,9 +774,17 @@ object MotionEngine {
     private fun singleArm(spec: MotionSpec) = spec.limbMode == LimbMode.SINGLE && spec.limbForMode == Limb.ARM
     private fun alternatingArms(spec: MotionSpec) = spec.limbMode == LimbMode.ALTERNATING && spec.limbForMode == Limb.ARM
 
+    private fun kettlebell(out: MutableList<DrawItem>, h: Pt) {
+        // Bügel in der Hand, darunter die Kugel mit flachem Boden.
+        out += DrawItem.Seg(h.x - 1.9f, h.y, h.x + 1.9f, h.y, 1.3f, DrawRole.MACHINE_MOVING)
+        for (s in listOf(-1f, 1f)) out += DrawItem.Seg(h.x + s * 1.9f, h.y, h.x + s * 2.6f, h.y + 2.8f, 1.3f, DrawRole.MACHINE_MOVING)
+        out += DrawItem.Dot(h.x, h.y + 4.9f, 3.5f, DrawRole.MACHINE_MOVING)
+        out += DrawItem.Seg(h.x - 2f, h.y + 7.9f, h.x + 2f, h.y + 7.9f, 1.1f, DrawRole.MACHINE_MOVING)
+    }
+
     private fun drawProp(out: MutableList<DrawItem>, spec: MotionSpec, pose: Pose) {
         // Seitlich liegend mit Kurzhantel: die Hantel wird an der unteren Hand gezeichnet (drawSideLying).
-        if (spec.sideLying && spec.prop == Prop.DUMBBELL) return
+        if (spec.sideLying && (spec.prop == Prop.DUMBBELL || spec.prop == Prop.KETTLEBELL)) return
         val hands = when {
             spec.view == MotionView.FRONT && singleArm(spec) -> listOf(pose.hand)
             spec.view == MotionView.FRONT -> listOf(pose.hand, Pt(2 * pose.hip.x - pose.farHand.x, pose.farHand.y))
@@ -813,13 +821,7 @@ object MotionEngine {
                 out += DrawItem.Dot(h.x - 2.8f, h.y, 1.9f, DrawRole.MACHINE_MOVING)
                 out += DrawItem.Dot(h.x + 2.8f, h.y, 1.9f, DrawRole.MACHINE_MOVING)
             }
-            Prop.KETTLEBELL -> for (h in hands) {
-                // Bügel in der Hand, darunter die Kugel mit flachem Boden.
-                out += DrawItem.Seg(h.x - 1.9f, h.y, h.x + 1.9f, h.y, 1.3f, DrawRole.MACHINE_MOVING)
-                for (s in listOf(-1f, 1f)) out += DrawItem.Seg(h.x + s * 1.9f, h.y, h.x + s * 2.6f, h.y + 2.8f, 1.3f, DrawRole.MACHINE_MOVING)
-                out += DrawItem.Dot(h.x, h.y + 4.9f, 3.5f, DrawRole.MACHINE_MOVING)
-                out += DrawItem.Seg(h.x - 2f, h.y + 7.9f, h.x + 2f, h.y + 7.9f, 1.1f, DrawRole.MACHINE_MOVING)
-            }
+            Prop.KETTLEBELL -> for (h in hands) kettlebell(out, h)
             Prop.CABLE -> for (h in hands) out += DrawItem.Dot(h.x, h.y, 1.3f, DrawRole.MACHINE_MOVING)
             // Hantelscheibe als Ring um die Hand (Brust), damit der Körper dahinter sichtbar bleibt.
             Prop.PLATE -> {
@@ -1010,6 +1012,9 @@ object MotionEngine {
             val target = if (spec.prop == Prop.DUMBBELL) {
                 // Kurzhantel: oberer Arm liegt am Körper an (Hand an der Hüfte), unterer Arm hängt gestreckt mit der Hantel nach unten.
                 if (side > 0) at(p.hip, w, 6f) else Pt(sh.x, sh.y + UPPER_ARM + FOREARM)
+            } else if (spec.prop == Prop.KETTLEBELL) {
+                // Windmühle: oberer Arm senkrecht mit der Kettlebell, unterer Arm Richtung Fuß.
+                if (side > 0) Pt(sh.x + 1f, sh.y - 17f) else Pt(sh.x + 2f, sh.y + UPPER_ARM + FOREARM)
             } else at(c, w, side * gap * (if (cross) -1f else 1f))
             val a = ik(sh, target, UPPER_ARM, FOREARM, 1); val b = ik(sh, target, UPPER_ARM, FOREARM, -1)
             val dot = { e: Pt -> (e.x - sh.x) * w.x * side + (e.y - sh.y) * w.y * side }
@@ -1017,6 +1022,7 @@ object MotionEngine {
             val role = if (side > 0) DrawRole.BODY else DrawRole.BODY_FAR
             seg(sh, elbow, 3.2f, role); seg(elbow, hand, 2.9f, role)
             out += DrawItem.Dot(hand.x, hand.y, 1.7f, role)
+            if (spec.prop == Prop.KETTLEBELL && side > 0) kettlebell(out, hand)
             if (spec.prop == Prop.DUMBBELL && side < 0) {
                 out += DrawItem.Seg(hand.x - 2.6f, hand.y, hand.x + 2.6f, hand.y, 1.0f, DrawRole.MACHINE_MOVING)
                 out += DrawItem.Dot(hand.x - 2.8f, hand.y, 1.9f, DrawRole.MACHINE_MOVING)

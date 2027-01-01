@@ -131,7 +131,7 @@ object MotionResolver {
 
     /** Gewicht/Griff passend zum Equipment; Maschinenmuster behalten ihr eigenes Gerät. */
     fun withProp(spec: MotionSpec, equipment: Equipment): MotionSpec {
-        if (spec.id.startsWith("side_bend")) return spec // Gewicht (Scheibe/Kurzhantel) steckt im Muster selbst
+        if (spec.id.startsWith("side_bend") || spec.id == "windmill") return spec // Gewicht (Scheibe/Kurzhantel) steckt im Muster selbst
         if (spec.id == "biceps") return spec // eine Bizepsmaschine (Gym80), auch für die neutrale Übung
         if (spec.id in MACHINE_DRAWN) {
             // Maschinenmuster für Kabel/freie Gewichte: Gerät bleibt, Turm nur bei Maschine/Kabel.
@@ -157,25 +157,57 @@ object MotionResolver {
         "run", "treadmill_run", "treadmill_walk", "bike", "fan_bike", "recumbent_bike", "row_erg", "elliptical", "stepper", "step_mill", "jump_rope", "swim", "pushup", "plank", "pullup", "dip_bars", "bench_dip", "stretch", "leg_raise", "floor_crunch",
         "leg_raise_bench", "decline_crunch", "inverted_row", "bench_squat_goblet",
         "walk", "mountain_climber", "handstand_pushup", "hanging_leg_raise", "rollout", "reverse_crunch", "bicycle_crunch", "dead_bug", "v_up", "back_ext_45", "superman",
-        "standing_twist", "standing_twist_cable", "glute_kick_standing", "glute_kick_cable", "hip_adduction_standing", "hip_flexion_standing",
+        "situp", "plank_pike", "ball_slam", "leg_curl_slide", "leg_curl_ball", "scapular_pullup", "rope_climb", "muscle_up", "wrist_roller", "plate_hold", "standing_twist", "standing_twist_cable", "glute_kick_standing", "glute_kick_cable", "hip_adduction_standing", "hip_flexion_standing",
     )
 
     /** Übungen, deren Name nicht verrät, welche Bewegung gemeint ist, oder die ein Stichwort unten falsch einordnen würde. */
     internal val BY_NAME: Map<String, String> = listOf(
-        "pullup" to "gironda sternum chins|side to side chins|rope climb|london bridges",
+        "rope_climb" to "rope climb|london bridges",
+        "muscle_up" to "muscle up|kipping muscle up",
+        "scapular_pullup" to "scapular pull-up",
+        "good_morning" to "seated good mornings",
+        "deadlift" to "jefferson squats",
+        "kneeling_squat" to "kneeling squat|kneeling jump squat",
+        "sissy_squat" to "weighted sissy squat",
+        "front_squat" to "jerk dip squat",
+        "jump_squat" to "freehand jump squat|weighted jump squat",
+        "overhead_lunge" to "kettlebell turkish get-up (lunge style)",
+        "split_squat_bench_bar" to "smith single-leg split squat",
+        "leg_curl_slide" to "platform hamstring slides",
+        "leg_curl_ball" to "ball leg curl",
+        "kb_between_legs" to "kettlebell figure 8|kettlebell pass between the legs",
+        "situp" to "sit-up|3/4 sit-up|janda sit-up|weighted sit-ups - with bands",
+        "situp_press" to "press sit-up|otis-up",
+        "plank_pike" to "butt-ups",
+        "windmill" to "advanced kettlebell windmill|double kettlebell windmill|kettlebell windmill|bent press",
+        "kb_halo" to "kettlebell halo",
+        "kb_pirate" to "kettlebell pirate ships",
+        "curl_lying" to "lying supine dumbbell curl",
+        "cable_curl_high" to "high cable curls|overhead cable curl",
+        "wrist_roller" to "wrist roller",
+        "plate_hold" to "plate pinch|standing olympic plate hand squeeze",
+        "thruster" to "kettlebell thruster|squat jerk",
+        "snatch" to "clean and jerk|clean and press|one-arm kettlebell clean and jerk",
+        "prone_front_raise" to "straight raises on incline bench",
+        "prone_press" to "anti-gravity press",
+        "prone_shrug" to "middle back shrug",
+        "high_pull" to "kettlebell sumo high pull",
+        "pushdown" to "cable one arm tricep extension",
+        "pullover_bench" to "front raise and pullover",
+        "pullup" to "gironda sternum chins|side to side chins",
         "handstand_pushup" to "handstand push-ups",
-        "pushup" to "body-up|body tricep press",
+        "pushup" to "body-up|body tricep press|bodyweight flyes",
         "plank" to "side bridge",
         "mountain_climber" to "spider crawl|exercise ball pull-in|suspended reverse crunch|mountain climbers",
         "hanging_leg_raise" to "knee/hip raise on parallel bars|gorilla chin/crunch|wind sprints|hanging pike",
         "rollout" to "ab roller|suspended fallout",
-        "reverse_crunch" to "reverse crunch|cable reverse crunch|bent-knee hip raise|bottoms up|butt-ups|leg pull-in|seated leg tucks",
+        "reverse_crunch" to "reverse crunch|cable reverse crunch|bent-knee hip raise|bottoms up|leg pull-in|seated leg tucks",
         "leg_raise_bench" to "decline reverse crunch",
         "bicycle_crunch" to "air bike|elbow to knee",
         "dead_bug" to "dead bug",
         "v_up" to "jackknife sit-up|cocoons",
         "cable_crunch" to "cable crunch|rope crunch|standing rope crunch|cable seated crunch|kneeling cable crunch with alternating oblique twists|bosu ball cable crunch with side bends",
-        "side_bend_standing" to "advanced kettlebell windmill|double kettlebell windmill|kettlebell windmill|barbell side bend|dumbbell side bend|one-arm high-pulley cable side bends|weighted ball side bend|bent press",
+        "side_bend_standing" to "barbell side bend|dumbbell side bend|one-arm high-pulley cable side bends|weighted ball side bend",
         "standing_twist" to "landmine 180's|spell caster",
         "standing_twist_cable" to "standing cable wood chop|cable russian twists|cable judo flip|standing cable lift|pallof press with rotation",
         "russian_twist" to "russian twist|plate twist",
@@ -188,15 +220,14 @@ object MotionResolver {
         "glute_kick_cable" to "one-legged cable kickback|hip extension with bands",
         "hip_adduction_standing" to "band hip adductions|cable hip adduction",
         "hip_flexion_standing" to "hip flexion with band",
-        "glute_bridge" to "platform hamstring slides|ball leg curl",
         "leg_curl_lying" to "prone manual hamstring",
-        "overhead_squat" to "overhead squat|one-arm overhead kettlebell squats|snatch balance|heaving snatch balance",
+        "overhead_squat" to "kettlebell turkish get-up (squat style)|overhead squat|one-arm overhead kettlebell squats|snatch balance|heaving snatch balance",
         "bench_guillotine" to "neck press",
         "bench" to "close-grip dumbbell press|close-grip ez-bar press",
         "fly_bench" to "around the worlds",
         "skull_crusher" to "jm press|tate press",
         "incline_bench" to "barbell incline shoulder raise|dumbbell incline shoulder raise",
-        "front_raise" to "straight raises on incline bench|car drivers|battling ropes",
+        "front_raise" to "car drivers|battling ropes|single dumbbell raise",
         "overhead_press_standing" to "circus bell|log lift",
         "clean" to "rack delivery",
         "row_incline_bench" to "incline bench pull|straight bar bench mid rows",
@@ -207,9 +238,9 @@ object MotionResolver {
         "reverse_fly_bent" to "sled reverse flye|bent over low-pulley side lateral|lying one-arm lateral raise|bent over dumbbell rear delt raise with head on bench|dumbbell lying one-arm rear lateral raise|" +
             "dumbbell lying rear lateral raise|lying rear delt raise|reverse flyes|reverse flyes with external rotation|seated bent-over rear delt raise",
         "wrist_curl" to "cable wrist curl|finger curls|dumbbell lying pronation|dumbbell lying supination|wrist rotations with straight bar|standing palms-up barbell behind the back wrist curl",
-        "spider_curl" to "spider curl|dumbbell prone incline curl|lying high bench barbell curl",
+        "spider_curl" to "spider curl|barbell curls lying against an incline|dumbbell prone incline curl|lying high bench barbell curl",
         "straight_arm_pulldown" to "cable incline pushdown",
-        "kb_swing" to "one-arm medicine ball slam",
+        "ball_slam" to "one-arm medicine ball slam",
         "external_rotation" to "external rotation|external rotation with band|external rotation with cable",
         "internal_rotation" to "cable internal rotation|internal rotation with band",
     ).flatMap { (id, names) -> names.split('|').map { it to id } }.toMap()
@@ -261,6 +292,7 @@ object MotionResolver {
             else -> Unit
         }
         BY_NAME[name.lowercase().trim()]?.let { return it }
+        val bar = if (equipment == Equipment.BARBELL || equipment == Equipment.EZ_BAR || equipment == Equipment.SMITH_MACHINE) "_bar" else ""
         return when {
             has(n, "dragon flag", "dragonflag", "dragonfly", "dragon fly") -> when {
                 has(n, "tuck", "angewinkelt") -> "dragon_flag_tuck"
@@ -284,12 +316,18 @@ object MotionResolver {
                 else -> "bench_squat"
             }
             has(n, "goblet") && has(n, "bench", "box") -> "bench_squat_goblet"
-            has(n, "step-up", "step up", "stepup") -> "step_up"
-            has(n, "bulgarian", "rear foot elevated", "rear-foot elevated") -> "split_squat_bench"
-            has(n, "front squat", "goblet", "zercher") -> "front_squat"
-            has(n, "lunge", "split squat", "step-up", "step up", "stepup", "bulgarian") -> "lunge"
-            has(n, "squat") -> if (machine) "squat_machine" else "squat"
-            has(n, "romanian", "stiff-leg", "stiff leg", "rdl", "good morning", "good-morning") -> "rdl"
+            has(n, "step-up", "step up", "stepup") -> "step_up" + bar
+            has(n, "bulgarian", "rear foot elevated", "rear-foot elevated") -> "split_squat_bench" + bar
+            has(n, "front squat", "goblet", "zercher") || (has(n, "front") && has(n, "squat")) -> "front_squat"
+            has(n, "pistol") -> "pistol_squat" + bar
+            has(n, "lunge", "split squat", "step-up", "step up", "stepup", "bulgarian") -> "lunge" + bar
+            has(n, "squat") -> when {
+                machine -> "squat_machine"
+                equipment == Equipment.DUMBBELL || equipment == Equipment.KETTLEBELL -> "squat_db"
+                else -> "squat"
+            }
+            has(n, "good morning", "good-morning") -> "good_morning"
+            has(n, "romanian", "stiff-leg", "stiff leg", "rdl") -> "rdl"
             has(n, "swing") -> "kb_swing"
             has(n, "snatch") && !has(n, "deadlift", "pull", "shrug") -> "snatch"
             has(n, "clean") && !has(n, "deadlift", "pull", "shrug") -> "clean"
