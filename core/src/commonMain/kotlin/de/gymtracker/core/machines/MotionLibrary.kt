@@ -88,7 +88,7 @@ object MotionLibrary {
 
     /** Frühere Muster, die in einem anderen aufgegangen sind; eigene Übungen auf dem Gerät tragen sie noch. */
     private val REPLACED = mapOf(
-        "hoist_outer_thigh" to "gym_abductor", "hoist_inner_thigh" to "gym_adductor", "crunch_dual" to "gym_crunch", "hoist_abdominals" to "gym_crunch", "gym_twister" to "rotary",
+        "hoist_outer_thigh" to "gym_abductor", "hoist_inner_thigh" to "gym_adductor", "crunch_dual" to "crunch", "hoist_abdominals" to "crunch", "gym_twister" to "rotary",
     )
 
     fun forPattern(pattern: String?): MotionSpec? = pattern?.let { all[REPLACED[it] ?: it] }
@@ -454,11 +454,13 @@ object MotionLibrary {
             val sA = shoulderOf(hip, -95f)
             val sB = shoulderOf(hip, -55f)
             // Gym80 5012: Rolle an einem Hebel vor der Brust, keine Griffe, schräge feste Fußplatte, der Turm steht neben der Person.
-            val rollA = p(sA.x + 8, sA.y + 7); val rollB = p(sB.x + 2.5f, sB.y + 10.5f)
-            val pivot = p(hip.x + 11, hip.y + 4)
+            val rollA = p(sA.x + 8, sA.y + 7)
+            // Starrer Arm: die Rolle dreht mit festem Abstand um die Achse neben der Hüfte.
+            val pivot = hip
+            fun roll(deg: Float) = MotionEngine.rotate(rollA, pivot, deg)
             list += MotionSpec(
-                id = "crunch", focus = Focus.TORSO, hip = hip, torso = -95f, torsoB = -55f,
-                handA = rollA, handB = rollB, footA = p(64, 61.5f), footB = p(64, 61.5f), toeAnchor = p(68, 58.5f), stackX = 36f,
+                id = "gym_crunch", focus = Focus.TORSO, hip = hip, torso = -95f, torsoB = -55f,
+                handA = rollA, handMid = roll(20f).let { m -> p(2 * m.x - (rollA.x + roll(40f).x) / 2, 2 * m.y - (rollA.y + roll(40f).y) / 2) }, handB = roll(40f), footA = p(64, 61.5f), footB = p(64, 61.5f), toeAnchor = p(68, 58.5f), stackX = 36f,
                 shapes = seat(hip, -95f, back = false) + listOf(
                     pad(61.5f, 66, 71.5f, 58.5f, w = 2.6f), line(69.5f, 60.5f, 69.5f, MotionEngine.FLOOR_Y, 2.2f), line(46, MotionEngine.FLOOR_Y, 74, MotionEngine.FLOOR_Y, 2.2f),
                     link(pivot.x, pivot.y, Follow.HAND, 2.2f), dot(pivot.x, pivot.y, 2.2f), line(pivot.x, pivot.y, pivot.x, MotionEngine.FLOOR_Y, 2.0f),

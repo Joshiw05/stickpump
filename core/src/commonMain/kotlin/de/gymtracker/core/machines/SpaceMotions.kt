@@ -77,14 +77,23 @@ internal object SpaceMotions {
             dir(180f - lift).let { Trunk(hip, it, Z, Z.turn(it, twist), curl) }
 
         val bike = lying(40f, 42f, 3.5f).run { stance(across(), atHead(-1, -0.2f), leg(1, dir(14f), dir(12f)), leg(-1, dir(112f), dir(-12f))) }
-        add(spec("bicycle_crunch", floor(listOf(bike, bike.mirrored(Z)), loop = true), millis = 2600))
+        val mid = lying(38f, 0f, 3.5f).run { stance(atHead(1), atHead(-1), leg(1, dir(64f), dir(-4f)), leg(-1, dir(64f), dir(-4f))) }
+        add(spec("bicycle_crunch", floor(listOf(bike, mid, bike.mirrored(Z), mid), loop = true).let { Space(it.keys, yaw = it.yaw, pitch = it.pitch, at = it.at, loop = true, flow = true, mat = it.mat) }, millis = 3000))
 
-        // Ellbogen zum Knie: ein Fuß steht, das andere Bein liegt darüber; der Gegenellbogen kommt bis an das Knie.
+        // Ellbogen zum Knie: abwechselnd; ein Fuß steht, das andere Bein kommt dem Gegenellbogen entgegen.
         run {
-            fun Trunk.key(hand: Reach, thigh: P3) = stance(hand, atHead(-1, 0f), leg(1, dir(52f), dir(-50f)), leg(-1, thigh, dir(-10f, 0.2f)))
-            val flat = lying(4f, 0f, 0f).run { key(atHead(1, 0.9f), dir(75f)) }
-            val up = lying(50f, 48f, 5f).run { across().let { key(it, elbowOf(1, it) - hipOf(-1)) } }
-            add(spec("elbow_to_knee", floor(listOf(flat, up), loop = false)))
+            val flat = lying(4f, 0f, 0f).run { stance(atHead(1, 0.9f), atHead(-1, 0.9f), leg(1, dir(52f), dir(-50f)), leg(-1, dir(52f), dir(-50f))) }
+            val up = lying(50f, 48f, 5f).run { across().let { stance(it, atHead(-1, 0f), leg(1, dir(52f), dir(-50f)), leg(-1, elbowOf(1, it) - hipOf(-1), dir(-10f, 0.2f))) } }
+            add(spec("elbow_to_knee", floor(listOf(flat, up, flat, up.mirrored(Z)), loop = true), millis = 4800))
+        }
+        // Crunch: der Rücken rollt sich ein, bis die Brust zu den Knien kommt; mit Zusatzgewicht liegt eine Scheibe vor der Brust.
+        run {
+            fun key(lift: Float, curl: Float, plate: Boolean) = lying(lift, 0f, curl).run {
+                fun hand(side: Int) = if (plate) Reach(at(2.5f * side, 6.5f, -4f), r * side.toFloat() - u * 0.6f) else atHead(side, if (lift > 30f) 2f else 0.5f)
+                stance(hand(1), hand(-1), leg(1, dir(64f), dir(-74f)), leg(-1, dir(64f), dir(-74f)))
+            }
+            add(spec("floor_crunch", floor(listOf(key(4f, 0f, false), key(62f, 6f, false)), loop = false)))
+            add(spec("floor_crunch_plate", floor(listOf(key(4f, 0f, true), key(62f, 6f, true)), loop = false, hold = Hold.BOTH), Prop.PLATE))
         }
         // Diagonaler Crunch: aus der Rückenlage abwechselnd zur anderen Seite eindrehen, Knie und Ellbogen kommen sich entgegen.
         run {
@@ -134,12 +143,12 @@ internal object SpaceMotions {
     /** Auf der rechten Seite liegend, Blick zum Betrachter, Kopf links. */
     private fun sideLying(): List<MotionSpec> = buildList {
         fun side(hip: P3, lift: Float, roll: Float, back: Float = 0f): Trunk { val s = dir(180f - lift, -back); return Trunk(hip, s, DOWN, DOWN.turn(s, roll)) }
-        // Seitlicher Crunch: der Oberkörper hebt sich seitlich und rollt dabei Richtung Rücken.
+        // Seitlicher Crunch: Beine und Becken bleiben auf der Seite, der Oberkörper hebt sich und wringt sich Richtung Rücken ein.
         run {
             fun key(lift: Float, roll: Float, back: Float) = side(v(8, 5.5f), lift, roll, back).run {
                 stance(Reach(v(3, 2, 13), v(-0.4f, 0, 1)), atHead(-1, 0.1f), leg(1, v(0.62f, -0.02f, 0.78f), v(0.72f, 0, -0.7f)), leg(-1, v(0.62f, -0.16f, 0.78f), v(0.72f, -0.05f, -0.7f)))
             }
-            add(spec("side_crunch", floor(listOf(key(8f, 0f, 0f), key(38f, 30f, 0.3f)), loop = false, yaw = 0f)))
+            add(spec("side_crunch", floor(listOf(key(6f, -8f, 0f), key(38f, 82f, 0.25f)), loop = false, yaw = 0f)))
         }
         // Seitliches Klappmesser: Beine und Kopf kommen seitlich zueinander.
         run {
@@ -148,7 +157,7 @@ internal object SpaceMotions {
             }
             add(spec("side_jackknife", floor(listOf(key(9f, 2f), key(46f, 42f)), loop = false, yaw = 0f).let { Space(it.keys, pitch = it.pitch, at = it.at, mat = it.mat, pointed = true) }))
         }
-        // Seitstütz auf dem Unterarm: die Hüfte hebt sich, bis der Körper eine Linie ist.
+        // Seitstütz auf dem Unterarm: Halteübung ohne Bewegung.
         run {
             val chest = v(-20, 18)
             fun key(slope: Float): Stance {
@@ -161,15 +170,7 @@ internal object SpaceMotions {
                     stance(Reach(elbow + v(-9, 0, 6.3f), upper), Reach(hipOf(-1) + v(-1, 1.5f, 1), v(-0.1f, 1, 0.1f)), Reach(v(30.5f, 2.2f, 1), Z), Reach(v(30.8f, 5.6f, -1), Z))
                 }
             }
-            add(spec("side_plank", floor(listOf(key(33f), key(14f)), loop = false, yaw = 0f)))
-        }
-        // Seitbeugen auf dem Gymnastikball: Hüfte und Taille liegen auf dem Ball, das Gewicht neben dem Kopf.
-        run {
-            fun key(lift: Float) = side(v(4, 23), lift, 0f).run {
-                stance(Reach(v(-1, 17, 10), v(-0.3f, -0.2f, 1)), Reach(at(-6.5f, 1f, 7f), r * -1f), Reach(v(29, 2, 6), Z), Reach(v(27, 2, -6), Z))
-            }
-            val gym = listOf(ball(v(-1, 10), 10f, bias = -14f))
-            add(spec("ball_side_bend", Space(listOf(key(-18f), key(28f)), pitch = 14f, at = Pt(50f, 63f), mat = Pt(42f, 14f), hold = Hold.LEFT, gear = { gym }), Prop.PLATE))
+            add(spec("side_plank", floor(listOf(key(14f), key(14f)), loop = false, yaw = 0f)))
         }
     }
 
@@ -188,19 +189,23 @@ internal object SpaceMotions {
             add(spec("russian_twist", twist, Prop.BALL, 2600))
             add(spec("plate_twist", twist, Prop.PLATE, 2600))
         }
-        // Rumpfrotation sitzend: Schultern und Arme drehen mit den Polstern um die Achse über dem Kopf, das Becken bleibt.
+        // Rumpfrotation sitzend (Gym80 3024): Becken und Beine sind zwischen Polstern fixiert, die Arme liegen um die Seitenpolster, die mit dem Oberkörper drehen.
         run {
             fun key(deg: Float) = Trunk(v(0, 17), Y, Z, Z.turn(Y, deg)).run {
-                stance(Reach(at(9f, 7f, 1f), r + DOWN * 0.3f), Reach(at(-9f, 7f, 1f), r * -1f + DOWN * 0.3f), leg(1, v(1, -0.02f, 0.2f), DOWN), leg(-1, v(1, -0.02f, -0.2f), DOWN))
+                stance(Reach(at(7.5f, 7.5f, -4f), r + front * -0.2f), Reach(at(-7.5f, 7.5f, -4f), r * -1f + front * -0.2f), leg(1, v(1, -0.02f, 0.2f), DOWN), leg(-1, v(1, -0.02f, -0.2f), DOWN))
             }
             val machine = { b: Body3 ->
-                val top = v(0, 57); val cross = b.chest + b.front * 7f
-                listOf(
-                    bar(v(-5, 13), v(6, 13), 3.6f, bias = -5f), bar(v(0, 12), v(0, 0), 2.4f, bias = -5f), bar(v(-13, 0), v(-13, 57), 2.6f, bias = -5f), bar(v(-13, 57), top, 2.6f), bar(v(-13, 0.6f), v(6, 0.6f), 2.2f, bias = -5f),
-                    bar(top, top + b.front * 9f, 2.2f, true), bar(top + b.front * 9f, b.chest + b.front * 9f, 2.2f, true),
-                    bar(cross - b.right * 9f, cross + b.right * 9f, 2f, true),
-                    bar(b.chest + b.right * 9f + b.front * 7f + Y * 4f, b.chest + b.right * 9f + b.front * 7f - Y * 5f, 3.2f, true), bar(b.chest - b.right * 9f + b.front * 7f + Y * 4f, b.chest - b.right * 9f + b.front * 7f - Y * 5f, 3.2f, true),
+                val back = b.chest - b.front * 6.5f - Y * 3f
+                val seat = listOf(
+                    bar(v(-5, 13), v(6, 13), 3.6f, bias = -5f), bar(v(0, 12), v(0, 0), 2.4f, bias = -5f), bar(v(-12, 0.6f), v(14, 0.6f), 2.2f, bias = -5f), bar(v(-10, 0), v(-10, 47), 2.8f, bias = -5f),
+                    bar(v(13, 18), v(13, 11), 4.6f), bar(v(13, 11), v(13, 0), 1.8f, bias = -5f),
                 )
+                seat + listOf(1f, -1f).map { bar(v(-1, 15, 8.4f * it), v(-1, 22, 8.4f * it), 3.6f) } +
+                    bar(v(-10, 47), back, 2.4f, true) + bar(back - b.right * 11f, back + b.right * 11f, 2.2f, true) +
+                    listOf(1f, -1f).flatMap {
+                        val pad = b.chest + b.right * (11f * it) + b.front * 2.5f - Y * 3f
+                        listOf(bar(back + b.right * (11f * it), pad, 2f, true), bar(pad + Y * 5f, pad - Y * 5f, 4f, true))
+                    }
             }
             add(spec("rotary", Space(listOf(key(-48f), key(0f), key(48f)), yaw = -38f, pitch = 12f, at = Pt(54f, 66f), gear = machine), stackX = 29f))
         }
@@ -251,21 +256,9 @@ internal object SpaceMotions {
             }
             add(spec("judo_flip", Space(listOf(key(35f, v(0.08f, 1), 0f), key(-50f, v(-0.45f, 0.75f, 0.6f), 4f)), pitch = 12f, at = Pt(48f, 68f), gear = cable(53f)), stackX = 91f))
         }
-        // Russian Twist am Kabel: mit dem oberen Rücken auf dem Gymnastikball, gestreckte Arme, der Oberkörper dreht.
-        run {
-            fun key(deg: Float) = Trunk(v(6, 20), v(-1, 0.04f), Z, Z.turn(X * -1f, deg)).run {
-                val c = chest + front * 20.5f
-                stance(Reach(c + r, r), Reach(c - r, r * -1f), leg(1, v(1, 0.02f, 0.2f), v(0.12f, -1)), leg(-1, v(1, 0.02f, -0.2f), v(0.12f, -1)))
-            }
-            val pulley = v(-6, 26, -37)
-            add(
-                spec(
-                    "cable_russian_twist",
-                    Space(listOf(key(-50f), key(0f), key(50f)), yaw = -58f, pitch = 16f, at = Pt(42f, 62f), gear = { b -> listOf(ball(v(-12, 9), 9.5f, bias = -12f), bar(pulley, b.hands, 0.9f, true), ball(pulley, 1.7f), ball(b.hands, 1.9f, true, 2f)) }),
-                    stackX = 79f,
-                ),
-            )
-        }
+        // Russian Twist am Kabel: im Stand, die gestreckten Arme bleiben auf Brusthöhe, nur der Oberkörper dreht.
+        fun level(turn: Float) = turning(turn, Y, v(sin(rad(turn)) * 21f, 46, cos(rad(turn)) * 21f))
+        add(spec("cable_russian_twist", Space(listOf(level(55f), level(0f), level(-55f)), pitch = 10f, at = Pt(48f, 68f), gear = cable(46f)), stackX = 91f))
     }
 
     private fun standing(): List<MotionSpec> = buildList {
@@ -285,18 +278,18 @@ internal object SpaceMotions {
                 val (l1, l2) = feet(12f)
                 return facing(turn, spine = spine, hip = v(0, 27)).stance(Reach(hands + v(-5, 0, 1)), Reach(hands + v(5, 0, -1)), l1, l2)
             }
-            val down = key(v(15, 25, 7), 50f, v(0.25f, 1, 0.3f)); val up = key(v(-16, 69, 6), -45f, v(-0.05f, 1))
-            add(spec("spell_caster", Space(listOf(down, up, down.mirrored(X), up.mirrored(X)), pitch = 8f, at = Pt(50f, 69f), scale = 0.94f, loop = true, hold = Hold.EACH), Prop.DUMBBELL, 5200))
+            val down = key(v(15, 25, 7), 50f, v(0.25f, 1, 0.3f)); val mid = key(v(0, 46, 20), 0f, v(0.06f, 1, 0.12f)); val up = key(v(-16, 69, 6), -45f, v(-0.05f, 1))
+            add(spec("spell_caster", Space(listOf(down, mid, up, down.mirrored(X), mid.mirrored(X), up.mirrored(X)), pitch = 8f, at = Pt(50f, 69f), scale = 0.94f, loop = true, flow = true, hold = Hold.EACH), Prop.DUMBBELL, 5200))
         }
-        // Kettlebell-Achter: zwischen den Beinen durch, hinter dem Bein die Hand wechseln und außen herum wieder nach vorn.
+        // Achterschwung: von unten zwischen den Beinen nach vorn oben schwingen, oben wechselt die Hand.
         run {
-            fun key(load: P3, free: P3): Stance {
-                val (l1, l2) = Reach(v(-13, 1.5f)) to Reach(v(13, 1.5f))
-                val s = v(load.x * 0.012f, 0.62f, 0.8f)
-                return Trunk(v(-load.x * 0.1f, 22, -7), s, X * -1f, (X * -1f).turn(Y, load.x * 1.4f)).stance(Reach(load), Reach(free), l1, l2, load)
-            }
-            val half = listOf(key(v(-1, 13, 3), v(3, 13, 5)), key(v(-9, 13, -6), v(9, 20, 6)), key(v(-20, 15, 2), v(11, 21, 4)), key(v(-11, 14, 13), v(6, 15, -4)))
-            add(spec("kb_between_legs", Space(half + half.map { it.mirrored(X) }, yaw = -22f, pitch = 16f, at = Pt(50f, 64f), loop = true, flow = true, hold = Hold.LOAD), Prop.KETTLEBELL, 3600))
+            fun key(load: P3, free: P3?, hip: P3, spine: P3) =
+                Trunk(hip, spine, X * -1f).stance(Reach(load + X * -1f), Reach(free ?: (load + X)), Reach(v(-12, 1.5f), v(-0.5f, 0.2f, 1)), Reach(v(12, 1.5f), v(0.5f, 0.2f, 1)), load)
+            val back = key(v(-1, 18, -3), v(14, 27, 2), v(0, 24, -8), v(0, 0.55f, 0.83f))
+            val low = key(v(-1, 17, 7), v(13, 27, 10), v(0, 24.5f, -6), v(0, 0.66f, 0.75f))
+            val top = key(v(0, 47, 21), null, v(0, 29.3f, 0), Y)
+            val half = listOf(back, low, top, low.mirrored(X))
+            add(spec("kb_between_legs", Space(half + half.map { it.mirrored(X) }, yaw = 52f, pitch = 10f, at = Pt(44f, 66f), loop = true, flow = true, hold = Hold.LOAD), Prop.KETTLEBELL, 4400))
         }
         // Seitbeugen im Stand: das Gewicht zieht eine Seite nach unten, die andere Hand liegt am Kopf.
         run {
@@ -304,6 +297,12 @@ internal object SpaceMotions {
                 val (l1, l2) = feet(7f)
                 return Trunk(v(-tilt * 0.06f, 29.5f), v(sin(rad(tilt)), cos(rad(tilt))), X * -1f).run { stance(atHead(1, 0.1f), Reach(shoulderOf(-1) + v(1.5f, -21.7f)), l1, l2) }
             }
+            // Mit Gewichtsball: beide Hände halten ihn über dem Kopf, abwechselnd zu beiden Seiten.
+            fun overhead(tilt: Float): Stance {
+                val (l1, l2) = feet(8f)
+                return Trunk(v(-tilt * 0.06f, 29.3f), v(sin(rad(tilt)), cos(rad(tilt))), X * -1f).run { stance(Reach(at(4f, 1f, 18f), r), Reach(at(-4f, 1f, 18f), r * -1f), l1, l2) }
+            }
+            add(spec("ball_side_bend", Space(listOf(overhead(30f), overhead(0f), overhead(-30f), overhead(0f)), pitch = 4f, scale = 0.86f, loop = true, flow = true, hold = Hold.BOTH), Prop.BALL, 4200))
             add(spec("side_bend_standing", Space(listOf(key(-6f), key(38f)), pitch = 4f, hold = Hold.LEFT), Prop.DUMBBELL))
         }
         // Monster Walk: Band um die Beine, breit und in leichter Hocke Schritt für Schritt.

@@ -82,7 +82,9 @@ class Space internal constructor(
     /** Kopf und Schultern liegen fest auf (Bank), auch wenn sich der Rumpf hebt. */
     internal val headAt: P3? = null,
     internal val gear: (Body3) -> List<Solid> = { emptyList() },
-)
+) {
+    internal val path: List<List<P3>> by lazy { keys.map { SpaceEngine.withLocalPoles(it.points()) } }
+}
 
 internal object SpaceEngine {
     private const val HALF_SHOULDER = 7.5f
@@ -106,8 +108,31 @@ internal object SpaceEngine {
         b[i] + (c[i] - a[i] + (a[i] * 2f - b[i] * 5f + c[i] * 4f - d[i] + (b[i] * 3f - c[i] * 3f + d[i] - a[i]) * u) * u) * (0.5f * u)
     }
 
+    /** Achsen des Rumpfs: rechts, vorn, oben. */
+    private fun axes(u: P3, right: P3): List<P3> { val r = (right - u * right.dot(u)).unit(); return listOf(r, u.cross(r), u) }
+
+    /**
+     * Ersetzt die Richtungen von Ellbogen und Knien durch ihren Anteil quer zu Arm und Bein, ausgedrückt in den Achsen von Schultern und
+     * Becken. So drehen sie zwischen zwei Haltungen mit dem Rumpf mit, und kein Gelenk klappt unterwegs um.
+     */
+    fun withLocalPoles(p: List<P3>): List<P3> {
+        val u = p[1]; val curl = p[12].x
+        val chest = p[0] + u * sqrt((MotionEngine.TORSO_LEN * MotionEngine.TORSO_LEN - 4f * curl * curl).coerceAtLeast(1f))
+        val top = axes(u, p[3]); val low = axes(u, p[2])
+        fun local(root: P3, target: P3, pole: P3, a: List<P3>): P3 {
+            val n = (target - root).unit()
+            val side = (pole - n * pole.dot(n)).let { if (it.len() < 0.01f) pole else it.unit() }
+            return P3(side.dot(a[0]), side.dot(a[1]), side.dot(a[2]))
+        }
+        val s = top[0] * HALF_SHOULDER; val h = p[2] * HALF_HIP
+        return p.toMutableList().also {
+            it[8] = local(chest + s, p[4], p[8], top); it[9] = local(chest - s, p[5], p[9], top)
+            it[10] = local(p[0] + h, p[6], p[10], low); it[11] = local(p[0] - h, p[7], p[11], low)
+        }
+    }
+
     fun body(space: Space, t: Float): Body3 {
-        val k = space.keys.map { it.points() }
+        val k = space.path
         val n = k.size
         val s = if (space.loop) {
             val x = (t - floor(t)) * n
@@ -133,10 +158,13 @@ internal object SpaceEngine {
         val neck = (chest - mid).unit()
         val hr = hip + rHip * HALF_HIP; val hl = hip - rHip * HALF_HIP
         val sr = chest + rSh * HALF_SHOULDER; val sl = chest - rSh * HALF_SHOULDER
-        val (er, handR) = ik(sr, s[4], s[8], MotionEngine.UPPER_ARM, MotionEngine.FOREARM)
-        val (el, handL) = ik(sl, s[5], s[9], MotionEngine.UPPER_ARM, MotionEngine.FOREARM)
-        val (kr, fr) = ik(hr, s[6], s[10], MotionEngine.THIGH, MotionEngine.SHIN)
-        val (kl, fl) = ik(hl, s[7], s[11], MotionEngine.THIGH, MotionEngine.SHIN)
+        fun world(p: P3, a: List<P3>) = a[0] * p.x + a[1] * p.y + a[2] * p.z
+        val top = axes(u, s[3]); val low = axes(u, s[2])
+        val kneeR = world(s[10], low); val kneeL = world(s[11], low)
+        val (er, handR) = ik(sr, s[4], world(s[8], top), MotionEngine.UPPER_ARM, MotionEngine.FOREARM)
+        val (el, handL) = ik(sl, s[5], world(s[9], top), MotionEngine.UPPER_ARM, MotionEngine.FOREARM)
+        val (kr, fr) = ik(hr, s[6], kneeR, MotionEngine.THIGH, MotionEngine.SHIN)
+        val (kl, fl) = ik(hl, s[7], kneeL, MotionEngine.THIGH, MotionEngine.SHIN)
         fun toe(hipJoint: P3, knee: P3, foot: P3, pole: P3): P3 {
             val shin = (foot - knee).unit()
             if (space.pointed) return foot + shin * MotionEngine.FOOT_LEN
@@ -145,7 +173,7 @@ internal object SpaceEngine {
         }
         return Body3(
             hip, hr, hl, mid, chest, sr, sl, space.headAt ?: (chest + neck * 7.2f + front * (curl * 0.25f)), er, el, handR, handL, kr, kl, fr, fl,
-            toe(hr, kr, fr, s[10]), toe(hl, kl, fl, s[11]), s[13], belly, front, u,
+            toe(hr, kr, fr, kneeR), toe(hl, kl, fl, kneeL), s[13], belly, front, u,
         )
     }
 

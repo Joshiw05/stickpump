@@ -524,7 +524,7 @@
    "Ab_Crunch_Machine/1.webp"
   ],
   "demoRef": "Ab_Crunch_Machine",
-  "pattern": "gym_crunch"
+  "pattern": "crunch"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2602-rotary-torso",
@@ -575,7 +575,7 @@
    "Ab_Crunch_Machine/1.webp"
   ],
   "demoRef": "Ab_Crunch_Machine",
-  "pattern": "gym_crunch"
+  "pattern": "crunch"
  },
  {
   "id": "hammer-strength-mts-select-mts-iso-lateral-biceps-curl",
@@ -2081,7 +2081,7 @@
    "Ab_Crunch_Machine/1.webp"
   ],
   "demoRef": "Ab_Crunch_Machine",
-  "pattern": "gym_crunch"
+  "pattern": "crunch"
  },
  {
   "id": "gym80-sygnum-3010-biceps-machine",
@@ -3730,7 +3730,7 @@
    "Ab_Crunch_Machine/1.webp"
   ],
   "demoRef": "Ab_Crunch_Machine",
-  "pattern": "crunch"
+  "pattern": "gym_crunch"
  },
  {
   "id": "gym80-sygnum-5012-combo-back-extension",

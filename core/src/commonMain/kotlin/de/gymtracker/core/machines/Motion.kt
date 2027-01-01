@@ -840,7 +840,7 @@ object MotionEngine {
         }
         if (spec.space == null) drawProp(out, spec, pose, p)
         if (spec.prone == null && spec.space == null) drawHandle(out, spec, pose)
-        if (!noFloor) shadow(out, spec.floorY)?.let { out.add(1, it) }
+        if (!noFloor) shadow(out, spec.floorY, fade = spec.space != null)?.let { out.add(1, it) }
         if (!spec.highlight) for (i in out.indices) if (out[i].role == DrawRole.BODY_FOCUS) out[i] = when (val it = out[i]) {
             is DrawItem.Seg -> it.copy(role = DrawRole.BODY)
             is DrawItem.Dot -> it.copy(role = DrawRole.BODY)
@@ -850,7 +850,7 @@ object MotionEngine {
     }
 
     /** Bodenschatten unter der Figur: Breite folgt der Körperspanne, nur wenn die Figur nah am Boden ist. */
-    private fun shadow(items: List<DrawItem>, floor: Float): DrawItem.Oval? {
+    private fun shadow(items: List<DrawItem>, floor: Float, fade: Boolean): DrawItem.Oval? {
         var minX = Float.MAX_VALUE
         var maxX = -Float.MAX_VALUE
         var maxY = -Float.MAX_VALUE
@@ -867,8 +867,10 @@ object MotionEngine {
             }
         }
         if (minX > maxX || maxY < floor - 14f) return null
-        val rx = ((maxX - minX) / 2f + 3f).coerceIn(6f, 30f)
-        return DrawItem.Oval((minX + maxX) / 2f, floor + 1.2f, rx, 1.9f, DrawRole.SHADOW)
+        // Hebt sich die Figur vom Boden, schrumpft der Schatten weg, statt plötzlich zu verschwinden.
+        val near = if (fade) ((maxY - floor + 14f) / 6f).coerceAtMost(1f) else 1f
+        val rx = ((maxX - minX) / 2f + 3f).coerceIn(6f, 30f) * near
+        return DrawItem.Oval((minX + maxX) / 2f, floor + 1.2f, rx, 1.9f * near, DrawRole.SHADOW)
     }
 
     private const val BIG_TOP = 3f
@@ -1048,7 +1050,16 @@ object MotionEngine {
         if (spec.view == MotionView.SIDE) {
             val h = pose.hand
             when (spec.handle) {
-                GripHandle.ROPE -> { seg(h.x, h.y, h.x + 0.6f, h.y + 4f, 1.4f); dot(h.x + 0.6f, h.y + 4f, 1.7f) }
+                // Zug von oben neben dem Kopf: das Seil läuft vom Karabiner zu den Händen, die Enden stehen darunter hervor.
+                GripHandle.ROPE -> if (spec.focus == Focus.TORSO && spec.cableAnchor != null) {
+                    val d = Pt(spec.cableAnchor.x - h.x, spec.cableAnchor.y - h.y).let { val n = sqrt(it.x * it.x + it.y * it.y); Pt(it.x / n, it.y / n) }
+                    val hook = Pt(h.x + d.x * 10f, h.y + d.y * 10f)
+                    for (k in listOf(-1.5f, 1.5f)) {
+                        val end = Pt(h.x - d.y * k - d.x * 4f, h.y + d.x * k - d.y * 4f)
+                        seg(hook.x, hook.y, h.x - d.y * k, h.y + d.x * k, 1.5f); seg(h.x - d.y * k, h.y + d.x * k, end.x, end.y, 1.5f); dot(end.x, end.y, 1.8f)
+                    }
+                    dot(hook.x, hook.y, 1.5f)
+                } else { seg(h.x, h.y, h.x + 0.6f, h.y + 4f, 1.4f); dot(h.x + 0.6f, h.y + 4f, 1.7f) }
                 GripHandle.V_BAR -> { seg(h.x - 2f, h.y + 2.6f, h.x + 1f, h.y - 1.6f, 1.6f); seg(h.x + 1f, h.y - 1.6f, h.x + 3f, h.y + 2.6f, 1.6f) }
                 GripHandle.SINGLE -> { seg(h.x - 2.4f, h.y + 1f, h.x + 2.4f, h.y + 1f, 1.8f); seg(h.x - 2.4f, h.y + 1f, h.x, h.y - 3f, 0.9f); seg(h.x + 2.4f, h.y + 1f, h.x, h.y - 3f, 0.9f) }
                 GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR -> dot(h.x, h.y, 2.1f)

@@ -113,14 +113,6 @@ internal object FreeMotions {
             "leg_raise", p(52, 64.5f), 180f, p(51, 66.5f), p(51, 66.5f), elbowDir = -1, footA = p(81, 66), footB = p(56, 36), kneeDir = 1, focus = Focus.TORSO,
             shapes = listOf(pad(18, 68.2f, 84, 68.2f, 1.6)),
         )
-        l += spec(
-            "floor_crunch", p(52, 64.5f), 180f, p(27, 60), p(38, 46), footA = p(67, 67), torsoB = 225f, focus = Focus.TORSO,
-            shapes = listOf(pad(18, 68.2f, 84, 68.2f, 1.6)),
-        )
-        // Mit Zusatzgewicht: eine Scheibe vor der Brust.
-        l += l.last().copy(
-            id = "floor_crunch_plate", handA = p(37, 56.5f), handB = p(46.5f, 47), prop = Prop.PLATE,
-        )
         // --- Brust/Schulter/Trizeps ---
         // Bankdrücken: Stange startet über der unteren Brust (Ellbogen Richtung Hüfte, unter Brusthöhe), endet senkrecht über der Schulter.
         l += spec("bench", p(60, 47), 180f, p(45, 37.5f), p(38.5f, 25), footA = p(71, 67), elbowDir = BENCH_ELBOW, shapes = bench, bench = BenchType.FLAT)

@@ -127,7 +127,7 @@ internal object Gym80Motions {
         val up = trunkShoulder(-98f)
         val curled = trunkShoulder(-62f)
         val crunch = MotionSpec(
-            id = "gym_crunch", focus = Focus.TORSO, hip = crunchHip, torso = -98f, torsoB = -62f, torsoWorks = true,
+            id = "crunch", focus = Focus.TORSO, hip = crunchHip, torso = -98f, torsoB = -62f, torsoWorks = true,
             handA = p(up.x + 9, up.y - 11), handMid = trunkShoulder(-80f).let { p(it.x + 12, it.y - 7.7) }, handB = p(curled.x + 13.7, curled.y - 3.6),
             footA = p(65, 66), footB = p(70, 56), stackX = 22f, curlPad = true,
             stackRope = p(crunchHip.x - 6, crunchHip.y + 5),

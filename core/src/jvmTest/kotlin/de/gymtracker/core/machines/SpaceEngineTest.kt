@@ -26,8 +26,17 @@ class SpaceEngineTest {
         }
     }
 
+    /** Bei 60 Bildern je Sekunde klappt kein Ellbogen und kein Knie zwischen zwei Haltungen um. */
+    @Test fun jointsNeverJump() {
+        for (spec in spaces) {
+            val n = (spec.tempo.millis / 16.7f).toInt()
+            fun joints(i: Int) = SpaceEngine.body(spec.space!!, MotionEngine.progress(spec, i % n / n.toFloat())).let { listOf(it.head, it.elbowR, it.elbowL, it.handR, it.handL, it.kneeR, it.kneeL, it.footR, it.footL) }
+            for (i in 0 until n) for ((a, b) in joints(i).zip(joints(i + 1))) assertTrue((a - b).len() < 5f, "${spec.id}: Sprung um ${(a - b).len()} bei Bild $i")
+        }
+    }
+
     @Test fun elbowMeetsTheOppositeKnee() {
-        val b = SpaceEngine.body(MotionLibrary.all.getValue("elbow_to_knee").space!!, 1f)
+        val b = SpaceEngine.body(MotionLibrary.all.getValue("elbow_to_knee").space!!, 0.24f)
         assertTrue((b.elbowR - b.kneeL).len() < 2f, "Abstand ${(b.elbowR - b.kneeL).len()}")
     }
 
@@ -40,7 +49,7 @@ class SpaceEngineTest {
     }
 
     @Test fun removedMachineMotionsPointToTheirReplacement() {
-        for ((old, new) in listOf("hoist_outer_thigh" to "gym_abductor", "hoist_inner_thigh" to "gym_adductor", "crunch_dual" to "gym_crunch", "hoist_abdominals" to "gym_crunch", "gym_twister" to "rotary"))
+        for ((old, new) in listOf("hoist_outer_thigh" to "gym_abductor", "hoist_inner_thigh" to "gym_adductor", "crunch_dual" to "crunch", "hoist_abdominals" to "crunch", "gym_twister" to "rotary"))
             assertEquals(new, MotionLibrary.forPattern(old)?.id)
     }
 }
