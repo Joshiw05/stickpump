@@ -1339,3 +1339,5 @@ Offen:
 - Uhr: Abschluss in zwei Schritten wie am Handy (Floribär mit Überblick, dann Spindnummer). Die Zeichnung liegt in `FloribaerArt.kt` ohne MaterialTheme, `:wear` baut nur diese Datei aus `:shared` mit.
 - Animationsprüfung, zweite Runde: Liegestütze nutzen durchgehend `Prone` (nur `pushup_ball` bleibt Seitenansicht), `GripMotions.decline` zeigt Negativ-Bankdrücken vom Kopfende auf der Bank von `fly_decline`, hinterer Kabelturm näher an der Bank (`BEHIND_SHIFT`), `fly_decline` im Neutralgriff.
 - Übungsdatenbank 671 auf 668: `Leg-Over_Floor_Press`, `Push_Up_to_Side_Plank` und `Incline_Push-Up_Reverse_Grip` entfernt, erhöhte Liegestütze haben nur noch die Griffweite.
+- `WeekdayStore` speichert je Tag mehrere Wochentage (mit Komma, alte Werte bleiben lesbar). Hat ein Tag mehr als einen, wählt `WeekdaySchedule.nextSlot` nach Kalender, und die Planwoche wechselt mit der Kalenderwoche; sonst gilt die bisherige Logik. Die Zuordnung gilt weiter für alle Wochen eines Plans.
+- `lastOrderOfDay` zählt gleichnamige Tage desselben Plans als denselben Tag.

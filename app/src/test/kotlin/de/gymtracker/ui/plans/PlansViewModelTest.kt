@@ -52,6 +52,19 @@ class PlansViewModelTest {
     }
 
     @Test
+    fun deletingADayKeepsTheWeekdaysOfTheOthers() = runTest {
+        val id = repo.createProgram("P", ProgramGoal.STRENGTH, Clock.System.now())
+        val week = repo.getFull(id)!!.weeks.single().week.id
+        repo.addDay(week, "B"); repo.addDay(week, "C")
+        val store = de.gymtracker.data.settings.WeekdayStore(ApplicationProvider.getApplicationContext<android.content.Context>())
+        val vm = ProgramBuilderViewModel(SavedStateHandle(mapOf("id" to id)), repo, store).also(viewModels::add)
+        val (tue, fri, sun) = listOf(kotlinx.datetime.DayOfWeek.TUESDAY, kotlinx.datetime.DayOfWeek.FRIDAY, kotlinx.datetime.DayOfWeek.SUNDAY)
+        vm.setWeekdays(0, setOf(tue, fri)); vm.setWeekdays(2, setOf(sun))
+        vm.deleteDay(repo.getFull(id)!!.weeks.single().days.sortedBy { it.day.dayIndex }[1].day).join()
+        assertEquals(mapOf(0 to setOf(tue, fri), 1 to setOf(sun)), store.overrides(id))
+    }
+
+    @Test
     fun builderAddsPickedExerciseToPendingDayAndManagesWeeks() = runTest {
         val id = repo.createProgram("P", ProgramGoal.STRENGTH, Clock.System.now())
         val ex = db.exerciseDao().insert(ExerciseEntity(name = "Kreuzheben", equipment = Equipment.BARBELL, mechanic = Mechanic.COMPOUND))

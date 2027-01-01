@@ -16,6 +16,9 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - Die Ausführung „Steile Schrägbank“ bei der Brustpresse schräg ist entfernt.
 - Negativ-Bankdrücken zeigt mit gewähltem Griff jetzt die Negativbank vom Kopfende statt einer flachen Bank. Fliegende negativ sind im Neutralgriff gezeichnet.
 - Liegestütze haben einen einheitlichen Stil: Alle Ausführungen mit Körpergewicht sind schräg von oben zu sehen.
+- Plan: Ein Trainingstag kann jetzt mehrere Wochentage haben, zum Beispiel Brust am Dienstag und Freitag. Du stellst das im Plan über das Menü am Trainingstag unter „Wochentage festlegen“ ein.
+- „Reihenfolge letztes Mal“ gilt jetzt für alle gleichnamigen Tage eines Plans, auch über mehrere Wochen.
+- Erholung: Die Muskeln sind nach verbleibender Zeit sortiert, die längste steht oben.
 - Entfernt: Floor Press mit überkreuztem Bein, Liegestütz zum seitlichen Unterarmstütz und der Untergriff bei erhöhten Liegestützen.
 
 ## 6.2.5 Beta (2027-01-01)

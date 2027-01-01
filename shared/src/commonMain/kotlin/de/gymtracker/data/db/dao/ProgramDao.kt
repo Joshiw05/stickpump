@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import de.gymtracker.data.db.entity.WorkoutSessionEntity
 import de.gymtracker.data.db.entity.PlannedExerciseEntity
 import de.gymtracker.data.db.entity.PlannedExerciseWithSets
 import de.gymtracker.data.db.entity.PlannedSetEntity
@@ -60,17 +61,17 @@ interface ProgramDao {
     @Query("SELECT COALESCE(MAX(dayIndex), -1) FROM program_day WHERE weekId = :weekId") suspend fun maxDayIndex(weekId: Long): Int
     @Query("SELECT COALESCE(MAX(position), -1) FROM planned_exercise WHERE dayId = :dayId") suspend fun maxExercisePosition(dayId: Long): Int
 
-    /** Zuletzt absolvierter Plantag eines Plans (nur beendete Sessions). */
+    /** Zuletzt beendetes Training eines Plans. */
     @Query(
         """
-        SELECT s.programDayId FROM workout_session s
+        SELECT s.* FROM workout_session s
         JOIN program_day d ON d.id = s.programDayId
         JOIN program_week w ON w.id = d.weekId
         WHERE w.programId = :programId AND s.endedAt IS NOT NULL
         ORDER BY s.startedAt DESC LIMIT 1
         """,
     )
-    suspend fun lastDoneDayId(programId: Long): Long?
+    suspend fun lastDone(programId: Long): WorkoutSessionEntity?
 
     @Query("DELETE FROM program WHERE id = :id")
     suspend fun deleteProgram(id: Long)

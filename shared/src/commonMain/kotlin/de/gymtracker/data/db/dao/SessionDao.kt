@@ -53,11 +53,17 @@ interface SessionDao {
     @Query("SELECT * FROM logged_set WHERE sessionExerciseId = :sessionExerciseId ORDER BY position DESC LIMIT 1")
     suspend fun lastSetOf(sessionExerciseId: Long): LoggedSetEntity?
 
-    /** Übungsnamen des letzten beendeten Trainings desselben Plantags, in der Reihenfolge von damals. */
+    /**
+     * Übungsnamen des letzten beendeten Trainings desselben Plantags, in der Reihenfolge von damals. Gleichnamige Tage
+     * desselben Plans (zweimal "Brust" pro Woche, Kopien in anderen Wochen) zählen als derselbe Tag.
+     */
     @Query(
         "SELECT e.name FROM session_exercise se JOIN exercise e ON e.id = se.exerciseId WHERE se.sessionId = (" +
-            "SELECT id FROM workout_session WHERE programDayId = :programDayId AND id != :sessionId AND endedAt IS NOT NULL " +
-            "ORDER BY startedAt DESC LIMIT 1) ORDER BY se.position",
+            "SELECT s.id FROM workout_session s LEFT JOIN program_day d ON d.id = s.programDayId LEFT JOIN program_week w ON w.id = d.weekId " +
+            "WHERE s.id != :sessionId AND s.endedAt IS NOT NULL AND (s.programDayId = :programDayId OR (s.name != '' " +
+            "AND s.name = (SELECT name FROM workout_session WHERE id = :sessionId) " +
+            "AND w.programId = (SELECT w2.programId FROM program_day d2 JOIN program_week w2 ON w2.id = d2.weekId WHERE d2.id = :programDayId))) " +
+            "ORDER BY s.startedAt DESC LIMIT 1) ORDER BY se.position",
     )
     suspend fun lastOrderOfDay(programDayId: Long, sessionId: Long): List<String>
 

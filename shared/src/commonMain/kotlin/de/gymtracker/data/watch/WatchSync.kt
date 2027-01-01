@@ -132,14 +132,14 @@ class WatchSync(
 
     /** Ohne laufendes Training: Tage der aktuellen Planwoche und das zuletzt beendete Training. */
     private suspend fun idle(): WatchState {
-        val next = programs.nextDay(today().dayOfWeek, weekdays::overrides)
+        val next = programs.nextDay(today(), weekdays::overrides)
         return WatchState(
             days = next?.weekDays.orEmpty().map { (dayId, name) ->
                 val suggested = dayId == next?.dayId
                 WatchDay(
                     dayId = dayId,
                     name = name,
-                    label = if (suggested && next?.scheduledToday == true) tr("Heute", "Today") else next?.weekdays?.get(dayId)?.let(WeekdaySchedule::longLabel).orEmpty(),
+                    label = if (suggested && next?.scheduledToday == true) tr("Heute", "Today") else next?.weekdays?.get(dayId)?.let(WeekdaySchedule::label).orEmpty(),
                     suggested = suggested,
                     // Die Nummern bleiben die des ganzen Tages, auch wenn eine ältere Uhr kein Cardio kennt, siehe findExercise.
                     exercises = workouts.previewDay(dayId).mapIndexedNotNull { e, p ->

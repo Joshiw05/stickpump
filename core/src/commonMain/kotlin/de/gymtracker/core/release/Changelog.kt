@@ -39,6 +39,9 @@ object Changelog {
             tr("Die Ausführung „Steile Schrägbank“ bei der Brustpresse schräg ist entfernt.", "The “Steep incline” version of the incline chest press has been removed."),
             tr("Negativ-Bankdrücken zeigt mit gewähltem Griff jetzt die Negativbank vom Kopfende statt einer flachen Bank. Fliegende negativ sind im Neutralgriff gezeichnet.", "Decline bench press with a chosen grip now shows the decline bench from the head end instead of a flat bench. Decline flyes are drawn with a neutral grip."),
             tr("Liegestütze haben einen einheitlichen Stil: Alle Ausführungen mit Körpergewicht sind schräg von oben zu sehen.", "Push-ups share one style: all bodyweight versions are shown at an angle from above."),
+            tr("Plan: Ein Trainingstag kann jetzt mehrere Wochentage haben, zum Beispiel Brust am Dienstag und Freitag. Du stellst das im Plan über das Menü am Trainingstag unter „Wochentage festlegen“ ein.", "Plan: a training day can now have several weekdays, for example chest on Tuesday and Friday. Set it in the plan via the training day's menu under “Set weekdays”."),
+            tr("„Reihenfolge letztes Mal“ gilt jetzt für alle gleichnamigen Tage eines Plans, auch über mehrere Wochen.", "“Order last time” now applies to all days of a plan with the same name, across weeks too."),
+            tr("Erholung: Die Muskeln sind nach verbleibender Zeit sortiert, die längste steht oben.", "Recovery: muscles are sorted by remaining time, longest first."),
             tr("Entfernt: Floor Press mit überkreuztem Bein, Liegestütz zum seitlichen Unterarmstütz und der Untergriff bei erhöhten Liegestützen.", "Removed: leg-over floor press, push-up to side plank, and the underhand grip for elevated push-ups."),
         )),
         ReleaseNote("6.2.5", listOf(
