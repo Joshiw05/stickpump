@@ -192,7 +192,7 @@ abstract class AppGraph {
         initializer { CustomFoodsViewModel(foods, foodShare, platform.appVersion) }
         initializer { de.gymtracker.ui.settings.SupportViewModel(support) }
         initializer { GymsViewModel(gyms) }
-        initializer { GymEditViewModel(createSavedStateHandle(), gyms) }
+        initializer { GymEditViewModel(createSavedStateHandle(), gyms, exercises, machines) }
 
         initializer { TrainingViewModel(workouts, programs, gyms, weekdays) }
         initializer { DashboardViewModel(profile, db.bodyMetricDao(), StepsRepository(healthGateway) { healthSettings.stepsGoal.value }, stats) }
@@ -206,7 +206,7 @@ abstract class AppGraph {
         initializer { CalendarViewModel(workouts) }
 
         initializer { ExercisesViewModel(exercises, gyms, machines, createSavedStateHandle()) }
-        initializer { ExerciseBrowserViewModel(exercises, machines) }
+        initializer { ExerciseBrowserViewModel(exercises, gyms, machines) }
         initializer { ExerciseDetailViewModel(createSavedStateHandle(), exercises, gyms, machines, workouts) }
         initializer { ExerciseEditViewModel(createSavedStateHandle(), exercises) }
 

@@ -183,4 +183,25 @@ class MigrationTest {
             db.close()
         }
     }
+
+    /** 12 -> 13: Geräte je Gym. Vorhandene Profile behalten alle Geräte. */
+    @Test
+    fun version12KeepsGymsWithAllMachines() {
+        OldSchema(12).create(file, exerciseName = "Kniebeuge")
+        android.database.sqlite.SQLiteDatabase.openDatabase(file.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE).use {
+            it.execSQL("INSERT INTO gym_profile (id, name, equipment, isDefault, barWeightKg, ezBarWeightKg, platesKg, dumbbellMinKg, dumbbellMaxKg, dumbbellStepKg, cableStepKg) VALUES (900, 'Alt', 'MACHINE', 0, 20, 10, '20.0', 2, 50, 2, 2.5)")
+        }
+        val db = Room.databaseBuilder(ctx, GymDatabase::class.java, "migration-test.db")
+            .addMigrations(*ALL_MIGRATIONS).allowMainThreadQueries().build()
+        try {
+            runBlocking {
+                val gym = db.gymProfileDao().get(900)!!.profile
+                assertEquals("Alt", gym.name)
+                assertEquals(null, gym.machines)
+            }
+            assertEquals(GymDatabase.VERSION, db.openHelper.readableDatabase.version)
+        } finally {
+            db.close()
+        }
+    }
 }

@@ -337,7 +337,7 @@ class ProgramRepository(
         val available = gym?.equipment ?: Equipment.entries.toSet()
         val candidates = exerciseDao.activeStrength()
             .filter {
-                de.gymtracker.core.machines.MotionResolver.fitsGym(
+                gym?.hasMachine(it.exercise) != false && de.gymtracker.core.machines.MotionResolver.fitsGym(
                     it.exercise.nameEn.ifBlank { it.exercise.name }, it.exercise.equipment, available, it.exercise.category, it.primary,
                 )
             }

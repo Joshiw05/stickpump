@@ -50,8 +50,11 @@ import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.ExerciseCategory
 import de.gymtracker.core.model.Muscle
 import de.gymtracker.data.repo.ExerciseRepository
+import de.gymtracker.data.repo.GymRepository
+import de.gymtracker.data.repo.hasMachine
 import de.gymtracker.ui.common.ExerciseDemo
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.StateFlow
@@ -81,13 +84,18 @@ internal val MUSCLE_PREVIEW: Map<Muscle, Pair<String, Equipment>> = mapOf(
     Muscle.CALVES to ("Standing Calf Raises" to Equipment.MACHINE),
 )
 
-class ExerciseBrowserViewModel(repo: ExerciseRepository, catalog: de.gymtracker.data.machines.MachineCatalog) : ViewModel() {
-    val cardioCount: StateFlow<Int> = repo.search("", emptySet(), null)
+class ExerciseBrowserViewModel(repo: ExerciseRepository, gyms: GymRepository, catalog: de.gymtracker.data.machines.MachineCatalog) : ViewModel() {
+    /** Ohne die Geräte, die das Standard-Gym nicht hat, wie in der Liste dahinter. */
+    private val available = repo.search("", emptySet(), null).combine(gyms.observeDefault()) { list, gym ->
+        if (gym == null) list else list.filter { gym.profile.hasMachine(it.exercise) }
+    }
+
+    val cardioCount: StateFlow<Int> = available
         .map { list -> list.filter { it.exercise.category == ExerciseCategory.CARDIO }.distinctBy { catalog.placeOf(it).typeKey }.size }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     /** Anzahl Übungstypen (inkl. eigener Kraftübungen) je primärem Muskel, wie in der Liste dahinter. */
-    val counts: StateFlow<Map<Muscle, Int>> = repo.search("", emptySet(), null)
+    val counts: StateFlow<Map<Muscle, Int>> = available
         .map { list ->
             list.filter { it.exercise.category == ExerciseCategory.STRENGTH || (it.exercise.isCustom && it.exercise.category != ExerciseCategory.CARDIO) }
                 .flatMap { e -> catalog.placeOf(e).typeKey.let { type -> e.primary.map { it to type } } }

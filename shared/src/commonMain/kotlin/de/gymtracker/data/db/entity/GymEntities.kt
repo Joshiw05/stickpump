@@ -26,6 +26,8 @@ data class GymProfileEntity(
     val dumbbellMaxKg: Double = 50.0,
     val dumbbellStepKg: Double = 2.0,
     val cableStepKg: Double = 2.5,
+    /** `externalId` der vorhandenen Geräte; null = alle (auch künftige). Siehe `hasMachine`. */
+    val machines: List<String>? = null,
 )
 
 /**

@@ -6,6 +6,12 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.3.0 Beta (2027-01-01)
+
+- Gym-Profil: Unter „Geräte“ wählst du aus, welche Geräte in deinem Gym stehen, sortiert nach Hersteller und mit Suche. Alle anderen sind im Übungsbrowser, im Plangenerator und beim Übungstausch ausgeblendet, solange dieses Gym ausgewählt ist.
+- Ohne Auswahl bleibt alles wie bisher. Selbst angelegte Übungen sind immer sichtbar, Pläne und Verlauf ändern sich nicht.
+- Hoist ROC-IT Plate-Loaded ist im Herstellerfilter nur noch eine Serie statt zwei.
+
 ## 6.2.6 Beta (2027-01-01)
 
 - Drei neue Hoist-Geräte mit Gewichtsscheiben: Hack Squat (RPL-5356), Rudern sitzend (RPL-5203A) und Schulterdrücken (RPL-5501A), je mit eigener Animation und Anleitung.

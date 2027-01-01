@@ -2,13 +2,16 @@ package de.gymtracker.data.repo
 
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.data.db.withTransaction
+import de.gymtracker.core.catalog.VariantId
 import de.gymtracker.core.gym.GymLoadSpec
 import de.gymtracker.core.gym.StackSpec
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.data.db.GymDatabase
+import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.GymProfileEntity
 import de.gymtracker.data.db.entity.GymProfileWithStacks
 import de.gymtracker.data.db.entity.MachineStackEntity
+import de.gymtracker.data.machines.MachineCatalog
 import kotlinx.coroutines.flow.Flow
 
 fun GymProfileEntity.loadSpec() = GymLoadSpec(
@@ -20,6 +23,13 @@ fun GymProfileEntity.loadSpec() = GymLoadSpec(
     dumbbellStepKg = dumbbellStepKg,
     cableStepKg = cableStepKg,
 )
+
+/** Steht das Gerät dieser Übung im Gym? Freie und selbst angelegte Übungen sowie neutrale Ausführungen ("pattern:") immer. */
+fun GymProfileEntity.hasMachine(e: ExerciseEntity): Boolean {
+    val chosen = machines ?: return true
+    val id = e.externalId?.let(VariantId::source)
+    return e.equipment != Equipment.MACHINE || e.isCustom || id == null || id in chosen || id.startsWith(MachineCatalog.PATTERN_PREFIX)
+}
 
 fun MachineStackEntity.spec() = StackSpec(minKg, maxKg, stepKg, addOnWeightsKg)
 
@@ -48,6 +58,15 @@ class GymRepository(
     }
 
     suspend fun update(profile: GymProfileEntity) = dao.update(profile)
+
+    /** Setzt oder entfernt den Haken bei [ids]; [all] sind alle wählbaren Geräte. Sind alle gewählt, gilt wieder "alle". */
+    suspend fun setMachines(id: Long, ids: Set<String>, available: Boolean, all: Set<String>) = db.withTransaction {
+        val profile = dao.get(id)?.profile ?: return@withTransaction
+        val now = profile.machines?.toSet() ?: all
+        val next = if (available) now + ids else now - ids
+        dao.update(profile.copy(machines = if (next.containsAll(all)) null else next.sorted()))
+    }
+
     suspend fun setDefault(id: Long) = dao.setDefault(id)
 
     /** Löscht ein Profil. Das letzte Profil bleibt erhalten (Rückgabe false). Wird das Standardprofil gelöscht, übernimmt ein anderes. */

@@ -62,6 +62,7 @@ object BackupFormat {
         9 to "8a1c6ce0db152d38069f6e3a6c922133",
         10 to "a7ad4d73e79967aad5e71f2ce7cc3fa1",
         11 to "315376c8b90c20c5227a8ea53247b7d4",
+        12 to "eabafc63591475d13d1095a57bbc5696",
     )
 
     /** Tabellen mit der Version, in der sie hinzukamen. In älteren Sicherungen dürfen sie fehlen. */

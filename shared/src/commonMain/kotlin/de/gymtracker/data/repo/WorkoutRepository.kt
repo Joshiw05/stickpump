@@ -513,16 +513,19 @@ class WorkoutRepository(
         targetId
     }
 
+    /** Gym der Session, sonst das Standard-Gym. */
+    suspend fun gymFor(gymProfileId: Long?): de.gymtracker.data.db.entity.GymProfileEntity? =
+        db.gymProfileDao().let { dao -> gymProfileId?.let { dao.get(it)?.profile } ?: dao.getDefault() }
+
     /** Ersatzübungen für den Tausch: gleicher Hauptmuskel, Equipment des Gyms der Session, ähnliche Bewegung zuerst. Für Cardio alle Cardioübungen. */
     suspend fun alternatives(sessionExerciseId: Long, limit: Int = 8): List<de.gymtracker.data.db.entity.ExerciseEntity> {
         val se = dao.getSessionExercise(sessionExerciseId) ?: return emptyList()
         if (isCardio(se.exerciseId)) return db.exerciseDao().activeCardio().filter { it.id != se.exerciseId }
         val session = dao.getSession(se.sessionId)
-        val gymDao = db.gymProfileDao()
-        val gym = session?.gymProfileId?.let { gymDao.get(it)?.profile } ?: gymDao.getDefault()
+        val gym = gymFor(session?.gymProfileId)
         val available = gym?.equipment ?: Equipment.entries.toSet()
         val pool = db.exerciseDao().activeStrength().filter {
-            de.gymtracker.core.machines.MotionResolver.fitsGym(it.exercise.nameEn.ifBlank { it.exercise.name }, it.exercise.equipment, available, it.exercise.category, it.primary)
+            gym?.hasMachine(it.exercise) != false && de.gymtracker.core.machines.MotionResolver.fitsGym(it.exercise.nameEn.ifBlank { it.exercise.name }, it.exercise.equipment, available, it.exercise.category, it.primary)
         }.map {
             de.gymtracker.core.generator.CandidateExercise(
                 id = it.exercise.id, externalId = it.exercise.externalId, name = it.exercise.name, matchName = it.exercise.nameEn.ifBlank { it.exercise.name },

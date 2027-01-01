@@ -1329,6 +1329,11 @@ Offen:
 - Erledigt: Übungssuche wortweise (`core/catalog/ExerciseSearch`), deutsche und englische Namen in beiden App-Sprachen.
 - Offen: Doppelungen und "eine Hauptübung je Bewegung" warten auf die Prüfung der Liste durch den Nutzer.
 
+## 6.3.0 (2027-01-01)
+- Geräteauswahl je Gym: `GymProfileEntity.machines` (Liste der `externalId`, null = alle), Room 13 mit Migration. `GymProfileEntity.hasMachine` filtert Übungsbrowser, Generator und Übungstausch. Griffvarianten folgen ihrem Gerät, eigene Übungen und neutrale Ausführungen (`pattern:`) bleiben immer sichtbar.
+- Die Geräteauswahl gilt im Übungsbrowser ohne Schalter; „Nur mein Gym“ schränkt weiterhin zusätzlich nach Equipment ein.
+- Hat ein Gym eine Auswahl, sind später ergänzte Geräte dort zuerst abgewählt.
+
 ## 6.2.6 (2027-01-01)
 - Gerätekatalog 130 auf 133: Hoist ROC-IT Plate Loaded RPL-5356 Hack Squat (`hoist_hack_squat_plate`), RPL-5203A Mid Row (`hoist_mid_row_plate`), RPL-5501A Shoulder Press (`hoist_shoulder_press_plate`). Vorlage: Geräteschilder (Fotos) und Hoist-Datenblätter, Texte selbst geschrieben. `SEED_VERSION` 23.
 - RPL-5201 heißt jetzt RPL-5201A; die IDs bleiben, damit Verlauf und Pläne erhalten bleiben (frühere Namen stehen in `previous`).

@@ -30,6 +30,11 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.3.0", listOf(
+            tr("Gym-Profil: Unter „Geräte“ wählst du aus, welche Geräte in deinem Gym stehen, sortiert nach Hersteller und mit Suche. Alle anderen sind im Übungsbrowser, im Plangenerator und beim Übungstausch ausgeblendet, solange dieses Gym ausgewählt ist.", "Gym profile: under “Machines” you choose which machines your gym has, sorted by brand and searchable. All others are hidden in the exercise browser, the plan generator and exercise swaps while this gym is selected."),
+            tr("Ohne Auswahl bleibt alles wie bisher. Selbst angelegte Übungen sind immer sichtbar, Pläne und Verlauf ändern sich nicht.", "Without a selection everything stays as before. Exercises you created are always visible; plans and history don't change."),
+            tr("Hoist ROC-IT Plate-Loaded ist im Herstellerfilter nur noch eine Serie statt zwei.", "Hoist ROC-IT Plate-Loaded is now one series in the brand filter instead of two."),
+        )),
         ReleaseNote("6.2.6", listOf(
             tr("Drei neue Hoist-Geräte mit Gewichtsscheiben: Hack Squat (RPL-5356), Rudern sitzend (RPL-5203A) und Schulterdrücken (RPL-5501A), je mit eigener Animation und Anleitung.", "Three new plate-loaded Hoist machines: hack squat (RPL-5356), seated mid row (RPL-5203A) and shoulder press (RPL-5501A), each with its own animation and instructions."),
             tr("Der Hoist-Latzug mit Scheiben heißt jetzt wie auf dem Geräteschild RPL-5201A. Deine bisherigen Einträge bleiben erhalten.", "The plate-loaded Hoist lat pulldown is now called RPL-5201A, as on the machine label. Your existing entries are kept."),

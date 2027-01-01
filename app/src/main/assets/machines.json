@@ -3007,7 +3007,7 @@
  {
   "id": "hoist-roc-it-plate-loaded-rpl-5301a-chest-press",
   "brand": "Hoist",
-  "line": "ROC-IT Plate Loaded",
+  "line": "ROC-IT Plate-Loaded",
   "type": "PLATE",
   "model": "RPL-5301A",
   "name": "Chest Press",
@@ -3036,7 +3036,7 @@
  {
   "id": "hoist-roc-it-plate-loaded-rpl-5363-seated-calf-raise",
   "brand": "Hoist",
-  "line": "ROC-IT Plate Loaded",
+  "line": "ROC-IT Plate-Loaded",
   "type": "PLATE",
   "model": "RPL-5363",
   "name": "Seated Calf Raise",
@@ -3062,7 +3062,7 @@
  {
   "id": "hoist-roc-it-plate-loaded-rpl-5203a-mid-row",
   "brand": "Hoist",
-  "line": "ROC-IT Plate Loaded",
+  "line": "ROC-IT Plate-Loaded",
   "type": "PLATE",
   "model": "RPL-5203A",
   "name": "Mid Row",
@@ -3092,7 +3092,7 @@
  {
   "id": "hoist-roc-it-plate-loaded-rpl-5501a-shoulder-press",
   "brand": "Hoist",
-  "line": "ROC-IT Plate Loaded",
+  "line": "ROC-IT Plate-Loaded",
   "type": "PLATE",
   "model": "RPL-5501A",
   "name": "Shoulder Press",
@@ -3121,7 +3121,7 @@
  {
   "id": "hoist-roc-it-plate-loaded-rpl-5356-hack-squat",
   "brand": "Hoist",
-  "line": "ROC-IT Plate Loaded",
+  "line": "ROC-IT Plate-Loaded",
   "type": "PLATE",
   "model": "RPL-5356",
   "name": "Hack Squat",

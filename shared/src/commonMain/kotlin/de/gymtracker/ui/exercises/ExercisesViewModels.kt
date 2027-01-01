@@ -20,8 +20,10 @@ import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.ExerciseWithMuscles
 import de.gymtracker.data.repo.ExerciseRepository
 import de.gymtracker.data.repo.GymRepository
+import de.gymtracker.data.repo.hasMachine
 import de.gymtracker.data.repo.loadSpec
 import de.gymtracker.data.db.entity.MachineStackEntity
+import de.gymtracker.data.db.entity.GymProfileEntity
 import de.gymtracker.data.db.entity.GymProfileWithStacks
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -31,6 +33,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -103,7 +106,7 @@ class ExercisesViewModel(
 
     /** Nur Übungen mit Equipment, das im Standard-Gym verfügbar ist. */
     val gymOnly = MutableStateFlow(false)
-    private val gymEquipment: Flow<Set<Equipment>?> = gymRepo.observeDefault().map { it?.profile?.equipment }
+    private val gym: Flow<GymProfileEntity?> = gymRepo.observeDefault().map { it?.profile }.distinctUntilChanged()
 
     private data class Hits(val shown: List<ExerciseWithMuscles>, val matched: List<ExerciseWithMuscles>)
     private data class Narrow(val query: String, val muscle: Muscle?, val brand: String?, val line: String?, val subgroup: de.gymtracker.core.model.MuscleSubgroup?)
@@ -127,7 +130,10 @@ class ExercisesViewModel(
             }
         }
         .combine(gymOnly) { list, only -> list to only }
-        .combine(gymEquipment) { (list, only), available ->
+        .combine(gym) { (all, only), gym ->
+            // Die Geräteauswahl des Gyms gilt immer, das übrige Equipment nur mit "Nur mein Gym".
+            val list = if (gym == null) all else all.filter { gym.hasMachine(it.exercise) }
+            val available = gym?.equipment
             if (only && available != null) list.filter { e ->
                 // Maschinen und Übungen mit eigenem Gerät: Equipment genügt; freie Übungen mit Bank brauchen die Hantelbank.
                 e.exercise.equipment in available &&
