@@ -35,6 +35,7 @@ object Changelog {
             tr("Der Hoist-Latzug mit Scheiben heißt jetzt wie auf dem Geräteschild RPL-5201A. Deine bisherigen Einträge bleiben erhalten.", "The plate-loaded Hoist lat pulldown is now called RPL-5201A, as on the machine label. Your existing entries are kept."),
             tr("Hoist-Brustpressen neu gezeichnet: Bei der RPL-5301A bewegt sich die aufgesteckte Scheibe mit, bei der RS-2301 sitzen Pressarme und Gewichtsturm wie am echten Gerät.", "Hoist chest presses redrawn: on the RPL-5301A the loaded plate moves along, on the RS-2301 the press arms and weight tower sit as on the real machine."),
             tr("Fliegende auf der Schrägbank: Der hintere Kabelturm passt zur Perspektive, einarmig hängt der freie Arm herunter.", "Incline flyes: the rear cable tower matches the perspective, and in the one-arm version the free arm hangs down."),
+            tr("Uhr: Nach dem Beenden jubelt erst Floribär mit dem Überblick, danach kommt deine Spindnummer.", "Watch: after finishing, Floribär cheers with the summary first, then your locker number appears."),
             tr("Die Ausführung „Steile Schrägbank“ bei der Brustpresse schräg ist entfernt.", "The “Steep incline” version of the incline chest press has been removed."),
         )),
         ReleaseNote("6.2.5", listOf(
