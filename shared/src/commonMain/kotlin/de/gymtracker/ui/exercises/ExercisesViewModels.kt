@@ -281,8 +281,7 @@ class ExercisesViewModel(
         val legs = BodyRegion.LEGS in regions
         val equipment = source.exercise.equipment
         val free = equipment == Equipment.DUMBBELL || equipment == Equipment.KETTLEBELL
-        // Schräge Brustpresse: einarmig an der Maschine, nicht am Kabelzug.
-        val hands = free || equipment == (if (group.key == "incline_press") Equipment.MACHINE else Equipment.CABLE)
+        val hands = free || equipment == Equipment.CABLE || equipment == Equipment.MACHINE && group.key == "incline_press"
         val existing = options.mapNotNull { it.limb }
         val wanted = buildList {
             if (regions.isNotEmpty() && !legs && BodyRegion.CORE !in regions && hands) {
@@ -293,17 +292,17 @@ class ExercisesViewModel(
             if (legs && (equipment == Equipment.CABLE || equipment == Equipment.MACHINE)) add("Einbeinig")
         }
         return wanted.filter { it !in existing && ExerciseTypes.isOffered(group.key, it) }.mapNotNull { limb ->
-            val e = source.copy(
-                exercise = source.exercise.copy(
-                    id = 0, externalId = null, name = "${group.name} – ${ExerciseTypes.optionTitle(limb, limb)}",
-                    imagePaths = emptyList(), videoUri = null, notes = "", isArchived = false,
-                ),
-            )
             val label = listOf(base, limb).filter { it.isNotEmpty() }.joinToString(" · ")
-            // Nur anbieten, was nach dem Anlegen auch wieder in dieser Zeile steht.
-            val place = catalog.placeOf(e)
-            if (place.typeKey != group.key || place.option != label) null
-            else ExerciseOption("limb:$label", label, ExerciseTypes.optionTitle(label, label), false, GripAxes.NONE, listOf(Grip.NONE to e))
+            // Nur anbieten, was nach dem Anlegen auch wieder in dieser Zeile steht. Den Kabelzug muss der Name nennen, die Hantel nicht.
+            listOf(limb, label).distinct().map { suffix ->
+                source.copy(
+                    exercise = source.exercise.copy(
+                        id = 0, externalId = null, name = "${group.name} – ${ExerciseTypes.optionTitle(suffix, suffix)}",
+                        imagePaths = emptyList(), videoUri = null, notes = "", isArchived = false,
+                    ),
+                )
+            }.firstOrNull { e -> catalog.placeOf(e).let { it.typeKey == group.key && it.option == label } }
+                ?.let { ExerciseOption("limb:$label", label, ExerciseTypes.optionTitle(label, label), false, GripAxes.NONE, listOf(Grip.NONE to it)) }
         }
     }
 

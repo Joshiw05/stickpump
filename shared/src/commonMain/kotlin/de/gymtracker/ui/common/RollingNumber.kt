@@ -1,6 +1,9 @@
 package de.gymtracker.ui.common
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
@@ -63,23 +66,24 @@ fun RollingNumber(text: String, memory: String?, modifier: Modifier = Modifier, 
         if (roll.target.text != text) roll = roll.to(target)
         // Ein Platzhalter wie "–" ist kein Wert, von dem aus etwas rollen könnte.
         if (memory != null && target.odometer != null) lastShown[memory] = text
-        roll.progress.animateTo(1f, StickMotion.ease(StickMotion.ROLL_MS))
+        // Linear: Den weichen Verlauf bekommt jede Ziffer für sich in [Roll.at], weil sie versetzt beginnen.
+        roll.progress.animateTo(1f, if (StickMotion.reduced) snap() else tween(roll.durationMs, easing = LinearEasing))
     }
     val ink = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
     val blurred = rememberGraphicsLayer()
     Layout(
         modifier.semantics { this.text = AnnotatedString(text) }.drawBehind {
             val now = roll
-            val t = now.progress.value
+            val done = now.progress.value == 1f
             clipRect(left = -OVERHANG, right = size.width + OVERHANG) {
-                now.items.forEach { if (t == 1f || !it.rolls) draw(it, t, glyphs, ink) }
-                if (t < 1f && now.items.any { it.rolls }) {
+                now.items.forEach { if (done || !it.rolls) draw(it, now, glyphs, ink) }
+                if (!done && now.items.any { it.rolls }) {
                     val pad = ceil(glyphs.digitWidth).toInt()
                     blurred.record(size = IntSize(ceil(maxOf(now.width, size.width)).toInt() + 2 * pad, glyphs.height)) {
-                        translate(left = pad.toFloat()) { now.items.forEach { if (it.rolls) draw(it, t, glyphs, ink) } }
+                        translate(left = pad.toFloat()) { now.items.forEach { if (it.rolls) draw(it, now, glyphs, ink) } }
                     }
                     blurred.topLeft = IntOffset(-pad, 0)
-                    blurred.renderEffect = BlurEffect(0f, MAX_BLUR.toPx() * (1f - t))
+                    blurred.renderEffect = BlurEffect(0f, MAX_BLUR.toPx() * (1f - now.at(0)))
                     drawLayer(blurred)
                 }
             }
@@ -93,13 +97,14 @@ fun RollingNumber(text: String, memory: String?, modifier: Modifier = Modifier, 
 private val MAX_BLUR = 2.dp
 private const val OVERHANG = 10_000f
 
-private fun DrawScope.draw(item: Item, t: Float, glyphs: Glyphs, color: Color) {
+private fun DrawScope.draw(item: Item, roll: Roll, glyphs: Glyphs, color: Color) {
+    val t = roll.at(0)
     val alpha = lerp(item.alphaFrom, item.alphaTo, t)
     if (alpha <= 0f) return
     val x = lerp(item.xFrom, item.xTo, t)
     val ink = color.copy(alpha = color.alpha * alpha)
     if (item.text != null) return drawText(glyphs.of(item.text), ink, Offset(x, 0f))
-    val position = lerp(item.from, item.to, t)
+    val position = lerp(item.from, item.to, roll.at(item.delayMs))
     val upper = floor(position)
     for (n in 0..1) {
         val y = (upper + n - position) * glyphs.height
@@ -142,6 +147,9 @@ private class Item(
     val xFrom: Float, val xTo: Float, val from: Float, val to: Float, val alphaFrom: Float = 1f, val alphaTo: Float = 1f,
 ) {
     val rolls get() = from != to
+
+    /** Nur die Walze beginnt später. Platz und Deckkraft ändern sich bei allen gleichzeitig, sonst lägen Ziffern übereinander. */
+    var delayMs = 0
 }
 
 /** Weg von einem Stand zum nächsten. Jeder Weg hat seinen eigenen Fortschritt, ein neuer beginnt beim aktuellen Bild des alten. */
@@ -150,10 +158,18 @@ private class Roll(val target: Line, val items: List<Item>, val width: Float, st
 
     val progress = Animatable(start)
 
+    init {
+        items.filter { it.rolls }.sortedByDescending { it.xTo }.forEachIndexed { i, item -> item.delayMs = i * StickMotion.ROLL_STAGGER_MS }
+    }
+    val durationMs = StickMotion.ROLL_MS + (items.maxOfOrNull { it.delayMs } ?: 0)
+
+    /** Fortschritt einer Ziffer, die [delayMs] später beginnt. */
+    fun at(delayMs: Int): Float = StickMotion.EaseOut.transform(((progress.value * durationMs - delayMs) / StickMotion.ROLL_MS).coerceIn(0f, 1f))
+
     fun to(next: Line): Roll {
         // Ohne Zahl auf einer der beiden Seiten gibt es nichts zu rollen.
         if (next.odometer == null || target.odometer == null) return Roll(next)
-        val t = progress.value
+        val t = at(0)
         val old = items.associateBy { it.key }
         val up = next.odometer.value >= target.odometer.value
         val step = if (up) 1f else -1f
@@ -164,13 +180,13 @@ private class Roll(val target: Line, val items: List<Item>, val width: Float, st
             val to = p.digit.toFloat()
             if (o == null) Item(p.key, p.text, p.x - shift, p.x, if (p.text == null) to - step else to, to, 0f, 1f)
             else {
-                val from = lerp(o.from, o.to, t)
+                val from = lerp(o.from, o.to, at(o.delayMs))
                 Item(p.key, p.text, lerp(o.xFrom, o.xTo, t), p.x, from, if (p.text == null) Odometer.turn(from, p.digit, up) else from, lerp(o.alphaFrom, o.alphaTo, t), 1f)
             }
         }
         val keys = next.parts.map { it.key }.toSet()
         val going = items.filter { it.key !in keys && it.key != "prefix" && it.key != "suffix" }.map { o ->
-            val from = lerp(o.from, o.to, t)
+            val from = lerp(o.from, o.to, at(o.delayMs))
             val x = lerp(o.xFrom, o.xTo, t)
             Item(o.key, o.text, x, x + shift, from, if (o.text == null) from + step else from, lerp(o.alphaFrom, o.alphaTo, t), 0f)
         }

@@ -974,15 +974,15 @@ private fun SetRow(
     // Abgeschlossene Sätze bekommen eine sanft eingeblendete Markierung, der Haken federt kurz nach.
     val doneTint by androidx.compose.animation.animateColorAsState(
         if (set.isCompleted) doneGreen.copy(alpha = 0.13f) else Color.Transparent,
-        animationSpec = de.gymtracker.ui.common.StickMotion.ease(220),
+        animationSpec = de.gymtracker.ui.common.StickMotion.ease(140),
         label = "set-done",
     )
     val checkScale = remember { androidx.compose.animation.core.Animatable(1f) }
     var wasCompleted by remember(set.id) { mutableStateOf(set.isCompleted) }
     LaunchedEffect(set.isCompleted) {
         if (set.isCompleted && !wasCompleted && !de.gymtracker.ui.common.StickMotion.reduced) {
-            checkScale.snapTo(0.7f)
-            checkScale.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.35f, stiffness = 500f))
+            checkScale.snapTo(0.82f)
+            checkScale.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 1100f))
         }
         wasCompleted = set.isCompleted
     }

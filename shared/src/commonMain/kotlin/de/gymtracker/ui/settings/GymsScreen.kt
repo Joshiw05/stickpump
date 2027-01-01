@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.ui.common.moveItem
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Box
@@ -69,7 +70,7 @@ fun GymsScreen(
                 )
             }
             items(profiles, key = { it.profile.id }) { g ->
-Box(Modifier.animateItem()) {
+Box(moveItem()) {
                 AppCard(Modifier.fillMaxWidth(), onClick = { onOpen(g.profile.id) }) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(g.profile.name, style = MaterialTheme.typography.titleMedium)

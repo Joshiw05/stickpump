@@ -1,5 +1,6 @@
 package de.gymtracker.ui.body
 
+import de.gymtracker.ui.common.moveItem
 import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
@@ -160,7 +161,7 @@ fun BodyDataScreen(
                     }
                 }
                 items(if (allEntries) state.entries else state.entries.take(SHOWN_ENTRIES), key = { it.id }) { e ->
-Box(Modifier.animateItem()) {
+Box(moveItem()) {
                     EntryRow(e, unit, onDelete = { toDelete = e })
                 }
 }

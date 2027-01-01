@@ -2,6 +2,7 @@
 
 package de.gymtracker.ui.training
 
+import de.gymtracker.ui.common.moveItem
 import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
@@ -150,7 +151,7 @@ fun SessionEditScreen(
                 }
             }
             items(f.exercises.sortedBy { it.sessionExercise.position }, key = { "ex-${it.sessionExercise.id}" }) { ex ->
-Box(Modifier.animateItem()) {
+Box(moveItem()) {
                 Card(Modifier.fillMaxWidth()) {
                     de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

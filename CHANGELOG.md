@@ -10,6 +10,8 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 
 - Übungsauswahl: Geräte stehen nur noch bei der Ausführung, zu der sie gehören, und ab vier Geräten nach Hersteller gruppiert und eingeklappt. Statt „Allgemein“ heißt die Ausführung dort „Gerät“.
 - „Einarmig“, „Beidarmig“, „Abwechselnd“ und „Einbeinig“ sind jetzt Optionen unter der Ausführung, keine eigenen Einträge mehr. Dein Verlauf bleibt erhalten.
+- Der Kabelzug hat jetzt bei mehr Übungen eigene Optionen: einarmig, Griffhaltung oder Griff wie Seil, gerade Stange und SZ-Stange.
+- Sieben Animationen überarbeitet: Haken, Auswahl, Bildschirm- und Kachelwechsel, Listen, rollende Zahlen und der Start der Ernährung sind schneller fertig.
 
 ## 6.3.2 Beta (2027-01-01)
 

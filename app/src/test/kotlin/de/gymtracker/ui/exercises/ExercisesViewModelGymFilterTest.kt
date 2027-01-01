@@ -162,6 +162,10 @@ class ExercisesViewModelGymFilterTest {
         val groups = vm.groups.first { it.isNotEmpty() }
         val press = vm.optionRows(groups.first { it.key == "chest_press" })
         assertEquals(listOf("Gerät" to 8, "Kabelzug" to 0), press.map { it.title to it.devices.size })
+        // Der Kabelzug bringt seine eigenen Optionen mit.
+        assertEquals(listOf(null, "Einarmig"), press[1].choices.map { it.limb })
+        val upright = vm.optionRows(groups.first { it.key == "upright_row" }).first { it.title == "Kabelzug" }
+        assertEquals(3, upright.choices.first().axes.handles.size)
         // Keine Ausführung und kein Gerät geht verloren oder steht doppelt da.
         for (g in groups) {
             assertTrue(vm.optionRows(g).none { r -> listOf("Einarmig", "Beidarmig", "Abwechselnd", "Einbeinig").any { it in r.title } }, g.name)

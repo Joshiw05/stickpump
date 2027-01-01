@@ -140,7 +140,7 @@ private fun AppParts(start: AppPart, viewModel: AppPartsViewModel) {
             reveal.snapTo(if (open) 0.001f else 0.999f)
             repeat(2) { withFrameNanos { } }
         }
-        steady { reveal.animateTo(if (open) 1f else 0f, StickMotion.ease(StickMotion.SCREEN_IN_MS)) }
+        steady { reveal.animateTo(if (open) 1f else 0f, StickMotion.ease(StickMotion.PART_MS)) }
     }
     // Benachrichtigung eines laufenden Trainings ein neuer oder ein geöffneter Plan führen immer ins Workout.
     val openWorkout by AppState.openWorkoutRequest.collectAsState()
@@ -181,7 +181,7 @@ private fun AppParts(start: AppPart, viewModel: AppPartsViewModel) {
                     BackHandler { part = AppPart.WORKOUT }
                     val ready by viewModel.nutritionReady.collectAsState()
                     states.SaveableStateProvider(AppPart.NUTRITION) {
-                        Crossfade(ready, label = "nutrition-ready") { r ->
+                        Crossfade(ready, animationSpec = StickMotion.ease(StickMotion.READY_MS), label = "nutrition-ready") { r ->
                             when (r) {
                                 null -> Unit
                                 true -> NutritionNav()
