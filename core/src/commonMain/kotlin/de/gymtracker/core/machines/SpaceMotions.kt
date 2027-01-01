@@ -194,7 +194,14 @@ internal object SpaceMotions {
                     bar(v(-5, 13), v(6, 13), 3.6f, bias = -5f), bar(v(0, 12), v(0, 0), 2.4f, bias = -5f), bar(v(-12, 0.6f), v(14, 0.6f), 2.2f, bias = -5f), bar(v(-10, 0), v(-10, 28), 2.8f, bias = -5f),
                     bar(v(13, 18), v(13, 11), 4.6f), bar(v(13, 11), v(13, 0), 1.8f, bias = -5f),
                 )
-                seat + listOf(1f, -1f).map { bar(v(-1, 14, 8.4f * it), v(-1, 19, 8.4f * it), 3.6f) } +
+                // Zum Gewichtsturm: Bodenträger und Querrohr, das Seil läuft von der Scheibe an der Drehachse über zwei Rollen nach oben zu den Gewichten.
+                fun tower(y: Float) = v(-14.2f, y, 11.1f)
+                val link = listOf(
+                    bar(v(-10, 0.6f), tower(0.6f), 2.2f, bias = -5f), bar(v(-10, 28), tower(28f), 2.2f, bias = -5f),
+                    ball(v(-10, 24), 3f, true, -4f), bar(v(-10, 21.5f), tower(21.5f), 0.9f, true, -4f), bar(tower(21.5f), tower(53f), 0.9f, true, -4f),
+                    ball(tower(21.5f), 1.6f, bias = -3f), ball(tower(53f), 1.6f, bias = -3f),
+                )
+                seat + link + listOf(1f, -1f).map { bar(v(-1, 14, 8.4f * it), v(-1, 19, 8.4f * it), 3.6f) } +
                     bar(v(-10, 28), back, 2.4f, true) + bar(back - b.right * 9.5f, back + b.right * 9.5f, 2.2f, true) +
                     listOf(1f, -1f).flatMap {
                         val pad = belly + b.right * (9.5f * it) + b.front * 2.5f
