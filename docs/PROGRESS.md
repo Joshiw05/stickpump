@@ -1278,6 +1278,9 @@ Erledigt:
 - `MotionSpec.muscles`: Die Animation färbt die Hauptmuskeln der Übung statt fester Gliedmaßen (Rückmeldung von der Prüfseite). Plan- und Trainingsansichten laden die Muskeln dafür mit.
 - Beim Typ „Bankdrücken“ ist immer die Brust markiert, auch bei engen Varianten mit Hauptmuskel Trizeps.
 - Neue Bewegung `around_worlds` (Blick von oben auf die Bank).
+- Neue Muster `hammer_incline_press`, `hammer_incline_press_steep`, `hammer_mts_decline_press`, `gym_incline_press` und `incline_cable_press`; `hammer_decline_press` mit leicht geneigter Lehne.
+- Cardio ohne Muskeln: `ExerciseEntity.trained` liefert für Cardio nichts (Daten bleiben unverändert, gilt auch nach dem Einspielen alter Sicherungen), `MotionSpec.highlight` schaltet die Farbe ab.
+- `MachineVariants.shown`: Die Auswahl zeigt die herstellerneutrale Animation, auch bevor die Übung angelegt ist.
 
 Offen:
 - Übrige Übungsgruppen auf der Prüfseite, Gerätewahl in der Gym-Einrichtung (6.3.0).

@@ -158,7 +158,7 @@ P.update({
 })
 # Hoist-ROC-IT-Varianten mit Schaukelschlitten teilen Muskeln/Texte mit ihrem Grundmuster.
 BASE = {
- "hoist_chest_press": "chest_press", "hoist_chest_press_plate": "chest_press", "chest_press_dual": "chest_press", "hammer_chest_press": "chest_press", "hammer_decline_press": "decline_press", "dip_rear": "dip", "hoist_shoulder_press": "shoulder_press", "hoist_dip": "dip", "hoist_pulldown": "pulldown",
+ "hoist_chest_press": "chest_press", "hoist_chest_press_plate": "chest_press", "chest_press_dual": "chest_press", "hammer_chest_press": "chest_press", "hammer_decline_press": "decline_press", "hammer_mts_decline_press": "decline_press", "hammer_incline_press": "incline_press", "hammer_incline_press_steep": "incline_press_steep", "gym_incline_press": "incline_press", "dip_rear": "dip", "hoist_shoulder_press": "shoulder_press", "hoist_dip": "dip", "hoist_pulldown": "pulldown",
  "hoist_low_back": "low_back", "hoist_leg_ext": "leg_ext", "hoist_leg_curl": "leg_curl_seated", "hoist_leg_press": "leg_press",
  "hoist_pec_fly": "fly_straight", "hoist_lateral_raise": "lateral_raise", "hoist_inner_thigh": "adductor",
  "hoist_outer_thigh": "abductor", "hoist_glute_master": "glute_kick",
@@ -202,7 +202,7 @@ for model, name, pat in [
 # Hammer Strength MTS (Select)
 # Produktcodes laut lifefitness.com (Phase 18a ergänzt; die ID bleibt ohne Code, damit bestehende Übungen erhalten bleiben).
 for model, name, pat in [("MTSAB","MTS Abdominal Crunch","crunch_dual"),("MTSBC","MTS Iso-Lateral Biceps Curl","biceps"),("MTSCP","MTS Iso-Lateral Chest Press","chest_press"),
- ("MTSDP","MTS Iso-Lateral Decline Press","decline_press"),("MTSFP","MTS Iso-Lateral Front Pulldown","pulldown_front"),("MTSHR","MTS Iso-Lateral High Row","high_row"),
+ ("MTSDP","MTS Iso-Lateral Decline Press","hammer_mts_decline_press"),("MTSFP","MTS Iso-Lateral Front Pulldown","pulldown_front"),("MTSHR","MTS Iso-Lateral High Row","high_row"),
  ("MTSIP","MTS Iso-Lateral Incline Press","incline_press"),("MTSRW","MTS Iso-Lateral Row","iso_row"),("MTSSP","MTS Iso-Lateral Shoulder Press","shoulder_press"),
  ("MTSTE","MTS Iso-Lateral Triceps Extension","triceps"),("MTSLE","MTS Iso-Lateral Leg Extension","leg_ext"),("MTSKC","MTS Iso-Lateral Kneeling Leg Curl","leg_curl_kneeling")]:
     M.append(m(HS, "MTS (Select)", "STACK", name, pat, model, id_model=""))
@@ -211,8 +211,8 @@ for model, name, pat in [("PL-4W","4-Way Neck","neck"),("PL-TBR-01","T-Bar Row",
  ("PL-AB","Abdominal / Oblique Crunch","crunch"),
  ("IL-CB","Iso-Lateral Chest / Back","hammer_chest_press"),("IL-DRW","Iso-Lateral D.Y. Row","dy_row"),("IL-DCP","Iso-Lateral Decline Chest Press","hammer_decline_press"),
  ("IL-PD","Iso-Lateral Front Lat Pulldown","pulldown_front"),("IL-HR","Iso-Lateral High Row","high_row"),("IL-HBP","Iso-Lateral Horizontal Bench Press","machine_bench_lying"),
- ("IL-IP","Iso-Lateral Incline Press","incline_press"),("IL-LR","Iso-Lateral Low Row","low_row"),("IL-ROW","Iso-Lateral Row","iso_row"),
- ("IL-SP","Iso-Lateral Shoulder Press","shoulder_press"),("IL-FMP","Iso-Lateral Super Incline Press","incline_press_steep"),("IL-WC","Iso-Lateral Wide Chest","hammer_decline_press"),
+ ("IL-IP","Iso-Lateral Incline Press","hammer_incline_press"),("IL-LR","Iso-Lateral Low Row","low_row"),("IL-ROW","Iso-Lateral Row","iso_row"),
+ ("IL-SP","Iso-Lateral Shoulder Press","shoulder_press"),("IL-FMP","Iso-Lateral Super Incline Press","hammer_incline_press_steep"),("IL-WC","Iso-Lateral Wide Chest","hammer_decline_press"),
  ("IL-WPD","Iso-Lateral Wide Pulldown","pulldown"),("PL-LR","Lateral Raise","lateral_raise"),("PL-PO","Pullover","pullover"),("PL-BI","Seated Biceps","biceps"),
  ("PL-DIP","Seated Dip","dip"),("PL-SH","Seated / Standing Shrug","shrug"),("PL-FLY","Super Fly","fly_lying"),("IL-TBR","Iso-Lateral T-Bar Row","tbar"),
  ("PL-GHRH","Glute Ham / Reverse Hyper","glute_ham"),("PL-GLD","Glute Drive","hip_thrust_machine"),("IL-LC","Iso-Lateral Leg Curl","leg_curl_lying"),
@@ -230,7 +230,7 @@ for model, name, pat in [
  ("3011","Triceps Extension","triceps"),("3012N","Pull Over Machine","pullover"),("3013","Standing Leg Curl","leg_curl_standing"),
  ("3014","Chest Crossover Machine","chest_lever_seated"),("3016","Seated Chest Press","chest_press_dual"),
  ("3017","Kneeling / Chinning-Dipping Machine","assist_dip_chin"),("3018","Standing Calf Raise Machine","calf_standing"),
- ("3020","Lat Pulldown Machine","pulldown"),("3021","Butterfly with Pads","fly"),("3022","Butterfly","fly_straight"),("3023N","Incline Chest Press","incline_press"),
+ ("3020","Lat Pulldown Machine","pulldown"),("3021","Butterfly with Pads","fly"),("3022","Butterfly","fly_straight"),("3023N","Incline Chest Press","gym_incline_press"),
  ("3036","Dip Machine","dip_rear"),("3041","Chest Press Dual","chest_press_dual")]:
     M.append(m(G, "Sygnum", "STACK", name, pat, model))
 # Gym80 3024–5012 (5011/5012 sind Kombigeräte mit je zwei Übungen)

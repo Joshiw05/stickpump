@@ -159,7 +159,7 @@ object ExerciseGrouping {
 
     /** Hoist-ROC-IT-Varianten (mit Schaukelschlitten) gruppieren wie ihr Grundmuster. */
     private val ROC_IT = mapOf(
-        "hoist_chest_press" to "chest_press", "hoist_chest_press_plate" to "chest_press", "chest_press_dual" to "chest_press", "hammer_chest_press" to "chest_press", "hammer_decline_press" to "decline_press", "dip_rear" to "dip", "gym_twister" to "rotary", "gym_reverse_fly" to "rear_delt", "gym_abductor" to "abductor", "gym_adductor" to "adductor",
+        "hoist_chest_press" to "chest_press", "hoist_chest_press_plate" to "chest_press", "chest_press_dual" to "chest_press", "hammer_chest_press" to "chest_press", "hammer_decline_press" to "decline_press", "hammer_mts_decline_press" to "decline_press", "hammer_incline_press" to "incline_press", "gym_incline_press" to "incline_press", "dip_rear" to "dip", "gym_twister" to "rotary", "gym_reverse_fly" to "rear_delt", "gym_abductor" to "abductor", "gym_adductor" to "adductor",
         "gym_leg_press_seated" to "leg_press", "gym_shoulder_press" to "shoulder_press", "gym_back_ext" to "low_back", "gym_pulldown_dual" to "pulldown",
         "gym_overhead_triceps" to "triceps", "gym_glute_kickback" to "glute_kick", "gym_pulldown_single" to "pulldown", "gym_crunch" to "crunch", "hoist_shoulder_press" to "shoulder_press", "hoist_dip" to "dip",
         "hoist_pulldown" to "pulldown", "hoist_low_back" to "low_back", "hoist_leg_ext" to "leg_ext",
@@ -215,6 +215,7 @@ object ExerciseGrouping {
         // Phase 18a: gerätespezifische Muster aus dem Herstellerabgleich.
         "dy_row" to ("high_row" to "Rudern von oben (High Row)"),
         "incline_press_steep" to ("incline_press" to "Schrägbankpresse"),
+        "hammer_incline_press_steep" to ("incline_press" to "Schrägbankpresse"),
         "crunch_dual" to ("crunch" to "Bauchmaschine (Crunch)"),
         "crunch_lying" to ("crunch" to "Bauchmaschine (Crunch)"),
         "ab_swing" to ("ab_swing" to "Ab Swing"),
@@ -257,6 +258,7 @@ object ExerciseGrouping {
         "hoist_triceps_press" to "triceps",
         "hoist_biceps_curl" to "biceps",
         "hammer_mts_biceps" to "biceps",
+        "hammer_incline_press_steep" to "incline_press_steep",
         "hoist_mid_row" to "row",
         "iso_row" to "row",
         "row_seated" to "row",

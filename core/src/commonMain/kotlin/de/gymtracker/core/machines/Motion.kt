@@ -214,6 +214,8 @@ data class MotionSpec(
     val elbowMid: Pt? = null,
     /** Trainierte Muskeln: sie werden farbig gezeichnet. Leer = die bewegten Gliedmaßen ([focus]). */
     val muscles: Set<Muscle> = emptySet(),
+    /** false = nichts einfärben (Cardio hat keine Muskelgruppe). */
+    val highlight: Boolean = true,
 ) {
     fun works(vararg m: Muscle) = m.any { it in muscles }
 
@@ -672,6 +674,11 @@ object MotionEngine {
         drawProp(out, spec, pose)
         drawHandle(out, spec, pose)
         if (!noFloor) shadow(out, spec.floorY)?.let { out.add(1, it) }
+        if (!spec.highlight) for (i in out.indices) if (out[i].role == DrawRole.BODY_FOCUS) out[i] = when (val it = out[i]) {
+            is DrawItem.Seg -> it.copy(role = DrawRole.BODY)
+            is DrawItem.Dot -> it.copy(role = DrawRole.BODY)
+            is DrawItem.Oval -> it.copy(role = DrawRole.BODY)
+        }
         return out
     }
 

@@ -10,6 +10,9 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 
 - Die Animationen färben jetzt den Muskel ein, den die Übung trainiert: beim Bankdrücken und bei der Brustpresse die Brust statt der Arme, beim Rudern den Rücken.
 - „Around the Worlds“ hat eine eigene Bewegung bekommen.
+- Brustpresse schräg und negativ neu gezeichnet: Geräte mit Scheiben und mit Gewichtsstapel haben je ihr eigenes Gestell, am Kabelzug kommt das Kabel von hinten unten.
+- Cardio-Übungen haben keine Muskelgruppe mehr.
+- Die allgemeine Ausführung einer Maschine zeigt in der Auswahl ihre eigene Animation statt die eines Herstellergeräts.
 
 ## 6.2.3 Beta (2027-01-01)
 

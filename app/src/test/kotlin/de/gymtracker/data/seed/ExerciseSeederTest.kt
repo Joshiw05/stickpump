@@ -82,7 +82,8 @@ class ExerciseSeederTest {
         seeder.seed()
         val all = db.exerciseDao().search("", emptyList()).first()
         assertEquals(TOTAL, all.size)
-        assertTrue(all.all { it.primary.isNotEmpty() }, "Übung ohne primären Muskel")
+        // Cardio hat keine Muskelgruppe, alles andere braucht eine.
+        assertTrue(all.all { it.primary.isEmpty() == (it.exercise.category == ExerciseCategory.CARDIO) }, "Kraftübung ohne oder Cardio mit Muskel")
         assertTrue(all.none { e -> e.primary.any { it in e.secondary } })
         // Fotos gibt es nicht mehr: jede Übung nutzt die eigene 2D-Animation.
         assertTrue(all.all { it.exercise.imagePaths.isEmpty() }, "Seed-Übung verweist noch auf Bilder")

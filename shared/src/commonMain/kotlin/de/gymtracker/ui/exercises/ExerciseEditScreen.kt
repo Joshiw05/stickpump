@@ -82,10 +82,12 @@ fun ExerciseEditScreen(
             )
             EquipmentPicker(form.equipment) { e -> viewModel.update { it.copy(equipment = e) } }
 
-            Text(stringResource(Res.string.edit_primary_muscles), style = MaterialTheme.typography.titleSmall)
-            MuscleChips(form.primary, viewModel::togglePrimary)
-            Text(stringResource(Res.string.edit_secondary_muscles), style = MaterialTheme.typography.titleSmall)
-            MuscleChips(form.secondary, viewModel::toggleSecondary)
+            if (!form.isCardio) {
+                Text(stringResource(Res.string.edit_primary_muscles), style = MaterialTheme.typography.titleSmall)
+                MuscleChips(form.primary, viewModel::togglePrimary)
+                Text(stringResource(Res.string.edit_secondary_muscles), style = MaterialTheme.typography.titleSmall)
+                MuscleChips(form.secondary, viewModel::toggleSecondary)
+            }
 
             OutlinedTextField(
                 value = form.videoUri,

@@ -148,6 +148,14 @@ internal object FreeMotions {
                 shapes = listOf(pad(s.x - 2, s.y + 5, hip.x + 2, hip.y + 4), line(hip.x - 4, hip.y + 4, hip.x - 4, FLOOR), line(s.x + 2, s.y + 7, s.x + 2, FLOOR)),
             )
         }
+        // Schrägbankdrücken am Kabelzug: Die Bank steht mit dem Rücken zum Turm, das Kabel kommt von hinten unten.
+        run {
+            val hip = p(66, 51); val t = -145f; val s = sh(hip, t)
+            l += spec(
+                "incline_cable_press", hip, t, p(s.x + 4, s.y - 6), p(s.x + 12, s.y - 17), footA = p(79, 67), bench = BenchType.INCLINE, cableAnchor = p(8, 60),
+                shapes = listOf(pad(s.x - 2, s.y + 5, hip.x + 2, hip.y + 4), line(hip.x - 4, hip.y + 4, hip.x - 4, FLOOR), line(s.x + 2, s.y + 7, s.x + 2, FLOOR)),
+            )
+        }
         // Umgekehrtes Rudern (Inverted/Suspended Row): Rückenlage unter der Stange, Fersen am Boden, Körper gestreckt;
         // die Brust wird zur Stange gezogen.
         l += spec(

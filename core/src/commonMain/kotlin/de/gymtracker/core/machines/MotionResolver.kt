@@ -26,7 +26,7 @@ object MotionResolver {
         val base = machine ?: run {
             val id = patternFor(name, equipment, category, primary)
             val spec = withProp(MotionLibrary.forPattern(id) ?: MotionLibrary.all.getValue("squat"), equipment)
-            spec.copy(bench = benchFromName(spec.bench, name.lowercase()))
+            spec.copy(bench = benchFromName(spec.bench, name.lowercase()), highlight = category != ExerciseCategory.CARDIO)
         }
         val smith = if (equipment == Equipment.SMITH_MACHINE && machine == null) withSmith(base) else base
         val mode = limbMode ?: limbModeOf(name) ?: return smith
@@ -408,7 +408,8 @@ object MotionResolver {
             has(n, "curl") -> if (machine) "biceps" else "curl"
             has(n, "chain") && has(n, "bench press") && !machine && !cable -> "bench_chains"
             has(n, "standing") && cable && has(n, "chest press", "press") && !has(n, "shoulder", "overhead") -> "cable_press_standing"
-            has(n, "incline") && has(n, "press", "bench") -> if (machine) "incline_press" else "incline_bench"
+            has(n, "incline") && has(n, "press", "bench") ->
+                if (machine) "incline_press" else if (cable) "incline_cable_press" else "incline_bench"
             has(n, "decline") && has(n, "press", "bench") -> if (machine) "decline_press" else "bench_decline"
             has(n, "floor press") -> "floor_press"
             !machine && !cable && has(n, "guillotine") -> "bench_guillotine"

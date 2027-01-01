@@ -86,10 +86,24 @@ class MotionReviewTest {
 
     /** Starre Hebel: Der Abstand vom Drehpunkt zum Griff bleibt über die ganze Bewegung gleich. */
     @Test fun leversKeepTheirLength() {
-        for ((id, pivot) in mapOf("machine_bench_lying" to Pt(24f, 38f), "chest_press_dual" to Pt(47f, 64f))) {
+        for ((id, pivot) in mapOf("machine_bench_lying" to Pt(24f, 38f), "chest_press_dual" to Pt(47f, 64f)) +
+            listOf("incline_press", "hammer_incline_press", "incline_press_steep", "gym_incline_press").associateWith { id -> motion(id).shapes.single { it.kind == ShapeKind.LINK }.let { Pt(it.x1, it.y1) } }) {
             val lengths = (0..10).map { i -> MotionEngine.pose(motion(id), i / 10f).hand.let { kotlin.math.hypot(it.x - pivot.x, it.y - pivot.y) } }
             assertTrue(lengths.max() - lengths.min() < 1f, "$id: $lengths")
         }
+    }
+
+    @Test fun cardioShowsNoMuscleColour() {
+        val s = MotionResolver.resolve("Running, Treadmill", Equipment.MACHINE, ExerciseCategory.CARDIO)
+        assertTrue((0..10).all { i -> MotionEngine.frame(s, i / 10f).none { it.role == DrawRole.BODY_FOCUS } })
+    }
+
+    /** Schrägbank am Kabelzug: Turm hinter der Lehne, das Kabel kommt von unten. */
+    @Test fun inclineCablePressPullsFromBehindAndBelow() {
+        val s = MotionResolver.resolve("Incline Cable Chest Press", Equipment.CABLE)
+        assertEquals("incline_cable_press", s.id)
+        val head = MotionEngine.pose(s, 0f).head
+        assertTrue(s.stackX!! < head.x - 20f && s.cableAnchor!!.y > s.hip.y)
     }
 
     @Test fun plateRisesWithTheLeverOfTheHammerPress() {

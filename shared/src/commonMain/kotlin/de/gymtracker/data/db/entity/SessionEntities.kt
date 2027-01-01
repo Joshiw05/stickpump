@@ -141,7 +141,7 @@ data class SessionExerciseWithSets(
     @Relation(parentColumn = "exerciseId", entityColumn = "exerciseId")
     val muscles: List<ExerciseMuscleEntity> = emptyList(),
 ) {
-    val primary: List<Muscle> get() = muscles.filter { it.role == MuscleRole.PRIMARY }.map { it.muscle }
+    val primary: List<Muscle> get() = exercise.trained(muscles, MuscleRole.PRIMARY)
 }
 
 data class SessionFull(

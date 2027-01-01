@@ -260,16 +260,24 @@ class ExercisesViewModel(
         }
     }
 
-    /** Legt den Übungstyp mit einer weiteren Ausführung als eigene Übung an und meldet die ID. */
-    fun addVariant(group: ExerciseGroup, label: String, onCreated: (Long) -> Unit) {
+    /** Vorlage für eine weitere Ausführung [label]. */
+    fun variantBase(group: ExerciseGroup, label: String): ExerciseWithMuscles {
         val items = group.options.flatMap { o -> o.members.map { it.second } }.ifEmpty { listOf(group.first) }
-        // Seitenvarianten (einarmig …) mit der Kurzhantel-, Kettlebell- oder Kabelversion als Vorlage.
-        val implement = de.gymtracker.core.catalog.ExerciseGrouping.FREE_IMPLEMENTS[label]
-        val base = when {
-            implement != null -> items.firstOrNull { it.exercise.equipment in de.gymtracker.core.catalog.ExerciseGrouping.FREE_IMPLEMENTS.values }
+        val free = de.gymtracker.core.catalog.ExerciseGrouping.FREE_IMPLEMENTS
+        return when {
+            label in free -> items.firstOrNull { it.exercise.equipment in free.values }
+            // Einarmig an der Schrägbank-Brustpresse: an der Maschine, nicht am Kabelzug.
+            label in LIMB_LABELS && group.key == "incline_press" -> items.firstOrNull { it.exercise.equipment == Equipment.MACHINE }
+            // Andere Seitenvarianten mit der Kurzhantel-, Kettlebell- oder Kabelversion als Vorlage.
             label in LIMB_LABELS -> items.firstOrNull { it.exercise.equipment in setOf(Equipment.DUMBBELL, Equipment.KETTLEBELL, Equipment.CABLE) }
             else -> null
         } ?: items.first()
+    }
+
+    /** Legt den Übungstyp mit einer weiteren Ausführung als eigene Übung an und meldet die ID. */
+    fun addVariant(group: ExerciseGroup, label: String, onCreated: (Long) -> Unit) {
+        val implement = de.gymtracker.core.catalog.ExerciseGrouping.FREE_IMPLEMENTS[label]
+        val base = variantBase(group, label)
         viewModelScope.launch {
             val id = repo.save(
                 base.exercise.copy(
@@ -346,7 +354,8 @@ data class ExerciseForm(
     val isCustom: Boolean = true,
     val base: ExerciseEntity? = null,
 ) {
-    val isValid: Boolean get() = name.isNotBlank() && primary.isNotEmpty()
+    val isCardio: Boolean get() = base?.category == ExerciseCategory.CARDIO
+    val isValid: Boolean get() = name.isNotBlank() && (isCardio || primary.isNotEmpty())
 }
 
 class ExerciseEditViewModel(

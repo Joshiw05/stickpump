@@ -33,6 +33,9 @@ object Changelog {
         ReleaseNote("6.2.4", listOf(
             tr("Die Animationen färben jetzt den Muskel ein, den die Übung trainiert: beim Bankdrücken und bei der Brustpresse die Brust statt der Arme, beim Rudern den Rücken.", "Animations now highlight the muscle the exercise trains: the chest instead of the arms for bench and chest press, the back for rows."),
             tr("„Around the Worlds“ hat eine eigene Bewegung bekommen.", "“Around the worlds” now has its own movement."),
+            tr("Brustpresse schräg und negativ neu gezeichnet: Geräte mit Scheiben und mit Gewichtsstapel haben je ihr eigenes Gestell, am Kabelzug kommt das Kabel von hinten unten.", "Incline and decline chest press redrawn: plate-loaded and stack machines each have their own frame, and on the cable station the cable comes from behind and below."),
+            tr("Cardio-Übungen haben keine Muskelgruppe mehr.", "Cardio exercises no longer have a muscle group."),
+            tr("Die allgemeine Ausführung einer Maschine zeigt in der Auswahl ihre eigene Animation statt die eines Herstellergeräts.", "In the picker, the general variation of a machine shows its own animation instead of a brand machine."),
         )),
         ReleaseNote(
             "6.2.3",
