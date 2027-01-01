@@ -144,14 +144,15 @@ internal object MachineMotions {
                 ),
             )
         }
-        // Iso-Lateral Horizontal Bench Press (IL-HBP): Rückenlage wie beim Bankdrücken. Der Hebel beginnt erst über dem Kopf, die Scheiben sitzen auf Höhe der Achse.
+        // Iso-Lateral Horizontal Bench Press (IL-HBP): Rückenlage wie beim Bankdrücken. Der Hebel beginnt erst über dem Kopf, die Scheiben sitzen längs auf dem Hebel nahe am Gelenk.
         l += MotionSpec(
             id = "machine_bench_lying", hip = p(60, 46.5f), torso = 178f,
             handA = p(45, 37.5f), handB = p(41.6f, 26.6f), handMid = p(44.9f, 31.7f), footA = p(71, 67), footB = p(71, 67), elbowDir = 1, stackX = null,
             shapes = listOf(
                 pad(22, 50.5f, 66, 49.8f), line(26, 52, 26, FLOOR, 2.0), line(62, 51, 62, FLOOR, 2.0),
                 line(12, FLOOR, 12, 38, 2.6), line(12, 38, 24, 38, 2.6), line(6, FLOOR, 26, FLOOR, 2.2),
-                link(24, 38, Follow.HAND, 2.0), dot(45, 37.5f, 2.0, Follow.HAND), dot(12, 38, 6.2), dot(12, 38, 1.4), dot(24, 38, 1.8),
+                link(24, 38, Follow.HAND, 2.0), dot(45, 37.5f, 2.0, Follow.HAND), dot(24, 38, 2.0),
+                MotionShape(ShapeKind.DISC, 24f, 38f, 0f, 8.5f, Follow.HAND, 4.6f),
             ),
         )
         // Super Fly (PL-FLY): in Rückenlage auf der Bank, lange Hebel mit Drehpunkt seitlich unter der Schulter
