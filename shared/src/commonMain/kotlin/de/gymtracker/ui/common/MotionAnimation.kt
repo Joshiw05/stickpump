@@ -91,11 +91,11 @@ fun MotionAnimation(
                 }
             }
             val phase = phaseState?.value
-            val frame = still ?: MotionEngine.frame(spec, MotionEngine.progress(phase ?: 0f, spec.tempo))
+            val frame = still ?: MotionEngine.frame(spec, MotionEngine.progress(spec, phase ?: 0f))
             if (phase != null) {
                 // Bewegungsspur: zwei blasse Vorgänger-Posen der arbeitenden Gliedmaßen.
                 for ((lag, alpha) in TRAILS) {
-                    val ghost = MotionEngine.frame(spec, MotionEngine.progress(phase - lag, spec.tempo))
+                    val ghost = MotionEngine.frame(spec, MotionEngine.progress(spec, phase - lag))
                     val c = focus.copy(alpha = alpha)
                     for (g in ghost) if (g.role == DrawRole.BODY_FOCUS && g is DrawItem.Seg) item(g, c)
                 }

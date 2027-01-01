@@ -30,6 +30,11 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.2.2", listOf(
+            tr("Laufen, Gehen, Radfahren und andere Ausdauergeräte mit richtigem Bewegungsablauf", "Running, walking, cycling and other cardio machines now move correctly"),
+            tr("Wadenheben im Sitzen: Die Fußballen bleiben stehen, nur die Ferse hebt sich", "Seated calf raise: the balls of the feet stay down, only the heels lift"),
+            tr("Rund 130 Übungen zeigen jetzt ihre eigene statt einer nur ähnlichen Bewegung", "About 130 exercises now show their own movement instead of a merely similar one"),
+        )),
         ReleaseNote("6.2.1", listOf(
             tr("Trainingstage im Plan lassen sich verschieben, am Griff oder über das Tagesmenü", "Training days in a plan can be moved, by the handle or from the day menu"),
             tr("Neue Volumen-Richtwerte nach aktuellen Studien; eigene Werte bleiben", "New volume guidelines based on current studies; your own values are kept"),

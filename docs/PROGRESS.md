@@ -1262,7 +1262,6 @@ Entscheidungen:
 - Keine Übung wird gelöscht. Reine Doppelungen werden nur einmal gezeigt; benutzte und eigene Übungen bleiben immer erreichbar.
 - Griffe nur, wo die Hände wirklich wählen können (keine bei Beinpresse, Butterfly oder Hebelgeräten mit festem Griff).
 
-Offen: Prüfung aller Animationen (Laufen, Wadenheben).
 
 ## 6.2.1 (2026-12-31)
 Erledigt:
@@ -1273,6 +1272,15 @@ Erledigt:
 Offen:
 - „Innenrotation“ zählt noch zur hinteren Schulter (fachlich falsch, es gibt keinen passenden Muskel in der App).
 - Nach dem Einspielen einer älteren Sicherung gilt wieder deren Muskelzuordnung.
+
+## 6.2.2 (2026-12-31)
+Erledigt:
+- Alle Animationen durchgesehen. Zyklische Muster (`MotionSpec.footCycle`, `handCycle`, `jumpRope`) laufen im Kreis statt zwischen zwei Posen hin und her; `MotionEngine.progress(spec, phase)` liefert den passenden Zeitpunkt.
+- `core/machines/BodyMotions`: 29 neue Bewegungen (Rumpf, Hüfte, Rotatoren, Umsetzen, Reißen).
+- `MotionResolver.BY_NAME`: feste Zuordnung für Übungen, deren Name in die Irre führt. Tests in `MotionReviewTest`.
+
+Offen:
+- Einige seltene Übungen zeigen weiter eine nur ähnliche Bewegung (z. B. Turkish Get-up, Schlittenübungen, Holzhacker am Kabel nur waagerecht, Langhantel- und Kettlebell-Seitbeugen mit Kurzhantel gezeichnet).
 
 ## 6.1.2 (2026-12-31)
 - Erledigt: Übungssuche wortweise (`core/catalog/ExerciseSearch`), deutsche und englische Namen in beiden App-Sprachen.

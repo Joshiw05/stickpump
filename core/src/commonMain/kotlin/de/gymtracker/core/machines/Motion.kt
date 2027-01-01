@@ -32,7 +32,7 @@ enum class MotionView { SIDE, FRONT, TOP }
 data class Tempo(val millis: Int, val start: Float, val toB: Float, val holdB: Float, val end: Float = 1f)
 enum class Focus { ARM, LEG, TORSO }
 /** HAND_Y: folgt nur der senkrechten Bewegung der Hand (Schlitten auf einer Führungsschiene). */
-enum class Follow { NONE, HAND, FOOT, KNEE, ELBOW, HIP, SHOULDER, HAND_Y }
+enum class Follow { NONE, HAND, FOOT, KNEE, ELBOW, HIP, SHOULDER, HAND_Y, FAR_FOOT }
 enum class ShapeKind { LINE, PAD, DOT, LINK }
 
 /** Gerät in der Hand (freie Gewichte, Kabel, Band). */
@@ -191,7 +191,25 @@ data class MotionSpec(
     val hold: GripHold? = null,
     /** FRONT/TOP: Umlenkrolle über der Mitte, von der das Seil zum gemeinsamen Griffstück läuft. */
     val handleTop: Pt? = null,
+    /**
+     * SIDE: geschlossene Bahn des nahen Fußes über einen Zyklus (gleiche Zeitabstände); der ferne Fuß läuft eine halbe Runde versetzt.
+     * Der Ablauf geht dann im Kreis statt hin und zurück, damit Stand- und Schwungphase verschieden aussehen (Laufen, Radfahren).
+     */
+    val footCycle: List<Pt>? = null,
+    /** SIDE: wie [footCycle] für die Hände (Kraulen). */
+    val handCycle: List<Pt>? = null,
+    /** Auf und Ab der Hüfte, zweimal je Zyklus. */
+    val hipBob: Float = 0f,
+    /** SIDE: Der Fuß steht senkrecht zum Schienbein und rollt ab, sinkt aber nie unter den Boden. */
+    val footRoll: Boolean = false,
+    /** Stufen einer Treppenmaschine: Weg einer Stufe je halbem Zyklus, beginnend unter dem vorderen Fuß. */
+    val treads: Pt? = null,
+    /** SIDE: Springseil, das im Kreis um die Figur läuft; der Sprung liegt in der Mitte des Zyklus. */
+    val jumpRope: Boolean = false,
 ) {
+    /** Läuft im Kreis (Phase 0..1) statt zwischen Pose A und B hin und her. */
+    val cyclic get() = footCycle != null || jumpRope
+
     private val handsMove get() = handA != handB || handMid != null
     private val feetMove get() = footA != footB || footMid != null
 
@@ -287,8 +305,23 @@ object MotionEngine {
     private const val ELBOW_BEND = 1
     private const val KNEE_BEND = -1
 
+    /** Hin und zurück in einem Zyklus, weich an den Umkehrpunkten. */
+    private fun swing(t: Float) = (1f - cos(2f * PI.toFloat() * t)) / 2f
+
+    /** Punkt auf der geschlossenen Bahn durch [pts] (Catmull-Rom). */
+    private fun onCycle(pts: List<Pt>, t: Float): Pt {
+        val n = pts.size
+        val x = (t - floor(t)) * n
+        val i = x.toInt().coerceAtMost(n - 1)
+        val u = x - i
+        val (a, b, c, d) = List(4) { pts[(i + it + n - 1) % n] }
+        fun f(a: Float, b: Float, c: Float, d: Float) =
+            b + 0.5f * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a)))
+        return Pt(f(a.x, b.x, c.x, d.x), f(a.y, b.y, c.y, d.y))
+    }
+
     fun pose(spec: MotionSpec, t: Float): Pose = when (spec.view) {
-        MotionView.SIDE -> sidePose(spec, t)
+        MotionView.SIDE -> sidePose(spec, if (spec.jumpRope) swing(t) else t)
         MotionView.FRONT -> frontPose(spec, t)
         MotionView.TOP -> topPose(spec, t)
     }
@@ -432,9 +465,9 @@ object MotionEngine {
         val eb = if (spec.elbowOut) -ELBOW_BEND else ELBOW_BEND
         val a = rockAngle(spec, t)
         fun rk(p: Pt) = if (rock == null) p else rotate(p, rock.pivot, a)
-        fun handAt(u: Float) = path(spec.handA, spec.handB, spec.handMid, u).let { if (rock?.hands == true) rk(it) else it }
-        fun footAt(u: Float) = path(spec.footA, spec.footB, spec.footMid, u).let { if (rock?.feet == true) rk(it) else it }
-        val hip = rk(path(spec.hip, spec.hipB ?: spec.hip, spec.hipMid, t))
+        fun handAt(u: Float) = (spec.handCycle?.let { onCycle(it, u) } ?: path(spec.handA, spec.handB, spec.handMid, if (spec.footCycle != null) swing(u) else u)).let { if (rock?.hands == true) rk(it) else it }
+        fun footAt(u: Float) = (spec.footCycle?.let { onCycle(it, u) } ?: path(spec.footA, spec.footB, spec.footMid, u)).let { if (rock?.feet == true) rk(it) else it }
+        val hip = rk(path(spec.hip, spec.hipB ?: spec.hip, spec.hipMid, t)).let { if (spec.hipBob == 0f) it else Pt(it.x, it.y + spec.hipBob * cos(4f * PI.toFloat() * t)) }
         val deg = lerp(spec.torso, spec.torsoB ?: spec.torso, t) + a
         val ux = cos(rad(deg))
         val uy = sin(rad(deg))
@@ -467,7 +500,9 @@ object MotionEngine {
         val legMode = if (limb == Limb.LEG) spec.limbMode else LimbMode.BOTH
         val armMode = if (limb == Limb.ARM) spec.limbMode else LimbMode.BOTH
         val feetMove = spec.footA != spec.footB || spec.footMid != null
-        val farFootTarget: Pt? = when (legMode) {
+        // Halbe Runde versetzt; bei hin und her gehenden Mustern ist das die Gegenbewegung.
+        val opposite = if (spec.footCycle != null) t + 0.5f else 1f - t
+        val farFootTarget: Pt? = if (spec.footCycle != null) footAt(opposite) else when (legMode) {
             LimbMode.BOTH -> spec.farFoot?.let {
                 val f = if (spec.farFootB != null) path(it, spec.farFootB, spec.farFootMid, t) else it
                 if (rock?.feet == true) rk(f) else f
@@ -476,7 +511,7 @@ object MotionEngine {
             LimbMode.SINGLE -> spec.restFoot ?: spec.farFoot ?: restFoot(spec, hip, ux, uy, feetMove)
         }
         val (farKnee, farAnkle) = farFootTarget?.let { ik(hip, it, THIGH, SHIN, KNEE_BEND) } ?: (knee to ankle)
-        val (farElbow, farHand) = if (spec.armsSwing) arm(handAt(1f - t)) else when (armMode) {
+        val (farElbow, farHand) = if (spec.armsSwing) arm(handAt(opposite)) else when (armMode) {
             LimbMode.BOTH -> elbow to hand
             LimbMode.ALTERNATING -> arm(handAt(1f - t))
             LimbMode.SINGLE -> {
@@ -562,6 +597,7 @@ object MotionEngine {
         Follow.HAND -> if (far) p.farHand else p.hand
         Follow.HAND_Y -> (if (far) p.farHand else p.hand).let { Pt(0f, it.y) }
         Follow.FOOT -> if (far) p.farAnkle else p.ankle
+        Follow.FAR_FOOT -> p.farAnkle
         Follow.KNEE -> if (far) p.farKnee else p.knee
         Follow.ELBOW -> if (far) p.farElbow else p.elbow
         Follow.HIP -> p.hip
@@ -595,6 +631,8 @@ object MotionEngine {
             drawShape(out, s, pose, poseA, mirrored = false, rock = spec.rock?.pivot?.takeIf { s.rocks }, rockDeg = rockDeg)
             if (s.mirror && spec.view == MotionView.FRONT && !(singleArm(spec) && s.follow == Follow.HAND)) drawShape(out, s, pose, poseA, mirrored = true)
         }
+        spec.treads?.let { treads(out, spec, poseA.ankle, it, p) }
+        if (spec.jumpRope) rope(out, spec, pose.hand, p)
         drawCable(out, spec, pose, p)
         val rope = spec.stackRope
         if (rope != null && sx != null) {
@@ -667,6 +705,32 @@ object MotionEngine {
             out += DrawItem.Seg(x - plate, y, x + plate, y, 2.0f, DrawRole.MACHINE_MOVING)
         }
         out += DrawItem.Seg(x, top, x, FLOOR_Y - 1.6f - 6 * 2.6f - lift, 0.7f, DrawRole.MACHINE_MOVING)
+    }
+
+    /** Stufen, die unter den Füßen nach unten laufen. */
+    private fun treads(out: MutableList<DrawItem>, spec: MotionSpec, foot: Pt, way: Pt, p: Float) {
+        val u = (2f * p) % 1f
+        for (k in -1..1) {
+            val x = foot.x + way.x * (u + k)
+            val y = foot.y + 2.6f + way.y * (u + k)
+            if (y > spec.floorY + 1f) continue
+            out += DrawItem.Seg(x - 4f, y, x - way.x - 4f, y, 2.2f, DrawRole.MACHINE_MOVING)
+            out += DrawItem.Seg(x - 4f, y, x - 4f, minOf(y + way.y, spec.floorY), 1.6f, DrawRole.MACHINE_MOVING)
+        }
+    }
+
+    /** Springseil von der Seite: läuft über den Kopf nach vorn und in der Mitte des Zyklus unter den Füßen durch. */
+    private fun rope(out: MutableList<DrawItem>, spec: MotionSpec, hand: Pt, p: Float) {
+        val a = 2f * PI.toFloat() * p
+        val r = spec.floorY - 0.3f - spec.handB.y
+        val tip = Pt(hand.x + (spec.hip.x - hand.x) * abs(cos(a)) + r * sin(a), (hand.y - r * cos(a)).coerceAtLeast(0f))
+        val bow = Pt((hand.x + tip.x) / 2f + 5f * cos(a), (hand.y + tip.y) / 2f + 5f * sin(a))
+        var last = hand
+        for (i in 1..6) {
+            val next = path(hand, tip, bow, i / 6f)
+            out += DrawItem.Seg(last.x, last.y, next.x, next.y, 1.1f, DrawRole.MACHINE_MOVING)
+            last = next
+        }
     }
 
     private fun drawCable(out: MutableList<DrawItem>, spec: MotionSpec, pose: Pose, progress: Float) {
@@ -952,6 +1016,10 @@ object MotionEngine {
         // ferne Körperseite
         val offF = if (spec.sideLying) 0f else off
         fun toe(knee: Pt, ankle: Pt): Pt {
+            if (spec.footRoll) {
+                val d = hypot(ankle.x - knee.x, ankle.y - knee.y).coerceAtLeast(0.01f)
+                return Pt(ankle.x + (ankle.y - knee.y) / d * FOOT_LEN, minOf(ankle.y - (ankle.x - knee.x) / d * FOOT_LEN, spec.floorY - 0.8f))
+            }
             if (!spec.footAlongShin) return Pt(ankle.x + FOOT_LEN, ankle.y)
             val dx = ankle.x - knee.x; val dy = ankle.y - knee.y
             val d = hypot(dx, dy).coerceAtLeast(0.01f)
@@ -1058,6 +1126,9 @@ object MotionEngine {
             else -> 0f
         }
     }
+
+    /** Zeitpunkt für [frame]: zyklische Muster laufen gleichmäßig im Kreis, alle anderen hin und zurück. */
+    fun progress(spec: MotionSpec, phase: Float): Float = if (spec.cyclic) phase - floor(phase) else progress(phase, spec.tempo)
 
     fun easeInOut(t: Float): Float {
         val c = t.coerceIn(0f, 1f)

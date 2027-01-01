@@ -6,6 +6,13 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.2.2 Beta (2026-12-31)
+
+- Laufen und Gehen neu gezeichnet: Das Standbein bleibt am Boden, das andere schwingt mit gebeugtem Knie nach vorn. Auch Radfahren, Crosstrainer, Stepper, Treppe, Seilspringen und Kraulen laufen jetzt richtig ab.
+- Wadenheben im Sitzen: Die Fußballen bleiben stehen, nur die Ferse hebt sich. Die Wadenpresse an der Beinpresse hat eine eigene Animation.
+- Beinbeuger liegend und Reverse Hyperextension zeigen die Figur in Bauchlage statt auf dem Rücken, der Unterarmstütz liegt auf den Unterarmen.
+- Rund 130 Übungen zeigen jetzt ihre eigene statt einer nur ähnlichen Bewegung, zum Beispiel hängendes Beinheben, Bauchroller, Crunch am Kabelzug, Seitbeugen, Außenrotation, Rückenstrecken auf der Bank, Umsetzen, Reißen und Handstand-Liegestütz.
+
 ## 6.2.1 Beta (2026-12-31)
 
 - Trainingstage im Plan lassen sich verschieben: am Griff ziehen oder im Tagesmenü „Nach oben“ und „Nach unten“. Der Wochentag bleibt am Platz.
