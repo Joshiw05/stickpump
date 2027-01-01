@@ -571,7 +571,7 @@ class WorkoutRepository(
     suspend fun addCardio(sessionId: Long, entry: CardioEntry, now: Instant): Long {
         require(entry.durationSeconds > 0) { tr("Dauer muss größer als 0 sein", "Duration must be greater than 0") }
         require(entry.distanceMeters.let { it == null || it > 0 }) { tr("Distanz muss größer als 0 sein", "Distance must be greater than 0") }
-        require(entry.inclinePercent.let { it == null || (it > 0 && it <= CardioMath.MAX_INCLINE) }) { tr("Steigung muss zwischen 0 und 40 % liegen", "Incline must be between 0 and 40 %") }
+        require(entry.inclinePercent.let { it == null || (it > 0 && it <= CardioMath.MAX_INCLINE) }) { tr("Steigung muss zwischen 0 und 40 % liegen", "Incline must be between 0 and 40%") }
         require(entry.kcal.let { it == null || it in 1..CardioMath.MAX_KCAL }) { tr("Kalorien müssen zwischen 1 und 10000 liegen", "Calories must be between 1 and 10000") }
         return dao.insertCardio(
             CardioLogEntity(

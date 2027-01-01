@@ -95,7 +95,7 @@ object NutritionCoach {
             PhaseType.CUT -> when (strength.status) {
                 ChangeStatus.WORSE -> {
                     rate = rates.gentle
-                    reasons += tr("Deine Kraft ist um $strengthPct % gefallen. Ich nehme Tempo raus (${num(abs(rate))} % pro Woche), um Muskeln zu schützen.", "Your strength has dropped by $strengthPct %. I am slowing down (${num(abs(rate))} % per week) to protect muscle.")
+                    reasons += tr("Deine Kraft ist um $strengthPct % gefallen. Ich nehme Tempo raus (${num(abs(rate))} % pro Woche), um Muskeln zu schützen.", "Your strength has dropped by $strengthPct %. I am slowing down (${num(abs(rate))}% per week) to protect muscle.")
                 }
                 ChangeStatus.BETTER, ChangeStatus.WITHIN_NOISE -> reasons += tr("Deine Kraft hält sich im Defizit. Das spricht dafür, dass die Muskeln bleiben.", "Your strength holds in the deficit. That suggests your muscle is staying.")
                 ChangeStatus.INSUFFICIENT -> Unit
@@ -148,7 +148,7 @@ object NutritionCoach {
                 add(tr("Bisher zählen ${m.weighDays} von ${NeedEstimator.MIN_WEIGH_DAYS} nötigen Wiegetagen, verteilt über mindestens ${NeedEstimator.MIN_SPAN_DAYS} Tage. Auswerten kann ich frühestens ${inDays(m.weightsReadyInDays)}.", "So far ${m.weighDays} of ${NeedEstimator.MIN_WEIGH_DAYS} required weigh-in days count, spread over at least ${NeedEstimator.MIN_SPAN_DAYS} days. I can evaluate ${inDays(m.weightsReadyInDays)} at the earliest."))
             }
             if (m.needsLogging) {
-                add(tr("Vollständig protokolliert: ${(m.loggedShare * 100).toInt()} % der Tage. Ich brauche mindestens ${(NeedEstimator.MIN_LOGGED_SHARE * 100).toInt()} %.", "Fully logged: ${(m.loggedShare * 100).toInt()} % of days. I need at least ${(NeedEstimator.MIN_LOGGED_SHARE * 100).toInt()} %."))
+                add(tr("Vollständig protokolliert: ${(m.loggedShare * 100).toInt()} % der Tage. Ich brauche mindestens ${(NeedEstimator.MIN_LOGGED_SHARE * 100).toInt()} %.", "Fully logged: ${(m.loggedShare * 100).toInt()}% of days. I need at least ${(NeedEstimator.MIN_LOGGED_SHARE * 100).toInt()}%."))
             }
         }
         return CheckIn(CheckInStatus.NEEDS_DATA, tr("Ich brauche noch etwas mehr Daten. Dein Ziel bleibt so lange gleich.", "I need a bit more data. Your target stays the same until then."), reasons)
@@ -169,7 +169,7 @@ object NutritionCoach {
         if (kg < 0.05) return tr("dein Gewicht bleibt im Trend gleich.", "your weight stays the same on trend.")
         val falling = e.trendKgPerWeek < 0
         val dir = if (falling) tr("sinkt", "falls") else tr("steigt", "rises")
-        return tr("dein Gewicht $dir im Trend um ${decimal(kg, 2)} kg (${num(abs(e.trendPercentPerWeek))} %) pro Woche.", "your weight $dir on trend by ${decimal(kg, 2)} kg (${num(abs(e.trendPercentPerWeek))} %) per week.")
+        return tr("dein Gewicht $dir im Trend um ${decimal(kg, 2)} kg (${num(abs(e.trendPercentPerWeek))} %) pro Woche.", "your weight $dir on trend by ${decimal(kg, 2)} kg (${num(abs(e.trendPercentPerWeek))}%) per week.")
     }
 
     private fun inDays(n: Int) = if (n == 0) tr("heute", "today") else if (n == 1) tr("morgen", "tomorrow") else tr("in $n Tagen", "in $n days")

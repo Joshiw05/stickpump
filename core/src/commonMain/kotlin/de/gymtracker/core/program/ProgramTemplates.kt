@@ -354,7 +354,7 @@ object ProgramTemplates {
         ),
         optionalDeload = TemplateWeek(strengthDays(3, deload = true), isDeload = true, notes = tr("Woche 4: Deload, leicht", "Week 4: deload, light")),
         notes = listOf(
-            tr("Trainingsmaximum: etwa 90 % deines aktuellen 1RM (oder eines geschätzten 1RM aus einem sauberen 3–5er-Satz). Die Prozente in den Übungsnotizen beziehen sich darauf.", "Training max: about 90 % of your current 1RM (or an estimated 1RM from a clean set of 3–5). The percentages in the exercise notes refer to it."),
+            tr("Trainingsmaximum: etwa 90 % deines aktuellen 1RM (oder eines geschätzten 1RM aus einem sauberen 3–5er-Satz). Die Prozente in den Übungsnotizen beziehen sich darauf.", "Training max: about 90% of your current 1RM (or an estimated 1RM from a clean set of 3–5). The percentages in the exercise notes refer to it."),
             tr("Nach jedem Block das Trainingsmaximum erhöhen: Oberkörper +2,5 kg, Unterkörper +5 kg. Schaffst du im letzten Satz die Vorgabe nicht, bleibt es gleich.", "Raise the training max after each block: upper body +2.5 kg, lower body +5 kg. If you miss the target in the last set, it stays the same."),
             tr("Zusatzübungen nutzen die Doppelte Progression.", "Accessory exercises use double progression."),
         ),

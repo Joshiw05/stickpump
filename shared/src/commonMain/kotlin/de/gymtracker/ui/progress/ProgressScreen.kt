@@ -195,7 +195,7 @@ private fun OverviewTab(vm: ProgressViewModel, metric: Metric, onMetric: (Metric
                     val w = weekly[i]
                     val v = when (metric) {
                         Metric.SETS -> setsText(w.workingSets)
-                        Metric.TONNAGE -> unit.formatTonnage(w.tonnageKg) + tr(" Volumen", " Volume")
+                        Metric.TONNAGE -> unit.formatTonnage(w.tonnageKg) + tr(" Volumen", " volume")
                         Metric.SESSIONS -> workoutsText(w.sessions)
                     }
                     tr("KW ${weekNumber(w.weekStart)} (ab ${w.weekStart.localDate().format(LocalizedDate.dayMonth)}): $v", "Wk ${weekNumber(w.weekStart)} (from ${w.weekStart.localDate().format(LocalizedDate.dayMonth)}): $v")

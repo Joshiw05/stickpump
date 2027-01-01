@@ -236,7 +236,8 @@ Box(Modifier.animateItem()) {
         AlertDialog(
             onDismissRequest = { transferFrom = null; transferTarget = null },
             title = { Text(stringResource(Res.string.session_transfer_title, targetName)) },
-            text = { Text(stringResource(Res.string.session_transfer_text, done, tFrom.exercise.name)) },
+            text = { Text(if (done == 1) tr("1 Satz wird von „${tFrom.exercise.name}“ verschoben und steht dort nicht mehr. Hat die Zielübung schon Sätze, kommt er hinten dran.", "1 set is moved from “${tFrom.exercise.name}” and no longer appears there. If the target already has sets, it is added at the end.")
+                else stringResource(Res.string.session_transfer_text, done, tFrom.exercise.name)) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.transferSets(tFrom.sessionExercise, tTarget)

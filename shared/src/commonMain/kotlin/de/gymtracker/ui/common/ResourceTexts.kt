@@ -5,11 +5,9 @@ object ResourceTexts {
     /** Name des Eintrags -> (Deutsch, Englisch). */
     val table: Map<String, Pair<String, String>> = mapOf(
         "back" to ("Zurück" to "Back"),
-        "calendar_month_count" to ("%1\$d Trainings" to "%1\$d workouts"),
         "calendar_next_month" to ("Nächster Monat" to "Next month"),
         "calendar_no_training" to ("Kein Training an diesem Tag" to "No workout on this day"),
         "calendar_prev_month" to ("Vorheriger Monat" to "Previous month"),
-        "calendar_sets" to ("%1\$d Arbeitssätze" to "%1\$d working sets"),
         "calendar_today" to ("Heute" to "Today"),
         "calendar_unnamed" to ("Training" to "Workout"),
         "cancel" to ("Abbrechen" to "Cancel"),

@@ -30,6 +30,20 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote(
+            "6.2.3",
+            listOf(
+                tr("Animationen: Bankdrücken, Brustpresse, negative Brustpresse und weitere Geräte nach Durchsicht neu gezeichnet. 30 Übungen haben jetzt ihre eigene Bewegung, zum Beispiel Good Morning, Thruster, Windmühle und Turkish Get-up.", "Animations: bench press, chest press, decline chest press and more machines redrawn after review. 30 exercises now have their own movement, for example good morning, thruster, windmill and Turkish get-up."),
+                tr("Unter „Weitere Ausführung anlegen“ stehen nur noch Ausführungen, die es wirklich gibt. Einige Übungsnamen sind klarer.", "“Create another variation” only lists variations that really exist. Some exercise names are clearer."),
+                tr("Nach einer Deload-Woche geht es mit dem Gewicht vom letzten normalen Training weiter. Zwei Deloads hintereinander gibt es nicht mehr.", "After a deload week you continue with the weight of your last normal workout. Two deloads in a row no longer happen."),
+                tr("Training: Neue Sätze übernehmen die Werte des letzten Arbeitssatzes statt die eines Aufwärm- oder Drop-Satzes. Drop-Sätze bleiben beim richtigen Satz, und erledigte gehen nicht mehr verloren.", "Workout: new sets copy the last working set instead of a warm-up or drop set. Drop sets stay with the right set, and completed ones are no longer lost."),
+                tr("Ein abgebrochener Übungstausch ersetzt beim nächsten „Übung hinzufügen“ keine Übung mehr. Wird der letzte Haken entfernt, endet auch der Pausentimer.", "A cancelled exercise swap no longer replaces an exercise the next time you add one. Unticking the last set also ends the rest timer."),
+                tr("Die Sicherung enthält jetzt auch Sprache, RIR- und Pausenanzeige, Update-Prüfung und die Wochentage deiner Pläne.", "Backups now include language, RIR and rest display, update check and the weekdays of your plans."),
+                tr("CSV-Import liest Uhrzeiten mit AM und PM richtig. Begründungen zeigen bei Einstellung lb auch lb.", "CSV import reads AM and PM times correctly. Explanations use lb when lb is set."),
+                tr("Der Barcode-Scanner pausiert, solange du Nährwerte anpasst.", "The barcode scanner pauses while you adjust nutrition values."),
+                tr("Englische App: letzte deutsche Texte übersetzt, Lizenzseite auf Englisch, Einzahl und Mehrzahl stimmen.", "English app: remaining German texts translated, licenses page in English, singular and plural are correct."),
+            ),
+        ),
         ReleaseNote("6.2.2", listOf(
             tr("Laufen, Gehen, Radfahren und andere Ausdauergeräte mit richtigem Bewegungsablauf", "Running, walking, cycling and other cardio machines now move correctly"),
             tr("Wadenheben im Sitzen: Die Fußballen bleiben stehen, nur die Ferse hebt sich", "Seated calf raise: the balls of the feet stay down, only the heels lift"),

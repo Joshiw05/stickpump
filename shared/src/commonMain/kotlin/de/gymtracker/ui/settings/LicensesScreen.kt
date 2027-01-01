@@ -101,7 +101,7 @@ val LICENSE_ENTRIES = listOf(
                 "J Physiol Anthropol, Tanita BC-418): Tag-zu-Tag ca. 1 %-Punkt, Woche ca. 1,2 %-Punkte. Abnahmetempo 0,5–1 % pro Woche: " +
                 "Helms et al. 2014 (JISSN). Zunahmetempo 0,25–0,5 % pro Woche: Iraki et al. 2019 (Sports). Schwelle 1 %-Punkt, " +
                 "Ausreißer-Grenze 2 %-Punkte, Kraft-Schwelle 2,5 % und die Phasenerkennung sind eigene Festlegungen.",
-            "Measurement noise of body fat and weight: Kutáč et al. 2015 (Inter-daily variability in body composition among young men, J Physiol Anthropol, Tanita BC-418): day to day about 1 percentage point, week about 1.2 percentage points. Rate of loss 0.5–1 % per week: Helms et al. 2014 (JISSN). Rate of gain 0.25–0.5 % per week: Iraki et al. 2019 (Sports). The 1 percentage point threshold, the 2 percentage point outlier limit, the 2.5 % strength threshold and the phase detection are our own choices.",
+            "Measurement noise of body fat and weight: Kutáč et al. 2015 (Inter-daily variability in body composition among young men, J Physiol Anthropol, Tanita BC-418): day to day about 1 percentage point, week about 1.2 percentage points. Rate of loss 0.5–1% per week: Helms et al. 2014 (JISSN). Rate of gain 0.25–0.5% per week: Iraki et al. 2019 (Sports). The 1 percentage point threshold, the 2 percentage point outlier limit, the 2.5% strength threshold and the phase detection are our own choices.",
         ),
     ),
     LicenseEntry(

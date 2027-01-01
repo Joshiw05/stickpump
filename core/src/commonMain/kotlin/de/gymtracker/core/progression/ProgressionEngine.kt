@@ -204,7 +204,7 @@ object ProgressionEngine {
             append(tr("Letztes Mal ${kg(top.weightKg)} × ${top.reps}", "Last time ${kg(top.weightKg)} × ${top.reps}"))
             append(if (top.rir != null) " @ RIR ${top.rir}" else "")
             append(tr(" → geschätztes 1RM ${kg(e1rm)}. Für $reps Wdh. bei RIR $rir passen ${kg(next)}.", " → estimated 1RM ${kg(e1rm)}. For $reps reps at RIR $rir, ${kg(next)} fits."))
-            if (abs(capped - raw) > 1e-6) append(tr(" Änderung auf höchstens ±10–15 % begrenzt.", " Change limited to at most ±10–15 %."))
+            if (abs(capped - raw) > 1e-6) append(tr(" Änderung auf höchstens ±10–15 % begrenzt.", " Change limited to at most ±10–15%."))
             if (assumed) append(tr(" RIR nicht erfasst, RIR $rir angenommen.", " RIR not recorded, RIR $rir assumed."))
         }
         return Suggestion(action, next, List(t.sets) { reps }, t.targetRir, reason, e1rm)

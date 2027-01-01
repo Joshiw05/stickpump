@@ -1,6 +1,7 @@
 package de.gymtracker.ui.calendar
 
 import de.gymtracker.core.i18n.workingSetsText
+import de.gymtracker.core.i18n.workoutsText
 import de.gymtracker.ui.common.nestedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import de.gymtracker.ui.theme.appColors
@@ -99,7 +100,7 @@ fun CalendarScreen(
                         style = MaterialTheme.typography.titleLarge,
                     )
                     Text(
-                        stringResource(Res.string.calendar_month_count, count),
+                        workoutsText(count),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
