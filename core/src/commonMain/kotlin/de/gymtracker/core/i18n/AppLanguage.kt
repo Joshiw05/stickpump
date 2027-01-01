@@ -33,6 +33,7 @@ fun trCount(n: Int, deOne: String, deMany: String, enOne: String, enMany: String
     "$n " + if (n == 1) tr(deOne, enOne) else tr(deMany, enMany)
 
 fun exercisesText(n: Int): String = trCount(n, "Übung", "Übungen", "exercise", "exercises")
+fun repsText(n: Int): String = trCount(n, "Wdh.", "Wdh.", "rep", "reps")
 fun setsText(n: Int): String = trCount(n, "Satz", "Sätze", "set", "sets")
 fun workingSetsText(n: Int): String = trCount(n, "Arbeitssatz", "Arbeitssätze", "working set", "working sets")
 fun workoutsText(n: Int): String = trCount(n, "Training", "Trainings", "workout", "workouts")

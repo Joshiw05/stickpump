@@ -1,5 +1,6 @@
 package de.gymtracker.ui.progress
 
+import de.gymtracker.core.i18n.repsText
 import de.gymtracker.core.i18n.trCount
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
@@ -48,7 +49,7 @@ private const val MAX_ENTRIES = 150
 
 /** Zuwachs gegenüber dem Vorwert als kurzer Text, z. B. "+2,5 kg" oder "+1 Wdh.". */
 internal fun recordGainText(r: PersonalRecord, unit: WeightUnit): String = when (r.type) {
-    RecordType.REPS_AT_WEIGHT -> tr("+${(r.value - r.previous).toInt()} Wdh.", "+${(r.value - r.previous).toInt()} reps")
+    RecordType.REPS_AT_WEIGHT -> "+" + repsText((r.value - r.previous).toInt())
     else -> "+" + unit.display(r.value - r.previous) + " " + unit.symbol
 }
 
@@ -56,7 +57,7 @@ internal fun recordGainText(r: PersonalRecord, unit: WeightUnit): String = when 
 internal fun recordShortValue(r: PersonalRecord, unit: WeightUnit): String {
     fun kg(v: Double) = unit.display(v) + " " + unit.symbol
     return when (r.type) {
-        RecordType.REPS_AT_WEIGHT -> tr("${r.value.toInt()} Wdh. mit ", "${r.value.toInt()} reps with ") + if (r.weightKg > 0) kg(r.weightKg) else tr("Körpergewicht", "Body weight")
+        RecordType.REPS_AT_WEIGHT -> repsText(r.value.toInt()) + tr(" mit ", " with ") + if (r.weightKg > 0) kg(r.weightKg) else tr("Körpergewicht", "Body weight")
         else -> kg(r.value)
     }
 }
@@ -135,7 +136,7 @@ internal fun RecordsTab(vm: ProgressViewModel) {
                             Text(recordLabel(r.type), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                             // Das Gewicht steht schon oben, außer der Wdh.-Rekord gehört zu einem anderen.
                             Text(
-                                if (r.type == RecordType.REPS_AT_WEIGHT && r.weightKg == best.weightKg) tr("${r.value.toInt()} Wdh.", "${r.value.toInt()} reps") else recordShortValue(r, unit),
+                                if (r.type == RecordType.REPS_AT_WEIGHT && r.weightKg == best.weightKg) repsText(r.value.toInt()) else recordShortValue(r, unit),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                             Text("  " + recordGainText(r, unit), style = MaterialTheme.typography.labelSmall, color = colors.green)

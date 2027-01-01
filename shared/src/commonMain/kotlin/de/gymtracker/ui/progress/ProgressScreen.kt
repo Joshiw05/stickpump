@@ -2,6 +2,7 @@ package de.gymtracker.ui.progress
 
 import de.gymtracker.core.i18n.workoutsText
 import de.gymtracker.core.i18n.setsText
+import de.gymtracker.core.i18n.groupedThousands
 import de.gymtracker.core.i18n.trCount
 import androidx.compose.ui.semantics.heading
 import de.gymtracker.ui.common.RollingNumber
@@ -210,7 +211,9 @@ private fun OverviewTab(vm: ProgressViewModel, metric: Metric, onMetric: (Metric
 /** Wochenvergleich des Volumens: kg als Tonnen, lb ganzzahlig. */
 private fun tonnageDelta(diffKg: Double, unit: WeightUnit): String = when (unit) {
     WeightUnit.KG -> delta(diffKg / 1000.0, " t")
-    WeightUnit.LB -> delta(unit.fromKg(diffKg).roundToInt().toDouble(), " lb")
+    WeightUnit.LB -> unit.fromKg(diffKg).roundToInt().let { lb ->
+        if (lb == 0) "=" else (if (lb > 0) "+" else "−") + kotlin.math.abs(lb).groupedThousands() + " lb"
+    }
 }
 
 private fun delta(d: Double, unit: String): String = when {
@@ -228,11 +231,10 @@ private fun weekDuration(seconds: Long): String =
 private fun Stat(label: String, value: String, note: String?, modifier: Modifier = Modifier) {
     val spoken = note?.let { tr("Änderung zur Vorwoche: ", "Change vs. last week: ") + it }
     AppCard(modifier) {
-        Row(verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
-                RollingNumber(value, "progress-$label", style = MaterialTheme.typography.titleLarge)
-                Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+        // Die Änderung steht neben der Beschriftung, neben langen Werten wie "78.075 lb" ist kein Platz.
+        RollingNumber(value, "progress-$label", style = MaterialTheme.typography.titleLarge)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             if (note != null) Text(note, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { contentDescription = spoken!! })
         }
     }

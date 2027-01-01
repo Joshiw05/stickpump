@@ -47,7 +47,7 @@ object WorkoutBanners {
                     val load = when {
                         next.weightKg > 0 && next.reps > 0 -> "${unit.display(next.weightKg)} ${unit.symbol} × ${next.reps}"
                         next.weightKg > 0 -> "${unit.display(next.weightKg)} ${unit.symbol}"
-                        next.reps > 0 -> tr("${next.reps} Wdh.", "${next.reps} reps")
+                        next.reps > 0 -> de.gymtracker.core.i18n.repsText(next.reps)
                         else -> null
                     }
                     listOfNotNull(label, load).joinToString(" · ")
