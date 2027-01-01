@@ -117,19 +117,6 @@ internal object MachineMotions {
                 ),
             )
         }
-        // MTS Abdominal Crunch: Oberkörper rollt ein, gleichzeitig heben sich die Oberschenkel (Doppelbewegung).
-        run {
-            val hip = SEAT_HIP
-            val sA = shoulderOf(hip, -95f); val sB = shoulderOf(hip, -60f)
-            l += MotionSpec(
-                id = "crunch_dual", focus = Focus.TORSO, hip = hip, torso = -95f, torsoB = -60f,
-                handA = p(sA.x + 3, sA.y - 3), handB = p(sB.x + 3, sB.y - 3), footA = p(60, 67), footB = p(63, 60.5f),
-                shapes = seat(hip, -95f, back = false) + listOf(
-                    link(sA.x - 8, sA.y - 8, Follow.HAND, 1.6), dot(sA.x - 8, sA.y - 8, 1.6),
-                    pad(58, 64, 63, 64, Follow.FOOT), link(52, 60, Follow.FOOT, 1.4, 4, -2),
-                ),
-            )
-        }
         // Kneeling Leg Curl (MTSKC/IL-KLC): aufrecht kniend, Knie auf dem Polster in Höhe der Hebelachse,
         // Unterarme vorn aufgestützt; der Unterschenkel beugt von fast gestreckt bis zur Ferse Richtung Gesäß.
         run {
@@ -366,16 +353,17 @@ internal object MachineMotions {
                 ),
             )
         }
-        // 3006 Total Hip Machine (Vorderansicht): stehend, Polster außen über dem Knie, das Arbeitsbein spreizt bis ~40° ab.
+        // 3006 Total Hip Machine (Vorderansicht): stehend vor dem Turm, Polster außen über dem Knie, das Arbeitsbein spreizt bis ~40° ab.
         l += MotionSpec(
             id = "multi_hip_standing", view = MotionView.FRONT, focus = Focus.LEG, hip = p(50, 38),
-            elbowA = p(4, 9), handA = p(9, 15), handB = p(9, 15),
-            kneeA = p(1.5f, 15), kneeB = p(9.6f, 11.5f), footA = p(2.5f, 29.5f), footB = p(19, 22.6f), stackX = 88f,
+            elbowA = p(7, 8.5f), handA = p(13, -0.5f), handB = p(13, -0.5f),
+            kneeA = p(1.5f, 15), kneeB = p(9.6f, 11.5f), footA = p(2.5f, 29.5f), footB = p(19, 22.6f), stackX = 50f,
             limbMode = LimbMode.SINGLE, modeLimb = Limb.LEG,
             shapes = listOf(
                 pad(57.5f, 48, 57.5f, 53, Follow.KNEE), link(54.5f, 38, Follow.KNEE, 1.6, 3, -1), dot(54.5f, 38, 1.4),
-                line(67.5f, 53, 80, 53, 1.8), line(80, 20, 80, FLOOR, 2.2),
-                pad(38, 67.6f, 62, 67.6f, w = 2.0),
+                // Haltegriffe links und rechts an Armen vom Turm, Plattform unter den Füßen.
+                line(56, 24, 71.5f, 24, 2.2, mirror = true), line(71.5f, 24, 71.5f, 13, 2.2, mirror = true),
+                pad(34, 68.4f, 66, 68.4f, w = 2.6),
             ),
         )
         // 4307 Lying Abdominal: Rückenlage, Hebelpolster auf der oberen Brust, Drehpunkt seitlich auf Rippenhöhe.
@@ -551,8 +539,6 @@ internal object MachineMotions {
                 ),
             )
         }
-        // Plate-Loaded RPL-5601 (Bauchcrunch sitzend): wie die Bauchmaschine, Gewichtsscheiben seitlich hinter dem Sitz.
-        l += b("crunch").let { c -> c.copy(id = "hoist_plate_crunch", stackX = null, shapes = c.shapes + listOf(line(16, 52, 40, 58, 2.0), line(22, 62, 40, 60, 2.0), dot(16, 52, 6.5), dot(22, 62, 5.5))) }
         // Vorderansicht: Schaukeln wirkt als leichte Verkürzung des Rumpfes.
         // Pec Fly RS-2302: Beim Zudrücken lehnt sich die Person leicht zurück; Sitz, Fußablage und Griffarme heben sich mit, nur der Turm steht.
         l += rocked(b("fly_straight"), "hoist_pec_fly", Rock(SEAT_PIVOT, 8f, 28f)) {
@@ -567,8 +553,6 @@ internal object MachineMotions {
             )
         }
         l += rocked(b("lateral_raise"), "hoist_lateral_raise", Rock(SEAT_PIVOT, 0f, -10f))
-        l += rocked(b("adductor"), "hoist_inner_thigh", Rock(SEAT_PIVOT, 12f, 0f))
-        l += rocked(b("abductor"), "hoist_outer_thigh", Rock(SEAT_PIVOT, -10f, 8f))
         // Glute Master RS-2412: Fuß auf der Fußplatte, der Oberkörper taucht beim Kick ab.
         run {
             val g = b("glute_kick")
@@ -686,34 +670,5 @@ internal object MachineMotions {
                 ),
             )
         }
-        // Abdominals RS-2601: Griffe über dem Kopf, Oberkörper rollt ein, die Knie heben sich hinter den Rollen
-        // (Klappmesser), der Sitz kippt nach hinten.
-        run {
-            val r = Rock(SEAT_PIVOT, 0f, 15f, feet = false)
-            val sA = shoulderOf(SEAT_HIP, -95f)
-            val hipB = MotionEngine.rotate(SEAT_HIP, r.pivot, -15f)
-            val sB = shoulderOf(hipB, -75f)
-            l += MotionSpec(
-                id = "hoist_abdominals", focus = Focus.TORSO, hip = SEAT_HIP, torso = -95f, torsoB = -60f, rock = r,
-                handA = p(sA.x + 4, sA.y - 19), handB = p(sB.x + 9, sB.y + 1), elbowDir = -1,
-                footA = p(60, 67), footB = p(61, 57),
-                shapes = seat(SEAT_HIP, -95f).map { if (it.kind == ShapeKind.PAD) it.copy(rocks = true) else it } + listOf(
-                    link(sA.x - 8, 3, Follow.HAND, 1.6), dot(sA.x - 8, 3, 1.6), line(sA.x - 8, 3, 18, 3, 2.2), dot(sA.x + 4, sA.y - 19, 1.9, Follow.HAND),
-                    pad(62.5f, 60, 62.5f, 65, Follow.FOOT), link(54, 62, Follow.FOOT, 1.6, 3.5f, -1),
-                ),
-            )
-        }
-        // Rotary Torso RS-2602 (Vorderansicht): kniend, Brust am Polster; die Kniebank dreht das Becken
-        // gegen den festgehaltenen Oberkörper. Darstellung: beide Knie wandern zur Seite.
-        l += MotionSpec(
-            id = "rotary_kneeling", view = MotionView.FRONT, focus = Focus.TORSO, hip = p(50, 46),
-            elbowA = p(3, 9), handA = p(-1, 15), handB = p(-1, 15),
-            kneeA = p(7, 14), kneeB = p(-1, 14), footA = p(7.5f, 19), footB = p(-0.5f, 19),
-            limbMode = LimbMode.ALTERNATING, modeLimb = Limb.LEG,
-            shapes = listOf(
-                pad(43, 31, 57, 31, w = 3.4), line(50, 32, 50, 40, 1.8), line(64, 26, 64, FLOOR, 2.2, mirror = true),
-                pad(39, 63.2f, 61, 63.2f, w = 2.6), line(50, 64.5f, 50, FLOOR, 2.2),
-            ),
-        )
     }
 }

@@ -141,7 +141,11 @@ object MotionResolver {
 
     /** Gewicht/Griff passend zum Equipment; Maschinenmuster behalten ihr eigenes Gerät. */
     fun withProp(spec: MotionSpec, equipment: Equipment): MotionSpec {
-        if (spec.id.startsWith("side_bend") || spec.id == "windmill") return spec // Gewicht (Scheibe/Kurzhantel) steckt im Muster selbst
+        // Gewicht steckt im Muster selbst; Kurzhantel und Kettlebell sind dort austauschbar.
+        if (spec.space != null || spec.id.startsWith("side_bend") || spec.id.startsWith("windmill")) {
+            val hand = when (equipment) { Equipment.DUMBBELL -> Prop.DUMBBELL; Equipment.KETTLEBELL -> Prop.KETTLEBELL; else -> null }
+            return if (hand != null && spec.prop != Prop.NONE) spec.copy(prop = hand) else spec
+        }
         if (spec.id == "biceps") return spec // eine Bizepsmaschine (Gym80), auch für die neutrale Übung
         if (spec.id in MACHINE_DRAWN) {
             // Maschinenmuster für Kabel/freie Gewichte: Gerät bleibt, Turm nur bei Maschine/Kabel.
@@ -160,14 +164,14 @@ object MotionResolver {
         // Kabelzug in der Seitenansicht: Turm mit Gewichtsstapel (links, wenn der Anker links liegt, sonst rechts).
         val tower = if (prop == Prop.CABLE && !noProp && spec.view == MotionView.SIDE) (if ((spec.cableAnchor?.x ?: 94f) < 50f) 9f else 92f)
             else if (prop == Prop.CABLE && !noProp) (if (spec.oblique) 75f else if ((spec.cableAnchor?.x ?: 30f) < 50f) 9f else 91f) else null
-        return spec.copy(prop = if (noProp) Prop.NONE else prop, stackX = tower ?: spec.stackX, twinStack = prop == Prop.CABLE && !noProp && spec.view == MotionView.FRONT)
+        return spec.copy(prop = if (noProp) spec.prop else prop, stackX = tower ?: spec.stackX, twinStack = prop == Prop.CABLE && !noProp && spec.view == MotionView.FRONT)
     }
 
     private val NO_PROP = setOf(
-        "run", "treadmill_run", "treadmill_walk", "bike", "fan_bike", "recumbent_bike", "row_erg", "elliptical", "stepper", "step_mill", "jump_rope", "swim", "pushup", "pushup_hands_up", "pushup_feet_up", "pushup_ball", "pushup_dumbbell", "pushup_one_arm", "plank", "pullup", "dip_bars", "bench_dip", "stretch", "leg_raise", "floor_crunch",
+        "run", "treadmill_run", "treadmill_walk", "bike", "fan_bike", "recumbent_bike", "row_erg", "elliptical", "stepper", "step_mill", "jump_rope", "swim", "pushup", "pushup_hands_up", "pushup_feet_up", "pushup_ball", "pushup_dumbbell", "pushup_one_arm", "plank", "pullup", "dip_bars", "bench_dip", "stretch", "leg_raise", "floor_crunch", "floor_crunch_plate",
         "leg_raise_bench", "decline_crunch", "inverted_row", "bench_squat_goblet",
-        "walk", "mountain_climber", "handstand_pushup", "hanging_leg_raise", "rollout", "reverse_crunch", "bicycle_crunch", "dead_bug", "v_up", "back_ext_45", "superman",
-        "situp", "plank_pike", "ball_slam", "leg_curl_slide", "leg_curl_ball", "scapular_pullup", "rope_climb", "muscle_up", "wrist_roller", "plate_hold", "standing_twist", "standing_twist_cable", "glute_kick_standing", "glute_kick_cable", "hip_adduction_standing", "hip_flexion_standing",
+        "walk", "mountain_climber", "handstand_pushup", "hanging_leg_raise", "hanging_pike", "rollout", "rollout_bench", "reverse_crunch", "bent_knee_hip_raise", "leg_pull_in", "leg_pull_in_bench", "ball_pull_in", "dead_bug", "v_up", "cocoon", "back_ext_45", "superman",
+        "situp", "situp_plate", "ball_slam", "leg_curl_slide", "leg_curl_ball", "scapular_pullup", "rope_climb", "muscle_up", "wrist_roller", "plate_hold", "glute_kick_standing", "glute_kick_cable", "hip_adduction_standing", "hip_flexion_standing",
     )
 
     /** Übungen, deren Name nicht verrät, welche Bewegung gemeint ist, oder die ein Stichwort unten falsch einordnen würde. */
@@ -185,11 +189,12 @@ object MotionResolver {
         "split_squat_bench_bar" to "smith single-leg split squat",
         "leg_curl_slide" to "platform hamstring slides",
         "leg_curl_ball" to "ball leg curl",
-        "kb_between_legs" to "kettlebell figure 8|kettlebell pass between the legs",
-        "situp" to "sit-up|3/4 sit-up|janda sit-up|weighted sit-ups - with bands",
-        "situp_press" to "press sit-up|otis-up",
-        "plank_pike" to "butt-ups",
-        "windmill" to "advanced kettlebell windmill|double kettlebell windmill|kettlebell windmill|bent press",
+        "kb_between_legs" to "kettlebell figure 8",
+        "situp" to "sit-up",
+        "situp_plate" to "weighted sit-ups - with bands",
+        "situp_press" to "press sit-up",
+        "windmill" to "kettlebell windmill|bent press",
+        "windmill_double" to "double kettlebell windmill",
         "kb_halo" to "kettlebell halo",
         "kb_pirate" to "kettlebell pirate ships",
         "curl_lying" to "lying supine dumbbell curl",
@@ -206,28 +211,44 @@ object MotionResolver {
         "pullup" to "gironda sternum chins|side to side chins",
         "handstand_pushup" to "handstand push-ups",
         "pushup" to "body-up|body tricep press",
-        "plank" to "side bridge",
-        "mountain_climber" to "spider crawl|exercise ball pull-in|suspended reverse crunch|mountain climbers",
-        "hanging_leg_raise" to "knee/hip raise on parallel bars|gorilla chin/crunch|wind sprints|hanging pike",
-        "rollout" to "ab roller|suspended fallout",
-        "reverse_crunch" to "reverse crunch|cable reverse crunch|bent-knee hip raise|bottoms up|leg pull-in|seated leg tucks",
-        "leg_raise_bench" to "decline reverse crunch",
-        "bicycle_crunch" to "air bike|elbow to knee",
+        "side_plank" to "side bridge",
+        "mountain_climber" to "mountain climbers",
+        "ball_pull_in" to "exercise ball pull-in",
+        "hanging_pike" to "hanging pike",
+        "rollout" to "ab roller",
+        "rollout_bench" to "barbell rollout from bench",
+        "reverse_crunch" to "reverse crunch",
+        "bent_knee_hip_raise" to "bent-knee hip raise",
+        "leg_pull_in" to "leg pull-in",
+        "leg_pull_in_bench" to "flat bench leg pull-in",
+        "bicycle_crunch" to "air bike",
+        "crunch_cross" to "cross-body crunch|elbow to knee",
+        "heel_touch" to "alternate heel touchers",
+        "side_crunch" to "oblique crunches|oblique crunches - on the floor",
+        "side_jackknife" to "side jackknife",
+        "decline_oblique_crunch" to "decline oblique crunch",
+        "floor_crunch_plate" to "weighted crunches",
+        "monster_walk" to "monster walk",
         "dead_bug" to "dead bug",
-        "v_up" to "jackknife sit-up|cocoons",
-        "cable_crunch" to "cable crunch|rope crunch|standing rope crunch|cable seated crunch|kneeling cable crunch with alternating oblique twists|bosu ball cable crunch with side bends",
-        "side_bend_standing" to "barbell side bend|dumbbell side bend|one-arm high-pulley cable side bends|weighted ball side bend",
-        "standing_twist" to "landmine 180's|spell caster",
-        "standing_twist_cable" to "standing cable wood chop|cable russian twists|cable judo flip|standing cable lift|pallof press with rotation",
-        "russian_twist" to "russian twist|plate twist",
-        "cable_press_standing" to "pallof press",
+        "cocoon" to "cocoons",
+        "cable_crunch" to "cable crunch|rope crunch",
+        "side_bend_standing" to "dumbbell side bend",
+        "ball_side_bend" to "weighted ball side bend",
+        "landmine_180" to "landmine 180's",
+        "spell_caster" to "spell caster",
+        "wood_chop" to "standing cable wood chop|pallof press|pallof press with rotation",
+        "cable_russian_twist" to "cable russian twists",
+        "judo_flip" to "cable judo flip",
+        "cable_lift" to "standing cable lift",
+        "russian_twist" to "russian twist",
+        "plate_twist" to "plate twist|kettlebell twist",
         "back_ext_45" to "hyperextensions with no hyperextension bench|weighted ball hyperextension",
         "superman" to "downward facing balance|superman",
         "deadlift" to "atlas stones|atlas stone trainer|keg load|sandbag load|tire flip|barbell hack squat",
         "pull_through" to "pull through|band good morning (pull through)",
         "glute_kick_standing" to "leg lift",
         "glute_kick_cable" to "one-legged cable kickback|hip extension with bands",
-        "hip_adduction_standing" to "band hip adductions|cable hip adduction",
+        "hip_adduction_standing" to "cable hip adduction",
         "hip_flexion_standing" to "hip flexion with band",
         "leg_curl_lying" to "prone manual hamstring",
         "overhead_squat" to "kettlebell turkish get-up (squat style)|overhead squat|one-arm overhead kettlebell squats|snatch balance|heaving snatch balance",
@@ -249,7 +270,7 @@ object MotionResolver {
         "wrist_curl" to "cable wrist curl|finger curls|dumbbell lying pronation|dumbbell lying supination|wrist rotations with straight bar|standing palms-up barbell behind the back wrist curl",
         "spider_curl" to "spider curl|barbell curls lying against an incline|dumbbell prone incline curl|lying high bench barbell curl",
         "straight_arm_pulldown" to "cable incline pushdown",
-        "ball_slam" to "one-arm medicine ball slam",
+        "ball_slam" to "one-arm medicine ball slam|medicine ball slam",
         "external_rotation" to "external rotation|external rotation with band|external rotation with cable",
         "internal_rotation" to "cable internal rotation|internal rotation with band",
     ).flatMap { (id, names) -> names.split('|').map { it to id } }.toMap()
@@ -306,6 +327,7 @@ object MotionResolver {
             has(n, "dragon flag", "dragonflag", "dragonfly", "dragon fly") -> when {
                 has(n, "tuck", "angewinkelt") -> "dragon_flag_tuck"
                 has(n, "one leg", "single leg", "ein bein", "einbein") -> "dragon_flag_one_leg"
+                has(n, "negativ") -> "dragon_flag_negative"
                 else -> "dragon_flag"
             }
             has(n, "hyperextension side bend", "rumpfheben") -> when {

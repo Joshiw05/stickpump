@@ -44,7 +44,7 @@ class ExerciseTypesTest {
         assertEquals("rear_delt_row", place("Rudern hintere Schulter am Kabelzug mit Seil", Equipment.CABLE).typeKey)
         assertEquals("tbar", place("T-Bar-Rudern mit Griff", Equipment.BARBELL).typeKey)
         assertEquals("tbar", place("Gym80 · T-Bar-Rudern (4018)", Equipment.MACHINE, "tbar").typeKey)
-        assertEquals("leg_pull_in" to "Sitzend", place("Beinanziehen sitzend auf flacher Bank", Equipment.BODYWEIGHT).let { it.typeKey to it.option })
+        assertEquals("leg_pull_in" to "Auf der Bank", place("Beine anziehen auf flacher Bank", Equipment.BODYWEIGHT).let { it.typeKey to it.option })
         // Klingen ähnlich, trainieren aber Bauch statt Gesäß und Latissimus statt Trizeps.
         assertEquals("reverse_crunch", place("Beckenheben mit gebeugten Knien", Equipment.BODYWEIGHT).typeKey)
         assertEquals("straight_arm_pulldown", place("Gestrecktes Latziehen auf der Schrägbank", Equipment.CABLE).typeKey)

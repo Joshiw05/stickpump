@@ -70,25 +70,21 @@ internal object NamedMotions {
     }
 
     private fun core(): List<MotionSpec> = buildList {
-        // Kettlebell zwischen den Beinen durchreichen (auch als Achter): halbe Hocke, das Gewicht pendelt von vorn nach hinten.
-        run {
-            val hip = p(37, 47); val s = sh(hip, -38f)
-            add(spec("kb_between_legs", hip, -38f, p(s.x + 7, s.y + 19), p(s.x - 11, s.y + 18.5f), handMid = p(s.x - 2, s.y + 25), footA = p(49, 67), focus = Focus.TORSO))
-        }
         // Sit-up: anders als beim Crunch richtet sich der ganze Oberkörper auf.
         run {
             val hip = p(52, 64.5f); val end = 262f; val a = sh(hip, 180f); val b = sh(hip, end)
             val situp = spec("situp", hip, 180f, p(a.x - 3, a.y - 4.5f), p(b.x + 3.5f, b.y - 3), handMid = via(p(a.x - 3, a.y - 4.5f), p(33.5f, 44), p(b.x + 3.5f, b.y - 3)), torsoB = end, footA = p(69, 67), focus = Focus.TORSO, shapes = listOf(MAT))
             add(situp)
+            // Gewichtsscheibe vor der Brust.
+            val plate = p(a.x + 7, a.y - 8)
+            add(situp.copy(id = "situp_plate", handA = plate, handB = p(b.x + 9, b.y + 7), handMid = via(plate, p(46, 48), p(b.x + 9, b.y + 7)), prop = Prop.PLATE))
             add(situp.copy(id = "situp_press", handA = p(a.x + 5, a.y - 9), handB = p(b.x + 1, b.y - 21), handMid = null))
         }
-        // Gesäß aus dem Unterarmstütz zur Decke schieben.
-        add(spec("plank_pike", p(40.6f, 60), -12f, p(73, 66.5f), p(73, 66.5f), footA = p(10.5f, 67), footB = p(16, 67), hipB = p(41.5f, 47), torsoB = 22f, focus = Focus.TORSO))
         // Medizinball-Slam: von über dem Kopf auf den Boden.
         run {
             val top = p(STAND.x, STAND.y + LOW); val a = p(49, 4.6f); val b = p(60, 61 + LOW)
             add(
-                spec("ball_slam", top, -90f, a, b, handMid = via(a, p(69, 33), b), footA = p(47, 67 + LOW), hipB = p(37, 47 + LOW), torsoB = -28f, focus = Focus.TORSO, shapes = listOf(carried(a.x, a.y, 3.6f)))
+                spec("ball_slam", top, -90f, a, b, handMid = via(a, p(69, 33), b), footA = p(47, 67 + LOW), hipB = p(37, 47 + LOW), torsoB = -28f, focus = Focus.TORSO, shapes = listOf(carried(a.x + 2, a.y + 0.5f, 6f)))
                     .copy(floorY = FLOOR + LOW, tempo = Tempo(2200, 0.15f, 0.4f, 0.55f)),
             )
         }
@@ -97,6 +93,7 @@ internal object NamedMotions {
             spec("windmill", p(48, 41), -66f, p(50, 20), p(56, 20.5f), torsoB = -12f, footA = p(48, 74), focus = Focus.TORSO)
                 .copy(prop = Prop.KETTLEBELL, sideLying = true, footAlongShin = true, floorY = 74f),
         )
+        add(last().copy(id = "windmill_double"))
         val circle = MotionSpec(
             id = "kb_halo", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 38), elbowA = p(7, -4), elbowB = p(-3, -9), handA = p(1.5f, -6), handB = p(-18.5f, -6), handMid = p(-8.5f, -23),
             kneeA = p(1.5f, 15), footA = p(2.5f, 30), footB = p(2.5f, 30), stackX = null, limbMode = LimbMode.ALTERNATING, modeLimb = Limb.ARM,

@@ -49,7 +49,7 @@ internal object Gym80Motions {
 
     fun build(base: Map<String, MotionSpec>): List<MotionSpec> {
         val twister = MotionSpec(
-            id = "gym_twister", view = MotionView.TOP, focus = Focus.TORSO, hip = p(50, 40), torso = -40f, torsoB = 40f,
+            id = "gym_top", view = MotionView.TOP, focus = Focus.TORSO, hip = p(50, 40), torso = -40f, torsoB = 40f,
             handA = p(0, 0), handB = p(0, 0), footA = p(0, 0), footB = p(0, 0), stackX = null, topStack = p(19, 40),
         )
         // Stapel vor der Person (oben im Bild), der Rücken arbeitet mit.
@@ -127,7 +127,7 @@ internal object Gym80Motions {
         val up = trunkShoulder(-98f)
         val curled = trunkShoulder(-62f)
         val crunch = MotionSpec(
-            id = "gym_crunch", focus = Focus.TORSO, hip = crunchHip, torso = -98f, torsoB = -62f, torsoWorks = true,
+            id = "crunch", focus = Focus.TORSO, hip = crunchHip, torso = -98f, torsoB = -62f, torsoWorks = true,
             handA = p(up.x + 9, up.y - 11), handMid = trunkShoulder(-80f).let { p(it.x + 12, it.y - 7.7) }, handB = p(curled.x + 13.7, curled.y - 3.6),
             footA = p(65, 66), footB = p(70, 56), stackX = 22f, curlPad = true,
             stackRope = p(crunchHip.x - 6, crunchHip.y + 5),
@@ -159,8 +159,16 @@ internal object Gym80Motions {
 
         return butterflies + listOf(
             chestCrossover,
-            twister, reverseFly, abductor, adductor, legPress, press, triceps, pulldown, pulldownSingle, kickback, crunch,
+            reverseFly, abductor, adductor, legPress, press, triceps, pulldown, pulldownSingle, kickback, crunch,
             backExtension(),
+            // Hammer Strength PL-AB, Hoist RPL-5601: gleiche Griffe und Bewegung, Gewichtsscheiben hinten statt Turm.
+            crunch.copy(
+                id = "hoist_plate_crunch", stackX = null, stackRope = null,
+                shapes = crunch.shapes + listOf(
+                    line(20, FLOOR, 46, FLOOR, 2.2), line(30, FLOOR, 34, 44, 2.6), lever(34, 44, Follow.HAND), MotionShape(ShapeKind.DISC, 34f, 44f, 180f, 13f, Follow.HAND, 6.2f), dot(34, 44),
+                    line(14, FLOOR, 14, 50, 2.6), line(8, FLOOR, 20, FLOOR, 2.2), MotionShape(ShapeKind.DOT, 14f, 57f, width = 6.2f), MotionShape(ShapeKind.DOT, 14f, 57f, width = 1.4f),
+                ),
+            ),
         ).map { it.copy(tempo = SLOW) }
     }
 }

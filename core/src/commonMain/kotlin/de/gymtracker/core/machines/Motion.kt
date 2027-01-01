@@ -38,7 +38,7 @@ enum class Follow { NONE, HAND, FOOT, KNEE, ELBOW, HIP, SHOULDER, HAND_Y, FAR_FO
 enum class ShapeKind { LINE, PAD, DOT, LINK, DISC }
 
 /** Gerät in der Hand (freie Gewichte, Kabel, Band). */
-enum class Prop { NONE, BARBELL, EZ_BAR, DUMBBELL, KETTLEBELL, CABLE, BAND, PLATE }
+enum class Prop { NONE, BARBELL, EZ_BAR, DUMBBELL, KETTLEBELL, CABLE, BAND, PLATE, BALL }
 
 /**
  * Ausführungsvariante der arbeitenden Gliedmaßen:
@@ -233,11 +233,13 @@ data class MotionSpec(
     val muscles: Set<Muscle> = emptySet(),
     /** false = nichts einfärben (Cardio hat keine Muskelgruppe). */
     val highlight: Boolean = true,
+    /** Räumliche Figur; die übrigen Punkte der Pose sind dann ohne Wirkung. */
+    val space: Space? = null,
 ) {
     fun works(vararg m: Muscle) = m.any { it in muscles }
 
     /** Läuft im Kreis (Phase 0..1) statt zwischen Pose A und B hin und her. */
-    val cyclic get() = footCycle != null || jumpRope
+    val cyclic get() = footCycle != null || jumpRope || space?.loop == true
 
     private val handsMove get() = handA != handB || handMid != null
     private val feetMove get() = footA != footB || footMid != null
@@ -349,7 +351,7 @@ object MotionEngine {
         return Pt(f(a.x, b.x, c.x, d.x), f(a.y, b.y, c.y, d.y))
     }
 
-    fun pose(spec: MotionSpec, t: Float): Pose = when (spec.view) {
+    fun pose(spec: MotionSpec, t: Float): Pose = if (spec.space != null) SpaceEngine.pose(spec.space, t) else when (spec.view) {
         MotionView.SIDE -> sidePose(spec, if (spec.jumpRope) swing(t) else t)
         MotionView.FRONT -> if (spec.prone != null) pronePose(spec, t) else if (spec.oblique) obliquePose(spec, t) else frontPose(spec, t)
         MotionView.TOP -> topPose(spec, t)
@@ -612,14 +614,6 @@ object MotionEngine {
         )
     }
 
-    private data class P3(val x: Float, val y: Float, val z: Float) {
-        operator fun plus(o: P3) = P3(x + o.x, y + o.y, z + o.z)
-        operator fun minus(o: P3) = P3(x - o.x, y - o.y, z - o.z)
-        operator fun times(k: Float) = P3(x * k, y * k, z * k)
-        fun dot(o: P3) = x * o.x + y * o.y + z * o.z
-        fun len() = sqrt(dot(this))
-    }
-
     /** Liegestütz im Raum: x von den Füßen zum Kopf, y nach oben, z zum Betrachter. near = Seite beim Betrachter. */
     private class ProneFrame(
         val ankle: P3, val hip: P3, val chest: P3, val head: P3, val stance: Float,
@@ -796,7 +790,7 @@ object MotionEngine {
         val out = ArrayList<DrawItem>()
         spec.topStack?.let { topStack(out, it, p) }
         val top = spec.view == MotionView.TOP
-        val noFloor = top || spec.prone != null || spec.floorY > HEIGHT // Blick von oben
+        val noFloor = top || spec.prone != null || spec.space?.mat != null || spec.floorY > HEIGHT // Blick von oben
         if (!noFloor) out += DrawItem.Seg(3f, spec.floorY + 1.2f, 97f, spec.floorY + 1.2f, 1.0f, DrawRole.FLOOR)
 
         val sx = spec.stackX
@@ -820,7 +814,7 @@ object MotionEngine {
         }
         spec.treads?.let { treads(out, spec, poseA.ankle, it, p) }
         if (spec.jumpRope) rope(out, spec, pose.hand, p)
-        drawCable(out, spec, pose, p)
+        if (spec.space == null) drawCable(out, spec, pose, p)
         val rope = spec.stackRope
         if (rope != null && sx != null) {
             val ix = if (rope.x < sx) sx - 2.8f else sx + 2.8f
@@ -834,7 +828,7 @@ object MotionEngine {
             if (singleArm(spec)) bentLever(out, pivot, poseA.hand, DrawRole.MACHINE)
             bentLever(out, pivot, pose.hand, DrawRole.MACHINE_MOVING)
         }
-        when (spec.view) {
+        if (spec.space != null) SpaceEngine.draw(out, spec, p) else when (spec.view) {
             MotionView.SIDE -> drawSide(out, spec, pose)
             MotionView.FRONT -> if (spec.prone != null) drawProne(out, spec, p) else if (spec.oblique) drawOblique(out, spec, pose) else drawFront(out, spec, pose)
             MotionView.TOP -> drawTop(out, spec, pose)
@@ -844,9 +838,9 @@ object MotionEngine {
             drawShape(out, s, pose, poseA, mirrored = false, rock = spec.rock?.pivot?.takeIf { s.rocks }?.let { s.rockPivot ?: it }, rockDeg = rockDeg)
             if (s.mirror && spec.view == MotionView.FRONT) drawShape(out, s, pose, poseA, mirrored = true)
         }
-        drawProp(out, spec, pose, p)
-        if (spec.prone == null) drawHandle(out, spec, pose)
-        if (!noFloor) shadow(out, spec.floorY)?.let { out.add(1, it) }
+        if (spec.space == null) drawProp(out, spec, pose, p)
+        if (spec.prone == null && spec.space == null) drawHandle(out, spec, pose)
+        if (!noFloor) shadow(out, spec.floorY, fade = spec.space != null)?.let { out.add(1, it) }
         if (!spec.highlight) for (i in out.indices) if (out[i].role == DrawRole.BODY_FOCUS) out[i] = when (val it = out[i]) {
             is DrawItem.Seg -> it.copy(role = DrawRole.BODY)
             is DrawItem.Dot -> it.copy(role = DrawRole.BODY)
@@ -856,7 +850,7 @@ object MotionEngine {
     }
 
     /** Bodenschatten unter der Figur: Breite folgt der Körperspanne, nur wenn die Figur nah am Boden ist. */
-    private fun shadow(items: List<DrawItem>, floor: Float): DrawItem.Oval? {
+    private fun shadow(items: List<DrawItem>, floor: Float, fade: Boolean): DrawItem.Oval? {
         var minX = Float.MAX_VALUE
         var maxX = -Float.MAX_VALUE
         var maxY = -Float.MAX_VALUE
@@ -873,8 +867,10 @@ object MotionEngine {
             }
         }
         if (minX > maxX || maxY < floor - 14f) return null
-        val rx = ((maxX - minX) / 2f + 3f).coerceIn(6f, 30f)
-        return DrawItem.Oval((minX + maxX) / 2f, floor + 1.2f, rx, 1.9f, DrawRole.SHADOW)
+        // Hebt sich die Figur vom Boden, schrumpft der Schatten weg, statt plötzlich zu verschwinden.
+        val near = if (fade) ((maxY - floor + 14f) / 6f).coerceAtMost(1f) else 1f
+        val rx = ((maxX - minX) / 2f + 3f).coerceIn(6f, 30f) * near
+        return DrawItem.Oval((minX + maxX) / 2f, floor + 1.2f, rx, 1.9f * near, DrawRole.SHADOW)
     }
 
     private const val BIG_TOP = 3f
@@ -1042,7 +1038,7 @@ object MotionEngine {
                 }
                 out += DrawItem.Dot(c.x, c.y, 1.0f, DrawRole.MACHINE_MOVING)
             }
-            Prop.BAND, Prop.NONE -> Unit
+            Prop.BAND, Prop.BALL, Prop.NONE -> Unit
         }
     }
 
@@ -1054,7 +1050,16 @@ object MotionEngine {
         if (spec.view == MotionView.SIDE) {
             val h = pose.hand
             when (spec.handle) {
-                GripHandle.ROPE -> { seg(h.x, h.y, h.x + 0.6f, h.y + 4f, 1.4f); dot(h.x + 0.6f, h.y + 4f, 1.7f) }
+                // Zug von oben neben dem Kopf: das Seil läuft vom Karabiner zu den Händen, die Enden stehen darunter hervor.
+                GripHandle.ROPE -> if (spec.focus == Focus.TORSO && spec.cableAnchor != null) {
+                    val d = Pt(spec.cableAnchor.x - h.x, spec.cableAnchor.y - h.y).let { val n = sqrt(it.x * it.x + it.y * it.y); Pt(it.x / n, it.y / n) }
+                    val hook = Pt(h.x + d.x * 10f, h.y + d.y * 10f)
+                    for (k in listOf(-1.5f, 1.5f)) {
+                        val end = Pt(h.x - d.y * k - d.x * 4f, h.y + d.x * k - d.y * 4f)
+                        seg(hook.x, hook.y, h.x - d.y * k, h.y + d.x * k, 1.5f); seg(h.x - d.y * k, h.y + d.x * k, end.x, end.y, 1.5f); dot(end.x, end.y, 1.8f)
+                    }
+                    dot(hook.x, hook.y, 1.5f)
+                } else { seg(h.x, h.y, h.x + 0.6f, h.y + 4f, 1.4f); dot(h.x + 0.6f, h.y + 4f, 1.7f) }
                 GripHandle.V_BAR -> { seg(h.x - 2f, h.y + 2.6f, h.x + 1f, h.y - 1.6f, 1.6f); seg(h.x + 1f, h.y - 1.6f, h.x + 3f, h.y + 2.6f, 1.6f) }
                 GripHandle.SINGLE -> { seg(h.x - 2.4f, h.y + 1f, h.x + 2.4f, h.y + 1f, 1.8f); seg(h.x - 2.4f, h.y + 1f, h.x, h.y - 3f, 0.9f); seg(h.x + 2.4f, h.y + 1f, h.x, h.y - 3f, 0.9f) }
                 GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR -> dot(h.x, h.y, 2.1f)
@@ -1261,13 +1266,16 @@ object MotionEngine {
         if (spec.works(*UPPER_TORSO)) seg(at(p.hip, u, 13f), at(p.hip, u, 19f), 6.4f, DrawRole.BODY_FOCUS)
         out += DrawItem.Dot(p.head.x, p.head.y, HEAD_R, DrawRole.BODY)
         val c = p.hand
-        val gap = if (spec.prop == Prop.DUMBBELL) 0f else 3.2f
+        // Windmühle: ein Gewicht steht über dem Kopf; sonst hängt es am unteren Arm.
+        val overhead = spec.id.startsWith("windmill")
+        val weight = spec.prop == Prop.DUMBBELL || spec.prop == Prop.KETTLEBELL
+        val gap = if (weight) 0f else 3.2f
         val cross = spec.prop == Prop.NONE
         for ((sh, side) in listOf(sl to 1f, sr to -1f)) {
-            val target = if (spec.prop == Prop.DUMBBELL) {
+            val target = if (weight && !overhead) {
                 // Kurzhantel: oberer Arm liegt am Körper an (Hand an der Hüfte), unterer Arm hängt gestreckt mit der Hantel nach unten.
                 if (side > 0) at(p.hip, w, 6f) else Pt(sh.x, sh.y + UPPER_ARM + FOREARM)
-            } else if (spec.prop == Prop.KETTLEBELL) {
+            } else if (weight) {
                 // Windmühle: oberer Arm senkrecht mit der Kettlebell, unterer Arm Richtung Fuß.
                 if (side > 0) Pt(sh.x + 1f, sh.y - 17f) else Pt(sh.x + 2f, sh.y + UPPER_ARM + FOREARM)
             } else at(c, w, side * gap * (if (cross) -1f else 1f))
@@ -1277,8 +1285,8 @@ object MotionEngine {
             val role = if (side > 0) DrawRole.BODY else DrawRole.BODY_FAR
             seg(sh, elbow, 3.2f, role); seg(elbow, hand, 2.9f, role)
             out += DrawItem.Dot(hand.x, hand.y, 1.7f, role)
-            if (spec.prop == Prop.KETTLEBELL && side > 0) kettlebell(out, hand)
-            if (spec.prop == Prop.DUMBBELL && side < 0) {
+            if (!weight || (side > 0) != overhead && spec.id != "windmill_double") continue
+            if (spec.prop == Prop.KETTLEBELL) kettlebell(out, hand) else {
                 out += DrawItem.Seg(hand.x - 2.6f, hand.y, hand.x + 2.6f, hand.y, 1.0f, DrawRole.MACHINE_MOVING)
                 out += DrawItem.Dot(hand.x - 2.8f, hand.y, 1.9f, DrawRole.MACHINE_MOVING)
                 out += DrawItem.Dot(hand.x + 2.8f, hand.y, 1.9f, DrawRole.MACHINE_MOVING)

@@ -267,8 +267,10 @@ object ExerciseGrouping {
         "hoist_prone_leg_curl" to "leg_curl_lying",
         "hoist_rotary_calf" to "calf_seated",
         "hoist_calf_seated_plate" to "calf_seated",
+        "crunch_dual" to "crunch",
         "hoist_abdominals" to "crunch",
         "hoist_plate_crunch" to "crunch",
+        "rotary_kneeling" to "rotary",
         "hoist_plate_pulldown" to "pulldown",
         "cable_row" to "row",
         "pulldown_front" to "pulldown_front",
@@ -280,7 +282,6 @@ object ExerciseGrouping {
         "fly_bent" to "Arme angewinkelt, mit Polstern",
         "crunch" to "sitzend",
         "crunch_lying" to "liegend",
-        "crunch_dual" to "mit getrennten Griffen",
         "assist_dip_chin" to "kniend",
         "glute_kick" to "kniend",
         "glute_standing_radial" to "stehend, radial",
@@ -300,7 +301,6 @@ object ExerciseGrouping {
         "tbar_unsupported" to "ohne Brustauflage",
         "chest_press" to "Brustpresse",
         "decline_press" to "Negativ",
-        "rotary_kneeling" to "kniend",
     )
 
     /** Vereinheitlichte Bewegung eines Maschinenmusters (gleiche Bewegung = gleicher Wert). */

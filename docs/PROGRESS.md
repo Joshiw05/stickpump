@@ -1329,6 +1329,14 @@ Offen:
 - Erledigt: Übungssuche wortweise (`core/catalog/ExerciseSearch`), deutsche und englische Namen in beiden App-Sprachen.
 - Offen: Doppelungen und "eine Hauptübung je Bewegung" warten auf die Prüfung der Liste durch den Nutzer.
 
+## 6.3.1 (2027-01-01)
+- Animationsprüfung Bauch, Abduktoren, Adduktoren: räumliche Figur (`Space.kt`, `SpaceMotions.kt`) für Bewegungen mit Eindrehen oder Seitlage. Haltungen im Raum, Gelenke per inverser Kinematik, `MotionSpec.space` schaltet um.
+- Gerätekatalog 134 (Gym80 3008 neu). Ersetzte Gerätemuster stehen in `MotionLibrary.REPLACED`, damit eigene Übungen mit altem Muster weiter eine Animation haben.
+- 34 Übungen entfernt, 2 neu (632 Seed-Übungen, `SEED_VERSION` 25). `Pallof Press` wird wie Wood Chop gezeichnet, falls noch in Benutzung.
+- Monatliches Datenbank-Update aus PR #129 übernommen (`foods.db` Version 4, 249.193 Einträge), weil dessen Version 6.2.4 schon vergeben war.
+- Offen: Der iOS-Lauf der CI (`AppFlowTest`) ist veraltet und rot. Er läuft nur bei `workflow_dispatch`, also auch beim Datenbank-PR, und blockiert dort `foods-approve.yml`.
+- Offen: Prüfung der übrigen Muskelgruppen auf der Prüfseite, danach Muskelzuordnung aller Übungen.
+
 ## 6.3.0 (2027-01-01)
 - Animationsprüfung: Gewichtsturm der Hoist RS-2301 neben der Person (Herstellerfoto), Pullover mit Kurz- und Langhantel je einmal, drei Übungen entfernt (664 Seed-Übungen, `SEED_VERSION` 24).
 - Geräteauswahl je Gym: `GymProfileEntity.machines` (Liste der `externalId`, null = alle), Room 13 mit Migration. `GymProfileEntity.hasMachine` filtert Übungsbrowser, Generator und Übungstausch. Griffvarianten folgen ihrem Gerät, eigene Übungen und neutrale Ausführungen (`pattern:`) bleiben immer sichtbar.
