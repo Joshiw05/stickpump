@@ -138,7 +138,7 @@ fun ExerciseStrip(
             val done = isExerciseDone(ex, cardio)
             val working = ex.sets.filter { it.setType == SetType.WORKING }
             val fraction = if (working.isEmpty()) (if (done) 1f else 0f) else working.count { it.isCompleted }.toFloat() / working.size
-            val motion = remember(ex.exercise) { catalog.motionFor(ex.exercise) }
+            val motion = remember(ex.exercise, ex.primary) { catalog.motionFor(ex.exercise, ex.primary) }
             val group = ex.sessionExercise.supersetGroup
             val groupColor = group?.let(WorkoutMarks::supersetColor)
             Column(

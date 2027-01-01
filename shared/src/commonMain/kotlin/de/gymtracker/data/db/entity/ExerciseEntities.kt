@@ -67,9 +67,13 @@ data class ExerciseWithMuscles(
     @Relation(parentColumn = "id", entityColumn = "exerciseId")
     val muscles: List<ExerciseMuscleEntity>,
 ) {
-    val primary: List<Muscle> get() = muscles.filter { it.role == MuscleRole.PRIMARY }.map { it.muscle }
-    val secondary: List<Muscle> get() = muscles.filter { it.role == MuscleRole.SECONDARY }.map { it.muscle }
+    val primary: List<Muscle> get() = exercise.trained(muscles, MuscleRole.PRIMARY)
+    val secondary: List<Muscle> get() = exercise.trained(muscles, MuscleRole.SECONDARY)
 }
+
+/** Muskeln einer Übung. Cardio hat keine, auch wenn die Übungsdaten (oder eine ältere Sicherung) welche nennen. */
+fun ExerciseEntity.trained(muscles: List<ExerciseMuscleEntity>, role: MuscleRole): List<Muscle> =
+    if (category == ExerciseCategory.CARDIO) emptyList() else muscles.filter { it.role == role }.map { it.muscle }
 
 /** Name für die Einordnung nach Schlüsselwörtern (englisch, falls vorhanden). */
 val ExerciseEntity.matchName: String get() = nameEn.ifBlank { name }

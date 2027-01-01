@@ -136,7 +136,7 @@ interface ExerciseDao {
         """
         SELECT e.* FROM exercise e
         JOIN exercise_muscle m ON m.exerciseId = e.id
-        WHERE m.muscle = :muscle AND m.role = 'PRIMARY' AND e.isArchived = 0
+        WHERE m.muscle = :muscle AND m.role = 'PRIMARY' AND e.isArchived = 0 AND e.category != 'CARDIO'
           AND e.equipment IN (:equipment)
         ORDER BY e.name COLLATE NOCASE
         """,

@@ -30,6 +30,19 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.2.4", listOf(
+            tr("Die Animationen färben jetzt den Muskel ein, den die Übung trainiert: beim Bankdrücken und bei der Brustpresse die Brust statt der Arme, beim Rudern den Rücken.", "Animations now highlight the muscle the exercise trains: the chest instead of the arms for bench and chest press, the back for rows."),
+            tr("„Around the Worlds“ hat eine eigene Bewegung bekommen.", "“Around the worlds” now has its own movement."),
+            tr("Brustpresse schräg und negativ neu gezeichnet: Geräte mit Scheiben und mit Gewichtsstapel haben je ihr eigenes Gestell, am Kabelzug kommt das Kabel von hinten unten.", "Incline and decline chest press redrawn: plate-loaded and stack machines each have their own frame, and on the cable station the cable comes from behind and below."),
+            tr("Butterfly-Geräte überarbeitet: Arme gehen ganz zusammen, Gewichtsstapel sind mit dem Gerät verbunden, Super Fly mit geneigter Lehne und Scheiben.", "Pec fly machines reworked: arms close fully, weight stacks are connected to the machine, Super Fly with a reclined backrest and plates."),
+            tr("Fliegende auf der Schrägbank und der Negativbank zeigen jetzt die richtige Bank, „Mit Drehung“ dreht die Hanteln. Bei „Fliegende negativ“ kannst du zwischen Ober- und Neutralgriff wählen.", "Incline and decline flyes now show the right bench, and “with a twist” rotates the dumbbells. Decline flyes let you choose an overhand or neutral grip."),
+            tr("„Abwechselnd“ bewegt bei selbst angelegten Ausführungen jetzt wirklich beide Arme im Wechsel.", "“Alternating” now really moves both arms in turn for variations you created."),
+            tr("Liegestütze zeigen Griffweite, Kasten, Gymnastikball und Kurzhanteln. Ober- und Untergriff gibt es jetzt mit erhöhten Händen und mit erhöhten Füßen.", "Push-ups now show grip width, box, exercise ball and dumbbells. Overhand and underhand grips are available with hands or feet elevated."),
+            tr("Kabelzug-Crossover von unten und Iron Cross haben eigene Animationen.", "Low cable crossover and iron cross have their own animations."),
+            tr("Übungen mit Ketten zeigen die Ketten. „Fliegende mit Körpergewicht“, „Frontheben und Pullover“, der einarmige Floor Press mit großem Bewegungsradius, der Liegestütz am Schlingentrainer und der Gym80 Kabelzug Crossover (4012) sind entfernt.", "Exercises with chains now show the chains. “Bodyweight flyes”, “Front raise and pullover”, the extended range one-arm floor press, the suspended push-up and the Gym80 cable crossover (4012) have been removed."),
+            tr("Cardio-Übungen haben keine Muskelgruppe mehr.", "Cardio exercises no longer have a muscle group."),
+            tr("Die allgemeine Ausführung einer Maschine zeigt in der Auswahl ihre eigene Animation statt die eines Herstellergeräts.", "In the picker, the general variation of a machine shows its own animation instead of a brand machine."),
+        )),
         ReleaseNote(
             "6.2.3",
             listOf(

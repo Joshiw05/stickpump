@@ -23,7 +23,7 @@ class GripMotionsTest {
         Case("incline_bench", "incline_bench", Equipment.BARBELL), Case("incline_bench", "incline_bench", Equipment.DUMBBELL),
         Case("overhead_press", "overhead_press", Equipment.DUMBBELL), Case("overhead_press", "overhead_press", Equipment.DUMBBELL, "Kurzhantel · Sitzend"),
         Case("curl", "curl", Equipment.BARBELL), Case("curl", "curl", Equipment.EZ_BAR),
-        Case("pushup", "pushup", Equipment.BODYWEIGHT), Case("pushup", "pushup", Equipment.BODYWEIGHT, "Hände erhöht"), Case("pushup", "pushup", Equipment.BODYWEIGHT, "Füße erhöht"),
+        Case("pushup", "pushup", Equipment.BODYWEIGHT), Case("pushup", "pushup", Equipment.BODYWEIGHT, "Hände erhöht"), Case("pushup", "pushup", Equipment.BODYWEIGHT, "Füße erhöht"), Case("pushup", "pushup_dumbbell", Equipment.BODYWEIGHT, "Auf Kurzhantel"),
         Case("pushdown", "pushdown", Equipment.CABLE),
     )
 

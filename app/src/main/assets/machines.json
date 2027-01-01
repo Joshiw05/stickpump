@@ -663,7 +663,7 @@
    "Leverage_Decline_Chest_Press/1.webp"
   ],
   "demoRef": "Leverage_Decline_Chest_Press",
-  "pattern": "decline_press"
+  "pattern": "hammer_mts_decline_press"
  },
  {
   "id": "hammer-strength-mts-select-mts-iso-lateral-front-pulldown",
@@ -1209,7 +1209,7 @@
    "Leverage_Incline_Chest_Press/1.webp"
   ],
   "demoRef": "Leverage_Incline_Chest_Press",
-  "pattern": "incline_press"
+  "pattern": "hammer_incline_press"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-low-row",
@@ -1326,7 +1326,7 @@
    "Leverage_Incline_Chest_Press/1.webp"
   ],
   "demoRef": "Leverage_Incline_Chest_Press",
-  "pattern": "incline_press_steep"
+  "pattern": "hammer_incline_press_steep"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-wide-chest",
@@ -1524,7 +1524,7 @@
    "Dumbbell_Flyes/1.webp"
   ],
   "demoRef": "Dumbbell_Flyes",
-  "pattern": "fly_lying"
+  "pattern": "hammer_super_fly"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-t-bar-row",
@@ -2398,7 +2398,7 @@
    "Leverage_Incline_Chest_Press/1.webp"
   ],
   "demoRef": "Leverage_Incline_Chest_Press",
-  "pattern": "incline_press"
+  "pattern": "gym_incline_press"
  },
  {
   "id": "gym80-sygnum-3036-dip-machine",
@@ -3544,33 +3544,6 @@
   ],
   "demoRef": "Machine_Triceps_Extension",
   "pattern": "gym_overhead_triceps"
- },
- {
-  "id": "gym80-sygnum-4012-adjustable-cable-crossover",
-  "brand": "Gym80",
-  "line": "Sygnum",
-  "type": "STACK",
-  "model": "4012",
-  "name": "Adjustable Cable Crossover",
-  "primary": [
-   "CHEST"
-  ],
-  "secondary": [
-   "FRONT_DELTS"
-  ],
-  "mechanic": "ISOLATION",
-  "force": "PUSH",
-  "instructions": [
-   "Mittig stehen, ein Fuß leicht vorn, Rollen oben, Arme seitlich geöffnet.",
-   "Beide Arme in einem Bogen vor der Hüfte zusammenführen.",
-   "Kontrolliert wieder öffnen."
-  ],
-  "images": [
-   "Cable_Crossover/0.webp",
-   "Cable_Crossover/1.webp"
-  ],
-  "demoRef": "Cable_Crossover",
-  "pattern": "gym_cable_crossover"
  },
  {
   "id": "gym80-sygnum-5011-combo-abduction",

@@ -422,8 +422,8 @@ class PlanDisplayViewModel(
     store: de.gymtracker.data.settings.SettingsStore,
 ) : androidx.lifecycle.ViewModel() {
     val settings = store.settings
-    private val motions = HashMap<Long, de.gymtracker.core.machines.MotionSpec>()
-    fun motionFor(e: de.gymtracker.data.db.entity.ExerciseEntity) = motions.getOrPut(e.id) { catalog.motionFor(e) }
+    private val motions = HashMap<Pair<Long, List<de.gymtracker.core.model.Muscle>>, de.gymtracker.core.machines.MotionSpec>()
+    fun motionFor(e: de.gymtracker.data.db.entity.ExerciseEntity, primary: List<de.gymtracker.core.model.Muscle>) = motions.getOrPut(e.id to primary) { catalog.motionFor(e, primary) }
 }
 
 @Composable
@@ -540,7 +540,7 @@ private fun PlannedExerciseRow(
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp))
                     .background(group?.let { de.gymtracker.ui.training.WorkoutMarks.supersetColor(it) } ?: androidx.compose.ui.graphics.Color.Transparent),
             )
-            val motion = remember(pe.exercise.id) { display.motionFor(pe.exercise) }
+            val motion = remember(pe.exercise.id, pe.primary) { display.motionFor(pe.exercise, pe.primary) }
             Box(
                 Modifier
                     .padding(start = 6.dp, end = 12.dp)

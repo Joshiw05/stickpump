@@ -294,7 +294,7 @@ fun WorkoutScreen(
                             revision = revisions[current.sessionExercise.id] ?: 0,
                             records = records,
                             supersetGroup = current.sessionExercise.supersetGroup,
-                            motion = motionLookup.catalog.motionFor(current.exercise),
+                            motion = motionLookup.catalog.motionFor(current.exercise, current.primary),
                             catalog = motionLookup.catalog,
                             onPickFromLibrary = {
                                 viewModel.prepareSwapFromLibrary(current.sessionExercise.id)
@@ -753,7 +753,7 @@ private fun ExerciseCard(
                                     onClick = { showSwap = false; viewModel.swapToNeutral(ex.sessionExercise.id, o) },
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    val altMotion = remember(o.preview.exercise.id) { catalog.motionFor(o.preview.exercise, o.preview.primary) }
+                                    val altMotion = remember(o) { de.gymtracker.data.machines.MachineVariants.shown(catalog, o).let { catalog.motionFor(it.exercise, it.primary) } }
                                     Box(
                                         Modifier.padding(end = 10.dp).size(48.dp).clip(nestedShape(10.dp))
                                             .background(MaterialTheme.colorScheme.surfaceVariant),

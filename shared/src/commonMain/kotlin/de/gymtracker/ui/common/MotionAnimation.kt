@@ -66,6 +66,8 @@ fun MotionAnimation(
             DrawRole.BODY_FOCUS to focus,
         )
     }
+    // Die Spur zeigt die bewegten Gliedmaßen, auch wenn ein anderer Muskel farbig ist.
+    val limbs = remember(spec) { spec.copy(muscles = emptySet(), highlight = true) }
     val glow = remember(focus) { focus.copy(alpha = 0.22f) }
     // Standbild: Frame nur einmal berechnen.
     val still = remember(spec, animate) { if (animate) null else MotionEngine.frame(spec, 0f) }
@@ -95,8 +97,8 @@ fun MotionAnimation(
             if (phase != null) {
                 // Bewegungsspur: zwei blasse Vorgänger-Posen der arbeitenden Gliedmaßen.
                 for ((lag, alpha) in TRAILS) {
-                    val ghost = MotionEngine.frame(spec, MotionEngine.progress(spec, phase - lag))
-                    val c = focus.copy(alpha = alpha)
+                    val ghost = MotionEngine.frame(limbs, MotionEngine.progress(spec, phase - lag))
+                    val c = (if (spec.highlight && spec.muscles.isEmpty()) focus else body).copy(alpha = alpha)
                     for (g in ghost) if (g.role == DrawRole.BODY_FOCUS && g is DrawItem.Seg) item(g, c)
                 }
             }

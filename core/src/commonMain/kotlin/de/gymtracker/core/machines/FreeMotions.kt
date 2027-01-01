@@ -2,6 +2,7 @@ package de.gymtracker.core.machines
 
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
@@ -148,6 +149,14 @@ internal object FreeMotions {
                 shapes = listOf(pad(s.x - 2, s.y + 5, hip.x + 2, hip.y + 4), line(hip.x - 4, hip.y + 4, hip.x - 4, FLOOR), line(s.x + 2, s.y + 7, s.x + 2, FLOOR)),
             )
         }
+        // Schrägbankdrücken am Kabelzug: Die Bank steht mit dem Rücken zum Turm, das Kabel kommt von hinten unten.
+        run {
+            val hip = p(66, 51); val t = -145f; val s = sh(hip, t)
+            l += spec(
+                "incline_cable_press", hip, t, p(s.x + 4, s.y - 6), p(s.x + 12, s.y - 17), footA = p(79, 67), bench = BenchType.INCLINE, cableAnchor = p(8, 60),
+                shapes = listOf(pad(s.x - 2, s.y + 5, hip.x + 2, hip.y + 4), line(hip.x - 4, hip.y + 4, hip.x - 4, FLOOR), line(s.x + 2, s.y + 7, s.x + 2, FLOOR)),
+            )
+        }
         // Umgekehrtes Rudern (Inverted/Suspended Row): Rückenlage unter der Stange, Fersen am Boden, Körper gestreckt;
         // die Brust wird zur Stange gezogen.
         l += spec(
@@ -156,6 +165,25 @@ internal object FreeMotions {
         ).copy(elbowOut = true)
         l += spec(
             "pushup", p(41, 54), -25.8f, p(61, 67), p(61, 67), footA = p(14, 67), hipB = p(43.1f, 60), torsoB = -13.5f, elbowDir = 1, kneeDir = 1,
+        )
+        // Liegestütz mit Kasten, Ball oder Kurzhanteln, von der Seite: Der Körper bleibt eine gerade Linie und dreht um die Füße.
+        fun raisedPushup(id: String, ankle: Pt, hand: Pt, shapes: List<MotionShape>): MotionSpec {
+            val leg = MotionEngine.THIGH + MotionEngine.SHIN
+            val length = leg + MotionEngine.TORSO_LEN
+            fun on(deg: Float, r: Float) = Pt(ankle.x + r * cos(rad(deg)), ankle.y + r * sin(rad(deg)))
+            // Steilster Winkel, bei dem die Hand noch in Reichweite ist.
+            fun tilt(reach: Float) = generateSequence(-60f) { it + 0.25f }.takeWhile { it < 30f }
+                .first { d -> on(d, length).let { hypot(it.x - hand.x, it.y - hand.y) } <= reach }
+            val a = tilt(21.7f); val b = tilt(12f)
+            return spec(id, on(a, leg), a, hand, hand, footA = ankle, hipB = on(b, leg), torsoB = b, elbowDir = 1, kneeDir = 1, shapes = shapes)
+        }
+        l += raisedPushup("pushup_hands_up", p(16, 67), p(57, 50.5f), box(47, 72, 52))
+        l += raisedPushup("pushup_feet_up", p(16, 51.5f), p(63, 67), box(5, 24, 53))
+        l += raisedPushup("pushup_ball", p(18, 48.5f), p(65, 67), listOf(dot(17, 58.8f, 9)))
+        l += raisedPushup("pushup_dumbbell", p(14, 67), p(61, 62.5f), listOf(line(56, 64, 66, 64, 1.4), dot(55.5f, 64, 3.6), dot(66.5f, 64, 3.6)))
+        l += MotionSpec(
+            id = "pushup_one_arm", view = MotionView.FRONT, hip = p(50, 46), handA = p(0, 20), handB = p(0, 8), footA = p(0, 18), footB = p(0, 18),
+            stackX = null, prone = Prone(width = 5f),
         )
         l += spec(
             // Unterarmstütz: Ellbogen unter der Schulter, der Körper bleibt gerade und hebt sich nur beim Atmen etwas.
@@ -428,7 +456,7 @@ internal object FreeMotions {
             l += spec("box_squat_chains", STAND, -90f, back.first, back.second, footA = p(48, 67), hipB = hipB, torsoB = tB,
                 focus = Focus.LEG, bench = BenchType.BOX,
                 shapes = boxShapes + listOf(
-                    MotionShape(ShapeKind.LINK, back.first.x + 2f, FLOOR - 0.8f, 0f, 0f, Follow.HAND, 1.7f, chain = true),
+                    MotionShape(ShapeKind.LINK, back.first.x + 2f, FLOOR - 0.8f, 0f, 0f, Follow.HAND, 1.7f, chain = true, front = true),
                     dot(back.first.x + 2f, FLOOR - 1.2f, 1.7), dot(back.first.x - 0.5f, FLOOR - 0.9f, 1.3),
                 ))
             l += spec("bench_squat", STAND, -90f, back.first, back.second, footA = p(48, 67), hipB = hipB, torsoB = tB,
@@ -482,6 +510,31 @@ internal object FreeMotions {
             elbowA = p(10.5f, 3), elbowB = p(-1, -10.5f), handA = p(20.5f, 6), handB = p(-5.5f, -20), handMid = p(22, -23),
             kneeA = p(9, -3), footA = p(13, 19), footB = p(13, 19), stackX = null, bench = BenchType.FLAT, shapes = lyingBench,
             cableAnchor = p(88, 66),
+        ).also { flat ->
+            // Schrägbank in Dreiviertelansicht, damit Lehne und Armbahn (schräg nach vorne oben) zu sehen sind.
+            val incline = flat.copy(
+                id = "fly_incline", lying = false, oblique = true, hip = p(50, 52), bench = BenchType.INCLINE,
+                shapes = listOf(
+                    pad(38, 31, 48, 49, w = 12), pad(46, 56.5f, 59, 56.5f), line(52, 58, 52, FLOOR, 2.2), line(41, 42, 38, FLOOR, 2.0), line(34, FLOOR, 60, FLOOR, 2.2),
+                ),
+            )
+            l += incline
+            l += incline.copy(id = "fly_incline_twist", twist = true)
+            // Negativbank vom Kopfende: Kopf unten, Hüfte oben, Füße unter der Rolle.
+            l += flat.copy(
+                id = "fly_decline", lying = false, hip = p(50, 35), lean = 120f, kneeA = p(5, -7), footA = p(7, 4), footB = p(7, 4), bench = BenchType.DECLINE,
+                shapes = listOf(
+                    pad(50, 34, 50, 50, w = 15), pad(39, 31, 61, 31), pad(37, 41, 63, 41), line(50, 31, 50, 41, 2.0),
+                    line(44, 54, 42, FLOOR, 2.0), line(56, 54, 58, FLOOR, 2.0), line(38, FLOOR, 62, FLOOR, 2.0),
+                ),
+            )
+        }
+        // Around the Worlds: auf der Bank liegend, Blick von oben. Die Hanteln kreisen in Bankhöhe von den Hüften über die Seiten hinter den Kopf.
+        l += MotionSpec(
+            id = "around_worlds", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 46),
+            elbowA = p(3.5f, 10), elbowB = p(3.5f, -10), elbowMid = p(17.5f, 0), handA = p(3, 20), handB = p(1, -20.5f), handMid = p(41, 0),
+            kneeA = p(6, 9), footA = p(7, 20), footB = p(7, 20), stackX = null, bench = BenchType.FLAT, floorY = 90f,
+            shapes = listOf(pad(50, 15, 50, 46, 13.0)),
         )
         // Seitheben sitzend auf der Bank (Vorderansicht).
         l += MotionSpec(

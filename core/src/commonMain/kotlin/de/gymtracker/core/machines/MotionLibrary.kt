@@ -1,7 +1,9 @@
 package de.gymtracker.core.machines
 
 import kotlin.math.PI
+import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
@@ -95,15 +97,18 @@ object MotionLibrary {
          * Presse mit Hebel von oben: [id] mit Gewichtsstapel direkt hinter der Lehne (das Seil läuft vom Drehpunkt über die Umlenkrolle zu
          * den Gewichten), [plateId] mit Gestell und Scheiben am Hebel (Hammer Strength Plate-Loaded).
          */
-        fun leverPress(id: String, plateId: String, torso: Float, handA: Pt, handB: Pt, pivot: Pt): List<MotionSpec> {
+        fun leverPress(
+            id: String, plateId: String, torso: Float, handA: Pt, handB: Pt, pivot: Pt,
+            hip: Pt = SEAT_HIP, foot: Pt = SEAT_FOOT, handMid: Pt? = null,
+        ): List<MotionSpec> {
             val lever = listOf(link(pivot.x, pivot.y, Follow.HAND), dot(handA.x, handA.y, 2.0, Follow.HAND), dot(pivot.x, pivot.y, 2.4))
             val press = seated(
-                id, torso = torso, handA = handA, handB = handB,
+                id, torso = torso, hip = hip, foot = foot, handA = handA, handB = handB, handMid = handMid,
                 extra = lever + listOf(line(29, 5, pivot.x, 5, 2.2), line(pivot.x, 5, pivot.x, pivot.y, 2.2), line(29, 5, 29, 12, 2.2), line(29, 7.8, pivot.x, 7.8, 0.8), dot(29, 7.8, 1.6)),
             ).copy(stackX = 29f)
             return listOf(press, press.copy(
                 id = plateId, stackX = null,
-                shapes = seat(SEAT_HIP, torso) + listOf(
+                shapes = seat(hip, torso) + listOf(
                     line(24, 5, pivot.x, 5, 2.6), line(pivot.x, 5, pivot.x, pivot.y, 2.6), line(24, 5, 24, MotionEngine.FLOOR_Y, 2.6), line(18, MotionEngine.FLOOR_Y, 46, MotionEngine.FLOOR_Y, 2.2),
                     dot(24, 56, 6.2), dot(24, 56, 1.4), dot(24, 42, 6.2), dot(24, 42, 1.4),
                     MotionShape(ShapeKind.DISC, pivot.x, pivot.y, -32f, 13f, Follow.HAND, 5.4f),
@@ -111,29 +116,51 @@ object MotionLibrary {
             ))
         }
         list += leverPress("chest_press", "hammer_chest_press", SEAT_TORSO, p(sh.x + 5, sh.y + 5), p(sh.x + 21, sh.y + 3), p(sh.x + 6, 10))
+        /** Griff am Ende eines starren Hebels: [deg] Grad vor der Senkrechten unter dem Drehpunkt. */
+        fun onLever(pivot: Pt, r: Float, deg: Float) = p(pivot.x + r * sin(rad(deg)), pivot.y + r * cos(rad(deg)))
+        /** Hände auf dem Kreisbogen des Hebels von [handA] bis [endDeg]: Endpunkt und Kontrollpunkt. */
+        fun leverArc(pivot: Pt, handA: Pt, endDeg: Float): Pair<Pt, Pt> {
+            val r = hypot(handA.x - pivot.x, handA.y - pivot.y)
+            val startDeg = atan2(handA.x - pivot.x, handA.y - pivot.y) * 180f / PI.toFloat()
+            val b = onLever(pivot, r, endDeg)
+            val m = onLever(pivot, r, (startDeg + endDeg) / 2f)
+            return b to p(2 * m.x - (handA.x + b.x) / 2f, 2 * m.y - (handA.y + b.y) / 2f)
+        }
         run {
-            val hip = p(48, 54)
+            val hip = p(54, 53)
+            val foot = p(68, 67)
             val t = -115f
             val s = shoulderOf(hip, t)
+            val a = p(s.x + 5, s.y - 1)
+            val pivot = p(s.x - 4, 8)
+            val (b, mid) = leverArc(pivot, a, 55f)
+            val press = leverPress("incline_press", "hammer_incline_press", t, a, b, pivot, hip, foot, mid)
+            list += press
+            // Hammer Super Incline (IL-FMP) sieht aus wie die normale Schrägbankpresse.
+            list += press[1].copy(id = "hammer_incline_press_steep")
+            // Gym80 3023N: Der Turm steht neben der Person, der Hebel mit dem Griff hängt oben daran.
+            val top = p(s.x + 0.5f, 11)
+            val (gb, gm) = leverArc(top, a, 54f)
             list += seated(
-                "incline_press", hip = hip, torso = t, foot = p(62, 67),
-                handA = p(s.x + 5, s.y - 1), handB = p(s.x + 15, s.y - 16),
-                // Hammer-typisch: Drehpunkt über/hinter dem Kopf, der Hebel hängt von oben zum Griff.
-                extra = listOf(link(s.x - 4, 3, Follow.HAND), dot(s.x + 5, s.y - 1, 2.0, Follow.HAND), line(s.x - 4, 3, 18, 3, 2.2)),
-            )
-            // Super Incline (Hammer IL-FMP): steilere Lehne (~15° hinter der Senkrechten), Druck nach vorn oben.
+                "gym_incline_press", hip = hip, torso = t, foot = foot, handA = a, handB = gb, handMid = gm,
+                extra = listOf(link(top.x, top.y, Follow.HAND), dot(a.x, a.y, 2.0, Follow.HAND), dot(top.x, top.y, 2.4)),
+            ).copy(stackX = top.x)
+            // Steilere Lehne (~15° hinter der Senkrechten), Druck nach vorn oben.
             val ts = -105f
             val ss = shoulderOf(hip, ts)
-            list += seated(
-                "incline_press_steep", hip = hip, torso = ts, foot = p(62, 67),
-                handA = p(ss.x + 5, ss.y), handB = p(ss.x + 11, ss.y - 19),
-                extra = listOf(link(ss.x - 5, 3, Follow.HAND), dot(ss.x + 5, ss.y, 2.0, Follow.HAND), line(ss.x - 5, 3, 18, 3, 2.2)),
-            )
+            val sa = p(ss.x + 5, ss.y)
+            val sp = p(ss.x - 6, 8)
+            val (sb, sm) = leverArc(sp, sa, 58f)
+            list += leverPress("incline_press_steep", "", ts, sa, sb, sp, hip, foot, sm).first()
         }
         run {
             val t = -85f
             val s = shoulderOf(SEAT_HIP, t)
-            list += leverPress("decline_press", "hammer_decline_press", t, p(s.x + 5, s.y + 6), p(s.x + 19, s.y + 11), p(s.x + 11, 10))
+            list += leverPress("decline_press", "", t, p(s.x + 5, s.y + 6), p(s.x + 19, s.y + 11), p(s.x + 11, 10)).first()
+            // Hammer Strength: Lehne leicht nach hinten geneigt, gedrückt wird weiter nach unten.
+            val hip = p(50, 53)
+            val r = shoulderOf(hip, -107f)
+            list += leverPress("hammer_mts_decline_press", "hammer_decline_press", -107f, p(r.x + 6, r.y + 7), p(r.x + 18, r.y + 10.5f), p(r.x + 14, 10), hip, p(64, 67))
         }
         list += seated(
             "shoulder_press", torso = -92f,
@@ -481,7 +508,7 @@ object MotionLibrary {
         )
         list += MotionSpec(
             id = "fly", view = MotionView.FRONT, focus = Focus.ARM, hip = fHip,
-            elbowA = p(13, 1), elbowB = p(4, 2), handA = p(13, -10), handB = p(1.5f, -9),
+            elbowA = p(13, 1), elbowB = p(-6.3f, 4), handA = p(13, -10), handB = p(-6.3f, -7),
             kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15),
             shapes = frontSeat + listOf(pad(frontShoulder.x + 13, frontShoulder.y - 8, frontShoulder.x + 13, frontShoulder.y + 1, Follow.HAND, mirror = true)),
         )
@@ -515,6 +542,16 @@ object MotionLibrary {
             elbowA = p(11, -4), elbowB = p(1, 10), handA = p(21, -10), handB = p(-7, 17),
             kneeA = p(2, 15), footA = p(3, 30), footB = p(3, 30), stackX = 88f, twinStack = true, restHand = p(8, 21),
             shapes = listOf(link(88, 12, Follow.HAND).copy(mirror = true), dot(frontShoulder.x + 21, 38 - 20 - 10f, 1.8, Follow.HAND, mirror = true)),
+        )
+        // Crossover von unten: gleiche Ansicht, die Rollen sitzen unten und die Hände treffen sich vor der oberen Brust.
+        list += list.last().copy(
+            id = "cable_cross_low", elbowA = p(7, 8.5f), handA = p(15, 16), elbowB = p(1.5f, 6), handB = p(-6.5f, -1.5f),
+            shapes = listOf(link(81, 65, Follow.HAND).copy(mirror = true), dot(81, 65, 1.8, mirror = true)),
+        )
+        // Iron Cross: Die gestreckten Arme drehen nur in der Schulter.
+        list += list.first { it.id == "cable_cross" }.copy(
+            id = "iron_cross", elbowA = p(10.0f, -4.5f), elbowB = p(-0.2f, 11.0f), elbowMid = p(13.4f, 8.9f), handA = p(19.9f, -8.9f), handB = p(-0.4f, 21.8f), handMid = p(26.6f, 17.6f),
+            shapes = listOf(link(88, 12, Follow.HAND).copy(mirror = true), dot(frontShoulder.x + 19.9f, 38 - 20 -8.9f, 1.8, Follow.HAND, mirror = true)),
         )
         list += MotionSpec(
             id = "rotary", view = MotionView.FRONT, focus = Focus.TORSO, hip = fHip, shoulderScaleB = 0.45f,

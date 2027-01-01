@@ -26,11 +26,21 @@ object MotionResolver {
         val base = machine ?: run {
             val id = patternFor(name, equipment, category, primary)
             val spec = withProp(MotionLibrary.forPattern(id) ?: MotionLibrary.all.getValue("squat"), equipment)
-            spec.copy(bench = benchFromName(spec.bench, name.lowercase()))
+            withChains(spec, name, equipment).copy(bench = benchFromName(spec.bench, name.lowercase()), highlight = category != ExerciseCategory.CARDIO)
         }
         val smith = if (equipment == Equipment.SMITH_MACHINE && machine == null) withSmith(base) else base
         val mode = limbMode ?: limbModeOf(name) ?: return smith
         return withLimbMode(smith, mode, if (limbMode == null) limbOf(name) else null)
+    }
+
+    /** Langhantel "with Chains": Die Ketten hängen an der Stange und heben mit ihr vom Boden ab. */
+    private fun withChains(spec: MotionSpec, name: String, equipment: Equipment): MotionSpec {
+        if (equipment != Equipment.BARBELL || spec.view != MotionView.SIDE || !has(name.lowercase(), "chain") || spec.shapes.any { it.chain }) return spec
+        val x = spec.handA.x + 2f
+        return spec.copy(shapes = spec.shapes + listOf(
+            MotionShape(ShapeKind.LINK, x, spec.floorY - 0.8f, 0f, 0f, Follow.HAND, 1.7f, chain = true, front = true),
+            MotionShape(ShapeKind.DOT, x, spec.floorY - 1.2f, width = 1.7f, front = true), MotionShape(ShapeKind.DOT, x - 2.5f, spec.floorY - 0.9f, width = 1.3f, front = true),
+        ))
     }
 
     /**
@@ -149,12 +159,12 @@ object MotionResolver {
         val noProp = spec.id in NO_PROP
         // Kabelzug in der Seitenansicht: Turm mit Gewichtsstapel (links, wenn der Anker links liegt, sonst rechts).
         val tower = if (prop == Prop.CABLE && !noProp && spec.view == MotionView.SIDE) (if ((spec.cableAnchor?.x ?: 94f) < 50f) 9f else 92f)
-            else if (prop == Prop.CABLE && !noProp) (if ((spec.cableAnchor?.x ?: 30f) < 50f) 9f else 91f) else null
+            else if (prop == Prop.CABLE && !noProp) (if (spec.oblique) 75f else if ((spec.cableAnchor?.x ?: 30f) < 50f) 9f else 91f) else null
         return spec.copy(prop = if (noProp) Prop.NONE else prop, stackX = tower ?: spec.stackX, twinStack = prop == Prop.CABLE && !noProp && spec.view == MotionView.FRONT)
     }
 
     private val NO_PROP = setOf(
-        "run", "treadmill_run", "treadmill_walk", "bike", "fan_bike", "recumbent_bike", "row_erg", "elliptical", "stepper", "step_mill", "jump_rope", "swim", "pushup", "plank", "pullup", "dip_bars", "bench_dip", "stretch", "leg_raise", "floor_crunch",
+        "run", "treadmill_run", "treadmill_walk", "bike", "fan_bike", "recumbent_bike", "row_erg", "elliptical", "stepper", "step_mill", "jump_rope", "swim", "pushup", "pushup_hands_up", "pushup_feet_up", "pushup_ball", "pushup_dumbbell", "pushup_one_arm", "plank", "pullup", "dip_bars", "bench_dip", "stretch", "leg_raise", "floor_crunch",
         "leg_raise_bench", "decline_crunch", "inverted_row", "bench_squat_goblet",
         "walk", "mountain_climber", "handstand_pushup", "hanging_leg_raise", "rollout", "reverse_crunch", "bicycle_crunch", "dead_bug", "v_up", "back_ext_45", "superman",
         "situp", "plank_pike", "ball_slam", "leg_curl_slide", "leg_curl_ball", "scapular_pullup", "rope_climb", "muscle_up", "wrist_roller", "plate_hold", "standing_twist", "standing_twist_cable", "glute_kick_standing", "glute_kick_cable", "hip_adduction_standing", "hip_flexion_standing",
@@ -193,10 +203,9 @@ object MotionResolver {
         "prone_shrug" to "middle back shrug",
         "high_pull" to "kettlebell sumo high pull",
         "pushdown" to "cable one arm tricep extension",
-        "pullover_bench" to "front raise and pullover",
         "pullup" to "gironda sternum chins|side to side chins",
         "handstand_pushup" to "handstand push-ups",
-        "pushup" to "body-up|body tricep press|bodyweight flyes",
+        "pushup" to "body-up|body tricep press",
         "plank" to "side bridge",
         "mountain_climber" to "spider crawl|exercise ball pull-in|suspended reverse crunch|mountain climbers",
         "hanging_leg_raise" to "knee/hip raise on parallel bars|gorilla chin/crunch|wind sprints|hanging pike",
@@ -224,7 +233,7 @@ object MotionResolver {
         "overhead_squat" to "kettlebell turkish get-up (squat style)|overhead squat|one-arm overhead kettlebell squats|snatch balance|heaving snatch balance",
         "bench_guillotine" to "neck press",
         "bench" to "close-grip dumbbell press|close-grip ez-bar press",
-        "fly_bench" to "around the worlds",
+        "around_worlds" to "around the worlds",
         "skull_crusher" to "jm press|tate press",
         "incline_bench" to "barbell incline shoulder raise|dumbbell incline shoulder raise",
         "front_raise" to "car drivers|battling ropes|single dumbbell raise",
@@ -352,7 +361,14 @@ object MotionResolver {
             has(n, "kickback", "kick back", "donkey kick", "glute kick") ->
                 if (Muscle.TRICEPS in primary || has(n, "tricep")) "kickback" else "glute_kick"
             has(n, "front") && has(n, "raise") -> "front_raise"
-            has(n, "push-up", "pushup", "push up", "press-up") -> "pushup"
+            has(n, "push-up", "pushup", "push up", "press-up") -> when {
+                has(n, *SINGLE_ARM_KEYS) -> "pushup_one_arm"
+                has(n, "exercise ball", "gymnastikball") -> "pushup_ball"
+                has(n, "incline", "hände erhöht") -> "pushup_hands_up"
+                has(n, "decline", "feet elevated", "füße erhöht") -> "pushup_feet_up"
+                has(n, "dumbbell", "kurzhantel") -> "pushup_dumbbell"
+                else -> "pushup"
+            }
             has(n, "plank", "bridge") -> "plank"
             has(n, "bench dip", "dips - bench", "bank-dip", "bankdip") -> "bench_dip"
             has(n, "dip") -> if (machine) "dip" else "dip_bars"
@@ -378,11 +394,18 @@ object MotionResolver {
             }
             has(n, "shrug") -> "shrug"
             has(n, "rear delt", "reverse fly", "reverse flye", "reverse machine fly", "rear lateral", "back fly", "back flye") -> "rear_delt"
-            has(n, "crossover", "cross over", "iron cross") -> "cable_cross"
+            has(n, "iron cross") -> "iron_cross"
+            has(n, "crossover", "cross over") -> if (has(n, "low cable", "von unten")) "cable_cross_low" else "cable_cross"
             has(n, "pec deck", "with pads", "polster") -> "fly"
             has(n, "butterfly") && equipment == Equipment.MACHINE -> "fly_straight"
             has(n, "fly", "flye", "butterfly") ->
-                if (!machine && (has(n, "bench", "lying", "incline", "decline") || equipment == Equipment.DUMBBELL)) "fly_bench" else "fly"
+                when {
+                    machine -> "fly"
+                    has(n, "incline") -> if (has(n, "twist") && equipment == Equipment.DUMBBELL) "fly_incline_twist" else "fly_incline"
+                    has(n, "decline") -> "fly_decline"
+                    has(n, "bench", "lying") || equipment == Equipment.DUMBBELL || equipment == Equipment.KETTLEBELL -> "fly_bench"
+                    else -> "fly"
+                }
             has(n, "lateral raise", "side lateral", "deltoid raise", "side raise", "lateral") -> when {
                 machine -> "lateral_raise"
                 has(n, "seated") -> "lateral_raise_seated"
@@ -408,7 +431,8 @@ object MotionResolver {
             has(n, "curl") -> if (machine) "biceps" else "curl"
             has(n, "chain") && has(n, "bench press") && !machine && !cable -> "bench_chains"
             has(n, "standing") && cable && has(n, "chest press", "press") && !has(n, "shoulder", "overhead") -> "cable_press_standing"
-            has(n, "incline") && has(n, "press", "bench") -> if (machine) "incline_press" else "incline_bench"
+            has(n, "incline") && has(n, "press", "bench") ->
+                if (machine) "incline_press" else if (cable) "incline_cable_press" else "incline_bench"
             has(n, "decline") && has(n, "press", "bench") -> if (machine) "decline_press" else "bench_decline"
             has(n, "floor press") -> "floor_press"
             !machine && !cable && has(n, "guillotine") -> "bench_guillotine"

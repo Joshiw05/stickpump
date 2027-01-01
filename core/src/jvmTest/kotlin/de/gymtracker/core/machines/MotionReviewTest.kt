@@ -1,5 +1,6 @@
 package de.gymtracker.core.machines
 
+import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.catalog.Grip
 import de.gymtracker.core.catalog.GripWidth
 import de.gymtracker.core.model.Equipment
@@ -85,10 +86,24 @@ class MotionReviewTest {
 
     /** Starre Hebel: Der Abstand vom Drehpunkt zum Griff bleibt über die ganze Bewegung gleich. */
     @Test fun leversKeepTheirLength() {
-        for ((id, pivot) in mapOf("machine_bench_lying" to Pt(24f, 38f), "chest_press_dual" to Pt(47f, 64f))) {
+        for ((id, pivot) in mapOf("machine_bench_lying" to Pt(24f, 38f), "chest_press_dual" to Pt(47f, 64f)) +
+            listOf("incline_press", "hammer_incline_press", "incline_press_steep", "gym_incline_press").associateWith { id -> motion(id).shapes.single { it.kind == ShapeKind.LINK }.let { Pt(it.x1, it.y1) } }) {
             val lengths = (0..10).map { i -> MotionEngine.pose(motion(id), i / 10f).hand.let { kotlin.math.hypot(it.x - pivot.x, it.y - pivot.y) } }
             assertTrue(lengths.max() - lengths.min() < 1f, "$id: $lengths")
         }
+    }
+
+    @Test fun cardioShowsNoMuscleColour() {
+        val s = MotionResolver.resolve("Running, Treadmill", Equipment.MACHINE, ExerciseCategory.CARDIO)
+        assertTrue((0..10).all { i -> MotionEngine.frame(s, i / 10f).none { it.role == DrawRole.BODY_FOCUS } })
+    }
+
+    /** Schrägbank am Kabelzug: Turm hinter der Lehne, das Kabel kommt von unten. */
+    @Test fun inclineCablePressPullsFromBehindAndBelow() {
+        val s = MotionResolver.resolve("Incline Cable Chest Press", Equipment.CABLE)
+        assertEquals("incline_cable_press", s.id)
+        val head = MotionEngine.pose(s, 0f).head
+        assertTrue(s.stackX!! < head.x - 20f && s.cableAnchor!!.y > s.hip.y)
     }
 
     @Test fun plateRisesWithTheLeverOfTheHammerPress() {
@@ -149,5 +164,27 @@ class MotionReviewTest {
             val hand = MotionEngine.pose(s, t).hand
             assertTrue(kotlin.math.hypot(hand.x - s.handA.x, hand.y - s.handA.y) < 0.8f, "$id bei $t: $hand")
         }
+    }
+
+    @Test
+    fun trainedMuscleIsColouredInEveryMotion() {
+        for (spec in MotionLibrary.all.values) for (m in Muscle.entries) {
+            // Nahe Körperseite: Waden sind von oben nicht zu sehen, seitlich liegend fehlen Nacken und Arme.
+            if (spec.view == MotionView.TOP && m in TOP_HIDDEN || spec.sideLying && m !in LYING_SHOWN || spec.lying && m == Muscle.NECK) continue
+            assertTrue(MotionEngine.frame(spec.copy(muscles = setOf(m)), 0.5f).any { it.role == DrawRole.BODY_FOCUS }, "${spec.id}: $m")
+        }
+    }
+
+    @Test
+    fun benchPressColoursTheChestAndNotTheArms() {
+        val spec = MotionLibrary.all.getValue("bench").copy(muscles = setOf(Muscle.CHEST))
+        val pose = MotionEngine.pose(spec, 0.5f)
+        val focus = MotionEngine.frame(spec, 0.5f).filter { it.role == DrawRole.BODY_FOCUS }
+        assertTrue(focus.isNotEmpty() && focus.none { it is DrawItem.Seg && it.x2 == pose.elbow.x && it.y2 == pose.elbow.y })
+    }
+
+    private companion object {
+        val TOP_HIDDEN = setOf(Muscle.CALVES, Muscle.GLUTES, Muscle.NECK)
+        val LYING_SHOWN = setOf(Muscle.CHEST, Muscle.LATS, Muscle.UPPER_BACK, Muscle.TRAPS, Muscle.ABS, Muscle.LOWER_BACK, Muscle.GLUTES)
     }
 }

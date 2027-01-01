@@ -164,7 +164,7 @@ fun ExerciseBrowserScreen(
 private fun MuscleTile(muscle: Muscle, count: Int, onClick: () -> Unit) {
     val motion = remember(muscle) {
         val (name, eq) = MUSCLE_PREVIEW[muscle] ?: (muscle.label to Equipment.OTHER)
-        MotionResolver.resolve(name, eq, ExerciseCategory.STRENGTH, listOf(muscle))
+        MotionResolver.resolve(name, eq, ExerciseCategory.STRENGTH, listOf(muscle)).copy(muscles = setOf(muscle))
     }
     BrowserTile(motion, muscle.label, count, onClick)
 }

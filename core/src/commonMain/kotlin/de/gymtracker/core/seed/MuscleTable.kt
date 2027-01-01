@@ -29,7 +29,6 @@ object MuscleTable {
           Wide-Grip_Decline_Barbell_Pullover
         CHEST|FRONT_DELTS
           Around_The_Worlds
-          Bodyweight_Flyes
           Cable_Iron_Cross
           Decline_Dumbbell_Flyes
           Dumbbell_Flyes

@@ -426,7 +426,7 @@ private fun GroupRow(group: ExerciseGroup, catalog: MachineCatalog, accent: Colo
         Thumb(ex, catalog, 48, onClick = onPreview)
         Column(Modifier.weight(1f)) {
             Text(group.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(
+            if (ex.primary.isNotEmpty()) Text(
                 text = ex.primary.joinToString(" · ") { it.label },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -478,11 +478,12 @@ private fun TypeSheet(
         ) {
             Column {
                 Text(group.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-                Text(group.first.primary.joinToString(" · ") { it.label }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (group.first.primary.isNotEmpty()) Text(group.first.primary.joinToString(" · ") { it.label }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             // Die Animation folgt der Auswahl, auch bevor es die Übung mit diesem Griff gibt.
-            val shown = option.members.firstOrNull { it.first == grip }?.second ?: option.preview
-            val motion = remember(shown.exercise.id, grip) { catalog.motionFor(shown.exercise, shown.primary, grip) }
+            val shown = option.members.firstOrNull { it.first == grip }?.second
+                ?: option.create?.let { de.gymtracker.data.machines.MachineVariants.shown(catalog, it) } ?: option.preview
+            val motion = remember(shown.exercise, grip) { catalog.motionFor(shown.exercise, shown.primary, grip) }
             Box(Modifier.fillMaxWidth().height(170.dp).clip(nestedShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
                 ExerciseDemo(motion = motion, modifier = Modifier.fillMaxSize(), animate = true, contentDescription = listOf(group.name, option.title, grip.text).filter { it.isNotEmpty() }.joinToString(", "))
             }
@@ -580,7 +581,7 @@ private fun PreviewDialog(group: ExerciseGroup, catalog: MachineCatalog, onDismi
                 ExerciseDemo(motion = motion, modifier = Modifier.fillMaxSize(), animate = true, contentDescription = group.name)
             }
             Text(group.name, style = MaterialTheme.typography.titleLarge)
-            Text(
+            if (ex.primary.isNotEmpty()) Text(
                 (ex.primary.map { it.label } + ex.secondary.map { it.label }).distinct().joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -65,7 +65,7 @@ class ExerciseSeederTest {
     @Test
     fun parsesAllSeedExercises() {
         val seeds = ExerciseSeeder.parse(context.assets.open("exercises.json").bufferedReader().readText())
-        assertEquals(676, seeds.size)
+        assertEquals(672, seeds.size)
         assertEquals(seeds.size, seeds.map { it.id }.toSet().size)
     }
 
@@ -82,13 +82,24 @@ class ExerciseSeederTest {
         seeder.seed()
         val all = db.exerciseDao().search("", emptyList()).first()
         assertEquals(TOTAL, all.size)
-        assertTrue(all.all { it.primary.isNotEmpty() }, "Übung ohne primären Muskel")
+        // Cardio hat keine Muskelgruppe, alles andere braucht eine.
+        assertTrue(all.all { it.primary.isEmpty() == (it.exercise.category == ExerciseCategory.CARDIO) }, "Kraftübung ohne oder Cardio mit Muskel")
         assertTrue(all.none { e -> e.primary.any { it in e.secondary } })
         // Fotos gibt es nicht mehr: jede Übung nutzt die eigene 2D-Animation.
         assertTrue(all.all { it.exercise.imagePaths.isEmpty() }, "Seed-Übung verweist noch auf Bilder")
         val catalog = de.gymtracker.data.machines.MachineCatalog(context)
         val known = de.gymtracker.core.machines.MotionLibrary.all.keys
         assertTrue(all.all { catalog.motionFor(it.exercise, it.primary).id in known })
+    }
+
+    @Test
+    fun limbVariantsOfOneExerciseHaveTheirOwnMotion() = runTest {
+        seeder.seed()
+        val base = db.exerciseDao().getByExternalId("Decline_Dumbbell_Flyes")!!
+        val catalog = de.gymtracker.data.machines.MachineCatalog(context)
+        fun mode(label: String) = catalog.motionFor(base.copy(id = 0, externalId = null, name = "Fliegende negativ – $label")).limbMode
+        assertEquals(de.gymtracker.core.machines.LimbMode.SINGLE, mode("Einarmig"))
+        assertEquals(de.gymtracker.core.machines.LimbMode.ALTERNATING, mode("Abwechselnd"))
     }
 
     @Test
@@ -372,5 +383,5 @@ class ExerciseSeederTest {
         job.coroutineContext[kotlinx.coroutines.Job]?.cancel()
     }
 
-    private val TOTAL get() = 676 + de.gymtracker.data.machines.MachineCatalog(context).seeds.size
+    private val TOTAL get() = 672 + de.gymtracker.data.machines.MachineCatalog(context).seeds.size
 }

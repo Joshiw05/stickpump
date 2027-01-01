@@ -49,12 +49,8 @@ object MachineVariants {
         return MovementOption(title, neutral, brands)
     }
 
-    /**
-     * Herstellerneutrale Übung einer Bewegung: vorhandene zurückgeben oder als eigene Übung anlegen
-     * (Kopie des ersten Geräts ohne Hersteller, Animation über `pattern:<Muster>`).
-     */
-    suspend fun ensureNeutral(repo: ExerciseRepository, catalog: MachineCatalog, option: MovementOption): Long {
-        option.neutral?.let { return it.exercise.id }
+    /** Vorlage für die herstellerneutrale Übung und deren `pattern:<Muster>`. */
+    private fun neutralSource(catalog: MachineCatalog, option: MovementOption): Pair<ExerciseWithMuscles, String> {
         // Als Vorlage dient ein Gerät mit dem allgemeinen Muster; Geräte mit eigener Animation (Hoist, Hammer MTS Biceps)
         // geben ihre Animation nicht an die herstellerneutrale Übung weiter.
         val src = option.brands.map { it.second }.firstOrNull {
@@ -62,7 +58,22 @@ object MachineVariants {
             !p.startsWith("hoist_") && ExerciseGrouping.motionOf(p) == p
         } ?: option.brands.first().second
         val srcPattern = patternOf(catalog, src)
-        val externalId = MachineCatalog.PATTERN_PREFIX + if (srcPattern.startsWith("hoist_")) srcPattern else ExerciseGrouping.motionOf(srcPattern)
+        return src to MachineCatalog.PATTERN_PREFIX + if (srcPattern.startsWith("hoist_")) srcPattern else ExerciseGrouping.motionOf(srcPattern)
+    }
+
+    /** Übung, deren Animation die Auswahl zeigt: die neutrale, auch bevor sie angelegt ist, statt eines Herstellergeräts. */
+    fun shown(catalog: MachineCatalog, option: MovementOption): ExerciseWithMuscles = option.neutral ?: run {
+        val (src, externalId) = neutralSource(catalog, option)
+        src.copy(exercise = src.exercise.copy(externalId = externalId, name = option.title, nameEn = ""))
+    }
+
+    /**
+     * Herstellerneutrale Übung einer Bewegung: vorhandene zurückgeben oder als eigene Übung anlegen
+     * (Kopie des ersten Geräts ohne Hersteller, Animation über `pattern:<Muster>`).
+     */
+    suspend fun ensureNeutral(repo: ExerciseRepository, catalog: MachineCatalog, option: MovementOption): Long {
+        option.neutral?.let { return it.exercise.id }
+        val (src, externalId) = neutralSource(catalog, option)
         val existing = repo.getByExternalId(externalId)
         if (existing != null) {
             if (existing.isArchived) repo.setArchived(existing.id, false)

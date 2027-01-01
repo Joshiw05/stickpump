@@ -1273,6 +1273,25 @@ Offen:
 - „Innenrotation“ zählt noch zur hinteren Schulter (fachlich falsch, es gibt keinen passenden Muskel in der App).
 - Nach dem Einspielen einer älteren Sicherung gilt wieder deren Muskelzuordnung.
 
+## 6.2.4 (2027-01-01)
+Erledigt:
+- `MotionSpec.muscles`: Die Animation färbt die Hauptmuskeln der Übung statt fester Gliedmaßen (Rückmeldung von der Prüfseite). Plan- und Trainingsansichten laden die Muskeln dafür mit.
+- Bei den Typen „Bankdrücken“ und „Brustpresse schräg“ ist immer nur die Brust markiert, auch wenn Trizeps oder Schulter Hauptmuskel sind.
+- Butterfly: `hammer_super_fly` (`MotionSpec.lean` für die geneigte Lehne von vorn), `hoist_pec_fly` mit Turm hinter der Person, `gym_chest_crossover` mit Seil und Rahmen zum Turm.
+- Fliegende: `fly_incline`, `fly_incline_twist` (`MotionSpec.twist`) in Dreiviertelansicht (`MotionSpec.oblique`) und `fly_decline` (`lean` über 90 = Kopf unten, Blick vom Kopfende). Neuer Typ `decline_flyes` mit Griffwahl. „Abwechselnd“ und „Einarmig“ nehmen zuerst die Kurzhantel als Vorlage.
+- Fehler behoben: Der Zwischenspeicher in `MachineCatalog.baseMotion` unterschied „Einarmig“ und „Abwechselnd“ nicht, beide zeigten dieselbe Animation.
+- Liegestütz: `Prone` zeichnet Griffweiten und „Einarmig“ schräg von oben aus Raumpunkten (`MotionEngine.proneFrame`); `pushup_hands_up`, `pushup_feet_up`, `pushup_ball` und `pushup_dumbbell` von der Seite.
+- `iron_cross` (gestreckte Arme) und `cable_cross_low` (wie `cable_cross`, Rollen unten).
+- `MotionResolver.withChains`: Ketten an jeder Langhantelübung „with Chains“.
+- `Bodyweight_Flyes`, `Front_Raise_And_Pullover` und `Extended_Range_One-Arm_Kettlebell_Floor_Press` , `Suspended_Push-Up` und Gym80 4012 aus den Seed-Daten entfernt (672 Übungen, 130 Geräte, `SEED_VERSION` 21); schon benutzte bleiben erhalten.
+- Neue Bewegung `around_worlds` (Blick von oben auf die Bank).
+- Neue Muster `hammer_incline_press`, `hammer_incline_press_steep`, `hammer_mts_decline_press`, `gym_incline_press` und `incline_cable_press`; `hammer_decline_press` mit leicht geneigter Lehne.
+- Cardio ohne Muskeln: `ExerciseEntity.trained` liefert für Cardio nichts (Daten bleiben unverändert, gilt auch nach dem Einspielen alter Sicherungen), `MotionSpec.highlight` schaltet die Farbe ab.
+- `MachineVariants.shown`: Die Auswahl zeigt die herstellerneutrale Animation, auch bevor die Übung angelegt ist.
+
+Offen:
+- Übrige Übungsgruppen auf der Prüfseite, Gerätewahl in der Gym-Einrichtung (6.3.0).
+
 ## 6.2.3 (2027-01-01)
 Erledigt:
 - Animationen nach der Durchsicht (Brustpresse, Bankdrücken, Brustpresse negativ) korrigiert; `core/machines/NamedMotions` mit 30 eigenen Bewegungen. `ExerciseTypes.isOffered` bietet nur übliche Ausführungen an. `SEED_VERSION` 20.

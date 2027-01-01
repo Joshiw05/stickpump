@@ -171,6 +171,23 @@ internal object MachineMotions {
                 ),
             )
         }
+        // Super Fly (PL-FLY) am Gerät: weit zurückgelehnt, Blick vom Fußende. So ist der Bogen der Arme zu sehen: von weit außen nach oben
+        // über die Brust. Die Hebel sind hinter der Lehne gelagert und führen die Griffe von hinten, die Scheiben sitzen am Hebel.
+        run {
+            val pivot = p(62, 46)
+            l += MotionSpec(
+                id = "hammer_super_fly", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 53), lean = 60f,
+                elbowA = p(10.5f, 3), elbowB = p(-1, -10.5f), handA = p(20.5f, 5), handB = p(-5.5f, -20), handMid = p(22, -23),
+                kneeA = p(4, 4), footA = p(5, 14), footB = p(5, 14), stackX = null,
+                shapes = listOf(
+                    pad(50, 40, 50, 52, w = 14), pad(40, 56.5f, 60, 56.5f), line(50, 58, 50, FLOOR, 2.2),
+                    line(36, FLOOR, 64, FLOOR, 2.2), line(pivot.x, pivot.y, pivot.x, FLOOR, 2.0, mirror = true),
+                    link(pivot.x, pivot.y, Follow.HAND, 2.0, mirror = true), dot(pivot.x, pivot.y, 2.0, mirror = true),
+                    MotionShape(ShapeKind.DISC, pivot.x, pivot.y, 30f, 13f, Follow.HAND, 5f, mirror = true),
+                    dot(79, 48, 2.0, Follow.HAND, mirror = true),
+                ),
+            )
+        }
         // Glute-Ham-Raise (zweite Übung am PL-GHRH): Oberschenkel am Polster, Füße hinten fixiert;
         // Rumpf und Oberschenkel richten sich als Linie um das Knie auf.
         run {
@@ -484,7 +501,18 @@ internal object MachineMotions {
         // Plate-Loaded RPL-5601 (Bauchcrunch sitzend): wie die Bauchmaschine, Gewichtsscheiben seitlich hinter dem Sitz.
         l += b("crunch").let { c -> c.copy(id = "hoist_plate_crunch", stackX = null, shapes = c.shapes + listOf(line(16, 52, 40, 58, 2.0), line(22, 62, 40, 60, 2.0), dot(16, 52, 6.5), dot(22, 62, 5.5))) }
         // Vorderansicht: Schaukeln wirkt als leichte Verkürzung des Rumpfes.
-        l += rocked(b("fly_straight"), "hoist_pec_fly", Rock(SEAT_PIVOT, 0f, 12f))
+        // Pec Fly RS-2302: Beim Zudrücken lehnt sich die Person leicht zurück; Sitz, Fußablage und Griffarme heben sich mit, nur der Turm steht.
+        l += rocked(b("fly_straight"), "hoist_pec_fly", Rock(SEAT_PIVOT, 8f, 28f)) {
+            val lift = 8f
+            it.copy(
+                overheadArms = true, stackX = 50f, bigRack = true,
+                hipB = p(it.hip.x, it.hip.y - lift), kneeB = p(3, 4), footA = p(2, 12), footB = p(2, 12),
+                shapes = listOf(
+                    pad(50, 34, 50, 50, Follow.HIP, 12), line(50, 62, 50, FLOOR, 2.6), line(40, FLOOR, 60, FLOOR, 2.2),
+                    pad(38, 55.5f, 62, 55.5f, Follow.HIP), line(50, 55.5f, 50, 66, 2.0, Follow.HIP), pad(41, 66, 59, 66, Follow.HIP, 2.6f),
+                ),
+            )
+        }
         l += rocked(b("lateral_raise"), "hoist_lateral_raise", Rock(SEAT_PIVOT, 0f, -10f))
         l += rocked(b("adductor"), "hoist_inner_thigh", Rock(SEAT_PIVOT, 12f, 0f))
         l += rocked(b("abductor"), "hoist_outer_thigh", Rock(SEAT_PIVOT, -10f, 8f))
