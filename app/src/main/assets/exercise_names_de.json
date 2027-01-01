@@ -346,9 +346,8 @@
 "Low_Pulley_Row_To_Neck": "Rudern zum Nacken am unteren Kabelzug",
 "Lunge_Pass_Through": "Ausfallschritt mit Durchreichen",
 "Lunge_Sprint": "Ausfallschritt-Sprint",
-"Lying_Cable_Curl": "Bizepscurl liegend am Kabelzug mit SZ-Stange",
+"Lying_Cable_Curl": "Bizepscurl liegend am Kabelzug",
 "Lying_Cambered_Barbell_Row": "Liegendes Rudern mit gekröpfter Langhantel",
-"Lying_Close-Grip_Bar_Curl_On_High_Pulley": "Bizepscurl liegend am Kabelzug – hoher Zug, gerade Stange, enger Griff",
 "Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head": "Liegendes Trizepsstrecken mit Langhantel hinter dem Kopf – enger Griff",
 "Lying_Close-Grip_Barbell_Triceps_Press_To_Chin": "Liegendes Trizepsdrücken mit Langhantel zum Kinn – enger Griff",
 "Lying_Dumbbell_Tricep_Extension": "Liegendes Trizepsstrecken mit Kurzhanteln",
@@ -810,7 +809,8 @@
 "Cable_Incline_Pushdown": ["Trizepsdrücken am Kabel auf Schrägbank"],
 "Lying_Cable_Curl": [
 "Liegender Curl am Kabelzug",
-"Cable Curls liegend mit SZ-Stange (Kabelcurl auf der Bank)"
+"Cable Curls liegend mit SZ-Stange (Kabelcurl auf der Bank)",
+"Bizepscurl liegend am Kabelzug mit SZ-Stange"
 ],
 "Butterfly": [
 "Butterfly (Brustmaschine)"
@@ -835,9 +835,6 @@
 ],
 "machine:hoist-roc-it-selectorized-rs-2302-pec-fly": [
 "Hoist · Pec Fly (Butterfly) (RS-2302)"
-],
-"Lying_Close-Grip_Bar_Curl_On_High_Pulley": [
-"Liegender Curl mit Stange am hohen Kabelzug – enger Griff"
 ],
 "machine:hammer-strength-mts-select-mts-abdominal-crunch": [
 "Hammer Strength · MTS Bauchcrunch",

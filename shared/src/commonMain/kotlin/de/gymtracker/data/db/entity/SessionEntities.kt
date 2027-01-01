@@ -142,7 +142,16 @@ data class SessionExerciseWithSets(
     val muscles: List<ExerciseMuscleEntity> = emptyList(),
 ) {
     val primary: List<Muscle> get() = exercise.trained(muscles, MuscleRole.PRIMARY)
+
+    /** Sätze in Anzeigereihenfolge, siehe [warmupsFirst]. */
+    fun orderedSets(): List<LoggedSetEntity> = sets.warmupsFirst()
 }
+
+/**
+ * Aufwärmsätze stehen immer vorn, auch wenn sie erst später dazukamen. `position` bleibt dabei unverändert:
+ * Die Uhr spricht Sätze eines bei ihr gestarteten Trainings über diese Stelle an.
+ */
+fun List<LoggedSetEntity>.warmupsFirst(): List<LoggedSetEntity> = sortedWith(compareBy({ it.setType != SetType.WARMUP }, { it.position }))
 
 data class SessionFull(
     @Embedded val session: WorkoutSessionEntity,

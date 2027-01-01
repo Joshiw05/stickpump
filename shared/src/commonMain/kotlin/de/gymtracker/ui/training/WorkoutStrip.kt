@@ -51,7 +51,7 @@ import de.gymtracker.ui.common.ExerciseDemo
 /** Welche Übung des Trainingstages gerade angezeigt wird. Reine Logik, ohne Android. */
 object WorkoutSelection {
     /**
-     * Die gewählte Übung bleibt, solange es sie gibt (kein Springen nach dem Abhaken).
+     * Die gewählte Übung bleibt, solange es sie gibt. Weiter geht es erst mit ihrem letzten Satz, siehe [next].
      * Ohne Auswahl (oder nach dem Löschen) die erste noch nicht erledigte, sonst die erste.
      */
     fun resolve(order: List<Long>, doneIds: Set<Long>, selected: Long?): Long? = when {
@@ -59,6 +59,10 @@ object WorkoutSelection {
         selected != null && selected in order -> selected
         else -> order.firstOrNull { it !in doneIds } ?: order.first()
     }
+
+    /** Nach der letzten Wiederholung von [finished]: die nächste offene Übung danach, sonst die erste ausgelassene, sonst keine. */
+    fun next(order: List<Long>, doneIds: Set<Long>, finished: Long): Long? =
+        (order.dropWhile { it != finished }.drop(1) + order).firstOrNull { it !in doneIds && it != finished }
 }
 
 /** Alle Arbeitssätze abgehakt (und mindestens einer vorhanden); Cardio, sobald eine Einheit in [cardio] steht. */

@@ -86,6 +86,44 @@ class WorkoutViewModelTest {
         collector.cancel()
     }
 
+    /** Auch wenn die Übung von Hand gewählt und eine davor ausgelassen wurde. */
+    @Test
+    fun lastSetMovesOnToTheNextOpenExercise() = runTest {
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
+        val session = repo.startSession("T", Clock.System.now())
+        val (skipped, chosen, next) = listOf("A", "B", "C").map { repo.addExercise(session, db.exerciseDao().insert(ExerciseEntity(name = it, equipment = Equipment.BARBELL))) }
+        repo.addSet(chosen)
+        vm.select(chosen)
+        suspend fun check(se: Long, i: Int) = vm.setCompleted(db.sessionDao().setsOf(se)[i].copy(weightKg = 80.0, reps = 8), true)
+        check(chosen, 0)
+        vm.session.first { s -> s?.exercises?.any { e -> e.sets.any { it.isCompleted } } == true }
+        assertEquals(chosen, vm.selectedId.value)
+        check(chosen, 1)
+        vm.selectedId.first { it == next }
+        check(next, 0)
+        vm.selectedId.first { it == skipped }
+        collector.cancel()
+    }
+
+    /** Der erste Satz lief viel leichter als geplant: Der Vorschlag für den zweiten steigt sofort. */
+    @Test
+    fun suggestionFollowsTheSetsOfToday() = runTest {
+        val press = db.exerciseDao().insert(ExerciseEntity(name = "Brustpresse", equipment = Equipment.BARBELL))
+        val old = repo.startSession("alt", Clock.System.now().minus(86_400.seconds))
+        db.sessionDao().setsOf(repo.addExercise(old, press)).forEach { db.sessionDao().updateSet(it.copy(weightKg = 100.0, reps = 5, isCompleted = true)) }
+        repo.finish(old, Clock.System.now().minus(80_000.seconds))
+        val programs = de.gymtracker.data.repo.ProgramRepository(db)
+        val program = programs.createProgram("P", de.gymtracker.core.model.ProgramGoal.HYPERTROPHY, Clock.System.now())
+        val day = programs.getFull(program)!!.weeks.single().days.single().day.id
+        programs.addExercise(day, press, de.gymtracker.core.model.ProgramGoal.HYPERTROPHY)
+        val se = repo.getFull(repo.startFromDay(day, Clock.System.now()))!!.exercises.single().sessionExercise.id
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
+        assertEquals(100.0, vm.suggestions.first { se in it }.getValue(se).weightKg)
+        vm.setCompleted(db.sessionDao().setsOf(se).first().copy(weightKg = 100.0, reps = 20), true)
+        vm.suggestions.first { s -> s[se]?.weightKg?.let { it > 100 } == true }
+        collector.cancel()
+    }
+
     @Test
     fun completingWorkingSetStartsDefaultRest() = runTest {
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }

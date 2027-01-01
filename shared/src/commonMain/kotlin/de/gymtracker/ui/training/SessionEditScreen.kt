@@ -171,7 +171,7 @@ Box(Modifier.animateItem()) {
                                 }
                             }
                             var n = 0
-                            ex.sets.sortedBy { it.position }.forEach { set ->
+                            ex.orderedSets().forEach { set ->
                                 val label = when (set.setType) {
                                     SetType.WARMUP -> "W"
                                     SetType.DROP -> "D"

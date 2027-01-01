@@ -80,6 +80,20 @@ class SessionToolsRepositoryTest {
     }
 
     @Test
+    fun warmupAddedLaterIsShownFirst() = runTest {
+        val (s, se) = sessionWith(exercise("Brustpresse", Equipment.MACHINE, Mechanic.COMPOUND, Muscle.CHEST), 80.0, 8)
+        repeat(2) { repo.addSet(se) }
+        val (first, second, third) = sets(se)
+        repo.updateSet(third.copy(setType = SetType.WARMUP, weightKg = 40.0))
+        suspend fun shown() = repo.getFull(s)!!.exercises.single().orderedSets()
+        assertEquals(listOf(third.id, first.id, second.id), shown().map { it.id })
+        // Ein weiterer Satz im Nachhinein kopiert den letzten Arbeitssatz, nicht den zuletzt angelegten Aufwärmsatz.
+        repo.addEditableSet(se, t0)
+        assertEquals(SetType.WORKING to 80.0, shown().last().let { it.setType to it.weightKg })
+        assertEquals(4, sets(se).map { it.position }.distinct().size)
+    }
+
+    @Test
     fun dropTurnedIntoWorkingSetSurvivesDeletingItsFormerRoot() = runTest {
         val (_, se) = sessionWith(exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST), 80.0, 8)
         val root = sets(se).single()

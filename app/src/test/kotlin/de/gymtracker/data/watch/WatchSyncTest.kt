@@ -163,6 +163,19 @@ class WatchSyncTest {
     }
 
     @Test
+    fun warmupMovesToTheTopWithoutMixingUpSets(): Unit = runBlocking {
+        val sync = sync()
+        val start = now - 60_000
+        val client = WatchClient().exchange(sync)
+        val bench = client.view()!!.days.single().exercises[0].exerciseId
+        val warm = client.send(WatchEvent.Start("1", start, dayId), log("2", start, 0, 1, bench).copy(type = SetType.WARMUP, weightKg = 30.0)).exchange(sync)
+        assertEquals(listOf(SetType.WARMUP, SetType.WORKING), warm.view()!!.workout!!.exercises[0].sets.map { it.type })
+        // Die Uhr meldet den ersten Satz noch über seine Stelle im Plan.
+        val both = warm.send(log("3", start, 0, 0, bench)).exchange(sync)
+        assertEquals(listOf(30.0, 62.5), both.view()!!.workout!!.exercises[0].sets.map { it.weightKg })
+    }
+
+    @Test
     fun repeatedDeliveryCountsOnce(): Unit = runBlocking {
         val sync = sync()
         val start = now - 60_000

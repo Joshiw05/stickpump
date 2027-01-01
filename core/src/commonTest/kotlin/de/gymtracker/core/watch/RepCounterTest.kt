@@ -27,6 +27,18 @@ class RepCounterTest {
             }
         }
 
+        /** Wie [turn], dazu starkes Zittern: [tremor] rad/s mit [shakes] Hin und Her pro Sekunde. */
+        fun shaky(axis: List<Double>, angle: Double, seconds: Double, tremor: Double, shakes: Double) = apply {
+            val length = sqrt(axis.sumOf { it * it })
+            val n = (seconds * hz).toInt()
+            repeat(n) { i ->
+                val speed = angle * PI / (2 * seconds) * sin(PI * (i + 0.5) / n) + tremor * sin(2 * PI * shakes * i / hz)
+                fun part(k: Int) = speed * axis[k] / length + (random.nextDouble() - 0.5) * 2 * noise
+                counter.add(ms, part(0), part(1), part(2))
+                ms += 1000 / hz
+            }
+        }
+
         fun rest(seconds: Double) = turn(listOf(1.0, 0.0, 0.0), 0.0, seconds)
 
         fun reps(n: Int, axis: List<Double> = listOf(1.0, 0.4, -0.2), angle: Double = 1.6, up: Double = 1.0, hold: Double = 0.2, down: Double = 1.6, pause: Double = 0.4) = apply {
@@ -79,6 +91,65 @@ class RepCounterTest {
     fun stillnessAndTremorCountNothing() {
         assertEquals(0, Motion(noise = 0.15).rest(60.0).counter.count)
         assertTrue(Motion().reps(2).counter.count == 0)
+    }
+
+    /** Drücken: Der Unterarm kippt auf dem Hinweg und auf dem Rückweg je einmal hin und her und steht oben anders als unten. */
+    @Test
+    fun twoSwingsPerPressCountOnce() {
+        val tilt = listOf(1.0, 0.2, 0.1)
+        for (end in listOf(0.3, 0.5)) for (n in listOf(5, 8, 12)) for (seed in 1..5) {
+            val m = Motion(seed).rest(2.0)
+            repeat(n) {
+                m.turn(tilt, 0.9, 0.5).turn(tilt, -0.9 + end, 0.5).rest(0.3)
+                m.turn(tilt, 0.9 - end, 0.8).turn(tilt, -0.9, 0.8).rest(0.4)
+            }
+            assertEquals(n, m.rest(1.0).counter.count, "$n, $seed, $end")
+        }
+    }
+
+    /** Wie oben, aber die Endstellung unterscheidet sich um eine andere Achse. */
+    @Test
+    fun twoSwingsWithTwistCountOnce() {
+        val tilt = listOf(1.0, 0.0, 0.0)
+        for (seed in 1..5) {
+            val m = Motion(seed).rest(2.0)
+            repeat(12) {
+                m.turn(tilt, 0.9, 0.5).turn(listOf(-0.9, 0.4, 0.0), 0.985, 0.5).rest(0.3)
+                m.turn(listOf(0.9, -0.4, 0.0), 0.985, 0.8).turn(tilt, -0.9, 0.8).rest(0.4)
+            }
+            assertEquals(12, m.rest(1.0).counter.count, "$seed")
+        }
+    }
+
+    /** Die letzte Wiederholung geht nur noch zitternd hoch. */
+    @Test
+    fun tremorInTheLastRepCountsOnce() {
+        val axis = listOf(1.0, 0.4, -0.2)
+        for (tremor in listOf(1.0, 2.0, 3.0, 4.5)) for (shakes in listOf(2.0, 3.0, 4.0, 6.0, 8.0)) {
+            // 4,5 rad/s bei 2 Hz sind 40 Grad hin und her, das ist von Teilwiederholungen nicht zu unterscheiden.
+            if (tremor > 4 && shakes < 3) continue
+            val m = Motion().reps(7).shaky(axis, 1.6, 4.0, tremor, shakes).rest(0.2).shaky(axis, -1.6, 2.0, tremor / 2, shakes).rest(1.0)
+            assertEquals(8, m.counter.count, "$tremor rad/s, $shakes Hz")
+        }
+    }
+
+    /** Zittern an Ort und Stelle, etwa beim Halten, ist keine Wiederholung. */
+    @Test
+    fun tremorWhileHoldingCountsNothing() {
+        for (tremor in listOf(1.0, 2.0, 3.0)) for (shakes in listOf(2.0, 3.0, 5.0)) {
+            val m = Motion().reps(5).shaky(listOf(1.0, 0.4, -0.2), 0.0, 8.0, tremor, shakes).rest(1.0)
+            assertEquals(5, m.counter.count, "$tremor rad/s, $shakes Hz")
+        }
+    }
+
+    /** Halbe Wiederholungen zählen nicht, ob zwischendurch oder am Ende. */
+    @Test
+    fun partialRepsDoNotCount() {
+        for (seed in 1..5) {
+            assertEquals(8, Motion(seed).reps(8).reps(3, angle = 0.8).rest(1.0).counter.count, "$seed Ende")
+            assertEquals(6, Motion(seed).reps(3).reps(1, angle = 0.8).reps(3).counter.count, "$seed Mitte")
+            assertEquals(5, Motion(seed).reps(5).reps(8, angle = 0.7).rest(1.0).counter.count, "$seed viele")
+        }
     }
 
     @Test

@@ -145,6 +145,39 @@ object ProgressionEngine {
         }
     }
 
+    /**
+     * Passt den Vorschlag [base] an die heute schon abgehakten Arbeitssätze an: War der letzte Satz deutlich leichter als
+     * geplant, steigt das Gewicht für die übrigen. Ein heute schon erhöhtes Gewicht bleibt, solange `repsMin` gelingt.
+     */
+    fun withinWorkout(rule: ProgressionRule, target: ProgressionTarget, base: Suggestion, done: List<PerformedSet>, grid: LoadGrid): Suggestion {
+        val last = done.lastOrNull() ?: return base
+        val work = last.weightKg
+        if (rule == ProgressionRule.NONE || base.action == ProgressionAction.DELOAD || work <= 0.0 || work < base.weightKg - 1e-6) return base
+        val raised = work > base.weightKg + 1e-6
+        val aim = if (rule == ProgressionRule.RIR_AUTOREGULATED) base.reps.last() else target.repsMin
+        val planned = if (raised) aim else base.reps.getOrElse(done.size - 1) { base.reps.last() }
+        val surplus = last.reps - planned
+        val easy = surplus >= 3 || (surplus >= 2 && last.reps >= target.repsMax) ||
+            (surplus >= 0 && target.targetRir != null && last.rir != null && last.rir >= target.targetRir + 2)
+        if (easy) {
+            val rir = target.targetRir ?: 0
+            val fitting = work * (1.0 + (last.reps + (last.rir ?: rir)) / 30.0) / (1.0 + (aim + rir) / 30.0)
+            val next = grid.snapDown(minOf(fitting, work * MAX_AUTO_INCREASE) + 1e-6)
+            if (next > work + 1e-6) {
+                return base.copy(
+                    action = ProgressionAction.INCREASE_WEIGHT, weightKg = next, reps = base.reps.map { aim },
+                    reason = tr("Heute ${kg(work)} × ${last.reps} statt $planned Wdh.", "Today ${kg(work)} × ${last.reps} instead of $planned reps") +
+                        (last.rir?.let { " @ RIR $it" } ?: "") + tr(": Für die übrigen Sätze passen ${kg(next)} × $aim.", ": ${kg(next)} × $aim fits the remaining sets."),
+                )
+            }
+        }
+        if (!raised || last.reps < target.repsMin) return base
+        return base.copy(
+            action = ProgressionAction.HOLD, weightKg = work, reps = base.reps.map { aim },
+            reason = tr("Heute schon ${kg(work)} × ${last.reps} geschafft: Gewicht halten.", "Already did ${kg(work)} × ${last.reps} today: hold the weight."),
+        )
+    }
+
     // Regeln
 
     private fun linear(

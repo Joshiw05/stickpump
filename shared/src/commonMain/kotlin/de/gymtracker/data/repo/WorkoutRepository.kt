@@ -23,6 +23,7 @@ import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.SessionFull
 import de.gymtracker.data.db.entity.SetHistoryRow
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
+import de.gymtracker.data.db.entity.warmupsFirst
 import de.gymtracker.data.stats.toRecordSet
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
@@ -273,14 +274,15 @@ class WorkoutRepository(
 
     /** Fügt einem beendeten Training einen Satz an: Kopie des letzten Satzes, oder leer (zählt erst mit Wiederholungen). */
     suspend fun addEditableSet(sessionExerciseId: Long, sessionStart: Instant): Long = db.withTransaction {
-        val sets = dao.setsOf(sessionExerciseId)
+        val stored = dao.setsOf(sessionExerciseId)
+        val sets = stored.warmupsFirst()
         val end = sets.lastOrNull()
         val last = if (end?.setType == SetType.DROP) sets.lastOrNull { it.setType == SetType.WORKING } ?: end else end
         val counts = (last?.reps ?: 0) > 0
         dao.insertSet(
             LoggedSetEntity(
                 sessionExerciseId = sessionExerciseId,
-                position = (end?.position ?: -1) + 1,
+                position = (stored.lastOrNull()?.position ?: -1) + 1,
                 setType = if (last?.setType == SetType.DROP) SetType.WORKING else last?.setType ?: SetType.WORKING,
                 weightKg = last?.weightKg ?: 0.0,
                 reps = last?.reps ?: 0,

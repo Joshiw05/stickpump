@@ -30,6 +30,13 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.2.5", listOf(
+            tr("Aufwärmsätze stehen immer vor den Arbeitssätzen, auch wenn du sie erst später hinzufügst. Das gilt im Training, in der Historie und auf der Uhr.", "Warm-up sets always come before the working sets, even if you add them later. This applies to the workout, the history and the watch."),
+            tr("Smart Progression rechnet im laufenden Training mit: Läuft ein Satz deutlich leichter als geplant, steigt der Vorschlag für die übrigen Sätze sofort.", "Smart progression follows the current workout: if a set is clearly easier than planned, the suggestion for the remaining sets goes up right away."),
+            tr("Nach dem letzten Satz wechselt die App zur nächsten offenen Übung, auch wenn du die Übung selbst ausgewählt hast oder auf der Uhr bestätigst.", "After the last set the app moves on to the next open exercise, even if you picked the exercise yourself or confirm on the watch."),
+            tr("Uhr: Der Wiederholungszähler zählt beim Drücken Hin- und Rückweg nicht mehr doppelt. Zittern und halbe Wiederholungen zählen nicht.", "Watch: the rep counter no longer counts the way out and back twice on presses. Tremor and partial reps are ignored."),
+            tr("Bizepscurl liegend am Kabelzug steht nur noch einmal in der Liste. SZ-Stange, gerade Stange, Seil, V-Griff und Einzelgriff wählst du darunter als Griff.", "Lying cable curl is listed only once. Choose EZ bar, straight bar, rope, V-handle or single handle below it as the grip."),
+        )),
         ReleaseNote("6.2.4", listOf(
             tr("Die Animationen färben jetzt den Muskel ein, den die Übung trainiert: beim Bankdrücken und bei der Brustpresse die Brust statt der Arme, beim Rudern den Rücken.", "Animations now highlight the muscle the exercise trains: the chest instead of the arms for bench and chest press, the back for rows."),
             tr("„Around the Worlds“ hat eine eigene Bewegung bekommen.", "“Around the worlds” now has its own movement."),

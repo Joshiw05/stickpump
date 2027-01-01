@@ -248,7 +248,7 @@ fun WorkoutScreen(
             val group = cur?.sessionExercise?.supersetGroup
             // Supersatz: abwechselnd A1, B1, A2, B2 … bis beide fertig sind; sonst nur die Sätze dieser Übung.
             val members = if (cur == null) emptyList() else if (group == null) listOf(cur) else exercises.filter { it.sessionExercise.supersetGroup == group }
-            val sorted = members.map { m -> m to m.sets.sortedBy { it.position } }
+            val sorted = members.map { m -> m to m.orderedSets() }
             val rounds = sorted.maxOfOrNull { it.second.size } ?: 0
             val sequence = (0 until rounds).flatMap { r -> sorted.mapNotNull { (m, sets) -> sets.getOrNull(r)?.let { m to it } } }
             val at = sequence.indexOfFirst { it.second.id == setId }
@@ -260,7 +260,7 @@ fun WorkoutScreen(
                 // Ende der Übung bzw. des Supersatzes: erster Satz der nächsten Übung.
                 val lastIdx = exercises.indexOfFirst { it.sessionExercise.id == members.last().sessionExercise.id }
                 val nextEx = exercises.getOrNull(lastIdx + 1)
-                val first = nextEx?.sets.orEmpty().minByOrNull { it.position }
+                val first = nextEx?.orderedSets()?.firstOrNull()
                 if (nextEx != null && first != null) {
                     focusTarget.value = SetFocusTarget(first.id, reps = false)
                     viewModel.select(nextEx.sessionExercise.id)
@@ -603,7 +603,7 @@ private fun ExerciseCard(
     var showPlates by remember { mutableStateOf(false) }
     var showInfo by remember(ex.sessionExercise.id) { mutableStateOf(false) }
     var showNotes by remember(ex.sessionExercise.id) { mutableStateOf(ex.sessionExercise.notes.isNotEmpty()) }
-    val sets = ex.sets.sortedBy { it.position }
+    val sets = ex.orderedSets()
     val unit = LocalWeightUnit.current
     val (setNo, setTotal) = currentSetNumber(ex)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {

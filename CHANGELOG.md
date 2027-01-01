@@ -6,6 +6,14 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.2.5 Beta (2027-01-01)
+
+- Aufwärmsätze stehen immer vor den Arbeitssätzen, auch wenn du sie erst später hinzufügst. Das gilt im Training, in der Historie und auf der Uhr.
+- Smart Progression rechnet im laufenden Training mit: Läuft ein Satz deutlich leichter als geplant, steigt der Vorschlag für die übrigen Sätze sofort.
+- Nach dem letzten Satz wechselt die App zur nächsten offenen Übung, auch wenn du die Übung selbst ausgewählt hast oder auf der Uhr bestätigst.
+- Uhr: Der Wiederholungszähler zählt beim Drücken Hin- und Rückweg nicht mehr doppelt. Zittern und halbe Wiederholungen zählen nicht.
+- Bizepscurl liegend am Kabelzug steht nur noch einmal in der Liste. SZ-Stange, gerade Stange, Seil, V-Griff und Einzelgriff wählst du darunter als Griff.
+
 ## 6.2.4 Beta (2027-01-01)
 
 - Die Animationen färben jetzt den Muskel ein, den die Übung trainiert: beim Bankdrücken und bei der Brustpresse die Brust statt der Arme, beim Rudern den Rücken.

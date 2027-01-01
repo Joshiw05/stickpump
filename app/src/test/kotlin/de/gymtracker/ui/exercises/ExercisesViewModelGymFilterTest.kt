@@ -79,14 +79,14 @@ class ExercisesViewModelGymFilterTest {
         val free = groups.single { it.name == "Bizepscurl" }
         assertEquals(setOf("Langhantel", "SZ-Stange"), free.options.map { it.label }.toSet())
         val cable = groups.single { it.name == "Bizepscurl liegend am Kabelzug" }
-        assertEquals(listOf("Gerade Stange", "Seil", "V-Griff", "Einzelgriff"), vm.addableVariants(cable))
+        // Ein Eintrag; die Griffe sind Auswahl darunter und keine eigenen Ausführungen.
+        val lying = cable.options.single()
+        assertEquals(de.gymtracker.core.catalog.GripHandle.entries.filter { it.label in listOf("Gerade Stange", "SZ-Stange", "V-Griff", "Seil", "Einzelgriff") }, lying.axes.handles)
+        assertEquals(emptyList(), vm.addableVariants(cable))
 
-        var created = -1L
-        vm.addVariant(cable, "Seil") { created = it }
-        val after = vm.groups.first { gs -> gs.any { it.key == cable.key && it.options.size == 2 } }
-        val rope = after.single { it.key == cable.key }.options.single { it.label == "Seil" }
-        assertEquals(created, rope.preview.exercise.id)
-        assertEquals(Equipment.CABLE, rope.preview.exercise.equipment)
+        db.exerciseDao().insert(ExerciseEntity(name = "Bizepscurl liegend am Kabelzug", equipment = Equipment.CABLE, externalId = "Lying_Cable_Curl"))
+        val both = vm.groups.first { gs -> gs.any { it.key == cable.key && it.options.sumOf { o -> o.members.size } == 2 } }.single { it.key == cable.key }
+        assertEquals(listOf(null, de.gymtracker.core.catalog.GripHandle.EZ_BAR), both.options.single().members.map { it.first.handle })
         collector.cancel()
     }
 

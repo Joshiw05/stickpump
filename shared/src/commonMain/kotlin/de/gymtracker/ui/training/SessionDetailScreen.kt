@@ -134,7 +134,7 @@ fun SessionDetailScreen(
                             )
                             var n = 0
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                ex.sets.sortedBy { it.position }.forEach { s ->
+                                ex.orderedSets().forEach { s ->
                                     val label = when (s.setType) {
                                         SetType.WARMUP -> "W"
                                         SetType.DROP -> "D"
