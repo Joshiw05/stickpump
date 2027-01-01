@@ -13,7 +13,8 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - Brustpresse schräg und negativ neu gezeichnet: Geräte mit Scheiben und mit Gewichtsstapel haben je ihr eigenes Gestell, am Kabelzug kommt das Kabel von hinten unten.
 - Butterfly-Geräte überarbeitet: Arme gehen ganz zusammen, Gewichtsstapel sind mit dem Gerät verbunden, Super Fly mit geneigter Lehne und Scheiben.
 - Fliegende auf der Schrägbank und der Negativbank zeigen jetzt die richtige Bank, „Mit Drehung“ dreht die Hanteln. Bei „Fliegende negativ“ kannst du zwischen Ober- und Neutralgriff wählen.
-- „Abwechselnd“ bewegt bei selbst angelegten Ausführungen jetzt wirklich beide Arme im Wechsel. „Fliegende mit Körpergewicht“ ist entfernt.
+- „Abwechselnd“ bewegt bei selbst angelegten Ausführungen jetzt wirklich beide Arme im Wechsel.
+- Übungen mit Ketten zeigen die Ketten. „Fliegende mit Körpergewicht“, „Frontheben und Pullover“ und der einarmige Floor Press mit großem Bewegungsradius sind entfernt.
 - Cardio-Übungen haben keine Muskelgruppe mehr.
 - Die allgemeine Ausführung einer Maschine zeigt in der Auswahl ihre eigene Animation statt die eines Herstellergeräts.
 

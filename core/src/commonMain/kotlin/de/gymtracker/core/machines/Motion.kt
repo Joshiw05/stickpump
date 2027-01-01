@@ -564,6 +564,9 @@ object MotionEngine {
         }
     }
 
+    /** Dreiviertelansicht: So weit liegt die Brust links von der Hüfte. */
+    private const val OBLIQUE_LEAN = 8f
+
     /**
      * Schrägbank in Dreiviertelansicht: Die Figur schaut nach rechts zum Betrachter, der Rumpf liegt nach links hinten.
      * Die Arme gehen im Bogen von der Seite senkrecht zum Rumpf nach vorne oben, leicht gebeugt.
@@ -572,7 +575,7 @@ object MotionEngine {
     private fun obliquePose(spec: MotionSpec, t: Float): Pose {
         val hip = spec.hip
         val half = HALF_SHOULDER * 0.82f
-        val chest = Pt(hip.x - 8f, hip.y - 14f)
+        val chest = Pt(hip.x - OBLIQUE_LEAN, hip.y - 14f)
         fun shoulder(side: Float) = Pt(chest.x + side * half, chest.y)
         // Winkel 0 = zur Seite, 90 = senkrecht zum Rumpf nach vorne oben.
         fun dir(side: Float, deg: Float) = Pt(side * 0.82f * cos(rad(deg)) + 0.4f * sin(rad(deg)), -0.72f * sin(rad(deg)))
@@ -674,7 +677,7 @@ object MotionEngine {
         if (withStack && sx != null) {
             stack(out, sx, p, spec.bigRack)
             // Frontansicht am Kabelzug mit beiden Armen: zweiter Turm spiegelbildlich
-            if (spec.twinStack && !singleArm(spec)) stack(out, 2 * spec.hip.x - sx, p, spec.bigRack)
+            if (spec.twinStack && !singleArm(spec)) stack(out, 2 * mirrorX(spec) - sx, p, spec.bigRack)
             if (spec.bigRack) out += DrawItem.Seg(sx, BIG_TOP, 2 * spec.hip.x - sx, BIG_TOP, 2.6f, DrawRole.MACHINE)
         }
 
@@ -796,6 +799,9 @@ object MotionEngine {
         }
     }
 
+    /** Mitte zwischen den beiden Türmen: in Dreiviertelansicht die Brust, damit beide Kabel im gleichen Winkel starten. */
+    private fun mirrorX(spec: MotionSpec) = if (spec.oblique) spec.hip.x - OBLIQUE_LEAN else spec.hip.x
+
     private fun drawCable(out: MutableList<DrawItem>, spec: MotionSpec, pose: Pose, progress: Float) {
         if (spec.prop != Prop.CABLE && spec.prop != Prop.BAND) return
         // Feste Umlenkrolle: Kabel läuft immer vom selben Punkt am Turm zur Hand (bei Curls unten, sonst auf Starthöhe der Hand).
@@ -806,7 +812,7 @@ object MotionEngine {
         val w = if (spec.prop == Prop.BAND) 0.9f else 0.8f
         out += DrawItem.Seg(a.x, a.y, pose.hand.x, pose.hand.y, w, DrawRole.MACHINE_MOVING)
         if (spec.view == MotionView.FRONT && !singleArm(spec)) {
-            out += DrawItem.Seg(2 * pose.hip.x - a.x, a.y, 2 * pose.hip.x - pose.farHand.x, pose.farHand.y, w, DrawRole.MACHINE_MOVING)
+            out += DrawItem.Seg(2 * mirrorX(spec) - a.x, a.y, 2 * pose.hip.x - pose.farHand.x, pose.farHand.y, w, DrawRole.MACHINE_MOVING)
         } else if (spec.view == MotionView.SIDE && alternatingArms(spec)) {
             out += DrawItem.Seg(a.x, a.y, pose.farHand.x - 1.4f, pose.farHand.y, w, DrawRole.MACHINE_MOVING)
         }
@@ -818,11 +824,11 @@ object MotionEngine {
                 out += DrawItem.Seg(ax, wy, tx, wy, w, DrawRole.MACHINE_MOVING)
             }
             rope(a.x, sx)
-            if (spec.twinStack && !singleArm(spec)) rope(2 * spec.hip.x - a.x, 2 * spec.hip.x - sx)
+            if (spec.twinStack && !singleArm(spec)) rope(2 * mirrorX(spec) - a.x, 2 * mirrorX(spec) - sx)
         }
         if (spec.prop == Prop.CABLE) {
             out += DrawItem.Dot(a.x, a.y, 1.6f, DrawRole.MACHINE)
-            if (spec.view == MotionView.FRONT && !singleArm(spec)) out += DrawItem.Dot(2 * pose.hip.x - a.x, a.y, 1.6f, DrawRole.MACHINE)
+            if (spec.view == MotionView.FRONT && !singleArm(spec)) out += DrawItem.Dot(2 * mirrorX(spec) - a.x, a.y, 1.6f, DrawRole.MACHINE)
         }
     }
 

@@ -17,6 +17,14 @@ class MotionVariantsTest {
     private fun dist(a: Pt, b: Pt) = hypot(a.x - b.x, a.y - b.y)
 
     @Test
+    fun barbellExercisesWithChainsShowChains() {
+        for (n in listOf("Floor Press with Chains", "Squat with Chains", "Deadlift with Chains", "Sumo Deadlift with Chains", "Bench Press with Chains", "Box Squat with Chains")) {
+            assertEquals(1, MotionResolver.resolve(n, Equipment.BARBELL).shapes.count { it.chain }, n)
+        }
+        assertEquals(0, MotionResolver.resolve("Floor Press", Equipment.BARBELL).shapes.count { it.chain })
+    }
+
+    @Test
     fun flyesShowTheBenchAngle() {
         fun id(name: String, e: Equipment = Equipment.DUMBBELL) = MotionResolver.resolve(name, e).id
         assertEquals("fly_bench", id("Dumbbell Flyes"))

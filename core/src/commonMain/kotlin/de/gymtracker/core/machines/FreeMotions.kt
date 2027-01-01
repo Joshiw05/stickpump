@@ -436,7 +436,7 @@ internal object FreeMotions {
             l += spec("box_squat_chains", STAND, -90f, back.first, back.second, footA = p(48, 67), hipB = hipB, torsoB = tB,
                 focus = Focus.LEG, bench = BenchType.BOX,
                 shapes = boxShapes + listOf(
-                    MotionShape(ShapeKind.LINK, back.first.x + 2f, FLOOR - 0.8f, 0f, 0f, Follow.HAND, 1.7f, chain = true),
+                    MotionShape(ShapeKind.LINK, back.first.x + 2f, FLOOR - 0.8f, 0f, 0f, Follow.HAND, 1.7f, chain = true, front = true),
                     dot(back.first.x + 2f, FLOOR - 1.2f, 1.7), dot(back.first.x - 0.5f, FLOOR - 0.9f, 1.3),
                 ))
             l += spec("bench_squat", STAND, -90f, back.first, back.second, footA = p(48, 67), hipB = hipB, torsoB = tB,

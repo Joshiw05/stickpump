@@ -207,7 +207,7 @@ object ExerciseTypes {
 
     /** Ausführungen (Typ und deutscher Wert), die die App nicht von sich aus zum Anlegen anbietet. Schon angelegte bleiben erhalten. */
     private val NOT_OFFERED = setOf(
-        "chest_press" to "Liegend", "chest_press" to "Einarmig", "incline_flyes" to "Abwechselnd",
+        "chest_press" to "Liegend", "chest_press" to "Einarmig", "incline_flyes" to "Abwechselnd", "floor_press" to "SZ-Stange",
         // Schon einarmig bzw. abwechselnd, oder beide Hände halten ein Gewicht.
         "concentration_curl" to "Einarmig", "get_up" to "Einarmig", "get_up" to "Abwechselnd", "free:renegaderow" to "Einarmig",
         "free:wechselseitigesseesawdrücken" to "Einarmig", "free:wechselseitigesseesawdrücken" to "Abwechselnd",
@@ -221,7 +221,7 @@ object ExerciseTypes {
     /** Übungen mit Stange, die auch mit Kurzhantel oder Kettlebell üblich sind. */
     private val ALSO_WITH_HAND_WEIGHT = setOf(
         "jump_squat", "glute_bridge", "free:hipthrust", "free:rumänischeskreuzheben", "sumo", "free:dragcurl", "free:reversescottcurl", "free:seitlichesplitkniebeuge", "free:fingercurl",
-        "free:powerclean", "free:umsetzenunddrücken", "rear_delt_row", "free:situpmitdrücken", "free:fronthebenundpullover", "free:gestreckteshebenaufderschrägbank",
+        "free:powerclean", "free:umsetzenunddrücken", "rear_delt_row", "free:situpmitdrücken", "free:gestreckteshebenaufderschrägbank",
         "free:seitlicheskreuzheben", "free:rumpfdrehensitzend", "free:kniendekniebeuge", "free:unterarmcurlhinterdemrücken",
     )
     /** Übungen, die es nur mit genau diesem Gewicht gibt: kein Gerätetausch und keine einarmige Fassung. */

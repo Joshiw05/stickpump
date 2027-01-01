@@ -26,11 +26,21 @@ object MotionResolver {
         val base = machine ?: run {
             val id = patternFor(name, equipment, category, primary)
             val spec = withProp(MotionLibrary.forPattern(id) ?: MotionLibrary.all.getValue("squat"), equipment)
-            spec.copy(bench = benchFromName(spec.bench, name.lowercase()), highlight = category != ExerciseCategory.CARDIO)
+            withChains(spec, name, equipment).copy(bench = benchFromName(spec.bench, name.lowercase()), highlight = category != ExerciseCategory.CARDIO)
         }
         val smith = if (equipment == Equipment.SMITH_MACHINE && machine == null) withSmith(base) else base
         val mode = limbMode ?: limbModeOf(name) ?: return smith
         return withLimbMode(smith, mode, if (limbMode == null) limbOf(name) else null)
+    }
+
+    /** Langhantel "with Chains": Die Ketten hängen an der Stange und heben mit ihr vom Boden ab. */
+    private fun withChains(spec: MotionSpec, name: String, equipment: Equipment): MotionSpec {
+        if (equipment != Equipment.BARBELL || spec.view != MotionView.SIDE || !has(name.lowercase(), "chain") || spec.shapes.any { it.chain }) return spec
+        val x = spec.handA.x + 2f
+        return spec.copy(shapes = spec.shapes + listOf(
+            MotionShape(ShapeKind.LINK, x, spec.floorY - 0.8f, 0f, 0f, Follow.HAND, 1.7f, chain = true, front = true),
+            MotionShape(ShapeKind.DOT, x, spec.floorY - 1.2f, width = 1.7f, front = true), MotionShape(ShapeKind.DOT, x - 2.5f, spec.floorY - 0.9f, width = 1.3f, front = true),
+        ))
     }
 
     /**
@@ -149,7 +159,7 @@ object MotionResolver {
         val noProp = spec.id in NO_PROP
         // Kabelzug in der Seitenansicht: Turm mit Gewichtsstapel (links, wenn der Anker links liegt, sonst rechts).
         val tower = if (prop == Prop.CABLE && !noProp && spec.view == MotionView.SIDE) (if ((spec.cableAnchor?.x ?: 94f) < 50f) 9f else 92f)
-            else if (prop == Prop.CABLE && !noProp) (if ((spec.cableAnchor?.x ?: 30f) < 50f) 9f else 91f) else null
+            else if (prop == Prop.CABLE && !noProp) (if (spec.oblique) 75f else if ((spec.cableAnchor?.x ?: 30f) < 50f) 9f else 91f) else null
         return spec.copy(prop = if (noProp) Prop.NONE else prop, stackX = tower ?: spec.stackX, twinStack = prop == Prop.CABLE && !noProp && spec.view == MotionView.FRONT)
     }
 
@@ -193,7 +203,6 @@ object MotionResolver {
         "prone_shrug" to "middle back shrug",
         "high_pull" to "kettlebell sumo high pull",
         "pushdown" to "cable one arm tricep extension",
-        "pullover_bench" to "front raise and pullover",
         "pullup" to "gironda sternum chins|side to side chins",
         "handstand_pushup" to "handstand push-ups",
         "pushup" to "body-up|body tricep press",
