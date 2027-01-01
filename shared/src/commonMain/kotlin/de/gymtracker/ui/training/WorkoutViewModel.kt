@@ -29,6 +29,7 @@ import de.gymtracker.data.repo.FinishResult
 import de.gymtracker.data.repo.PlannedProgress
 import de.gymtracker.data.repo.ProgressionService
 import de.gymtracker.data.repo.WorkoutRepository
+import de.gymtracker.data.repo.hasMachine
 import de.gymtracker.data.settings.AppSettings
 import de.gymtracker.data.settings.SettingsStore
 import kotlin.time.Clock
@@ -340,7 +341,8 @@ class WorkoutViewModel(
         if (alts.any { it.isCardio }) {
             return SwapOptions(null, alts.mapNotNull { exercises.get(it.id) }.map { de.gymtracker.data.machines.MovementOption(it.exercise.name, it, emptyList()) })
         }
-        val pool = exercises.activeStrength()
+        val gym = repo.gymFor(full?.session?.gymProfileId)
+        val pool = exercises.activeStrength().filter { it.exercise.id == currentId || gym?.hasMachine(it.exercise) != false }
         val variants = pool.associate { it.exercise.id to mv.variantOf(catalog, it) }
         fun key(e: de.gymtracker.data.db.entity.ExerciseWithMuscles) = mv.movementKey(variants.getValue(e.exercise.id), e.exercise.id)
         val byKey = pool.groupBy { key(it) }

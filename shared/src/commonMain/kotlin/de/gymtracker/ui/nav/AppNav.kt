@@ -381,7 +381,13 @@ fun AppNav() {
                 "settings/gyms/{id}",
                 arguments = listOf(navArgument("id") { type = NavType.LongType }),
             ) {
-                GymEditScreen(onBack = { navController.popBackStack() })
+                GymEditScreen(onBack = { navController.popBackStack() }, onMachines = { navController.navigate("settings/gyms/$it/machines") })
+            }
+            composable(
+                "settings/gyms/{id}/machines",
+                arguments = listOf(navArgument("id") { type = NavType.LongType }),
+            ) {
+                de.gymtracker.ui.settings.GymMachinesScreen(onBack = { navController.popBackStack() })
             }
             composable("exercises/browse") {
                 de.gymtracker.ui.exercises.ExerciseBrowserScreen(

@@ -67,6 +67,43 @@ class ExercisesViewModelGymFilterTest {
     }
 
     @Test
+    fun machinesTheGymDoesNotHaveAreHidden() = runTest {
+        val gyms = GymRepository(db)
+        val gym = gyms.create("Studio")
+        val other = gyms.create("Anderes")
+        val catalog = de.gymtracker.data.machines.MachineCatalog(ApplicationProvider.getApplicationContext<android.content.Context>())
+        val (a, b) = catalog.seeds.map { it.machine.externalId }.take(2)
+        suspend fun add(name: String, id: String?, equipment: Equipment = Equipment.MACHINE, custom: Boolean = false) =
+            db.exerciseDao().insert(ExerciseEntity(name = name, externalId = id, equipment = equipment, isCustom = custom))
+        for ((name, id) in listOf("Gerät A" to a, "Gerät B" to b)) db.exerciseDao().insertMuscles(
+            listOf(de.gymtracker.data.db.entity.ExerciseMuscleEntity(add(name, id), de.gymtracker.core.model.Muscle.CHEST, de.gymtracker.core.model.MuscleRole.PRIMARY)),
+        )
+        add("Gerät B eng", de.gymtracker.core.catalog.VariantId.of(b, de.gymtracker.core.catalog.Grip(de.gymtracker.core.catalog.GripWidth.NARROW)))
+        add("Eigenes Gerät", null, custom = true); add("Rudern", "Row", Equipment.BARBELL)
+        val repo = ExerciseRepository(db.exerciseDao())
+        val vm = ExercisesViewModel(repo, gyms, catalog).also(viewModels::add)
+        val edit = de.gymtracker.ui.settings.GymEditViewModel(androidx.lifecycle.SavedStateHandle(mapOf("id" to gym)), gyms, repo, catalog).also(viewModels::add)
+        val scope = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler))
+        val jobs = listOf(scope.launch { vm.exercises.collect {} }, scope.launch { edit.machines.collect {} })
+
+        // Zur Wahl stehen nur mitgelieferte Geräte, Griffvarianten gehören zum Gerät.
+        assertEquals(setOf(a, b), edit.machines.first { it.isNotEmpty() }.flatMap { it.ids }.toSet())
+        assertEquals(5, vm.exercises.first { it.size == 5 }.size)
+        edit.setMachines(setOf(b), false).join()
+        assertEquals(listOf(a), gyms.get(gym)!!.profile.machines)
+        // Gilt ohne "Nur mein Gym"; Eigenes und Freies bleibt.
+        assertEquals(setOf("Gerät A", "Eigenes Gerät", "Rudern"), vm.exercises.first { it.size == 3 }.map { it.exercise.name }.toSet())
+        // Auch die Zahlen der Muskel-Übersicht.
+        val browser = ExerciseBrowserViewModel(repo, gyms, catalog).also(viewModels::add)
+        assertEquals(1, browser.counts.first { it.isNotEmpty() }[de.gymtracker.core.model.Muscle.CHEST])
+        gyms.setDefault(other)
+        assertEquals(5, vm.exercises.first { it.size == 5 }.size, "anderes Gym hat alle Geräte")
+        edit.setMachines(setOf(b), true).join()
+        assertEquals(null, gyms.get(gym)!!.profile.machines, "alle gewählt heißt: auch künftige")
+        jobs.forEach { it.cancel() }
+    }
+
+    @Test
     fun barTypesAreGroupedAndMissingAttachmentsCanBeAdded() = runTest {
         val gyms = GymRepository(db)
         db.exerciseDao().insert(ExerciseEntity(name = "Bizepscurl mit Langhantel", equipment = Equipment.BARBELL, isCustom = true))

@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import de.gymtracker.ui.common.AlertDialog
 import de.gymtracker.ui.common.Button
 import androidx.compose.material3.Card
@@ -40,7 +41,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -59,9 +63,11 @@ import kotlinx.coroutines.launch
 @Composable
 fun GymEditScreen(
     onBack: () -> Unit,
+    onMachines: (Long) -> Unit,
     viewModel: GymEditViewModel = appViewModel(),
 ) {
     val data by viewModel.profile.collectAsState()
+    val sections by viewModel.machines.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var confirmDelete by remember { mutableStateOf(false) }
@@ -80,6 +86,7 @@ fun GymEditScreen(
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).aboveDock().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             GymForm(
                 profile = g.profile,
+                machines = { MachinesCard(g.profile, sections) { onMachines(g.profile.id) } },
                 onSave = { viewModel.save(it); scope.launch { snackbar.showSnackbar(tr("Gespeichert", "Saved")) } },
             )
             StacksSection(g, onEdit = { editStack = it })
@@ -118,17 +125,21 @@ fun GymEditScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun GymForm(profile: GymProfileEntity, onSave: (GymProfileEntity) -> Unit) {
+private fun GymForm(profile: GymProfileEntity, machines: @Composable () -> Unit, onSave: (GymProfileEntity) -> Unit) {
     val unit = LocalWeightUnit.current
-    var name by remember(profile.id, unit) { mutableStateOf(profile.name) }
-    var equipment by remember(profile.id, unit) { mutableStateOf(profile.equipment) }
-    var bar by remember(profile.id, unit) { mutableStateOf(unit.format(profile.barWeightKg)) }
-    var ez by remember(profile.id, unit) { mutableStateOf(unit.format(profile.ezBarWeightKg)) }
-    var plates by remember(profile.id, unit) { mutableStateOf(formatNumberList(profile.platesKg, unit)) }
-    var dbMin by remember(profile.id, unit) { mutableStateOf(unit.format(profile.dumbbellMinKg)) }
-    var dbMax by remember(profile.id, unit) { mutableStateOf(unit.format(profile.dumbbellMaxKg)) }
-    var dbStep by remember(profile.id, unit) { mutableStateOf(unit.format(profile.dumbbellStepKg)) }
-    var cable by remember(profile.id, unit) { mutableStateOf(unit.format(profile.cableStepKg)) }
+    // Gesichert, weil man für die Geräte auf eine eigene Seite wechselt.
+    var name by rememberSaveable(profile.id, unit) { mutableStateOf(profile.name) }
+    var equipment by rememberSaveable(
+        profile.id, unit,
+        stateSaver = listSaver({ s -> s.map { it.name } }, { names -> Equipment.entries.filter { it.name in names }.toSet() }),
+    ) { mutableStateOf(profile.equipment) }
+    var bar by rememberSaveable(profile.id, unit) { mutableStateOf(unit.format(profile.barWeightKg)) }
+    var ez by rememberSaveable(profile.id, unit) { mutableStateOf(unit.format(profile.ezBarWeightKg)) }
+    var plates by rememberSaveable(profile.id, unit) { mutableStateOf(formatNumberList(profile.platesKg, unit)) }
+    var dbMin by rememberSaveable(profile.id, unit) { mutableStateOf(unit.format(profile.dumbbellMinKg)) }
+    var dbMax by rememberSaveable(profile.id, unit) { mutableStateOf(unit.format(profile.dumbbellMaxKg)) }
+    var dbStep by rememberSaveable(profile.id, unit) { mutableStateOf(unit.format(profile.dumbbellStepKg)) }
+    var cable by rememberSaveable(profile.id, unit) { mutableStateOf(unit.format(profile.cableStepKg)) }
 
     val barV = unit.parse(bar)
     val ezV = unit.parse(ez)
@@ -157,6 +168,7 @@ private fun GymForm(profile: GymProfileEntity, onSave: (GymProfileEntity) -> Uni
                 }
             }
         }
+        machines()
         AppCard(Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(tr("Langhantel", "Barbell"), style = MaterialTheme.typography.titleSmall)
@@ -208,6 +220,25 @@ private fun GymForm(profile: GymProfileEntity, onSave: (GymProfileEntity) -> Uni
                 )
             },
         ) { Text(tr("Speichern", "Save")) }
+    }
+}
+
+@Composable
+private fun MachinesCard(profile: GymProfileEntity, sections: List<MachineSection>, onClick: () -> Unit) {
+    AppCard(Modifier.fillMaxWidth(), onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(tr("Geräte", "Machines"), style = MaterialTheme.typography.titleSmall)
+                val all = sections.flatMap { it.machines }
+                val chosen = profile.machines?.toSet()
+                Text(
+                    if (chosen == null) tr("Alle vorhanden", "All available")
+                    else all.count { it.isIn(chosen) }.let { tr("$it von ${all.size} vorhanden", "$it of ${all.size} available") },
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+        }
     }
 }
 

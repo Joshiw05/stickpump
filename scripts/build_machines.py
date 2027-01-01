@@ -224,11 +224,11 @@ for model, name, pat in [("PL-4W","4-Way Neck","neck"),("PL-TBR-01","T-Bar Row",
  ("PL-XSQ","Pendulum-X Squat","pendulum_squat"),("PL-SSP","Super Squat Press","squat_press_lever"),("PL-RVSQ","Reverse V-Squat","reverse_v_squat"),("PL-BSQ","Belt Squat","belt_squat")]:
     M.append(m(HS, "Plate-Loaded", "PLATE", name, pat, model, id_model=""))
 # Hoist ROC-IT Plate Loaded (Modell laut hoistfitness.com und Typenschild)
-M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Chest Press", "hoist_chest_press_plate", "RPL-5301A"))
-M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Seated Calf Raise", "hoist_calf_seated_plate", "RPL-5363"))
-M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Mid Row", "hoist_mid_row_plate", "RPL-5203A"))
-M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Shoulder Press", "hoist_shoulder_press_plate", "RPL-5501A"))
-M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Hack Squat", "hoist_hack_squat_plate", "RPL-5356"))
+M.append(m(H, "ROC-IT Plate-Loaded", "PLATE", "Chest Press", "hoist_chest_press_plate", "RPL-5301A"))
+M.append(m(H, "ROC-IT Plate-Loaded", "PLATE", "Seated Calf Raise", "hoist_calf_seated_plate", "RPL-5363"))
+M.append(m(H, "ROC-IT Plate-Loaded", "PLATE", "Mid Row", "hoist_mid_row_plate", "RPL-5203A"))
+M.append(m(H, "ROC-IT Plate-Loaded", "PLATE", "Shoulder Press", "hoist_shoulder_press_plate", "RPL-5501A"))
+M.append(m(H, "ROC-IT Plate-Loaded", "PLATE", "Hack Squat", "hoist_hack_squat_plate", "RPL-5356"))
 # Gym80 Sygnum (Weight Stack) – Nummern laut gym80.de
 for model, name, pat in [
  ("3001","Leg Extension","leg_ext"),("3002","Lying Leg Curl","leg_curl_lying"),("3003","Seated Leg Curl","leg_curl_seated"),

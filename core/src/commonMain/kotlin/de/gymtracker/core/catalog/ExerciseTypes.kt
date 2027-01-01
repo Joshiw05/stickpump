@@ -68,7 +68,7 @@ object ExerciseTypes {
             "free|Liegestütz am Schlingentrainer|Schlingentrainer", "free|Liegestütze mit Füßen auf dem Gymnastikball|Füße auf dem Gymnastikball", "body|Liegestütz auf Kurzhantel|Auf Kurzhantel")
         type("dips", "Dips", "Dips", "free|Dips", "body|Dips", "free|Dips am Barren|Barren", "free|Ringdips|Ringe")
         type("bench_dips", "Bankdips", "Bench dips", "body|Bankdips", "free|Bankdips")
-        type("pullover", "Pullover", "Pullover", "free|Pullover", "free|Pullover mit gestreckten Armen|Gestreckte Arme", "free|Negativ-Pullover|Negativ")
+        type("pullover", "Pullover", "Pullover", "free|Pullover")
         // Rücken
         type("lat_pulldown", "Latzug", "Lat pulldown", "machine|pulldown", "cable|Latziehen", "cable|Latziehen am Kabelzug", "cable|Latziehen zur Brust", "cable|Latziehen zum Nacken|Zum Nacken",
             "cable|Latziehen mit vollem Bewegungsumfang")
