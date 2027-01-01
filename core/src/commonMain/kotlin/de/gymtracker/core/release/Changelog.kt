@@ -30,6 +30,20 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.2.6", listOf(
+            tr("Drei neue Hoist-Geräte mit Gewichtsscheiben: Hack Squat (RPL-5356), Rudern sitzend (RPL-5203A) und Schulterdrücken (RPL-5501A), je mit eigener Animation und Anleitung.", "Three new plate-loaded Hoist machines: hack squat (RPL-5356), seated mid row (RPL-5203A) and shoulder press (RPL-5501A), each with its own animation and instructions."),
+            tr("Der Hoist-Latzug mit Scheiben heißt jetzt wie auf dem Geräteschild RPL-5201A. Deine bisherigen Einträge bleiben erhalten.", "The plate-loaded Hoist lat pulldown is now called RPL-5201A, as on the machine label. Your existing entries are kept."),
+            tr("Hoist-Brustpressen neu gezeichnet: Bei der RPL-5301A bewegt sich die aufgesteckte Scheibe mit, bei der RS-2301 sitzen Pressarme und Gewichtsturm wie am echten Gerät.", "Hoist chest presses redrawn: on the RPL-5301A the loaded plate moves along, on the RS-2301 the press arms and weight tower sit as on the real machine."),
+            tr("Fliegende auf der Schrägbank: Der hintere Kabelturm passt zur Perspektive, einarmig hängt der freie Arm herunter.", "Incline flyes: the rear cable tower matches the perspective, and in the one-arm version the free arm hangs down."),
+            tr("Uhr: Nach dem Beenden jubelt erst Floribär mit dem Überblick, danach kommt deine Spindnummer.", "Watch: after finishing, Floribär cheers with the summary first, then your locker number appears."),
+            tr("Die Ausführung „Steile Schrägbank“ bei der Brustpresse schräg ist entfernt.", "The “Steep incline” version of the incline chest press has been removed."),
+            tr("Negativ-Bankdrücken zeigt mit gewähltem Griff jetzt die Negativbank vom Kopfende statt einer flachen Bank. Fliegende negativ sind im Neutralgriff gezeichnet.", "Decline bench press with a chosen grip now shows the decline bench from the head end instead of a flat bench. Decline flyes are drawn with a neutral grip."),
+            tr("Liegestütze haben einen einheitlichen Stil: Alle Ausführungen mit Körpergewicht sind schräg von oben zu sehen.", "Push-ups share one style: all bodyweight versions are shown at an angle from above."),
+            tr("Plan: Ein Trainingstag kann jetzt mehrere Wochentage haben, zum Beispiel Brust am Dienstag und Freitag. Du stellst das im Plan über das Menü am Trainingstag unter „Wochentage festlegen“ ein.", "Plan: a training day can now have several weekdays, for example chest on Tuesday and Friday. Set it in the plan via the training day's menu under “Set weekdays”."),
+            tr("„Reihenfolge letztes Mal“ gilt jetzt für alle gleichnamigen Tage eines Plans, auch über mehrere Wochen.", "“Order last time” now applies to all days of a plan with the same name, across weeks too."),
+            tr("Erholung: Die Muskeln sind nach verbleibender Zeit sortiert, die längste steht oben.", "Recovery: muscles are sorted by remaining time, longest first."),
+            tr("Entfernt: Floor Press mit überkreuztem Bein, Liegestütz zum seitlichen Unterarmstütz und der Untergriff bei erhöhten Liegestützen.", "Removed: leg-over floor press, push-up to side plank, and the underhand grip for elevated push-ups."),
+        )),
         ReleaseNote("6.2.5", listOf(
             tr("Aufwärmsätze stehen immer vor den Arbeitssätzen, auch wenn du sie erst später hinzufügst. Das gilt im Training, in der Historie und auf der Uhr.", "Warm-up sets always come before the working sets, even if you add them later. This applies to the workout, the history and the watch."),
             tr("Smart Progression rechnet im laufenden Training mit: Läuft ein Satz deutlich leichter als geplant, steigt der Vorschlag für die übrigen Sätze sofort.", "Smart progression follows the current workout: if a set is clearly easier than planned, the suggestion for the remaining sets goes up right away."),

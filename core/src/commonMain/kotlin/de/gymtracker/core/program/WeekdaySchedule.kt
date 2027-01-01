@@ -1,7 +1,11 @@
 package de.gymtracker.core.program
 
 import de.gymtracker.core.i18n.tr
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 
 /**
  * Ordnet die Trainingstage einer Planwoche Wochentagen zu und wählt danach das Training für heute.
@@ -67,10 +71,40 @@ object WeekdaySchedule {
      * Wochentage der Tage einer Woche: eigene Zuordnung, sonst ein Kürzel im Namen (importierte oder
      * erzeugte Pläne), sonst die Standardverteilung.
      */
-    fun assignNamed(names: List<String>, overrides: Map<Int, DayOfWeek>): List<DayOfWeek> {
+    fun assignNamed(names: List<String>, overrides: Map<Int, Set<DayOfWeek>>): List<Set<DayOfWeek>> {
         val base = defaults(names.size)
-        return List(names.size) { overrides[it] ?: weekdayInName(names[it]) ?: base[it] }
+        return List(names.size) { overrides[it] ?: setOf(weekdayInName(names[it]) ?: base[it]) }
     }
+
+    /** Ein Termin: Position des Tages in der Woche und das Datum. */
+    data class Slot(val index: Int, val date: LocalDate)
+
+    /**
+     * Nächster Termin ab [today], wenn Tage an mehreren Wochentagen liegen. [last] ist das zuletzt beendete Training:
+     * Heute schon trainiert heißt ab morgen suchen, und ein vorgezogener Termin gilt als erledigt.
+     */
+    fun nextSlot(weekdays: List<Set<DayOfWeek>>, today: LocalDate, last: Slot?): Slot? {
+        val start = if (last?.date == today) 1 else 0
+        for (ahead in start..14) {
+            val date = today.plus(DatePeriod(days = ahead))
+            val i = weekdays.indices.firstOrNull { date.dayOfWeek in weekdays[it] && !(last?.index == it && covers(last.date, date, weekdays[it])) }
+            if (i != null) return Slot(i, date)
+        }
+        return null
+    }
+
+    /** Liegt das Training vom [done] näher am Termin [date] als am Termin davor? */
+    private fun covers(done: LocalDate, date: LocalDate, days: Set<DayOfWeek>): Boolean {
+        val sinceSlotBefore = (1..7).first { date.minus(DatePeriod(days = it)).dayOfWeek in days }
+        return (date.toEpochDays() - done.toEpochDays()) * 2 < sinceSlotBefore
+    }
+
+    fun weekStart(date: LocalDate): LocalDate = date.minus(DatePeriod(days = date.dayOfWeek.ordinal))
+
+    /** Ein Wochentag ausgeschrieben, mehrere als Kürzel ("Di, Fr"). */
+    fun label(days: Set<DayOfWeek>): String = days.singleOrNull()?.let(::longLabel) ?: shortLabels(days)
+
+    fun shortLabels(days: Set<DayOfWeek>): String = days.sorted().joinToString { shortLabel(it) }
 
     fun shortLabel(d: DayOfWeek): String = SHORT[d.ordinal].let { (de, en) -> tr(de, en) }
 

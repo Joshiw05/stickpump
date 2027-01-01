@@ -71,7 +71,7 @@ class TrainingViewModel(
         programs.observePrograms(false),
         weekdayStore.version,
     ) { _, _, _, _ -> }
-        .map { programs.nextDay(today().dayOfWeek, weekdayStore::overrides) }
+        .map { programs.nextDay(today(), weekdayStore::overrides) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Startet eine Session aus dem gewählten Plantag. */

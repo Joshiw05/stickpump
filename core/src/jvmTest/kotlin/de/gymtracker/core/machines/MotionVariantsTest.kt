@@ -57,6 +57,10 @@ class MotionVariantsTest {
         // Schrägbank: Die Hände enden rechts über dem Kopf, also schräg nach vorne oben.
         val incline = MotionEngine.pose(MotionLibrary.all.getValue("fly_incline"), 1f)
         assertEquals(true, incline.hand.y < incline.head.y && incline.hand.x > incline.head.x + 5f)
+        // Einarmig hängt der freie Arm still nach unten.
+        val single = MotionLibrary.all.getValue("fly_incline").copy(limbMode = LimbMode.SINGLE)
+        assertEquals(MotionEngine.pose(single, 0f).farHand, MotionEngine.pose(single, 1f).farHand)
+        assertEquals(true, MotionEngine.pose(single, 0f).let { it.farHand.y > it.farShoulder!!.y + 20f })
     }
 
     @Test fun limbModeFromGermanAndEnglishNames() {
@@ -173,13 +177,13 @@ class MotionVariantsTest {
 
     @Test fun onlyHoistRocItMachinesRock() {
         val machines = catalog()
-        assertEquals(130, machines.size)
+        assertEquals(133, machines.size)
         for (m in machines) {
             val spec = assertNotNull(MotionLibrary.forPattern(m["pattern"]), m["id"])
             if (m["brand"] != "Hoist") assertNull(spec.rock, "${m["id"]} darf nicht schaukeln")
         }
         val rocking = machines.filter { it["brand"] == "Hoist" && MotionLibrary.forPattern(it["pattern"])!!.rock != null }
-        assertEquals(20, rocking.size, "alle ROC-IT-Geräte außer Rotary Torso")
+        assertEquals(22, rocking.size, "alle ROC-IT-Geräte außer Rotary Torso")
     }
 
     @Test fun everyMachineHasAModelCode() {

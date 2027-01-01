@@ -1328,3 +1328,16 @@ Offen:
 ## 6.1.2 (2026-12-31)
 - Erledigt: Übungssuche wortweise (`core/catalog/ExerciseSearch`), deutsche und englische Namen in beiden App-Sprachen.
 - Offen: Doppelungen und "eine Hauptübung je Bewegung" warten auf die Prüfung der Liste durch den Nutzer.
+
+## 6.2.6 (2027-01-01)
+- Gerätekatalog 130 auf 133: Hoist ROC-IT Plate Loaded RPL-5356 Hack Squat (`hoist_hack_squat_plate`), RPL-5203A Mid Row (`hoist_mid_row_plate`), RPL-5501A Shoulder Press (`hoist_shoulder_press_plate`). Vorlage: Geräteschilder (Fotos) und Hoist-Datenblätter, Texte selbst geschrieben. `SEED_VERSION` 23.
+- RPL-5201 heißt jetzt RPL-5201A; die IDs bleiben, damit Verlauf und Pläne erhalten bleiben (frühere Namen stehen in `previous`).
+- `machines.json` enthält Einträge, die `scripts/build_machines.py` nicht kennt (z. B. RPL-5201A). Das Skript deshalb nicht blind laufen lassen.
+- Nicht umgesetzt: Am RPL-5356 sind laut Datenblatt auch Kreuzheben und Shrugs möglich.
+- Offen: Muskelzuordnung aller Übungen noch einmal durchgehen, erst nach der Prüfung der Animationen.
+- Animationsprüfung: Hoist RPL-5301A und RS-2301 nach Herstellerbildern neu, `fly_incline` mit perspektivischem Turm und hängendem freiem Arm, Muster `incline_press_steep` entfernt (Hammer IL-FMP bleibt). Schaukelnde Teile wechseln beim Anfahren nicht mehr die Farbe.
+- Uhr: Abschluss in zwei Schritten wie am Handy (Floribär mit Überblick, dann Spindnummer). Die Zeichnung liegt in `FloribaerArt.kt` ohne MaterialTheme, `:wear` baut nur diese Datei aus `:shared` mit.
+- Animationsprüfung, zweite Runde: Liegestütze nutzen durchgehend `Prone` (nur `pushup_ball` bleibt Seitenansicht), `GripMotions.decline` zeigt Negativ-Bankdrücken vom Kopfende auf der Bank von `fly_decline`, hinterer Kabelturm näher an der Bank (`BEHIND_SHIFT`), `fly_decline` im Neutralgriff.
+- Übungsdatenbank 671 auf 668: `Leg-Over_Floor_Press`, `Push_Up_to_Side_Plank` und `Incline_Push-Up_Reverse_Grip` entfernt, erhöhte Liegestütze haben nur noch die Griffweite.
+- `WeekdayStore` speichert je Tag mehrere Wochentage (mit Komma, alte Werte bleiben lesbar). Hat ein Tag mehr als einen, wählt `WeekdaySchedule.nextSlot` nach Kalender, und die Planwoche wechselt mit der Kalenderwoche; sonst gilt die bisherige Logik. Die Zuordnung gilt weiter für alle Wochen eines Plans.
+- `lastOrderOfDay` zählt gleichnamige Tage desselben Plans als denselben Tag.

@@ -381,6 +381,11 @@ class WatchUiTest {
         tap("Training beenden")
         rule.onNode(hasContentDescription("Confirm") or hasContentDescription("Bestätigen") or hasText("Bestätigen")).performClick()
         settle()
+        // Erst Floribär mit dem Überblick, dann die Spindnummer.
+        rule.onNodeWithContentDescription("Floribär", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("42").assertDoesNotExist()
+        shoot("08-floribaer")
+        tap("Weiter")
         rule.onNodeWithText("42").assertIsDisplayed()
         shoot("08-spindnummer")
         tap("Fertig")
@@ -414,6 +419,10 @@ class WatchUiTest {
         rule.onRoot().performTouchInput { swipeRight() }
         settle()
         shoot("11-klein-koerperdaten")
+        client = WatchClient(snapshot = WatchState(finished = WatchFinished(now - 60 * 60_000, now, "Push", 14, 6_420.0, "86")))
+        settle()
+        rule.onNodeWithContentDescription("Floribär", substring = true).assertIsDisplayed()
+        shoot("11-klein-ende")
     }
 
     @Test

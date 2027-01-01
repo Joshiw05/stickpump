@@ -6,6 +6,21 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.2.6 Beta (2027-01-01)
+
+- Drei neue Hoist-Geräte mit Gewichtsscheiben: Hack Squat (RPL-5356), Rudern sitzend (RPL-5203A) und Schulterdrücken (RPL-5501A), je mit eigener Animation und Anleitung.
+- Der Hoist-Latzug mit Scheiben heißt jetzt wie auf dem Geräteschild RPL-5201A. Deine bisherigen Einträge bleiben erhalten.
+- Hoist-Brustpressen neu gezeichnet: Bei der RPL-5301A bewegt sich die aufgesteckte Scheibe mit, bei der RS-2301 sitzen Pressarme und Gewichtsturm wie am echten Gerät.
+- Fliegende auf der Schrägbank: Der hintere Kabelturm passt zur Perspektive, einarmig hängt der freie Arm herunter.
+- Uhr: Nach dem Beenden jubelt erst Floribär mit dem Überblick, danach kommt deine Spindnummer.
+- Die Ausführung „Steile Schrägbank“ bei der Brustpresse schräg ist entfernt.
+- Negativ-Bankdrücken zeigt mit gewähltem Griff jetzt die Negativbank vom Kopfende statt einer flachen Bank. Fliegende negativ sind im Neutralgriff gezeichnet.
+- Liegestütze haben einen einheitlichen Stil: Alle Ausführungen mit Körpergewicht sind schräg von oben zu sehen.
+- Plan: Ein Trainingstag kann jetzt mehrere Wochentage haben, zum Beispiel Brust am Dienstag und Freitag. Du stellst das im Plan über das Menü am Trainingstag unter „Wochentage festlegen“ ein.
+- „Reihenfolge letztes Mal“ gilt jetzt für alle gleichnamigen Tage eines Plans, auch über mehrere Wochen.
+- Erholung: Die Muskeln sind nach verbleibender Zeit sortiert, die längste steht oben.
+- Entfernt: Floor Press mit überkreuztem Bein, Liegestütz zum seitlichen Unterarmstütz und der Untergriff bei erhöhten Liegestützen.
+
 ## 6.2.5 Beta (2027-01-01)
 
 - Aufwärmsätze stehen immer vor den Arbeitssätzen, auch wenn du sie erst später hinzufügst. Das gilt im Training, in der Historie und auf der Uhr.

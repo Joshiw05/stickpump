@@ -180,6 +180,11 @@ P["gym_glute_kickback"] = (*P["glute_kick"][:5], ["Mit Blick nach vorn stehen, G
 P["gym_overhead_triceps"] = (*P["triceps"][:5], ["Sitzen, Griff hinter dem Kopf fassen, Oberarme zeigen nach oben.", "Nur die Unterarme nach oben strecken, die Oberarme bleiben still.", "Kontrolliert hinter den Kopf zurück."])
 P["gym_crunch"] = (*P["crunch"][:5], ["Sitzen, Füße unter die Rollen klemmen, die beiden Griffe oben fassen.", "Arme und Füße in der Crunch-Bewegung zueinander führen.", "Kontrolliert wieder strecken."])
 
+# Hoist ROC-IT Plate Loaded RPL-5203A/5356/5501A: eigene Texte nach dem Geräteschild.
+P["hoist_hack_squat_plate"] = (*P["hack"][:5], ["Sitz einstellen und den Rücken fest an das Polster legen.", "Füße etwa schulterbreit auf das Fußbrett stellen, Griffe neben der Hüfte fassen.", "Aus den Beinen aufstehen, die Arme bleiben gestreckt und der Rücken am Polster.", "Langsam zurück in die Ausgangsposition."])
+P["hoist_mid_row_plate"] = (*P["hoist_mid_row"][:5], ["Sitz und Brustpolster so einstellen, dass die Arme gestreckt die Griffe erreichen. Die Stifte müssen ganz eingerastet sein.", "Füße auf die Stützen stellen und die Griffe fassen.", "Griffe nach hinten zum Körper ziehen, der Sitz kippt dabei mit nach hinten.", "Kontrolliert zurück, bis die Arme gestreckt sind. Auch einarmig oder abwechselnd möglich."])
+P["hoist_shoulder_press_plate"] = (*P["shoulder_press"][:5], ["Sitz so einstellen, dass die Griffe auf Schulterhöhe liegen.", "Rücken an die Lehne, Füße auf die Stützen, Griffe fassen.", "Griffe nach oben drücken, der Sitz kippt dabei leicht nach hinten.", "Kontrolliert bis auf Schulterhöhe absenken. Auch einarmig oder abwechselnd möglich."])
+
 def m(brand, line, typ, name, pattern, model=None, de=None, id_model=None):
     """[id_model]: Modell für die ID (stabil halten, wenn das Modell erst später ergänzt wurde)."""
     return dict(brand=brand, line=line, type=typ, name=name, model=model, pattern=pattern,
@@ -221,6 +226,9 @@ for model, name, pat in [("PL-4W","4-Way Neck","neck"),("PL-TBR-01","T-Bar Row",
 # Hoist ROC-IT Plate Loaded (Modell laut hoistfitness.com und Typenschild)
 M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Chest Press", "hoist_chest_press_plate", "RPL-5301A"))
 M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Seated Calf Raise", "hoist_calf_seated_plate", "RPL-5363"))
+M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Mid Row", "hoist_mid_row_plate", "RPL-5203A"))
+M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Shoulder Press", "hoist_shoulder_press_plate", "RPL-5501A"))
+M.append(m(H, "ROC-IT Plate Loaded", "PLATE", "Hack Squat", "hoist_hack_squat_plate", "RPL-5356"))
 # Gym80 Sygnum (Weight Stack) – Nummern laut gym80.de
 for model, name, pat in [
  ("3001","Leg Extension","leg_ext"),("3002","Lying Leg Curl","leg_curl_lying"),("3003","Seated Leg Curl","leg_curl_seated"),

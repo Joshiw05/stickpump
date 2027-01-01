@@ -42,7 +42,7 @@ class BundledDataTest {
     @Test fun seedsAllExercisesOnce() = runBlocking {
         val machines = MachineCatalog(assets)
         val seeder = ExerciseSeeder(assets, store(), db, machines)
-        assertEquals(671 + machines.seeds.size, seeder.seedIfNeeded())
+        assertEquals(668 + machines.seeds.size, seeder.seedIfNeeded())
         assertEquals(0, seeder.seedIfNeeded())
         assertEquals(0, seeder.seed())
     }
@@ -70,9 +70,9 @@ class BundledDataTest {
         assertEquals(settings.current, SettingsStore(prefs).current)
         assertEquals(42L, SettingsStore(prefs).current.restEnabledSessionId)
 
-        WeekdayStore(prefs).set(7, 1, DayOfWeek.FRIDAY)
-        assertEquals(mapOf(1 to DayOfWeek.FRIDAY), WeekdayStore(prefs).overrides(7))
-        WeekdayStore(prefs).set(7, 1, null)
+        WeekdayStore(prefs).set(7, 1, setOf(DayOfWeek.FRIDAY))
+        assertEquals(mapOf(1 to setOf(DayOfWeek.FRIDAY)), WeekdayStore(prefs).overrides(7))
+        WeekdayStore(prefs).set(7, 1, emptySet())
         assertTrue(WeekdayStore(prefs).overrides(7).isEmpty())
     }
 

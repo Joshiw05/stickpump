@@ -29,6 +29,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -136,6 +137,7 @@ import de.gymtracker.core.watch.reopen
 import de.gymtracker.core.watch.saveCardio
 import de.gymtracker.core.watch.set
 import de.gymtracker.core.watch.setLocker
+import de.gymtracker.ui.common.FloribaerArt
 import de.gymtracker.core.watch.setRestEnabled
 import de.gymtracker.core.watch.start
 import de.gymtracker.core.watch.startCardio
@@ -1011,26 +1013,37 @@ private fun NumberPad(current: String, decimal: Boolean, onDone: (String?) -> Un
 
 private fun String.localComma() = replace(',', tr(",", ".").single())
 
+/** Wie am Handy: erst Floribär mit dem Überblick, dann (nur mit Spindnummer) die Nummer groß. */
 @Composable
-private fun FinishedScreen(finished: WatchFinished, unit: WeightUnit, onDismiss: () -> Unit) = FixedScreen {
-    Column(
-        Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 48.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        val minutes = (finished.endedAtMs - finished.startedAtMs) / 60_000
-        val summary = if (finished.workingSets == 0) tr("$minutes Min.", "$minutes min") else tr("$minutes Min. · ${setsText(finished.workingSets)}\n${unit.formatTonnage(finished.tonnageKg)}", "$minutes min · ${setsText(finished.workingSets)}\n${unit.formatTonnage(finished.tonnageKg)}")
-        val locker = finished.locker
-        if (locker != null) {
-            Text(tr("Deine Spindnummer", "Your locker number"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-                locker, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                style = if (locker.length <= 4) MaterialTheme.typography.numeralExtraLarge else MaterialTheme.typography.numeralSmall,
-            )
-        } else {
-            Text(tr("Geschafft!", "Done!"), style = MaterialTheme.typography.titleLarge)
+private fun FinishedScreen(finished: WatchFinished, unit: WeightUnit, onDismiss: () -> Unit) {
+    var lockerStep by rememberSaveable(finished.startedAtMs) { mutableStateOf(false) }
+    val locker = finished.locker
+    FixedScreen {
+        Column(
+            Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 56.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            if (lockerStep && locker != null) {
+                Text(tr("Deine Spindnummer", "Your locker number"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    locker, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = if (locker.length <= 4) MaterialTheme.typography.numeralExtraLarge else MaterialTheme.typography.numeralSmall,
+                )
+            } else {
+                val minutes = (finished.endedAtMs - finished.startedAtMs) / 60_000
+                val summary = if (finished.workingSets == 0) tr("$minutes Min.", "$minutes min") else tr("$minutes Min. · ${setsText(finished.workingSets)}\n${unit.formatTonnage(finished.tonnageKg)}", "$minutes min · ${setsText(finished.workingSets)}\n${unit.formatTonnage(finished.tonnageKg)}")
+                // Floribär nimmt den Platz, den die Texte übrig lassen.
+                BoxWithConstraints(Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center) {
+                    FloribaerArt(MaterialTheme.colorScheme.onSurface, MaterialTheme.colorScheme.primary, size = minOf(maxWidth, maxHeight, 96.dp), animate = !LocalReduceMotion.current)
+                }
+                Text(tr("Geschafft!", "Done!"), style = MaterialTheme.typography.titleMedium)
+                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            }
         }
-        Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        val more = locker != null && !lockerStep
+        EdgeButton({ if (more) lockerStep = true else onDismiss() }, Modifier.align(Alignment.BottomCenter), buttonSize = EdgeButtonSize.ExtraSmall) {
+            Text(if (more) tr("Weiter", "Continue") else tr("Fertig", "Done"))
+        }
     }
-    EdgeButton(onDismiss, Modifier.align(Alignment.BottomCenter), buttonSize = EdgeButtonSize.ExtraSmall) { Text(tr("Fertig", "Done")) }
 }

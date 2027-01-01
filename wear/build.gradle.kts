@@ -59,8 +59,15 @@ android {
     buildFeatures { compose = true }
 }
 
+// Floribär ist dieselbe Zeichnung wie in der Handy-App. Nur diese eine Datei aus :shared, der Rest gehört nicht auf die Uhr.
+val floribaer by tasks.registering(Sync::class) {
+    from(rootProject.file("shared/src/commonMain/kotlin/de/gymtracker/ui/common/FloribaerArt.kt"))
+    into(layout.buildDirectory.dir("generated/floribaer"))
+}
+
 kotlin {
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
+    sourceSets.named("main") { kotlin.srcDir(floribaer) }
 }
 
 dependencies {

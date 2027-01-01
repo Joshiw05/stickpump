@@ -428,7 +428,7 @@ private fun RecoveryMap(vm: ProgressViewModel) {
     }
     val tired = recovery.entries
         .filter { it.value.status == RecoveryStatus.FATIGUED || it.value.status == RecoveryStatus.RECOVERING }
-        .sortedByDescending { it.value.fatigue }
+        .sortedByDescending { it.value.hoursUntilRecovered }
     AppCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (tired.isEmpty()) {

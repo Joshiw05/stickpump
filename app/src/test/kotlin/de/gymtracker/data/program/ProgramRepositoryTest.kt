@@ -30,6 +30,10 @@ import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -282,6 +286,61 @@ class ProgramRepositoryTest {
         assertFailsWith<ProgramJson.ParseException> { ProgramJson.fromJson("""{"weeks":"x"}""") }
     }
 
+    /** Dieser Wochentag in der Woche ab Montag, 2. März 2026. */
+    private fun on(d: DayOfWeek, week: Int = 0) = LocalDate(2026, 3, 2 + d.ordinal + 7 * week)
+
+    private suspend fun train(dayId: Long, date: LocalDate): Long {
+        val start = date.atTime(18, 0).toInstant(TimeZone.currentSystemDefault())
+        val s = workouts.startFromDay(dayId, start)
+        workouts.getFull(s)!!.exercises.flatMap { it.sets }.forEach { workouts.updateSet(it.copy(weightKg = 60.0, reps = 8, isCompleted = true)) }
+        assertEquals(FinishResult.SAVED, workouts.finish(s, start.plus(1800.seconds)))
+        return s
+    }
+
+    @Test
+    fun dayOnTwoWeekdaysStaysInTheWeekUntilTheCalendarWeekEnds() = runTest {
+        val id = repo.createProgram("Woche", ProgramGoal.HYPERTROPHY, t0)
+        val week = repo.getFull(id)!!.weeks.single()
+        val chest = week.days.single().day.id
+        val back = repo.addDay(week.week.id, "Rücken")
+        val bench = bench()
+        for (d in listOf(chest, back)) repo.addExercise(d, bench, ProgramGoal.HYPERTROPHY)
+        repo.addWeek(id, copyLast = true)
+        repo.setActive(id)
+        val own = { _: Long -> mapOf(0 to setOf(DayOfWeek.TUESDAY, DayOfWeek.FRIDAY), 1 to setOf(DayOfWeek.WEDNESDAY, DayOfWeek.SATURDAY)) }
+        train(chest, on(DayOfWeek.TUESDAY))
+        train(back, on(DayOfWeek.WEDNESDAY))
+        val fri = assertNotNull(repo.nextDay(on(DayOfWeek.FRIDAY), own))
+        assertEquals(chest, fri.dayId)
+        assertEquals(1, fri.weekNumber)
+        assertTrue(fri.scheduledToday)
+        train(chest, on(DayOfWeek.FRIDAY))
+        train(back, on(DayOfWeek.SATURDAY))
+        val sun = assertNotNull(repo.nextDay(on(DayOfWeek.SUNDAY), own))
+        assertEquals(2, sun.weekNumber)
+        assertEquals("Tag 1" to DayOfWeek.TUESDAY, sun.dayName to sun.scheduledOn)
+        assertFalse(sun.scheduledToday)
+    }
+
+    @Test
+    fun daysWithTheSameNameShareTheLastOrder() = runTest {
+        val id = repo.createProgram("Woche", ProgramGoal.HYPERTROPHY, t0)
+        val week = repo.getFull(id)!!.weeks.single()
+        val tue = week.days.single().day
+        repo.renameDay(tue, "Di · Brust")
+        val fri = repo.addDay(week.week.id, "Fr · Brust")
+        val legs = repo.addDay(week.week.id, "So · Beine")
+        val bench = bench()
+        for (d in listOf(tue.id, fri, legs)) repo.addExercise(d, bench, ProgramGoal.HYPERTROPHY)
+        val done = train(tue.id, on(DayOfWeek.TUESDAY))
+        val names = workouts.getFull(done)!!.exercises.map { it.exercise.name }
+        val again = workouts.startFromDay(fri, on(DayOfWeek.FRIDAY).atTime(18, 0).toInstant(TimeZone.currentSystemDefault()))
+        assertEquals(names, workouts.lastOrderOfDay(fri, again))
+        workouts.discard(again)
+        val other = workouts.startFromDay(legs, on(DayOfWeek.SUNDAY).atTime(18, 0).toInstant(TimeZone.currentSystemDefault()))
+        assertEquals(emptyList(), workouts.lastOrderOfDay(legs, other))
+    }
+
     @Test
     fun nextDayFollowsWeekday() = runTest {
         val id = repo.createProgram("OK/UK", ProgramGoal.HYPERTROPHY, t0)
@@ -290,16 +349,16 @@ class ProgramRepositoryTest {
         val d2 = repo.addDay(week.week.id, "Tag 2")
         repo.setActive(id)
         // Standard bei 2 Tagen: Mo, Do
-        val thu = assertNotNull(repo.nextDay(DayOfWeek.THURSDAY))
+        val thu = assertNotNull(repo.nextDay(on(DayOfWeek.THURSDAY)))
         assertEquals(d2, thu.dayId)
         assertTrue(thu.scheduledToday)
-        val tue = assertNotNull(repo.nextDay(DayOfWeek.TUESDAY))
+        val tue = assertNotNull(repo.nextDay(on(DayOfWeek.TUESDAY)))
         assertEquals(d2, tue.dayId, "Ruhetag: nächster geplanter Tag")
         assertTrue(!tue.scheduledToday)
         // Eigene Zuordnung: Tag 1 auf Dienstag
-        val custom = assertNotNull(repo.nextDay(DayOfWeek.TUESDAY) { mapOf(0 to DayOfWeek.TUESDAY) })
+        val custom = assertNotNull(repo.nextDay(on(DayOfWeek.TUESDAY)) { mapOf(0 to setOf(DayOfWeek.TUESDAY)) })
         assertEquals(d1.id, custom.dayId)
-        assertEquals(DayOfWeek.TUESDAY, custom.weekdays[d1.id])
+        assertEquals(setOf(DayOfWeek.TUESDAY), custom.weekdays[d1.id])
     }
 
     @Test
@@ -310,13 +369,13 @@ class ProgramRepositoryTest {
         repo.renameDay(d1, "Di · Brust Workout")
         val d2 = repo.addDay(week.week.id, "Sa · Beine Workout")
         repo.setActive(id)
-        val tue = assertNotNull(repo.nextDay(DayOfWeek.TUESDAY))
+        val tue = assertNotNull(repo.nextDay(on(DayOfWeek.TUESDAY)))
         assertEquals(d1.id, tue.dayId)
         assertEquals("Brust Workout", tue.dayName)
         assertTrue(tue.scheduledToday)
         assertEquals(listOf(d1.id to "Brust Workout", d2 to "Beine Workout"), tue.weekDays)
         // Sonntag: kein Trainingstag, nächster geplanter ist der Dienstag der neuen Woche (Reihenfolge ab Sonntag: Di)
-        val sun = assertNotNull(repo.nextDay(DayOfWeek.SUNDAY))
+        val sun = assertNotNull(repo.nextDay(on(DayOfWeek.SUNDAY)))
         assertEquals(d1.id, sun.dayId)
         assertTrue(!sun.scheduledToday)
     }
@@ -330,14 +389,14 @@ class ProgramRepositoryTest {
         val d2 = repo.addDay(week.week.id, "So · Beine")
         repo.addExercise(d2, bench(), ProgramGoal.HYPERTROPHY)
         repo.setActive(id)
-        val sun = assertNotNull(repo.nextDay(DayOfWeek.SUNDAY))
+        val sun = assertNotNull(repo.nextDay(on(DayOfWeek.SUNDAY)))
         assertEquals(d2, sun.dayId)
         assertTrue(sun.scheduledToday)
         val s = workouts.startFromDay(d2, t0)
         workouts.getFull(s)!!.exercises.single().sets.forEach { workouts.updateSet(it.copy(weightKg = 60.0, reps = 8, isCompleted = true)) }
         assertEquals(FinishResult.SAVED, workouts.finish(s, t0.plus(1800.seconds)))
         // Sonntag-Training ist erledigt: Vorschlag ist das nächste der Reihenfolge, aber nicht "heute".
-        val after = assertNotNull(repo.nextDay(DayOfWeek.SUNDAY))
+        val after = assertNotNull(repo.nextDay(on(DayOfWeek.SUNDAY)))
         assertEquals(d1.id, after.dayId)
         assertTrue(!after.scheduledToday)
     }

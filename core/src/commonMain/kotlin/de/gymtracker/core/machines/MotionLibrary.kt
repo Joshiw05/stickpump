@@ -145,13 +145,6 @@ object MotionLibrary {
                 "gym_incline_press", hip = hip, torso = t, foot = foot, handA = a, handB = gb, handMid = gm,
                 extra = listOf(link(top.x, top.y, Follow.HAND), dot(a.x, a.y, 2.0, Follow.HAND), dot(top.x, top.y, 2.4)),
             ).copy(stackX = top.x)
-            // Steilere Lehne (~15° hinter der Senkrechten), Druck nach vorn oben.
-            val ts = -105f
-            val ss = shoulderOf(hip, ts)
-            val sa = p(ss.x + 5, ss.y)
-            val sp = p(ss.x - 6, 8)
-            val (sb, sm) = leverArc(sp, sa, 58f)
-            list += leverPress("incline_press_steep", "", ts, sa, sb, sp, hip, foot, sm).first()
         }
         run {
             val t = -85f

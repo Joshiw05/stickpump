@@ -161,7 +161,7 @@ object ExerciseGrouping {
     private val ROC_IT = mapOf(
         "hoist_chest_press" to "chest_press", "hoist_chest_press_plate" to "chest_press", "chest_press_dual" to "chest_press", "hammer_chest_press" to "chest_press", "hammer_decline_press" to "decline_press", "hammer_mts_decline_press" to "decline_press", "hammer_incline_press" to "incline_press", "gym_incline_press" to "incline_press", "dip_rear" to "dip", "gym_twister" to "rotary", "gym_reverse_fly" to "rear_delt", "gym_abductor" to "abductor", "gym_adductor" to "adductor",
         "gym_leg_press_seated" to "leg_press", "gym_shoulder_press" to "shoulder_press", "gym_back_ext" to "low_back", "gym_pulldown_dual" to "pulldown",
-        "gym_overhead_triceps" to "triceps", "gym_glute_kickback" to "glute_kick", "gym_pulldown_single" to "pulldown", "gym_crunch" to "crunch", "hoist_shoulder_press" to "shoulder_press", "hoist_dip" to "dip",
+        "gym_overhead_triceps" to "triceps", "gym_glute_kickback" to "glute_kick", "gym_pulldown_single" to "pulldown", "gym_crunch" to "crunch", "hoist_shoulder_press" to "shoulder_press", "hoist_shoulder_press_plate" to "shoulder_press", "hoist_hack_squat_plate" to "hack", "hoist_dip" to "dip",
         "hoist_pulldown" to "pulldown", "hoist_low_back" to "low_back", "hoist_leg_ext" to "leg_ext",
         "hoist_leg_curl" to "leg_curl_seated", "hoist_leg_press" to "leg_press", "hoist_pec_fly" to "fly_straight",
         "hoist_lateral_raise" to "lateral_raise", "hoist_inner_thigh" to "adductor", "hoist_outer_thigh" to "abductor",
@@ -214,7 +214,6 @@ object ExerciseGrouping {
     private val EXTRA_BASES: Map<String, Pair<String, String>> = mapOf(
         // Phase 18a: gerätespezifische Muster aus dem Herstellerabgleich.
         "dy_row" to ("high_row" to "Rudern von oben (High Row)"),
-        "incline_press_steep" to ("incline_press" to "Schrägbankpresse"),
         "hammer_incline_press_steep" to ("incline_press" to "Schrägbankpresse"),
         "crunch_dual" to ("crunch" to "Bauchmaschine (Crunch)"),
         "crunch_lying" to ("crunch" to "Bauchmaschine (Crunch)"),
@@ -240,6 +239,7 @@ object ExerciseGrouping {
         // Gerätespezifische Animation: das Gerät bleibt als Variante der Grundübung wählbar, nur seine eigene Übung zeigt die Animation.
         "hammer_mts_biceps" to ("biceps" to "Bizepscurl an der Maschine"),
         "hoist_mid_row" to ("row" to "Rudern an der Maschine"),
+        "hoist_mid_row_plate" to ("row" to "Rudern an der Maschine"),
         "hoist_prone_leg_curl" to ("leg_curl_lying" to "Beinbeuger liegend"),
         "hoist_rotary_calf" to ("calf_seated" to "Wadenheben sitzend"),
         "hoist_calf_seated_plate" to ("calf_seated" to "Wadenheben sitzend"),
@@ -258,9 +258,10 @@ object ExerciseGrouping {
         "hoist_triceps_press" to "triceps",
         "hoist_biceps_curl" to "biceps",
         "hammer_mts_biceps" to "biceps",
-        "hammer_incline_press_steep" to "incline_press_steep",
+        "hammer_incline_press_steep" to "incline_press",
         "hammer_super_fly" to "fly_lying",
         "hoist_mid_row" to "row",
+        "hoist_mid_row_plate" to "row",
         "iso_row" to "row",
         "row_seated" to "row",
         "hoist_prone_leg_curl" to "leg_curl_lying",
@@ -286,7 +287,6 @@ object ExerciseGrouping {
         "high_row" to "hohes Rudern",
         "dy_row" to "D.Y.-Rudern",
         "incline_press" to "Schrägbank",
-        "incline_press_steep" to "steile Schrägbank",
         "pulldown" to "breit",
         "pulldown_front" to "zur Front",
         "leg_press" to "linear",

@@ -37,9 +37,13 @@ import de.gymtracker.data.db.entity.ProgramEntity
 import de.gymtracker.data.db.entity.ProgramFocusEntity
 import de.gymtracker.data.db.entity.ProgramFull
 import de.gymtracker.data.db.entity.ProgramWeekEntity
+import de.gymtracker.data.db.entity.ProgramWeekWithDays
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.LocalDate
 
 class ImportException(val errors: List<String>) : Exception(errors.joinToString("\n"))
 
@@ -53,8 +57,10 @@ data class NextDay(
     val exerciseCount: Int,
     /** Alle Tage der Woche von `dayId`, für "anderen Tag wählen". */
     val weekDays: List<Pair<Long, String>>,
-    /** Geplanter Wochentag je Tag-ID (eigene Zuordnung oder Standard). */
-    val weekdays: Map<Long, DayOfWeek> = emptyMap(),
+    /** Geplante Wochentage je Tag-ID (eigene Zuordnung oder Standard). */
+    val weekdays: Map<Long, Set<DayOfWeek>> = emptyMap(),
+    /** Wochentag des vorgeschlagenen Termins. */
+    val scheduledOn: DayOfWeek? = null,
     /** true: der vorgeschlagene Tag ist für heute geplant; false: heute Ruhetag, Vorschlag ist der nächste geplante Tag. */
     val scheduledToday: Boolean = true,
 )
@@ -263,21 +269,38 @@ class ProgramRepository(
      * ohne [today] gilt die reine Reihenfolge.
      */
     suspend fun nextDay(
-        today: DayOfWeek? = null,
-        overrides: (Long) -> Map<Int, DayOfWeek> = { emptyMap() },
+        today: LocalDate? = null,
+        overrides: (Long) -> Map<Int, Set<DayOfWeek>> = { emptyMap() },
     ): NextDay? {
         val program = dao.getActive() ?: return null
         val full = dao.getFull(program.id) ?: return null
         val weeks = full.weeks.sortedBy { it.week.weekIndex }
         val flat = weeks.flatMap { w -> w.days.sortedBy { it.day.dayIndex }.map { w to it } }
-        val lastDone = dao.lastDoneDayId(program.id)
+        val last = dao.lastDone(program.id)
+        val lastDone = last?.programDayId
         val nextId = ProgramCursor.next(flat.map { it.second.day.id }, lastDone) ?: return null
         var (week, day) = flat.first { it.second.day.id == nextId }
-        val weekDayList = week.days.sortedBy { it.day.dayIndex }
-        val weekdays = de.gymtracker.core.program.WeekdaySchedule.assignNamed(weekDayList.map { it.day.name }, overrides(program.id))
-        var scheduledToday = true
-        if (today != null) {
-            val pick = de.gymtracker.core.program.WeekdaySchedule.pick(weekdays, today)
+        val own = overrides(program.id)
+        fun daysOf(w: ProgramWeekWithDays) = w.days.sortedBy { it.day.dayIndex }
+        fun weekdaysOf(w: ProgramWeekWithDays) = WeekdaySchedule.assignNamed(daysOf(w).map { it.day.name }, own)
+        // Mit mehreren Wochentagen je Tag gilt der Kalender statt der Reihenfolge; die Planwoche wechselt mit der Kalenderwoche.
+        val slot = if (today == null || own.values.none { it.size > 1 }) null else {
+            val lastWeek = weeks.firstOrNull { w -> w.days.any { it.day.id == lastDone } }
+            val lastSlot = lastWeek?.let { w ->
+                WeekdaySchedule.Slot(daysOf(w).indexOfFirst { it.day.id == lastDone }, last!!.startedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date)
+            }
+            fun slotIn(w: ProgramWeekWithDays) = WeekdaySchedule.nextSlot(weekdaysOf(w), today, lastSlot)?.let { w to it }
+            val sameWeek = slotIn(lastWeek ?: weeks.first())
+            if (sameWeek != null && lastSlot != null && WeekdaySchedule.weekStart(sameWeek.second.date) > WeekdaySchedule.weekStart(lastSlot.date)) {
+                slotIn(weeks[(weeks.indexOf(lastWeek) + 1) % weeks.size]) ?: sameWeek
+            } else sameWeek
+        }
+        if (slot != null) { week = slot.first; day = daysOf(week)[slot.second.index] }
+        val weekDayList = daysOf(week)
+        val weekdays = weekdaysOf(week)
+        var scheduledToday = slot == null || slot.second.date == today
+        if (today != null && slot == null) {
+            val pick = WeekdaySchedule.pick(weekdays.map { it.first() }, today.dayOfWeek)
             if (pick != null) {
                 if (weekDayList[pick.index].day.id != lastDone) {
                     day = weekDayList[pick.index]
@@ -297,6 +320,7 @@ class ProgramRepository(
             exerciseCount = day.exercises.size,
             weekDays = weekDayList.map { it.day.id to de.gymtracker.core.program.WeekdaySchedule.cleanName(it.day.name) },
             weekdays = weekDayList.mapIndexed { i, d -> d.day.id to weekdays[i] }.toMap(),
+            scheduledOn = slot?.second?.date?.dayOfWeek ?: weekdays[weekDayList.indexOf(day)].first(),
             scheduledToday = scheduledToday,
         )
     }

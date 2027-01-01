@@ -20,10 +20,11 @@ class GripMotionsTest {
         Case("pullup", "pullup", Equipment.BODYWEIGHT), Case("pullup", "assist_dip_chin", Equipment.MACHINE), Case("pullup", "pullup", Equipment.OTHER, "Einarmig", LimbMode.SINGLE),
         Case("cable_row", "cable_row", Equipment.CABLE), Case("cable_row", "cable_row", Equipment.CABLE, "Einarmig", LimbMode.SINGLE),
         Case("bench", "bench", Equipment.BARBELL), Case("bench", "bench", Equipment.SMITH_MACHINE), Case("bench", "bench", Equipment.DUMBBELL), Case("decline_bench", "bench_decline", Equipment.BARBELL),
+        Case("decline_bench", "bench_decline", Equipment.SMITH_MACHINE), Case("decline_bench", "bench_decline", Equipment.DUMBBELL),
         Case("incline_bench", "incline_bench", Equipment.BARBELL), Case("incline_bench", "incline_bench", Equipment.DUMBBELL),
         Case("overhead_press", "overhead_press", Equipment.DUMBBELL), Case("overhead_press", "overhead_press", Equipment.DUMBBELL, "Kurzhantel · Sitzend"),
         Case("curl", "curl", Equipment.BARBELL), Case("curl", "curl", Equipment.EZ_BAR),
-        Case("pushup", "pushup", Equipment.BODYWEIGHT), Case("pushup", "pushup", Equipment.BODYWEIGHT, "Hände erhöht"), Case("pushup", "pushup", Equipment.BODYWEIGHT, "Füße erhöht"), Case("pushup", "pushup_dumbbell", Equipment.BODYWEIGHT, "Auf Kurzhantel"),
+        Case("pushup", "pushup", Equipment.BODYWEIGHT), Case("pushup", "pushup_hands_up", Equipment.BODYWEIGHT, "Hände erhöht"), Case("pushup", "pushup_feet_up", Equipment.BODYWEIGHT, "Füße erhöht"), Case("pushup", "pushup_dumbbell", Equipment.BODYWEIGHT, "Auf Kurzhantel"),
         Case("pushdown", "pushdown", Equipment.CABLE),
     )
 
@@ -57,6 +58,13 @@ class GripMotionsTest {
                     for (q in pts) assertTrue(q.x in -1f..101f && q.y in -1f..76f, "${c.type} ${c.option} ${g.germanText}: $d")
                 }
             }
+        }
+    }
+
+    @Test fun declineBenchKeepsTheHeadBelowTheHip() {
+        for (c in cases.filter { it.type == "decline_bench" }) for (g in grips.filter { it.handle == null }) {
+            val p = MotionEngine.pose(spec(c, g), 0f)
+            assertTrue(p.head.y > p.hip.y + 5f, "${c.equipment} ${g.germanText}")
         }
     }
 

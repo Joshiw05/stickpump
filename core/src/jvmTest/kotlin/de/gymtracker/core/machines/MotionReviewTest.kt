@@ -87,9 +87,17 @@ class MotionReviewTest {
     /** Starre Hebel: Der Abstand vom Drehpunkt zum Griff bleibt über die ganze Bewegung gleich. */
     @Test fun leversKeepTheirLength() {
         for ((id, pivot) in mapOf("machine_bench_lying" to Pt(24f, 38f), "chest_press_dual" to Pt(47f, 64f)) +
-            listOf("incline_press", "hammer_incline_press", "incline_press_steep", "gym_incline_press").associateWith { id -> motion(id).shapes.single { it.kind == ShapeKind.LINK }.let { Pt(it.x1, it.y1) } }) {
+            listOf("incline_press", "hammer_incline_press", "gym_incline_press").associateWith { id -> motion(id).shapes.single { it.kind == ShapeKind.LINK }.let { Pt(it.x1, it.y1) } }) {
             val lengths = (0..10).map { i -> MotionEngine.pose(motion(id), i / 10f).hand.let { kotlin.math.hypot(it.x - pivot.x, it.y - pivot.y) } }
             assertTrue(lengths.max() - lengths.min() < 1f, "$id: $lengths")
+        }
+    }
+
+    /** Kein Teil wechselt während der Bewegung die Farbe, sonst flackert die Animation beim Anfahren. */
+    @Test fun machinePartsKeepTheirColour() {
+        for (spec in MotionLibrary.all.values.filter { it.rock != null }) {
+            val roles = (0..10).map { i -> MotionEngine.frame(spec, i / 10f).map { it.role }.filter { it == DrawRole.MACHINE || it == DrawRole.MACHINE_MOVING } }
+            assertEquals(1, roles.distinct().size, spec.id)
         }
     }
 

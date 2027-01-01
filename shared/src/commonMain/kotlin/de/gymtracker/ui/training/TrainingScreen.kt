@@ -226,7 +226,7 @@ fun TrainingScreen(
             text = {
                 Column {
                     next.weekDays.forEach { (id, name) ->
-                        val wd = next.weekdays[id]?.let { de.gymtracker.core.program.WeekdaySchedule.shortLabel(it) + " · " } ?: ""
+                        val wd = next.weekdays[id]?.let { de.gymtracker.core.program.WeekdaySchedule.shortLabels(it) + " · " } ?: ""
                         val mark = if (id == next.dayId) tr(" (vorgeschlagen)", " (suggested)") else ""
                         TextButton(onClick = { chooseDay = false; viewModel.startDay(id) { onOpenWorkout() } }, modifier = Modifier.fillMaxWidth()) { Text(wd + name + mark) }
                     }
@@ -257,7 +257,7 @@ private fun StartCard(
     AppCard(Modifier.fillMaxWidth()) {
         if (next != null) {
             val today = today(zone)
-            val wd = next.weekdays[next.dayId]
+            val wd = next.scheduledOn
             // Heute schon ein Plantraining beendet? Dann steht oben "erledigt" mit den Eckdaten.
             val done = history.firstOrNull { h ->
                 h.session.endedAt != null && h.session.programDayId in next.weekDays.map { it.first } &&

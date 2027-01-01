@@ -39,7 +39,7 @@ class PlansViewModel(
     /** Trainingstage der ersten Planwoche, für die Wochenleiste der Plankarte. */
     suspend fun trainingDays(programId: Long): Set<DayOfWeek> {
         val week = repo.getFull(programId)?.weeks?.minByOrNull { it.week.weekIndex } ?: return emptySet()
-        return WeekdaySchedule.assignNamed(week.days.sortedBy { it.day.dayIndex }.map { it.day.name }, weekdayStore.overrides(programId)).toSet()
+        return WeekdaySchedule.assignNamed(week.days.sortedBy { it.day.dayIndex }.map { it.day.name }, weekdayStore.overrides(programId)).flatten().toSet()
     }
 
     val showArchived = MutableStateFlow(false)
@@ -141,12 +141,13 @@ class ProgramBuilderViewModel(
 ) : ViewModel() {
     private val programId: Long = checkNotNull(savedState["id"])
 
-    /** Geplanter Wochentag je Tag-Position (eigene Zuordnung oder Standard). */
-    val weekdayOverrides: StateFlow<Map<Int, DayOfWeek>> = weekdayStore.version
+    /** Eigene Wochentage je Tag-Position. */
+    val weekdayOverrides: StateFlow<Map<Int, Set<DayOfWeek>>> = weekdayStore.version
         .map { weekdayStore.overrides(programId) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, weekdayStore.overrides(programId))
 
-    fun setWeekday(dayPosition: Int, day: DayOfWeek?) = weekdayStore.set(programId, dayPosition, day)
+    /** Leer = wieder Standard. */
+    fun setWeekdays(dayPosition: Int, days: Set<DayOfWeek>) = weekdayStore.set(programId, dayPosition, days)
 
     val program: StateFlow<ProgramFull?> = repo.observeFull(programId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -212,7 +213,16 @@ class ProgramBuilderViewModel(
         viewModelScope.launch { repo.moveDay(w.id, id, delta) }
     }
 
-    fun deleteDay(day: ProgramDayEntity) = viewModelScope.launch { repo.deleteDay(day.weekId, day.id) }
+    fun deleteDay(day: ProgramDayEntity) = viewModelScope.launch {
+        val before = repo.getFull(programId)?.weeks?.singleOrNull()?.days?.sortedBy { it.day.dayIndex }?.map { it.day }
+        repo.deleteDay(day.weekId, day.id)
+        // Eigene Wochentage hängen an der Position: Die übrigen Tage behalten ihre Wochentage.
+        // shortcut: nur bei Plänen mit einer Woche, denn die Zuordnung gilt für alle Wochen; ändern, wenn sie je Woche gespeichert wird.
+        val own = weekdayStore.overrides(programId)
+        if (before == null || own.isEmpty()) return@launch
+        val kept = WeekdaySchedule.assignNamed(before.map { it.name }, own).filterIndexed { i, _ -> before[i].id != day.id }
+        before.indices.forEach { setWeekdays(it, kept.getOrElse(it) { emptySet() }) }
+    }
 
     fun updateScheme(plannedExerciseId: Long, scheme: SetScheme, superset: Int?, notes: String) =
         viewModelScope.launch { repo.updateScheme(plannedExerciseId, scheme, superset, notes) }

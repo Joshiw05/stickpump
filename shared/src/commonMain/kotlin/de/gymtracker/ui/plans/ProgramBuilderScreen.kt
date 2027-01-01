@@ -1,5 +1,8 @@
 package de.gymtracker.ui.plans
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.selection.toggleable
 import de.gymtracker.ui.common.RevealArrow
 import de.gymtracker.ui.common.Reveal
 import de.gymtracker.ui.common.AppCard
@@ -253,7 +256,7 @@ fun ProgramBuilderScreen(
                         onRename = { renameDay = day.day },
                         onDuplicate = { viewModel.duplicateDay(day) },
                         onDelete = { deleteDay = day.day },
-                        weekday = de.gymtracker.core.program.WeekdaySchedule.longLabel(weekdays[pos]),
+                        weekday = de.gymtracker.core.program.WeekdaySchedule.label(weekdays[pos]),
                         onWeekday = { weekdayDayNames = days.map { it.day.name }; weekdayFor = pos to days.size },
                     )
                 }
@@ -364,21 +367,30 @@ fun ProgramBuilderScreen(
     }
     weekdayFor?.let { (pos, count) ->
         val current = de.gymtracker.core.program.WeekdaySchedule.assignNamed(List(count) { i -> weekdayDayNames.getOrElse(i) { "" } }, weekdayOverrides)[pos]
+        var chosen by remember(pos) { mutableStateOf(current) }
         AlertDialog(
             onDismissRequest = { weekdayFor = null },
-            title = { Text(tr("Wochentag festlegen", "Set weekday")) },
+            title = { Text(tr("Wochentage festlegen", "Set weekdays")) },
             text = {
-                Column {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
                     DayOfWeek.entries.forEach { d ->
-                        TextButton(
-                            onClick = { viewModel.setWeekday(pos, d); weekdayFor = null },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text(de.gymtracker.core.program.WeekdaySchedule.longLabel(d) + if (d == current) " ✓" else "") }
+                        Row(
+                            Modifier.fillMaxWidth().toggleable(value = d in chosen, role = Role.Checkbox, onValueChange = { chosen = if (it) chosen + d else chosen - d }).padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = d in chosen, onCheckedChange = null, modifier = Modifier.padding(end = 12.dp))
+                            Text(WeekdaySchedule.longLabel(d))
+                        }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { viewModel.setWeekday(pos, null); weekdayFor = null }) { Text(tr("Standard", "Default")) } },
-            dismissButton = { TextButton(onClick = { weekdayFor = null }) { Text(tr("Abbrechen", "Cancel")) } },
+            confirmButton = { TextButton(onClick = { viewModel.setWeekdays(pos, chosen); weekdayFor = null }, enabled = chosen.isNotEmpty()) { Text(tr("Übernehmen", "Apply")) } },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { viewModel.setWeekdays(pos, emptySet()); weekdayFor = null }) { Text(tr("Standard", "Default")) }
+                    TextButton(onClick = { weekdayFor = null }) { Text(tr("Abbrechen", "Cancel")) }
+                }
+            },
         )
     }
     renameDay?.let { d ->
@@ -471,7 +483,7 @@ private fun DayHeader(
                 IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Tagesmenü", "Day menu")) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text(tr("Umbenennen", "Rename")) }, onClick = { menu = false; onRename() })
-                    DropdownMenuItem(text = { Text(tr("Wochentag festlegen", "Set weekday")) }, onClick = { menu = false; onWeekday() })
+                    DropdownMenuItem(text = { Text(tr("Wochentage festlegen", "Set weekdays")) }, onClick = { menu = false; onWeekday() })
                     if (canMoveUp) DropdownMenuItem(text = { Text(tr("Nach oben", "Move up")) }, onClick = { menu = false; onMove(-1) })
                     if (canMoveDown) DropdownMenuItem(text = { Text(tr("Nach unten", "Move down")) }, onClick = { menu = false; onMove(1) })
                     DropdownMenuItem(text = { Text(tr("Duplizieren", "Duplicate")) }, onClick = { menu = false; onDuplicate() })

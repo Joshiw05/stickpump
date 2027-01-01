@@ -177,7 +177,7 @@ object BackupFormat {
             }
         }
         val weekdays = (p?.get(WeekdayStore.PREFS) as? JsonObject)?.let { o ->
-            val days = o.filterKeys(WEEKDAY_KEY::matches).mapValues { (it.value as? JsonPrimitive)?.content.orEmpty() }.filterValues { it in WEEKDAYS }
+            val days = o.filterKeys(WEEKDAY_KEY::matches).mapValues { (it.value as? JsonPrimitive)?.content.orEmpty() }.filterValues { v -> v.split(',').all { it in WEEKDAYS } }
             mapOf(WeekdayStore.PREFS to days)
         }.orEmpty()
         return Contents(m.stringOrNull("createdAt").orEmpty(), m.stringOrNull("appVersion").orEmpty(), prefs + weekdays)
