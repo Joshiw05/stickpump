@@ -1,5 +1,6 @@
 package de.gymtracker.ui.plans
 
+import de.gymtracker.ui.common.moveItem
 import androidx.compose.foundation.layout.offset
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.DayOfWeek
@@ -155,7 +156,7 @@ fun PlansScreen(
             }
             items(programs, key = { it.id }) { p ->
                 val days by produceState(emptySet<DayOfWeek>(), p) { value = viewModel.trainingDays(p.id) }
-                Box(Modifier.animateItem()) {
+                Box(moveItem()) {
                     ProgramCard(
                         program = p,
                         days = days,

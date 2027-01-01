@@ -30,6 +30,12 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.3.3", listOf(
+            tr("Übungsauswahl: Geräte stehen nur noch bei der Ausführung, zu der sie gehören, und ab vier Geräten nach Hersteller gruppiert und eingeklappt. Statt „Allgemein“ heißt die Ausführung dort „Gerät“.", "Exercise picker: machines are only listed under the variation they belong to, and from four machines on they are grouped by manufacturer and collapsed. That variation is now called “Machine” instead of “General”."),
+            tr("„Einarmig“, „Beidarmig“, „Abwechselnd“ und „Einbeinig“ sind jetzt Optionen unter der Ausführung, keine eigenen Einträge mehr. Dein Verlauf bleibt erhalten.", "“Single-arm”, “Both-arm”, “Alternating” and “Single-leg” are now options below the variation instead of separate entries. Your history is kept."),
+            tr("Der Kabelzug hat jetzt bei mehr Übungen eigene Optionen: einarmig, Griffhaltung oder Griff wie Seil, gerade Stange und SZ-Stange.", "The cable variation now has its own options for more exercises: single-arm, hand position or handle such as rope, straight bar and EZ bar."),
+            tr("Sieben Animationen überarbeitet: Haken, Auswahl, Bildschirm- und Kachelwechsel, Listen, rollende Zahlen und der Start der Ernährung sind schneller fertig.", "Reworked seven animations: check mark, selection, screen and tile transitions, lists, rolling numbers and the start of nutrition now finish sooner."),
+        )),
         ReleaseNote("6.3.2", listOf(
             tr("Muskelzuordnung aller Übungen durchgesehen und bei 284 angepasst. Trapez und Unterarme zählen jetzt bei Rudern, Klimmzügen und Latziehen mit, das Trapez auch bei Face Pulls, Seitheben und Schulterdrücken, die Unterarme bei allen Curls.", "Reviewed the muscles of all exercises and adjusted 284. Traps and forearms now count for rows, pull-ups and pulldowns, traps also for face pulls, lateral raises and shoulder presses, forearms for all curls."),
             tr("Die Übersichten für Sätze und Erholung rechnen damit auch für bereits eingetragene Trainings neu. Übungen, deren Muskeln du selbst geändert hast, bleiben unverändert.", "The set and recovery overviews are recalculated accordingly, including workouts you already logged. Exercises whose muscles you changed yourself stay as they are."),

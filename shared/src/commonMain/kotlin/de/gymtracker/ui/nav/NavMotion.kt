@@ -36,11 +36,11 @@ internal object NavMotion {
         slideOutHorizontally(StickMotion.ease(OUT * 2)) { w -> -side * w / 10 } + fadeOut(StickMotion.ease(OUT))
 
     private fun axis(forward: Boolean): EnterTransition =
-        slideInHorizontally(StickMotion.ease(StickMotion.SCREEN_IN_MS)) { w -> (if (forward) 1 else -1) * w / 10 } +
+        slideInHorizontally(StickMotion.ease(StickMotion.SCREEN_IN_MS)) { w -> (if (forward) 1 else -1) * w * 7 / 100 } +
             fadeIn(StickMotion.ease(StickMotion.SCREEN_IN_MS))
 
     private fun axisOut(forward: Boolean): ExitTransition =
-        slideOutHorizontally(StickMotion.ease(StickMotion.SCREEN_OUT_MS)) { w -> (if (forward) -1 else 1) * w / 10 } +
+        slideOutHorizontally(StickMotion.ease(StickMotion.SCREEN_OUT_MS)) { w -> (if (forward) -1 else 1) * w * 4 / 100 } +
             fadeOut(StickMotion.ease(StickMotion.SCREEN_OUT_MS))
 
     /** Dashboard-Kachel <-> Ziel-Screen: die Bewegung kommt vom Kachel-Zoom, die Screens blenden nur über. */

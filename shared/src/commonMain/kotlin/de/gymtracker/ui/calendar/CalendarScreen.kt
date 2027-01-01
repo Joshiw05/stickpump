@@ -1,5 +1,6 @@
 package de.gymtracker.ui.calendar
 
+import de.gymtracker.ui.common.moveItem
 import de.gymtracker.core.i18n.workingSetsText
 import de.gymtracker.core.i18n.workoutsText
 import de.gymtracker.ui.common.nestedShape
@@ -156,7 +157,7 @@ fun CalendarScreen(
             }
             if (items.isNotEmpty()) {
                 items(items, key = { it.session.id }) { h ->
-Box(Modifier.animateItem()) { SessionCard(h, onClick = { onOpenSession(h.session.id) }) }
+Box(moveItem()) { SessionCard(h, onClick = { onOpenSession(h.session.id) }) }
 }
             }
         }

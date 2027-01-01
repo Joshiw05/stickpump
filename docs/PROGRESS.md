@@ -1361,3 +1361,8 @@ Offen:
 - Übungsdatenbank 671 auf 668: `Leg-Over_Floor_Press`, `Push_Up_to_Side_Plank` und `Incline_Push-Up_Reverse_Grip` entfernt, erhöhte Liegestütze haben nur noch die Griffweite.
 - `WeekdayStore` speichert je Tag mehrere Wochentage (mit Komma, alte Werte bleiben lesbar). Hat ein Tag mehr als einen, wählt `WeekdaySchedule.nextSlot` nach Kalender, und die Planwoche wechselt mit der Kalenderwoche; sonst gilt die bisherige Logik. Die Zuordnung gilt weiter für alle Wochen eines Plans.
 - `lastOrderOfDay` zählt gleichnamige Tage desselben Plans als denselben Tag.
+
+## 6.3.3 (2027-01-01)
+- `ExercisesViewModel.optionRows` baut die Zeilen des Auswahlblatts: Übungen, die sich nur in Armen oder Beinen unterscheiden, teilen sich eine Zeile (Auswahl als Chips), Geräte hängen über `ExercisePlace.generic` an ihrer Ausführung. Die gespeicherten Übungen und der Verlauf bleiben unverändert.
+- Noch fehlende Varianten (einarmig, abwechselnd, einbeinig) werden erst bei „Übernehmen“ angelegt. Für einzelne Herstellergeräte gibt es diese Auswahl noch nicht.
+- Animationen nach Vorschau abgenommen und angepasst (Werte in `StickMotion`). Listen nutzen `moveItem()` statt `animateItem()`, rollende Ziffern beginnen von rechts nach links um 30 ms versetzt.

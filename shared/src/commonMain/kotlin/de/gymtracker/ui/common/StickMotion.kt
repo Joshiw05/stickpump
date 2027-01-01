@@ -9,6 +9,7 @@ import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -23,6 +24,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
@@ -83,11 +85,22 @@ object StickMotion {
     const val REVEAL_OUT_MS = 150
 
     /** Bildschirmwechsel. */
-    const val SCREEN_IN_MS = 280
-    const val SCREEN_OUT_MS = 195
+    const val SCREEN_IN_MS = 210
+    const val SCREEN_OUT_MS = 110
 
-    /** Rollende Zahlen ([RollingNumber]). Bewusst länger als alles andere. */
-    const val ROLL_MS = 700
+    /** Welle zwischen Training und Ernährung. */
+    const val PART_MS = 280
+
+    /** Rollende Zahlen ([RollingNumber]): Dauer je Ziffer, und um so viel beginnt jede Ziffer später als ihre rechte Nachbarin. */
+    const val ROLL_MS = 380
+    const val ROLL_STAGGER_MS = 30
+
+    /** Einträge einer Liste: Nachrücken und Ein- oder Ausblenden. */
+    const val ITEM_MOVE_MS = 200
+    const val ITEM_FADE_MS = 120
+
+    /** Inhalt erscheint, sobald er geladen ist. */
+    const val READY_MS = 150
 
     /** Dauer mit dem Standard-Verlauf, ohne Bewegung bei [reduced]. */
     fun <T> ease(ms: Int, delayMs: Int = 0): FiniteAnimationSpec<T> = if (reduced) snap() else tween(ms, delayMs, EaseOut)
@@ -158,7 +171,7 @@ fun StickSwitch(
     }
 }
 
-/** Kurzer Bounce (0,88 auf 1) bei jedem Wechsel von [selected]. Nicht beim ersten Zeichnen. */
+/** Kurzer Bounce (0,95 auf 1, ohne Sprung) bei jedem Wechsel von [selected]. Nicht beim ersten Zeichnen. */
 @Composable
 fun Modifier.selectBounce(selected: Boolean): Modifier {
     val scale = remember { Animatable(1f) }
@@ -169,11 +182,18 @@ fun Modifier.selectBounce(selected: Boolean): Modifier {
             return@LaunchedEffect
         }
         if (StickMotion.reduced) return@LaunchedEffect
-        scale.snapTo(0.88f)
-        scale.animateTo(1f, StickMotion.toggleSpring())
+        scale.animateTo(0.95f, tween(30, easing = LinearEasing))
+        scale.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 2200f))
     }
     return graphicsLayer { scaleX = scale.value; scaleY = scale.value }
 }
+
+/** Eintrag einer Liste: rückt nach, wenn andere kommen oder gehen, und blendet selbst kurz ein und aus. */
+fun LazyItemScope.moveItem(): Modifier = Modifier.animateItem(
+    fadeInSpec = StickMotion.ease(StickMotion.ITEM_FADE_MS),
+    placementSpec = StickMotion.ease(StickMotion.ITEM_MOVE_MS),
+    fadeOutSpec = StickMotion.ease(StickMotion.ITEM_FADE_MS),
+)
 
 /** Druck-Feedback: Skalierung auf [StickMotion.PRESSED_SCALE]. Auch ein kurzer Tipp erreicht sie, bevor es zurückgeht. */
 @Composable
@@ -216,8 +236,8 @@ fun Modifier.zoomContainer(key: String): Modifier {
         this@zoomContainer.sharedBounds(
             sharedContentState = rememberSharedContentState(key = key),
             animatedVisibilityScope = visibility,
-            enter = fadeIn(StickMotion.ease(180, delayMs = 60)),
-            exit = fadeOut(StickMotion.ease(110)),
+            enter = fadeIn(StickMotion.ease(130, delayMs = 30)),
+            exit = fadeOut(StickMotion.ease(80)),
             boundsTransform = ZoomBounds,
             resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillWidth, Alignment.TopCenter),
             clipInOverlayDuringTransition = clip,
@@ -228,7 +248,7 @@ fun Modifier.zoomContainer(key: String): Modifier {
 @OptIn(ExperimentalSharedTransitionApi::class)
 private val ZoomBounds = BoundsTransform { _, _ ->
     // Fast kritisch gedämpft: weiches Ankommen ohne Überschwingen über den Bildschirmrand hinaus.
-    if (StickMotion.reduced) snap() else spring<Rect>(dampingRatio = 0.9f, stiffness = 380f, visibilityThreshold = Rect.VisibilityThreshold)
+    if (StickMotion.reduced) snap() else spring<Rect>(dampingRatio = 0.9f, stiffness = 620f, visibilityThreshold = Rect.VisibilityThreshold)
 }
 
 /** Rundung schrumpft mit wachsender Breite von der Kachelrundung (24 dp) auf 0 im Vollbild. */

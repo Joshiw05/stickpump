@@ -190,7 +190,7 @@ object ExerciseTypes {
 
     /** Eigene Varianten aus der englischen App tragen englische Zusätze; verglichen wird immer der deutsche Wert. */
     private val CANONICAL = mapOf(
-        "barbell" to "Langhantel", "dumbbell" to "Kurzhantel", "ez bar" to "SZ-Stange", "kettlebell" to "Kettlebell", "single-arm" to "Einarmig",
+        "barbell" to "Langhantel", "dumbbell" to "Kurzhantel", "ez bar" to "SZ-Stange", "kettlebell" to "Kettlebell", "cable" to "Kabelzug", "single-arm" to "Einarmig",
         "both arms" to "Beidarmig", "alternating" to "Abwechselnd", "single-leg" to "Einbeinig",
     )
 
@@ -208,7 +208,7 @@ object ExerciseTypes {
     private val NOT_OFFERED = setOf(
         // Beim Crossover hält jede Hand ihren eigenen Griff.
         "cable_cross" to "Gerade Stange", "cable_cross" to "SZ-Stange", "cable_cross" to "Seil", "cable_cross" to "V-Griff", "cable_cross" to "Einzelgriff",
-        "chest_press" to "Liegend", "chest_press" to "Einarmig", "incline_flyes" to "Abwechselnd", "floor_press" to "SZ-Stange",
+        "chest_press" to "Liegend", "incline_flyes" to "Abwechselnd", "floor_press" to "SZ-Stange",
         // Immer ein Bein, und die Stange ist am Gerät bzw. im Landmine-Halter eine Langhantel.
         "machine:multi_hip" to "Einbeinig", "hip_adduction" to "Einbeinig", "rollout" to "SZ-Stange", "free:landmine180er" to "SZ-Stange", "free:rumpfdrehung" to "Kurzhantel",
         // Schon einarmig bzw. abwechselnd, oder beide Hände halten ein Gewicht.
@@ -329,11 +329,22 @@ object ExerciseTypes {
     private val W = GripWidth.entries.toList()
     private val PULL = listOf(GripHold.OVER, GripHold.UNDER, GripHold.NEUTRAL)
 
+    private val CABLE_HANDLES = mapOf(
+        "upright_row" to listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR, GripHandle.ROPE),
+        "front_raise" to listOf(GripHandle.STRAIGHT_BAR, GripHandle.ROPE, GripHandle.SINGLE),
+        "reverse_curl" to listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR),
+        "preacher_curl" to listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR, GripHandle.ROPE),
+        "shrug" to listOf(GripHandle.STRAIGHT_BAR, GripHandle.SINGLE),
+        "cable_crunch" to listOf(GripHandle.ROPE, GripHandle.STRAIGHT_BAR),
+    )
+
     /** Sinnvolle Griffe: nur wo die Hände einen wählbaren Griff haben. */
     private fun axesFor(type: String, e: Equipment, pattern: String?, cableStation: Boolean, option: String): GripAxes {
         val barbell = e == Equipment.BARBELL || e == Equipment.SMITH_MACHINE
         val single = "Einarmig" in option
         val h = GripHandle.entries
+        // Kabelzug bei Übungen, die es auch mit Hantel oder Maschine gibt: eigene Griffe zum Einhängen.
+        if (e == Equipment.CABLE && !single) CABLE_HANDLES[type]?.let { return GripAxes(handles = it) }
         return when (type) {
             "lat_pulldown" -> when {
                 e == Equipment.CABLE && single -> GripAxes(holds = PULL)
@@ -349,6 +360,7 @@ object ExerciseTypes {
                 e == Equipment.DUMBBELL -> GripAxes(holds = listOf(GripHold.OVER, GripHold.NEUTRAL))
                 else -> GripAxes.NONE
             }
+            "chest_press", "incline_press", "shoulder_press" -> if (e == Equipment.CABLE) GripAxes(holds = listOf(GripHold.OVER, GripHold.NEUTRAL)) else GripAxes.NONE
             "overhead_press", "decline_flyes" -> if (e == Equipment.DUMBBELL) GripAxes(holds = listOf(GripHold.OVER, GripHold.NEUTRAL)) else GripAxes.NONE
             "curl" -> if (barbell || e == Equipment.EZ_BAR) GripAxes(W) else GripAxes.NONE
             "cable_curl" -> if (option.isEmpty()) GripAxes(handles = listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR, GripHandle.ROPE, GripHandle.SINGLE)) else GripAxes.NONE
