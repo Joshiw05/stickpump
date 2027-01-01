@@ -39,7 +39,6 @@ object MuscleTable {
           machine:gym80-sygnum-3014-chest-crossover-machine
         CHEST|FRONT_DELTS,TRICEPS
           Alternating_Floor_Press
-          Bench_Press_-_Powerlifting
           Bench_Press_with_Chains
           Dips_-_Chest_Version
           Dumbbell_Floor_Press
@@ -52,7 +51,6 @@ object MuscleTable {
           One-Arm_Kettlebell_Floor_Press
           One_Arm_Floor_Press
           Push-Up_Wide
-          Reverse_Band_Bench_Press
         CHEST|FRONT_DELTS,TRICEPS,ABS
           Push_Up_to_Side_Plank
         LATS|CHEST

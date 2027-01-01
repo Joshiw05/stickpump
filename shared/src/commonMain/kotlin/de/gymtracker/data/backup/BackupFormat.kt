@@ -8,11 +8,14 @@ import de.gymtracker.data.db.GymDatabase
 import de.gymtracker.data.intOrNull
 import de.gymtracker.data.parseJson
 import de.gymtracker.data.settings.SettingsStore
+import de.gymtracker.data.settings.WeekdayStore
 import de.gymtracker.data.stats.ProfileStore
 import de.gymtracker.data.stringOrNull
 import de.gymtracker.data.toPrettyString
+import kotlinx.datetime.DayOfWeek
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.intOrNull
@@ -64,7 +67,7 @@ object BackupFormat {
     /** Tabellen mit der Version, in der sie hinzukamen. In älteren Sicherungen dürfen sie fehlen. */
     private val TABLE_ADDED_IN = mapOf("body_metric" to 2, "food_entry" to 6, "custom_food" to 6, "calorie_target" to 6, "session_vitals" to 7, "meal_template" to 10, "meal_template_item" to 10, "trash" to 11)
 
-    private enum class PrefType { STRING, INT, FLOAT }
+    private enum class PrefType { STRING, INT, FLOAT, BOOL }
 
     private val PREF_SCHEMA: Map<String, Map<String, PrefType>> = mapOf(
         SettingsStore.PREFS to mapOf(
@@ -74,6 +77,10 @@ object BackupFormat {
             "secondaryWeight" to PrefType.FLOAT,
             "landmarks" to PrefType.STRING,
             "startArea" to PrefType.STRING,
+            "language" to PrefType.STRING,
+            "showRir" to PrefType.BOOL,
+            "showRestTimes" to PrefType.BOOL,
+            "autoUpdateCheck" to PrefType.BOOL,
         ),
         ProfileStore.PREFS to mapOf(
             "bodyWeightKg" to PrefType.FLOAT,
@@ -89,6 +96,13 @@ object BackupFormat {
             BodyAnalysisStore.KEY_TOLERANCE to PrefType.FLOAT,
         ),
     )
+
+    /** Fehlen in Sicherungen bis 6.2.2. Ohne Wert in der Sicherung bleibt deshalb die Einstellung des Geräts. */
+    private val KEEP_IF_MISSING = setOf("language", "showRir", "showRestTimes", "autoUpdateCheck")
+
+    /** Wochentage der Plantage: ein Schlüssel je Plan und Tag, siehe [WeekdayStore]. */
+    private val WEEKDAY_KEY = Regex("p\\d{1,18}_d\\d{1,3}")
+    private val WEEKDAYS = DayOfWeek.entries.map { it.name }.toSet()
 
     fun manifest(appVersion: String, identityHash: String?, createdAt: String): String = buildJsonObject {
         put("format", FORMAT)
@@ -108,9 +122,14 @@ object BackupFormat {
                         PrefType.STRING -> put(key, prefs.getString(key, null))
                         PrefType.INT -> put(key, prefs.getInt(key, 0))
                         PrefType.FLOAT -> put(key, prefs.getFloat(key, 0f))
+                        PrefType.BOOL -> put(key, prefs.getBoolean(key, false))
                     }
                 }
             }
+        }
+        val weekdays = open(WeekdayStore.PREFS)
+        putJsonObject(WeekdayStore.PREFS) {
+            weekdays.keys.filter(WEEKDAY_KEY::matches).forEach { put(it, weekdays.getString(it, null)) }
         }
     }.toPrettyString()
 
@@ -152,11 +171,16 @@ object BackupFormat {
                         PrefType.STRING -> v.content.takeIf { v.isString && it.length <= MAX_PREF_STRING }
                         PrefType.INT -> if (v.isString) null else v.intOrNull
                         PrefType.FLOAT -> if (v.isString) null else v.floatOrNull?.takeIf { it.isFinite() }
+                        PrefType.BOOL -> if (v.isString) null else v.booleanOrNull
                     }?.let { put(key, it) }
                 }
             }
         }
-        return Contents(m.stringOrNull("createdAt").orEmpty(), m.stringOrNull("appVersion").orEmpty(), prefs)
+        val weekdays = (p?.get(WeekdayStore.PREFS) as? JsonObject)?.let { o ->
+            val days = o.filterKeys(WEEKDAY_KEY::matches).mapValues { (it.value as? JsonPrimitive)?.content.orEmpty() }.filterValues { it in WEEKDAYS }
+            mapOf(WeekdayStore.PREFS to days)
+        }.orEmpty()
+        return Contents(m.stringOrNull("createdAt").orEmpty(), m.stringOrNull("appVersion").orEmpty(), prefs + weekdays)
     }
 
     private fun json(text: String, name: String): JsonObject = try {
@@ -165,16 +189,17 @@ object BackupFormat {
         throw BackupException(tr("$name in der Sicherung ist ungültig.", "$name in the backup is invalid."), e)
     }
 
-    /** Ersetzt die gesicherten Einstellungen vollständig. */
-    fun writePreferences(values: Map<String, Map<String, Any>>, open: (name: String) -> KeyValueStore) = PREF_SCHEMA.keys.forEach { file ->
+    /** Ersetzt die gesicherten Einstellungen. Was ältere Sicherungen noch nicht enthalten, bleibt wie auf dem Gerät. */
+    fun writePreferences(values: Map<String, Map<String, Any>>, open: (name: String) -> KeyValueStore) = (PREF_SCHEMA.keys + values.keys).forEach { file ->
         val prefs = open(file)
         prefs.edit {
-            prefs.keys.forEach { remove(it) }
+            prefs.keys.filterNot { file == SettingsStore.PREFS && it in KEEP_IF_MISSING }.forEach { remove(it) }
             values[file].orEmpty().forEach { (k, v) ->
                 when (v) {
                     is String -> putString(k, v)
                     is Int -> putInt(k, v)
                     is Float -> putFloat(k, v)
+                    is Boolean -> putBoolean(k, v)
                 }
             }
         }

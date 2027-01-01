@@ -37,6 +37,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class ProgressViewModelTest {
+    private val viewModels = de.gymtracker.ui.OpenViewModels()
     private val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
     private lateinit var db: GymDatabase
     private lateinit var workouts: WorkoutRepository
@@ -52,6 +53,7 @@ class ProgressViewModelTest {
 
     @After
     fun tearDown() {
+        viewModels.close()
         db.close()
         Dispatchers.resetMain()
     }
@@ -72,7 +74,7 @@ class ProgressViewModelTest {
             workouts.saveEditedSet(db.sessionDao().setsOf(se).single().copy(weightKg = 100.0, reps = 5), now.minus(daysAgo.days))
         }
 
-        vm = ProgressViewModel(StatsRepository(db, ProfileStore(ctx), SettingsStore(ctx), ctx), workouts)
+        vm = ProgressViewModel(StatsRepository(db, ProfileStore(ctx), SettingsStore(ctx), ctx), workouts).also(viewModels::add)
         vm.refresh()
         real { while (!vm.loaded.value) delay(10) }
 

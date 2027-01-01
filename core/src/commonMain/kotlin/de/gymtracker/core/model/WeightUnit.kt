@@ -34,6 +34,11 @@ enum class WeightUnit(val symbol: String) {
     /** Wie [format], aber für Anzeigetexte mit Dezimalkomma ("82,14"). Eingabefelder behalten [format]. */
     fun display(kg: Double): String = format(kg).localDecimal()
 
+    /** Rechnet die kg-Angaben in einem fertigen Text um, z. B. in Begründungen aus `:core` ("82,5 kg" wird "182 lb"). */
+    fun inText(text: String): String =
+        if (this == KG) text
+        else KG_IN_TEXT.replace(text) { m -> display(m.groupValues[1].replace(',', '.').toDouble()) + " " + symbol }
+
     /** Eingabe in dieser Einheit nach kg. Null bei leerer oder ungültiger Eingabe. */
     fun parse(text: String): Double? = NumberInput.parseWeight(text)?.let { toKg(it) }
 
@@ -45,6 +50,7 @@ enum class WeightUnit(val symbol: String) {
 
     companion object {
         const val LB_PER_KG = 2.2046226218
+        private val KG_IN_TEXT = Regex("""(\d+(?:[.,]\d+)?) kg\b""")
 
         /** Rundet auf das nächste Vielfaches von [step] (z. B. 2.5), mindestens 0. */
         fun roundToStep(value: Double, step: Double): Double {

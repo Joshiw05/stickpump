@@ -42,6 +42,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
 class MealPhotoViewModelTest {
+    private val viewModels = de.gymtracker.ui.OpenViewModels()
     private class FakeReader : MealPhotoReader {
         var answer: suspend () -> String = { "Sauerbraten | 250\nRotkohl | 150\nKlöße | 200\nBraune Soße | 100" }
         var released = false
@@ -65,7 +66,7 @@ class MealPhotoViewModelTest {
     private lateinit var diary: NutritionRepository
 
     private fun asset(name: String) = ctx.assets.open(name).bufferedReader().readText()
-    private fun model() = MealPhotoViewModel(SavedStateHandle(mapOf("day" to day.toEpochDays())), reader, store, foods, diary, ::asset)
+    private fun model() = MealPhotoViewModel(SavedStateHandle(mapOf("day" to day.toEpochDays())), reader, store, foods, diary, ::asset).also(viewModels::add)
 
     @Before
     fun setUp() {
@@ -80,6 +81,7 @@ class MealPhotoViewModelTest {
     fun tearDown() {
         Dispatchers.resetMain()
         foodDb.close()
+        viewModels.close()
         db.close()
     }
 

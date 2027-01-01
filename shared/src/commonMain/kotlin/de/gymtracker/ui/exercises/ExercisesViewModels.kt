@@ -199,7 +199,7 @@ class ExercisesViewModel(
         }
         // Bewegungen, die es nur als Herstellergerät gibt, bekommen eine allgemeine Ausführung.
         placed.filter { it.second.brand != null }.groupBy { it.second.generic }.forEach { (label, devices) ->
-            if (result.any { !it.isDevice && it.label == label }) return@forEach
+            if (result.any { !it.isDevice && it.label == label } || !ExerciseTypes.isOffered(devices.first().second.typeKey, label)) return@forEach
             val title = ExerciseTypes.optionTitle(label, label)
             val option = MovementOption(if (label.isEmpty()) typeName else "$typeName ($title)", null, devices.map { it.second.brand!! to it.first })
             result += ExerciseOption("new:$label", label, title, false, GripAxes.NONE, emptyList(), option)
@@ -254,7 +254,10 @@ class ExercisesViewModel(
             }
             if (legs && (Equipment.CABLE in equipment || Equipment.MACHINE in equipment)) add("Einbeinig")
         }
-        return options.filter { o -> group.options.none { o in it.label } }
+        val existing = implements.filterValues { it in equipment }.keys
+        return options.filter { o ->
+            group.options.none { o in it.label } && ExerciseTypes.isOffered(group.key, o, existing) && !(legs && o == "SZ-Stange")
+        }
     }
 
     /** Legt den Übungstyp mit einer weiteren Ausführung als eigene Übung an und meldet die ID. */

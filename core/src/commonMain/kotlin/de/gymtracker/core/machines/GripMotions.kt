@@ -23,7 +23,7 @@ object GripMotions {
             "lat_pulldown" -> pulldown(spec, dx, single)
             "pullup" -> pullup(spec, dx, assisted = spec.id == "assist_dip_chin", bar = if (grip.handle == GripHandle.V_BAR) BAR_Y - 5f else BAR_Y)
             "cable_row" -> cableRow(spec, dx, single)
-            "bench", "decline_bench" -> bench(spec, dx, equipment)
+            "bench", "decline_bench" -> bench(spec, if ("Enger Griff" in option && grip.width == null) (if (grip.hold == GripHold.NEUTRAL) -4.5f else -2.5f) else dx, equipment)
             "incline_bench" -> incline(spec, dx, equipment)
             "overhead_press" -> overhead(spec, seated = "Sitzend" in option)
             "curl" -> curl(spec, dx)
@@ -111,7 +111,17 @@ object GripMotions {
 
     private val BENCH = listOf(pad(41f, 50.5f, 59f, 50.5f), line(43f, 52f, 43f, FLOOR_Y, 1.8f), line(57f, 52f, 57f, FLOOR_Y, 1.8f))
     /** Führungsschienen der Multipresse. */
-    private val RAILS = listOf(line(16f, 6f, 16f, FLOOR_Y), line(84f, 6f, 84f, FLOOR_Y))
+    private const val RAIL = 21f
+    private val RAILS = listOf(line(50f - RAIL, 4f, 50f - RAIL, FLOOR_Y), line(50f + RAIL, 4f, 50f + RAIL, FLOOR_Y), line(50f - RAIL, 4f, 50f + RAIL, 4f))
+
+    /** Ketten an beiden Enden der Stange. */
+    private val CHAINS = listOf(
+        MotionShape(ShapeKind.LINK, 78f, FLOOR_Y - 0.8f, 78f, 0f, Follow.HAND_Y, 1.7f, mirror = true, chain = true),
+        MotionShape(ShapeKind.DOT, 78f, FLOOR_Y - 1.2f, width = 1.7f, mirror = true), MotionShape(ShapeKind.DOT, 80.5f, FLOOR_Y - 0.9f, width = 1.3f, mirror = true),
+    )
+
+    /** Obere Handposition: An der Stange bleibt die Griffweite gleich, Kurzhanteln kommen oben zusammen. */
+    private fun top(dx: Float, e: Equipment) = if (e == Equipment.DUMBBELL || e == Equipment.KETTLEBELL) Pt(minOf(dx, 7f), -20f) else Pt(dx, -19.5f)
 
     private fun propFor(spec: MotionSpec, e: Equipment) = when (e) {
         Equipment.DUMBBELL -> Prop.DUMBBELL
@@ -122,20 +132,21 @@ object GripMotions {
 
     /** Vom Fußende gesehen, wie die Fliegenden auf der Bank. */
     private fun bench(spec: MotionSpec, dx: Float, e: Equipment) =
-        spec.front(Pt(50f, 46f), Pt(dx, -5f), Pt(minOf(dx, 7f), -20f), Bend.OUT, Bend.OUT).let {
+        spec.front(Pt(50f, 46f), Pt(dx, -5f), top(dx, e), Bend.OUT, Bend.OUT).let {
             // Eng gegriffen bleiben die Ellbogen unten am Körper.
             if (dx < 0f) it.copy(handA = Pt(dx, -4f), elbowA = Pt(2.5f, 5f)) else it
         }.copy(
             lying = true, kneeA = Pt(9f, -3f), footA = Pt(13f, 19f), footB = Pt(13f, 19f), stackX = null,
-            shapes = BENCH + if (e == Equipment.SMITH_MACHINE) RAILS else emptyList(), prop = propFor(spec, e),
+            shapes = BENCH + (if (e == Equipment.SMITH_MACHINE) RAILS else emptyList()) + if (spec.id == "bench_chains") CHAINS else emptyList(),
+            prop = propFor(spec, e), railX = RAIL.takeIf { e == Equipment.SMITH_MACHINE },
         )
 
     /** Von vorn: die Schräglage verkürzt den Rumpf. */
     private fun incline(spec: MotionSpec, dx: Float, e: Equipment) =
-        spec.front(Pt(50f, 53f), Pt(dx, 0f), Pt(minOf(dx, 7f), -20f), Bend.DOWN, Bend.OUT).copy(
+        spec.front(Pt(50f, 53f), Pt(dx, 0f), top(dx, e), Bend.DOWN, Bend.OUT).copy(
             rock = Rock(Pt(50f, 53f), 38f, 38f), kneeA = Pt(5f, 4f), footA = Pt(6f, 14f), footB = Pt(6f, 14f), stackX = null,
             shapes = listOf(pad(44f, 32f, 56f, 32f), pad(44f, 40f, 56f, 40f), pad(42f, 56.5f, 58f, 56.5f), line(50f, 58f, 50f, FLOOR_Y)) + if (e == Equipment.SMITH_MACHINE) RAILS else emptyList(),
-            prop = propFor(spec, e),
+            prop = propFor(spec, e), railX = RAIL.takeIf { e == Equipment.SMITH_MACHINE },
         )
 
     private fun overhead(spec: MotionSpec, seated: Boolean): MotionSpec {

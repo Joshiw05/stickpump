@@ -149,7 +149,7 @@ fun WeekTiles(days: List<Boolean?>, on: Color, off: Color, modifier: Modifier = 
     }
 }
 
-private val WEEKDAYS: List<String> get() = kotlinx.datetime.DayOfWeek.entries.map { de.gymtracker.core.program.WeekdaySchedule.shortLabel(it) }
+private val WEEKDAYS: List<String> get() = kotlinx.datetime.DayOfWeek.entries.map { de.gymtracker.core.program.WeekdaySchedule.shortLabel(it).take(2) }
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
@@ -186,10 +186,12 @@ fun OverviewTiles(
                 modifier = Modifier.weight(1f), onClick = onOpenCalendar, zoomKey = ZOOM_TRAININGS,
             ) { WeekTiles(habitDays, colors.coral, colors.tileOff, tile = 9.dp) }
             val body = tr("Körper", "Body")
-            val unit = weightUnit + (bodyFatPercent?.let { tr(" · ${it.roundToInt()} % Fett", " · ${it.roundToInt()}% fat") } ?: "")
+            // In der Kachel ohne "Fett", sonst bricht die Zeile um; vorgelesen wird der volle Text.
+            val spoken = weightUnit + (bodyFatPercent?.let { tr(" · ${it.roundToInt()} % Fett", " · ${it.roundToInt()}% fat") } ?: "")
             InsightCard(
-                title = body, subtitle = tr("Trend", "Trend"), value = bodyWeightText, unit = unit,
-                description = "$body: $bodyWeightText $unit",
+                title = body, subtitle = tr("Trend", "Trend"), value = bodyWeightText,
+                unit = weightUnit + (bodyFatPercent?.let { tr(" · ${it.roundToInt()} %", " · ${it.roundToInt()}%") } ?: ""),
+                description = "$body: $bodyWeightText $spoken",
                 modifier = Modifier.weight(1f), onClick = onOpenBody, zoomKey = ZOOM_WEIGHT,
             ) { MiniLine(weightTrend, colors.violet) }
         }

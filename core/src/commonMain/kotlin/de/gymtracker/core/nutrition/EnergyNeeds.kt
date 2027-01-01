@@ -46,7 +46,7 @@ data class EnergyProfile(
 enum class TargetLimit(val text: String) {
     UNDERWEIGHT(tr("Dein BMI liegt unter 18,5. Ich plane deshalb kein Defizit, sondern Halten.", "Your BMI is below 18.5. So I do not plan a deficit but maintenance.")),
     MINOR(tr("Unter 18 plane ich kein Kaloriendefizit, sondern Halten.", "Under 18 I do not plan a calorie deficit but maintenance.")),
-    MAX_DEFICIT(tr("Das Defizit ist auf 25 % deines Bedarfs begrenzt.", "The deficit is limited to 25 % of your need.")),
+    MAX_DEFICIT(tr("Das Defizit ist auf 25 % deines Bedarfs begrenzt.", "The deficit is limited to 25% of your need.")),
     MIN_KCAL(tr("Das Ziel liegt an der Untergrenze, weniger empfehle ich nicht.", "The target is at the lower limit, I do not recommend less.")),
 }
 

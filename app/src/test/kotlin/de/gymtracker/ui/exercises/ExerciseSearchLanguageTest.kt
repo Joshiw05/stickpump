@@ -31,6 +31,7 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class ExerciseSearchLanguageTest {
+    private val viewModels = de.gymtracker.ui.OpenViewModels()
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val before = AppLocale.language
 
@@ -51,7 +52,7 @@ class ExerciseSearchLanguageTest {
         AppLocale.language = language
         val db = Room.inMemoryDatabaseBuilder(context, GymDatabase::class.java).allowMainThreadQueries().build()
         ExerciseSeeder(context, db, MachineCatalog(context)).seed()
-        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), GymRepository(db), MachineCatalog(context))
+        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), GymRepository(db), MachineCatalog(context)).also(viewModels::add)
         val gym80 = db.exerciseDao().search("", emptyList()).first().single { it.exercise.externalId?.contains("3025-butterfly-reverse") == true }.exercise.id
 
         for (query in listOf("reverse butterfly", "butterfly reverse", "reverse pec fly", "reverse butt")) {
@@ -72,6 +73,7 @@ class ExerciseSearchLanguageTest {
         vm.query.value = ""
         val all = vm.groups.first { it.size > 100 }
         assertEquals(emptyMap(), all.groupingBy { it.name.lowercase() }.eachCount().filterValues { it > 1 })
+        viewModels.close()
         db.close()
     }
 }

@@ -98,6 +98,16 @@ interface SessionDao {
     @Query("SELECT COUNT(*) FROM session_exercise WHERE sessionId = :sessionId")
     suspend fun exerciseCount(sessionId: Long): Int
 
+    /** Löst abgehakte Drop-Sätze von einem offenen Ausgangssatz, sonst verschwänden sie mit ihm. */
+    @Query(
+        """
+        UPDATE logged_set SET parentSetId = NULL WHERE isCompleted = 1
+        AND sessionExerciseId IN (SELECT id FROM session_exercise WHERE sessionId = :sessionId)
+        AND parentSetId IN (SELECT id FROM logged_set WHERE isCompleted = 0)
+        """,
+    )
+    suspend fun detachCompletedDrops(sessionId: Long)
+
     @Query(
         """
         DELETE FROM logged_set WHERE isCompleted = 0 AND sessionExerciseId IN
@@ -158,10 +168,12 @@ interface SessionDao {
     @Query(
         """
         SELECT s.id AS sessionId, s.startedAt AS startedAt, l.weightKg AS weightKg,
-               l.reps AS reps, l.rir AS rir, l.setType AS setType
+               l.reps AS reps, l.rir AS rir, l.setType AS setType, COALESCE(w.isDeload, 0) AS deload
         FROM logged_set l
         JOIN session_exercise se ON se.id = l.sessionExerciseId
         JOIN workout_session s ON s.id = se.sessionId
+        LEFT JOIN program_day d ON d.id = s.programDayId
+        LEFT JOIN program_week w ON w.id = d.weekId
         WHERE se.exerciseId = :exerciseId AND l.setType = 'WORKING' AND l.isCompleted = 1
           AND s.endedAt IS NOT NULL
         ORDER BY s.startedAt DESC, l.position ASC

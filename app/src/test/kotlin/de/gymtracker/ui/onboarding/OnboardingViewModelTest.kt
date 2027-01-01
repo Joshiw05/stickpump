@@ -38,6 +38,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class OnboardingViewModelTest {
+    private val viewModels = de.gymtracker.ui.OpenViewModels()
     private lateinit var ctx: Context
     private lateinit var db: GymDatabase
     private lateinit var programs: ProgramRepository
@@ -55,12 +56,13 @@ class OnboardingViewModelTest {
         profile = ProfileStore(ctx)
         ctx.getSharedPreferences(SettingsStore.PREFS, 0).edit().clear().commit()
         settings = SettingsStore(ctx)
-        vm = OnboardingViewModel(OnboardingStore(ctx), programs, profile, settings)
+        vm = OnboardingViewModel(OnboardingStore(ctx), programs, profile, settings).also(viewModels::add)
         de.gymtracker.AppState.openProgramRequest.value = null
     }
 
     @After
     fun tearDown() {
+        viewModels.close()
         db.close()
         Dispatchers.resetMain()
     }
@@ -123,6 +125,7 @@ class OnboardingViewModelTest {
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class OnboardingGateTest {
+    private val viewModels = de.gymtracker.ui.OpenViewModels()
     private lateinit var ctx: Context
     private lateinit var db: GymDatabase
 
@@ -135,13 +138,14 @@ class OnboardingGateTest {
 
     @After
     fun tearDown() {
+        viewModels.close()
         db.close()
         Dispatchers.resetMain()
     }
 
     private fun gate() = OnboardingGateViewModel(
         OnboardingStore(ctx), install(), db.sessionDao(), db.programDao(), db, wipe = ::wipe,
-    )
+    ).also(viewModels::add)
 
     private fun install() = InstallStore(ctx.keyValueStore(InstallStore.PREFS), freshInstall = true)
 

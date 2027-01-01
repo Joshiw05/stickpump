@@ -145,7 +145,7 @@ fun GeneratorScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     LabelWithInfo(tr("Periodisierung", "Periodization"), GlossaryTerm.PERIODIZATION)
-                    Text(tr("Block über $PERIODIZED_WEEKS Wochen mit steigender Anstrengung. Aus: jede Woche gleich.", "$PERIODIZED_WEEKS week block with rising effort. Off: every week is the same."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("Block über $PERIODIZED_WEEKS Wochen mit steigender Anstrengung. Aus: jede Woche gleich.", "$PERIODIZED_WEEKS-week block with rising effort. Off: every week is the same."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 de.gymtracker.ui.common.StickSwitch(checked = periodize, onCheckedChange = { periodize = it }, modifier = Modifier.semantics { contentDescription = tr("Periodisierung", "Periodization") })
             }

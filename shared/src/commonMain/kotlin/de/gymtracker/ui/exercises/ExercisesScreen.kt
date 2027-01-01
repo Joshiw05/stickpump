@@ -1,5 +1,6 @@
 package de.gymtracker.ui.exercises
 
+import de.gymtracker.core.i18n.exercisesText
 import de.gymtracker.ui.common.nestedShape
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
@@ -165,7 +166,7 @@ fun ExercisesScreen(
         }
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                tr("${groups.size} Übungen", "${groups.size} exercises"),
+                exercisesText(groups.size),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f).padding(vertical = 12.dp),

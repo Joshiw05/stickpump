@@ -28,6 +28,16 @@ object AppLocale {
 /** Wählt den Text der aktuellen Sprache. */
 fun tr(de: String, en: String): String = if (AppLocale.isEnglish) en else de
 
+/** Zahl mit Einzahl oder Mehrzahl: "1 Übung", "3 Übungen". */
+fun trCount(n: Int, deOne: String, deMany: String, enOne: String, enMany: String): String =
+    "$n " + if (n == 1) tr(deOne, enOne) else tr(deMany, enMany)
+
+fun exercisesText(n: Int): String = trCount(n, "Übung", "Übungen", "exercise", "exercises")
+fun repsText(n: Int): String = trCount(n, "Wdh.", "Wdh.", "rep", "reps")
+fun setsText(n: Int): String = trCount(n, "Satz", "Sätze", "set", "sets")
+fun workingSetsText(n: Int): String = trCount(n, "Arbeitssatz", "Arbeitssätze", "working set", "working sets")
+fun workoutsText(n: Int): String = trCount(n, "Training", "Trainings", "workout", "workouts")
+
 /** "82.5" → "82,5" auf Deutsch, auf Englisch bleibt der Punkt. */
 fun String.localDecimal(): String = if (AppLocale.isEnglish) this else replace('.', ',')
 

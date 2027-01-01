@@ -1,5 +1,7 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.workoutsText
+import de.gymtracker.core.i18n.trCount
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.ui.onboarding.HealthSetupResult
 import androidx.compose.foundation.layout.Arrangement
@@ -102,7 +104,7 @@ class HealthViewModel(
     fun sync() {
         viewModelScope.launch {
             val msg = when (val r = repo.sync()) {
-                is SyncResult.Success -> tr("${r.imported} Messungen gelesen", "${r.imported} measurements read") + if (r.adoptedWeight) tr(", Körpergewicht übernommen.", ", body weight imported.") else "."
+                is SyncResult.Success -> trCount(r.imported, "Messung gelesen", "Messungen gelesen", "measurement read", "measurements read") + if (r.adoptedWeight) tr(", Körpergewicht übernommen.", ", body weight imported.") else "."
                 SyncResult.NoPermission -> tr("Keine Berechtigung. Bitte zuerst verbinden.", "No permission. Please connect first.")
                 is SyncResult.NotAvailable -> tr("$service ist nicht verfügbar.", "$service is not available.")
                 is SyncResult.Failed -> tr("Sync fehlgeschlagen: ${r.message}", "Sync failed: ${r.message}")
@@ -150,7 +152,7 @@ class HealthViewModel(
         viewModelScope.launch {
             when (val r = exporter.exportPending()) {
                 is WorkoutExportResult.Written ->
-                    if (r.count > 0) _ui.value = _ui.value.copy(message = tr("${r.count} Trainings nach $service geschrieben.", "${r.count} workouts written to $service."))
+                    if (r.count > 0) _ui.value = _ui.value.copy(message = workoutsText(r.count) + tr(" nach $service geschrieben.", " written to $service."))
                 WorkoutExportResult.NoPermission -> _ui.value = _ui.value.copy(message = tr("Keine Schreibberechtigung für Trainings.", "No write permission for workouts."))
                 is WorkoutExportResult.Failed -> _ui.value = _ui.value.copy(message = tr("Schreiben fehlgeschlagen: ${r.message}", "Writing failed: ${r.message}"))
                 else -> Unit

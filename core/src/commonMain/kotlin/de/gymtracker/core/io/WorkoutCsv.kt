@@ -176,12 +176,12 @@ object WorkoutCsvImport {
         return normalized.toDoubleOrNull()
     }
 
-    private const val TIME = """(\d{1,2}):(\d{2})(?::(\d{2}))?"""
+    private const val TIME = """(\d{1,2}):(\d{2})(?::(\d{2}))?(?: ?([ap])m)?"""
     private val isoDate = Regex("""(\d{4})-(\d{2})-(\d{2})(?:[ T]$TIME)?""", RegexOption.IGNORE_CASE)
     private val germanDate = Regex("""(\d{2})\.(\d{2})\.(\d{4})(?:,? $TIME)?""")
     private val dayMonthName = Regex("""(\d{1,2}) ([a-z]{3,}) (\d{4})(?:,? $TIME)?""", RegexOption.IGNORE_CASE)
     private val monthNameDay = Regex("""([a-z]{3,}) (\d{1,2}), (\d{4}),? $TIME""", RegexOption.IGNORE_CASE)
-    private val usDate = Regex("""(\d{1,2})/(\d{1,2})/(\d{4}),? $TIME(?: ([ap])m)?""", RegexOption.IGNORE_CASE)
+    private val usDate = Regex("""(\d{1,2})/(\d{1,2})/(\d{4}),? $TIME""", RegexOption.IGNORE_CASE)
     private val monthNames = listOf("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 
     /**
@@ -189,7 +189,8 @@ object WorkoutCsvImport {
      * Ein Datum ohne Uhrzeit gilt als 12:00. Null bei unbekanntem Format oder unmöglichem Datum.
      */
     fun parseDateTime(text: String): LocalDateTime? {
-        val t = text.trim().replace(Regex("""\s*(Z|[+-]\d{2}:?\d{2})$"""), "").replace(Regex("""\.\d+$"""), "")
+        // Exporte trennen AM/PM teils mit geschütztem Leerzeichen.
+        val t = text.trim().replace('\u202f', ' ').replace('\u00a0', ' ').replace(Regex("""\s*(Z|[+-]\d{2}:?\d{2})$"""), "").replace(Regex("""\.\d+$"""), "")
         fun MatchResult.at(year: Int, month: Int, day: Int): LocalDateTime? {
             val g = groupValues
             var hour = g[4].toIntOrNull() ?: 12

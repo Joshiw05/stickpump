@@ -144,14 +144,15 @@ internal object MachineMotions {
                 ),
             )
         }
-        // Iso-Lateral Horizontal Bench Press (IL-HBP): Rückenlage wie beim Bankdrücken, Hebel vom Drehpunkt tief am Kopfende.
+        // Iso-Lateral Horizontal Bench Press (IL-HBP): Rückenlage wie beim Bankdrücken. Der Hebel beginnt erst über dem Kopf, die Scheiben sitzen längs auf dem Hebel nahe am Gelenk.
         l += MotionSpec(
             id = "machine_bench_lying", hip = p(60, 46.5f), torso = 178f,
-            handA = p(45, 37.5f), handB = p(36.5f, 25.5f), footA = p(71, 67), footB = p(71, 67), elbowDir = 1, stackX = null,
+            handA = p(45, 37.5f), handB = p(41.6f, 26.6f), handMid = p(44.9f, 31.7f), footA = p(71, 67), footB = p(71, 67), elbowDir = 1, stackX = null,
             shapes = listOf(
                 pad(22, 50.5f, 66, 49.8f), line(26, 52, 26, FLOOR, 2.0), line(62, 51, 62, FLOOR, 2.0),
-                link(12, 58, Follow.HAND, 1.8), dot(12, 58, 1.6), line(8, FLOOR, 12, 58, 2.2),
-                dot(45, 37.5f, 2.0, Follow.HAND), dot(29, 47.5f, 4.2, Follow.HAND),
+                line(12, FLOOR, 12, 38, 2.6), line(12, 38, 24, 38, 2.6), line(6, FLOOR, 26, FLOOR, 2.2),
+                link(24, 38, Follow.HAND, 2.0), dot(45, 37.5f, 2.0, Follow.HAND), dot(24, 38, 2.0),
+                MotionShape(ShapeKind.DISC, 24f, 38f, 0f, 8.5f, Follow.HAND, 4.6f),
             ),
         )
         // Super Fly (PL-FLY): in Rückenlage auf der Bank, lange Hebel mit Drehpunkt seitlich unter der Schulter
@@ -281,9 +282,9 @@ internal object MachineMotions {
                 id = "chest_press_dual", handA = a, handB = b, handMid = p(2 * m.x - (a.x + b.x) / 2f, 2 * m.y - (a.y + b.y) / 2f),
                 shapes = seatOnly + listOf(
                     dot(pivot.x, pivot.y, 2.2f), link(pivot.x, pivot.y, Follow.HAND, 2.0), dot(a.x, a.y, 2.0f, Follow.HAND),
-                    line(pivot.x, pivot.y, 28f, pivot.y - 1f, 2.0),
+                    line(pivot.x, pivot.y, 38f, pivot.y, 2.0),
                 ),
-                stackX = 21f, stackRope = p(28, pivot.y - 1f),
+                stackX = 38f,
             )
         }
         // 3036 Dip Machine: der Hebel ist hinter der Lehne gelagert und führt seitlich nach vorn zu den Griffen neben der Hüfte;
@@ -424,22 +425,27 @@ internal object MachineMotions {
             val ux = (ha.x - pv.x) / armLen; val uy = (ha.y - pv.y) / armLen
             val cw = p(pv.x - ux * 9f, pv.y - uy * 9f) // Gegengewicht am rückwärtigen Ende des Arms
             val foot = rc.footA
+            val carriage = rc.shapes.filter { it.follow != Follow.HAND && maxOf(it.y1, it.y2) > 12f }
+            val frame = listOf(
+                line(16f, 66f, 16f, 36f, 2.6), line(16f, 36f, pv.x, pv.y + 1f, 2.6), line(12f, 66f, 44f, 66f, 2.2),
+                dot(pv.x, pv.y, 2.2f), link(pv.x, pv.y, Follow.HAND, 2.2f), dot(rc.handA.x, rc.handA.y, 2.0f, Follow.HAND),
+                // Fußstützen vorn am Schlitten, schaukeln mit
+                line(44f, 62f, foot.x - 3f, foot.y + 2.5f, 2.0).copy(rocks = true),
+                pad(foot.x - 4f, foot.y + 2.5f, foot.x + 5f, foot.y + 2.5f, Follow.NONE, w = 2.4f).copy(rocks = true),
+            )
             l += rc.copy(
                 id = "hoist_chest_press_plate", stackX = null,
-                shapes = rc.shapes.filter { it.follow != Follow.HAND && !(it.kind == ShapeKind.LINE && maxOf(it.y1, it.y2) <= 12f) } + listOf(
+                shapes = carriage + frame + listOf(
                     // Rahmen hinten mit zwei Pfosten, Scheiben stecken auf Dornen
-                    line(16f, 66f, 16f, 36f, 2.6), line(16f, 36f, pv.x, pv.y + 1f, 2.6), line(26f, 66f, 26f, 59f, 2.0),
-                    line(12f, 66f, 44f, 66f, 2.2),
+                    line(26f, 66f, 26f, 59f, 2.0),
                     dot(16f, 58f, 6.2f), dot(16f, 58f, 1.4f), dot(16f, 45f, 6.2f), dot(16f, 45f, 1.4f), dot(26f, 59f, 5.6f), dot(26f, 59f, 1.4f),
-                    // Pressarm mit Gegengewicht, Seil zur Umlenkrolle am Schlitten
-                    dot(pv.x, pv.y, 2.2f), link(pv.x, pv.y, Follow.HAND, 2.2f), dot(rc.handA.x, rc.handA.y, 2.0f, Follow.HAND),
+                    // Gegengewicht am Pressarm, Seil zur Umlenkrolle am Schlitten
                     line(pv.x, pv.y, cw.x, cw.y, 2.2), dot(cw.x, cw.y, 4.2f),
                     line(cw.x, cw.y + 2f, cw.x, 58f, 0.8), dot(cw.x, 58f, 2.4f),
-                    // Fußstützen vorn am Schlitten, schaukeln mit
-                    line(44f, 62f, foot.x - 3f, foot.y + 2.5f, 2.0).copy(rocks = true),
-                    pad(foot.x - 4f, foot.y + 2.5f, foot.x + 5f, foot.y + 2.5f, Follow.NONE, w = 2.4f).copy(rocks = true),
                 ),
             )
+            // RS-2301: dasselbe Gerät mit Gewichtsstapel neben dem Sitz, das Seil läuft vom Drehpunkt zu den Gewichten.
+            l[l.lastIndex - 1] = rc.copy(stackX = 38f, shapes = carriage + frame + line(38f, pv.y, 38f, 12f, 0.8))
         }
         // Schulterpresse RS-2501: rückwärts schaukelnd, Griffe enden über der Rumpfmitte.
         run {

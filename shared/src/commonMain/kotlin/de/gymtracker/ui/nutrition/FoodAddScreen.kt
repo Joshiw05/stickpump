@@ -1,5 +1,6 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.core.i18n.trCount
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.nav.NavMotion
 import androidx.compose.animation.AnimatedContent
@@ -267,7 +268,7 @@ fun FoodAddScreen(onBack: () -> Unit, onLogged: (List<Long>) -> Unit = {}, viewM
         AnimatedContent(part, transitionSpec = { NavMotion.step(forward = targetState > initialState) }, label = "food-add") { shown ->
         if (shown == AddPart.SCAN) {
             BarcodeScanScreen(
-                active = picked == null && unknownCode == null && offer == null,
+                active = picked == null && unknownCode == null && offer == null && adjusting == null,
                 onBack = { scanning = false },
                 onCode = { code ->
                     when (val r = viewModel.lookup(code)) {
@@ -490,7 +491,7 @@ private fun TemplateRow(t: MealTemplateWithItems, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(t.template.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                tr("${t.items.size} Zutaten", "${t.items.size} items"),
+                trCount(t.items.size, "Zutat", "Zutaten", "item", "items"),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -537,7 +538,7 @@ fun TemplateContent(t: MealTemplateWithItems, factor: Double, onFactor: (Double)
             FilledTonalIconButton(onClick = { onFactor((factor - TEMPLATE_STEP).coerceAtLeast(TEMPLATE_STEP)) }, enabled = factor > TEMPLATE_STEP) {
                 Icon(Icons.Filled.Remove, contentDescription = tr("Halbe Portion weniger", "Half a serving less"))
             }
-            Text(tr("${f(factor)} Portionen", "${f(factor)} servings"), style = MaterialTheme.typography.titleMedium)
+            Text(if (factor == 1.0) tr("1 Portion", "1 serving") else tr("${f(factor)} Portionen", "${f(factor)} servings"), style = MaterialTheme.typography.titleMedium)
             FilledTonalIconButton(onClick = { onFactor((factor + TEMPLATE_STEP).coerceAtMost(NutritionRepository.MAX_TEMPLATE_FACTOR)) }) {
                 Icon(Icons.Filled.Add, contentDescription = tr("Halbe Portion mehr", "Half a serving more"))
             }
@@ -562,7 +563,7 @@ internal fun FoodRow(c: FoodChoice, onClick: () -> Unit) {
         }
         Column(horizontalAlignment = Alignment.End) {
             Text("${c.item.per100.kcal.roundToInt()} kcal", style = MaterialTheme.typography.bodyMedium)
-            Text("je 100 g", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("je 100 g", "per 100 g"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -787,7 +788,7 @@ private fun QualityLine(q: FoodQuality) {
 @Composable
 private fun AllNutrients(sum: Nutrients, d: NutrientDetails) {
     fun grams(v: Double?, perGram: Int = 10) =
-        v?.let { NumberInput.formatWeight((it * perGram).roundToInt() / perGram.toDouble()).localDecimal() + " g" } ?: "unbekannt"
+        v?.let { NumberInput.formatWeight((it * perGram).roundToInt() / perGram.toDouble()).localDecimal() + " g" } ?: tr("unbekannt", "unknown")
 
     @Composable
     fun line(label: String, value: String, part: Boolean = false) {

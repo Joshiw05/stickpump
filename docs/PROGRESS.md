@@ -1273,6 +1273,18 @@ Offen:
 - „Innenrotation“ zählt noch zur hinteren Schulter (fachlich falsch, es gibt keinen passenden Muskel in der App).
 - Nach dem Einspielen einer älteren Sicherung gilt wieder deren Muskelzuordnung.
 
+## 6.2.3 (2027-01-01)
+Erledigt:
+- Animationen nach der Durchsicht (Brustpresse, Bankdrücken, Brustpresse negativ) korrigiert; `core/machines/NamedMotions` mit 30 eigenen Bewegungen. `ExerciseTypes.isOffered` bietet nur übliche Ausführungen an. `SEED_VERSION` 20.
+- Fehlersuche über alle Module: Progression nach Deload (`SessionDao` liefert das Deload-Merkmal), Drop-Sätze (`detachCompletedDrops`), Übernahme beim neuen Satz, abgebrochener Tausch, Pausentimer.
+- Sicherung um Sprache, RIR- und Pausenanzeige, Update-Prüfung und Wochentage erweitert. Ältere Sicherungen lassen sich weiter einlesen, fehlende Werte bleiben wie auf dem Gerät.
+- CSV-Import mit AM/PM, Einheit lb in Begründungen, englische Texte, `trCount` für Einzahl und Mehrzahl.
+
+Offen:
+- Übrige Übungsgruppen auf der Prüfseite. Nur ähnlich bleiben u. a. Seitstütz, Hüftheben an der Multipresse, Battle Ropes, Hackenschmidt mit Langhantel und gehende Ausfallschritte.
+- Gerätewahl in der Gym-Einrichtung (geplant 6.3.0). Auf iPhone und Uhr nicht getestet.
+- Feste Wochentage hängen an der Position des Tages: Wird ein mittlerer Tag gelöscht, rutschen die folgenden nach.
+
 ## 6.2.2 (2026-12-31)
 Erledigt:
 - Alle Animationen durchgesehen. Zyklische Muster (`MotionSpec.footCycle`, `handCycle`, `jumpRope`) laufen im Kreis statt zwischen zwei Posen hin und her; `MotionEngine.progress(spec, phase)` liefert den passenden Zeitpunkt.

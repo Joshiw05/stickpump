@@ -349,7 +349,7 @@ private fun TemplatePage(onBack: () -> Unit, onPick: (ProgramTemplate, Boolean) 
                         Column(Modifier.weight(1f)) {
                             Text(t.name, style = MaterialTheme.typography.titleSmall)
                             Text(
-                                tr("${t.goal.label} · ${t.weeks.size} ${if (t.weeks.size == 1) "Woche" else "Wochen"}", "${t.goal.label} · ${t.weeks.size} ${if (t.weeks.size == 1) "week" else "weeks"}"),
+                                tr("${t.goal.label()} · ${t.weeks.size} ${if (t.weeks.size == 1) "Woche" else "Wochen"}", "${t.goal.label()} · ${t.weeks.size} ${if (t.weeks.size == 1) "week" else "weeks"}"),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }

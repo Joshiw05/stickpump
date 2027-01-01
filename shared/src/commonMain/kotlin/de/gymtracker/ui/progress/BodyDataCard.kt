@@ -46,7 +46,7 @@ fun BodyDataCard(onClick: () -> Unit, vm: BodyDataViewModel = appViewModel()) {
         (if (e.source == MetricSource.HEALTH_CONNECT) health else tr("manuell", "manual")) + ", " + Instant.fromEpochMilliseconds(e.timestampMs).formatDate()
     val values = listOfNotNull(
         weight?.weightKg?.let { "${unit.display(it)} ${unit.symbol}" },
-        fat?.bodyFatPercent?.let { tr("${NumberInput.formatDecimals(it, 1)} % Fett", "${NumberInput.formatDecimals(it, 1)} % fat") },
+        fat?.bodyFatPercent?.let { tr("${NumberInput.formatDecimals(it, 1).removeSuffix(",0")} % Fett", "${NumberInput.formatDecimals(it, 1).removeSuffix(".0")}% fat") },
     )
     AppCard(Modifier.fillMaxWidth(), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -1,5 +1,8 @@
 package de.gymtracker.ui.body
 
+import de.gymtracker.core.i18n.workoutsText
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import de.gymtracker.ui.common.nestedShape
 import de.gymtracker.ui.common.RevealArrow
 import de.gymtracker.ui.common.Reveal
@@ -282,14 +285,14 @@ private fun BandCard(state: BodyAnalysisState, unit: WeightUnit, vm: BodyAnalysi
         )
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { vm.setBand(center - 0.5, state.bandToleranceKg) }) { Text("−0,5") }
+            OutlinedButton(onClick = { vm.setBand(center - 0.5, state.bandToleranceKg) }) { Text("−" + unit.display(0.5)) }
             Text(
                 "${unit.display(center)} ${unit.symbol}",
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f).semantics { contentDescription = tr("Vergleichsgewicht ${unit.display(center)} ${unit.symbol}", "Comparison weight ${unit.display(center)} ${unit.symbol}") },
             )
-            OutlinedButton(onClick = { vm.setBand(center + 0.5, state.bandToleranceKg) }) { Text("+0,5") }
+            OutlinedButton(onClick = { vm.setBand(center + 0.5, state.bandToleranceKg) }) { Text("+" + unit.display(0.5)) }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(0.5, 0.75, 1.0, 1.5).forEach { t ->
@@ -313,7 +316,7 @@ private fun OutlierCard(state: BodyAnalysisState) {
         Text(tr("⚠ Körperfett-Ausreißer nicht gewertet", "⚠ Body fat outliers not counted"), style = MaterialTheme.typography.titleSmall)
         state.outliers.take(5).forEach { o ->
             Text(
-                tr("${day(o.day)}: ${num(o.value)} % (Umgebung ${num(o.reference)} %)", "${day(o.day)}: ${num(o.value)} % (surroundings ${num(o.reference)} %)"),
+                tr("${day(o.day)}: ${num(o.value)} % (Umgebung ${num(o.reference)} %)", "${day(o.day)}: ${num(o.value)}% (surroundings ${num(o.reference)}%)"),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -363,15 +366,15 @@ private fun PhaseListCard(
                         fontWeight = FontWeight.Medium,
                     )
                     Text(
-                        tr("${unit.display(s.startWeightKg)} → ${unit.display(s.endWeightKg)} ${unit.symbol} · ${signed(s.ratePercentPerWeek, 2)} %/Wo.", "${unit.display(s.startWeightKg)} → ${unit.display(s.endWeightKg)} ${unit.symbol} · ${signed(s.ratePercentPerWeek, 2)} %/wk") +
-                            (s.meanBodyFat?.let { tr(" · Fett Ø ${num(it)} % (${s.bodyFatCount})", " · fat avg ${num(it)} % (${s.bodyFatCount})") } ?: tr(" · kein Körperfett", " · no body fat")),
+                        tr("${unit.display(s.startWeightKg)} → ${unit.display(s.endWeightKg)} ${unit.symbol} · ${signed(s.ratePercentPerWeek, 2)} %/Wo.", "${unit.display(s.startWeightKg)} → ${unit.display(s.endWeightKg)} ${unit.symbol} · ${signed(s.ratePercentPerWeek, 2)}%/wk") +
+                            (s.meanBodyFat?.let { tr(" · Fett Ø ${num(it)} % (${s.bodyFatCount})", " · fat avg ${num(it)}% (${s.bodyFatCount})") } ?: tr(" · kein Körperfett", " · no body fat")),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         row.band?.let { b ->
                             tr("Im Band: ${day(b.firstDay)} – ${day(b.lastDay)}, ", "In band: ${day(b.firstDay)} – ${day(b.lastDay)}, ") +
-                                (b.bodyFatMean?.let { tr("Fett ${num(it)} % (${b.bodyFatCount})", "fat ${num(it)} % (${b.bodyFatCount})") } ?: tr("ohne Körperfett", "without body fat"))
+                                (b.bodyFatMean?.let { tr("Fett ${num(it)} % (${b.bodyFatCount})", "fat ${num(it)}% (${b.bodyFatCount})") } ?: tr("ohne Körperfett", "without body fat"))
                         } ?: tr("Erreicht das Vergleichsgewicht nicht", "Does not reach the comparison weight"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -423,7 +426,7 @@ private fun LoadCard(state: BodyAnalysisState, unit: WeightUnit) {
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.weight(1f),
                     )
-                    change?.let { Text("${arrow(it)} ${signed(it, 0)} %", style = MaterialTheme.typography.labelMedium) }
+                    change?.let { Text("${arrow(it)} ${signed(it, 0)}$PERCENT", style = MaterialTheme.typography.labelMedium) }
                 }
                 val color = phaseColor(type)
                 val track = MaterialTheme.colorScheme.surfaceVariant
@@ -437,7 +440,7 @@ private fun LoadCard(state: BodyAnalysisState, unit: WeightUnit) {
                 }
                 Text(
                     if (l.sessions == 0) tr("Kein Training in dieser Phase", "No training in this phase")
-                    else tr("${unit.formatTonnage(l.kgPerWeek)}/Wo. · ${num(l.sessionsPerWeek)} Trainings/Wo. · Ø ${unit.formatTonnage(l.kgPerSession ?: 0.0)} je Training · ${l.sessions} Trainings gesamt", "${unit.formatTonnage(l.kgPerWeek)}/wk · ${num(l.sessionsPerWeek)} workouts/wk · avg ${unit.formatTonnage(l.kgPerSession ?: 0.0)} per workout · ${l.sessions} workouts in total"),
+                    else tr("${unit.formatTonnage(l.kgPerWeek)}/Wo. · ${num(l.sessionsPerWeek)} Trainings/Wo. · Ø ${unit.formatTonnage(l.kgPerSession ?: 0.0)} je Training · ${workoutsText(l.sessions)} gesamt", "${unit.formatTonnage(l.kgPerWeek)}/wk · ${num(l.sessionsPerWeek)} workouts/wk · avg ${unit.formatTonnage(l.kgPerSession ?: 0.0)} per workout · ${workoutsText(l.sessions)} in total"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -498,7 +501,7 @@ private fun ComparisonCard(c: BodyComparison, unit: WeightUnit, state: BodyAnaly
         )
         CompareRow(tr("Gewicht im Band", "Weight in band"), "${unit.display(c.before.weightMeanKg)} ${unit.symbol}", "${unit.display(c.after.weightMeanKg)} ${unit.symbol}", null)
         CompareRow(tr("Körperfett", "Body fat"), c.bodyFat.before?.let { num(it) + " %" }, c.bodyFat.after?.let { num(it) + " %" }) {
-            metricChip(c.bodyFat) { d -> "${arrow(d)} ${num(abs(d))} %-Pkt." }
+            metricChip(c.bodyFat) { d -> "${arrow(d)} ${num(abs(d))}" + tr(" %-Pkt.", " pp") }
         }
         CompareRow(tr("Fettmasse", "Fat mass"), c.fatMass.before?.let { unit.display(it) + " " + unit.symbol }, c.fatMass.after?.let { unit.display(it) + " " + unit.symbol }) {
             metricChip(c.fatMass) { d -> "${arrow(d)} ${unit.display(abs(d))} ${unit.symbol}" }
@@ -508,7 +511,7 @@ private fun ComparisonCard(c: BodyComparison, unit: WeightUnit, state: BodyAnaly
         }
         CompareRow(tr("Kraft (Median)", "Strength (median)"), null, null) {
             val m = c.strength.medianPercent
-            StatusChip(c.strength.status, if (m == null) tr("keine Daten", "no data") else "${arrow(m)} ${num(abs(m))} %")
+            StatusChip(c.strength.status, if (m == null) tr("keine Daten", "no data") else "${arrow(m)} ${num(abs(m))}$PERCENT")
         }
         Spacer(Modifier.height(8.dp))
         Text(
@@ -573,11 +576,11 @@ private fun StrengthCard(c: BodyComparison, unit: WeightUnit, hasTrainingData: B
         CompareHeader(tr("Vorher", "Before"), tr("Nachher", "After"))
         c.strength.exercises.forEach { e ->
             CompareRow(e.name, "${unit.display(e.beforeKg)} ${unit.symbol}", "${unit.display(e.afterKg)} ${unit.symbol}") {
-                StatusChip(e.status, "${arrow(e.changePercent)} ${num(abs(e.changePercent))} %")
+                StatusChip(e.status, "${arrow(e.changePercent)} ${num(abs(e.changePercent))}$PERCENT")
             }
         }
         c.strength.medianPercent?.let { m ->
-            CompareRow(tr("Gesamt (Median)", "Overall (median)"), null, null) { StatusChip(c.strength.status, "${arrow(m)} ${num(abs(m))} %") }
+            CompareRow(tr("Gesamt (Median)", "Overall (median)"), null, null) { StatusChip(c.strength.status, "${arrow(m)} ${num(abs(m))}$PERCENT") }
         }
         Spacer(Modifier.height(6.dp))
         Text(
@@ -602,7 +605,7 @@ private fun LegendCard() {
         Spacer(Modifier.height(6.dp))
         Text(
             tr("Grün oder Rot nur, wenn die Änderung über dem Messrauschen liegt: Körperfett ${num(BodyComparisons.BODY_FAT_NOISE)} %-Punkt ", "Green or red only if the change is above the measurement noise: body fat ${num(BodyComparisons.BODY_FAT_NOISE)} percentage point ") +
-                tr("(Tag-zu-Tag-Fehler einer Impedanzwaage ca. 1 %-Punkt), Kraft ${num(BodyComparisons.STRENGTH_NOISE_PERCENT)} %. ", "(day-to-day error of an impedance scale about 1 percentage point), strength ${num(BodyComparisons.STRENGTH_NOISE_PERCENT)} %. ") +
+                tr("(Tag-zu-Tag-Fehler einer Impedanzwaage ca. 1 %-Punkt), Kraft ${num(BodyComparisons.STRENGTH_NOISE_PERCENT)} %. ", "(day-to-day error of an impedance scale about 1 percentage point), strength ${num(BodyComparisons.STRENGTH_NOISE_PERCENT)}%. ") +
                 tr("Ein Urteil zum Körperfett erst ab ${BodyComparisons.MIN_BODY_FAT_COUNT} Messungen je Phase. Vergleichbar ist nur, was unter gleichen Bedingungen gemessen wurde (morgens, nüchtern).", "A verdict on body fat only from ${BodyComparisons.MIN_BODY_FAT_COUNT} measurements per phase. Only values measured under the same conditions are comparable (morning, fasted)."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -631,11 +634,11 @@ private fun PhaseEditDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("Phase bearbeiten", "Edit phase")) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("${day(span.startDay)} – ${day(span.endDay - 1)}", style = MaterialTheme.typography.bodyMedium)
                 load?.takeIf { it.sessions > 0 }?.let {
                     Text(
-                        tr("Bewegtes Gewicht: ${unit.formatTonnage(it.kgPerWeek)} pro Woche · ${it.sessions} Trainings", "Weight moved: ${unit.formatTonnage(it.kgPerWeek)} per week · ${it.sessions} workouts"),
+                        tr("Bewegtes Gewicht: ${unit.formatTonnage(it.kgPerWeek)} pro Woche · ${workoutsText(it.sessions)}", "Weight moved: ${unit.formatTonnage(it.kgPerWeek)} per week · ${workoutsText(it.sessions)}"),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -674,3 +677,5 @@ private fun DayStepper(value: Long, onChange: (Long) -> Unit, min: Long, max: Lo
         TextButton(onClick = { set(value + 7) }) { Text("+7") }
     }
 }
+
+private val PERCENT get() = tr(" %", "%")

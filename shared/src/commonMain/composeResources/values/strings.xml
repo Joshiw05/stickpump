@@ -108,11 +108,9 @@
     <string name="nav_calendar">Kalender</string>
     <string name="calendar_prev_month">Vorheriger Monat</string>
     <string name="calendar_next_month">Nächster Monat</string>
-    <string name="calendar_month_count">%1$d Trainings</string>
     <string name="calendar_today">Heute</string>
     <string name="calendar_no_training">Kein Training an diesem Tag</string>
     <string name="calendar_unnamed">Training</string>
-    <string name="calendar_sets">%1$d Arbeitssätze</string>
     <string name="workout_chip_info">Info</string>
     <string name="workout_chip_warmup">Aufwärmen</string>
     <string name="workout_chip_swap">Tauschen</string>

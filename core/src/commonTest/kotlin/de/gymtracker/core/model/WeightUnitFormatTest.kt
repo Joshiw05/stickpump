@@ -55,6 +55,13 @@ class WeightUnitFormatTest {
         assertEquals("0 t", WeightUnit.KG.formatTonnage(0.0))
     }
 
+    @Test
+    fun convertsKilogramsInFinishedTexts() {
+        val text = "Alle 3 Sätze geschafft: 80 kg → 82,5 kg (RIR 2)."
+        assertEquals(text, WeightUnit.KG.inText(text))
+        assertEquals("Alle 3 Sätze geschafft: 176,5 lb → 182 lb (RIR 2).", WeightUnit.LB.inText(text))
+    }
+
     private object NumberInputFormat {
         fun plain(v: Double) = de.gymtracker.core.workout.NumberInput.formatWeight(v)
     }

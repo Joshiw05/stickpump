@@ -167,7 +167,7 @@ private fun GymForm(profile: GymProfileEntity, onSave: (GymProfileEntity) -> Uni
                 OutlinedTextField(
                     plates, { plates = it },
                     label = { Text(tr("Scheiben pro Seite (${unit.symbol})", "Plates per side (${unit.symbol})")) },
-                    supportingText = { Text(tr("Mit Leerzeichen trennen, Komma als Dezimalzeichen", "Separate with spaces, comma as decimal separator")) },
+                    supportingText = { Text(tr("Mit Leerzeichen trennen, Komma als Dezimalzeichen", "Separate with spaces, point as decimal separator")) },
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )
             }

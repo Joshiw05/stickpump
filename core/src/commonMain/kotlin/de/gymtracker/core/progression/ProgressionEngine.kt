@@ -15,7 +15,11 @@ import kotlin.math.ceil
 data class PerformedSet(val weightKg: Double, val reps: Int, val rir: Int? = null)
 
 /** Arbeitssätze einer Übung in einem abgeschlossenen Training, in Ausführungsreihenfolge. */
-data class SessionPerformance(val sets: List<PerformedSet>)
+data class SessionPerformance(
+    val sets: List<PerformedSet>,
+    /** Training aus einer Deload-Woche des Plans: absichtlich leichter, also keine Grundlage für den nächsten Vorschlag. */
+    val deload: Boolean = false,
+)
 
 /** Was der Plan für die Übung vorsieht. */
 data class ProgressionTarget(
@@ -105,7 +109,8 @@ object ProgressionEngine {
         grid: LoadGrid,
         deloadWeek: Boolean = false,
     ): Suggestion {
-        val sessions = history.filter { it.sets.isNotEmpty() }
+        val all = history.filter { it.sets.isNotEmpty() }
+        val sessions = all.filterNot { it.deload }.ifEmpty { all }
         val last = sessions.firstOrNull()
             ?: return Suggestion(
                 ProgressionAction.START, 0.0, List(target.sets) { target.repsMin }, target.targetRir,
@@ -116,7 +121,7 @@ object ProgressionEngine {
         val e1rm = estimated1Rm(last, target.targetRir)
 
         if (deloadWeek) return deload(target, grid, work, e1rm, tr("Deload-Woche laut Plan", "Deload week according to plan"))
-        if (rule != ProgressionRule.NONE && isStalled(sessions, target.targetRir)) {
+        if (rule != ProgressionRule.NONE && isStalled(all, target.targetRir)) {
             return deload(
                 target, grid, work, e1rm,
                 tr("Seit $STALL_SESSIONS Trainings kein Fortschritt", "No progress for $STALL_SESSIONS workouts") + (e1rm?.let { tr(" (geschätztes 1RM ${kg(it)})", " (estimated 1RM ${kg(it)})") } ?: ""),
@@ -199,7 +204,7 @@ object ProgressionEngine {
             append(tr("Letztes Mal ${kg(top.weightKg)} × ${top.reps}", "Last time ${kg(top.weightKg)} × ${top.reps}"))
             append(if (top.rir != null) " @ RIR ${top.rir}" else "")
             append(tr(" → geschätztes 1RM ${kg(e1rm)}. Für $reps Wdh. bei RIR $rir passen ${kg(next)}.", " → estimated 1RM ${kg(e1rm)}. For $reps reps at RIR $rir, ${kg(next)} fits."))
-            if (abs(capped - raw) > 1e-6) append(tr(" Änderung auf höchstens ±10–15 % begrenzt.", " Change limited to at most ±10–15 %."))
+            if (abs(capped - raw) > 1e-6) append(tr(" Änderung auf höchstens ±10–15 % begrenzt.", " Change limited to at most ±10–15%."))
             if (assumed) append(tr(" RIR nicht erfasst, RIR $rir angenommen.", " RIR not recorded, RIR $rir assumed."))
         }
         return Suggestion(action, next, List(t.sets) { reps }, t.targetRir, reason, e1rm)
@@ -250,7 +255,7 @@ object ProgressionEngine {
     }
 
     private fun deload(t: ProgressionTarget, grid: LoadGrid, work: Double, e1rm: Double?, why: String): Suggestion {
-        val weight = if (work > 0) grid.snapDown(work * DELOAD_FACTOR).let { if (it >= work) grid.down(work) else it } else 0.0
+        val weight = if (work > 0) grid.snapDown(work * DELOAD_FACTOR).let { if (it >= work) grid.down(work) else it }.coerceAtMost(work) else 0.0
         val sets = ceil(t.sets / 2.0).toInt().coerceAtLeast(1)
         val rir = ((t.targetRir ?: 2) + 2).coerceAtMost(6)
         val text = tr("$why: leichter trainieren (", "$why: train lighter (") + (if (work > 0) tr("${kg(weight)} statt ${kg(work)}, ", "${kg(weight)} instead of ${kg(work)}, ") else "") +
@@ -289,6 +294,7 @@ object ProgressionEngine {
     fun isStalled(sessions: List<SessionPerformance>, targetRir: Int?): Boolean {
         if (sessions.size <= STALL_SESSIONS) return false
         val window = sessions.take(STALL_SESSIONS + 1)
+        if (window.any { it.deload }) return false
         val weights = window.map(::workWeight)
         if (weights.any { it <= 0 }) return false
         // Neuestes zuerst: jedes Training mindestens so schwer wie das ältere davor.

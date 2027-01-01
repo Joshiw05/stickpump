@@ -26,7 +26,7 @@ class ProgressionService(
         db.sessionDao().workingSetHistory(exerciseId)
             .groupBy { it.sessionId } // LinkedHashMap: Reihenfolge der Abfrage (neueste zuerst) bleibt
             .values.take(sessions)
-            .map { rows -> SessionPerformance(rows.map { PerformedSet(it.weightKg, it.reps, it.rir) }) }
+            .map { rows -> SessionPerformance(rows.map { PerformedSet(it.weightKg, it.reps, it.rir) }, deload = rows.first().deload) }
 
     /** Raster der Übung im Gym (`null` = Standard-Gym). Ohne Gym gelten Standardwerte. */
     suspend fun loadContext(exerciseId: Long, gymProfileId: Long?): LoadContext? {

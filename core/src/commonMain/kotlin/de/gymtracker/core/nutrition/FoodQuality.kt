@@ -84,7 +84,7 @@ object FoodQualityRater {
                 score <= -2 -> QualityLevel.POOR
                 else -> QualityLevel.MEDIUM
             },
-            positives = listOfNotNull(reason(protein, tr("gutes Eiweiß", "good protein"), tr("viel Eiweiß", "lots of protein")), reason(fibers, tr("Ballaststoffe", "Fiber"), tr("viele Ballaststoffe", "lots of fiber"))),
+            positives = listOfNotNull(reason(protein, tr("gutes Eiweiß", "good protein"), tr("viel Eiweiß", "lots of protein")), reason(fibers, tr("Ballaststoffe", "fiber"), tr("viele Ballaststoffe", "lots of fiber"))),
             negatives = listOfNotNull(
                 reason(sugars, tr("etwas Zucker", "some sugar"), tr("viel Zucker", "lots of sugar")),
                 reason(saturates, tr("etwas gesättigtes Fett", "some saturated fat"), tr("viel gesättigtes Fett", "lots of saturated fat")),

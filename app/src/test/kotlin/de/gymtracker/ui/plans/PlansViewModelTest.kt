@@ -32,6 +32,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class PlansViewModelTest {
+    private val viewModels = de.gymtracker.ui.OpenViewModels()
     private lateinit var db: GymDatabase
     private lateinit var repo: ProgramRepository
 
@@ -45,6 +46,7 @@ class PlansViewModelTest {
 
     @After
     fun tearDown() {
+        viewModels.close()
         db.close()
         Dispatchers.resetMain()
     }
@@ -53,7 +55,7 @@ class PlansViewModelTest {
     fun builderAddsPickedExerciseToPendingDayAndManagesWeeks() = runTest {
         val id = repo.createProgram("P", ProgramGoal.STRENGTH, Clock.System.now())
         val ex = db.exerciseDao().insert(ExerciseEntity(name = "Kreuzheben", equipment = Equipment.BARBELL, mechanic = Mechanic.COMPOUND))
-        val vm = ProgramBuilderViewModel(SavedStateHandle(mapOf("id" to id)), repo, de.gymtracker.data.settings.WeekdayStore(ApplicationProvider.getApplicationContext<android.content.Context>()))
+        val vm = ProgramBuilderViewModel(SavedStateHandle(mapOf("id" to id)), repo, de.gymtracker.data.settings.WeekdayStore(ApplicationProvider.getApplicationContext<android.content.Context>())).also(viewModels::add)
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.program.collect {} }
 
         val dayId = vm.program.first { it != null }!!.weeks.single().days.single().day.id
@@ -90,7 +92,7 @@ class PlansViewModelTest {
     fun importShowsPreviewFirstAndSavesOnlyAfterConfirm() = runTest {
         val src = repo.createProgram("Mein Plan", ProgramGoal.STRENGTH, Clock.System.now())
         val json = de.gymtracker.data.program.ProgramJson.toJson(repo.export(src))
-        val vm = PlansViewModel(repo, de.gymtracker.data.settings.WeekdayStore(ApplicationProvider.getApplicationContext<android.content.Context>()))
+        val vm = PlansViewModel(repo, de.gymtracker.data.settings.WeekdayStore(ApplicationProvider.getApplicationContext<android.content.Context>())).also(viewModels::add)
         val file = object : de.gymtracker.ui.common.PickedFile {
             override suspend fun readText() = json
             override suspend fun writeText(text: String) = error("nur lesen")

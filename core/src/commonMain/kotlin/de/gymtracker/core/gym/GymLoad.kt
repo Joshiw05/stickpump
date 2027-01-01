@@ -91,6 +91,8 @@ object GymLoad {
         }
         val step = increment(equipment, spec)
         val snapped = snapDown(weightKg, equipment, spec)
+        // Leichter als die leere Stange: Die nächste Stufe ist die Stange selbst.
+        if (snapped > weightKg + 1e-9) return snapped
         return if (up) {
             // Von einem ladbaren Wert eine Stufe hoch; ein nicht ladbarer Wert springt auf die nächste Stufe über ihm.
             snapDown(snapped + step, equipment, spec).let { if (it > weightKg + 1e-9) it else snapDown(snapped + 2 * step, equipment, spec) }

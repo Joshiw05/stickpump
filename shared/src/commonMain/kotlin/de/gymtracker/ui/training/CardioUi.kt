@@ -66,7 +66,7 @@ internal fun CardioCard(log: CardioLogEntity, onDelete: () -> Unit) {
                     Text(log.label(), style = MaterialTheme.typography.titleMedium)
                     Text(log.summary(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, stringResource(Res.string.set_delete)) }
+                IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, tr("Cardio löschen", "Delete cardio")) }
             }
         }
     }

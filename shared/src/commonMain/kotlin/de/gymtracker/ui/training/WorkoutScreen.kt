@@ -1,5 +1,6 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.exercisesText
 import de.gymtracker.ui.common.nestedShape
 import de.gymtracker.ui.common.Reveal
 import de.gymtracker.core.i18n.tr
@@ -266,6 +267,8 @@ fun WorkoutScreen(
                 }
             }
         }
+        // Ein abgebrochener Tausch aus der Bibliothek darf nicht am nächsten Hinzufügen hängen bleiben.
+        val onAdd = { viewModel.prepareSwapFromLibrary(null); onAddExercise() }
         Column(Modifier.fillMaxSize().padding(padding)) {
             ExerciseStrip(
                 exercises = exercises,
@@ -273,7 +276,7 @@ fun WorkoutScreen(
                 currentId = currentId,
                 catalog = motionLookup.catalog,
                 onSelect = viewModel::select,
-                onAdd = onAddExercise,
+                onAdd = onAdd,
             )
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -307,7 +310,7 @@ fun WorkoutScreen(
                     item {
                         Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(stringResource(Res.string.workout_empty_day), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            OutlinedButton(onClick = onAddExercise, modifier = Modifier.padding(top = 12.dp)) {
+                            OutlinedButton(onClick = onAdd, modifier = Modifier.padding(top = 12.dp)) {
                                 Icon(Icons.Filled.Add, null)
                                 Text(stringResource(Res.string.workout_add_exercise), modifier = Modifier.padding(start = 8.dp))
                             }
@@ -401,7 +404,7 @@ private fun SuggestionCard(s: Suggestion, onApply: () -> Unit) {
                 Text("ⓘ", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 TextButton(onClick = onApply) { Text(stringResource(Res.string.workout_apply_suggestion)) }
             }
-            Reveal(expanded) { Text(s.reason, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            Reveal(expanded) { Text(LocalWeightUnit.current.inText(s.reason), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
 }
@@ -550,7 +553,7 @@ fun LastOrderCard(names: List<String>, current: String) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(tr("Reihenfolge letztes Mal", "Order last time"), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
             Text(
-                if (names.size == 1) tr("1 Übung", "1 exercise") else tr("${names.size} Übungen", "${names.size} exercises"),
+                exercisesText(names.size),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1129,7 +1132,7 @@ private fun SetRow(
             }
             Checkbox(
                 checked = set.isCompleted,
-                enabled = canComplete,
+                enabled = canComplete || set.isCompleted,
                 colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = doneGreen, checkmarkColor = Color(0xFF00210F)),
                 onCheckedChange = { vm.setCompleted(current(), it) },
                 modifier = Modifier.width(CHECK_WIDTH)

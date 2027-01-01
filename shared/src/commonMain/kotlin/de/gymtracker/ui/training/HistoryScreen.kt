@@ -1,5 +1,7 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.setsText
+import de.gymtracker.core.i18n.exercisesText
 import de.gymtracker.ui.common.nestedShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.width
@@ -157,7 +159,7 @@ private fun HistoryRow(h: HistoryItem, unit: de.gymtracker.core.model.WeightUnit
             // Zahl und Einheit nicht auf zwei Zeilen trennen.
             val tonnage = unit.formatTonnage(h.tonnageKg).replace(' ', '\u00a0')
             Text(
-                tr("$minutes Min. · ${h.exerciseCount} Übungen · ${h.workingSets} Sätze · $tonnage", "$minutes min · ${h.exerciseCount} exercises · ${h.workingSets} sets · $tonnage"),
+                tr("$minutes Min.", "$minutes min") + " · ${exercisesText(h.exerciseCount)} · ${setsText(h.workingSets)} · $tonnage",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

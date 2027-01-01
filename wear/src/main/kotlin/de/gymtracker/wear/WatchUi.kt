@@ -1,5 +1,7 @@
 package de.gymtracker.wear
 
+import de.gymtracker.core.i18n.setsText
+import de.gymtracker.core.i18n.exercisesText
 import de.gymtracker.core.i18n.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -257,7 +259,7 @@ private fun DaysScreen(state: WatchState, waiting: Int, offer: UpdateOffer?, onS
     if (offer != null) item { UpdateButton(offer) }
     items(state.days.sortedByDescending { it.suggested }, key = { it.dayId }) { day ->
         val label: @Composable () -> Unit = {
-            Text(listOf(day.label, tr("${day.exercises.size} Übungen", "${day.exercises.size} exercises")).filter { it.isNotEmpty() }.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(listOf(day.label, exercisesText(day.exercises.size)).filter { it.isNotEmpty() }.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         val name: @Composable () -> Unit = { Text(day.name, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         if (day.suggested) {
@@ -1017,7 +1019,7 @@ private fun FinishedScreen(finished: WatchFinished, unit: WeightUnit, onDismiss:
         verticalArrangement = Arrangement.Center,
     ) {
         val minutes = (finished.endedAtMs - finished.startedAtMs) / 60_000
-        val summary = if (finished.workingSets == 0) tr("$minutes Min.", "$minutes min") else tr("$minutes Min. · ${finished.workingSets} Sätze\n${unit.formatTonnage(finished.tonnageKg)}", "$minutes min · ${finished.workingSets} sets\n${unit.formatTonnage(finished.tonnageKg)}")
+        val summary = if (finished.workingSets == 0) tr("$minutes Min.", "$minutes min") else tr("$minutes Min. · ${setsText(finished.workingSets)}\n${unit.formatTonnage(finished.tonnageKg)}", "$minutes min · ${setsText(finished.workingSets)}\n${unit.formatTonnage(finished.tonnageKg)}")
         val locker = finished.locker
         if (locker != null) {
             Text(tr("Deine Spindnummer", "Your locker number"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

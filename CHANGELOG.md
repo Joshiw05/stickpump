@@ -6,6 +6,18 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.2.3 Beta (2027-01-01)
+
+- Animationen: Bankdrücken, Brustpresse, negative Brustpresse und weitere Geräte nach Durchsicht neu gezeichnet. 30 Übungen haben jetzt ihre eigene Bewegung, zum Beispiel Good Morning, Thruster, Windmühle und Turkish Get-up.
+- Unter „Weitere Ausführung anlegen“ stehen nur noch Ausführungen, die es wirklich gibt. Einige Übungsnamen sind klarer.
+- Nach einer Deload-Woche geht es mit dem Gewicht vom letzten normalen Training weiter. Zwei Deloads hintereinander gibt es nicht mehr.
+- Training: Neue Sätze übernehmen die Werte des letzten Arbeitssatzes statt die eines Aufwärm- oder Drop-Satzes. Drop-Sätze bleiben beim richtigen Satz, und erledigte gehen nicht mehr verloren.
+- Ein abgebrochener Übungstausch ersetzt beim nächsten „Übung hinzufügen“ keine Übung mehr. Wird der letzte Haken entfernt, endet auch der Pausentimer.
+- Die Sicherung enthält jetzt auch Sprache, RIR- und Pausenanzeige, Update-Prüfung und die Wochentage deiner Pläne.
+- CSV-Import liest Uhrzeiten mit AM und PM richtig. Begründungen zeigen bei Einstellung lb auch lb.
+- Der Barcode-Scanner pausiert, solange du Nährwerte anpasst.
+- Englische App: letzte deutsche Texte übersetzt, Lizenzseite auf Englisch, Einzahl und Mehrzahl stimmen.
+
 ## 6.2.2 Beta (2026-12-31)
 
 - Laufen und Gehen neu gezeichnet: Das Standbein bleibt am Boden, das andere schwingt mit gebeugtem Knie nach vorn. Auch Radfahren, Crosstrainer, Stepper, Treppe, Seilspringen und Kraulen laufen jetzt richtig ab.
