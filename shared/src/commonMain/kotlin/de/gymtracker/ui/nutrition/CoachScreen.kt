@@ -193,7 +193,7 @@ private fun Reasons(s: CoachState, busy: Boolean, onAnswer: (Boolean) -> Unit) {
     AppCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(tr("Warum?", "Why?"), style = MaterialTheme.typography.titleMedium)
-            c.reasons.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            c.reasons.forEach { Text(LocalWeightUnit.current.inText(it), style = MaterialTheme.typography.bodyMedium) }
             val proposal = c.proposal
             if (c.status == CheckInStatus.CHANGE && proposal != null) {
                 Text(tr("Neu: ${proposal.macroText()}", "New: ${proposal.macroText()}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

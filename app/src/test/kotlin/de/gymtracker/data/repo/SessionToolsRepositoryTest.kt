@@ -70,6 +70,38 @@ class SessionToolsRepositoryTest {
     private suspend fun sets(se: Long) = db.sessionDao().setsOf(se)
 
     @Test
+    fun newSetCopiesLastWorkingSetNotWarmupOrDrop() = runTest {
+        val (_, se) = sessionWith(exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST), 80.0, 8)
+        assertNotNull(repo.addDropSet(sets(se).single().id, se))
+        repo.addSet(se)
+        assertEquals(80.0, sets(se).last().weightKg)
+        repo.addEditableSet(se, t0)
+        assertEquals(80.0, sets(se).last().weightKg)
+    }
+
+    @Test
+    fun dropTurnedIntoWorkingSetSurvivesDeletingItsFormerRoot() = runTest {
+        val (_, se) = sessionWith(exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST), 80.0, 8)
+        val root = sets(se).single()
+        val drop = assertNotNull(repo.addDropSet(root.id, se))
+        repo.updateSet(sets(se).first { it.id == drop }.copy(setType = SetType.WORKING))
+        repo.deleteSet(root)
+        assertEquals(listOf(drop), sets(se).map { it.id })
+        repo.addSet(se)
+        repo.updateSet(sets(se).last().copy(setType = SetType.DROP))
+        assertEquals(drop, sets(se).last().parentSetId)
+    }
+
+    @Test
+    fun finishKeepsCompletedDropOfAnOpenSet() = runTest {
+        val (s, se) = sessionWith(exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST), 80.0, 8)
+        val drop = assertNotNull(repo.addDropSet(sets(se).single().id, se))
+        repo.updateSet(sets(se).first { it.id == drop }.copy(isCompleted = true))
+        assertEquals(FinishResult.SAVED, repo.finish(s, t0.plus(600.seconds)))
+        assertEquals(listOf(drop), sets(se).map { it.id })
+    }
+
+    @Test
     fun transferMovesSetsToNewExerciseKeepingValues() = runTest {
         val wrong = exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)
         val right = exercise("Schrägbank", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST)

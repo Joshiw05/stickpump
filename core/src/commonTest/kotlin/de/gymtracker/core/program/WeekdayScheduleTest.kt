@@ -2,6 +2,8 @@ package de.gymtracker.core.program
 
 import de.gymtracker.core.program.WeekdaySchedule
 import kotlin.test.Test
+import de.gymtracker.core.i18n.AppLanguage
+import de.gymtracker.core.i18n.AppLocale
 import kotlin.test.assertEquals
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.DayOfWeek.FRIDAY
@@ -31,6 +33,17 @@ class WeekdayScheduleTest {
         // eigene Zuordnung schlägt den Namen
         assertEquals(DayOfWeek.MONDAY, WeekdaySchedule.assignNamed(names, mapOf(0 to DayOfWeek.MONDAY))[0])
         assertEquals(listOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), WeekdaySchedule.assignNamed(listOf("Push", "Pull"), emptyMap()))
+    }
+
+    @Test fun weekdayInNameWorksInBothLanguages() {
+        assertEquals(listOf(TUESDAY, FRIDAY), WeekdaySchedule.assignNamed(listOf("Tue · Chest", "Fri · Back"), emptyMap()))
+        assertEquals("Chest", WeekdaySchedule.cleanName("Tue · Chest"))
+        AppLocale.language = AppLanguage.EN
+        try {
+            assertEquals(listOf(TUESDAY, SUNDAY), WeekdaySchedule.assignNamed(listOf("Di · Brust", "So · Beine"), emptyMap()))
+        } finally {
+            AppLocale.language = AppLanguage.DE
+        }
     }
 
     @Test fun defaultsSpreadDays() {

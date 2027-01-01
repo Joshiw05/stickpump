@@ -93,6 +93,11 @@ class GymLoadTest {
         assertEquals(0.0, GymLoad.snapDown(0.0, Equipment.BODYWEIGHT, c))
     }
 
+    @Test fun belowTheEmptyBarTheNextStepIsTheBar() {
+        assertEquals(20.0, GymLoad.next(10.0, Equipment.BARBELL, GymLoadSpec(), up = true))
+        assertEquals(22.5, GymLoad.next(20.0, Equipment.BARBELL, GymLoadSpec(), up = true))
+    }
+
     @Test fun invalidStackRejected() {
         assertFailsWithIllegal { StackSpec(10.0, 5.0, 5.0) }
         assertFailsWithIllegal { StackSpec(5.0, 10.0, 0.0) }

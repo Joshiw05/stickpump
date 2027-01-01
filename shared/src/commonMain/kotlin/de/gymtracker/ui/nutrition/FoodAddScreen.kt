@@ -562,7 +562,7 @@ internal fun FoodRow(c: FoodChoice, onClick: () -> Unit) {
         }
         Column(horizontalAlignment = Alignment.End) {
             Text("${c.item.per100.kcal.roundToInt()} kcal", style = MaterialTheme.typography.bodyMedium)
-            Text("je 100 g", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("je 100 g", "per 100 g"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

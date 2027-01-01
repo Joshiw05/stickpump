@@ -237,6 +237,35 @@ class BackupManagerTest {
         assertTrue(ctx.getSharedPreferences("other", Context.MODE_PRIVATE).all.isEmpty())
     }
 
+    @Test
+    fun displaySettingsLanguageAndWeekdaysSurviveRestore() {
+        val days = de.gymtracker.data.settings.WeekdayStore(ctx)
+        days.set(7, 1, kotlinx.datetime.DayOfWeek.THURSDAY)
+        settings.setShowRir(true); settings.setAutoUpdateCheck(false); settings.setLanguage(de.gymtracker.core.i18n.AppLanguage.EN)
+        val backup = exportBytes()
+        days.set(7, 1, null); days.set(9, 0, kotlinx.datetime.DayOfWeek.MONDAY)
+        settings.setShowRir(false); settings.setAutoUpdateCheck(true); settings.setLanguage(de.gymtracker.core.i18n.AppLanguage.DE)
+        restore(backup)
+        assertTrue(settings.current.showRir)
+        assertEquals(false, settings.current.autoUpdateCheck)
+        assertEquals(de.gymtracker.core.i18n.AppLanguage.EN, settings.chosenLanguage)
+        assertEquals(mapOf(1 to kotlinx.datetime.DayOfWeek.THURSDAY), days.overrides(7))
+        assertTrue(days.overrides(9).isEmpty())
+    }
+
+    @Test
+    fun oldBackupWithoutNewSettingsKeepsThoseOfTheDevice() {
+        val good = entries(exportBytes())
+        val days = de.gymtracker.data.settings.WeekdayStore(ctx)
+        days.set(7, 1, kotlinx.datetime.DayOfWeek.THURSDAY)
+        settings.setShowRir(true)
+        restore(zipOf(good + ("preferences.json" to """{"settings":{"unit":"LB"}}""".toByteArray())))
+        assertEquals(WeightUnit.LB, settings.current.unit)
+        assertTrue(settings.current.showRir)
+        assertEquals(mapOf(1 to kotlinx.datetime.DayOfWeek.THURSDAY), days.overrides(7))
+        days.set(7, 1, null)
+    }
+
     // Sicherungen älterer Datenbankversionen bleiben wiederherstellbar (Migration auf der Kopie vor dem Austausch).
     private fun oldBackup(version: Int, hash: String? = null): ByteArray {
         val good = entries(exportBytes())

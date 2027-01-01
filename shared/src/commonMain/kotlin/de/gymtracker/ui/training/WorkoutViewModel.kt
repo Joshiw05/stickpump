@@ -281,7 +281,6 @@ class WorkoutViewModel(
         }
     }
 
-    /** Ersatzvorschläge für den Tausch-Dialog. */
     /** Verlauf der zuletzt angefragten Übung (letzte Trainingstage). */
     val history = MutableStateFlow<List<de.gymtracker.data.repo.ExerciseDay>>(emptyList())
 
@@ -412,6 +411,9 @@ class WorkoutViewModel(
             repo.updateSet(set.copy(isCompleted = completed, completedAt = if (completed) Clock.System.now() else null))
             if (!completed) {
                 supersetHint.value = null
+                // Der zuletzt abgehakte Satz zurückgenommen: Die Pause danach gilt nicht mehr (wie auf der Uhr).
+                val latest = repo.runningSessionId()?.let { repo.getFull(it) }?.exercises.orEmpty().flatMap { it.sets }.mapNotNull { it.completedAt }.maxOrNull()
+                if (set.completedAt != null && (latest == null || latest <= set.completedAt)) stopRest()
                 return@launch
             }
             val full = repo.runningSessionId()?.let { repo.getFull(it) }

@@ -154,4 +154,6 @@ data class SetHistoryRow(
     val reps: Int,
     val rir: Int?,
     val setType: SetType,
+    /** Training aus einer Deload-Woche des Plans. */
+    val deload: Boolean = false,
 )

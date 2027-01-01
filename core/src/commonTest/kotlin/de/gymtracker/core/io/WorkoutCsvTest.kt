@@ -121,6 +121,8 @@ class WorkoutCsvTest {
         assertEquals(LocalDateTime(2024, 3, 5, 18, 5), WorkoutCsvImport.parseDateTime("3/5/2024, 6:05 PM"))
         assertEquals(LocalDateTime(2024, 3, 5, 0, 5), WorkoutCsvImport.parseDateTime("3/5/2024, 12:05 AM"))
         assertEquals(LocalDateTime(2024, 3, 5, 18, 5), WorkoutCsvImport.parseDateTime("Mar 5, 2024, 18:05"))
+        assertEquals(LocalDateTime(2024, 3, 5, 18, 5), WorkoutCsvImport.parseDateTime("Mar 5, 2024, 6:05 PM"))
+        assertEquals(LocalDateTime(2024, 3, 5, 18, 5), WorkoutCsvImport.parseDateTime("5 Mar 2024, 6:05\u202fPM"))
         assertNull(WorkoutCsvImport.parseDateTime("2024-13-01 10:00"))
         assertNull(WorkoutCsvImport.parseDateTime("5 Xyz 2024, 18:05"))
         assertEquals(3900L, WorkoutCsvImport.parseDuration("1h 5m"))

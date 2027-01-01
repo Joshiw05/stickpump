@@ -401,7 +401,7 @@ private fun SuggestionCard(s: Suggestion, onApply: () -> Unit) {
                 Text("ⓘ", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 TextButton(onClick = onApply) { Text(stringResource(Res.string.workout_apply_suggestion)) }
             }
-            Reveal(expanded) { Text(s.reason, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            Reveal(expanded) { Text(LocalWeightUnit.current.inText(s.reason), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
 }

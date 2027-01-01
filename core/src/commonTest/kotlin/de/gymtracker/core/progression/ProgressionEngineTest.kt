@@ -156,6 +156,26 @@ class ProgressionEngineTest {
         assertTrue("Deload-Woche" in r.reason)
     }
 
+    @Test fun afterDeloadWeekContinuesFromLastNormalWorkout() {
+        val light = same(2, 90.0, 6, rir = 4).copy(deload = true)
+        val r = ProgressionEngine.suggest(DOUBLE_PROGRESSION, ProgressionTarget(4, 6, 10, 2), listOf(light, same(4, 100.0, 8)), barbell)
+        assertEquals(INCREASE_REPS, r.action)
+        assertEquals(100.0, r.weightKg)
+        assertEquals(List(4) { 9 }, r.reps)
+        // Zweites Training derselben Deload-Woche: 90 % vom Arbeitsgewicht, nicht 90 % von 90 %.
+        val again = ProgressionEngine.suggest(DOUBLE_PROGRESSION, ProgressionTarget(4, 6, 10, 2), listOf(light, same(4, 100.0, 8)), barbell, deloadWeek = true)
+        assertEquals(90.0, again.weightKg)
+        // Nach der Deload-Woche löst der Stillstand davor keinen zweiten Deload aus.
+        val flat = List(4) { same(3, 100.0, 5) }
+        assertTrue(ProgressionEngine.suggest(LINEAR, strength, listOf(light) + flat, barbell).action != DELOAD)
+    }
+
+    @Test fun deloadNeverSuggestsMoreThanBefore() {
+        // Leichter als die leere 20-kg-Stange trainiert (z. B. mit einer Technikstange).
+        val r = ProgressionEngine.suggest(DOUBLE_PROGRESSION, hyper, listOf(same(3, 10.0, 10)), barbell, deloadWeek = true)
+        assertEquals(10.0, r.weightKg)
+    }
+
     @Test fun deloadNeverKeepsSameWeightOnCoarseGrid() {
         val stack = GymLoadGrid(Equipment.MACHINE, GymLoadSpec(), StackSpec(10.0, 100.0, 10.0))
         val r = ProgressionEngine.suggest(DOUBLE_PROGRESSION, hyper, listOf(same(3, 20.0, 10)), stack, deloadWeek = true)

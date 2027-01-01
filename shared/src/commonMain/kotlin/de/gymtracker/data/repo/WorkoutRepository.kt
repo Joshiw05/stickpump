@@ -74,7 +74,7 @@ class WorkoutRepository(
         day.exercises.sortedBy { it.plannedExercise.position }.map { pe ->
             val suggestion = progression.suggest(pe.plannedExercise.id, gymId)
             val planned = pe.sets.sortedBy { it.position }
-            val warmups = planned.filter { it.setType != SetType.WORKING }.map { p ->
+            fun fixed(type: SetType) = planned.filter { it.setType == type }.map { p ->
                 LoggedSetEntity(
                     sessionExerciseId = 0, position = 0, setType = p.setType,
                     weightKg = p.targetWeightKg ?: 0.0, reps = p.repsMin, rir = p.targetRir, isCompleted = false,
@@ -103,7 +103,7 @@ class WorkoutRepository(
                     supersetGroup = pe.plannedExercise.supersetGroup,
                     notes = pe.plannedExercise.notes,
                 ),
-                (warmups + working).mapIndexed { i, s -> s.copy(position = i) },
+                (fixed(SetType.WARMUP) + working + fixed(SetType.DROP)).mapIndexed { i, s -> s.copy(position = i) },
             )
         }
 
@@ -129,7 +129,11 @@ class WorkoutRepository(
         )
         for (p in prepare(day, gymId)) {
             val seId = dao.insertSessionExercise(p.entry.copy(sessionId = sessionId))
-            p.sets.forEach { dao.insertSet(it.copy(sessionExerciseId = seId)) }
+            var root: Long? = null
+            p.sets.forEach {
+                val id = dao.insertSet(it.copy(sessionExerciseId = seId, parentSetId = root.takeIf { _ -> it.setType == SetType.DROP }))
+                if (it.setType == SetType.WORKING) root = id
+            }
         }
         sessionId
     }
@@ -150,14 +154,17 @@ class WorkoutRepository(
     }
 
     /**
-     * Fügt einen offenen Satz an. Vorbefüllung: letzter Satz dieser Übung in der Session,
+     * Fügt einen offenen Satz an. Vorbefüllung: letzter Arbeitssatz dieser Übung in der Session,
      * sonst der erste Arbeitssatz der letzten abgeschlossenen Session, sonst leer (0).
      */
     suspend fun addSet(sessionExerciseId: Long, type: SetType = SetType.WORKING): Long = db.withTransaction {
-        val last = dao.lastSetOf(sessionExerciseId)
+        val sets = dao.setsOf(sessionExerciseId)
+        val last = sets.lastOrNull()
         val se = dao.getSessionExercise(sessionExerciseId)
-        val seed = last?.let { Triple(it.weightKg, it.reps, it.rir) }
+        // Nicht der letzte Satz überhaupt: Ein Aufwärm- oder Drop-Satz ist leichter als der nächste Arbeitssatz.
+        val seed = sets.lastOrNull { it.setType == type }?.let { Triple(it.weightKg, it.reps, it.rir) }
             ?: se?.let { lastPerformance(it.exerciseId).firstOrNull() }?.let { Triple(it.weightKg, it.reps, it.rir) }
+            ?: last?.let { Triple(it.weightKg, it.reps, it.rir) }
         dao.insertSet(
             LoggedSetEntity(
                 sessionExerciseId = sessionExerciseId,
@@ -171,7 +178,21 @@ class WorkoutRepository(
         )
     }
 
-    suspend fun updateSet(set: LoggedSetEntity) = dao.updateSet(set)
+    suspend fun updateSet(set: LoggedSetEntity) = dao.updateSet(linked(set))
+
+    /**
+     * Nur Drop-Sätze hängen an einem Ausgangssatz. Ohne das Lösen würde ein zum Arbeitssatz gemachter Drop-Satz
+     * beim Löschen seines früheren Ausgangssatzes mit gelöscht.
+     */
+    private suspend fun linked(set: LoggedSetEntity): LoggedSetEntity = when {
+        set.setType != SetType.DROP -> if (set.parentSetId == null) set else set.copy(parentSetId = null)
+        set.parentSetId != null -> set
+        else -> {
+            val root = dao.setsOf(set.sessionExerciseId).lastOrNull { it.position < set.position && it.setType != SetType.WARMUP }
+            set.copy(parentSetId = root?.let { it.parentSetId ?: it.id })
+        }
+    }
+
     suspend fun deleteSet(set: LoggedSetEntity) = dao.deleteSet(set)
     suspend fun deleteSessionExercise(se: SessionExerciseEntity) = dao.deleteSessionExercise(se)
     suspend fun updateSessionExercise(se: SessionExerciseEntity) = dao.updateSessionExercise(se)
@@ -184,6 +205,7 @@ class WorkoutRepository(
      * Bleibt nichts übrig, wird die Session verworfen.
      */
     suspend fun finish(sessionId: Long, now: Instant): FinishResult = db.withTransaction {
+        dao.detachCompletedDrops(sessionId)
         dao.deleteUncompletedSets(sessionId)
         keepCardioNotes(sessionId)
         dao.deleteEmptyExercises(sessionId)
@@ -251,12 +273,14 @@ class WorkoutRepository(
 
     /** Fügt einem beendeten Training einen Satz an: Kopie des letzten Satzes, oder leer (zählt erst mit Wiederholungen). */
     suspend fun addEditableSet(sessionExerciseId: Long, sessionStart: Instant): Long = db.withTransaction {
-        val last = dao.lastSetOf(sessionExerciseId)
+        val sets = dao.setsOf(sessionExerciseId)
+        val end = sets.lastOrNull()
+        val last = if (end?.setType == SetType.DROP) sets.lastOrNull { it.setType == SetType.WORKING } ?: end else end
         val counts = (last?.reps ?: 0) > 0
         dao.insertSet(
             LoggedSetEntity(
                 sessionExerciseId = sessionExerciseId,
-                position = (last?.position ?: -1) + 1,
+                position = (end?.position ?: -1) + 1,
                 setType = if (last?.setType == SetType.DROP) SetType.WORKING else last?.setType ?: SetType.WORKING,
                 weightKg = last?.weightKg ?: 0.0,
                 reps = last?.reps ?: 0,
@@ -294,7 +318,7 @@ class WorkoutRepository(
      */
     suspend fun transferSets(sessionExerciseId: Long, targetExerciseId: Long): TransferResult? = db.withTransaction {
         val src = dao.getSessionExercise(sessionExerciseId) ?: return@withTransaction null
-        if (src.exerciseId == targetExerciseId || isCardio(targetExerciseId)) return@withTransaction null
+        if (src.exerciseId == targetExerciseId || isCardio(src.exerciseId) || isCardio(targetExerciseId)) return@withTransaction null
         val sets = dao.setsOf(sessionExerciseId)
         val existing = dao.exercisesOf(src.sessionId).firstOrNull { it.exerciseId == targetExerciseId && it.id != src.id }
         if (existing == null) {
@@ -320,7 +344,7 @@ class WorkoutRepository(
     /** Speichert einen Satz eines beendeten Trainings. Er zählt, sobald Wiederholungen eingetragen sind. */
     suspend fun saveEditedSet(set: LoggedSetEntity, sessionStart: Instant) {
         val counts = set.reps > 0 && set.weightKg >= 0.0
-        dao.updateSet(set.copy(isCompleted = counts, completedAt = if (counts) (set.completedAt ?: sessionStart) else null))
+        dao.updateSet(linked(set).copy(isCompleted = counts, completedAt = if (counts) (set.completedAt ?: sessionStart) else null))
     }
 
     /**
@@ -328,6 +352,7 @@ class WorkoutRepository(
      * @return false, wenn das Training danach leer war und gelöscht wurde.
      */
     suspend fun tidyEdited(sessionId: Long): Boolean = db.withTransaction {
+        dao.detachCompletedDrops(sessionId)
         dao.deleteUncompletedSets(sessionId)
         keepCardioNotes(sessionId)
         dao.deleteEmptyExercises(sessionId)
@@ -433,7 +458,7 @@ class WorkoutRepository(
     /**
      * Tauscht eine Übung im laufenden Training. Bereits abgehakte Sätze bleiben bei der ursprünglichen Übung
      * (sonst wären sie falsch zugeordnet), die offenen Sätze wandern zur Ersatzübung. Hat die Übung noch keine
-     * abgehakten Sätze, wird sie an Ort und Stelle ersetzt. Offene Aufwärmsätze entfallen, weil sie zum alten
+     * abgehakten Sätze, wird sie an Ort und Stelle ersetzt. Offene Aufwärm- und Drop-Sätze entfallen, weil sie zum alten
      * Gewicht gehörten. Gewicht und Wiederholungen der offenen Arbeitssätze kommen aus dem Plan-Schema (falls
      * die Übung geplant war) bzw. der letzten Leistung der Ersatzübung.
      * @return ID der Session-Übung, die die offenen Sätze trägt.
@@ -442,8 +467,8 @@ class WorkoutRepository(
         val se = dao.getSessionExercise(sessionExerciseId) ?: return@withTransaction sessionExerciseId
         if (se.exerciseId == newExerciseId) return@withTransaction sessionExerciseId
         val sets = dao.setsOf(sessionExerciseId)
-        sets.filter { it.setType == SetType.WARMUP && !it.isCompleted }.forEach { dao.deleteSet(it) }
-        val remaining = sets.filterNot { it.setType == SetType.WARMUP && !it.isCompleted }
+        val (stale, remaining) = sets.partition { it.setType != SetType.WORKING && !it.isCompleted }
+        stale.forEach { dao.deleteSet(it) }
         val completed = remaining.filter { it.isCompleted }
         val open = remaining.filter { !it.isCompleted }
         val original = se.replacedExerciseId ?: se.exerciseId

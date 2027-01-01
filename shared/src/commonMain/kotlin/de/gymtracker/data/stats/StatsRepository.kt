@@ -30,12 +30,12 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 
-/** Wochenvolumen je Muskel, plus Summen je Körperregion. */
 /** Rekord mit Übungsnamen für die Rekordliste. */
 data class RecordEntry(val record: PersonalRecord, val exerciseName: String)
 
 fun RecordSetRow.toRecordSet() = RecordSet(setId, exerciseId, startedAt, weightKg, reps, rir, setType)
 
+/** Wochenvolumen je Muskel, plus Summen je Körperregion. */
 data class WeekVolume(val weekStart: Instant, val muscles: Map<Muscle, Double>) {
     val regions: Map<BodyRegion, Double> get() = VolumeMath.byRegion(muscles)
 }
