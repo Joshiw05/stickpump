@@ -1,0 +1,62 @@
+{
+  "version": "6.2.4",
+  "date": "2027-01-01",
+  "entriesBefore": 248869,
+  "entriesAfter": 249193,
+  "added": 337,
+  "removed": 13,
+  "sizeBeforeMb": 26.9,
+  "sizeAfterMb": 26.9,
+  "stickpump": [
+    {
+      "barcode": "04667124",
+      "name": "Aktiv Salami",
+      "brand": "Stockmeyer",
+      "created": "2026-12-27",
+      "createdT": 1798357235,
+      "state": "new"
+    }
+  ],
+  "sampleAdded": [
+    {
+      "barcode": "4667124",
+      "name": "Aktiv Salami"
+    },
+    {
+      "barcode": "5294244",
+      "name": "Vanille - Zuckerfrei"
+    },
+    {
+      "barcode": "20247874",
+      "name": "Grüne Spitzpaprika"
+    },
+    {
+      "barcode": "22954145",
+      "name": "Sonnenblumenöl"
+    },
+    {
+      "barcode": "23653740",
+      "name": "Panettone Tiramisu-Art"
+    },
+    {
+      "barcode": "23859210",
+      "name": "Raclette Käse mit Pfeffer"
+    },
+    {
+      "barcode": "24212670",
+      "name": "Hähnchen Hackfleisch"
+    },
+    {
+      "barcode": "42142546",
+      "name": "Cola Mix Zero"
+    },
+    {
+      "barcode": "69113314",
+      "name": "Gänsekeulen, gewürzt"
+    },
+    {
+      "barcode": "22314015167",
+      "name": "Crème de marron"
+    }
+  ]
+}

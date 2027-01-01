@@ -30,6 +30,9 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.2.4", listOf(
+            tr("Lebensmitteldatenbank aktualisiert: 249.193 Einträge, 337 neu, darunter 1 über Stickpump geteilte", "Food database updated: 249,193 entries, 337 new, 1 of them shared through Stickpump"),
+        )),
         ReleaseNote(
             "6.2.3",
             listOf(
