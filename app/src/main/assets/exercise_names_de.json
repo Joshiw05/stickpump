@@ -778,6 +778,7 @@
 "Seated Leg Curl": "Beinbeuger sitzend",
 "Seated Leg Press Dual": "Beinpresse sitzend doppelt",
 "Seated Mid Row": "Rudern sitzend (mittlerer Zug)",
+"Mid Row": "Rudern sitzend (mittlerer Zug)",
 "Seated Row Dual": "Rudern sitzend doppelt",
 "Shoulder Lateral Raise Dual": "Seitheben an der Maschine doppelt",
 "Shoulder Press": "Schulterdrücken",
@@ -1014,6 +1015,9 @@
 ],
 "machine:hammer-strength-plate-loaded-belt-squat": [
 "Hammer Strength · Belt Squat"
-]
+],
+"machine:hoist-roc-it-plate-loaded-rpl-5201-lat-pulldown-wide-grip": ["Hoist · Latziehen – weiter Obergriff (RPL-5201)", "Hoist · Lat Pulldown – Wide Grip (RPL-5201)"],
+"machine:hoist-roc-it-plate-loaded-rpl-5201-lat-pulldown-neutral-grip": ["Hoist · Latziehen – Neutralgriff (RPL-5201)", "Hoist · Lat Pulldown – Neutral Grip (RPL-5201)"],
+"machine:hoist-roc-it-plate-loaded-rpl-5201-lat-pulldown-underhand-grip": ["Hoist · Latziehen – enger Untergriff (RPL-5201)", "Hoist · Lat Pulldown – Underhand Grip (RPL-5201)"]
 }
 }

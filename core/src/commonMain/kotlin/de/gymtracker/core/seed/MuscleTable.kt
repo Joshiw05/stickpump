@@ -377,6 +377,7 @@ object MuscleTable {
           machine:hammer-strength-plate-loaded-hack-squat
           machine:hammer-strength-plate-loaded-linear-leg-press
           machine:hammer-strength-plate-loaded-reverse-v-squat
+          machine:hoist-roc-it-plate-loaded-rpl-5356-hack-squat
           machine:hoist-roc-it-selectorized-rs-2403-leg-press
         QUADS|GLUTES,ADDUCTORS,CALVES
           Freehand_Jump_Squat

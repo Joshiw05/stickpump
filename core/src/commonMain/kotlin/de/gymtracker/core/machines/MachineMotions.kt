@@ -47,6 +47,20 @@ internal object MachineMotions {
         return out
     }
 
+    /** Drehpunkt auf der Mittelsenkrechten von [a] und [b] (gleiche Hebellänge am Start und am Ende), festgelegt über [x] oder [y]. */
+    private fun onBisector(a: Pt, b: Pt, x: Float? = null, y: Float? = null): Pt {
+        val mx = (a.x + b.x) / 2; val my = (a.y + b.y) / 2
+        val dx = -(b.y - a.y); val dy = b.x - a.x
+        val k = if (x != null) (x - mx) / dx else (y!! - my) / dy
+        return Pt(mx + k * dx, my + k * dy)
+    }
+
+    /** Turm eines Scheibengeräts bei [x] bis zur Höhe [top], mit gelagerten Scheiben. */
+    private fun plateTower(x: Float, top: Float): List<MotionShape> = listOf(
+        line(x, FLOOR, x, top, 2.6), line(x - 6, FLOOR, x + 6, FLOOR, 2.2),
+        dot(x, 59f, 6.2f), dot(x, 59f, 1.4f), dot(x, 46f, 6.2f), dot(x, 46f, 1.4f),
+    )
+
     private const val UPPER = 11f
     private const val FORE = 11f
     private val SEAT_HIP = p(46, 53)
@@ -470,6 +484,22 @@ internal object MachineMotions {
             val sB = rockedShoulder(SEAT_HIP, -92f, r)
             l += rocked(b("shoulder_press"), "hoist_shoulder_press", r) { it.copy(handB = p(sB.x + 3, sB.y - 21)) }
         }
+        // Plate-Loaded RPL-5501A: wie RS-2501, die Pressarme sind hinten am Turm gelagert, die Scheiben stecken unten hinten.
+        run {
+            val sp = l.last()
+            val pv = onBisector(sp.handA, sp.handB, x = 20f)
+            val foot = sp.footA
+            l += sp.copy(
+                id = "hoist_shoulder_press_plate", stackX = null,
+                shapes = sp.shapes.filter { it.follow != Follow.HAND && maxOf(it.y1, it.y2) > 12f } + plateTower(20f, pv.y) + listOf(
+                    line(20f, FLOOR, 46f, FLOOR, 2.2),
+                    link(pv.x, pv.y, Follow.HAND, 2.2f), dot(pv.x, pv.y, 2.2f), dot(sp.handA.x, sp.handA.y, 2.0f, Follow.HAND),
+                    dot(pv.x - 6, pv.y + 1, 3.6f),
+                    line(44f, 62f, foot.x - 3f, foot.y + 2.5f, 2.0).copy(rocks = true),
+                    pad(foot.x - 4f, foot.y + 2.5f, foot.x + 5f, foot.y + 2.5f, w = 2.4f).copy(rocks = true),
+                ),
+            )
+        }
         // Dip RS-2101: leicht vorgeneigt starten, Schlitten schaukelt nach hinten in eine aufrechte Lage.
         l += rocked(b("dip"), "hoist_dip", Rock(SEAT_PIVOT, -10f, 5f))
         // Latzug RS-2201: Start leicht vorgeneigt (Dehnung), dann aufrecht.
@@ -485,6 +515,30 @@ internal object MachineMotions {
         run {
             val lp = b("leg_press")
             l += rocked(lp, "hoist_leg_press", Rock(lp.hip, 0f, 12f, feet = false, hands = true))
+        }
+        // Plate-Loaded Hack Squat RPL-5356: kein Schlitten auf Schiene. Die Person startet sitzend, der Rücken liegt an einem steilen Polster
+        // an Hebelarmen, gehoben wird an Griffen neben der Hüfte. Der Sitz bleibt unten, das Fußbrett steigt nach vorn an.
+        run {
+            val t = -97f
+            val hip = p(39, 53.5f); val hipB = p(46.2f, 36.6f)
+            val pv = onBisector(hip, hipB, x = 18f)
+            val rad = hypot(hip.x - pv.x, hip.y - pv.y)
+            val mx = (hip.x + hipB.x) / 2; val my = (hip.y + hipB.y) / 2
+            val d = hypot(mx - pv.x, my - pv.y)
+            val arc = p(pv.x + (mx - pv.x) / d * rad, pv.y + (my - pv.y) / d * rad)
+            fun hand(h: Pt) = shoulderOf(h, t).let { p(it.x + 5, it.y + 21) }
+            val a = body(hip, t, 0f, -4f); val b = body(hip, t, 24f, -4f); val grip = hand(hip)
+            l += MotionSpec(
+                id = "hoist_hack_squat_plate", focus = Focus.LEG, hip = hip, hipB = hipB, hipMid = p(2 * arc.x - mx, 2 * arc.y - my), torso = t,
+                handA = grip, handB = hand(hipB), handMid = hand(p(2 * arc.x - mx, 2 * arc.y - my)),
+                footA = p(57, 64.5f), footB = p(57, 64.5f), stackX = null,
+                shapes = plateTower(18f, pv.y) + listOf(
+                    pad(a.x, a.y, b.x, b.y, Follow.HIP), link(pv.x, pv.y, Follow.HIP, 2.2, -4, -4), dot(pv.x, pv.y, 2.2), dot(pv.x - 7, pv.y + 2, 3.6f),
+                    pad(33, 57.5f, 44, 57.5f), line(38, 58.5f, 38, FLOOR, 2.0),
+                    line(grip.x - 3, grip.y, grip.x + 3, grip.y, 2.0, Follow.HAND), dot(grip.x, grip.y, 1.9, Follow.HAND),
+                    pad(50, 67.4f, 74, 61.5f, w = 2.4), line(73, 62, 74, FLOOR, 2.0), line(12, FLOOR, 78, FLOOR, 2.2),
+                ),
+            )
         }
         // Plate-Loaded RPL-5201 (Latzug mit Griffauswahl): Griffe an einem Bogen über dem Kopf, Gewichtsscheiben hinten.
         run {
@@ -576,6 +630,27 @@ internal object MachineMotions {
                 shapes = seat(SEAT_HIP, t, back = false).map { if (it.kind == ShapeKind.PAD) it.copy(rocks = true) else it } + listOf(
                     link(sA.x + 27, 6, Follow.HAND, 1.6), dot(sA.x + 27, 6, 1.6), line(sA.x + 27, 6, sA.x + 27, 2, 2.2), line(sA.x + 27, 2, 18, 2, 2.2),
                     dot(sA.x + 21.3f, sA.y + 1.5f, 1.9, Follow.HAND), pad(62, 65.2f, 69, 65.2f, w = 2.2),
+                ),
+            )
+        }
+        // Plate-Loaded Mid Row RPL-5203A: Brustpolster am Schlitten, die Zugarme sind unten vorn gelagert und schwenken zur Person.
+        run {
+            val r = Rock(p(46, 63), -5f, 12f)
+            val t = -88f
+            val sA = rockedShoulder(SEAT_HIP, t, r, 0f)
+            val sB = rockedShoulder(SEAT_HIP, t, r)
+            val handA = p(sA.x + 21, sA.y + 3); val handB = p(sB.x + 7, sB.y + 11)
+            val pv = onBisector(handA, handB, y = 63f)
+            val s = shoulderOf(SEAT_HIP, t)
+            l += MotionSpec(
+                id = "hoist_mid_row_plate", focus = Focus.ARM, hip = SEAT_HIP, torso = t, rock = r,
+                handA = handA, handB = handB, elbowDir = 1, footA = p(64, 63), footB = p(64, 63), stackX = null,
+                shapes = seat(SEAT_HIP, t, back = false).map { if (it.kind == ShapeKind.PAD) it.copy(rocks = true) else it } + plateTower(88f, 34f) + listOf(
+                    line(46, FLOOR, 88, FLOOR, 2.2),
+                    pad(s.x + 6, s.y + 3, s.x + 6, s.y + 13).copy(rocks = true), line(s.x + 7, s.y + 9, s.x + 20, s.y + 11, 2.0).copy(rocks = true),
+                    line(s.x + 20, s.y + 11, 58, 60, 2.2).copy(rocks = true), line(46, 60, 58, 60, 2.2).copy(rocks = true),
+                    link(pv.x, pv.y, Follow.HAND, 2.0), dot(pv.x, pv.y, 2.0), dot(handA.x, handA.y, 2.0, Follow.HAND),
+                    pad(61, 65.5f, 69, 65.5f, w = 2.2).copy(rocks = true),
                 ),
             )
         }

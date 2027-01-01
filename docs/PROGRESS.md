@@ -1328,3 +1328,10 @@ Offen:
 ## 6.1.2 (2026-12-31)
 - Erledigt: Übungssuche wortweise (`core/catalog/ExerciseSearch`), deutsche und englische Namen in beiden App-Sprachen.
 - Offen: Doppelungen und "eine Hauptübung je Bewegung" warten auf die Prüfung der Liste durch den Nutzer.
+
+## 6.2.6 (2027-01-01)
+- Gerätekatalog 130 auf 133: Hoist ROC-IT Plate Loaded RPL-5356 Hack Squat (`hoist_hack_squat_plate`), RPL-5203A Mid Row (`hoist_mid_row_plate`), RPL-5501A Shoulder Press (`hoist_shoulder_press_plate`). Vorlage: Geräteschilder (Fotos) und Hoist-Datenblätter, Texte selbst geschrieben. `SEED_VERSION` 23.
+- RPL-5201 heißt jetzt RPL-5201A; die IDs bleiben, damit Verlauf und Pläne erhalten bleiben (frühere Namen stehen in `previous`).
+- `machines.json` enthält Einträge, die `scripts/build_machines.py` nicht kennt (z. B. RPL-5201A). Das Skript deshalb nicht blind laufen lassen.
+- Nicht umgesetzt: Am RPL-5356 sind laut Datenblatt auch Kreuzheben und Shrugs möglich.
+- Offen: Muskelzuordnung aller Übungen noch einmal durchgehen, erst nach der Prüfung der Animationen.

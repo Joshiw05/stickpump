@@ -2893,7 +2893,7 @@
   "brand": "Hoist",
   "line": "ROC-IT Plate-Loaded",
   "type": "PLATE",
-  "model": "RPL-5201",
+  "model": "RPL-5201A",
   "name": "Lat Pulldown – Wide Grip",
   "primary": [
    "LATS"
@@ -2923,7 +2923,7 @@
   "brand": "Hoist",
   "line": "ROC-IT Plate-Loaded",
   "type": "PLATE",
-  "model": "RPL-5201",
+  "model": "RPL-5201A",
   "name": "Lat Pulldown – Neutral Grip",
   "primary": [
    "LATS"
@@ -2953,7 +2953,7 @@
   "brand": "Hoist",
   "line": "ROC-IT Plate-Loaded",
   "type": "PLATE",
-  "model": "RPL-5201",
+  "model": "RPL-5201A",
   "name": "Lat Pulldown – Underhand Grip",
   "primary": [
    "LATS"
@@ -3058,6 +3058,94 @@
   ],
   "demoRef": "Seated_Calf_Raise",
   "pattern": "hoist_calf_seated_plate"
+ },
+ {
+  "id": "hoist-roc-it-plate-loaded-rpl-5203a-mid-row",
+  "brand": "Hoist",
+  "line": "ROC-IT Plate Loaded",
+  "type": "PLATE",
+  "model": "RPL-5203A",
+  "name": "Mid Row",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "LATS",
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PULL",
+  "instructions": [
+   "Sitz und Brustpolster so einstellen, dass die Arme gestreckt die Griffe erreichen. Die Stifte müssen ganz eingerastet sein.",
+   "Füße auf die Stützen stellen und die Griffe fassen.",
+   "Griffe nach hinten zum Körper ziehen, der Sitz kippt dabei mit nach hinten.",
+   "Kontrolliert zurück, bis die Arme gestreckt sind. Auch einarmig oder abwechselnd möglich."
+  ],
+  "images": [
+   "Seated_Cable_Rows/0.webp",
+   "Seated_Cable_Rows/1.webp"
+  ],
+  "demoRef": "Seated_Cable_Rows",
+  "pattern": "hoist_mid_row_plate"
+ },
+ {
+  "id": "hoist-roc-it-plate-loaded-rpl-5501a-shoulder-press",
+  "brand": "Hoist",
+  "line": "ROC-IT Plate Loaded",
+  "type": "PLATE",
+  "model": "RPL-5501A",
+  "name": "Shoulder Press",
+  "primary": [
+   "FRONT_DELTS"
+  ],
+  "secondary": [
+   "SIDE_DELTS",
+   "TRICEPS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz so einstellen, dass die Griffe auf Schulterhöhe liegen.",
+   "Rücken an die Lehne, Füße auf die Stützen, Griffe fassen.",
+   "Griffe nach oben drücken, der Sitz kippt dabei leicht nach hinten.",
+   "Kontrolliert bis auf Schulterhöhe absenken. Auch einarmig oder abwechselnd möglich."
+  ],
+  "images": [
+   "Leverage_Shoulder_Press/0.webp",
+   "Leverage_Shoulder_Press/1.webp"
+  ],
+  "demoRef": "Leverage_Shoulder_Press",
+  "pattern": "hoist_shoulder_press_plate"
+ },
+ {
+  "id": "hoist-roc-it-plate-loaded-rpl-5356-hack-squat",
+  "brand": "Hoist",
+  "line": "ROC-IT Plate Loaded",
+  "type": "PLATE",
+  "model": "RPL-5356",
+  "name": "Hack Squat",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "mechanic": "COMPOUND",
+  "force": "PUSH",
+  "instructions": [
+   "Sitz einstellen und den Rücken fest an das Polster legen.",
+   "Füße etwa schulterbreit auf das Fußbrett stellen, Griffe neben der Hüfte fassen.",
+   "Aus den Beinen aufstehen, die Arme bleiben gestreckt und der Rücken am Polster.",
+   "Langsam zurück in die Ausgangsposition."
+  ],
+  "images": [
+   "Hack_Squat/0.webp",
+   "Hack_Squat/1.webp"
+  ],
+  "demoRef": "Hack_Squat",
+  "pattern": "hoist_hack_squat_plate"
  },
  {
   "id": "gym80-sygnum-4116-lat-pulldown-station",

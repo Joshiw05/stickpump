@@ -173,13 +173,13 @@ class MotionVariantsTest {
 
     @Test fun onlyHoistRocItMachinesRock() {
         val machines = catalog()
-        assertEquals(130, machines.size)
+        assertEquals(133, machines.size)
         for (m in machines) {
             val spec = assertNotNull(MotionLibrary.forPattern(m["pattern"]), m["id"])
             if (m["brand"] != "Hoist") assertNull(spec.rock, "${m["id"]} darf nicht schaukeln")
         }
         val rocking = machines.filter { it["brand"] == "Hoist" && MotionLibrary.forPattern(it["pattern"])!!.rock != null }
-        assertEquals(20, rocking.size, "alle ROC-IT-Geräte außer Rotary Torso")
+        assertEquals(22, rocking.size, "alle ROC-IT-Geräte außer Rotary Torso")
     }
 
     @Test fun everyMachineHasAModelCode() {
