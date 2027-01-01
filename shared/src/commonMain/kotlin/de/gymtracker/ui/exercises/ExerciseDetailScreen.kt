@@ -37,7 +37,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import de.gymtracker.ui.common.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import de.gymtracker.ui.common.appViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -72,7 +74,10 @@ fun ExerciseDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(data?.exercise?.name.orEmpty(), maxLines = 1) },
+                title = {
+                    // Zwei Zeilen für Namen wie "Brustpresse – Kabelzug · Einarmig"; die Zeilenhöhe passt in die Leiste.
+                    Text(data?.exercise?.name.orEmpty(), maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 24.sp)
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) }
                 },

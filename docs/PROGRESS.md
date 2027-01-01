@@ -1366,3 +1366,7 @@ Offen:
 - `ExercisesViewModel.optionRows` baut die Zeilen des Auswahlblatts: Übungen, die sich nur in Armen oder Beinen unterscheiden, teilen sich eine Zeile (Auswahl als Chips), Geräte hängen über `ExercisePlace.generic` an ihrer Ausführung. Die gespeicherten Übungen und der Verlauf bleiben unverändert.
 - Noch fehlende Varianten (einarmig, abwechselnd, einbeinig) werden erst bei „Übernehmen“ angelegt. Für einzelne Herstellergeräte gibt es diese Auswahl noch nicht.
 - Animationen nach Vorschau abgenommen und angepasst (Werte in `StickMotion`). Listen nutzen `moveItem()` statt `animateItem()`, rollende Ziffern beginnen von rechts nach links um 30 ms versetzt.
+
+## 6.3.4 (2027-01-01)
+- `InsightCard` hält alle Texte einzeilig, damit Kacheln nebeneinander gleich hoch bleiben. `OverviewTilesRenderTest` prüft das mit langen Werten und großer Schrift. Bei großer Schrift wird „diese Woche“ mit Auslassungspunkten gekürzt, vorgelesen wird der volle Text.
+- Titel der Übungsdetails zweizeilig.

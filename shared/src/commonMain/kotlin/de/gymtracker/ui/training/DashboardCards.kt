@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.gymtracker.ui.common.AppCard
 import de.gymtracker.ui.theme.appColors
@@ -64,14 +65,16 @@ fun InsightCard(
         modifier = modifier.then(zoom).semantics(mergeDescendants = true) { contentDescription = description },
         onClick = onClick,
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Alle Texte einzeilig: So bleiben zwei Kacheln nebeneinander auch bei großer Schrift gleich hoch.
+        Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         // Höhe passt für das Wochenraster (Kopfzeile + 5 Wochen); beide Karten nebeneinander bleiben gleich hoch.
         Box(Modifier.fillMaxWidth().height(CHART_HEIGHT).padding(vertical = 8.dp), contentAlignment = Alignment.BottomCenter) { chart() }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             RollingNumber(value, "tile-$title", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold))
-            Text(" $unit", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(" $unit", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             if (onClick != null) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -186,12 +189,11 @@ fun OverviewTiles(
                 modifier = Modifier.weight(1f), onClick = onOpenCalendar, zoomKey = ZOOM_TRAININGS,
             ) { WeekTiles(habitDays, colors.coral, colors.tileOff, tile = 9.dp) }
             val body = tr("Körper", "Body")
-            // In der Kachel ohne "Fett", sonst bricht die Zeile um; vorgelesen wird der volle Text.
-            val spoken = weightUnit + (bodyFatPercent?.let { tr(" · ${it.roundToInt()} % Fett", " · ${it.roundToInt()}% fat") } ?: "")
+            // Der Fettanteil steht oben: Neben einem Gewicht wie "82,22" passt er nicht in die Zeile.
+            val fat = bodyFatPercent?.let { tr(" · ${it.roundToInt()} % Fett", " · ${it.roundToInt()}% fat") } ?: ""
             InsightCard(
-                title = body, subtitle = tr("Trend", "Trend"), value = bodyWeightText,
-                unit = weightUnit + (bodyFatPercent?.let { tr(" · ${it.roundToInt()} %", " · ${it.roundToInt()}%") } ?: ""),
-                description = "$body: $bodyWeightText $spoken",
+                title = body, subtitle = tr("Trend", "Trend") + fat, value = bodyWeightText, unit = weightUnit,
+                description = "$body: $bodyWeightText $weightUnit$fat",
                 modifier = Modifier.weight(1f), onClick = onOpenBody, zoomKey = ZOOM_WEIGHT,
             ) { MiniLine(weightTrend, colors.violet) }
         }
