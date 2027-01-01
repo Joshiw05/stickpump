@@ -1332,7 +1332,7 @@ Offen:
 ## 6.3.1 (2027-01-01)
 - Animationsprüfung Bauch, Abduktoren, Adduktoren: räumliche Figur (`Space.kt`, `SpaceMotions.kt`) für Bewegungen mit Eindrehen oder Seitlage. Haltungen im Raum, Gelenke per inverser Kinematik, `MotionSpec.space` schaltet um.
 - Gerätekatalog 134 (Gym80 3008 neu). Ersetzte Gerätemuster stehen in `MotionLibrary.REPLACED`, damit eigene Übungen mit altem Muster weiter eine Animation haben.
-- 33 Übungen entfernt, 2 neu (633 Seed-Übungen, `SEED_VERSION` 25). `Pallof Press` wird wie Wood Chop gezeichnet, falls noch in Benutzung.
+- 34 Übungen entfernt, 2 neu (632 Seed-Übungen, `SEED_VERSION` 25). `Pallof Press` wird wie Wood Chop gezeichnet, falls noch in Benutzung.
 - Offen: Prüfung der übrigen Muskelgruppen auf der Prüfseite, danach Muskelzuordnung aller Übungen.
 
 ## 6.3.0 (2027-01-01)

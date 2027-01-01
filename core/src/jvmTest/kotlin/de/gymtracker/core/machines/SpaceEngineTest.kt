@@ -35,11 +35,6 @@ class SpaceEngineTest {
         }
     }
 
-    @Test fun elbowMeetsTheOppositeKnee() {
-        val b = SpaceEngine.body(MotionLibrary.all.getValue("elbow_to_knee").space!!, 0.24f)
-        assertTrue((b.elbowR - b.kneeL).len() < 2f, "Abstand ${(b.elbowR - b.kneeL).len()}")
-    }
-
     @Test fun dragonFlagNegativeLowersWithStraightLegs() {
         val space = MotionLibrary.all.getValue("dragon_flag_negative").space!!
         fun knee(t: Float) = SpaceEngine.body(space, t).let { (it.footR - it.hipR).len() }

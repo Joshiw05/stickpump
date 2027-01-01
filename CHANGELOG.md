@@ -13,8 +13,8 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - Mehrere Geräte zeigen die Bewegung des echten Geräts: Gym80 5012, 3006 und 3024, Hoist RS-2406, RS-2407, RS-2601, RS-2602 und RPL-5601, Hammer Strength PL-AB und MTSAB.
 - Neue Übungen: beidarmiger Medizinball-Slam und Rumpfdrehung mit Kettlebell.
 - Crunch diagonal ist eine Ausführung von Crunch. Hüftheben an der Multipresse zählt zum Gesäß. „Sit-up mit Zusatzgewicht und Band“ heißt „Sit-up mit Zusatzgewicht“.
-- Anleitungen von sechs Übungen an die neue Ausführung angepasst, zum Beispiel Russian Twist am Kabelzug und Seitbeugen mit Gewichtsball im Stand.
-- 33 selten genutzte oder doppelte Bauch- und Adduktoren-Übungen entfernt, darunter Pallof Press (ähnlich: Wood Chop am Kabelzug). Übungen, die du schon benutzt hast, bleiben erhalten.
+- Anleitungen von fünf Übungen an die neue Ausführung angepasst, zum Beispiel Russian Twist am Kabelzug und Seitbeugen mit Gewichtsball im Stand.
+- 34 selten genutzte oder doppelte Bauch- und Adduktoren-Übungen entfernt, darunter Pallof Press (ähnlich: Wood Chop am Kabelzug). Übungen, die du schon benutzt hast, bleiben erhalten.
 
 ## 6.3.0 Beta (2027-01-01)
 

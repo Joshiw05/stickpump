@@ -81,7 +81,7 @@ class MotionReviewTest {
     @Test fun namedMappingsPointToExistingMotionsAndExercises() {
         val names = Regex("\"name\": ?\"(.*?)\"").findAll(File("../app/src/main/assets/exercises.json").readText()).map { it.groupValues[1].lowercase() }.toSet()
         assertEquals(emptySet(), MotionResolver.BY_NAME.values.toSet() - MotionLibrary.all.keys)
-        assertEquals(setOf("superman", "mountain climbers", "pallof press", "pallof press with rotation"), MotionResolver.BY_NAME.keys - names)
+        assertEquals(setOf("superman", "mountain climbers", "pallof press", "pallof press with rotation", "elbow to knee"), MotionResolver.BY_NAME.keys - names)
     }
 
     /** Starre Hebel: Der Abstand vom Drehpunkt zum Griff bleibt über die ganze Bewegung gleich. */

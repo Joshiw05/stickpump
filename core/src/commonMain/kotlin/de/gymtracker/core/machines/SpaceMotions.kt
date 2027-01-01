@@ -80,12 +80,6 @@ internal object SpaceMotions {
         val mid = lying(38f, 0f, 3.5f).run { stance(atHead(1), atHead(-1), leg(1, dir(64f), dir(-4f)), leg(-1, dir(64f), dir(-4f))) }
         add(spec("bicycle_crunch", floor(listOf(bike, mid, bike.mirrored(Z), mid), loop = true).let { Space(it.keys, yaw = it.yaw, pitch = it.pitch, at = it.at, loop = true, flow = true, mat = it.mat) }, millis = 3000))
 
-        // Ellbogen zum Knie: abwechselnd; ein Fuß steht, das andere Bein kommt dem Gegenellbogen entgegen.
-        run {
-            val flat = lying(4f, 0f, 0f).run { stance(atHead(1, 0.9f), atHead(-1, 0.9f), leg(1, dir(52f), dir(-50f)), leg(-1, dir(52f), dir(-50f))) }
-            val up = lying(50f, 48f, 5f).run { across().let { stance(it, atHead(-1, 0f), leg(1, dir(52f), dir(-50f)), leg(-1, elbowOf(1, it) - hipOf(-1), dir(-10f, 0.2f))) } }
-            add(spec("elbow_to_knee", floor(listOf(flat, up, flat, up.mirrored(Z)), loop = true), millis = 4800))
-        }
         // Crunch: der Rücken rollt sich ein, bis die Brust zu den Knien kommt; mit Zusatzgewicht liegt eine Scheibe vor der Brust.
         run {
             fun key(lift: Float, curl: Float, plate: Boolean) = lying(lift, 0f, curl).run {
@@ -189,22 +183,22 @@ internal object SpaceMotions {
             add(spec("russian_twist", twist, Prop.BALL, 2600))
             add(spec("plate_twist", twist, Prop.PLATE, 2600))
         }
-        // Rumpfrotation sitzend (Gym80 3024): Becken und Beine sind zwischen Polstern fixiert, die Arme liegen um die Seitenpolster, die mit dem Oberkörper drehen.
+        // Rumpfrotation sitzend (Gym80 3024): Becken und Beine sind zwischen Polstern fixiert, der drehende Bügel liegt mit den Seitenpolstern um den Bauch, die Arme darum.
         run {
             fun key(deg: Float) = Trunk(v(0, 17), Y, Z, Z.turn(Y, deg)).run {
-                stance(Reach(at(7.5f, 7.5f, -4f), r + front * -0.2f), Reach(at(-7.5f, 7.5f, -4f), r * -1f + front * -0.2f), leg(1, v(1, -0.02f, 0.2f), DOWN), leg(-1, v(1, -0.02f, -0.2f), DOWN))
+                stance(Reach(at(7f, 8f, -12f), r + front * -0.2f), Reach(at(-7f, 8f, -12f), r * -1f + front * -0.2f), leg(1, v(1, -0.02f, 0.2f), DOWN), leg(-1, v(1, -0.02f, -0.2f), DOWN))
             }
             val machine = { b: Body3 ->
-                val back = b.chest - b.front * 6.5f - Y * 3f
+                val belly = b.chest - Y * 11f; val back = belly - b.front * 6.5f
                 val seat = listOf(
-                    bar(v(-5, 13), v(6, 13), 3.6f, bias = -5f), bar(v(0, 12), v(0, 0), 2.4f, bias = -5f), bar(v(-12, 0.6f), v(14, 0.6f), 2.2f, bias = -5f), bar(v(-10, 0), v(-10, 47), 2.8f, bias = -5f),
+                    bar(v(-5, 13), v(6, 13), 3.6f, bias = -5f), bar(v(0, 12), v(0, 0), 2.4f, bias = -5f), bar(v(-12, 0.6f), v(14, 0.6f), 2.2f, bias = -5f), bar(v(-10, 0), v(-10, 28), 2.8f, bias = -5f),
                     bar(v(13, 18), v(13, 11), 4.6f), bar(v(13, 11), v(13, 0), 1.8f, bias = -5f),
                 )
-                seat + listOf(1f, -1f).map { bar(v(-1, 15, 8.4f * it), v(-1, 22, 8.4f * it), 3.6f) } +
-                    bar(v(-10, 47), back, 2.4f, true) + bar(back - b.right * 11f, back + b.right * 11f, 2.2f, true) +
+                seat + listOf(1f, -1f).map { bar(v(-1, 14, 8.4f * it), v(-1, 19, 8.4f * it), 3.6f) } +
+                    bar(v(-10, 28), back, 2.4f, true) + bar(back - b.right * 9.5f, back + b.right * 9.5f, 2.2f, true) +
                     listOf(1f, -1f).flatMap {
-                        val pad = b.chest + b.right * (11f * it) + b.front * 2.5f - Y * 3f
-                        listOf(bar(back + b.right * (11f * it), pad, 2f, true), bar(pad + Y * 5f, pad - Y * 5f, 4f, true))
+                        val pad = belly + b.right * (9.5f * it) + b.front * 2.5f
+                        listOf(bar(back + b.right * (9.5f * it), pad, 2f, true), bar(pad + Y * 4f, pad - Y * 3.5f, 4f, true))
                     }
             }
             add(spec("rotary", Space(listOf(key(-48f), key(0f), key(48f)), yaw = -38f, pitch = 12f, at = Pt(54f, 66f), gear = machine), stackX = 29f))
