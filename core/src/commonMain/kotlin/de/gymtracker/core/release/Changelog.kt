@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.3.4", listOf(
+            tr("Dashboard: Die Kachel „Körper“ bricht bei Gewichten wie 82,22 kg nicht mehr um und bleibt so hoch wie ihre Nachbarin. Der Fettanteil steht jetzt oben neben „Trend“.", "Dashboard: the “Body” tile no longer wraps for weights like 82.22 kg and stays as tall as its neighbour. Body fat now sits at the top next to “Trend”."),
+            tr("Übungsdetails: Lange Übungsnamen stehen in zwei Zeilen und werden nicht mehr abgeschnitten.", "Exercise details: long exercise names use two lines and are no longer cut off."),
+        )),
         ReleaseNote("6.3.3", listOf(
             tr("Übungsauswahl: Geräte stehen nur noch bei der Ausführung, zu der sie gehören, und ab vier Geräten nach Hersteller gruppiert und eingeklappt. Statt „Allgemein“ heißt die Ausführung dort „Gerät“.", "Exercise picker: machines are only listed under the variation they belong to, and from four machines on they are grouped by manufacturer and collapsed. That variation is now called “Machine” instead of “General”."),
             tr("„Einarmig“, „Beidarmig“, „Abwechselnd“ und „Einbeinig“ sind jetzt Optionen unter der Ausführung, keine eigenen Einträge mehr. Dein Verlauf bleibt erhalten.", "“Single-arm”, “Both-arm”, “Alternating” and “Single-leg” are now options below the variation instead of separate entries. Your history is kept."),
