@@ -459,11 +459,11 @@ internal object MachineMotions {
                 line(44f, 62f, foot.x - 3f, foot.y + 2.5f, 2.0).copy(rocks = true),
                 pad(foot.x - 4f, foot.y + 2.5f, foot.x + 5f, foot.y + 2.5f, w = 2.4f).copy(rocks = true),
             )
-            // Die Pressarme sind unten vor dem Sitz gelagert, der Gewichtsturm steht neben den Füßen.
+            // Die Pressarme sind unten vor dem Sitz gelagert, der Gewichtsturm steht seitlich neben dem Sitz, im Bild also hinter den Beinen.
             val low = onBisector(rc.handA, rc.handB, y = 64f)
             l[l.lastIndex] = rc.copy(
-                stackX = 86f, stackRope = p(low.x, 66f),
-                shapes = carriage + listOf(line(40f, FLOOR, 86f, FLOOR, 2.2), link(low.x, low.y, Follow.HAND, 2.2f), dot(low.x, low.y, 2.2f), grip),
+                stackX = 57f,
+                shapes = carriage + listOf(line(40f, FLOOR, 72f, FLOOR, 2.2), link(low.x, low.y, Follow.HAND, 2.2f), dot(low.x, low.y, 2.2f), grip),
             )
             // Plate-Loaded RPL-5301A: Pressarm oben hinten am Turm gelagert mit Gegengewicht, zwei gelagerte Scheiben am Turm,
             // die Arbeitsscheibe steckt am beweglichen Arm unter dem Sitz.

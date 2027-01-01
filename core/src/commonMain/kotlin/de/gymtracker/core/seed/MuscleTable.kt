@@ -24,9 +24,7 @@ object MuscleTable {
     private const val TABLE = """
         CHEST|LATS,TRICEPS
           Bent-Arm_Barbell_Pullover
-          Bent-Arm_Dumbbell_Pullover
           Straight-Arm_Dumbbell_Pullover
-          Wide-Grip_Decline_Barbell_Pullover
         CHEST|FRONT_DELTS
           Around_The_Worlds
           Cable_Iron_Cross

@@ -11,6 +11,9 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - Gym-Profil: Unter „Geräte“ wählst du aus, welche Geräte in deinem Gym stehen, sortiert nach Hersteller und mit Suche. Alle anderen sind im Übungsbrowser, im Plangenerator und beim Übungstausch ausgeblendet, solange dieses Gym ausgewählt ist.
 - Ohne Auswahl bleibt alles wie bisher. Selbst angelegte Übungen sind immer sichtbar, Pläne und Verlauf ändern sich nicht.
 - Hoist ROC-IT Plate-Loaded ist im Herstellerfilter nur noch eine Serie statt zwei.
+- Brustpresse Hoist RS-2301: Der Gewichtsturm steht neben der Person wie am echten Gerät.
+- Pullover: Kurzhantel und Langhantel gibt es nur noch in je einer Ausführung.
+- Entfernt: Plyo-Liegestütze auf Kettlebells, Uhr-Liegestütz und der Negativ-Pullover mit weitem Griff. Übungen, die du schon benutzt hast, bleiben erhalten.
 
 ## 6.2.6 Beta (2027-01-01)
 

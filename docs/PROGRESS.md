@@ -1330,6 +1330,7 @@ Offen:
 - Offen: Doppelungen und "eine Hauptübung je Bewegung" warten auf die Prüfung der Liste durch den Nutzer.
 
 ## 6.3.0 (2027-01-01)
+- Animationsprüfung: Gewichtsturm der Hoist RS-2301 neben der Person (Herstellerfoto), Pullover mit Kurz- und Langhantel je einmal, drei Übungen entfernt (664 Seed-Übungen, `SEED_VERSION` 24).
 - Geräteauswahl je Gym: `GymProfileEntity.machines` (Liste der `externalId`, null = alle), Room 13 mit Migration. `GymProfileEntity.hasMachine` filtert Übungsbrowser, Generator und Übungstausch. Griffvarianten folgen ihrem Gerät, eigene Übungen und neutrale Ausführungen (`pattern:`) bleiben immer sichtbar.
 - Die Geräteauswahl gilt im Übungsbrowser ohne Schalter; „Nur mein Gym“ schränkt weiterhin zusätzlich nach Equipment ein.
 - Hat ein Gym eine Auswahl, sind später ergänzte Geräte dort zuerst abgewählt.
