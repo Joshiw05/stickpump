@@ -33,7 +33,7 @@ object WorkoutBanners {
             current == null -> tr("Noch keine Übung", "No exercise yet")
             current.exercise.isCardio -> full.cardio.of(current).lastOrNull()?.summary() ?: tr("Cardio", "Cardio")
             else -> {
-                val sets = current.sets.sortedBy { it.position }
+                val sets = current.orderedSets()
                 val next = sets.firstOrNull { !it.isCompleted }
                 if (next == null) {
                     tr("Alle Sätze erledigt", "All sets done")

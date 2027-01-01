@@ -18,8 +18,14 @@ class WorkoutSelectionTest {
     }
 
     @Test fun selectionSticksEvenWhenItBecomesDone() {
-        // Nach dem Abhaken des letzten Satzes darf die Ansicht nicht wegspringen.
+        // Eine erledigte Übung lässt sich weiter ansehen. Gewechselt wird nur beim Abhaken, siehe `next`.
         assertEquals(10L, WorkoutSelection.resolve(order, doneIds = setOf(10L), selected = 10L))
+    }
+
+    @Test fun nextIsTheFollowingOpenExerciseThenTheSkippedOne() {
+        assertEquals(30L, WorkoutSelection.next(order, doneIds = setOf(20L), finished = 20L))
+        assertEquals(10L, WorkoutSelection.next(order, doneIds = setOf(20L, 30L), finished = 20L))
+        assertNull(WorkoutSelection.next(order, doneIds = order.toSet(), finished = 20L))
     }
 
     @Test fun removedSelectionFallsBackToFirstOpen() {

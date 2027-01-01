@@ -50,6 +50,25 @@ class ProgressionEngineTest {
         assertEquals(100.0, hard.weightKg)
     }
 
+    @Test fun easySetTodayRaisesTheRemainingSets() {
+        val target = ProgressionTarget(sets = 2, repsMin = 8, repsMax = 12)
+        val base = ProgressionEngine.suggest(DOUBLE_PROGRESSION, target, listOf(s(Triple(100.0, 7, null), Triple(100.0, 8, null))), barbell)
+        fun after(vararg sets: Pair<Double, Int>) =
+            ProgressionEngine.withinWorkout(DOUBLE_PROGRESSION, target, base, sets.map { PerformedSet(it.first, it.second) }, barbell)
+        assertEquals(100.0, base.weightKg)
+        assertEquals(base, after())
+        val up = after(100.0 to 12)
+        assertEquals(INCREASE_WEIGHT, up.action)
+        assertEquals(110.0, up.weightKg)
+        assertEquals(listOf(8, 8), up.reps)
+        // Im Rahmen des Plans, leichter als geplant oder nach der Erhöhung zu schwer: Es bleibt beim Vorschlag.
+        for (same in listOf(after(100.0 to 9), after(60.0 to 12), after(100.0 to 12, 110.0 to 6))) assertEquals(base, same)
+        // Ein geschafftes höheres Gewicht bleibt stehen.
+        assertEquals(110.0, after(100.0 to 12, 110.0 to 9).weightKg)
+        val deload = ProgressionEngine.suggest(DOUBLE_PROGRESSION, target, listOf(same(2, 100.0, 8)), barbell, deloadWeek = true)
+        assertEquals(deload, ProgressionEngine.withinWorkout(DOUBLE_PROGRESSION, target, deload, listOf(PerformedSet(90.0, 15)), barbell))
+    }
+
     @Test fun tooEasyGivesDoubleStep() {
         val r = ProgressionEngine.suggest(LINEAR, strength, listOf(same(3, 100.0, 5, rir = 4)), barbell)
         assertEquals(105.0, r.weightKg)

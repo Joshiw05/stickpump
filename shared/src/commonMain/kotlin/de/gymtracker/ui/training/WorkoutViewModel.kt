@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.gymtracker.AppState
 import de.gymtracker.core.model.SetType
+import de.gymtracker.core.progression.PerformedSet
 import de.gymtracker.core.progression.Suggestion
 import de.gymtracker.core.stats.RecordSet
 import de.gymtracker.core.stats.RecordType
@@ -25,6 +26,7 @@ import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.SessionFull
 import de.gymtracker.data.db.entity.SetHistoryRow
 import de.gymtracker.data.repo.FinishResult
+import de.gymtracker.data.repo.PlannedProgress
 import de.gymtracker.data.repo.ProgressionService
 import de.gymtracker.data.repo.WorkoutRepository
 import de.gymtracker.data.settings.AppSettings
@@ -102,6 +104,9 @@ class WorkoutViewModel(
     /** Progressionsvorschlag je Session-Übung (nur für Übungen aus einem Plan). */
     val suggestions = MutableStateFlow<Map<Long, Suggestion>>(emptyMap())
 
+    /** Grundlage für [suggestions], einmal je Übung geladen. */
+    private val progress = mutableMapOf<Long, PlannedProgress>()
+
     /** Zieldauer in Minuten je Session-Übung (nur Cardio aus einem Plan). */
     val cardioTargets = MutableStateFlow<Map<Long, Int>>(emptyMap())
 
@@ -130,6 +135,7 @@ class WorkoutViewModel(
                     lastSessionId = full?.session?.id
                     previous.value = emptyMap()
                     suggestions.value = emptyMap()
+                    progress.clear()
                     cardioTargets.value = emptyMap()
                     recordHistory.clear()
                     checkedSets = null
@@ -144,11 +150,15 @@ class WorkoutViewModel(
                     val exerciseId = se.sessionExercise.exerciseId
                     val planned = se.sessionExercise.plannedExerciseId ?: continue
                     if (planLoaded.put(id, exerciseId) == exerciseId) continue
-                    val suggestion = progression.suggest(planned, full?.session?.gymProfileId, exerciseId)
-                    suggestions.update { if (suggestion == null) it - id else it + (id to suggestion) }
+                    val loaded = progression.progress(planned, full?.session?.gymProfileId, exerciseId)
+                    if (loaded == null) progress.remove(id) else progress[id] = loaded
                     val minutes = if (se.exercise.isCardio) repo.cardioTarget(planned) else null
                     cardioTargets.update { if (minutes == null) it - id else it + (id to minutes) }
                 }
+                suggestions.value = full?.exercises.orEmpty().mapNotNull { se ->
+                    val done = se.sets.filter { it.setType == SetType.WORKING && it.isCompleted }.sortedBy { it.position }
+                    progress[se.sessionExercise.id]?.let { se.sessionExercise.id to it.after(done.map { s -> PerformedSet(s.weightKg, s.reps, s.rir) }) }
+                }.toMap()
                 val missing = full?.exercises.orEmpty().map { it.exercise.id }.filter { it !in previous.value }.distinct()
                 if (missing.isNotEmpty()) {
                     val loaded = missing.associateWith { repo.lastPerformance(it) }
@@ -210,7 +220,17 @@ class WorkoutViewModel(
     init {
         viewModelScope.launch { restTimer.collectLatest { if (it != null) awaitRestEnd(it) } }
         // Auf der Uhr abgehakte Sätze: Eingabefelder neu starten, sonst zeigen sie die alten Werte.
-        viewModelScope.launch { live.changed.collect { bump(it) } }
+        viewModelScope.launch { live.changed.collect { bump(it); repo.runningSessionId()?.let { id -> repo.getFull(id) }?.let { full -> advance(full, it) } } }
+    }
+
+    /** Wechselt zur nächsten offenen Übung, wenn die angezeigte gerade fertig geworden ist. */
+    private fun advance(full: SessionFull, finished: Long) {
+        if (selectedId.value != finished) return
+        val exercises = full.exercises.sortedBy { it.sessionExercise.position }
+        // Auch offene Drop- und Aufwärmsätze halten die Übung offen.
+        if (exercises.firstOrNull { it.sessionExercise.id == finished }?.sets?.all { it.isCompleted } != true) return
+        val done = exercises.filter { isExerciseDone(it, full.cardio) }.map { it.sessionExercise.id }.toSet()
+        WorkoutSelection.next(exercises.map { it.sessionExercise.id }, done, finished)?.let { selectedId.value = it }
     }
 
     fun select(sessionExerciseId: Long) {
@@ -354,7 +374,10 @@ class WorkoutViewModel(
             val old = repo.runningSessionId()?.let { repo.getFull(it) }?.exercises?.firstOrNull { it.sessionExercise.id == sessionExerciseId }
             // Den Vorschlag der Ersatzübung lädt der Beobachter der Session; der einer schon begonnenen Übung ist erledigt.
             val target = repo.swapExercise(sessionExerciseId, newExerciseId)
-            if (target != sessionExerciseId) suggestions.update { it - sessionExerciseId }
+            if (target != sessionExerciseId) {
+                progress.remove(sessionExerciseId)
+                suggestions.update { it - sessionExerciseId }
+            }
             bump(sessionExerciseId); bump(target)
             if (selectedId.value == sessionExerciseId) selectedId.value = target
             if (old != null) message.value = tr("${old.exercise.name} getauscht", "${old.exercise.name} swapped")
@@ -438,7 +461,7 @@ class WorkoutViewModel(
             supersetHint.value = after.nextExerciseId
                 ?.let { id -> exercises.firstOrNull { it.sessionExercise.id == id }?.exercise?.name }?.let { tr("Weiter mit: $it", "Next: $it") }
             // Im Supersatz automatisch zur nächsten Übung der Runde wechseln.
-            after.nextExerciseId?.let { selectedId.value = it }
+            if (after.nextExerciseId != null) selectedId.value = after.nextExerciseId else if (full != null) advance(full, set.sessionExerciseId)
             when (after.step) {
                 RestStep.WORKING_REST -> if (restEnabled) startRest(settings.current.restSeconds)
                 RestStep.SKIP -> stopRest()

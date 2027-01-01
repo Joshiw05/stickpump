@@ -351,6 +351,7 @@ object ExerciseTypes {
             "overhead_press", "decline_flyes" -> if (e == Equipment.DUMBBELL) GripAxes(holds = listOf(GripHold.OVER, GripHold.NEUTRAL)) else GripAxes.NONE
             "curl" -> if (barbell || e == Equipment.EZ_BAR) GripAxes(W) else GripAxes.NONE
             "cable_curl" -> if (option.isEmpty()) GripAxes(handles = listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR, GripHandle.ROPE, GripHandle.SINGLE)) else GripAxes.NONE
+            "lying_cable_curl" -> if (option.isEmpty()) GripAxes(handles = ALL_HANDLES) else GripAxes.NONE
             "wrist_curl_bench", "wrist_curl_seated" -> GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER))
             "overhead_triceps" -> if (e == Equipment.DUMBBELL && "Sitzend" !in option) GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER)) else GripAxes.NONE
             "bent_row" -> if (barbell) GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER)) else GripAxes.NONE
@@ -361,14 +362,14 @@ object ExerciseTypes {
             }
             "pushdown" -> if (single) GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER)) else
                 GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER), handles = listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR, GripHandle.V_BAR, GripHandle.ROPE, GripHandle.SINGLE))
-            "overhead_triceps_cable" -> if (single) GripAxes.NONE else GripAxes(handles = OVERHEAD)
+            "overhead_triceps_cable" -> if (single) GripAxes.NONE else GripAxes(handles = ALL_HANDLES)
             "straight_arm_pulldown" -> GripAxes(handles = listOf(GripHandle.STRAIGHT_BAR, GripHandle.ROPE))
             // Gym80 3095: das eine Trizepsgerät mit Kabel und Wechselgriffen.
-            else -> if (pattern == "gym_overhead_triceps") GripAxes(handles = OVERHEAD) else GripAxes.NONE
+            else -> if (pattern == "gym_overhead_triceps") GripAxes(handles = ALL_HANDLES) else GripAxes.NONE
         }
     }
 
-    private val OVERHEAD = listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR, GripHandle.V_BAR, GripHandle.ROPE, GripHandle.SINGLE)
+    private val ALL_HANDLES = listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR, GripHandle.V_BAR, GripHandle.ROPE, GripHandle.SINGLE)
 
     /** Anzeigetext einer Ausführung; [full] ist der Übungsname für Teile ohne Übersetzung. */
     fun optionTitle(option: String, full: String): String {

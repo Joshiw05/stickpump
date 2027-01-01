@@ -49,7 +49,7 @@ class WorkoutCsvRepository(private val db: GymDatabase) {
             val full = sessions.getFull(s.id) ?: continue
             val start = s.startedAt.toLocalDateTime(zone)
             for (ex in full.exercises.sortedBy { it.sessionExercise.position }) {
-                ex.sets.filter { it.isCompleted }.sortedBy { it.position }.forEachIndexed { i, set ->
+                ex.orderedSets().filter { it.isCompleted }.forEachIndexed { i, set ->
                     rows += ExportSetRow(
                         start = start,
                         workoutName = s.name,

@@ -1273,6 +1273,18 @@ Offen:
 - „Innenrotation“ zählt noch zur hinteren Schulter (fachlich falsch, es gibt keinen passenden Muskel in der App).
 - Nach dem Einspielen einer älteren Sicherung gilt wieder deren Muskelzuordnung.
 
+## 6.2.5 (2027-01-01)
+Erledigt:
+- Aufwärmsätze immer zuerst: `SessionExerciseWithSets.orderedSets()` sortiert bei der Anzeige (Training, Supersatz-Reihenfolge, Banner, Historie, CSV, Stand für die Uhr). `position` bleibt die Reihenfolge des Eintragens, weil `WatchIds` Sätze darüber anspricht. Gilt dadurch auch für vorhandene Trainings.
+- `ProgressionEngine.withinWorkout` passt den Vorschlag nach jedem abgehakten Arbeitssatz an (Wiederholungen oder RIR deutlich über Plan, höchstens +10 %). Nicht bei Deload und `NONE`.
+- `WorkoutSelection.next`: Nach dem letzten Satz der angezeigten Übung geht es zur nächsten offenen. Ersetzt die frühere Regel „kein Springen nach dem Abhaken“.
+- `RepCounter`: Weg statt Geschwindigkeit entscheidet (aus PR #119 übernommen), dazu `pairs`: zwei Ausschläge, deren Drehung sich aufhebt, sind eine Wiederholung. Anlass: 12 gemacht, 26 gezählt.
+- `Lying_Cable_Curl` heißt jetzt ohne „mit SZ-Stange“, der Typ `lying_cable_curl` hat eine Griffwahl. `Lying_Close-Grip_Bar_Curl_On_High_Pulley` entfernt (671 Übungen, `SEED_VERSION` 22); schon benutzte bleiben erhalten.
+
+Offen:
+- Nicht auf Handy, iPhone und Uhr getestet.
+- Der Wiederholungszähler ist nur an künstlichen Bewegungen geprüft. Stehen Start- und Endstellung im selben Winkel, zählt er weiter doppelt. Dafür braucht es Aufnahmen von der Uhr.
+
 ## 6.2.4 (2027-01-01)
 Erledigt:
 - `MotionSpec.muscles`: Die Animation färbt die Hauptmuskeln der Übung statt fester Gliedmaßen (Rückmeldung von der Prüfseite). Plan- und Trainingsansichten laden die Muskeln dafür mit.

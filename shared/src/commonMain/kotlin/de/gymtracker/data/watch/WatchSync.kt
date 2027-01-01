@@ -195,7 +195,8 @@ class WatchSync(
     private fun LoggedSetEntity.toWatch() = WatchSet(id, setType, weightKg, reps, rir, isCompleted, parentSetId, completedAt?.toEpochMilliseconds())
 
     private fun SessionFull.ordered() = exercises.sortedBy { it.sessionExercise.position }
-    private fun SessionExerciseWithSets.orderedSets() = sets.sortedBy { it.position }
+    /** Reihenfolge des Eintragens, auf die sich die Stellen in [WatchIds] beziehen. */
+    private fun SessionExerciseWithSets.setsByPosition() = sets.sortedBy { it.position }
 
     /** Verarbeitet die Liste der Uhr. Schon verarbeitete Eingaben werden übersprungen, unlesbarer Text wird ignoriert. */
     suspend fun receive(text: String) {
@@ -264,7 +265,7 @@ class WatchSync(
                 if (db.exerciseDao().getWithMuscles(event.exerciseId) == null) return@withTransaction null
                 dao.insertSessionExercise(SessionExerciseEntity(sessionId = session.id, exerciseId = event.exerciseId, position = dao.maxExercisePosition(session.id) + 1))
             }
-            val sets = exercise?.orderedSets().orEmpty()
+            val sets = exercise?.setsByPosition().orEmpty()
             // Derselbe Satz noch einmal (doppelt übertragen oder auf der Uhr geändert) ist an der Uhrzeit zu erkennen.
             val set = sets.firstOrNull { it.isCompleted && it.completedAt == doneAt } ?: findSet(session, sets, event.set)
             val before = sets.takeWhile { it.id != set?.id }.map { it.toWatch() }
@@ -301,7 +302,7 @@ class WatchSync(
 
     private suspend fun reopen(session: WorkoutSessionEntity, event: WatchEvent.ReopenSet) {
         val exercise = findExercise(dao.getFull(session.id)?.ordered().orEmpty(), event.exercise, null) ?: return
-        val set = findSet(session, exercise.orderedSets(), event.set) ?: return
+        val set = findSet(session, exercise.setsByPosition(), event.set) ?: return
         // Auf der Uhr hinzugefügt: Zurücknehmen entfernt den Satz wieder.
         if (WatchIds.isAdded(event.set)) dao.deleteSet(set) else dao.updateSet(set.copy(isCompleted = false, completedAt = null))
         live.changed.emit(exercise.sessionExercise.id)

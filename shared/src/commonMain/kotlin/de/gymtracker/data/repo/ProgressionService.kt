@@ -2,8 +2,10 @@ package de.gymtracker.data.repo
 
 import de.gymtracker.core.catalog.VariantId
 import de.gymtracker.core.gym.GymLoadSpec
+import de.gymtracker.core.model.ProgressionRule
 import de.gymtracker.core.model.SetType
 import de.gymtracker.core.progression.GymLoadGrid
+import de.gymtracker.core.progression.LoadGrid
 import de.gymtracker.core.progression.PerformedSet
 import de.gymtracker.core.progression.ProgressionEngine
 import de.gymtracker.core.progression.ProgressionTarget
@@ -13,6 +15,11 @@ import de.gymtracker.data.db.GymDatabase
 
 /** Gewichtsraster und Ausstattung für eine Übung in einem Gym. */
 data class LoadContext(val grid: GymLoadGrid, val spec: GymLoadSpec)
+
+/** Vorschlag aus dem Verlauf samt allem, um ihn im laufenden Training nach jedem Satz anzupassen. */
+class PlannedProgress(val base: Suggestion, private val rule: ProgressionRule, private val target: ProgressionTarget, private val grid: LoadGrid) {
+    fun after(done: List<PerformedSet>): Suggestion = ProgressionEngine.withinWorkout(rule, target, base, done, grid)
+}
 
 /**
  * Verbindet die Progressionsengine mit den Daten: Plan-Schema, Verlauf (nur abgeschlossene Trainings,
@@ -46,7 +53,11 @@ class ProgressionService(
      * (Verlauf, Gewichtsraster und Stapel der Ersatzübung).
      * Liefert null, wenn die geplante Übung nicht (mehr) existiert oder keine Arbeitssätze hat.
      */
-    suspend fun suggest(plannedExerciseId: Long, gymProfileId: Long?, exerciseId: Long? = null): Suggestion? {
+    suspend fun suggest(plannedExerciseId: Long, gymProfileId: Long?, exerciseId: Long? = null): Suggestion? =
+        progress(plannedExerciseId, gymProfileId, exerciseId)?.base
+
+    /** Wie [suggest], aber im laufenden Training anpassbar. */
+    suspend fun progress(plannedExerciseId: Long, gymProfileId: Long?, exerciseId: Long? = null): PlannedProgress? {
         val pe = db.programDao().getPlannedWithSets(plannedExerciseId) ?: return null
         val working = pe.sets.filter { it.setType == SetType.WORKING }.sortedBy { it.position }
         val first = working.firstOrNull() ?: return null
@@ -59,6 +70,7 @@ class ProgressionService(
         val actualId = exerciseId ?: pe.exercise.id
         val ctx = loadContext(actualId, gymProfileId) ?: return null
         val deload = db.programDao().isDeloadWeek(plannedExerciseId) ?: false
-        return ProgressionEngine.suggest(pe.plannedExercise.progressionRule, target, history(actualId), ctx.grid, deload)
+        val rule = pe.plannedExercise.progressionRule
+        return PlannedProgress(ProgressionEngine.suggest(rule, target, history(actualId), ctx.grid, deload), rule, target, ctx.grid)
     }
 }
