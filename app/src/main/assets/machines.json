@@ -1092,7 +1092,7 @@
    "Leverage_Decline_Chest_Press/1.webp"
   ],
   "demoRef": "Leverage_Decline_Chest_Press",
-  "pattern": "decline_press"
+  "pattern": "hammer_decline_press"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-front-lat-pulldown",
@@ -1355,7 +1355,7 @@
    "Leverage_Decline_Chest_Press/1.webp"
   ],
   "demoRef": "Leverage_Decline_Chest_Press",
-  "pattern": "decline_press"
+  "pattern": "hammer_decline_press"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-wide-pulldown",

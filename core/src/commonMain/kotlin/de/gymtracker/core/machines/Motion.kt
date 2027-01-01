@@ -205,6 +205,8 @@ data class MotionSpec(
     val footRoll: Boolean = false,
     /** Stufen einer Treppenmaschine: Weg einer Stufe je halbem Zyklus, beginnend unter dem vorderen Fuß. */
     val treads: Pt? = null,
+    /** FRONT: Abstand der Führungsschienen von der Mitte (Multipresse): Die Stange sitzt mit Schlitten darauf. */
+    val railX: Float? = null,
     /** SIDE: Springseil, das im Kreis um die Figur läuft; der Sprung liegt in der Mitte des Zyklus. */
     val jumpRope: Boolean = false,
 ) {
@@ -688,6 +690,11 @@ object MotionEngine {
 
     private const val BIG_TOP = 3f
 
+    /** Halbe Länge einer Hantelstange von vorn. */
+    private const val BAR_HALF = 27f
+    /** Rechte Hälfte der SZ-Stange von vorn: gewelltes Griffstück, gerade Enden. */
+    private val EZ_SHAPE = listOf(Pt(0f, -1.5f), Pt(2.4f, -1.5f), Pt(6f, 1.6f), Pt(10.5f, -1.6f), Pt(14f, 0f), Pt(BAR_HALF, 0f))
+
     private fun stack(out: MutableList<DrawItem>, x: Float, p: Float, big: Boolean = false) {
         val top = if (big) BIG_TOP else 12f
         val half = if (big) 8.5f else 6f
@@ -780,11 +787,15 @@ object MotionEngine {
             Prop.BARBELL, Prop.EZ_BAR -> {
                 val r = if (spec.prop == Prop.BARBELL) 6.2f else 4.2f
                 if (spec.view == MotionView.FRONT && !singleArm(spec)) {
+                    // Die Stange ist immer gleich lang, egal wie breit gegriffen wird.
                     val y = pose.hand.y
-                    val l = 2 * pose.hip.x - pose.hand.x
-                    out += DrawItem.Seg(minOf(l, pose.hand.x) - 12f, y, maxOf(l, pose.hand.x) + 12f, y, 1.3f, DrawRole.MACHINE_MOVING)
-                    out += DrawItem.Seg(minOf(l, pose.hand.x) - 10f, y - r, minOf(l, pose.hand.x) - 10f, y + r, 2.4f, DrawRole.MACHINE_MOVING)
-                    out += DrawItem.Seg(maxOf(l, pose.hand.x) + 10f, y - r, maxOf(l, pose.hand.x) + 10f, y + r, 2.4f, DrawRole.MACHINE_MOVING)
+                    val c = pose.hip.x
+                    val shape = if (spec.prop == Prop.EZ_BAR) EZ_SHAPE else listOf(Pt(0f, 0f), Pt(BAR_HALF, 0f))
+                    for (s in listOf(-1f, 1f)) {
+                        for ((a, b) in shape.zipWithNext()) out += DrawItem.Seg(c + s * a.x, y + a.y, c + s * b.x, y + b.y, 1.4f, DrawRole.MACHINE_MOVING)
+                        out += DrawItem.Seg(c + s * (BAR_HALF - 2.5f), y - r, c + s * (BAR_HALF - 2.5f), y + r, 2.4f, DrawRole.MACHINE_MOVING)
+                        spec.railX?.let { out += DrawItem.Seg(c + s * it, y - 2.4f, c + s * it, y + 2.4f, 3.2f, DrawRole.MACHINE_MOVING) }
+                    }
                 } else {
                     val cs = if (spec.propAtHip) listOf(Pt(pose.hip.x, pose.hip.y - r + 1f)) else hands
                     for (c in cs) {
@@ -803,7 +814,11 @@ object MotionEngine {
                 out += DrawItem.Dot(h.x + 2.8f, h.y, 1.9f, DrawRole.MACHINE_MOVING)
             }
             Prop.KETTLEBELL -> for (h in hands) {
-                out += DrawItem.Dot(h.x, h.y + 3.4f, 2.9f, DrawRole.MACHINE_MOVING)
+                // Bügel in der Hand, darunter die Kugel mit flachem Boden.
+                out += DrawItem.Seg(h.x - 1.9f, h.y, h.x + 1.9f, h.y, 1.3f, DrawRole.MACHINE_MOVING)
+                for (s in listOf(-1f, 1f)) out += DrawItem.Seg(h.x + s * 1.9f, h.y, h.x + s * 2.6f, h.y + 2.8f, 1.3f, DrawRole.MACHINE_MOVING)
+                out += DrawItem.Dot(h.x, h.y + 4.9f, 3.5f, DrawRole.MACHINE_MOVING)
+                out += DrawItem.Seg(h.x - 2f, h.y + 7.9f, h.x + 2f, h.y + 7.9f, 1.1f, DrawRole.MACHINE_MOVING)
             }
             Prop.CABLE -> for (h in hands) out += DrawItem.Dot(h.x, h.y, 1.3f, DrawRole.MACHINE_MOVING)
             // Hantelscheibe als Ring um die Hand (Brust), damit der Körper dahinter sichtbar bleibt.
@@ -870,11 +885,35 @@ object MotionEngine {
             seg(it.x, it.y, hook.x, if (single) y - 3.6f else hook.y, 0.9f)
             out += DrawItem.Dot(it.x, it.y, 1.8f, DrawRole.MACHINE)
         }
-        // Untergriff: Handfläche zum Gesicht, die Finger liegen vor der Stange. Obergriff: die Stange verdeckt die Hand.
-        hands.forEachIndexed { i, h ->
+        val bar = spec.hold != null && spec.hold != GripHold.NEUTRAL && spec.prop != Prop.DUMBBELL && spec.handle !in UPRIGHT_HANDLES
+        if (bar) {
+            hands.forEachIndexed { i, h ->
+                val under = spec.hold == GripHold.UNDER || (spec.hold == GripHold.MIXED && i == 0)
+                // Von vorn sieht man beim Obergriff über dem Ellbogen die Handfläche, beim Untergriff den Handrücken; hängt die Hand, ist es umgekehrt. Von oben zeigt der Untergriff die Handfläche.
+                val above = spec.view == MotionView.TOP || h.y < pose.elbow.y + 1f
+                val palm = if (spec.view == MotionView.TOP) under else under != above
+                hand(out, h, side = if (h.x < mid) -1f else 1f, palm = palm, thumbIn = !under)
+            }
+        } else hands.forEachIndexed { i, h ->
             val under = spec.hold == GripHold.UNDER || spec.hold == GripHold.NEUTRAL || (spec.hold == GripHold.MIXED && i == 0)
             if (under) out += DrawItem.Dot(h.x, h.y, 1.7f, DrawRole.BODY_FOCUS)
-            else if (spec.hold != null && spec.prop != Prop.DUMBBELL) seg(h.x - 2.4f, h.y, h.x + 2.4f, h.y, 1.7f)
+        }
+    }
+
+    /** Griffe mit senkrechten oder schrägen Griffstücken: keine Hand quer über der Stange. */
+    private val UPRIGHT_HANDLES = setOf(GripHandle.PARALLEL, GripHandle.V_BAR, GripHandle.MAG, GripHandle.ROPE, GripHandle.SINGLE)
+
+    /** Hand an einer waagerechten Stange: von der Handfläche aus sieht man vier Finger über der Stange, sonst den geschlossenen Handrücken. */
+    private fun hand(out: MutableList<DrawItem>, h: Pt, side: Float, palm: Boolean, thumbIn: Boolean) {
+        val t = if (thumbIn) -side else side
+        if (palm) {
+            out += DrawItem.Seg(h.x - 1.7f, h.y + 2.2f, h.x + 1.7f, h.y + 2.2f, 2.0f, DrawRole.BODY)
+            for (i in 0 until 4) out += DrawItem.Seg(h.x - 2.4f + i * 1.6f, h.y - 1.4f, h.x - 2.4f + i * 1.6f, h.y + 1.4f, 1.4f, DrawRole.BODY)
+            out += DrawItem.Seg(h.x + t * 2.2f, h.y + 2.4f, h.x + t * 4.4f, h.y + 0.9f, 1.3f, DrawRole.BODY)
+        } else {
+            out += DrawItem.Seg(h.x - 1.3f, h.y + 0.4f, h.x + 1.3f, h.y + 0.4f, 4.4f, DrawRole.BODY)
+            for (i in 0 until 3) out += DrawItem.Seg(h.x - 1.6f + i * 1.6f, h.y - 1.5f, h.x - 1.6f + i * 1.6f, h.y + 0.1f, 0.5f, DrawRole.MACHINE)
+            out += DrawItem.Seg(h.x + t * 2.6f, h.y + 1.2f, h.x + t * 4.4f, h.y - 0.8f, 1.3f, DrawRole.BODY)
         }
     }
 
@@ -912,21 +951,23 @@ object MotionEngine {
         }
     }
 
-    /** Kette: abwechselnd längliche und runde Glieder entlang der Strecke, ihre Zahl wächst mit der Länge. */
+    /**
+     * Kette vom Boden (x1, y1) zum bewegten Ende: gleich lange Glieder, am bewegten Ende aufgehängt. Was nicht mehr hängt, liegt am Boden.
+     * Die Zahl der Glieder bleibt gleich, damit beim Heben nichts springt.
+     */
     private fun chainLinks(out: MutableList<DrawItem>, x1: Float, y1: Float, x2: Float, y2: Float, w: Float) {
-        val len = hypot(x2 - x1, y2 - y1)
-        if (len < 0.5f) return
-        // Glieder gleichmäßig über die ganze Strecke verteilt: das erste und das letzte reichen bis zu den Enden.
-        val n = (len / 2.4f + 0.5f).toInt().coerceAtLeast(1)
-        val step = len / n
-        val dx = (x2 - x1) / len
-        val dy = (y2 - y1) / len
-        for (i in 0 until n) {
-            val a = i * step
-            val b = if (i == n - 1) len else a + step * (if (i % 2 == 0) 0.8f else 0.45f)
-            out += DrawItem.Seg(x1 + dx * a, y1 + dy * a, x1 + dx * b, y1 + dy * b, w, DrawRole.MACHINE_MOVING)
+        val len = hypot(x2 - x1, y2 - y1).coerceAtLeast(0.01f)
+        val dx = (x1 - x2) / len
+        val dy = (y1 - y2) / len
+        for (i in 0 until CHAIN_LINKS) {
+            val a = (i * CHAIN_STEP).coerceAtMost(len)
+            val b = (a + CHAIN_STEP * (if (i % 2 == 0) 0.8f else 0.45f)).coerceAtMost(len)
+            out += DrawItem.Seg(x2 + dx * a, y2 + dy * a, x2 + dx * b, y2 + dy * b, w, DrawRole.MACHINE_MOVING)
         }
     }
+
+    private const val CHAIN_LINKS = 20
+    private const val CHAIN_STEP = 2.4f
 
     private fun limbRole(spec: MotionSpec, focus: Focus, far: Boolean) = when {
         far -> DrawRole.BODY_FAR

@@ -91,25 +91,26 @@ object MotionLibrary {
         val sh = shoulderOf(SEAT_HIP, SEAT_TORSO)
 
         // --- Drücken ---
-        run {
-            // Hebel hängt von oben; Gewichtsstapel direkt hinter der Lehne, das Seil läuft vom Drehpunkt über die Umlenkrolle zu den Gewichten.
-            val pivot = p(sh.x + 6, 10)
-            val lever = listOf(link(pivot.x, pivot.y, Follow.HAND), dot(sh.x + 5, sh.y + 5, 2.0, Follow.HAND), dot(pivot.x, pivot.y, 2.4))
+        /**
+         * Presse mit Hebel von oben: [id] mit Gewichtsstapel direkt hinter der Lehne (das Seil läuft vom Drehpunkt über die Umlenkrolle zu
+         * den Gewichten), [plateId] mit Gestell und Scheiben am Hebel (Hammer Strength Plate-Loaded).
+         */
+        fun leverPress(id: String, plateId: String, torso: Float, handA: Pt, handB: Pt, pivot: Pt): List<MotionSpec> {
+            val lever = listOf(link(pivot.x, pivot.y, Follow.HAND), dot(handA.x, handA.y, 2.0, Follow.HAND), dot(pivot.x, pivot.y, 2.4))
             val press = seated(
-                "chest_press", handA = p(sh.x + 5, sh.y + 5), handB = p(sh.x + 21, sh.y + 3),
+                id, torso = torso, handA = handA, handB = handB,
                 extra = lever + listOf(line(29, 5, pivot.x, 5, 2.2), line(pivot.x, 5, pivot.x, pivot.y, 2.2), line(29, 5, 29, 12, 2.2), line(29, 7.8, pivot.x, 7.8, 0.8), dot(29, 7.8, 1.6)),
             ).copy(stackX = 29f)
-            list += press
-            // Hammer Strength Plate-Loaded: gleicher Hebel an einem Gestell, die Scheiben sitzen am Hebel.
-            list += press.copy(
-                id = "hammer_chest_press", stackX = null,
-                shapes = seat(SEAT_HIP, SEAT_TORSO) + listOf(
+            return listOf(press, press.copy(
+                id = plateId, stackX = null,
+                shapes = seat(SEAT_HIP, torso) + listOf(
                     line(24, 5, pivot.x, 5, 2.6), line(pivot.x, 5, pivot.x, pivot.y, 2.6), line(24, 5, 24, MotionEngine.FLOOR_Y, 2.6), line(18, MotionEngine.FLOOR_Y, 46, MotionEngine.FLOOR_Y, 2.2),
                     dot(24, 56, 6.2), dot(24, 56, 1.4), dot(24, 42, 6.2), dot(24, 42, 1.4),
                     MotionShape(ShapeKind.DISC, pivot.x, pivot.y, -32f, 13f, Follow.HAND, 5.4f),
                 ) + lever,
-            )
+            ))
         }
+        list += leverPress("chest_press", "hammer_chest_press", SEAT_TORSO, p(sh.x + 5, sh.y + 5), p(sh.x + 21, sh.y + 3), p(sh.x + 6, 10))
         run {
             val hip = p(48, 54)
             val t = -115f
@@ -132,11 +133,7 @@ object MotionLibrary {
         run {
             val t = -85f
             val s = shoulderOf(SEAT_HIP, t)
-            list += seated(
-                "decline_press", torso = t,
-                handA = p(s.x + 5, s.y + 6), handB = p(s.x + 19, s.y + 11),
-                extra = listOf(link(s.x + 8, 10, Follow.HAND), dot(s.x + 5, s.y + 6, 2.0, Follow.HAND), line(s.x + 8, 10, s.x + 8, 5, 2.2), line(s.x + 8, 5, 18, 5, 2.2)),
-            )
+            list += leverPress("decline_press", "hammer_decline_press", t, p(s.x + 5, s.y + 6), p(s.x + 19, s.y + 11), p(s.x + 11, 10))
         }
         list += seated(
             "shoulder_press", torso = -92f,

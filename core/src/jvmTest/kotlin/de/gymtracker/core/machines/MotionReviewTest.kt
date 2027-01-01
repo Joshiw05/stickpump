@@ -1,5 +1,7 @@
 package de.gymtracker.core.machines
 
+import de.gymtracker.core.catalog.Grip
+import de.gymtracker.core.catalog.GripWidth
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.ExerciseCategory
 import java.io.File
@@ -94,5 +96,30 @@ class MotionReviewTest {
         assertEquals(null, s.stackX)
         fun plate(t: Float) = MotionEngine.frame(s, t).filterIsInstance<DrawItem.Dot>().single { it.role == DrawRole.MACHINE_MOVING && it.r == 5.4f }
         assertTrue(plate(1f).y < plate(0f).y - 2f)
+    }
+
+    /** Die Stange ist bei jedem Griff und zu jedem Zeitpunkt gleich lang, und die Hände rutschen nicht darauf. */
+    @Test fun barKeepsItsLengthAndHandsDoNotSlide() {
+        for (e in listOf(Equipment.BARBELL, Equipment.EZ_BAR, Equipment.SMITH_MACHINE)) for (w in GripWidth.entries) {
+            val s = GripMotions.apply("bench", MotionResolver.withProp(motion("bench"), e), e, "", Grip(width = w))
+            val plates = (0..10).map { i ->
+                MotionEngine.frame(s, i / 10f).filterIsInstance<DrawItem.Seg>().filter { it.role == DrawRole.MACHINE_MOVING && it.width == 2.4f }.map { it.x1 }
+            }
+            assertEquals(setOf(listOf(25.5f, 74.5f)), plates.toSet(), "$e $w")
+            assertEquals(MotionEngine.pose(s, 0f).hand.x, MotionEngine.pose(s, 1f).hand.x, 0.3f)
+        }
+    }
+
+    @Test fun benchVariantsHaveTheirOwnMotion() {
+        fun id(n: String) = MotionResolver.resolve(n, Equipment.BARBELL).id
+        assertEquals("bench_guillotine", id("Barbell Guillotine Bench Press"))
+        assertEquals("bench_pin", id("Pin Presses"))
+        // Pin Press: unten (Pose A) deutlich länger als normal.
+        fun low(id: String) = (0 until 100).count { MotionEngine.progress(motion(id), it / 100f) < 0.01f }
+        assertTrue(low("bench_pin") > 2 * low("bench"))
+        // Ketten auch in der Vorderansicht, mit gleichbleibender Gliederzahl.
+        val chains = GripMotions.apply("bench", MotionResolver.withProp(motion("bench_chains"), Equipment.BARBELL), Equipment.BARBELL, "Ketten", Grip(width = GripWidth.WIDE))
+        assertEquals(2, chains.shapes.count { it.chain || it.kind == ShapeKind.LINK } + chains.shapes.count { it.chain && it.mirror })
+        assertEquals(1, (0..10).map { MotionEngine.frame(chains, it / 10f).size }.toSet().size)
     }
 }

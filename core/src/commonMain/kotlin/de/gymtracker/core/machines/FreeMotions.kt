@@ -118,6 +118,11 @@ internal object FreeMotions {
         // --- Brust/Schulter/Trizeps ---
         // Bankdrücken: Stange startet über der unteren Brust (Ellbogen Richtung Hüfte, unter Brusthöhe), endet senkrecht über der Schulter.
         l += spec("bench", p(60, 47), 180f, p(45, 37.5f), p(38.5f, 25), footA = p(71, 67), elbowDir = BENCH_ELBOW, shapes = bench, bench = BenchType.FLAT)
+        // Guillotine: die Stange senkt sich zum Hals, die Ellbogen stehen weit ab.
+        l += spec("bench_guillotine", p(60, 47), 180f, p(37.5f, 40.8f), p(38.5f, 25), footA = p(71, 67), elbowDir = BENCH_ELBOW, shapes = bench, bench = BenchType.FLAT)
+        // Pin Press: die Stange wird unten abgelegt und bleibt dort stehen, bevor es wieder hochgeht.
+        l += spec("bench_pin", p(60, 47), 180f, p(45, 37.5f), p(38.5f, 25), footA = p(71, 67), elbowDir = BENCH_ELBOW, shapes = bench, bench = BenchType.FLAT)
+            .copy(tempo = Tempo(4200, 0.36f, 0.62f, 0.69f))
         // Bankdrücken mit Ketten: wie die Langhantel-Bank, die Ketten hängen an der Stange und liegen am Boden; je höher die Stange,
         // desto mehr Kettenglieder heben vom Boden ab (Widerstand steigt nach oben).
         l += spec(

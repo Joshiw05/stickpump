@@ -191,7 +191,8 @@ object MotionResolver {
         "glute_bridge" to "platform hamstring slides|ball leg curl",
         "leg_curl_lying" to "prone manual hamstring",
         "overhead_squat" to "overhead squat|one-arm overhead kettlebell squats|snatch balance|heaving snatch balance",
-        "bench" to "neck press|close-grip dumbbell press|close-grip ez-bar press",
+        "bench_guillotine" to "neck press",
+        "bench" to "close-grip dumbbell press|close-grip ez-bar press",
         "fly_bench" to "around the worlds",
         "skull_crusher" to "jm press|tate press",
         "incline_bench" to "barbell incline shoulder raise|dumbbell incline shoulder raise",
@@ -372,6 +373,8 @@ object MotionResolver {
             has(n, "incline") && has(n, "press", "bench") -> if (machine) "incline_press" else "incline_bench"
             has(n, "decline") && has(n, "press", "bench") -> if (machine) "decline_press" else "bench_decline"
             has(n, "floor press") -> "floor_press"
+            !machine && !cable && has(n, "guillotine") -> "bench_guillotine"
+            !machine && !cable && has(n, "pin press") -> "bench_pin"
             has(n, "bench press", "board press", "chest press", "pin press", "close-grip press", "close grip press") ->
                 if (machine) "chest_press" else "bench"
             has(n, "shoulder press", "military", "overhead press", "arnold", "push press", "jerk", "press behind", "seated press", "standing press", "bradford") ->
