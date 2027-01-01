@@ -210,7 +210,7 @@ class WorkoutViewModelTest {
     }
 
     @Test
-    fun selectionFollowsAddedExerciseAndSticksAfterCompletingSets() = runTest {
+    fun selectionFollowsAddedExerciseAndMovesOnAfterTheLastSet() = runTest {
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.session.collect {} }
         startWithExercise()
         // Warten statt .value lesen: Die Datenbank meldet sich erst kurz danach. Bleibt der Wert aus, läuft der Test in sein Zeitlimit.
@@ -225,7 +225,12 @@ class WorkoutViewModelTest {
         val set = vm.session.value!!.exercises.first { it.sessionExercise.id == first }.sets.single()
         vm.setCompleted(set.copy(weightKg = 80.0, reps = 5), true)
         vm.session.first { s -> s?.exercises?.any { e -> e.sets.any { it.isCompleted } } == true }
-        assertEquals(first, vm.selectedId.value) // kein Springen nach dem Abhaken
+        vm.selectedId.first { it == secondId } // mit dem letzten Satz geht es zur nächsten offenen Übung
+        // Zurück zur erledigten Übung: Sie bleibt stehen, solange dort nichts abgehakt wird.
+        vm.select(first)
+        vm.addSet(secondId)
+        vm.session.first { s -> s?.exercises?.first { it.sessionExercise.id == secondId }?.sets?.size == 2 }
+        assertEquals(first, vm.selectedId.value)
         collector.cancel()
     }
 
