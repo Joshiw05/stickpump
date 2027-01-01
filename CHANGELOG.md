@@ -6,6 +6,11 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.3.3 Beta (2027-01-01)
+
+- Übungsauswahl: Geräte stehen nur noch bei der Ausführung, zu der sie gehören, und ab vier Geräten nach Hersteller gruppiert und eingeklappt. Statt „Allgemein“ heißt die Ausführung dort „Gerät“.
+- „Einarmig“, „Beidarmig“, „Abwechselnd“ und „Einbeinig“ sind jetzt Optionen unter der Ausführung, keine eigenen Einträge mehr. Dein Verlauf bleibt erhalten.
+
 ## 6.3.2 Beta (2027-01-01)
 
 - Muskelzuordnung aller Übungen durchgesehen und bei 284 angepasst. Trapez und Unterarme zählen jetzt bei Rudern, Klimmzügen und Latziehen mit, das Trapez auch bei Face Pulls, Seitheben und Schulterdrücken, die Unterarme bei allen Curls.

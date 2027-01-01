@@ -134,18 +134,40 @@ class ExercisesViewModelGymFilterTest {
         val vm = ExercisesViewModel(repo, GymRepository(db), de.gymtracker.data.machines.MachineCatalog(ApplicationProvider.getApplicationContext<android.content.Context>())).also(viewModels::add)
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.groups.collect {} }
         val g = vm.groups.first { it.isNotEmpty() }.single()
-        val addable = vm.addableVariants(g)
-        assertTrue(listOf("Einarmig", "Abwechselnd").all { it in addable }, addable.toString())
+        // "Einarmig" ist eine Option der Kurzhantel, keine eigene Zeile und kein Zusatz unter "Weitere Ausführung".
+        val row = vm.optionRows(g).single()
         // Beidarmig ist hier schon die normale Ausführung.
-        assertTrue("Beidarmig" !in addable, addable.toString())
+        assertEquals(listOf(null, "Einarmig", "Abwechselnd"), row.choices.map { it.limb })
+        assertTrue(vm.addableVariants(g).none { it in listOf("Einarmig", "Abwechselnd") })
         val done = kotlinx.coroutines.CompletableDeferred<Long>()
-        vm.addVariant(g, "Einarmig") { done.complete(it) }
+        vm.pick(g, row.choices.first { it.limb == "Einarmig" }, de.gymtracker.core.catalog.Grip.NONE) { done.complete(it) }
         val id = done.await()
         val created = repo.get(id)!!
         assertEquals(Equipment.DUMBBELL, created.exercise.equipment)
         val motion = de.gymtracker.data.machines.MachineCatalog(ApplicationProvider.getApplicationContext<android.content.Context>()).motionFor(created.exercise, created.primary)
         assertEquals(de.gymtracker.core.machines.LimbMode.SINGLE, motion.limbMode)
-        assertTrue("Einarmig" !in vm.addableVariants(vm.groups.first { gs -> gs.single().options.size == 2 }.single()))
+        val after = vm.optionRows(vm.groups.first { gs -> gs.single().options.size == 2 }.single()).single()
+        assertEquals(listOf(null, "Einarmig", "Abwechselnd"), after.choices.map { it.limb })
+        assertEquals(id, after.choices[1].preview.exercise.id)
+        collector.cancel()
+    }
+
+    @Test
+    fun devicesBelongToTheMachineRowOnly() = runTest {
+        val catalog = de.gymtracker.data.machines.MachineCatalog(ApplicationProvider.getApplicationContext<android.content.Context>())
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        de.gymtracker.data.seed.ExerciseSeeder(context, db, catalog).seed()
+        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), GymRepository(db), catalog).also(viewModels::add)
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.groups.collect {} }
+        val groups = vm.groups.first { it.isNotEmpty() }
+        val press = vm.optionRows(groups.first { it.key == "chest_press" })
+        assertEquals(listOf("Gerät" to 8, "Kabelzug" to 0), press.map { it.title to it.devices.size })
+        // Keine Ausführung und kein Gerät geht verloren oder steht doppelt da.
+        for (g in groups) {
+            assertTrue(vm.optionRows(g).none { r -> listOf("Einarmig", "Beidarmig", "Abwechselnd", "Einbeinig").any { it in r.title } }, g.name)
+            val shown = vm.optionRows(g).flatMap { it.choices + it.devices }.map { it.key }.filterNot { it.startsWith("limb:") }
+            assertEquals(g.options.map { it.key }.sorted(), shown.sorted(), g.name)
+        }
         collector.cancel()
     }
 }
