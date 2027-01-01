@@ -15,6 +15,7 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - Crunch diagonal ist eine Ausführung von Crunch. Hüftheben an der Multipresse zählt zum Gesäß. „Sit-up mit Zusatzgewicht und Band“ heißt „Sit-up mit Zusatzgewicht“.
 - Anleitungen von fünf Übungen an die neue Ausführung angepasst, zum Beispiel Russian Twist am Kabelzug und Seitbeugen mit Gewichtsball im Stand.
 - 34 selten genutzte oder doppelte Bauch- und Adduktoren-Übungen entfernt, darunter Pallof Press (ähnlich: Wood Chop am Kabelzug). Übungen, die du schon benutzt hast, bleiben erhalten.
+- Lebensmitteldatenbank: monatliches Update aus Open Food Facts, 249.193 Einträge (337 neu). Der Scan findet mehr Produkte.
 
 ## 6.3.0 Beta (2027-01-01)
 
