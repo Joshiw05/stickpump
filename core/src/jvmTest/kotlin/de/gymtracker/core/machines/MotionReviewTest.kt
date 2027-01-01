@@ -64,7 +64,7 @@ class MotionReviewTest {
         assertEquals("rollout", id("Barbell Ab Rollout - On Knees", Equipment.BARBELL))
         assertEquals("lunge_bar", id("Barbell Walking Lunge", Equipment.BARBELL))
         assertEquals("carry", id("Farmer's Walk"))
-        assertEquals("cable_press_standing", id("Pallof Press", Equipment.CABLE))
+        assertEquals("wood_chop", id("Pallof Press", Equipment.CABLE))
         assertEquals("straight_arm_pulldown", id("Straight-Arm Pulldown", Equipment.CABLE))
         assertEquals("upright_row", id("Upright Barbell Row", Equipment.BARBELL))
         assertEquals("cable_row", id("Seated Cable Row - Straight Bar Underhand", Equipment.CABLE))
@@ -81,7 +81,7 @@ class MotionReviewTest {
     @Test fun namedMappingsPointToExistingMotionsAndExercises() {
         val names = Regex("\"name\": ?\"(.*?)\"").findAll(File("../app/src/main/assets/exercises.json").readText()).map { it.groupValues[1].lowercase() }.toSet()
         assertEquals(emptySet(), MotionResolver.BY_NAME.values.toSet() - MotionLibrary.all.keys)
-        assertEquals(setOf("superman", "mountain climbers"), MotionResolver.BY_NAME.keys - names)
+        assertEquals(setOf("superman", "mountain climbers", "pallof press", "pallof press with rotation"), MotionResolver.BY_NAME.keys - names)
     }
 
     /** Starre Hebel: Der Abstand vom Drehpunkt zum Griff bleibt über die ganze Bewegung gleich. */

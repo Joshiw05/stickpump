@@ -82,7 +82,7 @@ P = {
  "glute_kick": ("One-Legged_Cable_Kickback", ["GLUTES"], ["HAMSTRINGS"], "ISOLATION", "PUSH",
    ["Stütz dich ab, Fuß am Polster.", "Bein nach hinten strecken, Gesäß anspannen.", "Oben kurz halten.", "Langsam zurück, Rücken bleibt stabil."]),
  "crunch": ("Ab_Crunch_Machine", ["ABS"], [], "ISOLATION", "PULL",
-   ["Sitz so einstellen, dass die Drehachse auf Höhe des Nabels liegt.", "Griffe/Polster fassen.", "Oberkörper einrollen, Bauch anspannen.", "Langsam zurück."]),
+   ["Rücken aufrecht, Füße auf die schräge Platte stellen.", "Die Rolle liegt auf Brusthöhe an, die Arme locker darum legen.", "Oberkörper gegen die Rolle nach vorn einrollen, Bauch anspannen.", "Langsam zurück."]),
  "rotary": ("Torso_Rotation", ["ABS"], [], "ISOLATION", "PULL",
    ["Becken fixieren, Polster an Arme/Schultern.", "Oberkörper aus dem Rumpf drehen.", "Kurz halten.", "Kontrolliert zurück, andere Seite wiederholen."]),
  "low_back": ("Hyperextensions_Back_Extensions", ["LOWER_BACK"], ["GLUTES", "HAMSTRINGS"], "ISOLATION", "PULL",
@@ -105,8 +105,6 @@ P.update({
    ["Brust ans Polster, Griffe im Untergriff vorn oben fassen.", "Ellbogen eng am Körper nach unten/hinten ziehen.", "Bis zur Taille ziehen, Latissimus anspannen.", "Langsam in die Dehnung zurück."]),
  "incline_press_steep": ("Leverage_Incline_Chest_Press", ["CHEST", "FRONT_DELTS"], ["TRICEPS"], "COMPOUND", "PUSH",
    ["Steile Lehne, Griffe auf Höhe der oberen Brust.", "Schulterblätter an die Lehne.", "Nach vorn oben drücken, Ellbogen nicht sperren.", "Kontrolliert zurück."]),
- "crunch_dual": ("Ab_Crunch_Machine", ["ABS"], [], "ISOLATION", "PULL",
-   ["Sitz einstellen, Füße unter die Rollen.", "Griffe neben dem Kopf fassen.", "Oberkörper einrollen und gleichzeitig die Knie anheben.", "Langsam zurück, Spannung halten."]),
  "leg_curl_kneeling": ("Lying_Leg_Curls", ["HAMSTRINGS"], ["CALVES"], "ISOLATION", "PULL",
    ["Knie auf das Polster, Knie auf Höhe der Drehachse.", "Unterarme aufstützen, Polster an der unteren Wade.", "Ferse Richtung Gesäß beugen.", "Langsam strecken."]),
  "tbar_unsupported": ("T-Bar_Row_with_Handle", ["UPPER_BACK", "LATS"], ["BICEPS", "REAR_DELTS", "LOWER_BACK"], "COMPOUND", "PULL",
@@ -153,21 +151,18 @@ P.update({
    ["Sitz auf die Beinlänge einstellen, Ballen auf die Platten.", "Beine fast gestreckt.", "Platten mit den Ballen wegdrücken.", "Langsam zurück in die Dehnung."]),
  "hoist_calf_seated_plate": ("Seated_Calf_Raise", ["CALVES"], [], "ISOLATION", "PUSH",
    ["Setz dich, das Polster liegt knapp über den Knien auf den Oberschenkeln, Griffe fassen.", "Ballen auf die Fußplatte, Fersen tief sinken lassen (Dehnung).", "Auf die Zehenspitzen drücken, das Polster hebt Hebel und Scheibe.", "Oben kurz halten, kontrolliert zurück."]),
- "hoist_abdominals": ("Ab_Crunch_Machine", ["ABS"], [], "ISOLATION", "PULL",
-   ["Rücken an die Lehne, Füße hinter die Rollen.", "Griffe über dem Kopf fassen.", "Griffe nach unten ziehen und die Knie anheben.", "Kontrolliert zurück."]),
 })
 # Hoist-ROC-IT-Varianten mit Schaukelschlitten teilen Muskeln/Texte mit ihrem Grundmuster.
 BASE = {
  "hoist_chest_press": "chest_press", "hoist_chest_press_plate": "chest_press", "chest_press_dual": "chest_press", "hammer_chest_press": "chest_press", "hammer_decline_press": "decline_press", "hammer_mts_decline_press": "decline_press", "hammer_incline_press": "incline_press", "hammer_incline_press_steep": "incline_press_steep", "gym_incline_press": "incline_press", "hammer_super_fly": "fly_lying", "dip_rear": "dip", "hoist_shoulder_press": "shoulder_press", "hoist_dip": "dip", "hoist_pulldown": "pulldown",
  "hoist_low_back": "low_back", "hoist_leg_ext": "leg_ext", "hoist_leg_curl": "leg_curl_seated", "hoist_leg_press": "leg_press",
- "hoist_pec_fly": "fly_straight", "hoist_lateral_raise": "lateral_raise", "hoist_inner_thigh": "adductor",
- "hoist_outer_thigh": "abductor", "hoist_glute_master": "glute_kick",
+ "hoist_pec_fly": "fly_straight", "hoist_lateral_raise": "lateral_raise",
+ "hoist_glute_master": "glute_kick",
 }
 for k, v in BASE.items():
     P[k] = P[v]
 
 # Gym80 3024–5012: eigene Bewegungen und Texte, Muskeln wie das Grundmuster.
-P["gym_twister"] = (*P["rotary"][:5], ["Aufrecht sitzen, Oberkörper an die Polster, Oberschenkel seitlich fixieren.", "Oberkörper aus dem Rumpf zur Gegenseite drehen, Becken und Beine bleiben stehen.", "Kontrolliert zurückdrehen, die nächste Serie spiegelverkehrt."])
 P["gym_reverse_fly"] = (*P["rear_delt"][:5], ["Brust ans Polster, Arme auf Schulterhöhe nach vorn, Ellbogen leicht gebeugt.", "Arme in einem waagerechten Bogen nach außen und hinten führen.", "Schulterblätter zusammenziehen, dann kontrolliert zurück."])
 P["gym_abductor"] = (*P["abductor"][:5], ["Rücken ans Polster, Hände an die Griffe, Kniepolster außen.", "Beide Oberschenkel gleichzeitig nach außen drücken.", "Kontrolliert wieder schließen."])
 P["gym_adductor"] = (*P["adductor"][:5], ["Rücken ans Polster, Beine gespreizt, Kniepolster innen.", "Beide Oberschenkel gleichzeitig nach innen drücken, Knie fast schließen.", "Kontrolliert wieder öffnen."])
@@ -178,7 +173,8 @@ P["gym_pulldown_dual"] = (P["pulldown"][0], ["LATS", "UPPER_BACK"], ["BICEPS"], 
 P["gym_pulldown_single"] = (*P["gym_pulldown_dual"][:5], ["Vor den Turm setzen, Oberschenkel unter die Polster, einen Griff über dem Kopf fassen.", "Den Griff einarmig nach unten ziehen, Rumpf ruhig halten.", "Kontrolliert zurück, danach Seite wechseln."])
 P["gym_glute_kickback"] = (*P["glute_kick"][:5], ["Mit Blick nach vorn stehen, Griffe fassen, einen Fuß auf das Trittpad hinter dem Standbein.", "Das Trittpad mit dem Bein nach hinten drücken, Gesäß anspannen.", "Kontrolliert zurück, danach Seite wechseln."])
 P["gym_overhead_triceps"] = (*P["triceps"][:5], ["Sitzen, Griff hinter dem Kopf fassen, Oberarme zeigen nach oben.", "Nur die Unterarme nach oben strecken, die Oberarme bleiben still.", "Kontrolliert hinter den Kopf zurück."])
-P["gym_crunch"] = (*P["crunch"][:5], ["Sitzen, Füße unter die Rollen klemmen, die beiden Griffe oben fassen.", "Arme und Füße in der Crunch-Bewegung zueinander führen.", "Kontrolliert wieder strecken."])
+P["gym_crunch"] = (*P["crunch"][:5], ["Sitzen, Füße hinter die Rollen, die beiden Griffe oben fassen.", "Arme und Füße in der Crunch-Bewegung zueinander führen.", "Kontrolliert wieder strecken."])
+P["hoist_plate_crunch"] = P["gym_crunch"]
 
 # Hoist ROC-IT Plate Loaded RPL-5203A/5356/5501A: eigene Texte nach dem Geräteschild.
 P["hoist_hack_squat_plate"] = (*P["hack"][:5], ["Sitz einstellen und den Rücken fest an das Polster legen.", "Füße etwa schulterbreit auf das Fußbrett stellen, Griffe neben der Hüfte fassen.", "Aus den Beinen aufstehen, die Arme bleiben gestreckt und der Rücken am Polster.", "Langsam zurück in die Ausgangsposition."])
@@ -199,20 +195,20 @@ for model, name, pat in [
  ("RS-2102","Biceps Curl","hoist_biceps_curl"),("RS-2201","Lat Pulldown","hoist_pulldown"),("RS-2203","Seated Mid Row","hoist_mid_row"),
  ("RS-2204","Low Back","hoist_low_back"),("RS-2301","Chest Press","hoist_chest_press"),("RS-2302","Pec Fly","hoist_pec_fly"),
  ("RS-2401","Leg Extension","hoist_leg_ext"),("RS-2402","Leg Curl","hoist_leg_curl"),("RS-2403","Leg Press","hoist_leg_press"),
- ("RS-2406","Inner Thigh","hoist_inner_thigh"),("RS-2407","Outer Thigh","hoist_outer_thigh"),("RS-2408","Prone Leg Curl","hoist_prone_leg_curl"),
+ ("RS-2406","Inner Thigh","gym_adductor"),("RS-2407","Outer Thigh","gym_abductor"),("RS-2408","Prone Leg Curl","hoist_prone_leg_curl"),
  ("RS-2412","Glute Master","hoist_glute_master"),("RS-2415","Rotary Calf","hoist_rotary_calf"),("RS-2501","Shoulder Press","hoist_shoulder_press"),
- ("RS-2601","Abdominals","hoist_abdominals"),("RS-2602","Rotary Torso","rotary_kneeling"),("RS-2700","Chin/Dip Assist","assist_standing")]:
+ ("RS-2601","Abdominals","gym_crunch"),("RS-2602","Rotary Torso","rotary_kneeling"),("RS-2700","Chin/Dip Assist","assist_standing")]:
     M.append(m(H, "ROC-IT Selectorized", "STACK", name, pat, model))
 # Hammer Strength MTS (Select)
 # Produktcodes laut lifefitness.com (Phase 18a ergänzt; die ID bleibt ohne Code, damit bestehende Übungen erhalten bleiben).
-for model, name, pat in [("MTSAB","MTS Abdominal Crunch","crunch_dual"),("MTSBC","MTS Iso-Lateral Biceps Curl","biceps"),("MTSCP","MTS Iso-Lateral Chest Press","chest_press"),
+for model, name, pat in [("MTSAB","MTS Abdominal Crunch","gym_crunch"),("MTSBC","MTS Iso-Lateral Biceps Curl","biceps"),("MTSCP","MTS Iso-Lateral Chest Press","chest_press"),
  ("MTSDP","MTS Iso-Lateral Decline Press","hammer_mts_decline_press"),("MTSFP","MTS Iso-Lateral Front Pulldown","pulldown_front"),("MTSHR","MTS Iso-Lateral High Row","high_row"),
  ("MTSIP","MTS Iso-Lateral Incline Press","incline_press"),("MTSRW","MTS Iso-Lateral Row","iso_row"),("MTSSP","MTS Iso-Lateral Shoulder Press","shoulder_press"),
  ("MTSTE","MTS Iso-Lateral Triceps Extension","triceps"),("MTSLE","MTS Iso-Lateral Leg Extension","leg_ext"),("MTSKC","MTS Iso-Lateral Kneeling Leg Curl","leg_curl_kneeling")]:
     M.append(m(HS, "MTS (Select)", "STACK", name, pat, model, id_model=""))
 # Hammer Strength Plate-Loaded
 for model, name, pat in [("PL-4W","4-Way Neck","neck"),("PL-TBR-01","T-Bar Row","tbar_unsupported"),("IL-BP","Iso-Lateral Bench Press","hammer_chest_press"),
- ("PL-AB","Abdominal / Oblique Crunch","crunch"),
+ ("PL-AB","Abdominal / Oblique Crunch","hoist_plate_crunch"),
  ("IL-CB","Iso-Lateral Chest / Back","hammer_chest_press"),("IL-DRW","Iso-Lateral D.Y. Row","dy_row"),("IL-DCP","Iso-Lateral Decline Chest Press","hammer_decline_press"),
  ("IL-PD","Iso-Lateral Front Lat Pulldown","pulldown_front"),("IL-HR","Iso-Lateral High Row","high_row"),("IL-HBP","Iso-Lateral Horizontal Bench Press","machine_bench_lying"),
  ("IL-IP","Iso-Lateral Incline Press","hammer_incline_press"),("IL-LR","Iso-Lateral Low Row","low_row"),("IL-ROW","Iso-Lateral Row","iso_row"),
@@ -233,7 +229,7 @@ M.append(m(H, "ROC-IT Plate-Loaded", "PLATE", "Hack Squat", "hoist_hack_squat_pl
 for model, name, pat in [
  ("3001","Leg Extension","leg_ext"),("3002","Lying Leg Curl","leg_curl_lying"),("3003","Seated Leg Curl","leg_curl_seated"),
  ("3004","Kneeling Glutes Kick","glute_kick"),("3005","Gluteus Kick Radial","glute_standing_radial"),("3006","Total Hip Machine","multi_hip_standing"),
- ("3007","Lower Back Machine","low_back"),("3010","Biceps Machine","biceps"),
+ ("3007","Lower Back Machine","low_back"),("3008","Abdominal Crunch","gym_crunch"),("3010","Biceps Machine","biceps"),
  ("3011","Triceps Extension","triceps"),("3012N","Pull Over Machine","pullover"),("3013","Standing Leg Curl","leg_curl_standing"),
  ("3014","Chest Crossover Machine","chest_lever_seated"),("3016","Seated Chest Press","chest_press_dual"),
  ("3017","Kneeling / Chinning-Dipping Machine","assist_dip_chin"),("3018","Standing Calf Raise Machine","calf_standing"),
@@ -242,7 +238,7 @@ for model, name, pat in [
     M.append(m(G, "Sygnum", "STACK", name, pat, model))
 # Gym80 3024–5012 (5011/5012 sind Kombigeräte mit je zwei Übungen)
 for model, name, pat in [
- ("3024","Rotary Twister","gym_twister"),
+ ("3024","Rotary Twister","rotary"),
  ("3025","Butterfly Reverse","gym_reverse_fly"),
  ("3028","Abductor Machine","gym_abductor"),
  ("3029","Adductor Machine","gym_adductor"),
@@ -259,7 +255,7 @@ for model, name, pat in [
  ("3095","Overhead Triceps Extension – Single Handle","gym_overhead_triceps"),
  ("5011","Combo Abduction","gym_abductor"),
  ("5011","Combo Adduction","gym_adductor"),
- ("5012","Combo Abdominal","gym_crunch"),
+ ("5012","Combo Abdominal","crunch"),
  ("5012","Combo Back Extension","gym_back_ext"),
 ]:
     M.append(m(G, "Sygnum", "STACK", name, pat, model))
@@ -274,6 +270,7 @@ for model, name, pat in [
     M.append(m(G, "Pure Kraft", "PLATE", name, pat, model))
 
 OWN_STEPS = {
+    "Rotary Twister": ["Aufrecht sitzen, Oberkörper an die Polster, Oberschenkel seitlich fixieren.", "Oberkörper aus dem Rumpf zur Gegenseite drehen, Becken und Beine bleiben stehen.", "Kontrolliert zurückdrehen, die nächste Serie spiegelverkehrt."],
     "Combo Abduction": ["Beinpolster nach außen drehen und den Bewegungsbereich einstellen.", "Beide Oberschenkel gleichzeitig nach außen drücken.", "Kontrolliert wieder schließen."],
     "Combo Adduction": ["Beinpolster nach innen drehen und den Bewegungsbereich einstellen.", "Beide Oberschenkel gleichzeitig nach innen drücken, Knie fast schließen.", "Kontrolliert wieder öffnen."],
     "Combo Back Extension": ["Polster an den oberen Rücken stellen, Rumpf vorgebeugt.", "Rumpf nach hinten bis aufrecht oder leicht darüber strecken.", "Kontrolliert zurück."],

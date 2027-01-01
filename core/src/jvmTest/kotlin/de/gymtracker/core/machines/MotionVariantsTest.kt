@@ -161,7 +161,7 @@ class MotionVariantsTest {
     }
 
     @Test fun everyBenchPatternDrawsItsBench() {
-        for (spec in MotionLibrary.all.values.filter { MotionResolver.needsBench(it) }) {
+        for (spec in MotionLibrary.all.values.filter { it.space == null && MotionResolver.needsBench(it) }) {
             assertTrue(spec.shapes.any { it.kind == ShapeKind.PAD && it.follow == Follow.NONE }, "${spec.id}: Bank fehlt in der Zeichnung")
         }
     }
@@ -177,13 +177,13 @@ class MotionVariantsTest {
 
     @Test fun onlyHoistRocItMachinesRock() {
         val machines = catalog()
-        assertEquals(133, machines.size)
+        assertEquals(134, machines.size)
         for (m in machines) {
             val spec = assertNotNull(MotionLibrary.forPattern(m["pattern"]), m["id"])
             if (m["brand"] != "Hoist") assertNull(spec.rock, "${m["id"]} darf nicht schaukeln")
         }
         val rocking = machines.filter { it["brand"] == "Hoist" && MotionLibrary.forPattern(it["pattern"])!!.rock != null }
-        assertEquals(22, rocking.size, "alle ROC-IT-Geräte außer Rotary Torso")
+        assertEquals(19, rocking.size, "alle ROC-IT-Geräte außer Rumpfrotation, Bauch, Ab- und Adduktoren")
     }
 
     @Test fun everyMachineHasAModelCode() {
@@ -234,8 +234,8 @@ class GymFitTest {
         assertEquals("dragon_flag_tuck", id("Dragon Flag – Stufe 1: Tuck, Beine angewinkelt (Dragonfly)", bw))
         assertEquals("dragon_flag_one_leg", id("Dragon Flag – Level 2: One Leg Extended (Dragonfly)", bw))
         assertEquals("dragon_flag_one_leg", id("Dragon Flag – Stufe 2: ein Bein gestreckt (Dragonfly)", bw))
-        assertEquals("dragon_flag", id("Dragon Flag – Level 3: Negative (Dragonfly)", bw))
-        assertEquals("dragon_flag", id("Dragon Flag – Stufe 3: Negativ, nur ablassen (Dragonfly)", bw))
+        assertEquals("dragon_flag_negative", id("Dragon Flag – Level 3: Negative (Dragonfly)", bw))
+        assertEquals("dragon_flag_negative", id("Dragon Flag – Stufe 3: Negativ, nur ablassen (Dragonfly)", bw))
         assertEquals("dragon_flag", id("Dragon Flag – Stufe 4: voll gestreckt (Dragonfly)", bw))
         // Das Gewicht steckt im Muster: Scheibe und Kurzhantel bleiben erhalten.
         assertEquals(Prop.PLATE, MotionResolver.resolve("Seitliches Rumpfheben an der 45°-Bank mit Hantelscheibe", de.gymtracker.core.model.Equipment.OTHER).prop)

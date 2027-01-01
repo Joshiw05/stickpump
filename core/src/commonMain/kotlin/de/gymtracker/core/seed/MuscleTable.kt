@@ -232,11 +232,7 @@ object MuscleTable {
         FOREARMS|
           Wrist_Roller
         ABS|
-          Barbell_Side_Bend
           Landmine_180s
-          Otis-Up
-          Pallof_Press
-          Pallof_Press_With_Rotation
           Russian_Twist
           SP_Dragon_Flag
           SP_Dragon_Flag_Negative
@@ -247,7 +243,6 @@ object MuscleTable {
           SP_Side_Bend_45_Plate
           Side_Bridge
           Spell_Caster
-          Spider_Crawl
           Standing_Cable_Lift
           Standing_Cable_Wood_Chop
         ABS|LATS
@@ -256,11 +251,9 @@ object MuscleTable {
           Barbell_Ab_Rollout_-_On_Knees
           Barbell_Rollout_from_Bench
           One-Arm_Medicine_Ball_Slam
-          Suspended_Fallout
+          SP_Medicine_Ball_Slam
         ABS|GLUTES,HAMSTRINGS
-          Advanced_Kettlebell_Windmill
           Double_Kettlebell_Windmill
-          Kettlebell_Pass_Between_The_Legs
           Kettlebell_Windmill
         ABS|HAMSTRINGS
           Kettlebell_Figure_8
@@ -297,6 +290,7 @@ object MuscleTable {
         GLUTES|QUADS,ADDUCTORS
           Step-up_with_Knee_Raise
         GLUTES|HAMSTRINGS
+          Smith_Machine_Hip_Raise
           Barbell_Glute_Bridge
           Barbell_Hip_Thrust
           Hip_Lift_with_Band

@@ -114,8 +114,12 @@ internal object FreeMotions {
             shapes = listOf(pad(18, 68.2f, 84, 68.2f, 1.6)),
         )
         l += spec(
-            "floor_crunch", p(52, 64.5f), 180f, p(27, 60), p(33, 52), footA = p(67, 67), torsoB = 207f, focus = Focus.TORSO,
+            "floor_crunch", p(52, 64.5f), 180f, p(27, 60), p(38, 46), footA = p(67, 67), torsoB = 225f, focus = Focus.TORSO,
             shapes = listOf(pad(18, 68.2f, 84, 68.2f, 1.6)),
+        )
+        // Mit Zusatzgewicht: eine Scheibe vor der Brust.
+        l += l.last().copy(
+            id = "floor_crunch_plate", handA = p(37, 56.5f), handB = p(46.5f, 47), prop = Prop.PLATE,
         )
         // --- Brust/Schulter/Trizeps ---
         // Bankdrücken: Stange startet über der unteren Brust (Ellbogen Richtung Hüfte, unter Brusthöhe), endet senkrecht über der Schulter.
@@ -488,10 +492,10 @@ internal object FreeMotions {
         l += spec(
             "leg_raise_bench", p(54, 47), 180f, p(25, 50), p(25, 50), footA = p(83, 48), footB = p(57, 18), kneeDir = 1, elbowDir = -1,
             focus = Focus.TORSO, bench = BenchType.FLAT, shapes = flat(22, 58),
-        )
+        ).copy(footRoll = true)
         // Crunch auf der Negativbank: Füße unter der Rolle, Oberkörper rollt auf.
         run {
-            val hip = p(60, 44); val tA = 163f; val tB = 230f
+            val hip = p(60, 44); val tA = 163f; val tB = 250f
             val sA = sh(hip, tA); val sB = sh(hip, tB)
             l += spec(
                 "decline_crunch", hip, tA, p(sA.x + 2, sA.y - 3), p(sB.x + 3, sB.y - 1), torsoB = tB, footA = p(78, 51), kneeDir = 1,

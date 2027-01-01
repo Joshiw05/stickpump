@@ -360,7 +360,7 @@
    "Thigh_Adductor/1.webp"
   ],
   "demoRef": "Thigh_Adductor",
-  "pattern": "hoist_inner_thigh"
+  "pattern": "gym_adductor"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2407-outer-thigh",
@@ -388,7 +388,7 @@
    "Thigh_Abductor/1.webp"
   ],
   "demoRef": "Thigh_Abductor",
-  "pattern": "hoist_outer_thigh"
+  "pattern": "gym_abductor"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2408-prone-leg-curl",
@@ -515,17 +515,16 @@
   "mechanic": "ISOLATION",
   "force": "PULL",
   "instructions": [
-   "Rücken an die Lehne, Füße hinter die Rollen.",
-   "Griffe über dem Kopf fassen.",
-   "Griffe nach unten ziehen und die Knie anheben.",
-   "Kontrolliert zurück."
+   "Sitzen, Füße hinter die Rollen, die beiden Griffe oben fassen.",
+   "Arme und Füße in der Crunch-Bewegung zueinander führen.",
+   "Kontrolliert wieder strecken."
   ],
   "images": [
    "Ab_Crunch_Machine/0.webp",
    "Ab_Crunch_Machine/1.webp"
   ],
   "demoRef": "Ab_Crunch_Machine",
-  "pattern": "hoist_abdominals"
+  "pattern": "gym_crunch"
  },
  {
   "id": "hoist-roc-it-selectorized-rs-2602-rotary-torso",
@@ -567,17 +566,16 @@
   "mechanic": "ISOLATION",
   "force": "PULL",
   "instructions": [
-   "Sitz einstellen, Füße unter die Rollen.",
-   "Griffe neben dem Kopf fassen.",
-   "Oberkörper einrollen und gleichzeitig die Knie anheben.",
-   "Langsam zurück, Spannung halten."
+   "Sitzen, Füße hinter die Rollen, die beiden Griffe oben fassen.",
+   "Arme und Füße in der Crunch-Bewegung zueinander führen.",
+   "Kontrolliert wieder strecken."
   ],
   "images": [
    "Ab_Crunch_Machine/0.webp",
    "Ab_Crunch_Machine/1.webp"
   ],
   "demoRef": "Ab_Crunch_Machine",
-  "pattern": "crunch_dual"
+  "pattern": "gym_crunch"
  },
  {
   "id": "hammer-strength-mts-select-mts-iso-lateral-biceps-curl",
@@ -994,17 +992,16 @@
   "mechanic": "ISOLATION",
   "force": "PULL",
   "instructions": [
-   "Sitz so einstellen, dass die Drehachse auf Höhe des Nabels liegt.",
-   "Griffe/Polster fassen.",
-   "Oberkörper einrollen, Bauch anspannen.",
-   "Langsam zurück."
+   "Sitzen, Füße hinter die Rollen, die beiden Griffe oben fassen.",
+   "Arme und Füße in der Crunch-Bewegung zueinander führen.",
+   "Kontrolliert wieder strecken."
   ],
   "images": [
    "Ab_Crunch_Machine/0.webp",
    "Ab_Crunch_Machine/1.webp"
   ],
   "demoRef": "Ab_Crunch_Machine",
-  "pattern": "crunch"
+  "pattern": "hoist_plate_crunch"
  },
  {
   "id": "hammer-strength-plate-loaded-iso-lateral-chest-back",
@@ -2062,6 +2059,31 @@
   "pattern": "low_back"
  },
  {
+  "id": "gym80-sygnum-3008-abdominal-crunch",
+  "brand": "Gym80",
+  "line": "Sygnum",
+  "type": "STACK",
+  "model": "3008",
+  "name": "Abdominal Crunch",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [],
+  "mechanic": "ISOLATION",
+  "force": "PULL",
+  "instructions": [
+   "Sitzen, Füße hinter die Rollen, die beiden Griffe oben fassen.",
+   "Arme und Füße in der Crunch-Bewegung zueinander führen.",
+   "Kontrolliert wieder strecken."
+  ],
+  "images": [
+   "Ab_Crunch_Machine/0.webp",
+   "Ab_Crunch_Machine/1.webp"
+  ],
+  "demoRef": "Ab_Crunch_Machine",
+  "pattern": "gym_crunch"
+ },
+ {
   "id": "gym80-sygnum-3010-biceps-machine",
   "brand": "Gym80",
   "line": "Sygnum",
@@ -2992,10 +3014,9 @@
   "mechanic": "ISOLATION",
   "force": "PULL",
   "instructions": [
-   "Sitz einstellen, Rücken an die Lehne, Füße unter die Rollen.",
-   "Griffe bzw. Schulterpolster oben fassen, Ellbogen nah am Körper.",
-   "Oberkörper ausatmend einrollen, den Bauch anspannen.",
-   "Kurz halten, langsam zurück, ohne die Spannung zu verlieren."
+   "Sitzen, Füße hinter die Rollen, die beiden Griffe oben fassen.",
+   "Arme und Füße in der Crunch-Bewegung zueinander führen.",
+   "Kontrolliert wieder strecken."
   ],
   "images": [
    "Ab_Crunch_Machine/0.webp",
@@ -3260,7 +3281,7 @@
    "Torso_Rotation/1.webp"
   ],
   "demoRef": "Torso_Rotation",
-  "pattern": "gym_twister"
+  "pattern": "rotary"
  },
  {
   "id": "gym80-sygnum-3025-butterfly-reverse",
@@ -3699,16 +3720,17 @@
   "mechanic": "ISOLATION",
   "force": "PULL",
   "instructions": [
-   "Sitzen, Füße unter die Rollen klemmen, die beiden Griffe oben fassen.",
-   "Arme und Füße in der Crunch-Bewegung zueinander führen.",
-   "Kontrolliert wieder strecken."
+   "Rücken aufrecht, Füße auf die schräge Platte stellen.",
+   "Die Rolle liegt auf Brusthöhe an, die Arme locker darum legen.",
+   "Oberkörper gegen die Rolle nach vorn einrollen, Bauch anspannen.",
+   "Langsam zurück."
   ],
   "images": [
    "Ab_Crunch_Machine/0.webp",
    "Ab_Crunch_Machine/1.webp"
   ],
   "demoRef": "Ab_Crunch_Machine",
-  "pattern": "gym_crunch"
+  "pattern": "crunch"
  },
  {
   "id": "gym80-sygnum-5012-combo-back-extension",

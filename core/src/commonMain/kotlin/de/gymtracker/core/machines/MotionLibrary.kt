@@ -86,7 +86,12 @@ object MotionLibrary {
 
     val all: Map<String, MotionSpec> by lazy { build().map { if (it.id in PIN_ELBOW) it.copy(pinElbow = true) else it }.associateBy { it.id } }
 
-    fun forPattern(pattern: String?): MotionSpec? = pattern?.let { all[it] }
+    /** Frühere Muster, die in einem anderen aufgegangen sind; eigene Übungen auf dem Gerät tragen sie noch. */
+    private val REPLACED = mapOf(
+        "hoist_outer_thigh" to "gym_abductor", "hoist_inner_thigh" to "gym_adductor", "crunch_dual" to "gym_crunch", "hoist_abdominals" to "gym_crunch", "gym_twister" to "rotary",
+    )
+
+    fun forPattern(pattern: String?): MotionSpec? = pattern?.let { all[REPLACED[it] ?: it] }
 
     private fun build(): List<MotionSpec> {
         val list = mutableListOf<MotionSpec>()
@@ -448,10 +453,17 @@ object MotionLibrary {
             val hip = SEAT_HIP
             val sA = shoulderOf(hip, -95f)
             val sB = shoulderOf(hip, -55f)
+            // Gym80 5012: Rolle an einem Hebel vor der Brust, keine Griffe, schräge feste Fußplatte, der Turm steht neben der Person.
+            val rollA = p(sA.x + 8, sA.y + 7); val rollB = p(sB.x + 2.5f, sB.y + 10.5f)
+            val pivot = p(hip.x + 11, hip.y + 4)
             list += MotionSpec(
                 id = "crunch", focus = Focus.TORSO, hip = hip, torso = -95f, torsoB = -55f,
-                handA = p(sA.x + 4, sA.y + 2), handB = p(sB.x + 4, sB.y + 2), footA = SEAT_FOOT, footB = SEAT_FOOT,
-                shapes = seat(hip, -95f, back = false) + listOf(pad(sA.x + 3, sA.y - 1, sA.x + 7, sA.y + 6, Follow.SHOULDER), link(sA.x - 12, sA.y - 6, Follow.SHOULDER, 1.6)),
+                handA = rollA, handB = rollB, footA = p(64, 61.5f), footB = p(64, 61.5f), toeAnchor = p(68, 58.5f), stackX = 36f,
+                shapes = seat(hip, -95f, back = false) + listOf(
+                    pad(61.5f, 66, 71.5f, 58.5f, w = 2.6f), line(69.5f, 60.5f, 69.5f, MotionEngine.FLOOR_Y, 2.2f), line(46, MotionEngine.FLOOR_Y, 74, MotionEngine.FLOOR_Y, 2.2f),
+                    link(pivot.x, pivot.y, Follow.HAND, 2.2f), dot(pivot.x, pivot.y, 2.2f), line(pivot.x, pivot.y, pivot.x, MotionEngine.FLOOR_Y, 2.0f),
+                    MotionShape(ShapeKind.DOT, rollA.x, rollA.y, 0f, 0f, Follow.HAND, 3.6f),
+                ),
             )
             val lA = shoulderOf(hip, -62f)
             val lB = shoulderOf(hip, -100f)
@@ -546,12 +558,7 @@ object MotionLibrary {
             id = "iron_cross", elbowA = p(10.0f, -4.5f), elbowB = p(-0.2f, 11.0f), elbowMid = p(13.4f, 8.9f), handA = p(19.9f, -8.9f), handB = p(-0.4f, 21.8f), handMid = p(26.6f, 17.6f),
             shapes = listOf(link(88, 12, Follow.HAND).copy(mirror = true), dot(frontShoulder.x + 19.9f, 38 - 20 -8.9f, 1.8, Follow.HAND, mirror = true)),
         )
-        list += MotionSpec(
-            id = "rotary", view = MotionView.FRONT, focus = Focus.TORSO, hip = fHip, shoulderScaleB = 0.45f,
-            elbowA = p(6, 6), elbowB = p(4, 6), handA = p(-2, 9), handB = p(-3, 9),
-            kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15),
-            shapes = frontSeat + listOf(pad(41, 33, 59, 33, Follow.SHOULDER)),
-        )
+        list += SpaceMotions.build()
         list += FreeMotions.build()
         list += MachineMotions.build(list.associateBy { it.id })
         val gym80 = Gym80Motions.build(list.associateBy { it.id })

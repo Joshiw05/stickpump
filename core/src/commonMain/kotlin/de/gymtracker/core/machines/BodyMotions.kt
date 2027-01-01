@@ -1,5 +1,6 @@
 package de.gymtracker.core.machines
 
+import de.gymtracker.core.catalog.GripHandle
 import de.gymtracker.core.machines.FreeMotions.FLOOR
 import de.gymtracker.core.machines.FreeMotions.STAND
 import de.gymtracker.core.machines.FreeMotions.dot
@@ -27,6 +28,9 @@ internal object BodyMotions {
                     focus = Focus.TORSO, shapes = listOf(line(32, 1.5f, 62, 1.5f, 2.4), line(33, 1.5f, 33, 73.5f, 2.2)),
                 ).copy(floorY = 73.5f),
             )
+            // Hängendes Pike: die gestreckten Beine gehen ganz nach oben, der Rumpf rollt mit ein.
+            val top = p(58, 10)
+            add(last().copy(id = "hanging_pike", footA = p(47.5f, 69.5f), footB = top, footMid = via(p(47.5f, 69.5f), p(80, 36), top), hipB = p(60, 39.5f), torsoB = -130f, hipMid = via(p(47, 44.5f), p(52, 43.5f), p(60, 39.5f)), footAlongShin = true))
         }
         // Bauchroller kniend: Knie bleiben am Boden, der Körper streckt sich nach vorn.
         run {
@@ -41,19 +45,41 @@ internal object BodyMotions {
         // Crunch am Kabelzug: kniend, der Rumpf rollt nach unten, die Hände bleiben am Kopf.
         run {
             val a = p(54.7f, 25); val b = p(71, 50)
-            add(spec("cable_crunch", p(43, 51.1f), -75f, a, b, footA = p(29, 67), torsoB = 15f, handMid = via(a, p(69, 34), b), focus = Focus.TORSO, cableAnchor = p(90, 6)))
+            add(spec("cable_crunch", p(43, 51.1f), -75f, a, b, footA = p(29, 67), torsoB = 15f, handMid = via(a, p(69, 34), b), focus = Focus.TORSO, cableAnchor = p(90, 6)).copy(handle = GripHandle.ROPE))
         }
+        // Ab-Rollout von der Bank: die Knie knien auf der Bank, die Stange rollt am Boden nach vorn.
+        run {
+            val hA = p(33, 34); val hB = p(44, 39.5f)
+            add(
+                spec(
+                    "rollout_bench", hA, 30f, p(54, 61.8f), p(80.5f, 61.8f), footA = p(18, 49), hipB = hB, torsoB = 25f, focus = Focus.TORSO, bench = BenchType.FLAT,
+                    shapes = FreeMotions.flat(10, 42) + listOf(MotionShape(ShapeKind.DOT, 54f, 61.8f, follow = Follow.HAND, width = 6.2f), MotionShape(ShapeKind.DOT, 54f, 61.8f, follow = Follow.HAND, width = 1f)),
+                ).copy(hipMid = via(hA, p(39.5f, 35.2f), hB)),
+            )
+        }
+        // Beckenheben mit gebeugten Beinen: nur das Becken rollt etwas hoch.
+        val hips = spec(
+            "bent_knee_hip_raise", p(52, 64.5f), 180f, p(51, 66.5f), p(51, 66.5f), footA = p(67, 67), footB = p(60, 40), footMid = p(76, 50),
+            hipB = p(50.5f, 60), torsoB = 167.6f, focus = Focus.TORSO, shapes = listOf(MAT),
+        ).copy(footRoll = true)
+        add(hips)
+        // Reverse Crunch: Becken und unterer Rücken rollen ganz ein, die Knie kommen über die Brust.
+        add(hips.copy(id = "reverse_crunch", footB = p(50, 29), footMid = p(86, 42), hipB = p(46.9f, 50.4f), torsoB = 140f))
+        // Beine anziehen: aus der Streckung bis die Knie an der Brust sind, am Boden oder auf der Bank.
+        val pullIn = hips.copy(id = "leg_pull_in", footA = p(81, 60), footB = p(58, 47), footMid = p(74, 47), hipB = null, torsoB = null)
+        add(pullIn)
         add(
-            spec(
-                "reverse_crunch", p(52, 64.5f), 180f, p(51, 66.5f), p(51, 66.5f), footA = p(67, 67), footB = p(60, 40), footMid = p(76, 50),
-                hipB = p(50.5f, 60), torsoB = 167.6f, focus = Focus.TORSO, shapes = listOf(MAT),
+            pullIn.copy(
+                id = "leg_pull_in_bench", hip = p(54, 47), handA = p(25, 50), handB = p(25, 50), footA = p(83, 43), footB = p(60, 29.5f), footMid = p(76, 29.5f),
+                bench = BenchType.FLAT, shapes = FreeMotions.flat(22, 58),
             ),
         )
+        // Beine anziehen auf dem Gymnastikball: Stütz auf den Händen, der Ball rollt unter den Schienbeinen nach vorn.
         add(
             spec(
-                "bicycle_crunch", p(52, 64.5f), 205f, p(26, 51), p(26, 51), footA = p(81, 60), footB = p(62, 49), focus = Focus.TORSO, shapes = listOf(MAT),
-                limbMode = LimbMode.ALTERNATING,
-            ),
+                "ball_pull_in", p(43.5f, 49.5f), -13f, p(65, 66.5f), p(65, 66.5f), footA = p(14, 48.5f), footB = p(33, 49), footMid = p(23, 46), hipB = p(44, 41), torsoB = 9f, focus = Focus.TORSO,
+                shapes = listOf(MotionShape(ShapeKind.DOT, 15.5f, 59.2f, follow = Follow.FOOT, width = 8.8f)),
+            ).copy(footAlongShin = true),
         )
         // Käfer: gegengleich ein Bein und den anderen Arm senken.
         add(
@@ -67,6 +93,13 @@ internal object BodyMotions {
                 "v_up", p(50, 64.5f), 180f, p(7, 64), p(56, 43), handMid = p(18, 20), footA = p(79, 66), footB = p(70, 42), footMid = p(80, 54), torsoB = 227f,
                 focus = Focus.TORSO, shapes = listOf(MAT),
             ),
+        )
+        // Cocoon: wie das Klappmesser, aber die Knie kommen eng an die Brust und die Hände um die Schienbeine.
+        add(
+            spec(
+                "cocoon", p(50, 64.5f), 180f, p(7, 64), p(56, 48), handMid = p(18, 20), footA = p(79, 66), footB = p(61, 53), footMid = p(76, 52), torsoB = 232f,
+                focus = Focus.TORSO, shapes = listOf(MAT),
+            ).copy(footRoll = true),
         )
         add(
             spec(
@@ -89,21 +122,6 @@ internal object BodyMotions {
             )
         }
         add(spec("superman", p(48, 64.5f), 0f, p(91, 65), p(89.3f, 51.5f), footA = p(18.5f, 65), footB = p(19.5f, 56), torsoB = -14f, focus = Focus.TORSO, shapes = listOf(MAT)).copy(footAlongShin = true))
-        // Seitbeugen im Stand: Vorderansicht, der Rumpf neigt sich zur Seite mit der Hantel.
-        add(
-            spec("side_bend_standing", p(50, 33), -90f, p(50, 19), p(56, 20.5f), torsoB = -62f, footA = p(50, 68), focus = Focus.TORSO)
-                .copy(prop = Prop.DUMBBELL, sideLying = true, footAlongShin = true),
-        )
-        // Drehung mit beiden Händen zusammen: Weil die ferne Hand gespiegelt wird, bewegt sie sich gegengleich ([LimbMode.ALTERNATING]).
-        val twist = MotionSpec(
-            id = "russian_twist", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 62), rock = Rock(p(50, 62), 25f, 25f),
-            elbowA = p(4, 8), elbowB = p(-7, 9), handA = p(3, 12), handB = p(-20, 12), kneeA = p(2.5f, -9), footA = p(2.5f, 4), footB = p(2.5f, 4),
-            stackX = null, limbMode = LimbMode.ALTERNATING, modeLimb = Limb.ARM, shapes = listOf(MAT),
-        )
-        add(twist)
-        val standing = twist.copy(id = "standing_twist", hip = p(50, 38), rock = null, kneeA = p(2, 15), footA = p(4, 29.5f), footB = p(4, 29.5f), shapes = emptyList())
-        add(standing)
-        add(standing.copy(id = "standing_twist_cable", stackX = 91f, shapes = listOf(MotionShape(ShapeKind.LINK, 84.4f, 30f, follow = Follow.HAND, width = 0.8f), dot(84.4f, 30, 1.6))))
     }
 
     private fun hips(): List<MotionSpec> = buildList {
@@ -120,8 +138,12 @@ internal object BodyMotions {
         add(
             MotionSpec(
                 id = "hip_adduction_standing", view = MotionView.FRONT, focus = Focus.LEG, hip = p(50, 38), elbowA = p(4, 10), handA = p(7, 19), handB = p(7, 19),
-                kneeA = p(5, 14.2f), kneeB = p(-5, 14.2f), footA = p(9, 28.5f), footB = p(-11, 27.5f), stackX = null, limbMode = LimbMode.SINGLE, modeLimb = Limb.LEG,
-                shapes = listOf(MotionShape(ShapeKind.LINK, 90f, 65f, follow = Follow.FOOT, width = 0.9f), dot(90, 65, 1.6)),
+                kneeA = p(5, 14.2f), kneeB = p(-5, 14.2f), footA = p(9, 28.5f), footB = p(-11, 27.5f), stackX = 91f, limbMode = LimbMode.SINGLE, modeLimb = Limb.LEG,
+                // Kabel aus dem Turm zur Schlaufe am Knöchel.
+                shapes = listOf(
+                    MotionShape(ShapeKind.LINK, 84.4f, 63f, x2 = 2f, y2 = -3f, follow = Follow.FOOT, width = 0.9f), dot(84.4f, 63, 1.6),
+                    MotionShape(ShapeKind.LINE, 61f, 63.2f, 65.6f, 63.6f, Follow.FOOT, 3f, front = true),
+                ),
             ),
         )
         // Pull Through: Kabel oder Band kommt von hinten zwischen den Beinen durch.

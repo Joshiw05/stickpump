@@ -164,11 +164,11 @@ object ExerciseTypes {
         type("snatch", "Reißen", "Snatch", "free|Reißen")
         type("get_up", "Turkish Get-up", "Turkish get-up", "free|Turkish Get-up")
         // Bauch
-        type("crunch", "Crunch", "Crunch", "body|Crunch", "body|Crunches", "free|Crunch", "free|Crunch auf dem Gymnastikball|Gymnastikball", "body|Negativ-Crunch|Negativ")
-        type("cable_crunch", "Crunch am Kabelzug", "Cable crunch", "cable|Crunch am Kabelzug", "cable|Crunch sitzend am Kabelzug|Sitzend")
+        type("crunch", "Crunch", "Crunch", "body|Crunch", "body|Crunches", "free|Crunch", "body|Negativ-Crunch|Negativ", "body|Crunch diagonal|Diagonal")
+        type("cable_crunch", "Crunch am Kabelzug", "Cable crunch", "cable|Crunch am Kabelzug")
         type("oblique_crunch", "Seitliche Crunches", "Oblique crunches", "body|Seitliche Crunches", "body|Negativ-Crunch für die schrägen Bauchmuskeln|Negativ")
-        type("reverse_crunch", "Reverse Crunch", "Reverse crunch", "body|Reverse Crunch", "body|Negativ-Reverse-Crunch|Negativ", "body|Beckenheben mit gebeugten Knien|Beckenheben", "cable|Reverse Crunch am Kabelzug|Kabelzug", "free|Reverse Crunch am Schlingentrainer|Schlingentrainer")
-        type("leg_pull_in", "Beine anziehen", "Leg pull-in", "body|Beine anziehen", "body|Beine anziehen auf flacher Bank|Auf der Bank", "body|Beinanziehen sitzend|Sitzend", "body|Beinanziehen sitzend auf flacher Bank|Sitzend")
+        type("reverse_crunch", "Reverse Crunch", "Reverse crunch", "body|Reverse Crunch", "body|Beckenheben mit gebeugten Knien|Beckenheben")
+        type("leg_pull_in", "Beine anziehen", "Leg pull-in", "body|Beine anziehen", "body|Beine anziehen auf flacher Bank|Auf der Bank")
         type("situp", "Sit-up", "Sit-up", "body|Sit-up", "free|Sit-up")
         type("rollout", "Ab-Rollout", "Ab rollout", "free|Ab-Rollout", "free|Langhantel-Rollout von der Bank|Von der Bank", "free|Bauchroller|Bauchroller")
         type("russian_twist", "Russian Twist", "Russian twist", "body|Russian Twist", "cable|Russian Twist am Kabelzug|Kabelzug")
@@ -176,7 +176,6 @@ object ExerciseTypes {
         type("side_bend", "Seitbeugen", "Side bend", "free|Seitbeugen", "free|Seitbeugen mit Gewichtsball|Gewichtsball")
         type("side_bend_45", "Seitliches Rumpfheben an der 45°-Bank", "45° side bend", "free|Seitliches Rumpfheben an der 45°-Bank")
         type("dragon_flag", "Dragon Flag", "Dragon flag", "body|Dragon Flag")
-        type("pallof", "Pallof Press", "Pallof press", "cable|Pallof Press", "cable|Pallof Press mit Rotation|Mit Rotation")
         type("neck_isometric", "Isometrische Nackenübung", "Isometric neck exercise", "body|Isometrische Nackenübung")
     }
 
@@ -210,6 +209,8 @@ object ExerciseTypes {
         // Beim Crossover hält jede Hand ihren eigenen Griff.
         "cable_cross" to "Gerade Stange", "cable_cross" to "SZ-Stange", "cable_cross" to "Seil", "cable_cross" to "V-Griff", "cable_cross" to "Einzelgriff",
         "chest_press" to "Liegend", "chest_press" to "Einarmig", "incline_flyes" to "Abwechselnd", "floor_press" to "SZ-Stange",
+        // Immer ein Bein, und die Stange ist am Gerät bzw. im Landmine-Halter eine Langhantel.
+        "machine:multi_hip" to "Einbeinig", "hip_adduction" to "Einbeinig", "rollout" to "SZ-Stange", "free:landmine180er" to "SZ-Stange", "free:rumpfdrehung" to "Kurzhantel",
         // Schon einarmig bzw. abwechselnd, oder beide Hände halten ein Gewicht.
         "concentration_curl" to "Einarmig", "get_up" to "Einarmig", "get_up" to "Abwechselnd", "free:renegaderow" to "Einarmig",
         "free:wechselseitigesseesawdrücken" to "Einarmig", "free:wechselseitigesseesawdrücken" to "Abwechselnd",
@@ -224,11 +225,11 @@ object ExerciseTypes {
     private val ALSO_WITH_HAND_WEIGHT = setOf(
         "jump_squat", "glute_bridge", "free:hipthrust", "free:rumänischeskreuzheben", "sumo", "free:dragcurl", "free:reversescottcurl", "free:seitlichesplitkniebeuge", "free:fingercurl",
         "free:powerclean", "free:umsetzenunddrücken", "rear_delt_row", "free:situpmitdrücken", "free:gestreckteshebenaufderschrägbank",
-        "free:seitlicheskreuzheben", "free:rumpfdrehensitzend", "free:kniendekniebeuge", "free:unterarmcurlhinterdemrücken",
+        "free:seitlicheskreuzheben", "free:kniendekniebeuge", "free:unterarmcurlhinterdemrücken",
     )
     /** Übungen, die es nur mit genau diesem Gewicht gibt: kein Gerätetausch und keine einarmige Fassung. */
     private val FIXED_WEIGHT = setOf(
-        "free:achterschwung", "free:kettlebellzwischendenbeinendurchreichen", "free:kettlebellhalo", "free:kettlebellhalomitüberkopfstrecken", "free:kettlebellpirateships",
+        "free:achterschwung", "free:kettlebellhalo", "free:kettlebellhalomitüberkopfstrecken", "free:kettlebellpirateships",
         "free:bottomsupumsetzenausdemhang", "free:plyoliegestützeaufkettlebells", "cable:überkopfcurlamkabelzug",
     )
 
