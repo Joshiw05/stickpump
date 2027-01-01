@@ -20,6 +20,17 @@ class MuscleTableTest {
         }
     }
 
+    /** Trapez und Unterarme arbeiten beim Ziehen mit; der Stand davor bleibt für die Umstellung vorhandener Übungen abrufbar. */
+    @Test fun secondaryFocusCoversTrapsAndForearms() {
+        val facePull = MuscleTable.of("Face_Pull")!!
+        assertEquals(listOf(Muscle.REAR_DELTS), facePull.primary)
+        assertEquals(setOf(Muscle.UPPER_BACK, Muscle.TRAPS), facePull.secondary.toSet())
+        for (id in listOf("Pullups", "Wide-Grip_Lat_Pulldown", "Seated_Cable_Rows", "Bent_Over_Barbell_Row", "machine:gym80-sygnum-3040-seated-row-machine")) {
+            assertTrue(MuscleTable.of(id)!!.secondary.containsAll(listOf(Muscle.TRAPS, Muscle.FOREARMS)), id)
+        }
+        assertTrue(Muscle.TRAPS !in MuscleTable.before("Seated_Cable_Rows")!!.secondary)
+    }
+
     @Test fun tableWinsOverSource() {
         val squat = SeedExercise("Barbell_Squat", "Barbell Squat", null, null, "barbell", "strength", listOf("quadriceps"), listOf("calves", "hamstrings"), emptyList(), emptyList())
         val m = SeedMapping.map(squat)
@@ -28,11 +39,11 @@ class MuscleTableTest {
         assertEquals(setOf(Muscle.CALVES, Muscle.HAMSTRINGS), SeedMapping.fromSource(squat).secondary.toSet())
     }
 
-    /** Die Animation darf sich durch andere Hauptmuskeln nicht ändern. Ausnahme: Der Linear Jammer ist ein Drücken, kein Seitheben. */
+    /** Die Animation darf sich durch andere Hauptmuskeln nicht ändern. Ausnahmen: Der Linear Jammer ist ein Drücken, kein Seitheben; beim Crucifix hält man die Gewichte seitlich. */
     @Test fun animationsStayTheSame() {
         val text = File("../app/src/main/assets/exercises.json").readText()
         val entry = Regex("\\{\"name\":\"(.*?)\",.*?\"equipment\":(null|\"(.*?)\"),.*?\"primaryMuscles\":\\[(.*?)\\].*?\"category\":\"(.*?)\".*?\"id\":\"(.*?)\"")
-        val found = entry.findAll(text).filter { it.groupValues[6] in MuscleTable.entries && "Linear_Jammer" !in it.groupValues[6] }.toList()
+        val found = entry.findAll(text).filter { it.groupValues[6] in MuscleTable.entries && "Linear_Jammer" !in it.groupValues[6] && it.groupValues[6] != "Crucifix" }.toList()
         assertTrue(found.size > 200, "nur ${found.size} erkannt")
         val changed = found.mapNotNull { m ->
             val muscles = m.groupValues[4].split(',').map { it.trim('"', ' ') }

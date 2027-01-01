@@ -12,8 +12,8 @@
     <string name="exercises_strength_only">Strength only</string>
     <string name="exercises_empty">No exercises found</string>
     <string name="exercises_add">Custom exercise</string>
-    <string name="exercise_primary">Primary</string>
-    <string name="exercise_secondary">Secondary</string>
+    <string name="exercise_primary">Main focus</string>
+    <string name="exercise_secondary">Secondary focus</string>
     <string name="exercise_instructions">Instructions</string>
     <string name="exercise_video_open">Open demo video</string>
     <string name="exercise_notes">Notes</string>
@@ -25,8 +25,8 @@
     <string name="edit_title_edit">Edit exercise</string>
     <string name="edit_name">Name</string>
     <string name="edit_equipment">Equipment</string>
-    <string name="edit_primary_muscles">Primary muscles</string>
-    <string name="edit_secondary_muscles">Secondary muscles</string>
+    <string name="edit_primary_muscles">Main focus</string>
+    <string name="edit_secondary_muscles">Secondary focus</string>
     <string name="edit_video">Demo video (link or file)</string>
     <string name="edit_video_pick">Choose file</string>
     <string name="edit_video_clear">Remove</string>

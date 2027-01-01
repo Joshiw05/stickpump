@@ -6,6 +6,12 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.3.2 Beta (2027-01-01)
+
+- Muskelzuordnung aller Übungen durchgesehen und bei 284 angepasst. Trapez und Unterarme zählen jetzt bei Rudern, Klimmzügen und Latziehen mit, das Trapez auch bei Face Pulls, Seitheben und Schulterdrücken, die Unterarme bei allen Curls.
+- Die Übersichten für Sätze und Erholung rechnen damit auch für bereits eingetragene Trainings neu. Übungen, deren Muskeln du selbst geändert hast, bleiben unverändert.
+- Statt „Primär“ und „Sekundär“ steht bei Übungen jetzt „Hauptfokus“ und „Nebenfokus“.
+
 ## 6.3.1 Beta (2027-01-01)
 
 - Rund 50 Bauch-, Abduktoren- und Adduktoren-Übungen neu gezeichnet. Übungen mit Drehung, zum Beispiel Russian Twist, Wood Chop, Landmine 180er und Seitstütz, sind jetzt räumlich zu sehen.

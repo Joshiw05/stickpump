@@ -30,6 +30,11 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.3.2", listOf(
+            tr("Muskelzuordnung aller Übungen durchgesehen und bei 284 angepasst. Trapez und Unterarme zählen jetzt bei Rudern, Klimmzügen und Latziehen mit, das Trapez auch bei Face Pulls, Seitheben und Schulterdrücken, die Unterarme bei allen Curls.", "Reviewed the muscles of all exercises and adjusted 284. Traps and forearms now count for rows, pull-ups and pulldowns, traps also for face pulls, lateral raises and shoulder presses, forearms for all curls."),
+            tr("Die Übersichten für Sätze und Erholung rechnen damit auch für bereits eingetragene Trainings neu. Übungen, deren Muskeln du selbst geändert hast, bleiben unverändert.", "The set and recovery overviews are recalculated accordingly, including workouts you already logged. Exercises whose muscles you changed yourself stay as they are."),
+            tr("Statt „Primär“ und „Sekundär“ steht bei Übungen jetzt „Hauptfokus“ und „Nebenfokus“.", "Exercises now show “Main focus” and “Secondary focus” instead of “Primary” and “Secondary”."),
+        )),
         ReleaseNote("6.3.1", listOf(
             tr("Rund 50 Bauch-, Abduktoren- und Adduktoren-Übungen neu gezeichnet. Übungen mit Drehung, zum Beispiel Russian Twist, Wood Chop, Landmine 180er und Seitstütz, sind jetzt räumlich zu sehen.", "About 50 ab, abductor and adductor exercises redrawn. Exercises with rotation, such as Russian twist, wood chop, landmine 180s and side plank, are now shown in 3D."),
             tr("Neues Gerät: Gym80 Bauchcrunch (3008).", "New machine: Gym80 Abdominal Crunch (3008)."),

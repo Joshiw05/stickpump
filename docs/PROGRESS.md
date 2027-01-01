@@ -1329,6 +1329,12 @@ Offen:
 - Erledigt: Übungssuche wortweise (`core/catalog/ExerciseSearch`), deutsche und englische Namen in beiden App-Sprachen.
 - Offen: Doppelungen und "eine Hauptübung je Bewegung" warten auf die Prüfung der Liste durch den Nutzer.
 
+## 6.3.2 (2027-01-01)
+- Muskelzuordnung aller Übungen und Geräte durchgesehen, 284 von 753 geändert (`MuscleTable.CHANGES`, geht `TABLE` vor). Gewichtung bleibt: Hauptfokus 1, Nebenfokus 0,5 (einstellbar).
+- `ExerciseSeeder.refreshMuscles` (Stand 4) stellt vorhandene Übungen und Griffvarianten um. `MuscleTable.before` liefert den Stand bis 6.3.1 zum Erkennen unveränderter Übungen.
+- Rechenprobe mit den Vorlagen (Sätze pro Woche): 6-Tage-PPL Trapez 1,5 auf 17, Unterarme 4 auf 13,5.
+- Offen: Innen- und Außenrotation zählen zur hinteren Schulter, weil es keine Muskelgruppe für die Rotatorenmanschette gibt.
+
 ## 6.3.1 (2027-01-01)
 - Animationsprüfung Bauch, Abduktoren, Adduktoren: räumliche Figur (`Space.kt`, `SpaceMotions.kt`) für Bewegungen mit Eindrehen oder Seitlage. Haltungen im Raum, Gelenke per inverser Kinematik, `MotionSpec.space` schaltet um.
 - Gerätekatalog 134 (Gym80 3008 neu). Ersetzte Gerätemuster stehen in `MotionLibrary.REPLACED`, damit eigene Übungen mit altem Muster weiter eine Animation haben.
