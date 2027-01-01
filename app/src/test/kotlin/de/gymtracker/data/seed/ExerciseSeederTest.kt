@@ -65,7 +65,7 @@ class ExerciseSeederTest {
     @Test
     fun parsesAllSeedExercises() {
         val seeds = ExerciseSeeder.parse(context.assets.open("exercises.json").bufferedReader().readText())
-        assertEquals(676, seeds.size)
+        assertEquals(675, seeds.size)
         assertEquals(seeds.size, seeds.map { it.id }.toSet().size)
     }
 
@@ -90,6 +90,16 @@ class ExerciseSeederTest {
         val catalog = de.gymtracker.data.machines.MachineCatalog(context)
         val known = de.gymtracker.core.machines.MotionLibrary.all.keys
         assertTrue(all.all { catalog.motionFor(it.exercise, it.primary).id in known })
+    }
+
+    @Test
+    fun limbVariantsOfOneExerciseHaveTheirOwnMotion() = runTest {
+        seeder.seed()
+        val base = db.exerciseDao().getByExternalId("Decline_Dumbbell_Flyes")!!
+        val catalog = de.gymtracker.data.machines.MachineCatalog(context)
+        fun mode(label: String) = catalog.motionFor(base.copy(id = 0, externalId = null, name = "Fliegende negativ – $label")).limbMode
+        assertEquals(de.gymtracker.core.machines.LimbMode.SINGLE, mode("Einarmig"))
+        assertEquals(de.gymtracker.core.machines.LimbMode.ALTERNATING, mode("Abwechselnd"))
     }
 
     @Test
@@ -373,5 +383,5 @@ class ExerciseSeederTest {
         job.coroutineContext[kotlinx.coroutines.Job]?.cancel()
     }
 
-    private val TOTAL get() = 676 + de.gymtracker.data.machines.MachineCatalog(context).seeds.size
+    private val TOTAL get() = 675 + de.gymtracker.data.machines.MachineCatalog(context).seeds.size
 }

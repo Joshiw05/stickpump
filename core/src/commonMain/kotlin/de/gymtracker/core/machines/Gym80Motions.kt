@@ -143,8 +143,10 @@ internal object Gym80Motions {
         val chestCrossover = MotionSpec(
             id = "gym_chest_crossover", view = MotionView.FRONT, hip = crossHip, torsoWorks = true,
             elbowA = p(9, -2), elbowB = p(2.5f, 11), handA = p(16, -9), handMid = p(19, 16), handB = p(-6, 17),
-            kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15), stackX = 11f,
+            kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15), stackX = 11f, stackRope = p(50, 60),
             shapes = listOf(
+                // Rahmen vom Turm zur Säule, darüber läuft das Seil zu den Gewichten.
+                line(17, 63.5f, 50, 63.5f, 2.6),
                 pad(38, 55.5f, 62, 55.5f),
                 inFront(line(50, 37, 50, FLOOR, 1.8)), inFront(line(45, 38, 55, 38, 1.8)),
                 inFront(lever(55, 38, Follow.HAND, mirror = true)), inFront(dot(55, 38, mirror = true)),

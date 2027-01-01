@@ -196,7 +196,7 @@ object MotionResolver {
         "pullover_bench" to "front raise and pullover",
         "pullup" to "gironda sternum chins|side to side chins",
         "handstand_pushup" to "handstand push-ups",
-        "pushup" to "body-up|body tricep press|bodyweight flyes",
+        "pushup" to "body-up|body tricep press",
         "plank" to "side bridge",
         "mountain_climber" to "spider crawl|exercise ball pull-in|suspended reverse crunch|mountain climbers",
         "hanging_leg_raise" to "knee/hip raise on parallel bars|gorilla chin/crunch|wind sprints|hanging pike",
@@ -382,7 +382,13 @@ object MotionResolver {
             has(n, "pec deck", "with pads", "polster") -> "fly"
             has(n, "butterfly") && equipment == Equipment.MACHINE -> "fly_straight"
             has(n, "fly", "flye", "butterfly") ->
-                if (!machine && (has(n, "bench", "lying", "incline", "decline") || equipment == Equipment.DUMBBELL)) "fly_bench" else "fly"
+                when {
+                    machine -> "fly"
+                    has(n, "incline") -> if (has(n, "twist") && equipment == Equipment.DUMBBELL) "fly_incline_twist" else "fly_incline"
+                    has(n, "decline") -> "fly_decline"
+                    has(n, "bench", "lying") || equipment == Equipment.DUMBBELL || equipment == Equipment.KETTLEBELL -> "fly_bench"
+                    else -> "fly"
+                }
             has(n, "lateral raise", "side lateral", "deltoid raise", "side raise", "lateral") -> when {
                 machine -> "lateral_raise"
                 has(n, "seated") -> "lateral_raise_seated"

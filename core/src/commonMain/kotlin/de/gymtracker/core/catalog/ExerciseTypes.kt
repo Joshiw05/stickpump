@@ -63,6 +63,7 @@ object ExerciseTypes {
         type("cable_cross", "Kabelzug-Crossover", "Cable crossover", "cable|Kabelzug-Crossover", "machine|cable_cross", "cable|Kabelzug-Crossover von unten|Von unten", "cable|Iron Cross am Kabelzug|Iron Cross")
         type("flyes", "Fliegende", "Dumbbell fly", "free|Fliegende", "free|Fliegende auf der Flachbank", "cable|Fliegende am Kabelzug auf flacher Bank|Kabelzug")
         type("incline_flyes", "Fliegende auf der Schrägbank", "Incline fly", "free|Fliegende auf der Schrägbank", "cable|Fliegende auf der Schrägbank am Kabelzug|Kabelzug")
+        type("decline_flyes", "Fliegende negativ", "Decline fly", "free|Fliegende negativ")
         type("pushup", "Liegestütz", "Push-up", "body|Liegestütz", "body|Liegestütze", "body|Liegestütz erhöht|Hände erhöht", "body|Liegestütze mit erhöhten Füßen|Füße erhöht", "body|Negativ-Liegestütz|Füße erhöht",
             "free|Liegestütz am Schlingentrainer|Schlingentrainer", "free|Liegestütze mit Füßen auf dem Gymnastikball|Füße auf dem Gymnastikball", "body|Liegestütz auf Kurzhantel|Auf Kurzhantel")
         type("dips", "Dips", "Dips", "free|Dips", "body|Dips", "free|Dips am Barren|Barren", "free|Ringdips|Ringe")
@@ -206,7 +207,7 @@ object ExerciseTypes {
 
     /** Ausführungen (Typ und deutscher Wert), die die App nicht von sich aus zum Anlegen anbietet. Schon angelegte bleiben erhalten. */
     private val NOT_OFFERED = setOf(
-        "chest_press" to "Liegend", "chest_press" to "Einarmig",
+        "chest_press" to "Liegend", "chest_press" to "Einarmig", "incline_flyes" to "Abwechselnd",
         // Schon einarmig bzw. abwechselnd, oder beide Hände halten ein Gewicht.
         "concentration_curl" to "Einarmig", "get_up" to "Einarmig", "get_up" to "Abwechselnd", "free:renegaderow" to "Einarmig",
         "free:wechselseitigesseesawdrücken" to "Einarmig", "free:wechselseitigesseesawdrücken" to "Abwechselnd",
@@ -226,7 +227,7 @@ object ExerciseTypes {
     /** Übungen, die es nur mit genau diesem Gewicht gibt: kein Gerätetausch und keine einarmige Fassung. */
     private val FIXED_WEIGHT = setOf(
         "free:achterschwung", "free:kettlebellzwischendenbeinendurchreichen", "free:kettlebellhalo", "free:kettlebellhalomitüberkopfstrecken", "free:kettlebellpirateships",
-        "free:bottomsupumsetzenausdemhang", "free:plyoliegestützeaufkettlebells", "free:fliegendemitkörpergewicht", "cable:überkopfcurlamkabelzug",
+        "free:bottomsupumsetzenausdemhang", "free:plyoliegestützeaufkettlebells", "cable:überkopfcurlamkabelzug",
     )
 
     /**
@@ -345,7 +346,7 @@ object ExerciseTypes {
                 e == Equipment.DUMBBELL -> GripAxes(holds = listOf(GripHold.OVER, GripHold.NEUTRAL))
                 else -> GripAxes.NONE
             }
-            "overhead_press" -> if (e == Equipment.DUMBBELL) GripAxes(holds = listOf(GripHold.OVER, GripHold.NEUTRAL)) else GripAxes.NONE
+            "overhead_press", "decline_flyes" -> if (e == Equipment.DUMBBELL) GripAxes(holds = listOf(GripHold.OVER, GripHold.NEUTRAL)) else GripAxes.NONE
             "curl" -> if (barbell || e == Equipment.EZ_BAR) GripAxes(W) else GripAxes.NONE
             "cable_curl" -> if (option.isEmpty()) GripAxes(handles = listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR, GripHandle.ROPE, GripHandle.SINGLE)) else GripAxes.NONE
             "wrist_curl_bench", "wrist_curl_seated" -> GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER))

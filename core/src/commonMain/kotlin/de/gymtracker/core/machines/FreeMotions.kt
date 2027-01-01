@@ -490,7 +490,25 @@ internal object FreeMotions {
             elbowA = p(10.5f, 3), elbowB = p(-1, -10.5f), handA = p(20.5f, 6), handB = p(-5.5f, -20), handMid = p(22, -23),
             kneeA = p(9, -3), footA = p(13, 19), footB = p(13, 19), stackX = null, bench = BenchType.FLAT, shapes = lyingBench,
             cableAnchor = p(88, 66),
-        )
+        ).also { flat ->
+            // Schrägbank in Dreiviertelansicht, damit Lehne und Armbahn (schräg nach vorne oben) zu sehen sind.
+            val incline = flat.copy(
+                id = "fly_incline", lying = false, oblique = true, hip = p(50, 52), bench = BenchType.INCLINE,
+                shapes = listOf(
+                    pad(38, 31, 48, 49, w = 12), pad(46, 56.5f, 59, 56.5f), line(52, 58, 52, FLOOR, 2.2), line(41, 42, 38, FLOOR, 2.0), line(34, FLOOR, 60, FLOOR, 2.2),
+                ),
+            )
+            l += incline
+            l += incline.copy(id = "fly_incline_twist", twist = true)
+            // Negativbank vom Kopfende: Kopf unten, Hüfte oben, Füße unter der Rolle.
+            l += flat.copy(
+                id = "fly_decline", lying = false, hip = p(50, 35), lean = 120f, kneeA = p(5, -7), footA = p(7, 4), footB = p(7, 4), bench = BenchType.DECLINE,
+                shapes = listOf(
+                    pad(50, 34, 50, 50, w = 15), pad(39, 31, 61, 31), pad(37, 41, 63, 41), line(50, 31, 50, 41, 2.0),
+                    line(44, 54, 42, FLOOR, 2.0), line(56, 54, 58, FLOOR, 2.0), line(38, FLOOR, 62, FLOOR, 2.0),
+                ),
+            )
+        }
         // Around the Worlds: auf der Bank liegend, Blick von oben. Die Hanteln kreisen in Bankhöhe von den Hüften über die Seiten hinter den Kopf.
         l += MotionSpec(
             id = "around_worlds", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 46),

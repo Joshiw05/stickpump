@@ -63,13 +63,13 @@ class MachineCatalog(private val assets: AssetSource) {
         exercise: de.gymtracker.data.db.entity.ExerciseEntity,
         primary: List<de.gymtracker.core.model.Muscle>,
     ): de.gymtracker.core.machines.MotionSpec {
+        val resolver = de.gymtracker.core.machines.MotionResolver
+        // Variante (einarmig, einbeinig, abwechselnd) aus dem deutschen oder englischen Namen.
+        val mode = resolver.limbModeOf(exercise.name) ?: resolver.limbModeOf(exercise.nameEn)
+        val limb = resolver.limbOf(exercise.name) ?: resolver.limbOf(exercise.nameEn)
         // Zwischenspeicher: Listen rufen das beim Scrollen und bei jeder Neuzusammensetzung auf.
-        val key = MotionKey(exercise.externalId, exercise.nameEn.ifBlank { exercise.name }, exercise.equipment, exercise.category, primary)
+        val key = MotionKey(exercise.externalId, exercise.nameEn.ifBlank { exercise.name }, exercise.equipment, exercise.category, primary, mode, limb)
         return motionCache.getOrPut(key) {
-            val resolver = de.gymtracker.core.machines.MotionResolver
-            // Variante (einarmig, einbeinig, abwechselnd) aus dem deutschen oder englischen Namen.
-            val mode = resolver.limbModeOf(exercise.name) ?: resolver.limbModeOf(exercise.nameEn)
-            val limb = resolver.limbOf(exercise.name) ?: resolver.limbOf(exercise.nameEn)
             val spec = motionFor(exercise.externalId) ?: resolver.resolve(
                 name = key.name,
                 equipment = exercise.equipment,
@@ -89,8 +89,8 @@ class MachineCatalog(private val assets: AssetSource) {
         val base = baseMotion(exercise, primary)
         val place = placeOf(exercise, primary)
         val spec = de.gymtracker.core.machines.GripMotions.apply(place.typeKey, base, exercise.equipment, place.option, grip ?: place.grip)
-        // Bankdrücken zeigt immer die Brust, auch wenn die enge Variante vor allem den Trizeps trainiert.
-        val shown = if (place.typeKey == "bench") setOf(de.gymtracker.core.model.Muscle.CHEST) else primary.toSet()
+        // Bankdrücken und Brustpresse schräg zeigen nur die Brust, auch wenn Trizeps oder Schulter als Hauptmuskel gelten.
+        val shown = if (place.typeKey == "bench" || place.typeKey == "incline_press") setOf(de.gymtracker.core.model.Muscle.CHEST) else primary.toSet()
         return spec.copy(muscles = shown)
     }
 
@@ -100,6 +100,8 @@ class MachineCatalog(private val assets: AssetSource) {
         val equipment: Any?,
         val category: Any?,
         val primary: List<de.gymtracker.core.model.Muscle>,
+        val mode: de.gymtracker.core.machines.LimbMode?,
+        val limb: de.gymtracker.core.machines.Limb?,
     )
 
     private val germanNames by lazy { de.gymtracker.data.seed.GermanNames.load(assets) }

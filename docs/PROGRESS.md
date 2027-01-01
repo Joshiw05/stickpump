@@ -1276,7 +1276,11 @@ Offen:
 ## 6.2.4 (2027-01-01)
 Erledigt:
 - `MotionSpec.muscles`: Die Animation färbt die Hauptmuskeln der Übung statt fester Gliedmaßen (Rückmeldung von der Prüfseite). Plan- und Trainingsansichten laden die Muskeln dafür mit.
-- Beim Typ „Bankdrücken“ ist immer die Brust markiert, auch bei engen Varianten mit Hauptmuskel Trizeps.
+- Bei den Typen „Bankdrücken“ und „Brustpresse schräg“ ist immer nur die Brust markiert, auch wenn Trizeps oder Schulter Hauptmuskel sind.
+- Butterfly: `hammer_super_fly` (`MotionSpec.lean` für die geneigte Lehne von vorn), `hoist_pec_fly` mit Turm hinter der Person, `gym_chest_crossover` mit Seil und Rahmen zum Turm.
+- Fliegende: `fly_incline`, `fly_incline_twist` (`MotionSpec.twist`) in Dreiviertelansicht (`MotionSpec.oblique`) und `fly_decline` (`lean` über 90 = Kopf unten, Blick vom Kopfende). Neuer Typ `decline_flyes` mit Griffwahl. „Abwechselnd“ und „Einarmig“ nehmen zuerst die Kurzhantel als Vorlage.
+- Fehler behoben: Der Zwischenspeicher in `MachineCatalog.baseMotion` unterschied „Einarmig“ und „Abwechselnd“ nicht, beide zeigten dieselbe Animation.
+- `Bodyweight_Flyes` aus den Seed-Daten entfernt (675 Übungen, `SEED_VERSION` 21); schon benutzte bleiben erhalten.
 - Neue Bewegung `around_worlds` (Blick von oben auf die Bank).
 - Neue Muster `hammer_incline_press`, `hammer_incline_press_steep`, `hammer_mts_decline_press`, `gym_incline_press` und `incline_cable_press`; `hammer_decline_press` mit leicht geneigter Lehne.
 - Cardio ohne Muskeln: `ExerciseEntity.trained` liefert für Cardio nichts (Daten bleiben unverändert, gilt auch nach dem Einspielen alter Sicherungen), `MotionSpec.highlight` schaltet die Farbe ab.

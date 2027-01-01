@@ -16,6 +16,21 @@ class MotionVariantsTest {
 
     private fun dist(a: Pt, b: Pt) = hypot(a.x - b.x, a.y - b.y)
 
+    @Test
+    fun flyesShowTheBenchAngle() {
+        fun id(name: String, e: Equipment = Equipment.DUMBBELL) = MotionResolver.resolve(name, e).id
+        assertEquals("fly_bench", id("Dumbbell Flyes"))
+        assertEquals("fly_bench", id("Dumbbell Flyes", Equipment.KETTLEBELL))
+        assertEquals("fly_incline", id("Incline Cable Flye", Equipment.CABLE))
+        assertEquals("fly_incline_twist", id("Incline Dumbbell Flyes - With A Twist"))
+        assertEquals("fly_decline", id("Decline Dumbbell Flyes"))
+        val decline = MotionEngine.pose(MotionLibrary.all.getValue("fly_decline"), 0f)
+        assertEquals(true, decline.head.y > decline.hip.y)
+        // Schrägbank: Die Hände enden rechts über dem Kopf, also schräg nach vorne oben.
+        val incline = MotionEngine.pose(MotionLibrary.all.getValue("fly_incline"), 1f)
+        assertEquals(true, incline.hand.y < incline.head.y && incline.hand.x > incline.head.x + 5f)
+    }
+
     @Test fun limbModeFromGermanAndEnglishNames() {
         assertEquals(LimbMode.SINGLE, MotionResolver.limbModeOf("Kurzhantel-Curl einarmig"))
         assertEquals(LimbMode.SINGLE, MotionResolver.limbModeOf("One-Arm Dumbbell Row"))

@@ -11,6 +11,9 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - Die Animationen färben jetzt den Muskel ein, den die Übung trainiert: beim Bankdrücken und bei der Brustpresse die Brust statt der Arme, beim Rudern den Rücken.
 - „Around the Worlds“ hat eine eigene Bewegung bekommen.
 - Brustpresse schräg und negativ neu gezeichnet: Geräte mit Scheiben und mit Gewichtsstapel haben je ihr eigenes Gestell, am Kabelzug kommt das Kabel von hinten unten.
+- Butterfly-Geräte überarbeitet: Arme gehen ganz zusammen, Gewichtsstapel sind mit dem Gerät verbunden, Super Fly mit geneigter Lehne und Scheiben.
+- Fliegende auf der Schrägbank und der Negativbank zeigen jetzt die richtige Bank, „Mit Drehung“ dreht die Hanteln. Bei „Fliegende negativ“ kannst du zwischen Ober- und Neutralgriff wählen.
+- „Abwechselnd“ bewegt bei selbst angelegten Ausführungen jetzt wirklich beide Arme im Wechsel. „Fliegende mit Körpergewicht“ ist entfernt.
 - Cardio-Übungen haben keine Muskelgruppe mehr.
 - Die allgemeine Ausführung einer Maschine zeigt in der Auswahl ihre eigene Animation statt die eines Herstellergeräts.
 

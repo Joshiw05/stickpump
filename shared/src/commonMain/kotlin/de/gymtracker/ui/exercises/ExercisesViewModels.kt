@@ -269,7 +269,7 @@ class ExercisesViewModel(
             // Einarmig an der Schrägbank-Brustpresse: an der Maschine, nicht am Kabelzug.
             label in LIMB_LABELS && group.key == "incline_press" -> items.firstOrNull { it.exercise.equipment == Equipment.MACHINE }
             // Andere Seitenvarianten mit der Kurzhantel-, Kettlebell- oder Kabelversion als Vorlage.
-            label in LIMB_LABELS -> items.firstOrNull { it.exercise.equipment in setOf(Equipment.DUMBBELL, Equipment.KETTLEBELL, Equipment.CABLE) }
+            label in LIMB_LABELS -> listOf(Equipment.DUMBBELL, Equipment.KETTLEBELL, Equipment.CABLE).firstNotNullOfOrNull { e -> items.firstOrNull { it.exercise.equipment == e } }
             else -> null
         } ?: items.first()
     }

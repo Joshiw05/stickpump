@@ -508,7 +508,7 @@ object MotionLibrary {
         )
         list += MotionSpec(
             id = "fly", view = MotionView.FRONT, focus = Focus.ARM, hip = fHip,
-            elbowA = p(13, 1), elbowB = p(4, 2), handA = p(13, -10), handB = p(1.5f, -9),
+            elbowA = p(13, 1), elbowB = p(-6.3f, 4), handA = p(13, -10), handB = p(-6.3f, -7),
             kneeA = p(2, 6), footA = p(2, 15), footB = p(2, 15),
             shapes = frontSeat + listOf(pad(frontShoulder.x + 13, frontShoulder.y - 8, frontShoulder.x + 13, frontShoulder.y + 1, Follow.HAND, mirror = true)),
         )

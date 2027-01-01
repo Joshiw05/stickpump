@@ -158,7 +158,7 @@ P.update({
 })
 # Hoist-ROC-IT-Varianten mit Schaukelschlitten teilen Muskeln/Texte mit ihrem Grundmuster.
 BASE = {
- "hoist_chest_press": "chest_press", "hoist_chest_press_plate": "chest_press", "chest_press_dual": "chest_press", "hammer_chest_press": "chest_press", "hammer_decline_press": "decline_press", "hammer_mts_decline_press": "decline_press", "hammer_incline_press": "incline_press", "hammer_incline_press_steep": "incline_press_steep", "gym_incline_press": "incline_press", "dip_rear": "dip", "hoist_shoulder_press": "shoulder_press", "hoist_dip": "dip", "hoist_pulldown": "pulldown",
+ "hoist_chest_press": "chest_press", "hoist_chest_press_plate": "chest_press", "chest_press_dual": "chest_press", "hammer_chest_press": "chest_press", "hammer_decline_press": "decline_press", "hammer_mts_decline_press": "decline_press", "hammer_incline_press": "incline_press", "hammer_incline_press_steep": "incline_press_steep", "gym_incline_press": "incline_press", "hammer_super_fly": "fly_lying", "dip_rear": "dip", "hoist_shoulder_press": "shoulder_press", "hoist_dip": "dip", "hoist_pulldown": "pulldown",
  "hoist_low_back": "low_back", "hoist_leg_ext": "leg_ext", "hoist_leg_curl": "leg_curl_seated", "hoist_leg_press": "leg_press",
  "hoist_pec_fly": "fly_straight", "hoist_lateral_raise": "lateral_raise", "hoist_inner_thigh": "adductor",
  "hoist_outer_thigh": "abductor", "hoist_glute_master": "glute_kick",
@@ -214,7 +214,7 @@ for model, name, pat in [("PL-4W","4-Way Neck","neck"),("PL-TBR-01","T-Bar Row",
  ("IL-IP","Iso-Lateral Incline Press","hammer_incline_press"),("IL-LR","Iso-Lateral Low Row","low_row"),("IL-ROW","Iso-Lateral Row","iso_row"),
  ("IL-SP","Iso-Lateral Shoulder Press","shoulder_press"),("IL-FMP","Iso-Lateral Super Incline Press","hammer_incline_press_steep"),("IL-WC","Iso-Lateral Wide Chest","hammer_decline_press"),
  ("IL-WPD","Iso-Lateral Wide Pulldown","pulldown"),("PL-LR","Lateral Raise","lateral_raise"),("PL-PO","Pullover","pullover"),("PL-BI","Seated Biceps","biceps"),
- ("PL-DIP","Seated Dip","dip"),("PL-SH","Seated / Standing Shrug","shrug"),("PL-FLY","Super Fly","fly_lying"),("IL-TBR","Iso-Lateral T-Bar Row","tbar"),
+ ("PL-DIP","Seated Dip","dip"),("PL-SH","Seated / Standing Shrug","shrug"),("PL-FLY","Super Fly","hammer_super_fly"),("IL-TBR","Iso-Lateral T-Bar Row","tbar"),
  ("PL-GHRH","Glute Ham / Reverse Hyper","glute_ham"),("PL-GLD","Glute Drive","hip_thrust_machine"),("IL-LC","Iso-Lateral Leg Curl","leg_curl_lying"),
  ("PL-HSQ2","Hack Squat","hack"),("HSLLP","Linear Leg Press","leg_press"),("PL-CALF","Seated Calf Raise","calf_seated"),("IL-LE","Iso-Lateral Leg Extension","leg_ext"),
  ("PL-XSQ","Pendulum-X Squat","pendulum_squat"),("PL-SSP","Super Squat Press","squat_press_lever"),("PL-RVSQ","Reverse V-Squat","reverse_v_squat"),("PL-BSQ","Belt Squat","belt_squat")]:
