@@ -161,14 +161,6 @@ internal object Gym80Motions {
             chestCrossover,
             twister, reverseFly, abductor, adductor, legPress, press, triceps, pulldown, pulldownSingle, kickback, crunch,
             backExtension(),
-            // Brust arbeitet mit.
-            // Brust arbeitet mit; zwei hohe Türme mit Querstange, Rollen oben.
-            base.getValue("cable_cross").let { c ->
-                c.copy(
-                    id = "gym_cable_crossover", torsoWorks = true, bigRack = true, stackX = 89f,
-                    shapes = listOf(lever(89, 9, Follow.HAND).copy(width = 1.4f, mirror = true), dot(89, 9, mirror = true)),
-                )
-            },
         ).map { it.copy(tempo = SLOW) }
     }
 }

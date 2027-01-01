@@ -11,6 +11,7 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * Eigene 2D-Ausführungsanimationen für die Geräte: eine Figur an einem vereinfachten Gerät.
@@ -89,6 +90,12 @@ data class MotionShape(
     val front: Boolean = false,
 )
 
+/**
+ * Liegestütz schräg von oben gesehen (siehe [MotionEngine.proneFrame]), damit Körper und Handabstand zugleich zu sehen sind.
+ * [width]: seitlicher Abstand der Hände von der Körpermitte, [hands]/[feet]: Höhe des Kastens unter Händen bzw. Füßen.
+ */
+data class Prone(val width: Float, val hands: Float = 0f, val feet: Float = 0f, val dumbbells: Boolean = false)
+
 data class MotionSpec(
     val id: String,
     val view: MotionView = MotionView.SIDE,
@@ -154,6 +161,8 @@ data class MotionSpec(
     val twist: Boolean = false,
     /** FRONT: Dreiviertelansicht auf der Schrägbank. Arme als Bogen von der Seite schräg nach vorne oben (siehe [MotionEngine.obliquePose]). */
     val oblique: Boolean = false,
+    /** FRONT: Liegestütz schräg von oben; die übrigen Punkte der Pose sind dann ohne Wirkung. */
+    val prone: Prone? = null,
     val limbMode: LimbMode = LimbMode.BOTH,
     /** SIDE: Der ferne Arm schwingt gegengleich zum nahen (Laufen, Crosstrainer, Kraulen). */
     val armsSwing: Boolean = false,
@@ -340,7 +349,7 @@ object MotionEngine {
 
     fun pose(spec: MotionSpec, t: Float): Pose = when (spec.view) {
         MotionView.SIDE -> sidePose(spec, if (spec.jumpRope) swing(t) else t)
-        MotionView.FRONT -> if (spec.oblique) obliquePose(spec, t) else frontPose(spec, t)
+        MotionView.FRONT -> if (spec.prone != null) pronePose(spec, t) else if (spec.oblique) obliquePose(spec, t) else frontPose(spec, t)
         MotionView.TOP -> topPose(spec, t)
     }
 
@@ -600,6 +609,120 @@ object MotionEngine {
         )
     }
 
+    private data class P3(val x: Float, val y: Float, val z: Float) {
+        operator fun plus(o: P3) = P3(x + o.x, y + o.y, z + o.z)
+        operator fun minus(o: P3) = P3(x - o.x, y - o.y, z - o.z)
+        operator fun times(k: Float) = P3(x * k, y * k, z * k)
+        fun dot(o: P3) = x * o.x + y * o.y + z * o.z
+        fun len() = sqrt(dot(this))
+    }
+
+    /** Liegestütz im Raum: x von den Füßen zum Kopf, y nach oben, z zum Betrachter. near = Seite beim Betrachter. */
+    private class ProneFrame(
+        val ankle: P3, val hip: P3, val chest: P3, val head: P3, val stance: Float,
+        val hand: P3, val elbow: P3, val farHand: P3, val farElbow: P3, val rests: Boolean,
+    )
+
+    private const val PRONE_SHOULDER = 7.5f
+
+    /** Schräg von vorn oben: 45° gedreht, 28° geneigt. */
+    private fun see(p: P3) = Pt(27f + 0.71f * p.x - 0.71f * p.z, 44f + 0.33f * p.x + 0.33f * p.z - 0.88f * p.y)
+
+    private fun proneFrame(spec: MotionSpec, prone: Prone, t: Float): ProneFrame {
+        val body = THIGH + SHIN + TORSO_LEN
+        val ankle = P3(0f, prone.feet + 3f, 0f)
+        val handY = prone.hands + if (prone.dumbbells) 3.4f else 0f
+        fun reach(shoulderY: Float) = sqrt(body * body - (shoulderY - ankle.y).let { it * it })
+        val low = handY + 7f
+        val handX = reach(low) - 4f
+        val dz = prone.width - PRONE_SHOULDER
+        val dx = reach(handY + 20f) - handX
+        val high = handY + sqrt(((UPPER_ARM + FOREARM - 0.4f).let { it * it } - dz * dz - dx * dx).coerceAtLeast(0f))
+        val y = lerp(high, low, t)
+        val chest = P3(reach(y), y, 0f)
+        val axis = (chest - ankle) * (1f / body)
+        val hip = ankle + axis * (THIGH + SHIN)
+        fun arm(side: Float): Pair<P3, P3> {
+            val s = chest + P3(0f, 0f, side * PRONE_SHOULDER)
+            val h = P3(handX, handY, side * prone.width)
+            val v = h - s
+            val d = v.len().coerceAtMost(UPPER_ARM + FOREARM)
+            val n = v * (1f / v.len())
+            // Enge Hände: Ellbogen am Körper nach hinten, weite Hände: nach außen.
+            val pole = P3(-1f, 0.15f, side * (prone.width - 3f) / 8f).let { it - n * it.dot(n) }
+            val k = sqrt((UPPER_ARM * UPPER_ARM - d * d / 4f).coerceAtLeast(0f)) / pole.len()
+            return (s + v * 0.5f + pole * k) to h
+        }
+        val (elbow, hand) = arm(1f)
+        // Einarmig liegt der andere Arm auf dem Rücken.
+        val rests = singleArm(spec)
+        val (farElbow, farHand) = if (rests) (chest + P3(-7f, 3.5f, -PRONE_SHOULDER - 7f)) to (hip + P3(5f, 5f, 0f)) else arm(-1f)
+        return ProneFrame(ankle, hip, chest, chest + axis * 7f + P3(0f, 0.5f, 0f), if (rests) 7f else 3.5f, hand, elbow, farHand, farElbow, rests)
+    }
+
+    private fun pronePose(spec: MotionSpec, t: Float): Pose {
+        val f = proneFrame(spec, spec.prone!!, t)
+        val hip = see(f.hip)
+        fun far(p: P3) = see(p).let { Pt(2 * hip.x - it.x, it.y) }
+        val knee = lerp(see(f.hip), see(f.ankle), 0.5f)
+        return Pose(
+            hip = hip, shoulder = see(f.chest + P3(0f, 0f, PRONE_SHOULDER)), head = see(f.head), elbow = see(f.elbow), hand = see(f.hand),
+            knee = knee, ankle = see(f.ankle + P3(0f, 0f, f.stance)), farKnee = Pt(2 * hip.x - knee.x, knee.y), farAnkle = far(f.ankle + P3(0f, 0f, -f.stance)),
+            halfShoulder = PRONE_SHOULDER, halfHip = HALF_HIP, farElbow = far(f.farElbow), farHand = far(f.farHand), farShoulder = far(f.chest + P3(0f, 0f, -PRONE_SHOULDER)),
+        )
+    }
+
+    /** Liegestütz schräg von oben, von hinten nach vorn gezeichnet: Umriss der Matte, Kästen, ferner Arm, Körper, naher Arm. */
+    private fun drawProne(out: MutableList<DrawItem>, spec: MotionSpec, t: Float) {
+        val prone = spec.prone!!
+        val f = proneFrame(spec, prone, t)
+        val body = DrawRole.BODY
+        fun seg(a: P3, b: P3, w: Float, role: DrawRole) { val p = see(a); val q = see(b); out += DrawItem.Seg(p.x, p.y, q.x, q.y, w, role) }
+        fun dot(a: P3, r: Float, role: DrawRole) { val p = see(a); out += DrawItem.Dot(p.x, p.y, r, role) }
+        fun side(p: P3, z: Float) = p + P3(0f, 0f, z)
+        val mat = listOf(P3(-4f, 0f, -14f), P3(62f, 0f, -14f), P3(62f, 0f, 14f), P3(-4f, 0f, 14f))
+        for (i in mat.indices) seg(mat[i], mat[(i + 1) % 4], 1f, DrawRole.FLOOR)
+        fun box(x: Float, height: Float, half: Float) {
+            if (height <= 0f) return
+            for (z in listOf(-half + 1f, half - 1f)) seg(P3(x, height - 2f, z), P3(x, 0f, z), 2.2f, DrawRole.MACHINE)
+            seg(P3(x, height - 2f, -half), P3(x, height - 2f, half), 6.5f, DrawRole.MACHINE)
+        }
+        box(f.ankle.x, prone.feet, 10f)
+        box(f.hand.x, prone.hands, 21f)
+        fun arm(z: Float, elbow: P3, hand: P3, works: Boolean) {
+            val s = side(f.chest, z)
+            if (works && prone.dumbbells) {
+                seg(hand + P3(-4f, -0.6f, 0f), hand + P3(4f, -0.6f, 0f), 1.4f, DrawRole.MACHINE_MOVING)
+                for (x in listOf(-4f, 4f)) dot(hand + P3(x, -0.6f, 0f), 2.9f, DrawRole.MACHINE_MOVING)
+            }
+            seg(s, elbow, 3.2f, if (works) spec.role(body, *UPPER_ARM_MUSCLES) else body)
+            seg(elbow, hand, 2.9f, if (works) spec.role(body, Muscle.FOREARMS) else body)
+            if (works && spec.works(*DELTS)) dot(s, 3.4f, DrawRole.BODY_FOCUS)
+            // Die Finger zeigen nach vorn, beim Untergriff zu den Füßen.
+            if (works && !prone.dumbbells) seg(hand, hand + P3(if (spec.hold == GripHold.UNDER) -5f else 5f, 0f, 0f), 2.8f, body) else dot(hand, 1.8f, body)
+        }
+        fun leg(z: Float, role: DrawRole) {
+            val h = side(f.hip, z * 0.9f.coerceAtMost(HALF_HIP / f.stance)); val a = side(f.ankle, z)
+            val k = (h + a) * 0.5f
+            seg(h, k, 3.8f, spec.role(role, *THIGH_MUSCLES))
+            seg(k, a, 3.4f, spec.role(role, Muscle.CALVES))
+            seg(a, a + P3(1f, -2f, 0f), 3f, role)
+        }
+        if (!f.rests) arm(-PRONE_SHOULDER, f.farElbow, f.farHand, true)
+        leg(-f.stance, DrawRole.BODY_FAR)
+        seg(f.hip, f.chest, 8.5f, body)
+        seg(side(f.chest, -PRONE_SHOULDER), side(f.chest, PRONE_SHOULDER), 4f, body)
+        seg(side(f.hip, -3f), side(f.hip, 3f), 4.6f, spec.role(body, Muscle.GLUTES))
+        fun along(k: Float) = f.chest + (f.hip - f.chest) * k + P3(0f, -1.5f, 2f)
+        if (spec.works(*UPPER_TORSO)) seg(along(0.1f), along(0.36f), 5.4f, DrawRole.BODY_FOCUS)
+        if (spec.works(*LOWER_TORSO)) seg(along(0.55f), along(0.85f), 5f, DrawRole.BODY_FOCUS)
+        leg(f.stance, body)
+        seg(f.chest, f.head, 2.4f, spec.role(body, Muscle.NECK))
+        dot(f.head, HEAD_R, body)
+        if (f.rests) arm(-PRONE_SHOULDER, f.farElbow, f.farHand, false)
+        arm(PRONE_SHOULDER, f.elbow, f.hand, true)
+    }
+
     private fun frontPose(spec: MotionSpec, t: Float): Pose {
         val hip = lerp(spec.hip, spec.hipB ?: spec.hip, t)
         val scale = lerp(1f, spec.shoulderScaleB, t)
@@ -670,7 +793,7 @@ object MotionEngine {
         val out = ArrayList<DrawItem>()
         spec.topStack?.let { topStack(out, it, p) }
         val top = spec.view == MotionView.TOP
-        val noFloor = top || spec.floorY > HEIGHT // Blick von oben
+        val noFloor = top || spec.prone != null || spec.floorY > HEIGHT // Blick von oben
         if (!noFloor) out += DrawItem.Seg(3f, spec.floorY + 1.2f, 97f, spec.floorY + 1.2f, 1.0f, DrawRole.FLOOR)
 
         val sx = spec.stackX
@@ -705,7 +828,7 @@ object MotionEngine {
         }
         when (spec.view) {
             MotionView.SIDE -> drawSide(out, spec, pose)
-            MotionView.FRONT -> if (spec.oblique) drawOblique(out, spec, pose) else drawFront(out, spec, pose)
+            MotionView.FRONT -> if (spec.prone != null) drawProne(out, spec, p) else if (spec.oblique) drawOblique(out, spec, pose) else drawFront(out, spec, pose)
             MotionView.TOP -> drawTop(out, spec, pose)
         }
         for (s in spec.shapes) {
@@ -714,7 +837,7 @@ object MotionEngine {
             if (s.mirror && spec.view == MotionView.FRONT) drawShape(out, s, pose, poseA, mirrored = true)
         }
         drawProp(out, spec, pose, p)
-        drawHandle(out, spec, pose)
+        if (spec.prone == null) drawHandle(out, spec, pose)
         if (!noFloor) shadow(out, spec.floorY)?.let { out.add(1, it) }
         if (!spec.highlight) for (i in out.indices) if (out[i].role == DrawRole.BODY_FOCUS) out[i] = when (val it = out[i]) {
             is DrawItem.Seg -> it.copy(role = DrawRole.BODY)

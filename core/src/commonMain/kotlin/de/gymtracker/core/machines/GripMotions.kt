@@ -168,22 +168,12 @@ object GripMotions {
         )
     }
 
-    /** Vom Kopfende gesehen: Hände am Boden (oder erhöht), der Körper senkt sich dazwischen. */
-    private fun pushup(spec: MotionSpec, dx: Float, option: String): MotionSpec {
-        val hands = if ("Hände erhöht" in option) 9f else 0f
-        val feet = if ("Füße erhöht" in option) 9f else 0f
-        val top = Pt(50f, 46f - hands)
-        val low = Pt(50f, 59f - hands)
-        val a = Pt(dx, 20.5f)
-        val b = Pt(dx, 7.5f)
-        fun foot(hip: Pt) = Pt(0.5f, 66f - feet - hip.y - 2.5f)
-        return spec.front(top, a, b, Bend.OUT, Bend.OUT).copy(
-            lying = true, hipB = low, kneeA = Pt(0.3f, foot(top).y / 2), kneeB = Pt(0.3f, foot(low).y / 2), footA = foot(top), footB = foot(low), stackX = null,
-            shapes = listOfNotNull(
-                pad(26f, 60f, 74f, 60f).takeIf { hands > 0f }, line(28f, 62f, 28f, FLOOR_Y).takeIf { hands > 0f }, line(72f, 62f, 72f, FLOOR_Y).takeIf { hands > 0f },
-                pad(42f, 60f, 58f, 60f).takeIf { feet > 0f }, line(44f, 62f, 44f, FLOOR_Y).takeIf { feet > 0f }, line(56f, 62f, 56f, FLOOR_Y).takeIf { feet > 0f },
-            ),
-            prop = if ("Kurzhantel" in option) Prop.DUMBBELL else Prop.NONE,
-        )
-    }
+    /** Schräg von oben: Körper und Handabstand sind zugleich zu sehen. */
+    private fun pushup(spec: MotionSpec, dx: Float, option: String) = spec.copy(
+        view = MotionView.FRONT, shapes = emptyList(), prop = Prop.NONE, stackX = null, rock = null,
+        prone = Prone(
+            width = 7.5f + dx, hands = if ("Hände erhöht" in option) 14f else 0f, feet = if ("Füße erhöht" in option) 14f else 0f,
+            dumbbells = "Kurzhantel" in option,
+        ),
+    )
 }

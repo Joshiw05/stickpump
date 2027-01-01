@@ -2,6 +2,7 @@ package de.gymtracker.core.machines
 
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
@@ -164,6 +165,25 @@ internal object FreeMotions {
         ).copy(elbowOut = true)
         l += spec(
             "pushup", p(41, 54), -25.8f, p(61, 67), p(61, 67), footA = p(14, 67), hipB = p(43.1f, 60), torsoB = -13.5f, elbowDir = 1, kneeDir = 1,
+        )
+        // Liegestütz mit Kasten, Ball oder Kurzhanteln, von der Seite: Der Körper bleibt eine gerade Linie und dreht um die Füße.
+        fun raisedPushup(id: String, ankle: Pt, hand: Pt, shapes: List<MotionShape>): MotionSpec {
+            val leg = MotionEngine.THIGH + MotionEngine.SHIN
+            val length = leg + MotionEngine.TORSO_LEN
+            fun on(deg: Float, r: Float) = Pt(ankle.x + r * cos(rad(deg)), ankle.y + r * sin(rad(deg)))
+            // Steilster Winkel, bei dem die Hand noch in Reichweite ist.
+            fun tilt(reach: Float) = generateSequence(-60f) { it + 0.25f }.takeWhile { it < 30f }
+                .first { d -> on(d, length).let { hypot(it.x - hand.x, it.y - hand.y) } <= reach }
+            val a = tilt(21.7f); val b = tilt(12f)
+            return spec(id, on(a, leg), a, hand, hand, footA = ankle, hipB = on(b, leg), torsoB = b, elbowDir = 1, kneeDir = 1, shapes = shapes)
+        }
+        l += raisedPushup("pushup_hands_up", p(16, 67), p(57, 50.5f), box(47, 72, 52))
+        l += raisedPushup("pushup_feet_up", p(16, 51.5f), p(63, 67), box(5, 24, 53))
+        l += raisedPushup("pushup_ball", p(18, 48.5f), p(65, 67), listOf(dot(17, 58.8f, 9)))
+        l += raisedPushup("pushup_dumbbell", p(14, 67), p(61, 62.5f), listOf(line(56, 64, 66, 64, 1.4), dot(55.5f, 64, 3.6), dot(66.5f, 64, 3.6)))
+        l += MotionSpec(
+            id = "pushup_one_arm", view = MotionView.FRONT, hip = p(50, 46), handA = p(0, 20), handB = p(0, 8), footA = p(0, 18), footB = p(0, 18),
+            stackX = null, prone = Prone(width = 5f),
         )
         l += spec(
             // Unterarmstütz: Ellbogen unter der Schulter, der Körper bleibt gerade und hebt sich nur beim Atmen etwas.

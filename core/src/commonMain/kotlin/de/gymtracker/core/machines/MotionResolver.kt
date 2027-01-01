@@ -164,7 +164,7 @@ object MotionResolver {
     }
 
     private val NO_PROP = setOf(
-        "run", "treadmill_run", "treadmill_walk", "bike", "fan_bike", "recumbent_bike", "row_erg", "elliptical", "stepper", "step_mill", "jump_rope", "swim", "pushup", "plank", "pullup", "dip_bars", "bench_dip", "stretch", "leg_raise", "floor_crunch",
+        "run", "treadmill_run", "treadmill_walk", "bike", "fan_bike", "recumbent_bike", "row_erg", "elliptical", "stepper", "step_mill", "jump_rope", "swim", "pushup", "pushup_hands_up", "pushup_feet_up", "pushup_ball", "pushup_dumbbell", "pushup_one_arm", "plank", "pullup", "dip_bars", "bench_dip", "stretch", "leg_raise", "floor_crunch",
         "leg_raise_bench", "decline_crunch", "inverted_row", "bench_squat_goblet",
         "walk", "mountain_climber", "handstand_pushup", "hanging_leg_raise", "rollout", "reverse_crunch", "bicycle_crunch", "dead_bug", "v_up", "back_ext_45", "superman",
         "situp", "plank_pike", "ball_slam", "leg_curl_slide", "leg_curl_ball", "scapular_pullup", "rope_climb", "muscle_up", "wrist_roller", "plate_hold", "standing_twist", "standing_twist_cable", "glute_kick_standing", "glute_kick_cable", "hip_adduction_standing", "hip_flexion_standing",
@@ -361,7 +361,14 @@ object MotionResolver {
             has(n, "kickback", "kick back", "donkey kick", "glute kick") ->
                 if (Muscle.TRICEPS in primary || has(n, "tricep")) "kickback" else "glute_kick"
             has(n, "front") && has(n, "raise") -> "front_raise"
-            has(n, "push-up", "pushup", "push up", "press-up") -> "pushup"
+            has(n, "push-up", "pushup", "push up", "press-up") -> when {
+                has(n, *SINGLE_ARM_KEYS) -> "pushup_one_arm"
+                has(n, "exercise ball", "gymnastikball") -> "pushup_ball"
+                has(n, "incline", "hände erhöht") -> "pushup_hands_up"
+                has(n, "decline", "feet elevated", "füße erhöht") -> "pushup_feet_up"
+                has(n, "dumbbell", "kurzhantel") -> "pushup_dumbbell"
+                else -> "pushup"
+            }
             has(n, "plank", "bridge") -> "plank"
             has(n, "bench dip", "dips - bench", "bank-dip", "bankdip") -> "bench_dip"
             has(n, "dip") -> if (machine) "dip" else "dip_bars"
@@ -387,7 +394,8 @@ object MotionResolver {
             }
             has(n, "shrug") -> "shrug"
             has(n, "rear delt", "reverse fly", "reverse flye", "reverse machine fly", "rear lateral", "back fly", "back flye") -> "rear_delt"
-            has(n, "crossover", "cross over", "iron cross") -> "cable_cross"
+            has(n, "iron cross") -> "iron_cross"
+            has(n, "crossover", "cross over") -> if (has(n, "low cable", "von unten")) "cable_cross_low" else "cable_cross"
             has(n, "pec deck", "with pads", "polster") -> "fly"
             has(n, "butterfly") && equipment == Equipment.MACHINE -> "fly_straight"
             has(n, "fly", "flye", "butterfly") ->

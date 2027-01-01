@@ -543,6 +543,16 @@ object MotionLibrary {
             kneeA = p(2, 15), footA = p(3, 30), footB = p(3, 30), stackX = 88f, twinStack = true, restHand = p(8, 21),
             shapes = listOf(link(88, 12, Follow.HAND).copy(mirror = true), dot(frontShoulder.x + 21, 38 - 20 - 10f, 1.8, Follow.HAND, mirror = true)),
         )
+        // Crossover von unten: gleiche Ansicht, die Rollen sitzen unten und die Hände treffen sich vor der oberen Brust.
+        list += list.last().copy(
+            id = "cable_cross_low", elbowA = p(7, 8.5f), handA = p(15, 16), elbowB = p(1.5f, 6), handB = p(-6.5f, -1.5f),
+            shapes = listOf(link(81, 65, Follow.HAND).copy(mirror = true), dot(81, 65, 1.8, mirror = true)),
+        )
+        // Iron Cross: Die gestreckten Arme drehen nur in der Schulter.
+        list += list.first { it.id == "cable_cross" }.copy(
+            id = "iron_cross", elbowA = p(10.0f, -4.5f), elbowB = p(-0.2f, 11.0f), elbowMid = p(13.4f, 8.9f), handA = p(19.9f, -8.9f), handB = p(-0.4f, 21.8f), handMid = p(26.6f, 17.6f),
+            shapes = listOf(link(88, 12, Follow.HAND).copy(mirror = true), dot(frontShoulder.x + 19.9f, 38 - 20 -8.9f, 1.8, Follow.HAND, mirror = true)),
+        )
         list += MotionSpec(
             id = "rotary", view = MotionView.FRONT, focus = Focus.TORSO, hip = fHip, shoulderScaleB = 0.45f,
             elbowA = p(6, 6), elbowB = p(4, 6), handA = p(-2, 9), handB = p(-3, 9),

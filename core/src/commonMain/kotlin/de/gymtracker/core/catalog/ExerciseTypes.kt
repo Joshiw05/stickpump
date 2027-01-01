@@ -207,6 +207,8 @@ object ExerciseTypes {
 
     /** Ausführungen (Typ und deutscher Wert), die die App nicht von sich aus zum Anlegen anbietet. Schon angelegte bleiben erhalten. */
     private val NOT_OFFERED = setOf(
+        // Beim Crossover hält jede Hand ihren eigenen Griff.
+        "cable_cross" to "Gerade Stange", "cable_cross" to "SZ-Stange", "cable_cross" to "Seil", "cable_cross" to "V-Griff", "cable_cross" to "Einzelgriff",
         "chest_press" to "Liegend", "chest_press" to "Einarmig", "incline_flyes" to "Abwechselnd", "floor_press" to "SZ-Stange",
         // Schon einarmig bzw. abwechselnd, oder beide Hände halten ein Gewicht.
         "concentration_curl" to "Einarmig", "get_up" to "Einarmig", "get_up" to "Abwechselnd", "free:renegaderow" to "Einarmig",
@@ -352,7 +354,11 @@ object ExerciseTypes {
             "wrist_curl_bench", "wrist_curl_seated" -> GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER))
             "overhead_triceps" -> if (e == Equipment.DUMBBELL && "Sitzend" !in option) GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER)) else GripAxes.NONE
             "bent_row" -> if (barbell) GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER)) else GripAxes.NONE
-            "pushup" -> if (e == Equipment.BODYWEIGHT && !single) GripAxes(W) else GripAxes.NONE
+            "pushup" -> when {
+                e != Equipment.BODYWEIGHT || single -> GripAxes.NONE
+                "erhöht" in option -> GripAxes(W, listOf(GripHold.OVER, GripHold.UNDER))
+                else -> GripAxes(W)
+            }
             "pushdown" -> if (single) GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER)) else
                 GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER), handles = listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR, GripHandle.V_BAR, GripHandle.ROPE, GripHandle.SINGLE))
             "overhead_triceps_cable" -> if (single) GripAxes.NONE else GripAxes(handles = OVERHEAD)

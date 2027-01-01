@@ -3546,33 +3546,6 @@
   "pattern": "gym_overhead_triceps"
  },
  {
-  "id": "gym80-sygnum-4012-adjustable-cable-crossover",
-  "brand": "Gym80",
-  "line": "Sygnum",
-  "type": "STACK",
-  "model": "4012",
-  "name": "Adjustable Cable Crossover",
-  "primary": [
-   "CHEST"
-  ],
-  "secondary": [
-   "FRONT_DELTS"
-  ],
-  "mechanic": "ISOLATION",
-  "force": "PUSH",
-  "instructions": [
-   "Mittig stehen, ein Fuß leicht vorn, Rollen oben, Arme seitlich geöffnet.",
-   "Beide Arme in einem Bogen vor der Hüfte zusammenführen.",
-   "Kontrolliert wieder öffnen."
-  ],
-  "images": [
-   "Cable_Crossover/0.webp",
-   "Cable_Crossover/1.webp"
-  ],
-  "demoRef": "Cable_Crossover",
-  "pattern": "gym_cable_crossover"
- },
- {
   "id": "gym80-sygnum-5011-combo-abduction",
   "brand": "Gym80",
   "line": "Sygnum",

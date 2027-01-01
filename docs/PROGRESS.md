@@ -1280,8 +1280,10 @@ Erledigt:
 - Butterfly: `hammer_super_fly` (`MotionSpec.lean` für die geneigte Lehne von vorn), `hoist_pec_fly` mit Turm hinter der Person, `gym_chest_crossover` mit Seil und Rahmen zum Turm.
 - Fliegende: `fly_incline`, `fly_incline_twist` (`MotionSpec.twist`) in Dreiviertelansicht (`MotionSpec.oblique`) und `fly_decline` (`lean` über 90 = Kopf unten, Blick vom Kopfende). Neuer Typ `decline_flyes` mit Griffwahl. „Abwechselnd“ und „Einarmig“ nehmen zuerst die Kurzhantel als Vorlage.
 - Fehler behoben: Der Zwischenspeicher in `MachineCatalog.baseMotion` unterschied „Einarmig“ und „Abwechselnd“ nicht, beide zeigten dieselbe Animation.
+- Liegestütz: `Prone` zeichnet Griffweiten und „Einarmig“ schräg von oben aus Raumpunkten (`MotionEngine.proneFrame`); `pushup_hands_up`, `pushup_feet_up`, `pushup_ball` und `pushup_dumbbell` von der Seite.
+- `iron_cross` (gestreckte Arme) und `cable_cross_low` (wie `cable_cross`, Rollen unten).
 - `MotionResolver.withChains`: Ketten an jeder Langhantelübung „with Chains“.
-- `Bodyweight_Flyes`, `Front_Raise_And_Pullover` und `Extended_Range_One-Arm_Kettlebell_Floor_Press` aus den Seed-Daten entfernt (673 Übungen, `SEED_VERSION` 21); schon benutzte bleiben erhalten.
+- `Bodyweight_Flyes`, `Front_Raise_And_Pullover` und `Extended_Range_One-Arm_Kettlebell_Floor_Press` , `Suspended_Push-Up` und Gym80 4012 aus den Seed-Daten entfernt (672 Übungen, 130 Geräte, `SEED_VERSION` 21); schon benutzte bleiben erhalten.
 - Neue Bewegung `around_worlds` (Blick von oben auf die Bank).
 - Neue Muster `hammer_incline_press`, `hammer_incline_press_steep`, `hammer_mts_decline_press`, `gym_incline_press` und `incline_cable_press`; `hammer_decline_press` mit leicht geneigter Lehne.
 - Cardio ohne Muskeln: `ExerciseEntity.trained` liefert für Cardio nichts (Daten bleiben unverändert, gilt auch nach dem Einspielen alter Sicherungen), `MotionSpec.highlight` schaltet die Farbe ab.

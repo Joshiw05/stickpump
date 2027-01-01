@@ -14,7 +14,9 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - Butterfly-Geräte überarbeitet: Arme gehen ganz zusammen, Gewichtsstapel sind mit dem Gerät verbunden, Super Fly mit geneigter Lehne und Scheiben.
 - Fliegende auf der Schrägbank und der Negativbank zeigen jetzt die richtige Bank, „Mit Drehung“ dreht die Hanteln. Bei „Fliegende negativ“ kannst du zwischen Ober- und Neutralgriff wählen.
 - „Abwechselnd“ bewegt bei selbst angelegten Ausführungen jetzt wirklich beide Arme im Wechsel.
-- Übungen mit Ketten zeigen die Ketten. „Fliegende mit Körpergewicht“, „Frontheben und Pullover“ und der einarmige Floor Press mit großem Bewegungsradius sind entfernt.
+- Liegestütze zeigen Griffweite, Kasten, Gymnastikball und Kurzhanteln. Ober- und Untergriff gibt es jetzt mit erhöhten Händen und mit erhöhten Füßen.
+- Kabelzug-Crossover von unten und Iron Cross haben eigene Animationen.
+- Übungen mit Ketten zeigen die Ketten. „Fliegende mit Körpergewicht“, „Frontheben und Pullover“, der einarmige Floor Press mit großem Bewegungsradius, der Liegestütz am Schlingentrainer und der Gym80 Kabelzug Crossover (4012) sind entfernt.
 - Cardio-Übungen haben keine Muskelgruppe mehr.
 - Die allgemeine Ausführung einer Maschine zeigt in der Auswahl ihre eigene Animation statt die eines Herstellergeräts.
 

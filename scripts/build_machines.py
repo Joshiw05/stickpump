@@ -178,7 +178,6 @@ P["gym_pulldown_dual"] = (P["pulldown"][0], ["LATS", "UPPER_BACK"], ["BICEPS"], 
 P["gym_pulldown_single"] = (*P["gym_pulldown_dual"][:5], ["Vor den Turm setzen, Oberschenkel unter die Polster, einen Griff über dem Kopf fassen.", "Den Griff einarmig nach unten ziehen, Rumpf ruhig halten.", "Kontrolliert zurück, danach Seite wechseln."])
 P["gym_glute_kickback"] = (*P["glute_kick"][:5], ["Mit Blick nach vorn stehen, Griffe fassen, einen Fuß auf das Trittpad hinter dem Standbein.", "Das Trittpad mit dem Bein nach hinten drücken, Gesäß anspannen.", "Kontrolliert zurück, danach Seite wechseln."])
 P["gym_overhead_triceps"] = (*P["triceps"][:5], ["Sitzen, Griff hinter dem Kopf fassen, Oberarme zeigen nach oben.", "Nur die Unterarme nach oben strecken, die Oberarme bleiben still.", "Kontrolliert hinter den Kopf zurück."])
-P["gym_cable_crossover"] = (*P["cable_cross"][:5], ["Mittig stehen, ein Fuß leicht vorn, Rollen oben, Arme seitlich geöffnet.", "Beide Arme in einem Bogen vor der Hüfte zusammenführen.", "Kontrolliert wieder öffnen."])
 P["gym_crunch"] = (*P["crunch"][:5], ["Sitzen, Füße unter die Rollen klemmen, die beiden Griffe oben fassen.", "Arme und Füße in der Crunch-Bewegung zueinander führen.", "Kontrolliert wieder strecken."])
 
 def m(brand, line, typ, name, pattern, model=None, de=None, id_model=None):
@@ -250,7 +249,6 @@ for model, name, pat in [
  ("3095","Overhead Triceps Extension – Rope","gym_overhead_triceps"),
  ("3095","Overhead Triceps Extension – V-Handle","gym_overhead_triceps"),
  ("3095","Overhead Triceps Extension – Single Handle","gym_overhead_triceps"),
- ("4012","Adjustable Cable Crossover","gym_cable_crossover"),
  ("5011","Combo Abduction","gym_abductor"),
  ("5011","Combo Adduction","gym_adductor"),
  ("5012","Combo Abdominal","gym_crunch"),

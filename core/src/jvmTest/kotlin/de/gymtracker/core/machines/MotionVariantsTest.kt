@@ -17,6 +17,26 @@ class MotionVariantsTest {
     private fun dist(a: Pt, b: Pt) = hypot(a.x - b.x, a.y - b.y)
 
     @Test
+    fun pushupsAndCrossoversShowTheirSetup() {
+        fun id(name: String, e: Equipment = Equipment.BODYWEIGHT) = MotionResolver.resolve(name, e).id
+        assertEquals("pushup", id("Pushups"))
+        assertEquals("pushup_hands_up", id("Incline Push-Up Wide"))
+        assertEquals("pushup_feet_up", id("Push-Ups With Feet Elevated"))
+        assertEquals("pushup_feet_up", id("Decline Push-Up"))
+        assertEquals("pushup_ball", id("Push-Ups With Feet On An Exercise Ball", Equipment.OTHER))
+        assertEquals("pushup_dumbbell", id("Close-Grip Push-Up off of a Dumbbell"))
+        assertEquals("pushup_one_arm", id("Single-Arm Push-Up"))
+        assertEquals("cable_cross_low", id("Low Cable Crossover", Equipment.CABLE))
+        // Iron Cross: Der Arm bleibt auf dem ganzen Weg gestreckt.
+        val cross = MotionLibrary.all.getValue("iron_cross")
+        for (i in 0..10) MotionEngine.pose(cross, i / 10f).let { p ->
+            val bent = kotlin.math.hypot(p.elbow.x - p.shoulder.x, p.elbow.y - p.shoulder.y) + kotlin.math.hypot(p.hand.x - p.elbow.x, p.hand.y - p.elbow.y) -
+                kotlin.math.hypot(p.hand.x - p.shoulder.x, p.hand.y - p.shoulder.y)
+            assertEquals(true, bent < 0.3f, "gebeugt bei $i: $bent")
+        }
+    }
+
+    @Test
     fun barbellExercisesWithChainsShowChains() {
         for (n in listOf("Floor Press with Chains", "Squat with Chains", "Deadlift with Chains", "Sumo Deadlift with Chains", "Bench Press with Chains", "Box Squat with Chains")) {
             assertEquals(1, MotionResolver.resolve(n, Equipment.BARBELL).shapes.count { it.chain }, n)
@@ -153,7 +173,7 @@ class MotionVariantsTest {
 
     @Test fun onlyHoistRocItMachinesRock() {
         val machines = catalog()
-        assertEquals(131, machines.size)
+        assertEquals(130, machines.size)
         for (m in machines) {
             val spec = assertNotNull(MotionLibrary.forPattern(m["pattern"]), m["id"])
             if (m["brand"] != "Hoist") assertNull(spec.rock, "${m["id"]} darf nicht schaukeln")

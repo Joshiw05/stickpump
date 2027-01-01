@@ -247,7 +247,6 @@ object ExerciseGrouping {
         "hoist_plate_crunch" to ("crunch" to "Bauchmaschine (Crunch)"),
         "hoist_plate_pulldown" to ("pulldown" to "Latzug"),
         "cable_row" to ("row" to "Rudern an der Maschine"),
-        "gym_cable_crossover" to ("cable_cross" to "Kabelzug Crossover"),
     ) + ROC_IT.mapValues { (_, base) -> BASES_PLAIN.getValue(base) }
 
     /**
