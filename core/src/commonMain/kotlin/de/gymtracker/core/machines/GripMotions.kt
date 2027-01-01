@@ -23,11 +23,11 @@ object GripMotions {
             "lat_pulldown" -> pulldown(spec, dx, single)
             "pullup" -> pullup(spec, dx, assisted = spec.id == "assist_dip_chin", bar = if (grip.handle == GripHandle.V_BAR) BAR_Y - 5f else BAR_Y)
             "cable_row" -> cableRow(spec, dx, single)
-            "bench", "decline_bench" -> bench(spec, if ("Enger Griff" in option && grip.width == null) (if (grip.hold == GripHold.NEUTRAL) -4.5f else -2.5f) else dx, equipment)
+            "bench", "decline_bench" -> bench(spec, if ("Enger Griff" in option && grip.width == null) (if (grip.hold == GripHold.NEUTRAL) -4.5f else -2.5f) else dx, equipment).let { if (type == "decline_bench") decline(it) else it }
             "incline_bench" -> incline(spec, dx, equipment)
             "overhead_press" -> overhead(spec, seated = "Sitzend" in option)
             "curl" -> curl(spec, dx)
-            "pushup" -> pushup(spec, dx, option)
+            "pushup" -> pushup(spec, dx)
             else -> spec
         }
         return s.copy(handle = grip.handle ?: s.handle, hold = grip.hold)
@@ -141,6 +141,11 @@ object GripMotions {
             prop = propFor(spec, e), railX = RAIL.takeIf { e == Equipment.SMITH_MACHINE },
         )
 
+    /** Negativbank vom Kopfende wie bei den Fliegenden: Kopf unten, Hüfte oben, Füße unter der Rolle. */
+    private fun decline(flat: MotionSpec) = MotionLibrary.all.getValue("fly_decline").let { d ->
+        flat.copy(lying = false, hip = d.hip, lean = d.lean, kneeA = d.kneeA, footA = d.footA, footB = d.footB, shapes = d.shapes + (flat.shapes - BENCH.toSet()))
+    }
+
     /** Von vorn: die Schräglage verkürzt den Rumpf. */
     private fun incline(spec: MotionSpec, dx: Float, e: Equipment) =
         spec.front(Pt(50f, 53f), Pt(dx, 0f), top(dx, e), Bend.DOWN, Bend.OUT).copy(
@@ -169,11 +174,5 @@ object GripMotions {
     }
 
     /** Schräg von oben: Körper und Handabstand sind zugleich zu sehen. */
-    private fun pushup(spec: MotionSpec, dx: Float, option: String) = spec.copy(
-        view = MotionView.FRONT, shapes = emptyList(), prop = Prop.NONE, stackX = null, rock = null,
-        prone = Prone(
-            width = 7.5f + dx, hands = if ("Hände erhöht" in option) 14f else 0f, feet = if ("Füße erhöht" in option) 14f else 0f,
-            dumbbells = "Kurzhantel" in option,
-        ),
-    )
+    private fun pushup(spec: MotionSpec, dx: Float) = spec.copy(prone = spec.prone?.copy(width = 7.5f + dx))
 }

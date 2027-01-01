@@ -1337,3 +1337,5 @@ Offen:
 - Offen: Muskelzuordnung aller Übungen noch einmal durchgehen, erst nach der Prüfung der Animationen.
 - Animationsprüfung: Hoist RPL-5301A und RS-2301 nach Herstellerbildern neu, `fly_incline` mit perspektivischem Turm und hängendem freiem Arm, Muster `incline_press_steep` entfernt (Hammer IL-FMP bleibt). Schaukelnde Teile wechseln beim Anfahren nicht mehr die Farbe.
 - Uhr: Abschluss in zwei Schritten wie am Handy (Floribär mit Überblick, dann Spindnummer). Die Zeichnung liegt in `FloribaerArt.kt` ohne MaterialTheme, `:wear` baut nur diese Datei aus `:shared` mit.
+- Animationsprüfung, zweite Runde: Liegestütze nutzen durchgehend `Prone` (nur `pushup_ball` bleibt Seitenansicht), `GripMotions.decline` zeigt Negativ-Bankdrücken vom Kopfende auf der Bank von `fly_decline`, hinterer Kabelturm näher an der Bank (`BEHIND_SHIFT`), `fly_decline` im Neutralgriff.
+- Übungsdatenbank 671 auf 668: `Leg-Over_Floor_Press`, `Push_Up_to_Side_Plank` und `Incline_Push-Up_Reverse_Grip` entfernt, erhöhte Liegestütze haben nur noch die Griffweite.

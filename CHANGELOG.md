@@ -14,6 +14,9 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - Fliegende auf der Schrägbank: Der hintere Kabelturm passt zur Perspektive, einarmig hängt der freie Arm herunter.
 - Uhr: Nach dem Beenden jubelt erst Floribär mit dem Überblick, danach kommt deine Spindnummer.
 - Die Ausführung „Steile Schrägbank“ bei der Brustpresse schräg ist entfernt.
+- Negativ-Bankdrücken zeigt mit gewähltem Griff jetzt die Negativbank vom Kopfende statt einer flachen Bank. Fliegende negativ sind im Neutralgriff gezeichnet.
+- Liegestütze haben einen einheitlichen Stil: Alle Ausführungen mit Körpergewicht sind schräg von oben zu sehen.
+- Entfernt: Floor Press mit überkreuztem Bein, Liegestütz zum seitlichen Unterarmstütz und der Untergriff bei erhöhten Liegestützen.
 
 ## 6.2.5 Beta (2027-01-01)
 

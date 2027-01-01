@@ -55,7 +55,7 @@ object ExerciseTypes {
             "free|Board Press|Board Press", "free|Pin Presses|Pin Press", "free|Guillotine-Bankdrücken|Guillotine", "free|Bankdrücken zum Hals|Zum Hals", "free|Bankdrücken zum Hals (Neck Press)|Zum Hals", "free|Drücken", "free|Reverse Bankdrücken für Trizeps|Untergriff")
         type("incline_bench", "Schrägbankdrücken", "Incline bench press", "free|Schrägbankdrücken", "smith|Schrägbankdrücken an der Multipresse|Multipresse")
         type("decline_bench", "Negativ-Bankdrücken", "Decline bench press", "free|Negativ-Bankdrücken", "smith|Negativ-Bankdrücken an der Multipresse|Multipresse", "smith|Negativ-Drücken an der Multipresse|Multipresse")
-        type("floor_press", "Floor Press (Bodendrücken)", "Floor press", "free|Floor Press", "free|Bodendrücken", "free|Floor Press mit überkreuztem Bein|Überkreuztes Bein")
+        type("floor_press", "Floor Press (Bodendrücken)", "Floor press", "free|Floor Press", "free|Bodendrücken")
         type("chest_press", "Brustpresse", "Chest press", "machine|chest_press", "machine|chest_press_lying|Liegend", "cable|Brustdrücken am Kabelzug|Kabelzug")
         type("incline_press", "Brustpresse schräg", "Incline chest press", "machine|incline_press", "cable|Schrägbank-Brustdrücken am Kabelzug|Kabelzug")
         type("decline_press", "Brustpresse negativ", "Decline chest press", "machine|decline_press")
@@ -355,11 +355,7 @@ object ExerciseTypes {
             "wrist_curl_bench", "wrist_curl_seated" -> GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER))
             "overhead_triceps" -> if (e == Equipment.DUMBBELL && "Sitzend" !in option) GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER)) else GripAxes.NONE
             "bent_row" -> if (barbell) GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER)) else GripAxes.NONE
-            "pushup" -> when {
-                e != Equipment.BODYWEIGHT || single -> GripAxes.NONE
-                "erhöht" in option -> GripAxes(W, listOf(GripHold.OVER, GripHold.UNDER))
-                else -> GripAxes(W)
-            }
+            "pushup" -> if (e != Equipment.BODYWEIGHT || single) GripAxes.NONE else GripAxes(W)
             "pushdown" -> if (single) GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER)) else
                 GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER), handles = listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR, GripHandle.V_BAR, GripHandle.ROPE, GripHandle.SINGLE))
             "overhead_triceps_cable" -> if (single) GripAxes.NONE else GripAxes(handles = ALL_HANDLES)

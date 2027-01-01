@@ -701,8 +701,8 @@ object MotionEngine {
             seg(s, elbow, 3.2f, if (works) spec.role(body, *UPPER_ARM_MUSCLES) else body)
             seg(elbow, hand, 2.9f, if (works) spec.role(body, Muscle.FOREARMS) else body)
             if (works && spec.works(*DELTS)) dot(s, 3.4f, DrawRole.BODY_FOCUS)
-            // Die Finger zeigen nach vorn, beim Untergriff zu den Füßen.
-            if (works && !prone.dumbbells) seg(hand, hand + P3(if (spec.hold == GripHold.UNDER) -5f else 5f, 0f, 0f), 2.8f, body) else dot(hand, 1.8f, body)
+            // Die Finger zeigen nach vorn.
+            if (works && !prone.dumbbells) seg(hand, hand + P3(5f, 0f, 0f), 2.8f, body) else dot(hand, 1.8f, body)
         }
         fun leg(z: Float, role: DrawRole) {
             val h = side(f.hip, z * 0.9f.coerceAtMost(HALF_HIP / f.stance)); val a = side(f.ankle, z)
@@ -935,9 +935,10 @@ object MotionEngine {
 
     /** Dreiviertelansicht: Der rechte Turm steht weiter hinten, also kleiner und mit dem Fuß höher im Bild. */
     private const val BEHIND_SCALE = 0.82f
+    private const val BEHIND_SHIFT = 5f
     private fun behind(spec: MotionSpec, p: Pt): Pt {
         val x = spec.stackX
-        return if (!spec.oblique || x == null) p else Pt(x + (p.x - x) * BEHIND_SCALE, FLOOR_Y - 6f - (FLOOR_Y - p.y) * BEHIND_SCALE)
+        return if (!spec.oblique || x == null) p else Pt(x - BEHIND_SHIFT + (p.x - x) * BEHIND_SCALE, FLOOR_Y - 6f - (FLOOR_Y - p.y) * BEHIND_SCALE)
     }
 
     private fun drawCable(out: MutableList<DrawItem>, spec: MotionSpec, pose: Pose, progress: Float) {
@@ -962,7 +963,7 @@ object MotionEngine {
                 out += DrawItem.Seg(foot.x, foot.y, top.x, top.y, w, DrawRole.MACHINE_MOVING)
                 out += DrawItem.Seg(top.x, top.y, tx, top.y, w, DrawRole.MACHINE_MOVING)
             }
-            rope(near, behind(spec, Pt(a.x, wy)), sx)
+            rope(near, behind(spec, Pt(a.x, wy)), behind(spec, Pt(sx, wy)).x)
             if (spec.twinStack && !singleArm(spec)) (2 * mirrorX(spec) - a.x).let { rope(Pt(it, a.y), Pt(it, wy), 2 * mirrorX(spec) - sx) }
         }
         if (spec.prop == Prop.CABLE) {

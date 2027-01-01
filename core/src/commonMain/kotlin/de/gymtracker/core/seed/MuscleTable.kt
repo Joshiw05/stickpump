@@ -45,13 +45,10 @@ object MuscleTable {
           Floor_Press_with_Chains
           Incline_Dumbbell_Bench_With_Palms_Facing_In
           Incline_Push-Up_Medium
-          Incline_Push-Up_Reverse_Grip
           Incline_Push-Up_Wide
           One-Arm_Kettlebell_Floor_Press
           One_Arm_Floor_Press
           Push-Up_Wide
-        CHEST|FRONT_DELTS,TRICEPS,ABS
-          Push_Up_to_Side_Plank
         LATS|CHEST
           machine:gym80-sygnum-3012n-pull-over-machine
           machine:hammer-strength-plate-loaded-pullover

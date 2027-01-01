@@ -1,5 +1,6 @@
 package de.gymtracker.core.machines
 
+import de.gymtracker.core.catalog.GripHold
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -163,11 +164,19 @@ internal object FreeMotions {
             "inverted_row", p(41.3f, 60.1f), -12.3f, p(60, 34), p(60, 34), footA = p(12, 66.5f), hipB = p(37.4f, 50.5f), torsoB = -32.2f,
             kneeDir = 1, shapes = listOf(line(55, 34, 66, 34, 2.4), line(66, 34, 66, FLOOR, 2.2), line(55, 34, 55, 38, 1.6)),
         ).copy(elbowOut = true)
-        l += spec(
-            "pushup", p(41, 54), -25.8f, p(61, 67), p(61, 67), footA = p(14, 67), hipB = p(43.1f, 60), torsoB = -13.5f, elbowDir = 1, kneeDir = 1,
+        // Liegestütz schräg von oben, im selben Stil wie die Griffweiten (GripMotions); ohne Griffwahl mittlere Weite.
+        fun prone(id: String, prone: Prone) = MotionSpec(
+            id = id, view = MotionView.FRONT, hip = p(50, 46), handA = p(0, 20), handB = p(0, 8), footA = p(0, 18), footB = p(0, 18),
+            stackX = null, prone = prone,
         )
-        // Liegestütz mit Kasten, Ball oder Kurzhanteln, von der Seite: Der Körper bleibt eine gerade Linie und dreht um die Füße.
-        fun raisedPushup(id: String, ankle: Pt, hand: Pt, shapes: List<MotionShape>): MotionSpec {
+        l += prone("pushup", Prone(width = 9.5f))
+        l += prone("pushup_hands_up", Prone(width = 9.5f, hands = 14f))
+        l += prone("pushup_feet_up", Prone(width = 9.5f, feet = 14f))
+        l += prone("pushup_dumbbell", Prone(width = 9.5f, dumbbells = true))
+        l += prone("pushup_one_arm", Prone(width = 5f))
+        // Füße auf dem Ball, von der Seite: Der Körper bleibt eine gerade Linie und dreht um die Füße.
+        run {
+            val ankle = p(18, 48.5f); val hand = p(65, 67)
             val leg = MotionEngine.THIGH + MotionEngine.SHIN
             val length = leg + MotionEngine.TORSO_LEN
             fun on(deg: Float, r: Float) = Pt(ankle.x + r * cos(rad(deg)), ankle.y + r * sin(rad(deg)))
@@ -175,16 +184,8 @@ internal object FreeMotions {
             fun tilt(reach: Float) = generateSequence(-60f) { it + 0.25f }.takeWhile { it < 30f }
                 .first { d -> on(d, length).let { hypot(it.x - hand.x, it.y - hand.y) } <= reach }
             val a = tilt(21.7f); val b = tilt(12f)
-            return spec(id, on(a, leg), a, hand, hand, footA = ankle, hipB = on(b, leg), torsoB = b, elbowDir = 1, kneeDir = 1, shapes = shapes)
+            l += spec("pushup_ball", on(a, leg), a, hand, hand, footA = ankle, hipB = on(b, leg), torsoB = b, elbowDir = 1, kneeDir = 1, shapes = listOf(dot(17, 58.8f, 9)))
         }
-        l += raisedPushup("pushup_hands_up", p(16, 67), p(57, 50.5f), box(47, 72, 52))
-        l += raisedPushup("pushup_feet_up", p(16, 51.5f), p(63, 67), box(5, 24, 53))
-        l += raisedPushup("pushup_ball", p(18, 48.5f), p(65, 67), listOf(dot(17, 58.8f, 9)))
-        l += raisedPushup("pushup_dumbbell", p(14, 67), p(61, 62.5f), listOf(line(56, 64, 66, 64, 1.4), dot(55.5f, 64, 3.6), dot(66.5f, 64, 3.6)))
-        l += MotionSpec(
-            id = "pushup_one_arm", view = MotionView.FRONT, hip = p(50, 46), handA = p(0, 20), handB = p(0, 8), footA = p(0, 18), footB = p(0, 18),
-            stackX = null, prone = Prone(width = 5f),
-        )
         l += spec(
             // Unterarmstütz: Ellbogen unter der Schulter, der Körper bleibt gerade und hebt sich nur beim Atmen etwas.
             "plank", p(40.6f, 60.4f), -12.8f, p(73, 66.5f), p(73, 66.5f), footA = p(10.5f, 67), hipB = p(40.6f, 59.2f), torsoB = -10.6f, focus = Focus.TORSO,
@@ -522,7 +523,7 @@ internal object FreeMotions {
             l += incline.copy(id = "fly_incline_twist", twist = true)
             // Negativbank vom Kopfende: Kopf unten, Hüfte oben, Füße unter der Rolle.
             l += flat.copy(
-                id = "fly_decline", lying = false, hip = p(50, 35), lean = 120f, kneeA = p(5, -7), footA = p(7, 4), footB = p(7, 4), bench = BenchType.DECLINE,
+                id = "fly_decline", hold = GripHold.NEUTRAL, lying = false, hip = p(50, 35), lean = 120f, kneeA = p(5, -7), footA = p(7, 4), footB = p(7, 4), bench = BenchType.DECLINE,
                 shapes = listOf(
                     pad(50, 34, 50, 50, w = 15), pad(39, 31, 61, 31), pad(37, 41, 63, 41), line(50, 31, 50, 41, 2.0),
                     line(44, 54, 42, FLOOR, 2.0), line(56, 54, 58, FLOOR, 2.0), line(38, FLOOR, 62, FLOOR, 2.0),
