@@ -88,7 +88,10 @@ class MachineCatalog(private val assets: AssetSource) {
     ): de.gymtracker.core.machines.MotionSpec {
         val base = baseMotion(exercise, primary)
         val place = placeOf(exercise, primary)
-        return de.gymtracker.core.machines.GripMotions.apply(place.typeKey, base, exercise.equipment, place.option, grip ?: place.grip)
+        val spec = de.gymtracker.core.machines.GripMotions.apply(place.typeKey, base, exercise.equipment, place.option, grip ?: place.grip)
+        // Bankdrücken zeigt immer die Brust, auch wenn die enge Variante vor allem den Trizeps trainiert.
+        val shown = if (place.typeKey == "bench") setOf(de.gymtracker.core.model.Muscle.CHEST) else primary.toSet()
+        return spec.copy(muscles = shown)
     }
 
     private data class MotionKey(

@@ -294,7 +294,7 @@ fun WorkoutScreen(
                             revision = revisions[current.sessionExercise.id] ?: 0,
                             records = records,
                             supersetGroup = current.sessionExercise.supersetGroup,
-                            motion = motionLookup.catalog.motionFor(current.exercise),
+                            motion = motionLookup.catalog.motionFor(current.exercise, current.primary),
                             catalog = motionLookup.catalog,
                             onPickFromLibrary = {
                                 viewModel.prepareSwapFromLibrary(current.sessionExercise.id)

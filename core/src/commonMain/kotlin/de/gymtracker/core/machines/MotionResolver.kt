@@ -224,7 +224,7 @@ object MotionResolver {
         "overhead_squat" to "kettlebell turkish get-up (squat style)|overhead squat|one-arm overhead kettlebell squats|snatch balance|heaving snatch balance",
         "bench_guillotine" to "neck press",
         "bench" to "close-grip dumbbell press|close-grip ez-bar press",
-        "fly_bench" to "around the worlds",
+        "around_worlds" to "around the worlds",
         "skull_crusher" to "jm press|tate press",
         "incline_bench" to "barbell incline shoulder raise|dumbbell incline shoulder raise",
         "front_raise" to "car drivers|battling ropes|single dumbbell raise",

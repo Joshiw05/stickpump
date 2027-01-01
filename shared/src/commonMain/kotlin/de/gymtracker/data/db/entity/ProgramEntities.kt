@@ -1,5 +1,6 @@
 package de.gymtracker.data.db.entity
 
+import de.gymtracker.core.model.MuscleRole
 import de.gymtracker.data.db.InstantMillis
 import kotlinx.serialization.Serializable
 import androidx.room.Embedded
@@ -120,7 +121,11 @@ data class PlannedExerciseWithSets(
     val exercise: ExerciseEntity,
     @Relation(parentColumn = "id", entityColumn = "plannedExerciseId")
     val sets: List<PlannedSetEntity>,
-)
+    @Relation(parentColumn = "exerciseId", entityColumn = "exerciseId")
+    val muscles: List<ExerciseMuscleEntity> = emptyList(),
+) {
+    val primary: List<Muscle> get() = muscles.filter { it.role == MuscleRole.PRIMARY }.map { it.muscle }
+}
 
 data class ProgramDayWithExercises(
     @Embedded val day: ProgramDayEntity,

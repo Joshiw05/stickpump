@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.2.4", listOf(
+            tr("Die Animationen färben jetzt den Muskel ein, den die Übung trainiert: beim Bankdrücken und bei der Brustpresse die Brust statt der Arme, beim Rudern den Rücken.", "Animations now highlight the muscle the exercise trains: the chest instead of the arms for bench and chest press, the back for rows."),
+            tr("„Around the Worlds“ hat eine eigene Bewegung bekommen.", "“Around the worlds” now has its own movement."),
+        )),
         ReleaseNote(
             "6.2.3",
             listOf(

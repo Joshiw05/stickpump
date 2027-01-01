@@ -483,6 +483,13 @@ internal object FreeMotions {
             kneeA = p(9, -3), footA = p(13, 19), footB = p(13, 19), stackX = null, bench = BenchType.FLAT, shapes = lyingBench,
             cableAnchor = p(88, 66),
         )
+        // Around the Worlds: auf der Bank liegend, Blick von oben. Die Hanteln kreisen in Bankhöhe von den Hüften über die Seiten hinter den Kopf.
+        l += MotionSpec(
+            id = "around_worlds", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 46),
+            elbowA = p(3.5f, 10), elbowB = p(3.5f, -10), elbowMid = p(17.5f, 0), handA = p(3, 20), handB = p(1, -20.5f), handMid = p(41, 0),
+            kneeA = p(6, 9), footA = p(7, 20), footB = p(7, 20), stackX = null, bench = BenchType.FLAT, floorY = 90f,
+            shapes = listOf(pad(50, 15, 50, 46, 13.0)),
+        )
         // Seitheben sitzend auf der Bank (Vorderansicht).
         l += MotionSpec(
             id = "lateral_raise_seated", view = MotionView.FRONT, focus = Focus.ARM, hip = p(50, 52),

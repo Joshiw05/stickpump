@@ -6,6 +6,11 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.2.4 Beta (2027-01-01)
+
+- Die Animationen färben jetzt den Muskel ein, den die Übung trainiert: beim Bankdrücken und bei der Brustpresse die Brust statt der Arme, beim Rudern den Rücken.
+- „Around the Worlds“ hat eine eigene Bewegung bekommen.
+
 ## 6.2.3 Beta (2027-01-01)
 
 - Animationen: Bankdrücken, Brustpresse, negative Brustpresse und weitere Geräte nach Durchsicht neu gezeichnet. 30 Übungen haben jetzt ihre eigene Bewegung, zum Beispiel Good Morning, Thruster, Windmühle und Turkish Get-up.

@@ -1,5 +1,6 @@
 package de.gymtracker.core.machines
 
+import de.gymtracker.core.model.Muscle
 import de.gymtracker.core.catalog.Grip
 import de.gymtracker.core.catalog.GripWidth
 import de.gymtracker.core.model.Equipment
@@ -149,5 +150,27 @@ class MotionReviewTest {
             val hand = MotionEngine.pose(s, t).hand
             assertTrue(kotlin.math.hypot(hand.x - s.handA.x, hand.y - s.handA.y) < 0.8f, "$id bei $t: $hand")
         }
+    }
+
+    @Test
+    fun trainedMuscleIsColouredInEveryMotion() {
+        for (spec in MotionLibrary.all.values) for (m in Muscle.entries) {
+            // Nahe Körperseite: Waden sind von oben nicht zu sehen, seitlich liegend fehlen Nacken und Arme.
+            if (spec.view == MotionView.TOP && m in TOP_HIDDEN || spec.sideLying && m !in LYING_SHOWN || spec.lying && m == Muscle.NECK) continue
+            assertTrue(MotionEngine.frame(spec.copy(muscles = setOf(m)), 0.5f).any { it.role == DrawRole.BODY_FOCUS }, "${spec.id}: $m")
+        }
+    }
+
+    @Test
+    fun benchPressColoursTheChestAndNotTheArms() {
+        val spec = MotionLibrary.all.getValue("bench").copy(muscles = setOf(Muscle.CHEST))
+        val pose = MotionEngine.pose(spec, 0.5f)
+        val focus = MotionEngine.frame(spec, 0.5f).filter { it.role == DrawRole.BODY_FOCUS }
+        assertTrue(focus.isNotEmpty() && focus.none { it is DrawItem.Seg && it.x2 == pose.elbow.x && it.y2 == pose.elbow.y })
+    }
+
+    private companion object {
+        val TOP_HIDDEN = setOf(Muscle.CALVES, Muscle.GLUTES, Muscle.NECK)
+        val LYING_SHOWN = setOf(Muscle.CHEST, Muscle.LATS, Muscle.UPPER_BACK, Muscle.TRAPS, Muscle.ABS, Muscle.LOWER_BACK, Muscle.GLUTES)
     }
 }

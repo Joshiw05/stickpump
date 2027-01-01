@@ -1273,6 +1273,15 @@ Offen:
 - „Innenrotation“ zählt noch zur hinteren Schulter (fachlich falsch, es gibt keinen passenden Muskel in der App).
 - Nach dem Einspielen einer älteren Sicherung gilt wieder deren Muskelzuordnung.
 
+## 6.2.4 (2027-01-01)
+Erledigt:
+- `MotionSpec.muscles`: Die Animation färbt die Hauptmuskeln der Übung statt fester Gliedmaßen (Rückmeldung von der Prüfseite). Plan- und Trainingsansichten laden die Muskeln dafür mit.
+- Beim Typ „Bankdrücken“ ist immer die Brust markiert, auch bei engen Varianten mit Hauptmuskel Trizeps.
+- Neue Bewegung `around_worlds` (Blick von oben auf die Bank).
+
+Offen:
+- Übrige Übungsgruppen auf der Prüfseite, Gerätewahl in der Gym-Einrichtung (6.3.0).
+
 ## 6.2.3 (2027-01-01)
 Erledigt:
 - Animationen nach der Durchsicht (Brustpresse, Bankdrücken, Brustpresse negativ) korrigiert; `core/machines/NamedMotions` mit 30 eigenen Bewegungen. `ExerciseTypes.isOffered` bietet nur übliche Ausführungen an. `SEED_VERSION` 20.

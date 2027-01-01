@@ -119,7 +119,7 @@ fun SessionDetailScreen(
                     de.gymtracker.ui.common.Nested(22.dp, 16.dp) {
                       androidx.compose.foundation.layout.Row(Modifier.padding(12.dp)) {
                         // Strichfigur der Übung (Startpose), wie in Plan und Übungsliste.
-                        val motion = remember(ex.exercise) { viewModel.catalog.motionFor(ex.exercise) }
+                        val motion = remember(ex.exercise, ex.primary) { viewModel.catalog.motionFor(ex.exercise, ex.primary) }
                         androidx.compose.foundation.layout.Box(
                             Modifier
                                 .padding(end = 12.dp)
