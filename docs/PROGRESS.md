@@ -1335,3 +1335,4 @@ Offen:
 - `machines.json` enthält Einträge, die `scripts/build_machines.py` nicht kennt (z. B. RPL-5201A). Das Skript deshalb nicht blind laufen lassen.
 - Nicht umgesetzt: Am RPL-5356 sind laut Datenblatt auch Kreuzheben und Shrugs möglich.
 - Offen: Muskelzuordnung aller Übungen noch einmal durchgehen, erst nach der Prüfung der Animationen.
+- Animationsprüfung: Hoist RPL-5301A und RS-2301 nach Herstellerbildern neu, `fly_incline` mit perspektivischem Turm und hängendem freiem Arm, Muster `incline_press_steep` entfernt (Hammer IL-FMP bleibt). Schaukelnde Teile wechseln beim Anfahren nicht mehr die Farbe.

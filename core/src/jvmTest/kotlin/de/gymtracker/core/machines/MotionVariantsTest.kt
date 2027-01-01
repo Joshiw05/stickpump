@@ -57,6 +57,10 @@ class MotionVariantsTest {
         // Schrägbank: Die Hände enden rechts über dem Kopf, also schräg nach vorne oben.
         val incline = MotionEngine.pose(MotionLibrary.all.getValue("fly_incline"), 1f)
         assertEquals(true, incline.hand.y < incline.head.y && incline.hand.x > incline.head.x + 5f)
+        // Einarmig hängt der freie Arm still nach unten.
+        val single = MotionLibrary.all.getValue("fly_incline").copy(limbMode = LimbMode.SINGLE)
+        assertEquals(MotionEngine.pose(single, 0f).farHand, MotionEngine.pose(single, 1f).farHand)
+        assertEquals(true, MotionEngine.pose(single, 0f).let { it.farHand.y > it.farShoulder!!.y + 20f })
     }
 
     @Test fun limbModeFromGermanAndEnglishNames() {

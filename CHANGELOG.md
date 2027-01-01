@@ -10,6 +10,9 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 
 - Drei neue Hoist-Geräte mit Gewichtsscheiben: Hack Squat (RPL-5356), Rudern sitzend (RPL-5203A) und Schulterdrücken (RPL-5501A), je mit eigener Animation und Anleitung.
 - Der Hoist-Latzug mit Scheiben heißt jetzt wie auf dem Geräteschild RPL-5201A. Deine bisherigen Einträge bleiben erhalten.
+- Hoist-Brustpressen neu gezeichnet: Bei der RPL-5301A bewegt sich die aufgesteckte Scheibe mit, bei der RS-2301 sitzen Pressarme und Gewichtsturm wie am echten Gerät.
+- Fliegende auf der Schrägbank: Der hintere Kabelturm passt zur Perspektive, einarmig hängt der freie Arm herunter.
+- Die Ausführung „Steile Schrägbank“ bei der Brustpresse schräg ist entfernt.
 
 ## 6.2.5 Beta (2027-01-01)
 

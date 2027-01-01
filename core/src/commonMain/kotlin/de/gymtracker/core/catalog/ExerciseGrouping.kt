@@ -214,7 +214,6 @@ object ExerciseGrouping {
     private val EXTRA_BASES: Map<String, Pair<String, String>> = mapOf(
         // Phase 18a: gerätespezifische Muster aus dem Herstellerabgleich.
         "dy_row" to ("high_row" to "Rudern von oben (High Row)"),
-        "incline_press_steep" to ("incline_press" to "Schrägbankpresse"),
         "hammer_incline_press_steep" to ("incline_press" to "Schrägbankpresse"),
         "crunch_dual" to ("crunch" to "Bauchmaschine (Crunch)"),
         "crunch_lying" to ("crunch" to "Bauchmaschine (Crunch)"),
@@ -259,7 +258,7 @@ object ExerciseGrouping {
         "hoist_triceps_press" to "triceps",
         "hoist_biceps_curl" to "biceps",
         "hammer_mts_biceps" to "biceps",
-        "hammer_incline_press_steep" to "incline_press_steep",
+        "hammer_incline_press_steep" to "incline_press",
         "hammer_super_fly" to "fly_lying",
         "hoist_mid_row" to "row",
         "hoist_mid_row_plate" to "row",
@@ -288,7 +287,6 @@ object ExerciseGrouping {
         "high_row" to "hohes Rudern",
         "dy_row" to "D.Y.-Rudern",
         "incline_press" to "Schrägbank",
-        "incline_press_steep" to "steile Schrägbank",
         "pulldown" to "breit",
         "pulldown_front" to "zur Front",
         "leg_press" to "linear",

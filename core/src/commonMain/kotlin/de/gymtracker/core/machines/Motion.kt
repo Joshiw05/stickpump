@@ -84,6 +84,8 @@ data class MotionShape(
     val mirror: Boolean = false,
     /** Teil des schaukelnden Schlittens (siehe [Rock]). */
     val rocks: Boolean = false,
+    /** Eigener Drehpunkt eines schaukelnden Teils (Scheibenarm), sonst der des Schlittens. */
+    val rockPivot: Pt? = null,
     /** LINK als Kette zeichnen (kurze Glieder statt durchgehender Linie). */
     val chain: Boolean = false,
     /** Wird vor dem Körper gezeichnet (Gürtel, Riemen), sonst dahinter. */
@@ -595,11 +597,12 @@ object MotionEngine {
         }
         fun mir(a: Pt) = Pt(2 * hip.x - a.x, a.y)
         val (elbow, hand) = arm(1f, t)
-        val (farElbow, farHand) = arm(-1f, when (if (spec.limbForMode == Limb.ARM) spec.limbMode else LimbMode.BOTH) {
-            LimbMode.BOTH -> t
-            LimbMode.ALTERNATING -> 1f - t
-            LimbMode.SINGLE -> 0f
-        })
+        val (farElbow, farHand) = when (if (spec.limbForMode == Limb.ARM) spec.limbMode else LimbMode.BOTH) {
+            LimbMode.BOTH -> arm(-1f, t)
+            LimbMode.ALTERNATING -> arm(-1f, 1f - t)
+            // Der freie Arm hängt locker neben der Bank herunter.
+            LimbMode.SINGLE -> shoulder(-1f).let { Pt(it.x - 1.5f, it.y + UPPER_ARM) to Pt(it.x - 1f, it.y + UPPER_ARM + FOREARM) }
+        }
         val knee = Pt(hip.x + HALF_HIP + 8f, hip.y + 1f)
         val farKnee = Pt(hip.x - HALF_HIP + 7f, hip.y + 2f)
         return Pose(
@@ -798,7 +801,12 @@ object MotionEngine {
 
         val sx = spec.stackX
         if (withStack && sx != null) {
+            val from = out.size
             stack(out, sx, p, spec.bigRack)
+            if (spec.oblique) for (i in from until out.size) out[i] = (out[i] as DrawItem.Seg).let { s ->
+                val a = behind(spec, Pt(s.x1, s.y1)); val b = behind(spec, Pt(s.x2, s.y2))
+                s.copy(x1 = a.x, y1 = a.y, x2 = b.x, y2 = b.y, width = s.width * BEHIND_SCALE)
+            }
             // Frontansicht am Kabelzug mit beiden Armen: zweiter Turm spiegelbildlich
             if (spec.twinStack && !singleArm(spec)) stack(out, 2 * mirrorX(spec) - sx, p, spec.bigRack)
             if (spec.bigRack) out += DrawItem.Seg(sx, BIG_TOP, 2 * spec.hip.x - sx, BIG_TOP, 2.6f, DrawRole.MACHINE)
@@ -807,7 +815,7 @@ object MotionEngine {
         val rockDeg = if (spec.view == MotionView.SIDE) rockAngle(spec, p) else 0f
         for (s in spec.shapes) {
             if (s.front) continue
-            drawShape(out, s, pose, poseA, mirrored = false, rock = spec.rock?.pivot?.takeIf { s.rocks }, rockDeg = rockDeg)
+            drawShape(out, s, pose, poseA, mirrored = false, rock = spec.rock?.pivot?.takeIf { s.rocks }?.let { s.rockPivot ?: it }, rockDeg = rockDeg)
             if (s.mirror && spec.view == MotionView.FRONT && !(singleArm(spec) && s.follow == Follow.HAND)) drawShape(out, s, pose, poseA, mirrored = true)
         }
         spec.treads?.let { treads(out, spec, poseA.ankle, it, p) }
@@ -833,7 +841,7 @@ object MotionEngine {
         }
         for (s in spec.shapes) {
             if (!s.front) continue
-            drawShape(out, s, pose, poseA, mirrored = false, rock = spec.rock?.pivot?.takeIf { s.rocks }, rockDeg = rockDeg)
+            drawShape(out, s, pose, poseA, mirrored = false, rock = spec.rock?.pivot?.takeIf { s.rocks }?.let { s.rockPivot ?: it }, rockDeg = rockDeg)
             if (s.mirror && spec.view == MotionView.FRONT) drawShape(out, s, pose, poseA, mirrored = true)
         }
         drawProp(out, spec, pose, p)
@@ -925,6 +933,13 @@ object MotionEngine {
     /** Mitte zwischen den beiden Türmen: in Dreiviertelansicht die Brust, damit beide Kabel im gleichen Winkel starten. */
     private fun mirrorX(spec: MotionSpec) = if (spec.oblique) spec.hip.x - OBLIQUE_LEAN else spec.hip.x
 
+    /** Dreiviertelansicht: Der rechte Turm steht weiter hinten, also kleiner und mit dem Fuß höher im Bild. */
+    private const val BEHIND_SCALE = 0.82f
+    private fun behind(spec: MotionSpec, p: Pt): Pt {
+        val x = spec.stackX
+        return if (!spec.oblique || x == null) p else Pt(x + (p.x - x) * BEHIND_SCALE, FLOOR_Y - 6f - (FLOOR_Y - p.y) * BEHIND_SCALE)
+    }
+
     private fun drawCable(out: MutableList<DrawItem>, spec: MotionSpec, pose: Pose, progress: Float) {
         if (spec.prop != Prop.CABLE && spec.prop != Prop.BAND) return
         // Feste Umlenkrolle: Kabel läuft immer vom selben Punkt am Turm zur Hand (bei Curls unten, sonst auf Starthöhe der Hand).
@@ -933,7 +948,8 @@ object MotionEngine {
         // Seitenansicht mit Turm: das Kabel läuft aus dem Turm (Gewichtsstapel hebt sich mit), sonst bleibt der Ankerpunkt fest.
         val a = if (spec.prop == Prop.CABLE && sx != null) Pt(if (sx > 50f) sx - 6.6f else sx + 6.6f, a0.y) else a0
         val w = if (spec.prop == Prop.BAND) 0.9f else 0.8f
-        out += DrawItem.Seg(a.x, a.y, pose.hand.x, pose.hand.y, w, DrawRole.MACHINE_MOVING)
+        val near = behind(spec, a)
+        out += DrawItem.Seg(near.x, near.y, pose.hand.x, pose.hand.y, w, DrawRole.MACHINE_MOVING)
         if (spec.view == MotionView.FRONT && !singleArm(spec)) {
             out += DrawItem.Seg(2 * mirrorX(spec) - a.x, a.y, 2 * pose.hip.x - pose.farHand.x, pose.farHand.y, w, DrawRole.MACHINE_MOVING)
         } else if (spec.view == MotionView.SIDE && alternatingArms(spec)) {
@@ -942,15 +958,15 @@ object MotionEngine {
         if (spec.prop == Prop.CABLE && sx != null) {
             // Seil von der Umlenkrolle am Turmfuß hoch zu den Gewichten (bewegen sich mit dem Zug)
             val wy = FLOOR_Y - 1.6f - 4 * 2.6f - 9f * progress
-            fun rope(ax: Float, tx: Float) {
-                out += DrawItem.Seg(ax, a.y, ax, wy, w, DrawRole.MACHINE_MOVING)
-                out += DrawItem.Seg(ax, wy, tx, wy, w, DrawRole.MACHINE_MOVING)
+            fun rope(foot: Pt, top: Pt, tx: Float) {
+                out += DrawItem.Seg(foot.x, foot.y, top.x, top.y, w, DrawRole.MACHINE_MOVING)
+                out += DrawItem.Seg(top.x, top.y, tx, top.y, w, DrawRole.MACHINE_MOVING)
             }
-            rope(a.x, sx)
-            if (spec.twinStack && !singleArm(spec)) rope(2 * mirrorX(spec) - a.x, 2 * mirrorX(spec) - sx)
+            rope(near, behind(spec, Pt(a.x, wy)), sx)
+            if (spec.twinStack && !singleArm(spec)) (2 * mirrorX(spec) - a.x).let { rope(Pt(it, a.y), Pt(it, wy), 2 * mirrorX(spec) - sx) }
         }
         if (spec.prop == Prop.CABLE) {
-            out += DrawItem.Dot(a.x, a.y, 1.6f, DrawRole.MACHINE)
+            out += DrawItem.Dot(near.x, near.y, 1.6f, DrawRole.MACHINE)
             if (spec.view == MotionView.FRONT && !singleArm(spec)) out += DrawItem.Dot(2 * mirrorX(spec) - a.x, a.y, 1.6f, DrawRole.MACHINE)
         }
     }
@@ -1115,7 +1131,7 @@ object MotionEngine {
         out: MutableList<DrawItem>, s: MotionShape, pose: Pose, poseA: Pose, mirrored: Boolean,
         rock: Pt? = null, rockDeg: Float = 0f,
     ) {
-        val moving = s.follow != Follow.NONE || s.kind == ShapeKind.LINK || (rock != null && rockDeg != 0f)
+        val moving = s.follow != Follow.NONE || s.kind == ShapeKind.LINK || rock != null
         val role = if (moving) DrawRole.MACHINE_MOVING else DrawRole.MACHINE
         val j = joint(pose, s.follow, far = mirrored)
         // Bezug ist immer Pose A der nahen Seite: so sind die Teile gezeichnet (gespiegelt für die ferne Seite).

@@ -33,6 +33,9 @@ object Changelog {
         ReleaseNote("6.2.6", listOf(
             tr("Drei neue Hoist-Geräte mit Gewichtsscheiben: Hack Squat (RPL-5356), Rudern sitzend (RPL-5203A) und Schulterdrücken (RPL-5501A), je mit eigener Animation und Anleitung.", "Three new plate-loaded Hoist machines: hack squat (RPL-5356), seated mid row (RPL-5203A) and shoulder press (RPL-5501A), each with its own animation and instructions."),
             tr("Der Hoist-Latzug mit Scheiben heißt jetzt wie auf dem Geräteschild RPL-5201A. Deine bisherigen Einträge bleiben erhalten.", "The plate-loaded Hoist lat pulldown is now called RPL-5201A, as on the machine label. Your existing entries are kept."),
+            tr("Hoist-Brustpressen neu gezeichnet: Bei der RPL-5301A bewegt sich die aufgesteckte Scheibe mit, bei der RS-2301 sitzen Pressarme und Gewichtsturm wie am echten Gerät.", "Hoist chest presses redrawn: on the RPL-5301A the loaded plate moves along, on the RS-2301 the press arms and weight tower sit as on the real machine."),
+            tr("Fliegende auf der Schrägbank: Der hintere Kabelturm passt zur Perspektive, einarmig hängt der freie Arm herunter.", "Incline flyes: the rear cable tower matches the perspective, and in the one-arm version the free arm hangs down."),
+            tr("Die Ausführung „Steile Schrägbank“ bei der Brustpresse schräg ist entfernt.", "The “Steep incline” version of the incline chest press has been removed."),
         )),
         ReleaseNote("6.2.5", listOf(
             tr("Aufwärmsätze stehen immer vor den Arbeitssätzen, auch wenn du sie erst später hinzufügst. Das gilt im Training, in der Historie und auf der Uhr.", "Warm-up sets always come before the working sets, even if you add them later. This applies to the workout, the history and the watch."),
