@@ -1,5 +1,8 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.workoutsText
+import de.gymtracker.core.i18n.setsText
+import de.gymtracker.core.i18n.trCount
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
 import androidx.lifecycle.ViewModel
@@ -127,7 +130,7 @@ class SettingsViewModel(
             backupState.value = try {
                 val export = csv.exportCsv()
                 if (!target.writeText(export.text)) BackupUi.Idle
-                else BackupUi.Done(tr("Verlauf als CSV gespeichert (${export.sets} Sätze).", "History saved as CSV (${export.sets} sets)."), title = tr("CSV-Export", "CSV export"))
+                else BackupUi.Done(tr("Verlauf als CSV gespeichert (${setsText(export.sets)}).", "History saved as CSV (${setsText(export.sets)})."), title = tr("CSV-Export", "CSV export"))
             } catch (e: BackupException) {
                 BackupUi.Failed(e.message.orEmpty())
             } catch (e: Exception) {
@@ -155,16 +158,16 @@ class SettingsViewModel(
 
 /** Zusammenfassung nach dem CSV-Import (Trainings, Sätze, neue Übungen). */
 fun csvSummaryText(r: CsvImportSummary): String = buildString {
-    append(tr("Aus ${r.source} importiert: ${r.workouts} Trainings, ${r.sets} Sätze.", "Imported from ${r.source}: ${r.workouts} workouts, ${r.sets} sets."))
+    append(tr("Aus ${r.source} importiert: ${workoutsText(r.workouts)}, ${setsText(r.sets)}.", "Imported from ${r.source}: ${workoutsText(r.workouts)}, ${setsText(r.sets)}."))
     if (r.newExercises.isNotEmpty()) {
-        append(tr("\n\n${r.newExercises.size} neue eigene Übungen: ", "\n\n${r.newExercises.size} new custom exercises: "))
+        append("\n\n" + trCount(r.newExercises.size, "neue eigene Übung: ", "neue eigene Übungen: ", "new custom exercise: ", "new custom exercises: "))
         append(r.newExercises.take(MAX_LISTED).joinToString(", "))
         if (r.newExercises.size > MAX_LISTED) append(tr(" und ${r.newExercises.size - MAX_LISTED} weitere", " and ${r.newExercises.size - MAX_LISTED} more"))
         append(tr(". Muskeln kannst du in den Übungsdetails ergänzen.", ". You can add muscles in the exercise details."))
     } else {
         append(tr("\n\nAlle Übungen wurden vorhandenen Übungen zugeordnet.", "\n\nAll exercises were matched to existing exercises."))
     }
-    if (r.duplicates > 0) append(tr("\n\n${r.duplicates} Trainings waren schon vorhanden und wurden übersprungen.", "\n\n${r.duplicates} workouts already existed and were skipped."))
+    if (r.duplicates > 0) append("\n\n" + trCount(r.duplicates, "Training war schon vorhanden und wurde übersprungen.", "Trainings waren schon vorhanden und wurden übersprungen.", "workout already existed and was skipped.", "workouts already existed and were skipped."))
     if (r.skippedRows > 0) append(tr("\n\n${r.skippedRows} Zeilen ohne Kraftsatz (Cardio, Zeit, Pausen) wurden ausgelassen.", "\n\n${r.skippedRows} rows without a strength set (cardio, time, rests) were left out."))
     r.assumedUnit?.let { append(tr("\n\nDie Datei enthält keine Einheit; Gewichte wurden als ${it.symbol} gelesen (Einstellung \"Einheit\").", "\n\nThe file contains no unit; weights were read as ${it.symbol} (setting \"Unit\").")) }
 }

@@ -55,4 +55,11 @@ class AppLanguageTest {
             AppLocale.language = AppLanguage.DE
         }
     }
+
+    @Test
+    fun countsUseSingularForOne() {
+        assertEquals("1 Übung", exercisesText(1))
+        assertEquals("0 Übungen", exercisesText(0))
+        assertEquals("3 Sätze", setsText(3))
+    }
 }

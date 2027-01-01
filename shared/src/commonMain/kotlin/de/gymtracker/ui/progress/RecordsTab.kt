@@ -1,5 +1,6 @@
 package de.gymtracker.ui.progress
 
+import de.gymtracker.core.i18n.trCount
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -93,7 +94,7 @@ internal fun RecordsTab(vm: ProgressViewModel) {
             }
         }
         Text(
-            tr("${all.size} Rekorde", "${all.size} records"),
+            trCount(all.size, "Rekord", "Rekorde", "record", "records"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),

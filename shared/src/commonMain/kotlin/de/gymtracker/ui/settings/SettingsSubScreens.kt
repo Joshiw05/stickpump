@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.trCount
 import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.core.i18n.tr
 import de.gymtracker.core.i18n.localDecimal
@@ -189,7 +190,7 @@ fun VolumeSettingsScreen(onBack: () -> Unit, onOpenLandmarks: () -> Unit, viewMo
             Icons.Filled.BarChart,
             tr("Volumen-Richtwerte", "Volume guidelines"),
             if (settings.landmarkOverrides.isEmpty()) tr("MV, MEV, MAV, MRV je Muskel (Standardwerte)", "MV, MEV, MAV, MRV per muscle (defaults)")
-            else tr("${settings.landmarkOverrides.size} Muskeln angepasst", "${settings.landmarkOverrides.size} muscles customized"),
+            else trCount(settings.landmarkOverrides.size, "Muskel angepasst", "Muskeln angepasst", "muscle customized", "muscles customized"),
             onOpenLandmarks,
         )
     }

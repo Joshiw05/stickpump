@@ -228,7 +228,7 @@ class WorkoutViewModel(
     /** Übung, die gerade über die Bibliothek getauscht wird (der Picker liefert nur eine ID zurück). */
     private var pendingSwap: Long? = null
 
-    fun prepareSwapFromLibrary(sessionExerciseId: Long) {
+    fun prepareSwapFromLibrary(sessionExerciseId: Long?) {
         pendingSwap = sessionExerciseId
     }
 

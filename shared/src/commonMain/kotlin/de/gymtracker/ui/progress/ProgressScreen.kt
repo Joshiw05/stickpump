@@ -1,5 +1,8 @@
 package de.gymtracker.ui.progress
 
+import de.gymtracker.core.i18n.workoutsText
+import de.gymtracker.core.i18n.setsText
+import de.gymtracker.core.i18n.trCount
 import androidx.compose.ui.semantics.heading
 import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.ui.common.aboveDock
@@ -165,7 +168,7 @@ private fun OverviewTab(vm: ProgressViewModel, metric: Metric, onMetric: (Metric
     }
     AppCard(Modifier.fillMaxWidth()) {
         Text(
-            if (streak > 0) tr("Serie: $streak Wochen in Folge mit Training", "Streak: $streak weeks in a row with training") else tr("Noch keine Wochenserie", "No weekly streak yet"),
+            if (streak > 0) tr("Serie: ", "Streak: ") + trCount(streak, "Woche mit Training", "Wochen in Folge mit Training", "week with training", "weeks in a row with training") else tr("Noch keine Wochenserie", "No weekly streak yet"),
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -185,15 +188,15 @@ private fun OverviewTab(vm: ProgressViewModel, metric: Metric, onMetric: (Metric
             val idx = if (selected in weekly.indices) selected else weekly.lastIndex
             BarChart(
                 values = weekly.map { it.value(metric) },
-                labels = weekly.map { "KW" + weekNumber(it.weekStart) },
+                labels = weekly.map { tr("KW", "Wk") + weekNumber(it.weekStart) },
                 selected = idx,
                 onSelect = { selected = it },
                 valueText = { i ->
                     val w = weekly[i]
                     val v = when (metric) {
-                        Metric.SETS -> tr("${w.workingSets} Sätze", "${w.workingSets} sets")
+                        Metric.SETS -> setsText(w.workingSets)
                         Metric.TONNAGE -> unit.formatTonnage(w.tonnageKg) + tr(" Volumen", " Volume")
-                        Metric.SESSIONS -> tr("${w.sessions} Trainings", "${w.sessions} workouts")
+                        Metric.SESSIONS -> workoutsText(w.sessions)
                     }
                     tr("KW ${weekNumber(w.weekStart)} (ab ${w.weekStart.localDate().format(LocalizedDate.dayMonth)}): $v", "Wk ${weekNumber(w.weekStart)} (from ${w.weekStart.localDate().format(LocalizedDate.dayMonth)}): $v")
                 },

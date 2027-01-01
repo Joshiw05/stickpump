@@ -1,5 +1,8 @@
 package de.gymtracker.ui.body
 
+import de.gymtracker.core.i18n.workoutsText
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import de.gymtracker.ui.common.nestedShape
 import de.gymtracker.ui.common.RevealArrow
 import de.gymtracker.ui.common.Reveal
@@ -282,14 +285,14 @@ private fun BandCard(state: BodyAnalysisState, unit: WeightUnit, vm: BodyAnalysi
         )
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { vm.setBand(center - 0.5, state.bandToleranceKg) }) { Text("−0,5") }
+            OutlinedButton(onClick = { vm.setBand(center - 0.5, state.bandToleranceKg) }) { Text("−" + unit.display(0.5)) }
             Text(
                 "${unit.display(center)} ${unit.symbol}",
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f).semantics { contentDescription = tr("Vergleichsgewicht ${unit.display(center)} ${unit.symbol}", "Comparison weight ${unit.display(center)} ${unit.symbol}") },
             )
-            OutlinedButton(onClick = { vm.setBand(center + 0.5, state.bandToleranceKg) }) { Text("+0,5") }
+            OutlinedButton(onClick = { vm.setBand(center + 0.5, state.bandToleranceKg) }) { Text("+" + unit.display(0.5)) }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(0.5, 0.75, 1.0, 1.5).forEach { t ->
@@ -437,7 +440,7 @@ private fun LoadCard(state: BodyAnalysisState, unit: WeightUnit) {
                 }
                 Text(
                     if (l.sessions == 0) tr("Kein Training in dieser Phase", "No training in this phase")
-                    else tr("${unit.formatTonnage(l.kgPerWeek)}/Wo. · ${num(l.sessionsPerWeek)} Trainings/Wo. · Ø ${unit.formatTonnage(l.kgPerSession ?: 0.0)} je Training · ${l.sessions} Trainings gesamt", "${unit.formatTonnage(l.kgPerWeek)}/wk · ${num(l.sessionsPerWeek)} workouts/wk · avg ${unit.formatTonnage(l.kgPerSession ?: 0.0)} per workout · ${l.sessions} workouts in total"),
+                    else tr("${unit.formatTonnage(l.kgPerWeek)}/Wo. · ${num(l.sessionsPerWeek)} Trainings/Wo. · Ø ${unit.formatTonnage(l.kgPerSession ?: 0.0)} je Training · ${workoutsText(l.sessions)} gesamt", "${unit.formatTonnage(l.kgPerWeek)}/wk · ${num(l.sessionsPerWeek)} workouts/wk · avg ${unit.formatTonnage(l.kgPerSession ?: 0.0)} per workout · ${workoutsText(l.sessions)} in total"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -498,7 +501,7 @@ private fun ComparisonCard(c: BodyComparison, unit: WeightUnit, state: BodyAnaly
         )
         CompareRow(tr("Gewicht im Band", "Weight in band"), "${unit.display(c.before.weightMeanKg)} ${unit.symbol}", "${unit.display(c.after.weightMeanKg)} ${unit.symbol}", null)
         CompareRow(tr("Körperfett", "Body fat"), c.bodyFat.before?.let { num(it) + " %" }, c.bodyFat.after?.let { num(it) + " %" }) {
-            metricChip(c.bodyFat) { d -> "${arrow(d)} ${num(abs(d))} %-Pkt." }
+            metricChip(c.bodyFat) { d -> "${arrow(d)} ${num(abs(d))}" + tr(" %-Pkt.", " pp") }
         }
         CompareRow(tr("Fettmasse", "Fat mass"), c.fatMass.before?.let { unit.display(it) + " " + unit.symbol }, c.fatMass.after?.let { unit.display(it) + " " + unit.symbol }) {
             metricChip(c.fatMass) { d -> "${arrow(d)} ${unit.display(abs(d))} ${unit.symbol}" }
@@ -631,11 +634,11 @@ private fun PhaseEditDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("Phase bearbeiten", "Edit phase")) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("${day(span.startDay)} – ${day(span.endDay - 1)}", style = MaterialTheme.typography.bodyMedium)
                 load?.takeIf { it.sessions > 0 }?.let {
                     Text(
-                        tr("Bewegtes Gewicht: ${unit.formatTonnage(it.kgPerWeek)} pro Woche · ${it.sessions} Trainings", "Weight moved: ${unit.formatTonnage(it.kgPerWeek)} per week · ${it.sessions} workouts"),
+                        tr("Bewegtes Gewicht: ${unit.formatTonnage(it.kgPerWeek)} pro Woche · ${workoutsText(it.sessions)}", "Weight moved: ${unit.formatTonnage(it.kgPerWeek)} per week · ${workoutsText(it.sessions)}"),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }

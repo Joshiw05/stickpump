@@ -1,5 +1,6 @@
 package de.gymtracker.ui.calendar
 
+import de.gymtracker.core.i18n.workingSetsText
 import de.gymtracker.ui.common.nestedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import de.gymtracker.ui.theme.appColors
@@ -220,7 +221,7 @@ private fun SessionCard(h: HistoryItem, onClick: () -> Unit) {
             listOf(
                 h.session.startedAt.formatTime(),
                 "$minutes min",
-                stringResource(Res.string.calendar_sets, h.workingSets),
+                workingSetsText(h.workingSets),
                 unit.formatTonnage(h.tonnageKg),
             ).joinToString(" · "),
             style = MaterialTheme.typography.bodyMedium,

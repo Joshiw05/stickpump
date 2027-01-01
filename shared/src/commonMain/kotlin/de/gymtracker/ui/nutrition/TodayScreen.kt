@@ -1,5 +1,6 @@
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.core.i18n.trCount
 import de.gymtracker.ui.common.nestedShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -417,7 +418,7 @@ private fun MealCard(meal: Meal, entries: List<FoodEntryEntity>, onAdd: () -> Un
                 Text(
                     when {
                         entries.isEmpty() -> tr("Noch nichts eingetragen", "Nothing logged yet")
-                        expanded -> tr("${entries.size} Lebensmittel", "${entries.size} items")
+                        expanded -> trCount(entries.size, "Lebensmittel", "Lebensmittel", "item", "items")
                         else -> entries.joinToString { splitBrand(it.name).first }
                     },
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -1,5 +1,6 @@
 package de.gymtracker.ui.exercises
 
+import de.gymtracker.core.i18n.exercisesText
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import de.gymtracker.ui.common.dockPadding
@@ -180,7 +181,7 @@ private fun BrowserTile(motion: MotionSpec, label: String, count: Int, onClick: 
             Text(
                 buildAnnotatedString {
                     append(label + "\n")
-                    withStyle(small) { append(tr("$count Übungen", "$count exercises")) }
+                    withStyle(small) { append(exercisesText(count)) }
                 },
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, minLines = 3, maxLines = 3,
             )

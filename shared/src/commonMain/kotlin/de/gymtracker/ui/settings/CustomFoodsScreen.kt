@@ -255,7 +255,7 @@ fun CustomFoodsContent(
         bottomBar = {
             val count = state?.chosen?.size ?: 0
             if (!state?.foods.isNullOrEmpty()) Column(Modifier.fillMaxWidth().aboveDock().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Button(onClick = onShare, enabled = count > 0, modifier = Modifier.fillMaxWidth()) { Text(tr("$count Lebensmittel exportieren", "Export $count foods")) }
+                Button(onClick = onShare, enabled = count > 0, modifier = Modifier.fillMaxWidth()) { Text(tr("$count Lebensmittel exportieren", if (count == 1) "Export 1 food" else "Export $count foods")) }
                 OutlinedButton(onClick = onSave, enabled = count > 0, modifier = Modifier.fillMaxWidth()) { Text(tr("Als Datei speichern", "Save as file")) }
             }
         },

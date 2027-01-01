@@ -1,5 +1,7 @@
 package de.gymtracker.ui.training
 
+import de.gymtracker.core.i18n.workingSetsText
+import de.gymtracker.core.i18n.exercisesText
 import de.gymtracker.ui.common.zoomContainer
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
@@ -268,7 +270,7 @@ private fun StartCard(
                         Text(tr("Heute erledigt: ${done.session.name.ifBlank { "Training" }}", "Done today: ${done.session.name.ifBlank { "Workout" }}"), style = MaterialTheme.typography.titleMedium)
                         val minutes = done.session.duration()?.inWholeMinutes ?: 0
                         Text(
-                            tr("$minutes Min. · ${done.exerciseCount} Übungen · ${done.workingSets} Arbeitssätze · ${unit.formatTonnage(done.tonnageKg)}", "$minutes min · ${done.exerciseCount} exercises · ${done.workingSets} working sets · ${unit.formatTonnage(done.tonnageKg)}"),
+                            tr("$minutes Min.", "$minutes min") + " · ${exercisesText(done.exerciseCount)} · ${workingSetsText(done.workingSets)} · ${unit.formatTonnage(done.tonnageKg)}",
                             style = MaterialTheme.typography.bodySmall, color = muted,
                         )
                     }
@@ -290,7 +292,7 @@ private fun StartCard(
                 listOfNotNull(
                     next.program.name,
                     tr("Woche ${next.weekNumber}/${next.totalWeeks}", "Week ${next.weekNumber}/${next.totalWeeks}"),
-                    tr("${next.exerciseCount} Übungen", "${next.exerciseCount} exercises"),
+                    exercisesText(next.exerciseCount),
                     gym,
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = muted, modifier = gymModifier,
