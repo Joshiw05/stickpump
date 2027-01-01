@@ -43,6 +43,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class WorkoutViewModelToolsTest {
+    private val viewModels = de.gymtracker.ui.OpenViewModels()
     private lateinit var db: GymDatabase
     private lateinit var repo: WorkoutRepository
     private lateinit var vm: WorkoutViewModel
@@ -61,13 +62,14 @@ class WorkoutViewModelToolsTest {
         val live = de.gymtracker.data.LiveWorkout()
         seen.clear()
         timerCollector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher()).launch { live.rest.collect { seen += it } }
-        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), settings, de.gymtracker.data.repo.ExerciseRepository(db.exerciseDao()), de.gymtracker.data.machines.MachineCatalog(ctx), live)
+        vm = WorkoutViewModel(repo, Haptics(ctx), ProgressionService(db), RestNotifier(ctx), settings, de.gymtracker.data.repo.ExerciseRepository(db.exerciseDao()), de.gymtracker.data.machines.MachineCatalog(ctx), live).also(viewModels::add)
     }
 
     @After
     fun tearDown() {
         timerCollector.cancel()
         vm.stopRest()
+        viewModels.close()
         db.close()
         Dispatchers.resetMain()
     }

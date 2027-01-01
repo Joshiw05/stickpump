@@ -28,7 +28,7 @@ jobs:
         run: gradle --no-daemon :app:testDebugUnitTest -PonlyEnglish
       - name: Fehlermeldungen der Tests
         if: failure()
-        run: grep -rh -A12 "<failure" app/build/test-results wear/build/test-results core/build/test-results 2>/dev/null | cut -c1-400 | head -80
+        run: grep -rhE -A12 "<failure|Suppressed:|Caused by:" app/build/test-results wear/build/test-results core/build/test-results 2>/dev/null | cut -c1-400 | head -160
       # Room schreibt das Schema der neuen Datenbankversion beim Bau; so lässt es sich holen und einchecken.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
