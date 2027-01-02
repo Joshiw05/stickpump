@@ -398,6 +398,9 @@ object ExerciseTypes {
     /** Griffhaltung, die ohne Angabe gemeint ist, oder null, wenn das nicht eindeutig ist. */
     fun normalHold(typeKey: String, grip: Grip): GripHold? = GripHold.OVER.takeIf { typeKey in OVERHAND_TYPES && grip.handle == null }
 
+    /** Name der normalen Variante, wo "Normal" neben den anderen nichts sagt (Bauchmaschine: "Sitzend" neben "Liegend"), sonst null. */
+    fun normalVariant(typeKey: String): String? = "Sitzend".takeIf { typeKey == "machine:crunch" }
+
     private val ALL_HANDLES = listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR, GripHandle.V_BAR, GripHandle.ROPE, GripHandle.SINGLE)
 
     /** Anzeigetext einer Ausführung; [full] ist der Übungsname für Teile ohne Übersetzung. */

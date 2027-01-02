@@ -30,6 +30,11 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.3.8", listOf(
+            tr("Auswahlblatt für Übungen neu aufgebaut: Die Animation mit deiner Auswahl bleibt oben stehen, alle Optionen sind sofort sichtbar und nichts klappt mehr auf und zu.", "Exercise picker rebuilt: the animation with your selection stays at the top, all options are visible right away and nothing folds open or closed."),
+            tr("Gerätemodelle stehen auf einer eigenen Seite, je Hersteller in einer eigenen Karte mit eigener Farbe. Ein Tipp wählt das Modell und führt zurück.", "Machine models have their own page, with a separate card and colour for each manufacturer. One tap picks the model and takes you back."),
+            tr("„Egal“ heißt jetzt „Ohne bestimmtes Modell“.", "“Any” is now called “No specific model”."),
+        )),
         ReleaseNote("6.3.7", listOf(
             tr("Gewicht und Wiederholungen: Beim Antippen ist der alte Wert markiert, du kannst ihn direkt überschreiben. Gewichte stehen in allen Feldern mit Komma.", "Weight and reps: tapping a field selects the old value, so you can type over it right away."),
             tr("„Übung hinzufügen“ zeigt oben deine zuletzt benutzten Übungen. Eigene Übungen kannst du dort anlegen, sie werden gleich übernommen.", "“Add exercise” shows your recently used exercises at the top. You can create your own exercises there, and they are added right away."),
