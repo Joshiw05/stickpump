@@ -31,7 +31,8 @@ object Changelog {
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
         ReleaseNote("6.3.5", listOf(
-            tr("Übungsauswahl aufgeräumt: Unter „Ausführung“ steht jede Hantel und jede Station nur noch einmal. Besondere Ausführungen wie „Ketten“, „Board Press“ oder „Sitzend“ wählst du darunter bei „Variante“.", "Tidier exercise picker: each weight or station is listed only once under “Variation”. Special versions such as “Chains”, “Board press” or “Seated” are now chosen below under “Type”."),
+            tr("Neues Auswahlblatt für Übungen: Hanteln und Stationen sind Knöpfe, darunter steht je Option eine Zeile mit dem gewählten Wert. Antippen klappt sie auf. Besondere Ausführungen wie „Ketten“ oder „Sitzend“ findest du bei „Variante“.", "New picker for exercises: weights and stations are buttons, with one line per option below showing the chosen value. Tap a line to expand it. Special versions such as “Chains” or “Seated” are found under “Type”."),
+            tr("„Zuletzt benutzt“ zeigt oben im Auswahlblatt deine letzten drei Ausführungen mit Datum und Gewicht.", "“Recently used” at the top of the picker shows your last three variations with date and weight."),
             tr("Doppelte Einträge zusammengeführt, zum Beispiel „Guillotine“ und „Zum Hals“. Der enge Griff beim Kurzhantel-Bankdrücken steht jetzt bei „Griffweite“. Dein Verlauf bleibt erhalten.", "Merged duplicate entries, for example “Guillotine” and “To the neck”. The narrow grip for the dumbbell bench press is now found under “Grip width”. Your history is kept."),
         )),
         ReleaseNote("6.3.4", listOf(

@@ -205,7 +205,7 @@ abstract class AppGraph {
         initializer { SessionEditViewModel(createSavedStateHandle(), workouts) }
         initializer { CalendarViewModel(workouts) }
 
-        initializer { ExercisesViewModel(exercises, gyms, machines, createSavedStateHandle()) }
+        initializer { ExercisesViewModel(exercises, gyms, machines, createSavedStateHandle(), workouts) }
         initializer { ExerciseBrowserViewModel(exercises, gyms, machines) }
         initializer { ExerciseDetailViewModel(createSavedStateHandle(), exercises, gyms, machines, workouts) }
         initializer { ExerciseEditViewModel(createSavedStateHandle(), exercises) }

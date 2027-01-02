@@ -1371,6 +1371,7 @@ Offen:
 - `InsightCard` hält alle Texte einzeilig, damit Kacheln nebeneinander gleich hoch bleiben. `OverviewTilesRenderTest` prüft das mit langen Werten und großer Schrift. Bei großer Schrift wird „diese Woche“ mit Auslassungspunkten gekürzt, vorgelesen wird der volle Text.
 - Titel der Übungsdetails zweizeilig.
 
-## 6.3.5 (2027-01-01)
+## 6.3.5 (2027-01-02)
 - `ExercisesViewModel.optionRows` bildet eine Zeile je Hantel oder Station (`ExerciseTypes.implementOf`), der Rest der Ausführung ist die „Variante“ (`OptionRow.kind`). Ohne Hantel steht sie bei der allgemeinen Ausführung, außer sie hat eigene Geräte. Armangaben stehen in `ExercisePlace.option` immer am Ende.
 - Zusammengeführt: Zum Hals und Guillotine, Schlingen und Schlingentrainer beim umgekehrten Rudern, Langstange und lange Stange beim Rudern. Benutzte Übungen bleiben als eigene Zeile erreichbar.
+- Auswahlblatt nach Vorschlag A mit Verlauf (abgenommen): `ExerciseTypeSheet.kt`. Jede Option hat immer einen Wert; „Mittel“ und keine Griffweite sind dieselbe Übung (`ExerciseOption.memberFor`), ebenso der Obergriff bei `ExerciseTypes.normalHold`. `recentPicks` liefert die letzten drei trainierten Ausführungen.

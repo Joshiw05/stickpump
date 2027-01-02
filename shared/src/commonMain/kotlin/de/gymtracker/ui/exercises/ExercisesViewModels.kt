@@ -68,6 +68,10 @@ data class ExerciseOption(
     val limb: String? get() = if (key.startsWith("id:")) null else label.split(" · ").firstOrNull { it in ExerciseTypes.LIMBS }
     val base: String get() = if (key.startsWith("id:")) key else label.split(" · ").filter { it !in ExerciseTypes.LIMBS }.joinToString(" · ")
 
+    /** Vorhandene Übung zu [grip]. "Mittel" ist der Normalfall: Ohne Griffweite und mit "Mittel" ist dieselbe Übung gemeint. */
+    fun memberFor(grip: Grip): ExerciseWithMuscles? =
+        (members.firstOrNull { it.first == grip } ?: members.firstOrNull { it.first.withoutMedium == grip.withoutMedium })?.second
+
     /** Griff, der beim Öffnen gewählt ist: ohne Vorgabe, sonst der mittlere, sonst der erste vorhandene. */
     val defaultGrip: Grip
         get() = members.map { it.first }.let { g -> g.firstOrNull { it.isEmpty } ?: g.firstOrNull { it.width == GripWidth.MEDIUM } ?: g.firstOrNull() ?: Grip.NONE }
@@ -92,26 +96,38 @@ data class OptionRow(val key: String, val title: String, val choices: List<Exerc
 private fun kindIn(row: String, o: ExerciseOption): String? =
     if (o.key.startsWith("id:")) null else (o.base.split(" · ") - row.split(" · ").toSet()).joinToString(" · ").ifEmpty { null }
 
+private val Grip.withoutMedium: Grip get() = if (width == GripWidth.MEDIUM) copy(width = null) else this
+
+/** Zuletzt benutzte Ausführung mit dem schwersten Satz dieses Tages. */
+data class RecentPick(val option: ExerciseOption, val grip: Grip, val day: de.gymtracker.data.repo.ExerciseDay)
+
 /** Übungstyp mit seinen Ausführungen (mindestens eine). */
 data class ExerciseGroup(val key: String, val name: String, val options: List<ExerciseOption>, val matched: Set<Long> = emptySet()) {
     val first: ExerciseWithMuscles get() = options.first().preview
     val devices: Int get() = options.count { it.isDevice }
 
     /** Vorauswahl: das Gerät oder die Ausführung, nach der gesucht wurde, sonst die erste. */
-    val preselected: Pair<ExerciseOption, Grip>
+    val preselected: Pair<ExerciseOption, Grip> get() = searched ?: options.first().let { it to it.defaultGrip }
+
+    /** Das Gerät oder die Ausführung, nach der gesucht wurde. */
+    val searched: Pair<ExerciseOption, Grip>?
         get() {
             val total = options.sumOf { it.members.size }
             val hit = if (matched.size in 1 until total) options.firstOrNull { o -> o.members.any { it.second.exercise.id in matched } } else null
             val grip = hit?.members?.singleOrNull { it.second.exercise.id in matched }?.first
-            return (hit ?: options.first()).let { it to (grip ?: it.defaultGrip) }
+            return hit?.let { it to (grip ?: it.defaultGrip) }
         }
 }
+
+/** So viele zuletzt benutzte Ausführungen stehen im Auswahlblatt. */
+private const val MAX_RECENT = 3
 
 class ExercisesViewModel(
     private val repo: ExerciseRepository,
     gymRepo: GymRepository,
     val catalog: de.gymtracker.data.machines.MachineCatalog,
     savedState: androidx.lifecycle.SavedStateHandle = androidx.lifecycle.SavedStateHandle(),
+    private val workouts: de.gymtracker.data.repo.WorkoutRepository? = null,
 ) : ViewModel() {
 
     /** Hersteller- und Linienfilter (Gerätekatalog). */
@@ -247,11 +263,8 @@ class ExercisesViewModel(
             return
         }
         val wanted = grip.within(option.axes)
-        // "Mittel" ist der Normalfall: Ohne Griff und mit "Mittel" ist dieselbe Übung gemeint, statt eine zweite anzulegen.
-        val medium = Grip(width = GripWidth.MEDIUM)
-        val normal = if (wanted.isEmpty || wanted == medium) option.members.firstOrNull { it.first == medium || it.first.isEmpty } else null
-        val existing = option.members.firstOrNull { it.first == wanted } ?: normal ?: option.members.firstOrNull()?.takeIf { option.axes.isEmpty }
-        if (existing != null) { onPicked(existing.second.exercise.id); return }
+        val existing = option.memberFor(wanted) ?: option.members.firstOrNull()?.second?.takeIf { option.axes.isEmpty }
+        if (existing != null) { onPicked(existing.exercise.id); return }
         viewModelScope.launch {
             onPicked(
                 option.create?.let { MachineVariants.ensureNeutral(repo, catalog, it) } ?: MachineVariants.ensureGrip(
@@ -261,6 +274,14 @@ class ExercisesViewModel(
                 ),
             )
         }
+    }
+
+    /** Die zuletzt trainierten Ausführungen dieses Typs, neueste zuerst. */
+    suspend fun recentPicks(group: ExerciseGroup): List<RecentPick> {
+        val repo = workouts ?: return emptyList()
+        return group.options.flatMap { o -> o.members.map { (grip, e) -> Triple(o, grip, e.exercise.id) } }
+            .mapNotNull { (o, grip, id) -> repo.recentDays(id, 1).firstOrNull()?.let { RecentPick(o, grip, it) } }
+            .sortedByDescending { it.day.startedAt }.take(MAX_RECENT)
     }
 
     /** Übung, die beim Antippen direkt geöffnet wird, oder null für das Auswahlblatt: nur wenn es nichts zu wählen gibt. */

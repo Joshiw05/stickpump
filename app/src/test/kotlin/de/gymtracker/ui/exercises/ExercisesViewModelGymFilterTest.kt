@@ -195,4 +195,32 @@ class ExercisesViewModelGymFilterTest {
         }
         collector.cancel()
     }
+
+    @Test
+    fun recentPicksShowTheLastTrainedVariationsFirst() = runTest {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val catalog = de.gymtracker.data.machines.MachineCatalog(context)
+        de.gymtracker.data.seed.ExerciseSeeder(context, db, catalog).seed()
+        val programs = db.programDao()
+        val workouts = de.gymtracker.data.repo.WorkoutRepository(db, db.sessionDao(), programs, de.gymtracker.data.repo.ProgressionService(db))
+        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), GymRepository(db), catalog, workouts = workouts).also(viewModels::add)
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.groups.collect {} }
+        val bench = vm.groups.first { it.isNotEmpty() }.first { it.key == "bench" }
+        assertEquals(emptyList(), vm.recentPicks(bench))
+        suspend fun train(name: String, day: Int, kg: Double, finished: Boolean = true) {
+            val start = kotlin.time.Instant.fromEpochSeconds(day * 86_400L)
+            val session = db.sessionDao().insertSession(de.gymtracker.data.db.entity.WorkoutSessionEntity(startedAt = start, endedAt = if (finished) start else null))
+            val se = db.sessionDao().insertSessionExercise(de.gymtracker.data.db.entity.SessionExerciseEntity(sessionId = session, exerciseId = db.exerciseDao().findByName(name)!!.id, position = 0))
+            db.sessionDao().insertSet(de.gymtracker.data.db.entity.LoggedSetEntity(sessionExerciseId = se, position = 0, weightKg = kg, reps = 8))
+        }
+        train("Bankdrücken mit Langhantel – enger Griff", 1, 80.0)
+        train("Bankdrücken mit Ketten", 2, 90.0)
+        train("Bankdrücken mit Kurzhanteln", 3, 36.0)
+        train("Bankdrücken mit Ketten", 4, 95.0)
+        train("Board Press", 5, 100.0, finished = false)
+        val recent = vm.recentPicks(bench)
+        assertEquals(listOf("Langhantel · Ketten" to 95.0, "Kurzhantel" to 36.0, "Langhantel" to 80.0), recent.map { it.option.label to it.day.topSet!!.weightKg })
+        assertEquals(de.gymtracker.core.catalog.GripWidth.NARROW, recent[2].grip.width)
+        collector.cancel()
+    }
 }

@@ -392,6 +392,12 @@ object ExerciseTypes {
         }
     }
 
+    /** Bei diesen Typen ist der Obergriff die normale Griffhaltung (ohne eingehängten Griff). */
+    private val OVERHAND_TYPES = setOf("bench", "incline_bench", "decline_bench", "bent_row", "pullup", "lat_pulldown", "overhead_press", "chest_press", "incline_press")
+
+    /** Griffhaltung, die ohne Angabe gemeint ist, oder null, wenn das nicht eindeutig ist. */
+    fun normalHold(typeKey: String, grip: Grip): GripHold? = GripHold.OVER.takeIf { typeKey in OVERHAND_TYPES && grip.handle == null }
+
     private val ALL_HANDLES = listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR, GripHandle.V_BAR, GripHandle.ROPE, GripHandle.SINGLE)
 
     /** Anzeigetext einer Ausführung; [full] ist der Übungsname für Teile ohne Übersetzung. */
