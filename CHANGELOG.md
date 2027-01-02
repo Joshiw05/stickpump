@@ -6,6 +6,11 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.3.11 Beta (2027-01-02)
+
+- Gym-Profil: Die Geräteauswahl ist neu geordnet. Je Hersteller gibt es eine Karte mit seinen Serien, und jedes Gerät zeigt seine Animation.
+- Packung aufteilen: Gewicht und Anzahl der Teile werden je Lebensmittel gespeichert. Beim nächsten Scan kannst du die Menge direkt in Stück eintragen.
+
 ## 6.3.10 Beta (2027-01-02)
 
 - Bankdrücken: Board Press, Guillotine und Pin Press haben eigene Animationen, auch mit gewähltem Griff.

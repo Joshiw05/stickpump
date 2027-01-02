@@ -28,6 +28,7 @@ import de.gymtracker.data.machines.MachineCatalog
 import de.gymtracker.data.nutrition.FoodDatabase
 import de.gymtracker.data.nutrition.FoodRepository
 import de.gymtracker.data.nutrition.MealPhotoStore
+import de.gymtracker.data.nutrition.PackageSplitStore
 import de.gymtracker.data.nutrition.NutritionRepository
 import de.gymtracker.data.repo.ExerciseRepository
 import de.gymtracker.data.repo.GymRepository
@@ -137,6 +138,7 @@ abstract class AppGraph {
     val stats by lazy { StatsRepository(db, profile, settings, assets) }
     val foods by lazy { FoodRepository(foodDb, db.nutritionDao()) }
     val mealPhotoStore by lazy { MealPhotoStore(prefs(MealPhotoStore.PREFS)) }
+    private val packageSplits by lazy { PackageSplitStore(prefs(PackageSplitStore.PREFS)) }
     val nutrition by lazy { NutritionRepository(db.nutritionDao(), db.bodyMetricDao(), db.sessionDao(), profile) }
 
     protected val backupStore by lazy { AutoBackupStore(prefs(AutoBackupStore.PREFS)) }
@@ -224,7 +226,7 @@ abstract class AppGraph {
         initializer { TodayViewModel(nutrition) }
         initializer { CoachViewModel(nutrition) }
         initializer { NutritionSetupViewModel(nutrition) }
-        initializer { FoodAddViewModel(createSavedStateHandle(), foods, nutrition) }
+        initializer { FoodAddViewModel(createSavedStateHandle(), foods, nutrition, packageSplits) }
         initializer { MealPhotoViewModel(createSavedStateHandle(), checkNotNull(platform.mealPhotos), mealPhotoStore, foods, nutrition, assets) }
     }
 }

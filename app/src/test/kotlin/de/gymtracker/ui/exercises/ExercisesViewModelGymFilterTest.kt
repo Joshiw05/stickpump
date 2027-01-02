@@ -88,6 +88,7 @@ class ExercisesViewModelGymFilterTest {
 
         // Zur Wahl stehen nur mitgelieferte Geräte, Griffvarianten gehören zum Gerät.
         assertEquals(setOf(a, b), edit.machines.first { it.isNotEmpty() }.flatMap { it.ids }.toSet())
+        edit.machines.value.forEach { s -> assertTrue(s.maker != null && s.line.isNotEmpty() && s.machines.all { it.model != null && "(" !in it.title }) }
         assertEquals(5, vm.exercises.first { it.size == 5 }.size)
         edit.setMachines(setOf(b), false).join()
         assertEquals(listOf(a), gyms.get(gym)!!.profile.machines)

@@ -9,6 +9,7 @@ import de.gymtracker.data.intOrNull
 import de.gymtracker.data.parseJson
 import de.gymtracker.data.settings.SettingsStore
 import de.gymtracker.data.settings.WeekdayStore
+import de.gymtracker.data.nutrition.PackageSplitStore
 import de.gymtracker.data.stats.ProfileStore
 import de.gymtracker.data.stringOrNull
 import de.gymtracker.data.toPrettyString
@@ -133,6 +134,10 @@ object BackupFormat {
         putJsonObject(WeekdayStore.PREFS) {
             weekdays.keys.filter(WEEKDAY_KEY::matches).forEach { put(it, weekdays.getString(it, null)) }
         }
+        val splits = open(PackageSplitStore.PREFS)
+        putJsonObject(PackageSplitStore.PREFS) {
+            splits.keys.filter(PackageSplitStore.KEY::matches).forEach { put(it, splits.getString(it, null)) }
+        }
     }.toPrettyString()
 
     /** Merkt sich die gelesenen Einträge und lehnt fremde und doppelte ab. */
@@ -182,7 +187,10 @@ object BackupFormat {
             val days = o.filterKeys(WEEKDAY_KEY::matches).mapValues { (it.value as? JsonPrimitive)?.content.orEmpty() }.filterValues { v -> v.split(',').all { it in WEEKDAYS } }
             mapOf(WeekdayStore.PREFS to days)
         }.orEmpty()
-        return Contents(m.stringOrNull("createdAt").orEmpty(), m.stringOrNull("appVersion").orEmpty(), prefs + weekdays)
+        val splits = (p?.get(PackageSplitStore.PREFS) as? JsonObject)?.let { o ->
+            mapOf(PackageSplitStore.PREFS to o.filterKeys(PackageSplitStore.KEY::matches).mapValues { (it.value as? JsonPrimitive)?.content.orEmpty() }.filterValues { PackageSplitStore.decode(it) != null })
+        }.orEmpty()
+        return Contents(m.stringOrNull("createdAt").orEmpty(), m.stringOrNull("appVersion").orEmpty(), prefs + weekdays + splits)
     }
 
     private fun json(text: String, name: String): JsonObject = try {

@@ -41,11 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -59,10 +57,11 @@ import de.gymtracker.data.machines.MachineCatalog
 import de.gymtracker.ui.common.BottomSheet
 import de.gymtracker.ui.common.ExerciseDemo
 import de.gymtracker.ui.common.LocalWeightUnit
+import de.gymtracker.ui.common.MakerBadge
 import de.gymtracker.ui.common.StickFilterChip
+import de.gymtracker.ui.common.makerColor
 import de.gymtracker.ui.common.nestedShape
 import de.gymtracker.ui.nav.NavMotion
-import de.gymtracker.ui.theme.appColors
 import de.gymtracker.ui.training.formatDate
 
 /** Mehr Werte einer Option stehen auf einer eigenen Seite statt als Knöpfe. */
@@ -264,24 +263,6 @@ private fun ChoicePage(title: String, cards: List<ChoiceCard>, accent: Color, on
             }
         }
     }
-}
-
-/** Anfangsbuchstaben auf der Farbe des Herstellers, kein Logo. */
-@Composable
-private fun MakerBadge(maker: String) {
-    val color = makerColor(maker)
-    Box(Modifier.size(32.dp).clip(nestedShape(10.dp)).background(color), contentAlignment = Alignment.Center) {
-        Text(maker.split(" ").joinToString("") { it.take(1) }, style = MaterialTheme.typography.labelLarge, color = if (color.luminance() > 0.4f) Color.Black else Color.White, modifier = Modifier.clearAndSetSemantics { })
-    }
-}
-
-/** Feste Farbe je Hersteller, in jeder Übung dieselbe. */
-@Composable
-private fun makerColor(maker: String): Color = when (maker) {
-    "Gym80" -> Color(0xFF6B4843)
-    "Hammer Strength" -> MaterialTheme.appColors.rirRed
-    "Hoist" -> MaterialTheme.appColors.rirYellow
-    else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
 /** "Langhantel · Ketten · Eng": was gerade gewählt ist, ohne den mittleren Griff als Normalfall. */

@@ -99,6 +99,8 @@ import de.gymtracker.data.nutrition.BarcodeResult
 import de.gymtracker.data.nutrition.FoodItem
 import de.gymtracker.data.nutrition.FoodRepository
 import de.gymtracker.data.nutrition.NutritionRepository
+import de.gymtracker.data.nutrition.PackageSplitStore
+import de.gymtracker.data.nutrition.SavedSplit
 import de.gymtracker.core.nutrition.PackageSplit
 import de.gymtracker.ui.common.StickFilterChip
 import de.gymtracker.ui.common.appViewModel
@@ -129,6 +131,7 @@ class FoodAddViewModel(
     saved: SavedStateHandle,
     private val foods: FoodRepository,
     private val repo: NutritionRepository,
+    private val splits: PackageSplitStore,
 ) : ViewModel() {
     /** "scan" oder "quick": die Seite öffnet direkt im Scanner bzw. in der Direkteingabe. */
     val start: String = saved.get<String>("start").orEmpty()
@@ -194,6 +197,7 @@ class FoodAddViewModel(
     fun createCustom(food: CustomFoodEntity, onResult: (FoodItem?, String?) -> Unit) = viewModelScope.launch {
         try {
             val id = foods.saveCustom(food)
+            if (food.id == 0L) food.barcode?.toLongOrNull()?.let { splits.copyToCustom(it, id) }
             onResult(FoodItem(food.name.trim(), food.brand.orEmpty().trim(), food.per100, food.portionG, customFoodId = id), null)
         } catch (e: IllegalArgumentException) {
             onResult(null, e.message)
@@ -207,6 +211,9 @@ class FoodAddViewModel(
         message.value = tr("$label eingetragen", "$label logged")
         loadRecent()
     }
+
+    fun splitOf(item: FoodItem): SavedSplit? = splits.get(item)
+    fun saveSplit(item: FoodItem, split: SavedSplit?) = splits.set(item, split)
 
     suspend fun lookup(code: String): BarcodeResult = foods.byBarcode(code)
 
@@ -295,14 +302,17 @@ fun FoodAddScreen(onBack: () -> Unit, onLogged: (List<Long>) -> Unit = {}, viewM
     }
     if (choosePhoto && photoPicker != null) PhotoSourceSheet(photoPicker, onDismiss = { choosePhoto = false })
     picked?.let { c ->
+        val split = remember(c) { viewModel.splitOf(c.item) }
         AmountSheet(
-            name = c.item.name, brand = c.item.brand, per100 = c.item.per100, initialG = c.startG,
+            name = c.item.name, brand = c.item.brand, per100 = c.item.per100, initialG = c.lastG ?: split?.pieceG ?: c.startG,
             choices = listOfNotNull("100 g" to 100.0, c.lastG?.let { tr("Zuletzt", "Recent") to it }),
             confirm = tr("Eintragen", "Log"),
             onDismiss = { picked = null },
             onConfirm = { g -> viewModel.add(c.item, g); picked = null; scanning = false },
             details = c.item.details,
             portionG = c.item.portionG,
+            split = split,
+            onSplit = { viewModel.saveSplit(c.item, it) },
             onAdjust = if (scanning) scannedCode?.let { barcode ->
                 {
                     adjusting = CustomFoodEntity(
@@ -596,6 +606,8 @@ internal fun AmountSheet(
     onForget: (() -> Unit)? = null,
     onAdjust: (() -> Unit)? = null,
     onCopy: (() -> Unit)? = null,
+    split: SavedSplit? = null,
+    onSplit: ((SavedSplit?) -> Unit)? = null,
 ) {
     BottomSheet(
         onDismiss, MaterialTheme.colorScheme.surfaceContainerHigh, skipPartiallyExpanded = true,
@@ -604,6 +616,7 @@ internal fun AmountSheet(
         AmountContent(
             name, brand, per100, initialG, choices, confirm, { g -> close { onConfirm(g) } }, closing(onDelete), details, portionG, deleteLabel = deleteLabel,
             onOther = closing(onOther), onForget = closing(onForget), onAdjust = closing(onAdjust), onCopy = closing(onCopy),
+            split = split, onSplit = onSplit,
         )
     }
 }
@@ -634,19 +647,23 @@ fun AmountContent(
     onAdjust: (() -> Unit)? = null,
     /** Nur im Tagebuch: den Eintrag auf einen anderen Tag oder eine andere Mahlzeit kopieren. */
     onCopy: (() -> Unit)? = null,
+    /** Gemerkte Aufteilung der Packung: Das Blatt startet dann in Stück. */
+    split: SavedSplit? = null,
+    /** Meldet jede Änderung der Aufteilung, null zum Löschen. Ohne sie fehlt "Packung aufteilen". */
+    onSplit: ((SavedSplit?) -> Unit)? = null,
 ) {
     fun text(g: Double) = NumberInput.formatWeight(g).localDecimal()
-    // Portionsrechner (nach dem Scan): Packung geteilt durch Anzahl ersetzt die Portion aus der Datenbank.
-    // shortcut: gilt nur für diesen Eintrag, gemerkt wird die Menge in Gramm. Speichern je Lebensmittel, falls gewünscht.
-    var packageInput by rememberSaveable { mutableStateOf("") }
-    var piecesInput by rememberSaveable { mutableStateOf("") }
+    // Portionsrechner: Packung geteilt durch Anzahl ersetzt die Portion aus der Datenbank.
+    var packageInput by rememberSaveable { mutableStateOf(split?.let { text(it.packageG) }.orEmpty()) }
+    var piecesInput by rememberSaveable { mutableStateOf(split?.pieces?.toString().orEmpty()) }
     var splitting by rememberSaveable { mutableStateOf(false) }
     val packageG = NumberInput.parseWeight(packageInput)
     val piece = PackageSplit.pieceGrams(packageG, piecesInput.toIntOrNull())
     val portion = piece ?: portionG?.takeIf { it > 0 }
-    var input by rememberSaveable { mutableStateOf(if (startByPortion && portion != null) text((initialG / portion * 100).roundToInt() / 100.0) else text(initialG)) }
+    val startInPieces = startByPortion || split != null
+    var input by rememberSaveable { mutableStateOf(if (startInPieces && portion != null) text((initialG / portion * 100).roundToInt() / 100.0) else text(initialG)) }
     // Mit Portionsgröße schaltet ein Wechsel zwischen Gramm und Portionen um; das Feld zählt dann in der gewählten Einheit.
-    var byPortion by rememberSaveable { mutableStateOf(startByPortion && portion != null) }
+    var byPortion by rememberSaveable { mutableStateOf(startInPieces && portion != null) }
     val unit = if (byPortion && portion != null) portion else 1.0
     val amount = NumberInput.parseWeight(input)?.times(unit)?.takeIf { it > 0 && it <= MAX_G }
     fun show(g: Double) = text(if (unit == 1.0) g else (g / unit * 100).roundToInt() / 100.0)
@@ -698,14 +715,16 @@ fun AmountContent(
         if (allChoices.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             allChoices.forEach { (label, g) -> StickFilterChip(selected = amount == g, onClick = { input = show(g) }, label = { Text(label) }) }
         }
-        // Nur nach dem Scan (dann gibt es "Nährwerte anpassen").
-        if (onAdjust != null) {
+        if (onSplit != null) {
             // Beim Tippen: sobald beides stimmt, zählt das Feld oben in Stück und beginnt bei 1.
-            fun split(total: String, pieces: String) {
+            fun changeSplit(total: String, pieces: String) {
                 val before = piece
                 packageInput = total
                 piecesInput = pieces
-                val after = PackageSplit.pieceGrams(NumberInput.parseWeight(total), pieces.toIntOrNull())
+                val totalG = NumberInput.parseWeight(total)
+                val count = pieces.toIntOrNull()
+                val after = PackageSplit.pieceGrams(totalG, count)
+                onSplit(if (after != null) SavedSplit(totalG!!, count!!) else null)
                 if (after != null) {
                     if (before == null) input = "1"
                     byPortion = true
@@ -721,13 +740,13 @@ fun AmountContent(
             Reveal(splitting) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
-                        value = packageInput, onValueChange = { split(it, piecesInput) }, singleLine = true,
+                        value = packageInput, onValueChange = { changeSplit(it, piecesInput) }, singleLine = true,
                         label = { Text(tr("Ganze Packung", "Whole package")) }, suffix = { Text("g") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                         modifier = Modifier.weight(1f),
                     )
                     OutlinedTextField(
-                        value = piecesInput, onValueChange = { split(packageInput, it) }, singleLine = true,
+                        value = piecesInput, onValueChange = { changeSplit(packageInput, it) }, singleLine = true,
                         label = { Text(tr("Anzahl Teile", "Pieces")) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                         modifier = Modifier.weight(1f),

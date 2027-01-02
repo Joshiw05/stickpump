@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import de.gymtracker.core.nutrition.Nutrients
+import de.gymtracker.data.nutrition.SavedSplit
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,12 +37,23 @@ class PackageSplitUiTest {
     @Test
     fun splitsPackageIntoPieces() {
         var logged = 0.0
-        rule.setContent { AmountContent("Riegel", "", Nutrients(400.0, 20.0, 40.0, 15.0), 100.0, emptyList(), "Eintragen", { logged = it }, onAdjust = {}) }
+        var saved: SavedSplit? = null
+        rule.setContent { AmountContent("Riegel", "", Nutrients(400.0, 20.0, 40.0, 15.0), 100.0, emptyList(), "Eintragen", { logged = it }, onSplit = { saved = it }) }
         rule.onNodeWithText("Packung aufteilen").performScrollTo().performClick()
         rule.onNodeWithText("Ganze Packung").performScrollTo().performTextInput("200")
         rule.onNodeWithText("Anzahl Teile").performScrollTo().performTextInput("4")
         rule.onNodeWithText("Stück (je 50 g)").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Eintragen").performScrollTo().performClick()
         rule.runOnIdle { assert(logged == 50.0) { "eingetragen: $logged" } }
+        rule.runOnIdle { assert(saved == SavedSplit(200.0, 4)) { "gemerkt: $saved" } }
+    }
+
+    @Test
+    fun savedSplitStartsInPieces() {
+        var logged = 0.0
+        rule.setContent { AmountContent("Käse", "", Nutrients(400.0, 20.0, 0.0, 30.0), 75.0, emptyList(), "Eintragen", { logged = it }, split = SavedSplit(750.0, 20), onSplit = {}) }
+        rule.onNodeWithText("Stück (je 37,5 g)").assertIsDisplayed()
+        rule.onNodeWithText("Eintragen").performScrollTo().performClick()
+        rule.runOnIdle { assert(logged == 75.0) { "eingetragen: $logged" } }
     }
 }

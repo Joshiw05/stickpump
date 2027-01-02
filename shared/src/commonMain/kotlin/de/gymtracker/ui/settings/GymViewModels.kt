@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.gymtracker.core.catalog.VariantId
 import de.gymtracker.core.i18n.tr
+import de.gymtracker.core.machines.MotionSpec
 import de.gymtracker.core.model.Equipment
 import de.gymtracker.core.model.ExerciseCategory
 import de.gymtracker.data.db.entity.ExerciseWithMuscles
@@ -37,11 +38,17 @@ class GymsViewModel(
 }
 
 /** Ein Gerät in der Auswahl; mehrere [ids], wenn es je Griff eine eigene Übung gibt. */
-data class GymMachine(val name: String, val ids: Set<String>) {
+data class GymMachine(val name: String, val ids: Set<String>, val motion: MotionSpec) {
+    /** "Gym80 · Beinbeuger liegend (3002)" zerlegt in Gerät und Modell; ohne Hersteller gibt es kein Modell. */
+    val title: String get() = if (" · " in name) name.substringAfter(" · ").substringBeforeLast(" (") else name
+    val model: String? get() = if (" · " in name) name.substringAfterLast(" (", "").removeSuffix(")").ifEmpty { null } else null
+
     fun isIn(chosen: Set<String>) = ids.any { it in chosen }
 }
 
-data class MachineSection(val title: String, val machines: List<GymMachine>) {
+/** Eine Serie eines Herstellers, oder ohne [maker] die übrigen Geräte und Cardio. */
+data class MachineSection(val title: String, val maker: String?, val machines: List<GymMachine>) {
+    val line: String get() = maker?.let { title.removePrefix(it).trim() } ?: title
     val ids: Set<String> = machines.flatMap { it.ids }.toSet()
 }
 
@@ -76,9 +83,9 @@ class GymEditViewModel(
             }
         }.entries.sortedWith(compareBy({ it.key.first }, { it.key.second })).map { (key, items) ->
             MachineSection(
-                key.second,
+                key.second, items.firstNotNullOfOrNull { devices[it.exercise.externalId]?.brand },
                 items.groupBy { catalog.placeOf(it).brand ?: it.exercise.name }
-                    .map { (name, same) -> GymMachine(name, same.mapNotNull { it.exercise.externalId }.toSet()) }.sortedBy { it.name.lowercase() },
+                    .map { (name, same) -> GymMachine(name, same.mapNotNull { it.exercise.externalId }.toSet(), same.first().let { catalog.motionFor(it.exercise, it.primary) }) }.sortedBy { it.name.lowercase() },
             )
         }
     }
