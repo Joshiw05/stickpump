@@ -10,6 +10,7 @@ import de.gymtracker.data.db.entity.ExerciseEntity
 import de.gymtracker.data.db.entity.LoggedSetEntity
 import de.gymtracker.data.db.entity.SessionExerciseEntity
 import de.gymtracker.data.db.entity.SessionFull
+import de.gymtracker.data.repo.DeletedEntry
 import de.gymtracker.data.repo.WorkoutRepository
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -60,17 +61,32 @@ class SessionEditViewModel(
     fun addSet(se: SessionExerciseEntity) = withSession { s -> repo.addEditableSet(se.id, s.startedAt) }
 
     fun deleteSet(set: LoggedSetEntity) {
-        viewModelScope.launch { repo.deleteSet(set) }
+        viewModelScope.launch { offerUndo(repo.deleteSet(set)) }
     }
 
     fun deleteExercise(se: SessionExerciseEntity) {
-        viewModelScope.launch { repo.deleteSessionExercise(se) }
+        viewModelScope.launch { offerUndo(repo.deleteSessionExercise(se)) }
+    }
+
+    /** Das zuletzt Gelöschte, solange die UI "Rückgängig" anbietet. */
+    val deleted = MutableStateFlow<DeletedEntry?>(null)
+
+    private fun offerUndo(entry: DeletedEntry) {
+        lastTransfer.value = null
+        deleted.value = entry
+    }
+
+    fun undoDelete() {
+        val d = deleted.value ?: return
+        deleted.value = null
+        viewModelScope.launch { repo.undoDelete(d) }
     }
 
     /** Verschiebt die Sätze einer falsch gewählten Übung auf [exerciseId]. */
     fun transferSets(se: SessionExerciseEntity, exerciseId: Long) {
         viewModelScope.launch {
             val result = repo.transferSets(se.id, exerciseId)
+            if (result != null) deleted.value = null
             lastTransfer.value = result
             if (result == null && repo.exercise(exerciseId)?.isCardio == true) error.value = tr("Sätze lassen sich nicht auf Cardio übertragen.", "Sets cannot be moved to cardio.")
         }
@@ -106,7 +122,7 @@ class SessionEditViewModel(
     }
 
     fun deleteCardio(log: CardioLogEntity) {
-        viewModelScope.launch { repo.deleteCardio(log) }
+        viewModelScope.launch { offerUndo(repo.deleteCardio(log)) }
     }
 
     /** Räumt auf (leere Sätze/Übungen entfallen) und meldet, ob das Training erhalten blieb. */

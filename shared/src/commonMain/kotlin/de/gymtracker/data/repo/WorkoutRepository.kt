@@ -34,6 +34,43 @@ import kotlinx.coroutines.flow.map
 /** Ergebnis von [WorkoutRepository.finish]. */
 enum class FinishResult { SAVED, DISCARDED_EMPTY }
 
+/** Gelöschtes aus einem Training, solange die UI "Rückgängig" anbietet, siehe [WorkoutRepository.undoDelete]. */
+class DeletedEntry(
+    val exercise: SessionExerciseEntity? = null,
+    /** Beim Löschen eines Satzes auch seine Drop-Sätze. */
+    val sets: List<LoggedSetEntity> = emptyList(),
+    val cardio: CardioLogEntity? = null,
+) {
+    val message: String get() = when {
+        exercise != null -> tr("Übung entfernt", "Exercise removed")
+        cardio != null -> tr("Cardio gelöscht", "Cardio deleted")
+        else -> tr("Satz gelöscht", "Set deleted")
+    }
+}
+
+/** Der Platzhalter einer Cardioübung entfällt beim Beenden, seine Notiz zieht an die eingetragene Einheit um. */
+private suspend fun SessionDao.keepCardioNotes(sessionId: Long) {
+    val full = getFull(sessionId) ?: return
+    for (ex in full.exercises.filter { it.sessionExercise.notes.isNotBlank() }) {
+        val log = full.cardio.firstOrNull { it.exerciseId == ex.exercise.id && it.notes.isBlank() } ?: continue
+        updateCardio(log.copy(notes = ex.sessionExercise.notes))
+    }
+}
+
+/** Beendet die Session ohne offene Sätze und leere Übungen. Bleibt nichts übrig, wird sie gelöscht. */
+internal suspend fun SessionDao.closeSession(sessionId: Long, end: Instant): FinishResult {
+    detachCompletedDrops(sessionId)
+    deleteUncompletedSets(sessionId)
+    keepCardioNotes(sessionId)
+    deleteEmptyExercises(sessionId)
+    if (exerciseCount(sessionId) == 0 && cardioCount(sessionId) == 0) {
+        deleteSessionById(sessionId)
+        return FinishResult.DISCARDED_EMPTY
+    }
+    finish(sessionId, end)
+    return FinishResult.SAVED
+}
+
 class WorkoutRepository(
     private val db: GymDatabase,
     private val dao: SessionDao,
@@ -64,7 +101,14 @@ class WorkoutRepository(
         }
 
     /** Eine Übung eines Plantags mit fertig berechneten Sätzen, noch ohne Session (IDs sind 0). */
-    data class PreparedExercise(val exercise: ExerciseEntity, val entry: SessionExerciseEntity, val sets: List<LoggedSetEntity>)
+    data class PreparedExercise(val exercise: ExerciseEntity, val entry: SessionExerciseEntity, val sets: List<LoggedSetEntity>, val progress: PlannedProgress? = null)
+
+    /** Beim Start berechnete Vorschläge (Session, Session-Übung -> Vorschlag), siehe [takeProgress]. */
+    private var startProgress: Pair<Long, Map<Long, PlannedProgress>>? = null
+
+    /** Die beim Start schon berechneten Vorschläge, einmalig: Der Trainings-Bildschirm rechnet sie sonst sofort noch einmal aus. */
+    fun takeProgress(sessionId: Long): Map<Long, PlannedProgress> =
+        startProgress?.takeIf { it.first == sessionId }?.second.orEmpty().also { startProgress = null }
 
     /**
      * Übungen und Sätze eines Plantags, wie sie beim Start entstehen: Sätze aus dem Plan, Gewicht und
@@ -73,7 +117,8 @@ class WorkoutRepository(
      */
     private suspend fun prepare(day: ProgramDayWithExercises, gymId: Long?): List<PreparedExercise> =
         day.exercises.sortedBy { it.plannedExercise.position }.map { pe ->
-            val suggestion = progression.suggest(pe.plannedExercise.id, gymId)
+            val progress = progression.progress(pe.plannedExercise.id, gymId)
+            val suggestion = progress?.base
             val planned = pe.sets.sortedBy { it.position }
             fun fixed(type: SetType) = planned.filter { it.setType == type }.map { p ->
                 LoggedSetEntity(
@@ -105,6 +150,7 @@ class WorkoutRepository(
                     notes = pe.plannedExercise.notes,
                 ),
                 (fixed(SetType.WARMUP) + working + fixed(SetType.DROP)).mapIndexed { i, s -> s.copy(position = i) },
+                progress,
             )
         }
 
@@ -128,14 +174,17 @@ class WorkoutRepository(
                 gymProfileId = gymId,
             ),
         )
+        val progress = mutableMapOf<Long, PlannedProgress>()
         for (p in prepare(day, gymId)) {
             val seId = dao.insertSessionExercise(p.entry.copy(sessionId = sessionId))
+            p.progress?.let { progress[seId] = it }
             var root: Long? = null
             p.sets.forEach {
                 val id = dao.insertSet(it.copy(sessionExerciseId = seId, parentSetId = root.takeIf { _ -> it.setType == SetType.DROP }))
                 if (it.setType == SetType.WORKING) root = id
             }
         }
+        startProgress = sessionId to progress
         sessionId
     }
 
@@ -194,8 +243,34 @@ class WorkoutRepository(
         }
     }
 
-    suspend fun deleteSet(set: LoggedSetEntity) = dao.deleteSet(set)
-    suspend fun deleteSessionExercise(se: SessionExerciseEntity) = dao.deleteSessionExercise(se)
+    suspend fun setsOf(sessionExerciseId: Long): List<LoggedSetEntity> = dao.setsOf(sessionExerciseId)
+
+    /** Löscht einen Satz samt seiner Drop-Sätze. */
+    suspend fun deleteSet(set: LoggedSetEntity): DeletedEntry = db.withTransaction {
+        val gone = dao.setsOf(set.sessionExerciseId).filter { it.id == set.id || it.parentSetId == set.id }
+        dao.deleteSet(set)
+        DeletedEntry(sets = gone)
+    }
+
+    suspend fun deleteSessionExercise(se: SessionExerciseEntity): DeletedEntry = db.withTransaction {
+        val gone = DeletedEntry(exercise = dao.getSessionExercise(se.id), sets = dao.setsOf(se.id))
+        dao.deleteSessionExercise(se)
+        gone
+    }
+
+    /** Legt Gelöschtes mit den alten IDs wieder an. Ist das Training oder die Übung inzwischen weg, passiert nichts. */
+    suspend fun undoDelete(d: DeletedEntry) = db.withTransaction {
+        d.exercise?.let { if (dao.getSession(it.sessionId) != null) dao.insertSessionExercise(it) }
+        d.cardio?.let { c -> if (c.sessionId?.let { dao.getSession(it) } != null) dao.insertCardio(c) }
+        val seId = d.sets.firstOrNull()?.sessionExerciseId ?: return@withTransaction
+        if (dao.getSessionExercise(seId) == null) return@withTransaction
+        val known = dao.setsOf(seId).map { it.id }.toMutableSet()
+        // Ausgangssätze vor ihren Drop-Sätzen (Fremdschlüssel auf den Elternsatz).
+        d.sets.sortedBy { it.parentSetId != null }.forEach { s ->
+            known += dao.insertSet(s.copy(parentSetId = s.parentSetId?.takeIf { it in known }))
+        }
+    }
+
     suspend fun updateSessionExercise(se: SessionExerciseEntity) = dao.updateSessionExercise(se)
     /** Nur die Spindnummer schreiben: eine ältere Kopie der Session könnte sonst ein Training wieder öffnen. */
     suspend fun setLocker(sessionId: Long, number: String?) = dao.setLocker(sessionId, number?.trim()?.ifBlank { null })
@@ -206,30 +281,14 @@ class WorkoutRepository(
      * Bleibt nichts übrig, wird die Session verworfen.
      */
     suspend fun finish(sessionId: Long, now: Instant): FinishResult = db.withTransaction {
-        dao.detachCompletedDrops(sessionId)
-        dao.deleteUncompletedSets(sessionId)
-        keepCardioNotes(sessionId)
-        dao.deleteEmptyExercises(sessionId)
-        if (dao.exerciseCount(sessionId) == 0 && dao.cardioCount(sessionId) == 0) {
-            dao.deleteSessionById(sessionId)
-            FinishResult.DISCARDED_EMPTY
-        } else {
-            dao.finish(sessionId, now)
-            FinishResult.SAVED
-        }
+        dao.closeSession(sessionId, now)
     }
 
-    /** Der Platzhalter einer Cardioübung entfällt beim Beenden, seine Notiz zieht an die eingetragene Einheit um. */
-    private suspend fun keepCardioNotes(sessionId: Long) {
+    /** Verwirft ein laufendes Training: mit abgehakten Sätzen oder Cardio in den Papierkorb, sonst endgültig. */
+    suspend fun discard(sessionId: Long) {
         val full = dao.getFull(sessionId) ?: return
-        for (ex in full.exercises.filter { it.sessionExercise.notes.isNotBlank() }) {
-            val log = full.cardio.firstOrNull { it.exerciseId == ex.exercise.id && it.notes.isBlank() } ?: continue
-            dao.updateCardio(log.copy(notes = ex.sessionExercise.notes))
-        }
+        if (full.cardio.isNotEmpty() || full.exercises.any { e -> e.sets.any { it.isCompleted } }) db.trashSession(sessionId) else dao.deleteSessionById(sessionId)
     }
-
-    /** Verwirft ein laufendes Training endgültig. */
-    suspend fun discard(sessionId: Long) = dao.deleteSessionById(sessionId)
 
     /** Löscht ein Training aus der Historie in den Papierkorb. */
     suspend fun trash(sessionId: Long) = db.trashSession(sessionId)
@@ -356,7 +415,7 @@ class WorkoutRepository(
     suspend fun tidyEdited(sessionId: Long): Boolean = db.withTransaction {
         dao.detachCompletedDrops(sessionId)
         dao.deleteUncompletedSets(sessionId)
-        keepCardioNotes(sessionId)
+        dao.keepCardioNotes(sessionId)
         dao.deleteEmptyExercises(sessionId)
         if (dao.exerciseCount(sessionId) == 0 && dao.cardioCount(sessionId) == 0) {
             dao.deleteSessionById(sessionId)
@@ -589,7 +648,10 @@ class WorkoutRepository(
     /** Zieldauer aus dem Plan in Minuten, null ohne Vorgabe. */
     suspend fun cardioTarget(plannedExerciseId: Long): Int? = programDao.getPlannedExercise(plannedExerciseId)?.cardioMinutes
 
-    suspend fun deleteCardio(log: CardioLogEntity) = dao.deleteCardio(log)
+    suspend fun deleteCardio(log: CardioLogEntity): DeletedEntry {
+        dao.deleteCardio(log)
+        return DeletedEntry(cardio = log)
+    }
 
     /** Sätze der letzten abgeschlossenen Session für diese Übung (Arbeitssätze, in Reihenfolge). */
     suspend fun lastPerformance(exerciseId: Long): List<SetHistoryRow> {

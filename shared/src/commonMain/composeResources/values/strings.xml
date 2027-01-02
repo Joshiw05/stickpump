@@ -43,7 +43,6 @@
     <string name="training_history_empty">Noch keine Trainings. Starte dein erstes Training.</string>
     <string name="workout_finish">Beenden</string>
     <string name="workout_finish_title">Training beenden?</string>
-    <string name="workout_finish_text">Nicht abgehakte Sätze werden verworfen. Ohne abgehakte Sätze wird das Training nicht gespeichert.</string>
     <string name="workout_discard">Verwerfen</string>
     <string name="workout_add_exercise">Übung hinzufügen</string>
     <string name="workout_add_set">Satz hinzufügen</string>

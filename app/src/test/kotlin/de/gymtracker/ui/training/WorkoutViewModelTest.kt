@@ -341,4 +341,37 @@ class WorkoutViewModelTest {
         assertEquals("7", saved.lockerNumber)
         assertNotNull(saved.endedAt)
     }
+
+    /** Die Eingabefelder starten mit der Revision neu: Dann muss die Session schon die Werte der neuen Übung zeigen. */
+    @Test
+    fun fieldsRestartOnlyWithTheSetsOfTheSwappedExercise() = runTest {
+        val a = db.exerciseDao().insert(ExerciseEntity(name = "A", equipment = Equipment.BARBELL))
+        val b = db.exerciseDao().insert(ExerciseEntity(name = "B", equipment = Equipment.BARBELL))
+        val s = repo.startSession("T", Clock.System.now())
+        val se = repo.addExercise(s, a)
+        db.sessionDao().setsOf(se).forEach { repo.updateSet(it.copy(weightKg = 87.5, reps = 8)) }
+        vm.session.first { it?.exercises?.single()?.sets?.single()?.weightKg == 87.5 }
+        val shown = kotlinx.coroutines.CompletableDeferred<Double?>()
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch {
+            vm.revisions.first { se in it }
+            shown.complete(vm.session.value?.exercises?.single()?.sets?.single()?.weightKg)
+        }
+        vm.swap(se, b)
+        assertEquals(0.0, shown.await())
+        collector.cancel()
+    }
+
+    @Test
+    fun removedExerciseComesBackWithUndo() = runTest {
+        val a = db.exerciseDao().insert(ExerciseEntity(name = "A", equipment = Equipment.BARBELL))
+        val s = repo.startSession("T", Clock.System.now())
+        val se = repo.addExercise(s, a)
+        val before = repo.getFull(s)
+        vm.deleteExercise(before!!.exercises.single().sessionExercise)
+        vm.deleted.first { it != null }
+        assertEquals(0, repo.getFull(s)!!.exercises.size)
+        vm.undoDelete()
+        vm.selectedId.first { it == se }
+        assertEquals(before, repo.getFull(s))
+    }
 }

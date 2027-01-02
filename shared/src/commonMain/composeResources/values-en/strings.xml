@@ -43,7 +43,6 @@
     <string name="training_history_empty">No workouts yet. Start your first workout.</string>
     <string name="workout_finish">Finish</string>
     <string name="workout_finish_title">Finish workout?</string>
-    <string name="workout_finish_text">Sets that are not checked off are discarded. A workout without checked sets is not saved.</string>
     <string name="workout_discard">Discard</string>
     <string name="workout_add_exercise">Add exercise</string>
     <string name="workout_add_set">Add set</string>

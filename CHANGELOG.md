@@ -6,6 +6,14 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.3.6 Beta (2027-01-02)
+
+- Übung tauschen: Gewicht und Wiederholungen zeigen sofort die Werte der neuen Übung. Bisher standen dort noch die der alten.
+- Gelöschte Übungen, Sätze und Cardio-Einträge lassen sich 5 Sekunden lang mit „Rückgängig“ zurückholen, im Training und beim Bearbeiten.
+- „Verwerfen“ legt ein Training mit abgehakten Sätzen für 7 Tage in den Papierkorb. Beim Beenden siehst du, wie viele Sätze noch offen sind.
+- Das Training startet schneller: „Letztes Mal“ und Smart Progression erscheinen zusammen mit den Sätzen, die Tabelle rutscht nicht mehr nach unten.
+- Dashboard: „Training starten“ bleibt beim Laden an seinem Platz und startet immer das angezeigte Training.
+
 ## 6.3.5 Beta (2027-01-02)
 
 - Neues Auswahlblatt für Übungen: Hanteln und Stationen sind Knöpfe, darunter steht je Option eine Zeile mit dem gewählten Wert. Antippen klappt sie auf. Besondere Ausführungen wie „Ketten“ oder „Sitzend“ findest du bei „Variante“.

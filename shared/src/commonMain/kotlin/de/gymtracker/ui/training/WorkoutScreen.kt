@@ -135,6 +135,8 @@ fun WorkoutScreen(
     val revisions by viewModel.revisions.collectAsState()
     val cardioTargets by viewModel.cardioTargets.collectAsState()
     val records by viewModel.records.collectAsState()
+    val ready by viewModel.ready.collectAsState()
+    val deleted by viewModel.deleted.collectAsState()
     var showFinish by remember { mutableStateOf(false) }
     var finishing by remember { mutableStateOf(false) }
     var summary by remember { mutableStateOf<WorkoutSummary?>(null) }
@@ -217,7 +219,19 @@ fun WorkoutScreen(
                 },
             )
         },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                SnackbarHost(snackbar)
+                deleted?.let {
+                    de.gymtracker.ui.common.UndoToast(
+                        it.message, stringResource(Res.string.session_transfer_undo),
+                        onUndo = viewModel::undoDelete,
+                        onTimeout = { viewModel.deleted.value = null },
+                        key = it,
+                    )
+                }
+            }
+        },
         bottomBar = {
             Column {
                 supersetHint?.let { hint ->
@@ -283,7 +297,7 @@ fun WorkoutScreen(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (current != null) {
+                if (current != null && current.sessionExercise.id in ready) {
                     item(key = "exercise-${current.sessionExercise.id}") {
                         ExerciseCard(
                             ex = current,
@@ -306,7 +320,7 @@ fun WorkoutScreen(
                         )
                     }
                     if (lastOrder.isNotEmpty()) item(key = "last-order") { LastOrderCard(lastOrder, current.exercise.name) }
-                } else {
+                } else if (full != null && current == null) {
                     item {
                         Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(stringResource(Res.string.workout_empty_day), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -344,10 +358,13 @@ fun WorkoutScreen(
     }
 
     if (showFinish) {
+        val sets = full?.exercises.orEmpty().flatMap { it.sets }
+        val open = sets.count { !it.isCompleted }
+        val anyDone = open < sets.size || full?.cardio.orEmpty().isNotEmpty()
         AlertDialog(
             onDismissRequest = { showFinish = false },
             title = { Text(stringResource(Res.string.workout_finish_title)) },
-            text = { Text(stringResource(Res.string.workout_finish_text)) },
+            text = { Text(finishText(open, anyDone)) },
             confirmButton = {
                 TextButton(onClick = {
                     showFinish = false
@@ -368,6 +385,17 @@ fun WorkoutScreen(
             },
         )
     }
+}
+
+/** Was beim Beenden passiert: offene Sätze entfallen, Verworfenes liegt im Papierkorb. */
+fun finishText(open: Int, anyDone: Boolean): String {
+    if (!anyDone) return tr("Noch kein Satz ist abgehakt. Das Training wird nicht gespeichert.", "No set is checked off yet. The workout will not be saved.")
+    val sets = when (open) {
+        0 -> tr("Alle Sätze sind abgehakt.", "All sets are checked off.")
+        1 -> tr("1 Satz ist noch offen und wird nicht gespeichert.", "1 set is still open and will not be saved.")
+        else -> tr("$open Sätze sind noch offen und werden nicht gespeichert.", "$open sets are still open and will not be saved.")
+    }
+    return sets + " " + tr("„Verwerfen“ legt das ganze Training für 7 Tage in den Papierkorb.", "“Discard” moves the whole workout to the trash for 7 days.")
 }
 
 /** RIR im Training anzeigen (Einstellung, Standard aus). */

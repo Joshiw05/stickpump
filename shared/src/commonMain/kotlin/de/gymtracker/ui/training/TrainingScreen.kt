@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -82,12 +83,12 @@ fun TrainingScreen(
     val backupReminder = LocalAppGraph.current.backupReminder
     val running by viewModel.running.collectAsState()
     val history by viewModel.history.collectAsState()
-    val nextDay by viewModel.nextDay.collectAsState()
+    val startInfo by viewModel.startInfo.collectAsState()
+    val starting by viewModel.starting.collectAsState()
     var chooseDay by remember { mutableStateOf(false) }
     var chooseGym by remember { mutableStateOf(false) }
     var showBackfill by remember { mutableStateOf(false) }
     val gyms by viewModel.gymList.collectAsState()
-    val activeGym = gyms.firstOrNull { it.profile.isDefault }
 
     val zone = remember { TimeZone.currentSystemDefault() }
     val today = today(zone)
@@ -141,12 +142,14 @@ fun TrainingScreen(
                         }
                     }
                 }
-            } else {
-                StartCard(
-                    next = nextDay,
+            } else startInfo.let { info ->
+                // Platz freihalten, bis der Plan geladen ist: Sonst rutscht der Startknopf unter dem Finger weg.
+                if (info == null) AppCard(Modifier.fillMaxWidth()) { androidx.compose.foundation.layout.Spacer(Modifier.height(168.dp)) } else StartCard(
+                    next = info.next,
+                    starting = starting,
                     history = history,
                     zone = zone,
-                    gymName = activeGym?.profile?.name,
+                    gymName = info.gymName,
                     onChooseGym = { chooseGym = true }.takeIf { gyms.size > 1 },
                     onStartDay = { viewModel.startDay(it) { onOpenWorkout() } },
                     onChooseDay = { chooseDay = true },
@@ -218,7 +221,7 @@ fun TrainingScreen(
             dismissButton = { TextButton(onClick = { chooseGym = false }) { Text(tr("Abbrechen", "Cancel")) } },
         )
     }
-    val next = nextDay
+    val next = startInfo?.next
     if (chooseDay && next != null) {
         AlertDialog(
             onDismissRequest = { chooseDay = false },
@@ -242,6 +245,7 @@ fun TrainingScreen(
 @Composable
 private fun StartCard(
     next: NextDay?,
+    starting: Boolean,
     history: List<HistoryItem>,
     zone: TimeZone,
     gymName: String?,
@@ -297,8 +301,8 @@ private fun StartCard(
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = muted, modifier = gymModifier,
             )
-            Button(onClick = { onStartDay(next.dayId) }, enabled = next.exerciseCount > 0, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                Text(tr("Training starten", "Start workout"))
+            Button(onClick = { onStartDay(next.dayId) }, enabled = next.exerciseCount > 0 && !starting, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                Text(if (starting) tr("Wird gestartet …", "Starting …") else tr("Training starten", "Start workout"))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 if (next.weekDays.size > 1) TextButton(onClick = onChooseDay) { Text(tr("Anderes Training", "Other workout")) }

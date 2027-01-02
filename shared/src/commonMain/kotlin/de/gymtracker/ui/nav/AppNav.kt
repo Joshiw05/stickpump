@@ -121,7 +121,8 @@ fun AppNav() {
     // starten (der nächste ist markiert) oder ein freies Training.
     val training: TrainingViewModel = appViewModel()
     val running by training.running.collectAsState()
-    val nextDay by training.nextDay.collectAsState()
+    val startInfo by training.startInfo.collectAsState()
+    val nextDay = startInfo?.next
     val workouts by training.workoutCount.collectAsState()
     val backupLevel = rememberBackupNagLevel(LocalAppGraph.current.backupReminder, workouts)
     val inWorkout = currentDestination?.route == "today/workout"

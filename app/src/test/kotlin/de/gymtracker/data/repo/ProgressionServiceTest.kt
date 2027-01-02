@@ -131,4 +131,16 @@ class ProgressionServiceTest {
         assertEquals(70.0, workouts.getFull(s)!!.exercises.single().sets.single().weightKg)
         assertNull(service.suggest(9_999, null))
     }
+
+    @Test
+    fun startHandsOverItsSuggestionsOnce() = runTest {
+        gyms.ensureDefault()
+        val (_, day, pe) = plan(Equipment.BARBELL, SetScheme(3, 8, 10, 2, 120, ProgressionRule.DOUBLE_PROGRESSION))
+        train(day, 60.0, 10)
+        val s = workouts.startFromDay(day, tick())
+        val se = workouts.getFull(s)!!.exercises.single().sessionExercise
+        val handed = workouts.takeProgress(s)
+        assertEquals(service.suggest(pe, null), handed.getValue(se.id).base)
+        assertEquals(emptyMap(), workouts.takeProgress(s))
+    }
 }

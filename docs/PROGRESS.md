@@ -1375,3 +1375,10 @@ Offen:
 - `ExercisesViewModel.optionRows` bildet eine Zeile je Hantel oder Station (`ExerciseTypes.implementOf`), der Rest der Ausführung ist die „Variante“ (`OptionRow.kind`). Ohne Hantel steht sie bei der allgemeinen Ausführung, außer sie hat eigene Geräte. Armangaben stehen in `ExercisePlace.option` immer am Ende.
 - Zusammengeführt: Zum Hals und Guillotine, Schlingen und Schlingentrainer beim umgekehrten Rudern, Langstange und lange Stange beim Rudern. Benutzte Übungen bleiben als eigene Zeile erreichbar.
 - Auswahlblatt nach Vorschlag A mit Verlauf (abgenommen): `ExerciseTypeSheet.kt`. Jede Option hat immer einen Wert; „Mittel“ und keine Griffweite sind dieselbe Übung (`ExerciseOption.memberFor`), ebenso der Obergriff bei `ExerciseTypes.normalHold`. `recentPicks` liefert die letzten drei trainierten Ausführungen.
+
+## 6.3.6 (2027-01-02)
+- `WorkoutViewModel.bump` wartet, bis `session` die geänderten Sätze zeigt. Vorher starteten die Eingabefelder nach einem Tausch mit den alten Werten neu.
+- `startFromDay` merkt sich die berechneten Vorschläge, der Trainings-Bildschirm holt sie einmalig mit `takeProgress`. Die Übungskarte erscheint erst, wenn „Letztes Mal“ und Vorschlag geladen sind (`ready`).
+- `DeletedEntry` und `undoDelete` holen Gelöschtes mit den alten IDs zurück. Verworfene Trainings liegen im Papierkorb; wiederhergestellt laufen sie weiter, wenn sie jünger als 24 Stunden sind und kein anderes läuft, sonst kommen sie als beendet zurück.
+- `StartInfo` ist null, solange Plan und Gym laden. Die Startkarte hält so lange ihren Platz frei.
+- Offen aus der Durchsicht: Punkte 6 bis 17 (Felder markieren, Dezimalkomma, Spindnummer, Suchfelder, Auswahl im Training, Tauschen-Dialog, Pausen-Timer, Bibliothek, Technik).

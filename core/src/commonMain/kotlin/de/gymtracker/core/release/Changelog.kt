@@ -30,6 +30,13 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.3.6", listOf(
+            tr("Übung tauschen: Gewicht und Wiederholungen zeigen sofort die Werte der neuen Übung. Bisher standen dort noch die der alten.", "Swapping an exercise: weight and reps show the values of the new exercise right away. Before, the old ones were still shown."),
+            tr("Gelöschte Übungen, Sätze und Cardio-Einträge lassen sich 5 Sekunden lang mit „Rückgängig“ zurückholen, im Training und beim Bearbeiten.", "Deleted exercises, sets and cardio entries can be brought back with “Undo” for 5 seconds, during a workout and when editing."),
+            tr("„Verwerfen“ legt ein Training mit abgehakten Sätzen für 7 Tage in den Papierkorb. Beim Beenden siehst du, wie viele Sätze noch offen sind.", "“Discard” moves a workout with checked sets to the trash for 7 days. When finishing you see how many sets are still open."),
+            tr("Das Training startet schneller: „Letztes Mal“ und Smart Progression erscheinen zusammen mit den Sätzen, die Tabelle rutscht nicht mehr nach unten.", "Workouts start faster: “Last time” and Smart Progression appear together with the sets, and the table no longer moves down."),
+            tr("Dashboard: „Training starten“ bleibt beim Laden an seinem Platz und startet immer das angezeigte Training.", "Dashboard: “Start workout” stays in place while loading and always starts the workout shown."),
+        )),
         ReleaseNote("6.3.5", listOf(
             tr("Neues Auswahlblatt für Übungen: Hanteln und Stationen sind Knöpfe, darunter steht je Option eine Zeile mit dem gewählten Wert. Antippen klappt sie auf. Besondere Ausführungen wie „Ketten“ oder „Sitzend“ findest du bei „Variante“.", "New picker for exercises: weights and stations are buttons, with one line per option below showing the chosen value. Tap a line to expand it. Special versions such as “Chains” or “Seated” are found under “Type”."),
             tr("„Zuletzt benutzt“ zeigt oben im Auswahlblatt deine letzten drei Ausführungen mit Datum und Gewicht.", "“Recently used” at the top of the picker shows your last three variations with date and weight."),
