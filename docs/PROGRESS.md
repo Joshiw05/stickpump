@@ -1388,3 +1388,8 @@ Offen:
 - Einstellung `askLocker` (in der Sicherung enthalten) und `lockerAskedSessionId`: eine Frage je Training.
 - `ExercisesViewModel.recentExercises` liefert für die Auswahl die zuletzt trainierten Übungen ohne die des laufenden Trainings. Aus der Auswahl angelegte Übungen gehen direkt ins Training oder in den Plan.
 - Offen aus der Durchsicht: Tauschen-Dialog im neuen Stil, größerer Pausen-Timer, Bibliothek außerhalb der Einstellungen, schnellerer Erststart der Web-App, verzögertes Speichern beim Tippen, sparsamere Abfragen für Dashboard und Verlauf.
+
+## 6.3.8 (2027-01-02)
+- Auswahlblatt nach Vorschlag A: feste Kopfzeile mit Animation und Auswahl, Optionen offen als Knöpfe. Mehr als sechs Werte und Gerätemodelle liegen auf einer eigenen Seite im Blatt (`ChoicePage`).
+- Je Hersteller eine Karte mit fester Farbe und Anfangsbuchstaben (`makerColor`), bewusst kein Logo. Neue Hersteller brauchen dort eine Farbe, sonst sind sie grau.
+- `ExerciseTypes.normalVariant` benennt die normale Variante, wo "Normal" nichts sagt (Bauchmaschine: "Sitzend").

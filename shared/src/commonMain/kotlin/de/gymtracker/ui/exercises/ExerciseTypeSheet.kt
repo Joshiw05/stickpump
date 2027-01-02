@@ -1,5 +1,6 @@
 package de.gymtracker.ui.exercises
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -21,6 +21,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.BottomSheetDefaults
@@ -31,20 +33,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.gymtracker.core.catalog.ExerciseTypes
 import de.gymtracker.core.catalog.Grip
@@ -55,20 +59,29 @@ import de.gymtracker.ui.common.AssistChip
 import de.gymtracker.ui.common.BottomSheet
 import de.gymtracker.ui.common.ExerciseDemo
 import de.gymtracker.ui.common.LocalWeightUnit
-import de.gymtracker.ui.common.Reveal
-import de.gymtracker.ui.common.RevealArrow
 import de.gymtracker.ui.common.StickFilterChip
 import de.gymtracker.ui.common.nestedShape
+import de.gymtracker.ui.nav.NavMotion
+import de.gymtracker.ui.theme.appColors
 import de.gymtracker.ui.training.formatDate
 
-/** Ab mehr Geräten steht die Liste nach Herstellern gruppiert und eingeklappt. */
-private const val MAX_FLAT_DEVICES = 3
+/** Mehr Werte einer Option stehen auf einer eigenen Seite statt als Knöpfe. */
+private const val MAX_CHIPS = 6
 
-/** Zeile unter "Optionen": zeigt den gewählten Wert, aufgeklappt die Auswahl. [changed]: weicht vom Normalfall ab. */
-private class OptionLine(val title: String, val value: String, val changed: Boolean, val content: @Composable ColumnScope.() -> Unit)
+/** Eine wählbare Zeile auf einer Auswahlseite. */
+private class Choice(val title: String, val on: Boolean, val detail: String? = null, val onSelect: () -> Unit)
 
-/** Auswahlblatt eines Übungstyps: zuletzt benutzte Ausführungen, Hantel oder Station, darunter je Option eine Zeile. */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+/** Zusammengehörige Zeilen einer Auswahlseite, bei Geräten mit dem Hersteller als Überschrift. */
+private class ChoiceCard(val maker: String?, val choices: List<Choice>)
+
+/** Abschnitt des Blatts: wenige Werte als Knöpfe, viele Werte und Geräte als Zeile, die eine Seite öffnet ([pageTitle]). */
+private class OptionSection(val title: String, val value: String, val changed: Boolean, val cards: List<ChoiceCard>, val pageTitle: String?, val maker: String? = null)
+
+/**
+ * Auswahlblatt eines Übungstyps. Oben stehen fest die Animation und die aktuelle Auswahl, darunter zuletzt benutzte Ausführungen
+ * und alle Optionen offen. Geräte und lange Listen liegen auf einer eigenen Seite im Blatt, ein Tipp wählt und führt zurück.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalComposeUiApi::class)
 @Composable
 internal fun TypeSheet(
     group: ExerciseGroup,
@@ -84,126 +97,201 @@ internal fun TypeSheet(
     val initial = remember(group.key) { group.searched ?: recent.firstOrNull()?.let { it.option to it.grip } ?: group.preselected }
     var option by remember(group.key) { mutableStateOf(initial.first) }
     var grip by remember(group.key) { mutableStateOf(initial.second) }
+    var page by remember(group.key) { mutableStateOf<String?>(null) }
     val row = rows.first { r -> (r.choices + r.devices).any { it.key == option.key } }
     val select = { o: ExerciseOption -> option = o; grip = keepGrip(o, grip) }
+    val recentTexts = recent.map { recentText(it) }
+    val sections = optionSections(group, rows.size > 1 || addable.isNotEmpty(), row, option, grip, { o -> recent.indexOfFirst { it.option.key == o.key }.takeIf { it >= 0 }?.let(recentTexts::get) }, select) { grip = it }
+    val scroll = rememberScrollState()
+    // Das Blatt wächst nur: Fällt eine Option weg, rutscht nichts unter dem Finger weg.
+    var tallest by remember(group.key) { mutableStateOf(0) }
+    val density = LocalDensity.current
 
     BottomSheet(onDismiss, BottomSheetDefaults.ContainerColor, skipPartiallyExpanded = true) { close ->
-        Column(
-            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column {
-                Text(group.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-                if (group.first.primary.isNotEmpty()) Text(group.first.primary.joinToString(" · ") { it.label }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            // Die Animation folgt der Auswahl, auch bevor es die Übung mit diesem Griff gibt.
-            val shown = option.memberFor(grip)
-                ?: option.create?.let { de.gymtracker.data.machines.MachineVariants.shown(catalog, it) } ?: option.preview
-            val motion = remember(shown.exercise, grip) { catalog.motionFor(shown.exercise, shown.primary, grip) }
-            Box(Modifier.fillMaxWidth().height(150.dp).clip(nestedShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
-                ExerciseDemo(motion = motion, modifier = Modifier.fillMaxSize(), animate = true, contentDescription = group.name + ", " + summary(rows, option, grip))
-            }
-            if (recent.isNotEmpty()) Section(tr("Zuletzt benutzt", "Recently used"), accent) {
-                Panel(Modifier.selectableGroup()) {
-                    recent.forEach { r ->
-                        ChoiceRow(summary(rows, r.option, r.grip), r.option.key == option.key && option.memberFor(grip) == r.option.memberFor(r.grip), accent, detail = recentText(r)) { option = r.option; grip = r.grip }
+        AnimatedContent(
+            page, transitionSpec = { NavMotion.step(forward = targetState != null) }, label = "type-sheet",
+            modifier = Modifier.weight(1f, fill = false),
+        ) { shown ->
+            if (shown != null) {
+                // Beim Zurückgleiten kann der Abschnitt schon fehlen.
+                val section = sections.firstOrNull { it.title == shown }
+                ChoicePage(section?.pageTitle.orEmpty(), section?.cards.orEmpty(), accent) { page = null }
+            } else Column(
+                Modifier.heightIn(min = with(density) { tallest.toDp() }).onSizeChanged { tallest = maxOf(tallest, it.height) },
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(Modifier.weight(1f, fill = false)) {
+                    // Die Animation folgt der Auswahl, auch bevor es die Übung mit diesem Griff gibt.
+                    val member = option.memberFor(grip)
+                        ?: option.create?.let { de.gymtracker.data.machines.MachineVariants.shown(catalog, it) } ?: option.preview
+                    val motion = remember(member.exercise, grip) { catalog.motionFor(member.exercise, member.primary, grip) }
+                    val current = summary(rows, option, grip)
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(132.dp, 100.dp).clip(nestedShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                            ExerciseDemo(motion = motion, modifier = Modifier.fillMaxSize(), animate = true, contentDescription = group.name + ", " + current)
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(group.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                            Text(current, style = MaterialTheme.typography.bodyMedium, color = accent, modifier = Modifier.padding(top = 2.dp))
+                        }
                     }
-                }
-            }
-            if (rows.size > 1 || addable.isNotEmpty()) Section(tr("Ausführung", "Variation"), accent) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    rows.forEach { r -> Chip(r.title, r == row, accent) { if (r != row) select(r.choices.firstOrNull() ?: r.devices.first()) } }
-                    addable.forEach { label ->
-                        AssistChip(
-                            onClick = { close { onAdd(label) } },
-                            label = { Text(ExerciseTypes.optionTitle(label, label)) },
-                            leadingIcon = { Icon(Icons.Filled.Add, contentDescription = tr("Anlegen", "Create"), modifier = Modifier.size(16.dp)) },
-                        )
-                    }
-                }
-            }
-            key(row.key, row.title) {
-                // Eine einzige Option steht von selbst offen. Sonst ist höchstens eine aufgeklappt, und die Auswahl klappt sie zu.
-                var touched by remember { mutableStateOf(false) }
-                var opened by remember { mutableStateOf<String?>(null) }
-                val lines = optionLines(group, row, option, grip, accent, select, { opened = null }) { grip = it }
-                val open = if (touched) opened else lines.singleOrNull()?.title
-                if (lines.isNotEmpty()) Section(tr("Optionen", "Options"), accent) {
-                    Panel {
-                        lines.forEachIndexed { i, line ->
-                            if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            val expanded = open == line.title
-                            Row(
-                                Modifier.fillMaxWidth().clickable(onClickLabel = if (expanded) tr("Zuklappen", "Collapse") else tr("Aufklappen", "Expand")) { touched = true; opened = if (expanded) null else line.title }
-                                    .heightIn(min = 52.dp).padding(horizontal = 14.dp, vertical = 8.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(line.title, style = MaterialTheme.typography.bodyLarge)
-                                Text(
-                                    line.value, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                    color = if (line.changed) accent else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
-                                )
-                                RevealArrow(expanded, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    HorizontalDivider(Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        if (recent.isNotEmpty()) Section(tr("Zuletzt benutzt", "Recently used"), accent) {
+                            Panel(Modifier.selectableGroup()) {
+                                recent.forEachIndexed { i, r ->
+                                    val on = r.option.key == option.key && option.memberFor(grip) == r.option.memberFor(r.grip)
+                                    ChoiceRow(Choice(summary(rows, r.option, r.grip), on, recentTexts[i]) { option = r.option; grip = r.grip }, accent)
+                                }
                             }
-                            Reveal(expanded) { line.content(this) }
+                        }
+                        if (rows.size > 1 || addable.isNotEmpty()) Section(tr("Ausführung", "Variation"), accent) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                rows.forEach { r -> Chip(r.title, r == row, accent) { if (r != row) select(r.choices.firstOrNull() ?: r.devices.first()) } }
+                                addable.forEach { label ->
+                                    AssistChip(
+                                        onClick = { close { onAdd(label) } },
+                                        label = { Text(ExerciseTypes.optionTitle(label, label)) },
+                                        leadingIcon = { Icon(Icons.Filled.Add, contentDescription = tr("Anlegen", "Create"), modifier = Modifier.size(16.dp)) },
+                                    )
+                                }
+                            }
+                        }
+                        sections.forEach { s ->
+                            Section(s.title, accent) {
+                                if (s.pageTitle != null) Panel { PageRow(s, accent) { page = s.title } }
+                                else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    s.cards.flatMap { it.choices }.forEach { c -> Chip(c.title, c.on, accent) { if (!c.on) c.onSelect() } }
+                                }
+                            }
                         }
                     }
                 }
+                de.gymtracker.ui.common.Button(
+                    onClick = { close { onPick(option, grip) } },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp).navigationBarsPadding(),
+                ) { Text(tr("Übernehmen", "Apply")) }
             }
         }
-        de.gymtracker.ui.common.Button(
-            onClick = { close { onPick(option, grip) } },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp).navigationBarsPadding(),
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(tr("Übernehmen", "Apply"))
-                Text(summary(rows, option, grip), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (page != null) BackHandler { page = null }
+    }
+}
+
+/** Die Optionen der gewählten Ausführung. Jede hat immer einen Wert, der Normalfall ist vorgewählt. */
+private fun optionSections(
+    group: ExerciseGroup, hasRows: Boolean, row: OptionRow, option: ExerciseOption, grip: Grip, used: (ExerciseOption) -> String?, select: (ExerciseOption) -> Unit, onGrip: (Grip) -> Unit,
+): List<OptionSection> = buildList {
+    val normal = tr("Normal", "Standard")
+    /** [standard] ist der Wert des Normalfalls. */
+    fun <T> values(title: String, values: List<T>, selected: T, standard: T, label: (T) -> String, onSelect: (T) -> Unit) {
+        if (values.size < 2) return
+        val choices = values.map { v -> Choice(label(v), v == selected) { onSelect(v) } }
+        add(OptionSection(title, label(selected), selected != standard, listOf(ChoiceCard(null, choices)), tr("$title wählen", "Choose: $title").takeIf { values.size > MAX_CHIPS }))
+    }
+    // Ein Gerät gehört zur normalen Variante; die Auswahl bleibt dabei sichtbar.
+    val kind = if (option.isDevice) null else row.kind(option)
+    if (row.kinds.isNotEmpty()) {
+        val base = ExerciseTypes.normalVariant(group.key)?.let { ExerciseTypes.optionTitle(it, it) } ?: normal
+        values(
+            if (hasRows) tr("Variante", "Type") else tr("Ausführung", "Variation"),
+            row.choices.map(row::kind).distinct(), kind, null, { k -> k?.let { ExerciseTypes.optionTitle(it, it) } ?: base },
+        ) { k -> row.withKind(k, option)?.let(select) }
+    }
+    if (row.devices.isNotEmpty() && kind == null) {
+        val any = row.choices.firstOrNull()?.let { c -> ChoiceCard(null, listOf(Choice(noModel(), !option.isDevice, used(c)) { if (option.isDevice) select(c) })) }
+        val makers = row.devices.groupBy { it.maker }.map { (maker, models) -> ChoiceCard(maker, models.map { m -> Choice(m.model, m.key == option.key, used(m)) { select(m) } }) }
+        add(OptionSection(tr("Gerätemodell", "Machine model"), if (option.isDevice) option.model else noModel(), option.isDevice, listOfNotNull(any) + makers, tr("Gerätemodell wählen", "Choose a machine model"), option.maker.takeIf { option.isDevice }))
+    }
+    if (!option.isDevice) {
+        val sameKind = row.choices.filter { row.kind(it) == kind }
+        val legs = sameKind.any { it.limb == "Einbeinig" }
+        // "Beidarmig" kann auch eine eigene Ausführung sein, dann heißt die ohne Angabe "Normal".
+        val both = if (sameKind.any { it.limb == "Beidarmig" }) normal else if (legs) tr("Beidbeinig", "Both legs") else tr("Beidarmig", "Both arms")
+        values(if (legs) tr("Beine", "Legs") else tr("Arme", "Arms"), sameKind, option, sameKind.first(), { o -> o.limb?.let { ExerciseTypes.optionTitle(it, it) } ?: both }, select)
+    }
+    val axes = option.axes
+    val medium = GripWidth.MEDIUM.takeIf { it in axes.widths }
+    values(tr("Griffweite", "Grip width"), if (medium != null) axes.widths else listOf(null) + axes.widths, grip.width ?: medium, medium, { it?.title ?: normal }) { onGrip(grip.copy(width = it)) }
+    val hold = ExerciseTypes.normalHold(group.key, grip)?.takeIf { h -> h in axes.holds && option.members.none { it.first.hold == h } }
+    values(tr("Griffhaltung", "Hand position"), if (hold != null) axes.holds else listOf(null) + axes.holds, grip.hold ?: hold, hold, { it?.title ?: normal }) { onGrip(grip.copy(hold = it.takeIf { h -> h != hold })) }
+    values(tr("Griff", "Handle"), listOf(null) + axes.handles, grip.handle, null, { it?.title ?: normal }) { onGrip(grip.copy(handle = it)) }
+}
+
+private fun noModel() = tr("Ohne bestimmtes Modell", "No specific model")
+
+/** Zeile, die eine Auswahlseite öffnet; bei einem Gerät mit dem Zeichen seines Herstellers. */
+@Composable
+private fun PageRow(section: OptionSection, accent: Color, onOpen: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClickLabel = section.pageTitle, onClick = onOpen).heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        section.maker?.let { MakerBadge(it) }
+        Column(Modifier.weight(1f)) {
+            Text(section.value, style = MaterialTheme.typography.bodyLarge, color = if (section.changed) accent else MaterialTheme.colorScheme.onSurface)
+            section.maker?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Auswahlseite im Blatt: je Hersteller eine Karte mit eigener Farbe und eigenem Zeichen. Ein Tipp wählt und führt zurück. */
+@Composable
+private fun ChoicePage(title: String, cards: List<ChoiceCard>, accent: Color, onBack: () -> Unit) {
+    Column {
+        Row(Modifier.fillMaxWidth().clickable(onClick = onBack).heightIn(min = 48.dp).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Zurück", "Back"))
+            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+        }
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp).selectableGroup(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            cards.forEach { card ->
+                Panel {
+                    card.maker?.let { maker ->
+                        Row(
+                            Modifier.fillMaxWidth().background(makerColor(maker).copy(alpha = 0.3f)).padding(horizontal = 14.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            MakerBadge(maker)
+                            Text(maker, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
+                            Text(if (card.choices.size == 1) tr("1 Gerät", "1 machine") else tr("${card.choices.size} Geräte", "${card.choices.size} machines"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    card.choices.forEachIndexed { i, c ->
+                        if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                        ChoiceRow(Choice(c.title, c.on, c.detail) { c.onSelect(); onBack() }, accent)
+                    }
+                }
             }
         }
     }
 }
 
-/** Die Optionen der gewählten Zeile. Jede hat immer einen Wert, der Normalfall ist vorgewählt. */
+/** Anfangsbuchstaben auf der Farbe des Herstellers, kein Logo. */
 @Composable
-private fun optionLines(
-    group: ExerciseGroup, row: OptionRow, option: ExerciseOption, grip: Grip, accent: Color, select: (ExerciseOption) -> Unit, done: () -> Unit, onGrip: (Grip) -> Unit,
-): List<OptionLine> = buildList {
-    val normal = tr("Normal", "Standard")
-    /** Zeile mit Chips; [standard] ist der Wert des Normalfalls. */
-    fun <T> chips(title: String, values: List<T>, selected: T, standard: T, label: (T) -> String, onSelect: (T) -> Unit) {
-        if (values.size < 2) return
-        add(OptionLine(title, label(selected), selected != standard) { ChipFlow(values, selected, accent, label) { onSelect(it); done() } })
+private fun MakerBadge(maker: String) {
+    val color = makerColor(maker)
+    Box(Modifier.size(32.dp).clip(nestedShape(10.dp)).background(color), contentAlignment = Alignment.Center) {
+        Text(maker.split(" ").joinToString("") { it.take(1) }, style = MaterialTheme.typography.labelLarge, color = if (color.luminance() > 0.4f) Color.Black else Color.White, modifier = Modifier.clearAndSetSemantics { })
     }
-    if (row.devices.isNotEmpty()) {
-        val device = option.takeIf { it.isDevice }
-        add(OptionLine(tr("Gerät", "Machine"), device?.title ?: tr("Egal", "Any"), device != null) {
-            row.choices.firstOrNull()?.let { any -> ChoiceRow(tr("Egal", "Any"), device == null, accent) { if (device != null) select(any) } }
-            if (row.devices.size > MAX_FLAT_DEVICES) MakerList(row.devices, option, accent, select)
-            else row.devices.forEach { ChoiceRow(it.title, it.key == option.key, accent) { select(it) } }
-        })
-    }
-    if (!option.isDevice) {
-        if (row.kinds.isNotEmpty()) {
-            val kinds = row.choices.map(row::kind).distinct()
-            chips(tr("Variante", "Type"), kinds, row.kind(option), kinds.first(), { k -> k?.let { ExerciseTypes.optionTitle(it, it) } ?: normal }) { k -> row.withKind(k, option)?.let(select) }
-        }
-        val sameKind = row.choices.filter { row.kind(it) == row.kind(option) }
-        val legs = sameKind.any { it.limb == "Einbeinig" }
-        // "Beidarmig" kann auch eine eigene Ausführung sein, dann heißt die ohne Angabe "Normal".
-        val both = if (sameKind.any { it.limb == "Beidarmig" }) normal else if (legs) tr("Beidbeinig", "Both legs") else tr("Beidarmig", "Both arms")
-        chips(if (legs) tr("Beine", "Legs") else tr("Arme", "Arms"), sameKind, option, sameKind.first(), { o -> o.limb?.let { ExerciseTypes.optionTitle(it, it) } ?: both }, select)
-    }
-    val axes = option.axes
-    val medium = GripWidth.MEDIUM.takeIf { it in axes.widths }
-    chips(tr("Griffweite", "Grip width"), if (medium != null) axes.widths else listOf(null) + axes.widths, grip.width ?: medium, medium, { it?.title ?: normal }) { onGrip(grip.copy(width = it)) }
-    val hold = ExerciseTypes.normalHold(group.key, grip)?.takeIf { h -> h in axes.holds && option.members.none { it.first.hold == h } }
-    chips(tr("Griffhaltung", "Hand position"), if (hold != null) axes.holds else listOf(null) + axes.holds, grip.hold ?: hold, hold, { it?.title ?: normal }) { onGrip(grip.copy(hold = it.takeIf { h -> h != hold })) }
-    chips(tr("Griff", "Handle"), listOf(null) + axes.handles, grip.handle, null, { it?.title ?: normal }) { onGrip(grip.copy(handle = it)) }
+}
+
+/** Feste Farbe je Hersteller, in jeder Übung dieselbe. */
+@Composable
+private fun makerColor(maker: String): Color = when (maker) {
+    "Gym80" -> Color(0xFF6B4843)
+    "Hammer Strength" -> MaterialTheme.appColors.rirRed
+    "Hoist" -> MaterialTheme.appColors.rirYellow
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
 /** "Langhantel · Ketten · Eng": was gerade gewählt ist, ohne den mittleren Griff als Normalfall. */
 private fun summary(rows: List<OptionRow>, option: ExerciseOption, grip: Grip): String {
-    val name = if (option.label.isEmpty() && !option.isDevice) rows.firstOrNull { r -> r.choices.any { it.key == option.key } }?.title ?: option.title else option.title
+    val row = rows.firstOrNull { r -> r.choices.any { it.key == option.key } }
+    val name = when {
+        option.isDevice || option.label.isNotEmpty() -> option.title
+        row != null && row.key.isEmpty() && row.devices.isNotEmpty() -> noModel()
+        else -> row?.title ?: option.title
+    }
     return listOfNotNull(name, grip.copy(width = grip.width.takeIf { it != GripWidth.MEDIUM }).text.ifEmpty { null }).joinToString(" · ")
 }
 
@@ -240,52 +328,18 @@ private fun Chip(text: String, on: Boolean, accent: Color, onClick: () -> Unit) 
     StickFilterChip(selected = on, onClick = onClick, label = { Text(text) }, colors = tintedChipColors(accent))
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T> ChipFlow(values: List<T>, selected: T, accent: Color, label: (T) -> String, onSelect: (T) -> Unit) {
-    FlowRow(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        values.forEach { v -> Chip(label(v), v == selected, accent) { if (v != selected) onSelect(v) } }
-    }
-}
-
-@Composable
-private fun ChoiceRow(text: String, on: Boolean, accent: Color, indent: Dp = 0.dp, detail: String? = null, onSelect: () -> Unit) {
+private fun ChoiceRow(choice: Choice, accent: Color) {
     Row(
-        Modifier.fillMaxWidth().selectable(selected = on, role = Role.RadioButton, onClick = onSelect)
-            .background(if (on) accent.copy(alpha = 0.18f) else Color.Transparent)
-            .heightIn(min = 48.dp).padding(start = 14.dp + indent, end = 14.dp, top = 8.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().selectable(selected = choice.on, role = Role.RadioButton, onClick = choice.onSelect)
+            .background(if (choice.on) accent.copy(alpha = 0.18f) else Color.Transparent)
+            .heightIn(min = 52.dp).padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(text, style = MaterialTheme.typography.bodyLarge)
-            if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(choice.title, style = MaterialTheme.typography.bodyLarge)
+            if (choice.detail != null) Text(choice.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (on) Icon(Icons.Filled.Check, contentDescription = null, tint = accent)
-    }
-}
-
-/** Geräte nach Hersteller: je eine Zeile zum Aufklappen, immer nur ein Hersteller offen. Offen ist zuerst der des gewählten Geräts. */
-@Composable
-private fun MakerList(devices: List<ExerciseOption>, selected: ExerciseOption, accent: Color, onSelect: (ExerciseOption) -> Unit) {
-    var open by remember { mutableStateOf(selected.takeIf { it.isDevice }?.maker ?: devices.map { it.maker }.distinct().singleOrNull()) }
-    devices.groupBy { it.maker }.forEach { (maker, models) ->
-        val expanded = open == maker
-        val chosen = models.firstOrNull { it.key == selected.key }
-        Row(
-            Modifier.fillMaxWidth().clickable(onClickLabel = if (expanded) tr("Zuklappen", "Collapse") else tr("Aufklappen", "Expand")) { open = if (expanded) null else maker }
-                .heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(maker, style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    chosen?.model ?: if (models.size == 1) tr("1 Gerät", "1 machine") else tr("${models.size} Geräte", "${models.size} machines"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (chosen != null) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            RevealArrow(expanded, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Reveal(expanded) { models.forEach { ChoiceRow(it.model, it.key == selected.key, accent, indent = 14.dp) { onSelect(it) } } }
+        if (choice.on) Icon(Icons.Filled.Check, contentDescription = null, tint = accent)
     }
 }
