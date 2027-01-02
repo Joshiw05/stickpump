@@ -64,8 +64,12 @@ class NutritionRepositoryTest {
         assertEquals(522.0, day.total().kcal, 0.001)
         repo.update(day.last().copy(amountG = 50.0))
         assertEquals(348.0, repo.observeDay(start).first().total().kcal, 0.001)
+        val before = repo.observeDay(start).first()
         repo.delete(id)
         assertEquals(1, repo.observeDay(start).first().size)
+        repo.restore(before.last())
+        assertEquals(before, repo.observeDay(start).first())
+        repo.delete(id)
         assertFailsWith<IllegalArgumentException> { repo.add(start, Meal.LUNCH, oats, 0.0) }
         assertEquals(listOf("Hafer Flocken"), repo.recent().map { it.name })
     }

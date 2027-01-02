@@ -83,9 +83,9 @@ fun PlateCalculatorDialog(
     val barKg = if (equipment == Equipment.EZ_BAR) spec.ezBarKg else spec.barKg
     val bar = inUnit(barKg)
     val plates = spec.platesKg.map(::inUnit)
-    var text by remember(unit) { mutableStateOf(if (initialKg > 0) unit.format(initialKg) else "") }
+    var text by remember(unit) { mutableStateOf(if (initialKg > 0) unit.display(initialKg) else "") }
     val target = NumberInput.parseWeight(text)
-    fun step(from: Double, up: Boolean) = unit.format(GymLoad.next(unit.toKg(from), equipment, spec, up = up))
+    fun step(from: Double, up: Boolean) = unit.display(GymLoad.next(unit.toKg(from), equipment, spec, up = up))
 
     AlertDialog(
         onDismissRequest = onDismiss,

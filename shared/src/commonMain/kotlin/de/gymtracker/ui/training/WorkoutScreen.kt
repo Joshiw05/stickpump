@@ -141,7 +141,8 @@ fun WorkoutScreen(
     var finishing by remember { mutableStateOf(false) }
     var summary by remember { mutableStateOf<WorkoutSummary?>(null) }
     var showLocker by remember { mutableStateOf(false) }
-    var lockerAsked by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    /** Der Dialog kam von allein: Dann bietet er an, künftig nicht mehr zu fragen. */
+    var lockerPrompt by remember { mutableStateOf(false) }
     var showCardio by remember { mutableStateOf(false) }
     var topMenu by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
@@ -171,8 +172,9 @@ fun WorkoutScreen(
     LaunchedEffect(session?.id) {
         val sess = session ?: return@LaunchedEffect
         val fresh = (Clock.System.now() - sess.startedAt).inWholeSeconds < 120
-        if (!lockerAsked && fresh && sess.lockerNumber == null && full?.exercises?.all { it.sets.none { s -> s.isCompleted } } != false) {
-            lockerAsked = true
+        if (fresh && viewModel.shouldAskLocker(sess.id) && sess.lockerNumber == null && full?.exercises?.all { it.sets.none { s -> s.isCompleted } } != false) {
+            viewModel.lockerAsked(sess.id)
+            lockerPrompt = true
             showLocker = true
         }
     }
@@ -208,7 +210,7 @@ fun WorkoutScreen(
                             )
                             DropdownMenuItem(
                                 text = { Text(session?.lockerNumber?.let { tr("Spindnummer: $it", "Locker number: $it") } ?: tr("Spindnummer eintragen", "Enter locker number")) },
-                                onClick = { showLocker = true; topMenu = false },
+                                onClick = { lockerPrompt = false; showLocker = true; topMenu = false },
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(Res.string.workout_add_cardio)) },
@@ -351,6 +353,7 @@ fun WorkoutScreen(
             initial = session?.lockerNumber.orEmpty(),
             onSave = { viewModel.setLocker(it); showLocker = false },
             onDismiss = { showLocker = false },
+            onNeverAsk = { viewModel.stopAskingLocker(); showLocker = false }.takeIf { lockerPrompt },
         )
     }
     summary?.let { sum ->
@@ -921,9 +924,9 @@ private fun SetCell(
     focusRequester: FocusRequester? = null,
     onNext: () -> Unit = {},
 ) {
-    BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
+    de.gymtracker.ui.common.SelectAllOnFocus(value, onValueChange) { text, onText, focus -> BasicTextField(
+        value = text,
+        onValueChange = onText,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = keyboard, imeAction = if (focusRequester != null) ImeAction.Next else ImeAction.Default),
         keyboardActions = KeyboardActions(onNext = { onNext() }),
@@ -932,7 +935,7 @@ private fun SetCell(
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         ),
         cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
-        modifier = (if (focusRequester != null) modifier.focusRequester(focusRequester) else modifier).semantics { contentDescription = description },
+        modifier = (if (focusRequester != null) modifier.focusRequester(focusRequester) else modifier).then(focus).semantics { contentDescription = description },
         decorationBox = { inner ->
             Box(
                 Modifier
@@ -955,7 +958,7 @@ private fun SetCell(
                 inner()
             }
         },
-    )
+    ) }
 }
 
 @Composable
@@ -971,7 +974,7 @@ private fun SetRow(
 ) {
     // Eingaben leben lokal, damit Tippen nicht durch Datenbank-Updates gestört wird.
     val unit = LocalWeightUnit.current
-    var weight by remember(set.id, unit) { mutableStateOf(if (set.weightKg == 0.0) "" else unit.format(set.weightKg)) }
+    var weight by remember(set.id, unit) { mutableStateOf(if (set.weightKg == 0.0) "" else unit.display(set.weightKg)) }
     var reps by remember(set.id) { mutableStateOf(if (set.reps == 0) "" else set.reps.toString()) }
     var partial by remember(set.id) { mutableStateOf(if (set.partialReps == 0) "" else set.partialReps.toString()) }
     var rir by remember(set.id) { mutableStateOf(set.rir) }
@@ -1082,7 +1085,7 @@ private fun SetRow(
                     .clip(nestedShape(12.dp))
                     .clickable(enabled = auto != null, onClickLabel = tr("Werte vom letzten Mal übernehmen", "Use values from last time")) {
                         if (auto != null) {
-                            weight = unit.format(auto.weightKg)
+                            weight = unit.display(auto.weightKg)
                             reps = auto.reps.toString()
                             vm.updateSet(current())
                         }
@@ -1097,7 +1100,7 @@ private fun SetRow(
                         maxLines = 1,
                     )
                     // Kleiner Hinweis, dass ein Tipp beide Werte übernimmt; nur solange der Satz offen ist und abweicht.
-                    val differs = auto != null && (unit.parse(weight) != unit.parse(unit.format(auto.weightKg)) || NumberInput.parseReps(reps) != auto.reps)
+                    val differs = auto != null && (unit.parse(weight) != unit.parse(unit.display(auto.weightKg)) || NumberInput.parseReps(reps) != auto.reps)
                     if (!set.isCompleted && differs) {
                         Text(
                             stringResource(Res.string.workout_take_last),
@@ -1114,7 +1117,7 @@ private fun SetRow(
                 keyboard = KeyboardType.Decimal,
                 description = tr("Gewicht in ${unit.symbol}, Satz $label", "Weight in ${unit.symbol}, set $label"),
                 modifier = Modifier.weight(1.2f),
-                placeholder = auto?.let { unit.format(it.weightKg) },
+                placeholder = auto?.let { unit.display(it.weightKg) },
                 focusRequester = weightFocus,
                 onNext = { repsFocus.requestFocus() },
             )

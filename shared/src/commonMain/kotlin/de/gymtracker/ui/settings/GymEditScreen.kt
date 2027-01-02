@@ -133,13 +133,13 @@ private fun GymForm(profile: GymProfileEntity, machines: @Composable () -> Unit,
         profile.id, unit,
         stateSaver = listSaver({ s -> s.map { it.name } }, { names -> Equipment.entries.filter { it.name in names }.toSet() }),
     ) { mutableStateOf(profile.equipment) }
-    var bar by rememberSaveable(profile.id, unit) { mutableStateOf(unit.format(profile.barWeightKg)) }
-    var ez by rememberSaveable(profile.id, unit) { mutableStateOf(unit.format(profile.ezBarWeightKg)) }
+    var bar by rememberSaveable(profile.id, unit) { mutableStateOf(unit.display(profile.barWeightKg)) }
+    var ez by rememberSaveable(profile.id, unit) { mutableStateOf(unit.display(profile.ezBarWeightKg)) }
     var plates by rememberSaveable(profile.id, unit) { mutableStateOf(formatNumberList(profile.platesKg, unit)) }
-    var dbMin by rememberSaveable(profile.id, unit) { mutableStateOf(unit.format(profile.dumbbellMinKg)) }
-    var dbMax by rememberSaveable(profile.id, unit) { mutableStateOf(unit.format(profile.dumbbellMaxKg)) }
-    var dbStep by rememberSaveable(profile.id, unit) { mutableStateOf(unit.format(profile.dumbbellStepKg)) }
-    var cable by rememberSaveable(profile.id, unit) { mutableStateOf(unit.format(profile.cableStepKg)) }
+    var dbMin by rememberSaveable(profile.id, unit) { mutableStateOf(unit.display(profile.dumbbellMinKg)) }
+    var dbMax by rememberSaveable(profile.id, unit) { mutableStateOf(unit.display(profile.dumbbellMaxKg)) }
+    var dbStep by rememberSaveable(profile.id, unit) { mutableStateOf(unit.display(profile.dumbbellStepKg)) }
+    var cable by rememberSaveable(profile.id, unit) { mutableStateOf(unit.display(profile.cableStepKg)) }
 
     val barV = unit.parse(bar)
     val ezV = unit.parse(ez)

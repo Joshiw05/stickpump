@@ -1,5 +1,6 @@
 package de.gymtracker.ui.settings
 
+import de.gymtracker.core.i18n.localDecimal
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.clickable
@@ -102,7 +103,7 @@ fun LandmarksScreen(onBack: () -> Unit, viewModel: SettingsViewModel = appViewMo
     }
 }
 
-private fun fmt(v: Double) = NumberInput.formatWeight(v)
+private fun fmt(v: Double) = NumberInput.formatWeight(v).localDecimal()
 
 @Composable
 private fun LandmarkDialog(muscle: Muscle, current: VolumeLandmarks, vm: SettingsViewModel, onDismiss: () -> Unit) {

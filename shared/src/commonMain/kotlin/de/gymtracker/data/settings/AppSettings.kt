@@ -19,6 +19,8 @@ data class AppSettings(
     val showRir: Boolean = false,
     /** Pausenzeiten in Plänen anzeigen. Standard aus. */
     val showRestTimes: Boolean = false,
+    /** Beim Trainingsstart nach der Spindnummer fragen. Standard an. */
+    val askLocker: Boolean = true,
     /** Session, in der der Pausentimer eingeschaltet wurde. Standard: Pausen aus (null). */
     val restEnabledSessionId: Long? = null,
     val startArea: StartArea = StartArea.WORKOUT,

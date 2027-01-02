@@ -67,6 +67,7 @@ class SettingsViewModel(
     fun setUnit(unit: WeightUnit) = store.setUnit(unit)
     fun setRestSeconds(seconds: Int) = store.setRestSeconds(seconds)
     fun setShowRir(show: Boolean) = store.setShowRir(show)
+    fun setAskLocker(ask: Boolean) = store.setAskLocker(ask)
     fun setShowRestTimes(show: Boolean) = store.setShowRestTimes(show)
     fun setWarmupRestSeconds(seconds: Int) = store.setWarmupRestSeconds(seconds)
     fun setSecondaryWeight(weight: Double) = store.setSecondaryWeight(weight)

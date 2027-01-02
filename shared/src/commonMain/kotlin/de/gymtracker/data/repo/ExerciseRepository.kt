@@ -25,6 +25,7 @@ class ExerciseRepository(
 
     /** Übungen, die in einem Plan oder Training stehen. */
     fun observeUsedIds(): Flow<Set<Long>> = dao.observeUsedIds().map { it.toSet() }
+    fun observeRecentIds(limit: Int): Flow<List<Long>> = dao.observeRecentIds(limit)
 
     suspend fun activeStrength(): List<ExerciseWithMuscles> = dao.activeStrength()
 

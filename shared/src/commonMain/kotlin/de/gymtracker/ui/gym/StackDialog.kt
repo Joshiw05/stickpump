@@ -34,7 +34,7 @@ fun parseNumberList(text: String, unit: WeightUnit = WeightUnit.KG): List<Double
     return if (values.any { it <= 0 }) null else values
 }
 
-fun formatNumberList(values: List<Double>, unit: WeightUnit = WeightUnit.KG): String = values.joinToString(" ") { unit.format(it) }
+fun formatNumberList(values: List<Double>, unit: WeightUnit = WeightUnit.KG): String = values.joinToString(" ") { unit.display(it) }
 
 /** Dialog zum Anlegen oder Bearbeiten eines Gewichtsstapels. `template` trägt Profil, Übung und Namen. */
 @Composable
@@ -46,9 +46,9 @@ fun StackDialog(
 ) {
     val unit = LocalWeightUnit.current
     var name by remember(template) { mutableStateOf(template.name) }
-    var min by remember(template) { mutableStateOf(if (template.id == 0L && template.maxKg == 0.0) "" else unit.format(template.minKg)) }
-    var max by remember(template) { mutableStateOf(if (template.maxKg == 0.0) "" else unit.format(template.maxKg)) }
-    var step by remember(template) { mutableStateOf(if (template.stepKg == 0.0) "" else unit.format(template.stepKg)) }
+    var min by remember(template) { mutableStateOf(if (template.id == 0L && template.maxKg == 0.0) "" else unit.display(template.minKg)) }
+    var max by remember(template) { mutableStateOf(if (template.maxKg == 0.0) "" else unit.display(template.maxKg)) }
+    var step by remember(template) { mutableStateOf(if (template.stepKg == 0.0) "" else unit.display(template.stepKg)) }
     var addOns by remember(template) { mutableStateOf(formatNumberList(template.addOnWeightsKg, unit)) }
 
     val minV = unit.parse(min)

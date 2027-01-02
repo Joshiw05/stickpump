@@ -143,6 +143,7 @@ fun TrainingSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = ap
                 settings.showRir, viewModel::setShowRir,
             )
             SwitchRow(tr("Pausenzeiten in Plänen anzeigen", "Show rest times in plans"), null, settings.showRestTimes, viewModel::setShowRestTimes)
+            SwitchRow(tr("Nach der Spindnummer fragen", "Ask for the locker number"), tr("Einmal beim Start eines Trainings", "Once when starting a workout"), settings.askLocker, viewModel::setAskLocker)
         }
         SettingsCard(
             tr("Pausentimer", "Rest timer"),

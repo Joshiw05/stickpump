@@ -270,7 +270,7 @@ Box(moveItem()) {
 @Composable
 private fun EditSetRow(set: LoggedSetEntity, label: String, onChange: (LoggedSetEntity) -> Unit, onDelete: () -> Unit) {
     val unit = LocalWeightUnit.current
-    var weight by remember(set.id, unit) { mutableStateOf(if (set.weightKg == 0.0) "" else unit.format(set.weightKg)) }
+    var weight by remember(set.id, unit) { mutableStateOf(if (set.weightKg == 0.0) "" else unit.display(set.weightKg)) }
     var reps by remember(set.id) { mutableStateOf(if (set.reps == 0) "" else set.reps.toString()) }
     var rir by remember(set.id) { mutableStateOf(set.rir) }
     var typeMenu by remember { mutableStateOf(false) }
@@ -289,22 +289,26 @@ private fun EditSetRow(set: LoggedSetEntity, label: String, onChange: (LoggedSet
                 }
             }
         }
-        OutlinedTextField(
-            value = weight,
-            onValueChange = { weight = it; onChange(current()) },
-            label = { Text(unit.symbol) },
-            modifier = Modifier.weight(1.2f),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        )
-        OutlinedTextField(
-            value = reps,
-            onValueChange = { reps = it.filter(Char::isDigit); onChange(current()) },
-            label = { Text(tr("Wdh.", "Reps")) },
-            modifier = Modifier.weight(1f),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        )
+        de.gymtracker.ui.common.SelectAllOnFocus(weight, { weight = it; onChange(current()) }) { text, onText, focus ->
+            OutlinedTextField(
+                value = text,
+                onValueChange = onText,
+                label = { Text(unit.symbol) },
+                modifier = Modifier.weight(1.2f).then(focus),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            )
+        }
+        de.gymtracker.ui.common.SelectAllOnFocus(reps, { reps = it.filter(Char::isDigit); onChange(current()) }) { text, onText, focus ->
+            OutlinedTextField(
+                value = text,
+                onValueChange = onText,
+                label = { Text(tr("Wdh.", "Reps")) },
+                modifier = Modifier.weight(1f).then(focus),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            )
+        }
         Box(Modifier.width(56.dp)) {
             OutlinedButton(onClick = { rirMenu = true }, contentPadding = PaddingValues(0.dp), modifier = Modifier.fillMaxWidth()) {
                 Text(rir?.let { Rir.of(it).label } ?: "–")

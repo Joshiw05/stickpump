@@ -30,6 +30,13 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.3.7", listOf(
+            tr("Gewicht und Wiederholungen: Beim Antippen ist der alte Wert markiert, du kannst ihn direkt überschreiben. Gewichte stehen in allen Feldern mit Komma.", "Weight and reps: tapping a field selects the old value, so you can type over it right away."),
+            tr("„Übung hinzufügen“ zeigt oben deine zuletzt benutzten Übungen. Eigene Übungen kannst du dort anlegen, sie werden gleich übernommen.", "“Add exercise” shows your recently used exercises at the top. You can create your own exercises there, and they are added right away."),
+            tr("Nach der Spindnummer wird nur noch einmal je Training gefragt. Abschalten geht im Dialog oder unter Einstellungen, Training und Timer.", "You are asked for the locker number only once per workout. Switch it off in the dialog or in Settings, Workout and timer."),
+            tr("Beim Suchen nach Lebensmitteln und Übungen ist das Suchfeld sofort aktiv.", "When searching for foods and exercises the search field is active right away."),
+            tr("Ernährung: Gelöschte Einträge im Tagebuch lassen sich mit „Rückgängig“ zurückholen.", "Nutrition: deleted diary entries can be brought back with “Undo”."),
+        )),
         ReleaseNote("6.3.6", listOf(
             tr("Übung tauschen: Gewicht und Wiederholungen zeigen sofort die Werte der neuen Übung. Bisher standen dort noch die der alten.", "Swapping an exercise: weight and reps show the values of the new exercise right away. Before, the old ones were still shown."),
             tr("Gelöschte Übungen, Sätze und Cardio-Einträge lassen sich 5 Sekunden lang mit „Rückgängig“ zurückholen, im Training und beim Bearbeiten.", "Deleted exercises, sets and cardio entries can be brought back with “Undo” for 5 seconds, during a workout and when editing."),

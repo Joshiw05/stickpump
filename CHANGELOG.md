@@ -6,6 +6,14 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.3.7 Beta (2027-01-02)
+
+- Gewicht und Wiederholungen: Beim Antippen ist der alte Wert markiert, du kannst ihn direkt überschreiben. Gewichte stehen in allen Feldern mit Komma.
+- „Übung hinzufügen“ zeigt oben deine zuletzt benutzten Übungen. Eigene Übungen kannst du dort anlegen, sie werden gleich übernommen.
+- Nach der Spindnummer wird nur noch einmal je Training gefragt. Abschalten geht im Dialog oder unter Einstellungen, Training und Timer.
+- Beim Suchen nach Lebensmitteln und Übungen ist das Suchfeld sofort aktiv.
+- Ernährung: Gelöschte Einträge im Tagebuch lassen sich mit „Rückgängig“ zurückholen.
+
 ## 6.3.6 Beta (2027-01-02)
 
 - Übung tauschen: Gewicht und Wiederholungen zeigen sofort die Werte der neuen Übung. Bisher standen dort noch die der alten.
