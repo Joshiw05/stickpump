@@ -52,7 +52,7 @@ object ExerciseTypes {
     init {
         // Brust
         type("bench", "Bankdrücken", "Bench press", "free|Bankdrücken", "smith|Bankdrücken an der Multipresse|Multipresse", "free|Bankdrücken mit Reverse-Band|Reverse-Band",
-            "free|Board Press|Board Press", "free|Pin Presses|Pin Press", "free|Guillotine-Bankdrücken|Guillotine", "free|Bankdrücken zum Hals|Zum Hals", "free|Bankdrücken zum Hals (Neck Press)|Zum Hals", "free|Drücken", "free|Reverse Bankdrücken für Trizeps|Untergriff")
+            "free|Board Press|Board Press", "free|Pin Presses|Pin Press", "free|Guillotine-Bankdrücken|Guillotine", "free|Bankdrücken zum Hals|Guillotine", "free|Bankdrücken zum Hals (Neck Press)|Guillotine", "free|Drücken", "free|Reverse Bankdrücken für Trizeps|Untergriff")
         type("incline_bench", "Schrägbankdrücken", "Incline bench press", "free|Schrägbankdrücken", "smith|Schrägbankdrücken an der Multipresse|Multipresse")
         type("decline_bench", "Negativ-Bankdrücken", "Decline bench press", "free|Negativ-Bankdrücken", "smith|Negativ-Bankdrücken an der Multipresse|Multipresse", "smith|Negativ-Drücken an der Multipresse|Multipresse")
         type("floor_press", "Floor Press (Bodendrücken)", "Floor press", "free|Floor Press", "free|Bodendrücken")
@@ -79,7 +79,7 @@ object ExerciseTypes {
         type("high_pulley_row", "Rudern am hohen Kabelzug kniend", "Kneeling high pulley row", "cable|Rudern am hohen Kabelzug im Kniestand")
         type("bent_row", "Vorgebeugtes Rudern", "Bent-over row", "free|Vorgebeugtes Rudern", "free|Rudern", "smith|Vorgebeugtes Rudern an der Multipresse|Multipresse", "free|Rudern mit langer Stange|Lange Stange")
         type("bench_row", "Rudern auf der Schrägbank", "Incline bench row", "free|Rudern auf der Schrägbank")
-        type("inverted_row", "Umgekehrtes Rudern", "Inverted row", "free|Umgekehrtes Rudern", "free|Umgekehrtes Rudern mit Schlingen|Schlingen", "free|Rudern am Schlingentrainer|Schlingentrainer", "free|Rudern mit Körpergewicht")
+        type("inverted_row", "Umgekehrtes Rudern", "Inverted row", "free|Umgekehrtes Rudern", "free|Umgekehrtes Rudern mit Schlingen|Schlingentrainer", "free|Rudern am Schlingentrainer|Schlingentrainer", "free|Rudern mit Körpergewicht")
         type("rear_delt_row", "Rudern für hintere Schulter", "Rear delt row", "free|Rudern für hintere Schulter", "cable|Rudern hintere Schulter am Kabelzug|Kabelzug")
         type("tbar", "T-Bar-Rudern", "T-bar row", "machine|tbar", "free|T-Bar-Rudern mit Griff")
         type("shrug", "Schulterheben (Shrugs)", "Shrugs", "free|Schulterheben", "free|Schulterheben hinter dem Rücken|Hinter dem Rücken", "smith|Schulterheben hinter dem Rücken an der Multipresse|Multipresse · Hinter dem Rücken",
@@ -132,7 +132,7 @@ object ExerciseTypes {
         type("pushdown", "Trizepsdrücken am Kabel", "Triceps pushdown", "cable|Trizepsdrücken am Kabel", "cable|Trizepsstrecken am Kabelzug")
         type("overhead_triceps_cable", "Trizepsstrecken über Kopf am Kabelzug", "Cable overhead triceps extension", "cable|Trizepsstrecken über Kopf", "cable|Überkopf-Trizepsstrecken am Kabelzug", "cable|Trizepsstrecken am unteren Kabelzug")
         type("overhead_triceps", "Trizepsstrecken über Kopf", "Overhead triceps extension", "free|Trizepsstrecken über Kopf", "free|Überkopf-Trizepsstrecken", "free|Trizepsstrecken", "free|Trizepsdrücken sitzend|Sitzend",
-            "free|Trizepsstrecken über Kopf mit Speed-Band|Speed-Band", "free|Trizepsstrecken über Kopf am Schlitten|Schlitten")
+            "free|Trizepsstrecken über Kopf mit Speed-Band", "free|Trizepsstrecken über Kopf am Schlitten|Schlitten")
         type("skull_crusher", "Stirndrücken (Skull Crusher)", "Skull crusher", "free|Stirndrücken", "free|Stirndrücken (French Press) liegend", "free|Skull Crushers liegend", "free|Liegendes Trizepsstrecken",
             "free|Liegendes Trizepsstrecken hinter dem Kopf|Hinter dem Kopf", "free|Trizepsstrecken negativ|Negativ", "free|Trizepsstrecken auf der Schrägbank|Schrägbank")
         type("kickback", "Trizeps-Kickback", "Triceps kickback", "free|Trizeps-Kickback", "free|Trizepsstrecken vorgebeugt", "free|Trizepsstrecken sitzend vorgebeugt|Sitzend")
@@ -183,10 +183,14 @@ object ExerciseTypes {
     private val NAME_PARTS: List<Pair<String, String>> = listOf(
         "(ausfallschritt-variante)" to "Ausfallschritt-Variante", "(kniebeuge-variante)" to "Kniebeuge-Variante", "(dreiviertel)" to "Dreiviertel",
         "(clean-griff)" to "Clean-Griff", "(pull-through)" to "Pull-Through", "(fortgeschritten)" to "Fortgeschritten", "zwei kettlebells" to "Zwei Kettlebells",
+        "langstange" to "Lange Stange",
     )
     /** Hier ist "stehend" ein Unterschied, sonst ist es die normale Ausführung. */
     private val STANDING_TYPES = setOf("concentration_curl", "cable_crunch", "overhead_press", "neck_press")
     private val IMPLEMENTS = setOf("Langhantel", "Kurzhantel", "SZ-Stange", "Kettlebell", "Multipresse", "Kabelzug", "Körpergewicht", "Zusatzgewicht", "Hantelscheibe")
+
+    /** Zusätze zu Armen und Beinen; sie stehen am Ende der Ausführung, damit gleiche Ausführungen gleich heißen. */
+    val LIMBS = listOf("Einarmig", "Beidarmig", "Abwechselnd", "Einbeinig")
 
     /** Eigene Varianten aus der englischen App tragen englische Zusätze; verglichen wird immer der deutsche Wert. */
     private val CANONICAL = mapOf(
@@ -212,7 +216,7 @@ object ExerciseTypes {
         // Immer ein Bein, und die Stange ist am Gerät bzw. im Landmine-Halter eine Langhantel.
         "machine:multi_hip" to "Einbeinig", "hip_adduction" to "Einbeinig", "rollout" to "SZ-Stange", "free:landmine180er" to "SZ-Stange", "free:rumpfdrehung" to "Kurzhantel",
         // Schon einarmig bzw. abwechselnd, oder beide Hände halten ein Gewicht.
-        "concentration_curl" to "Einarmig", "get_up" to "Einarmig", "get_up" to "Abwechselnd", "free:renegaderow" to "Einarmig",
+        "concentration_curl" to "Einarmig", "front_lateral_raise" to "Abwechselnd", "get_up" to "Einarmig", "get_up" to "Abwechselnd", "free:renegaderow" to "Einarmig",
         "free:wechselseitigesseesawdrücken" to "Einarmig", "free:wechselseitigesseesawdrücken" to "Abwechselnd",
         "free:wippendrücken" to "Einarmig", "free:wippendrücken" to "Abwechselnd",
     )
@@ -285,7 +289,7 @@ object ExerciseTypes {
             addAll(rest)
             if (key in STANDING_TYPES && Regex("\\bstehend").containsMatchIn(lower) && "Military Press" !in rest) add("Stehend")
             if (type != null) NAME_PARTS.forEach { (text, part) -> if (text in lower) add(part) }
-        }.distinct().sortedBy { if (it in IMPLEMENTS) 0 else 1 }
+        }.distinct().sortedBy { if (it in IMPLEMENTS) 0 else if (it in LIMBS) 2 else 1 }
         val base = labels.joinToString(" · ")
         val axes = if (brand != null || type != null) axesFor(key, equipment, pattern, cableStation, base) else GripAxes.NONE
         // Griffe ohne eigene Auswahl bleiben als Teil der Ausführung sichtbar.
@@ -320,6 +324,12 @@ object ExerciseTypes {
 
     /** Hantel oder Station, mit der man die Übung macht (für die Kurzangabe in der Liste). */
     fun isImplement(part: String): Boolean = part in IMPLEMENTS
+
+    /** Hantel oder Station einer Ausführung ("Langhantel · Ketten" wird "Langhantel"), leer = keine. Ein Band zählt nur ohne Hantel. */
+    fun implementOf(option: String): String {
+        val parts = option.split(" · ")
+        return parts.filter { it in IMPLEMENTS }.ifEmpty { parts.filter { it == "Band" } }.joinToString(" · ")
+    }
 
     /** Name eines Typs in beiden Sprachen, für die Suche. */
     fun searchNames(typeKey: String): List<String> = types[typeKey]?.let { listOf(it.de, it.en) }.orEmpty()
@@ -357,7 +367,7 @@ object ExerciseTypes {
             "cable_row" -> if (single) GripAxes(holds = PULL) else GripAxes(W, PULL, h - GripHandle.WIDE_BAR - GripHandle.EZ_BAR)
             "bench", "incline_bench", "decline_bench" -> when {
                 barbell || e == Equipment.EZ_BAR -> GripAxes(W, listOf(GripHold.OVER, GripHold.UNDER))
-                e == Equipment.DUMBBELL -> GripAxes(holds = listOf(GripHold.OVER, GripHold.NEUTRAL))
+                e == Equipment.DUMBBELL -> GripAxes(if (type == "bench" && option == "Kurzhantel") listOf(GripWidth.NARROW) else emptyList(), listOf(GripHold.OVER, GripHold.NEUTRAL))
                 else -> GripAxes.NONE
             }
             "chest_press", "incline_press", "shoulder_press" -> if (e == Equipment.CABLE) GripAxes(holds = listOf(GripHold.OVER, GripHold.NEUTRAL)) else GripAxes.NONE
@@ -367,7 +377,11 @@ object ExerciseTypes {
             "lying_cable_curl" -> if (option.isEmpty()) GripAxes(handles = ALL_HANDLES) else GripAxes.NONE
             "wrist_curl_bench", "wrist_curl_seated" -> GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER))
             "overhead_triceps" -> if (e == Equipment.DUMBBELL && "Sitzend" !in option) GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER)) else GripAxes.NONE
-            "bent_row" -> if (barbell) GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER)) else GripAxes.NONE
+            "bent_row" -> when {
+                barbell -> GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER))
+                option == "Kurzhantel" -> GripAxes(holds = listOf(GripHold.OVER, GripHold.NEUTRAL))
+                else -> GripAxes.NONE
+            }
             "pushup" -> if (e != Equipment.BODYWEIGHT || single) GripAxes.NONE else GripAxes(W)
             "pushdown" -> if (single) GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER)) else
                 GripAxes(holds = listOf(GripHold.OVER, GripHold.UNDER), handles = listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR, GripHandle.V_BAR, GripHandle.ROPE, GripHandle.SINGLE))
@@ -377,6 +391,12 @@ object ExerciseTypes {
             else -> if (pattern == "gym_overhead_triceps") GripAxes(handles = ALL_HANDLES) else GripAxes.NONE
         }
     }
+
+    /** Bei diesen Typen ist der Obergriff die normale Griffhaltung (ohne eingehängten Griff). */
+    private val OVERHAND_TYPES = setOf("bench", "incline_bench", "decline_bench", "bent_row", "pullup", "lat_pulldown", "overhead_press", "chest_press", "incline_press")
+
+    /** Griffhaltung, die ohne Angabe gemeint ist, oder null, wenn das nicht eindeutig ist. */
+    fun normalHold(typeKey: String, grip: Grip): GripHold? = GripHold.OVER.takeIf { typeKey in OVERHAND_TYPES && grip.handle == null }
 
     private val ALL_HANDLES = listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR, GripHandle.V_BAR, GripHandle.ROPE, GripHandle.SINGLE)
 

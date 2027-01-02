@@ -65,16 +65,41 @@ data class ExerciseOption(
     val model: String get() = title.substringAfter(" · ")
 
     /** "Einarmig", "Abwechselnd" usw. und die Ausführung ohne diesen Zusatz; doppelte Übungen ("id:") stehen für sich. */
-    val limb: String? get() = if (key.startsWith("id:")) null else label.split(" · ").firstOrNull { it in LIMB_LABELS }
-    val base: String get() = if (key.startsWith("id:")) key else label.split(" · ").filter { it !in LIMB_LABELS }.joinToString(" · ")
+    val limb: String? get() = if (key.startsWith("id:")) null else label.split(" · ").firstOrNull { it in ExerciseTypes.LIMBS }
+    val base: String get() = if (key.startsWith("id:")) key else label.split(" · ").filter { it !in ExerciseTypes.LIMBS }.joinToString(" · ")
+
+    /** Vorhandene Übung zu [grip]. "Mittel" ist der Normalfall: Ohne Griffweite und mit "Mittel" ist dieselbe Übung gemeint. */
+    fun memberFor(grip: Grip): ExerciseWithMuscles? =
+        (members.firstOrNull { it.first == grip } ?: members.firstOrNull { it.first.withoutMedium == grip.withoutMedium })?.second
 
     /** Griff, der beim Öffnen gewählt ist: ohne Vorgabe, sonst der mittlere, sonst der erste vorhandene. */
     val defaultGrip: Grip
         get() = members.map { it.first }.let { g -> g.firstOrNull { it.isEmpty } ?: g.firstOrNull { it.width == GripWidth.MEDIUM } ?: g.firstOrNull() ?: Grip.NONE }
 }
 
-/** Zeile unter "Ausführung": [choices] unterscheiden sich nur in den Armen oder Beinen, [devices] sind ihre Herstellergeräte. */
-data class OptionRow(val title: String, val choices: List<ExerciseOption>, val devices: List<ExerciseOption>)
+/**
+ * Zeile unter "Ausführung", meist die Hantel oder Station ([key], deutscher Wert). [choices] unterscheiden sich in Variante
+ * ("Ketten"), Armen oder Beinen, [devices] sind ihre Herstellergeräte.
+ */
+data class OptionRow(val key: String, val title: String, val choices: List<ExerciseOption>, val devices: List<ExerciseOption>) {
+    /** "Ketten" bei "Langhantel · Ketten · Einarmig" in der Zeile "Langhantel", null = normale Ausführung. */
+    fun kind(o: ExerciseOption): String? = kindIn(key, o)
+
+    /** Varianten zum Auswählen; gibt es nur eine, steht sie schon im Titel der Zeile. */
+    val kinds: List<String> get() = choices.map(::kind).distinct().let { k -> if (k.size > 1) k.filterNotNull() else emptyList() }
+
+    /** Ausführung mit dieser Variante, möglichst mit denselben Armen oder Beinen wie [from]. */
+    fun withKind(kind: String?, from: ExerciseOption): ExerciseOption? =
+        choices.filter { kind(it) == kind }.let { c -> c.firstOrNull { it.limb == from.limb } ?: c.firstOrNull() }
+}
+
+private fun kindIn(row: String, o: ExerciseOption): String? =
+    if (o.key.startsWith("id:")) null else (o.base.split(" · ") - row.split(" · ").toSet()).joinToString(" · ").ifEmpty { null }
+
+private val Grip.withoutMedium: Grip get() = if (width == GripWidth.MEDIUM) copy(width = null) else this
+
+/** Zuletzt benutzte Ausführung mit dem schwersten Satz dieses Tages. */
+data class RecentPick(val option: ExerciseOption, val grip: Grip, val day: de.gymtracker.data.repo.ExerciseDay)
 
 /** Übungstyp mit seinen Ausführungen (mindestens eine). */
 data class ExerciseGroup(val key: String, val name: String, val options: List<ExerciseOption>, val matched: Set<Long> = emptySet()) {
@@ -82,22 +107,27 @@ data class ExerciseGroup(val key: String, val name: String, val options: List<Ex
     val devices: Int get() = options.count { it.isDevice }
 
     /** Vorauswahl: das Gerät oder die Ausführung, nach der gesucht wurde, sonst die erste. */
-    val preselected: Pair<ExerciseOption, Grip>
+    val preselected: Pair<ExerciseOption, Grip> get() = searched ?: options.first().let { it to it.defaultGrip }
+
+    /** Das Gerät oder die Ausführung, nach der gesucht wurde. */
+    val searched: Pair<ExerciseOption, Grip>?
         get() {
             val total = options.sumOf { it.members.size }
             val hit = if (matched.size in 1 until total) options.firstOrNull { o -> o.members.any { it.second.exercise.id in matched } } else null
             val grip = hit?.members?.singleOrNull { it.second.exercise.id in matched }?.first
-            return (hit ?: options.first()).let { it to (grip ?: it.defaultGrip) }
+            return hit?.let { it to (grip ?: it.defaultGrip) }
         }
 }
 
-private val LIMB_LABELS = listOf("Einarmig", "Beidarmig", "Abwechselnd", "Einbeinig")
+/** So viele zuletzt benutzte Ausführungen stehen im Auswahlblatt. */
+private const val MAX_RECENT = 3
 
 class ExercisesViewModel(
     private val repo: ExerciseRepository,
     gymRepo: GymRepository,
     val catalog: de.gymtracker.data.machines.MachineCatalog,
     savedState: androidx.lifecycle.SavedStateHandle = androidx.lifecycle.SavedStateHandle(),
+    private val workouts: de.gymtracker.data.repo.WorkoutRepository? = null,
 ) : ViewModel() {
 
     /** Hersteller- und Linienfilter (Gerätekatalog). */
@@ -233,10 +263,8 @@ class ExercisesViewModel(
             return
         }
         val wanted = grip.within(option.axes)
-        // "Mittel" ist der Normalfall: Ohne Griff gilt diese Übung, statt eine zweite allgemeine anzulegen.
-        val normal = if (wanted.isEmpty) option.members.firstOrNull { it.first == Grip(width = GripWidth.MEDIUM) } else null
-        val existing = option.members.firstOrNull { it.first == wanted } ?: normal ?: option.members.firstOrNull()?.takeIf { option.axes.isEmpty }
-        if (existing != null) { onPicked(existing.second.exercise.id); return }
+        val existing = option.memberFor(wanted) ?: option.members.firstOrNull()?.second?.takeIf { option.axes.isEmpty }
+        if (existing != null) { onPicked(existing.exercise.id); return }
         viewModelScope.launch {
             onPicked(
                 option.create?.let { MachineVariants.ensureNeutral(repo, catalog, it) } ?: MachineVariants.ensureGrip(
@@ -248,6 +276,14 @@ class ExercisesViewModel(
         }
     }
 
+    /** Die zuletzt trainierten Ausführungen dieses Typs, neueste zuerst. */
+    suspend fun recentPicks(group: ExerciseGroup): List<RecentPick> {
+        val repo = workouts ?: return emptyList()
+        return group.options.flatMap { o -> o.members.map { (grip, e) -> Triple(o, grip, e.exercise.id) } }
+            .mapNotNull { (o, grip, id) -> repo.recentDays(id, 1).firstOrNull()?.let { RecentPick(o, grip, it) } }
+            .sortedByDescending { it.day.startedAt }.take(MAX_RECENT)
+    }
+
     /** Übung, die beim Antippen direkt geöffnet wird, oder null für das Auswahlblatt: nur wenn es nichts zu wählen gibt. */
     fun directPick(group: ExerciseGroup): Long? {
         val only = group.options.singleOrNull() ?: return null
@@ -255,21 +291,31 @@ class ExercisesViewModel(
         return only.members.singleOrNull()?.second?.exercise?.id
     }
 
-    /** Ausführungen fürs Auswahlblatt: "Einarmig" und Ähnliches steht als Option bei seiner Ausführung, Geräte bei ihrer Bauart. */
+    /** Ausführungen fürs Auswahlblatt: eine Zeile je Hantel oder Station, Varianten und "Einarmig" stehen darunter als Option, Geräte bei ihrer Bauart. */
     fun optionRows(group: ExerciseGroup): List<OptionRow> {
         val (devices, general) = group.options.partition { it.isDevice }
-        if (general.isEmpty()) return listOf(OptionRow(tr("Gerät", "Machine"), emptyList(), devices))
-        val families = general.groupBy { it.base }
-        return families.map { (base, options) ->
-            val choices = options + newLimbs(group, base, options)
-            // Geräte ohne eigene neutrale Ausführung stehen bei der allgemeinen.
-            val own = devices.filter { it.generic == base || base == (if ("" in families) "" else families.keys.first()) && it.generic !in families }
-            val title = when {
-                base.isEmpty() && own.isNotEmpty() -> tr("Gerät", "Machine")
-                options.all { it.limb == null } -> options.first().title
-                else -> ExerciseTypes.optionTitle(base, options.first().title)
+        if (general.isEmpty()) return listOf(OptionRow("", tr("Gerät", "Machine"), emptyList(), devices))
+        val plain = general.any { it.base.isEmpty() }
+        // Eine Zeile je Hantel oder Station. Ohne Hantel steht die Variante bei der allgemeinen Ausführung, außer sie hat eigene Geräte.
+        val families = general.groupBy { o ->
+            val implement = if (o.key.startsWith("id:")) "" else ExerciseTypes.implementOf(o.base)
+            when {
+                implement.isNotEmpty() -> implement
+                plain && !o.key.startsWith("id:") && devices.none { it.generic == o.base } -> ""
+                else -> o.base
             }
-            OptionRow(title, choices.sortedBy { it.limb != null }, own)
+        }
+        return families.map { (key, options) ->
+            val choices = options + newLimbs(group, key, options.filter { kindIn(key, it) == null })
+            // Geräte ohne eigene neutrale Ausführung stehen bei der allgemeinen.
+            val own = devices.filter { it.generic == key || key == (if ("" in families) "" else families.keys.first()) && it.generic !in families }
+            val only = options.map { it.base }.distinct().singleOrNull()
+            val title = when {
+                key.isEmpty() && own.isNotEmpty() -> tr("Gerät", "Machine")
+                only != null && options.all { it.limb == null } -> options.first().title
+                else -> ExerciseTypes.optionTitle(only ?: key, options.first().title)
+            }
+            OptionRow(key, title, choices.sortedWith(compareBy({ kindIn(key, it) != null }, { it.limb != null })), own)
         }
     }
 
@@ -286,7 +332,8 @@ class ExercisesViewModel(
         val wanted = buildList {
             if (regions.isNotEmpty() && !legs && BodyRegion.CORE !in regions && hands) {
                 // Beidarmig ist der Normalfall und nur dort ein Zusatz, wo es die Übung bisher nur einarmig gibt.
-                add(if (options.all { it.limb == "Einarmig" }) "Beidarmig" else "Einarmig")
+                val twoBells = group.options.any { "Zwei Kettlebells" in it.label }
+                if (options.any { it.limb != "Einarmig" }) add("Einarmig") else if (!twoBells) add("Beidarmig")
                 if (free) add("Abwechselnd")
             }
             if (legs && (equipment == Equipment.CABLE || equipment == Equipment.MACHINE)) add("Einbeinig")

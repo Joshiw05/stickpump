@@ -3,9 +3,6 @@ package de.gymtracker.ui.exercises
 import de.gymtracker.core.i18n.exercisesText
 import de.gymtracker.ui.common.nestedShape
 import androidx.compose.ui.semantics.semantics
-import de.gymtracker.ui.common.RevealArrow
-import de.gymtracker.ui.common.Reveal
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -14,7 +11,6 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.BottomSheetDefaults
 import de.gymtracker.ui.common.BottomSheet
-import de.gymtracker.ui.common.aboveDock
 import de.gymtracker.ui.common.dockPadding
 import de.gymtracker.core.i18n.tr
 import androidx.compose.foundation.background
@@ -29,13 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.ui.semantics.Role
-import androidx.compose.material.icons.filled.Check
 import de.gymtracker.core.catalog.ExerciseTypes
-import de.gymtracker.core.catalog.Grip
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,7 +34,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Clear
@@ -54,11 +43,9 @@ import de.gymtracker.ui.common.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChipDefaults
-import de.gymtracker.ui.common.FloatingActionButton
 import androidx.compose.material3.Icon
 import de.gymtracker.ui.common.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import de.gymtracker.ui.common.TextButton
 import androidx.compose.runtime.Composable
@@ -66,6 +53,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -223,16 +211,19 @@ fun ExercisesScreen(
     }
 
     openGroup?.let { g ->
-        TypeSheet(
+        // Erst der Verlauf, dann das Blatt: So springt beim Öffnen nichts nach.
+        val recent by produceState<List<RecentPick>?>(null, g) { value = viewModel.recentPicks(g) }
+        recent?.let { TypeSheet(
             group = g,
             rows = remember(g) { viewModel.optionRows(g) },
+            recent = it,
             addable = viewModel.addableVariants(g),
             catalog = viewModel.catalog,
             accent = equipmentColor,
             onDismiss = { openGroup = null },
             onPick = { option, grip -> viewModel.pick(g, option, grip) { id -> openGroup = null; onOpen(id) } },
             onAdd = { label -> viewModel.addVariant(g, label) { id -> openGroup = null; onOpen(id) } },
-        )
+        ) }
     }
 
     preview?.let { g ->
@@ -279,7 +270,7 @@ private fun SheetTitle(text: String, color: Color) {
 }
 
 @Composable
-private fun tintedChipColors(color: Color) = FilterChipDefaults.filterChipColors(
+internal fun tintedChipColors(color: Color) = FilterChipDefaults.filterChipColors(
     selectedContainerColor = color.copy(alpha = 0.28f),
     selectedLabelColor = MaterialTheme.colorScheme.onSurface,
 )
@@ -453,179 +444,6 @@ private fun groupSummary(group: ExerciseGroup): String {
     // Eine einzelne Hantel sagt nichts, wenn es noch andere Ausführungen gibt (Klimmzug mit Zusatzgewicht).
     val own = if (parts.size > 1 || general.size == 1 && parts.isNotEmpty()) parts.take(3).map { ExerciseTypes.optionTitle(it, it) } else listOfNotNull(tr("$variations Ausführungen", "$variations variations").takeIf { variations > 1 })
     return (own + listOfNotNull(devices)).joinToString(" · ")
-}
-
-/** Ausführungen, die ohne "Alle anzeigen" zu sehen sind. */
-private const val SHORT_LIST = 5
-
-/** Ab mehr Geräten steht die Liste nach Herstellern gruppiert und eingeklappt. */
-private const val MAX_FLAT_DEVICES = 3
-
-/** Untermenü eines Übungstyps: Ausführung oder Gerät, danach der Griff, wo er sinnvoll ist. */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-@Composable
-private fun TypeSheet(
-    group: ExerciseGroup,
-    rows: List<OptionRow>,
-    addable: List<String>,
-    catalog: MachineCatalog,
-    accent: Color,
-    onDismiss: () -> Unit,
-    onPick: (ExerciseOption, Grip) -> Unit,
-    onAdd: (String) -> Unit,
-) {
-    val initial = remember(group.key) { group.preselected }
-    var option by remember(group.key) { mutableStateOf(initial.first) }
-    var grip by remember(group.key) { mutableStateOf(initial.second) }
-    var all by remember(group.key) { mutableStateOf(false) }
-
-    BottomSheet(onDismiss, BottomSheetDefaults.ContainerColor, skipPartiallyExpanded = true) { close ->
-        Column(
-            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column {
-                Text(group.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-                if (group.first.primary.isNotEmpty()) Text(group.first.primary.joinToString(" · ") { it.label }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            // Die Animation folgt der Auswahl, auch bevor es die Übung mit diesem Griff gibt.
-            val shown = option.members.firstOrNull { it.first == grip }?.second
-                ?: option.create?.let { de.gymtracker.data.machines.MachineVariants.shown(catalog, it) } ?: option.preview
-            val motion = remember(shown.exercise, grip) { catalog.motionFor(shown.exercise, shown.primary, grip) }
-            Box(Modifier.fillMaxWidth().height(170.dp).clip(nestedShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
-                ExerciseDemo(motion = motion, modifier = Modifier.fillMaxSize(), animate = true, contentDescription = listOf(group.name, option.title, grip.text).filter { it.isNotEmpty() }.joinToString(", "))
-            }
-            val select = { o: ExerciseOption -> option = o; grip = keepGrip(o, grip) }
-            val row = rows.first { r -> (r.choices + r.devices).any { it.key == option.key } }
-            if (rows.size > 1) {
-                val shownRows = if (all || rows.size <= SHORT_LIST + 1) rows else (rows.take(SHORT_LIST) + row).distinct()
-                OptionList(tr("Ausführung", "Variation"), shownRows, row, accent, { it.title }) { select(it.choices.firstOrNull() ?: it.devices.first()) }
-                if (shownRows.size < rows.size || all) {
-                    TextButton(onClick = { all = !all }) {
-                        Text(if (all) tr("Weniger anzeigen", "Show less") else tr("Alle ${rows.size} Ausführungen anzeigen", "Show all ${rows.size} variations"))
-                    }
-                }
-            }
-            // Geräte nur bei der Ausführung, zu der sie gehören: unter "Kabelzug" steht keine Maschine.
-            if (row.devices.isNotEmpty()) {
-                // Nochmal antippen wählt das Gerät wieder ab.
-                val toggle = { o: ExerciseOption -> select(if (o.key == option.key) row.choices.firstOrNull() ?: o else o) }
-                if (row.devices.size > MAX_FLAT_DEVICES) key(row.title) { MakerList(tr("Hersteller", "Manufacturer"), row.devices, option, accent, toggle) }
-                else OptionList(tr("Hersteller", "Manufacturer"), row.devices, option, accent, { it.title }, toggle)
-                Text(
-                    tr("Nichts gewählt = ohne bestimmtes Gerät.", "Nothing selected = no specific machine."),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (!option.isDevice && row.choices.any { it.limb != null }) {
-                val plain = row.choices.firstOrNull { it.limb == null }
-                GripChips(
-                    if (row.choices.any { it.limb == "Einbeinig" }) tr("Beine", "Legs") else tr("Arme", "Arms"),
-                    row.choices.filter { it.limb != null }, option.takeIf { it.limb != null }, accent,
-                    { o -> o.limb!!.let { ExerciseTypes.optionTitle(it, it) } },
-                ) { o -> (o ?: plain)?.let(select) }
-            }
-            val axes = option.axes
-            GripChips(tr("Griffweite", "Grip width"), axes.widths, grip.width, accent, { it.title }) { grip = grip.copy(width = it) }
-            GripChips(tr("Griffhaltung", "Hand position"), axes.holds, grip.hold, accent, { it.title }) { grip = grip.copy(hold = it) }
-            GripChips(tr("Griff", "Handle"), axes.handles, grip.handle, accent, { it.title }) { grip = grip.copy(handle = it) }
-            if (!axes.isEmpty) {
-                Text(
-                    tr("Nichts gewählt = allgemeine Übung. Jede Kombination hat eigene Gewichte und einen eigenen Verlauf.", "Nothing selected = general exercise. Each combination has its own weights and history."),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (addable.isNotEmpty()) {
-                Text(tr("Weitere Ausführung anlegen", "Create another variation"), style = MaterialTheme.typography.labelLarge, color = accent)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    addable.forEach { label ->
-                        AssistChip(
-                            onClick = { close { onAdd(label) } },
-                            label = { Text(ExerciseTypes.optionTitle(label, label)) },
-                            leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                        )
-                    }
-                }
-            }
-        }
-        de.gymtracker.ui.common.Button(
-            onClick = { close { onPick(option, grip) } },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp).navigationBarsPadding(),
-        ) { Text(tr("Übernehmen", "Apply")) }
-    }
-}
-
-/** Beim Wechsel der Ausführung bleibt der gewählte Griff, soweit es ihn dort gibt. */
-private fun keepGrip(option: ExerciseOption, grip: Grip): Grip = grip.within(option.axes).takeIf { !it.isEmpty } ?: option.defaultGrip
-
-@Composable
-private fun <T> OptionList(title: String, options: List<T>, selected: T, accent: Color, label: (T) -> String, onSelect: (T) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, style = MaterialTheme.typography.labelLarge, color = accent)
-        Column(Modifier.clip(nestedShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).selectableGroup()) {
-            options.forEach { ChoiceRow(label(it), it == selected, accent) { onSelect(it) } }
-        }
-    }
-}
-
-@Composable
-private fun ChoiceRow(text: String, on: Boolean, accent: Color, indent: Dp = 0.dp, onSelect: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().selectable(selected = on, role = Role.RadioButton, onClick = onSelect)
-            .background(if (on) accent.copy(alpha = 0.18f) else Color.Transparent)
-            .heightIn(min = 48.dp).padding(start = 14.dp + indent, end = 14.dp, top = 10.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        if (on) Icon(Icons.Filled.Check, contentDescription = null, tint = accent)
-    }
-}
-
-/** Geräte nach Hersteller: je eine Zeile zum Aufklappen, immer nur ein Hersteller offen. Offen ist zuerst der des gewählten Geräts. */
-@Composable
-private fun MakerList(title: String, devices: List<ExerciseOption>, selected: ExerciseOption, accent: Color, onSelect: (ExerciseOption) -> Unit) {
-    var open by remember { mutableStateOf(selected.takeIf { it.isDevice }?.maker ?: devices.map { it.maker }.distinct().singleOrNull()) }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, style = MaterialTheme.typography.labelLarge, color = accent)
-        Column(Modifier.clip(nestedShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).selectableGroup()) {
-            devices.groupBy { it.maker }.forEach { (maker, models) ->
-                val expanded = open == maker
-                val chosen = models.firstOrNull { it.key == selected.key }
-                Row(
-                    Modifier.fillMaxWidth().clickable(onClickLabel = if (expanded) tr("Zuklappen", "Collapse") else tr("Aufklappen", "Expand")) { open = if (expanded) null else maker }
-                        .heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(maker, style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            chosen?.model ?: if (models.size == 1) tr("1 Gerät", "1 machine") else tr("${models.size} Geräte", "${models.size} machines"),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (chosen != null) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    RevealArrow(expanded, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Reveal(expanded) { models.forEach { ChoiceRow(it.model, it.key == selected.key, accent, indent = 14.dp) { onSelect(it) } } }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun <T> GripChips(title: String, values: List<T>, selected: T?, accent: Color, label: (T) -> String, onSelect: (T?) -> Unit) {
-    if (values.isEmpty()) return
-    Column {
-        Text(title, style = MaterialTheme.typography.labelLarge, color = accent)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            values.forEach { v ->
-                de.gymtracker.ui.common.StickFilterChip(selected = v == selected, onClick = { onSelect(if (v == selected) null else v) }, label = { Text(label(v)) }, colors = tintedChipColors(accent))
-            }
-        }
-    }
 }
 
 /** Vergrößerte Vorschau mit laufender Animation (Bild in der Liste antippen). */

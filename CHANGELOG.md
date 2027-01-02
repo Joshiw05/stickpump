@@ -6,6 +6,12 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.3.5 Beta (2027-01-02)
+
+- Neues Auswahlblatt für Übungen: Hanteln und Stationen sind Knöpfe, darunter steht je Option eine Zeile mit dem gewählten Wert. Antippen klappt sie auf. Besondere Ausführungen wie „Ketten“ oder „Sitzend“ findest du bei „Variante“.
+- „Zuletzt benutzt“ zeigt oben im Auswahlblatt deine letzten drei Ausführungen mit Datum und Gewicht.
+- Doppelte Einträge zusammengeführt, zum Beispiel „Guillotine“ und „Zum Hals“. Der enge Griff beim Kurzhantel-Bankdrücken steht jetzt bei „Griffweite“. Dein Verlauf bleibt erhalten.
+
 ## 6.3.4 Beta (2027-01-01)
 
 - Dashboard: Die Kachel „Körper“ bricht bei Gewichten wie 82,22 kg nicht mehr um und bleibt so hoch wie ihre Nachbarin. Der Fettanteil steht jetzt oben neben „Trend“.

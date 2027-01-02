@@ -30,6 +30,11 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.3.5", listOf(
+            tr("Neues Auswahlblatt für Übungen: Hanteln und Stationen sind Knöpfe, darunter steht je Option eine Zeile mit dem gewählten Wert. Antippen klappt sie auf. Besondere Ausführungen wie „Ketten“ oder „Sitzend“ findest du bei „Variante“.", "New picker for exercises: weights and stations are buttons, with one line per option below showing the chosen value. Tap a line to expand it. Special versions such as “Chains” or “Seated” are found under “Type”."),
+            tr("„Zuletzt benutzt“ zeigt oben im Auswahlblatt deine letzten drei Ausführungen mit Datum und Gewicht.", "“Recently used” at the top of the picker shows your last three variations with date and weight."),
+            tr("Doppelte Einträge zusammengeführt, zum Beispiel „Guillotine“ und „Zum Hals“. Der enge Griff beim Kurzhantel-Bankdrücken steht jetzt bei „Griffweite“. Dein Verlauf bleibt erhalten.", "Merged duplicate entries, for example “Guillotine” and “To the neck”. The narrow grip for the dumbbell bench press is now found under “Grip width”. Your history is kept."),
+        )),
         ReleaseNote("6.3.4", listOf(
             tr("Dashboard: Die Kachel „Körper“ bricht bei Gewichten wie 82,22 kg nicht mehr um und bleibt so hoch wie ihre Nachbarin. Der Fettanteil steht jetzt oben neben „Trend“.", "Dashboard: the “Body” tile no longer wraps for weights like 82.22 kg and stays as tall as its neighbour. Body fat now sits at the top next to “Trend”."),
             tr("Übungsdetails: Lange Übungsnamen stehen in zwei Zeilen und werden nicht mehr abgeschnitten.", "Exercise details: long exercise names use two lines and are no longer cut off."),

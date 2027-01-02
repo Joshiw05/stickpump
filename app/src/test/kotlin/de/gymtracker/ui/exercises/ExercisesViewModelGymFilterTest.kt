@@ -166,12 +166,61 @@ class ExercisesViewModelGymFilterTest {
         assertEquals(listOf(null, "Einarmig"), press[1].choices.map { it.limb })
         val upright = vm.optionRows(groups.first { it.key == "upright_row" }).first { it.title == "Kabelzug" }
         assertEquals(3, upright.choices.first().axes.handles.size)
+        // Bankdrücken: eine Zeile je Hantel, Varianten darunter, nichts doppelt.
+        val bench = vm.optionRows(groups.first { it.key == "bench" })
+        assertEquals(listOf("Langhantel", "Kurzhantel", "Multipresse", "SZ-Stange"), bench.map { it.title })
+        assertEquals(listOf("Board Press", "Guillotine", "Ketten", "Pin Press"), bench[0].kinds)
+        assertEquals("Langhantel · Ketten", bench[0].withKind("Ketten", bench[0].choices.first())!!.label)
+        assertEquals(listOf(de.gymtracker.core.catalog.GripWidth.NARROW), bench[1].choices.first().axes.widths)
+        // "Mittel" bleibt beim Wechsel zu "Ketten" gewählt und darf dort keine zweite Übung anlegen.
+        val chains = bench[0].withKind("Ketten", bench[0].choices.first())!!
+        val picked = kotlinx.coroutines.CompletableDeferred<Long>()
+        vm.pick(groups.first { it.key == "bench" }, chains, de.gymtracker.core.catalog.Grip(de.gymtracker.core.catalog.GripWidth.MEDIUM)) { picked.complete(it) }
+        assertEquals(chains.members.single().second.exercise.id, picked.await())
+        // Die gewählte Armführung bleibt beim Wechsel der Variante, wo es sie gibt.
+        val press1 = vm.optionRows(groups.first { it.key == "overhead_press" }).first { it.title == "Kurzhantel" }
+        assertEquals("Kurzhantel · Stehend · Einarmig", press1.withKind("Stehend", press1.choices.first { it.limb == "Einarmig" })!!.label)
         // Keine Ausführung und kein Gerät geht verloren oder steht doppelt da.
         for (g in groups) {
             assertTrue(vm.optionRows(g).none { r -> listOf("Einarmig", "Beidarmig", "Abwechselnd", "Einbeinig").any { it in r.title } }, g.name)
+            val rows = vm.optionRows(g)
+            assertEquals(rows.size, rows.map { it.title }.toSet().size, g.name)
+            for (r in rows) {
+                val chips = r.choices.map { r.kind(it) to it.limb }
+                assertEquals(chips.size, chips.toSet().size, "${g.name}, ${r.title}: $chips")
+                if (r.kinds.isNotEmpty()) for (c in r.choices) assertTrue(r.kind(c) == null || r.kind(c) in r.kinds, g.name)
+            }
             val shown = vm.optionRows(g).flatMap { it.choices + it.devices }.map { it.key }.filterNot { it.startsWith("limb:") }
             assertEquals(g.options.map { it.key }.sorted(), shown.sorted(), g.name)
         }
+        collector.cancel()
+    }
+
+    @Test
+    fun recentPicksShowTheLastTrainedVariationsFirst() = runTest {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val catalog = de.gymtracker.data.machines.MachineCatalog(context)
+        de.gymtracker.data.seed.ExerciseSeeder(context, db, catalog).seed()
+        val programs = db.programDao()
+        val workouts = de.gymtracker.data.repo.WorkoutRepository(db, db.sessionDao(), programs, de.gymtracker.data.repo.ProgressionService(db))
+        val vm = ExercisesViewModel(ExerciseRepository(db.exerciseDao()), GymRepository(db), catalog, workouts = workouts).also(viewModels::add)
+        val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.groups.collect {} }
+        val bench = vm.groups.first { it.isNotEmpty() }.first { it.key == "bench" }
+        assertEquals(emptyList(), vm.recentPicks(bench))
+        suspend fun train(name: String, day: Int, kg: Double, finished: Boolean = true) {
+            val start = kotlin.time.Instant.fromEpochSeconds(day * 86_400L)
+            val session = db.sessionDao().insertSession(de.gymtracker.data.db.entity.WorkoutSessionEntity(startedAt = start, endedAt = if (finished) start else null))
+            val se = db.sessionDao().insertSessionExercise(de.gymtracker.data.db.entity.SessionExerciseEntity(sessionId = session, exerciseId = db.exerciseDao().findByName(name)!!.id, position = 0))
+            db.sessionDao().insertSet(de.gymtracker.data.db.entity.LoggedSetEntity(sessionExerciseId = se, position = 0, weightKg = kg, reps = 8))
+        }
+        train("Bankdrücken mit Langhantel – enger Griff", 1, 80.0)
+        train("Bankdrücken mit Ketten", 2, 90.0)
+        train("Bankdrücken mit Kurzhanteln", 3, 36.0)
+        train("Bankdrücken mit Ketten", 4, 95.0)
+        train("Board Press", 5, 100.0, finished = false)
+        val recent = vm.recentPicks(bench)
+        assertEquals(listOf("Langhantel · Ketten" to 95.0, "Kurzhantel" to 36.0, "Langhantel" to 80.0), recent.map { it.option.label to it.day.topSet!!.weightKg })
+        assertEquals(de.gymtracker.core.catalog.GripWidth.NARROW, recent[2].grip.width)
         collector.cancel()
     }
 }

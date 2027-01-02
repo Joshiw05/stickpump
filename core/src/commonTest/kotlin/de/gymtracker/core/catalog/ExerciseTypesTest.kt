@@ -35,7 +35,16 @@ class ExerciseTypesTest {
         assertEquals(GripAxes.NONE, place("Hoist · Brustpresse (RS-2301)", Equipment.MACHINE, "hoist_chest_press").axes)
         assertTrue(GripHandle.MAG in place("Gym80 · Latzugstation (4116)", Equipment.MACHINE, "pulldown", cable = true).axes.handles)
         // Griff ohne eigene Auswahl bleibt als Ausführung sichtbar.
-        assertEquals("Kurzhantel · Enger Griff", place("Drücken mit Kurzhanteln – enger Griff", Equipment.DUMBBELL).option)
+        assertEquals("Kurzhantel · Enger Griff", place("Schrägbankdrücken mit Kurzhanteln – enger Griff", Equipment.DUMBBELL).option)
+        // Beim Bankdrücken ist er eine Griffweite.
+        val close = place("Drücken mit Kurzhanteln – enger Griff", Equipment.DUMBBELL)
+        assertEquals("Kurzhantel" to Grip(GripWidth.NARROW), close.option to close.grip)
+        // Dieselbe Übung unter zwei Namen ist eine Ausführung, unabhängig von der Reihenfolge der Zusätze.
+        assertEquals(place("Guillotine-Bankdrücken mit Langhantel", Equipment.BARBELL).option, place("Bankdrücken zum Hals mit Langhantel (Neck Press)", Equipment.BARBELL).option)
+        assertEquals("Langhantel · Lange Stange · Einarmig", place("Vorgebeugtes einarmiges Rudern mit Langstange", Equipment.BARBELL).option)
+        assertEquals("Langhantel · Lange Stange · Einarmig", place("Einarmiges Rudern mit langer Stange", Equipment.BARBELL).option)
+        assertEquals("Langhantel", ExerciseTypes.implementOf("Langhantel · Band"))
+        assertEquals("Band", ExerciseTypes.implementOf("Band · Pull-Through"))
     }
 
     @Test fun similarExercisesShareTheirTypeButLookalikesDoNot() {
