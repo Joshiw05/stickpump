@@ -223,12 +223,10 @@ fun ExercisesScreen(
             group = g,
             rows = remember(g) { viewModel.optionRows(g) },
             recent = it,
-            addable = viewModel.addableVariants(g),
             catalog = viewModel.catalog,
             accent = equipmentColor,
             onDismiss = { openGroup = null },
             onPick = { option, grip -> viewModel.pick(g, option, grip) { id -> openGroup = null; onOpen(id) } },
-            onAdd = { label -> viewModel.addVariant(g, label) { id -> openGroup = null; onOpen(id) } },
         ) }
     }
 

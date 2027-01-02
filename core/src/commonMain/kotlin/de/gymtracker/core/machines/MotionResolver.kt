@@ -459,6 +459,7 @@ object MotionResolver {
             has(n, "floor press") -> "floor_press"
             !machine && !cable && has(n, "guillotine") -> "bench_guillotine"
             !machine && !cable && has(n, "pin press") -> "bench_pin"
+            !machine && !cable && has(n, "board press") -> "bench_board"
             has(n, "bench press", "board press", "chest press", "pin press", "close-grip press", "close grip press") ->
                 if (machine) "chest_press" else "bench"
             has(n, "shoulder press", "military", "overhead press", "arnold", "push press", "jerk", "press behind", "seated press", "standing press", "bradford") ->

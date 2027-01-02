@@ -216,6 +216,9 @@ object ExerciseTypes {
         // Immer ein Bein, und die Stange ist am Gerät bzw. im Landmine-Halter eine Langhantel.
         "machine:multi_hip" to "Einbeinig", "hip_adduction" to "Einbeinig", "rollout" to "SZ-Stange", "free:landmine180er" to "SZ-Stange", "free:rumpfdrehung" to "Kurzhantel",
         // Schon einarmig bzw. abwechselnd, oder beide Hände halten ein Gewicht.
+        "external_rotation" to "Abwechselnd", "internal_rotation" to "Abwechselnd",
+        "lateral_raise_cable" to "Gerade Stange", "lateral_raise_cable" to "SZ-Stange", "lateral_raise_cable" to "Seil", "lateral_raise_cable" to "V-Griff", "lateral_raise_cable" to "Einzelgriff",
+        "cable:facepull" to "Seil", "cable:facepull" to "V-Griff", "cable:handgelenkcurlamkabelzug" to "Seil", "cable:handgelenkcurlamkabelzug" to "V-Griff",
         "concentration_curl" to "Einarmig", "front_lateral_raise" to "Abwechselnd", "get_up" to "Einarmig", "get_up" to "Abwechselnd", "free:renegaderow" to "Einarmig",
         "free:wechselseitigesseesawdrücken" to "Einarmig", "free:wechselseitigesseesawdrücken" to "Abwechselnd",
         "free:wippendrücken" to "Einarmig", "free:wippendrücken" to "Abwechselnd",
@@ -247,6 +250,24 @@ object ExerciseTypes {
         option in BARS -> existing.any { it in BARS } || typeKey in ALSO_WITH_BAR
         option in HAND_WEIGHTS -> existing.any { it in HAND_WEIGHTS } || typeKey in ALSO_WITH_HAND_WEIGHT
         else -> true
+    }
+
+    /** Zusätze, die nur den Normalfall beschreiben oder dasselbe wie ein anderer Zusatz meinen (Typ, Zusatz), und was stattdessen gilt. */
+    private val SAME_AS: Map<Pair<String, String>, String?> = mapOf(
+        ("oblique_crunch" to "Auf dem Boden") to null, ("rollout" to "Auf den Knien") to null, ("front_raise" to "Beidarmig") to null, ("kickback" to "Beidarmig") to null,
+        ("front_squat" to "Clean-Griff") to null, ("spider_curl" to "Hohe Flachbank") to null, ("good_morning" to "Gestreckte Beine") to null,
+        ("squat" to "Schnell") to null, ("squat" to "Tief") to null, ("squat" to "Plate Movers") to null, ("box_squat" to "Schnell") to null,
+        ("overhead_press" to "Military Press") to null, ("shoulder_press" to "Sitzend") to null,
+        // Immer ein Arm.
+        ("lateral_raise_cable" to "Einarmig") to null, ("external_rotation" to "Einarmig") to null, ("internal_rotation" to "Einarmig") to null,
+        ("glute_ham" to "Ohne Gerät") to "Am Boden", ("good_morning" to "Hängende Stange") to "Von den Safety-Pins",
+    )
+
+    private fun same(type: String, part: String, e: Equipment): List<String> = when {
+        // Mit Kurzhanteln sitzt man beim Schulterdrücken normalerweise, mit Stange und Kettlebell steht man.
+        type == "overhead_press" && part == (if (e == Equipment.DUMBBELL) "Sitzend" else "Stehend") -> emptyList()
+        (type to part) in SAME_AS -> listOfNotNull(SAME_AS[type to part])
+        else -> listOf(part)
     }
 
     /** Hauptbewegung der Typen mit mehreren Bewegungen; alle anderen heißen nach ihrer Bewegung. */
@@ -289,7 +310,7 @@ object ExerciseTypes {
             addAll(rest)
             if (key in STANDING_TYPES && Regex("\\bstehend").containsMatchIn(lower) && "Military Press" !in rest) add("Stehend")
             if (type != null) NAME_PARTS.forEach { (text, part) -> if (text in lower) add(part) }
-        }.distinct().sortedBy { if (it in IMPLEMENTS) 0 else if (it in LIMBS) 2 else 1 }
+        }.flatMap { same(key, it, equipment) }.distinct().sortedBy { if (it in IMPLEMENTS) 0 else if (it in LIMBS) 2 else 1 }
         val base = labels.joinToString(" · ")
         val axes = if (brand != null || type != null) axesFor(key, equipment, pattern, cableStation, base) else GripAxes.NONE
         // Griffe ohne eigene Auswahl bleiben als Teil der Ausführung sichtbar.
@@ -392,14 +413,26 @@ object ExerciseTypes {
         }
     }
 
-    /** Bei diesen Typen ist der Obergriff die normale Griffhaltung (ohne eingehängten Griff). */
-    private val OVERHAND_TYPES = setOf("bench", "incline_bench", "decline_bench", "bent_row", "pullup", "lat_pulldown", "overhead_press", "chest_press", "incline_press")
+    /** Griffstücke, die man im Neutralgriff hält. */
+    private val NEUTRAL_HANDLES = setOf(GripHandle.V_BAR, GripHandle.ROPE, GripHandle.PARALLEL, GripHandle.MAG, GripHandle.SINGLE)
 
-    /** Griffhaltung, die ohne Angabe gemeint ist, oder null, wenn das nicht eindeutig ist. */
-    fun normalHold(typeKey: String, grip: Grip): GripHold? = GripHold.OVER.takeIf { typeKey in OVERHAND_TYPES && grip.handle == null }
+    /** Griffhaltung, die ohne Angabe gemeint ist, oder null, wenn [axes] sie nicht anbietet. */
+    fun normalHold(typeKey: String, axes: GripAxes, handle: GripHandle?): GripHold? = when {
+        typeKey.startsWith("wrist_curl") -> GripHold.UNDER
+        GripHold.NEUTRAL in axes.holds && (if (handle == null) typeKey == "cable_row" || typeKey == "decline_flyes" else handle in NEUTRAL_HANDLES) -> GripHold.NEUTRAL
+        else -> GripHold.OVER
+    }.takeIf { it in axes.holds }
+
+    /** [grip] ohne die Griffhaltung, die ohnehin gemeint ist: Beides ist dieselbe Übung. */
+    fun normalized(typeKey: String, axes: GripAxes, grip: Grip): Grip = if (grip.hold != null && grip.hold == normalHold(typeKey, axes, grip.handle)) grip.copy(hold = null) else grip
 
     /** Name der normalen Variante, wo "Normal" neben den anderen nichts sagt (Bauchmaschine: "Sitzend" neben "Liegend"), sonst null. */
-    fun normalVariant(typeKey: String): String? = "Sitzend".takeIf { typeKey == "machine:crunch" }
+    fun normalVariant(typeKey: String, implement: String): String? = when (typeKey) {
+        "machine:crunch" -> "Sitzend"
+        "oblique_crunch" -> "Auf dem Boden"
+        "overhead_press" -> if (implement == "Kurzhantel") "Sitzend" else "Stehend"
+        else -> null
+    }
 
     private val ALL_HANDLES = listOf(GripHandle.STRAIGHT_BAR, GripHandle.EZ_BAR, GripHandle.V_BAR, GripHandle.ROPE, GripHandle.SINGLE)
 

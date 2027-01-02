@@ -30,6 +30,13 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.3.10", listOf(
+            tr("Bankdrücken: Board Press, Guillotine und Pin Press haben eigene Animationen, auch mit gewähltem Griff.", "Bench press: board press, guillotine and pin press have their own animations, also with a chosen grip."),
+            tr("Jedes Gerätemodell zeigt in der Auswahl seine Animation.", "Every machine model shows its animation in the list."),
+            tr("Auswahl aufgeräumt: Bei der Griffhaltung entfällt „Normal“, und Varianten, die dasselbe meinen, stehen nur noch einmal da (z. B. Seitliche Crunches, Kniebeuge, Schulterdrücken). Schon trainierte Übungen bleiben erhalten.", "Tidier picker: “Standard” is gone from the hand position, and variations that mean the same are listed only once (e.g. oblique crunches, squat, shoulder press). Exercises you have already trained are kept."),
+            tr("Andere Hanteln und Kabelgriffe sind normale Ausführungen, das „+“ zum Hinzufügen gibt es nicht mehr.", "Other weights and cable handles are regular variations now, the “+” button to add them is gone."),
+            tr("Startseite: Im Wochenraster stehen auch die kommenden Tage der Woche.", "Dashboard: the week grid also shows the remaining days of the week."),
+        )),
         ReleaseNote("6.3.9", listOf(
             tr("Körper: Auch Körperfett und Muskelmasse zeigen im Verlauf den 7-Tage-Schnitt, in Kilogramm und in Prozent.", "Body: body fat and muscle mass now show the 7-day average in their charts too, in kilograms and in percent."),
         )),

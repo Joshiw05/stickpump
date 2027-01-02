@@ -119,7 +119,7 @@ class ExercisesViewModelGymFilterTest {
         // Ein Eintrag; die Griffe sind Auswahl darunter und keine eigenen Ausführungen.
         val lying = cable.options.single()
         assertEquals(de.gymtracker.core.catalog.GripHandle.entries.filter { it.label in listOf("Gerade Stange", "SZ-Stange", "V-Griff", "Seil", "Einzelgriff") }, lying.axes.handles)
-        assertEquals(emptyList(), vm.addableVariants(cable))
+        assertEquals(1, vm.optionRows(cable).single().choices.size)
 
         db.exerciseDao().insert(ExerciseEntity(name = "Bizepscurl liegend am Kabelzug", equipment = Equipment.CABLE, externalId = "Lying_Cable_Curl"))
         val both = vm.groups.first { gs -> gs.any { it.key == cable.key && it.options.sumOf { o -> o.members.size } == 2 } }.single { it.key == cable.key }
@@ -135,10 +135,11 @@ class ExercisesViewModelGymFilterTest {
         val collector = kotlinx.coroutines.CoroutineScope(UnconfinedTestDispatcher(testScheduler)).launch { vm.groups.collect {} }
         val g = vm.groups.first { it.isNotEmpty() }.single()
         // "Einarmig" ist eine Option der Kurzhantel, keine eigene Zeile und kein Zusatz unter "Weitere Ausführung".
-        val row = vm.optionRows(g).single()
+        // Andere Hanteln sind normale Ausführungen, angelegt werden sie erst bei der Auswahl.
+        assertEquals(listOf("Kurzhantel", "Kettlebell"), vm.optionRows(g).map { it.key })
+        val row = vm.optionRows(g).first()
         // Beidarmig ist hier schon die normale Ausführung.
         assertEquals(listOf(null, "Einarmig", "Abwechselnd"), row.choices.map { it.limb })
-        assertTrue(vm.addableVariants(g).none { it in listOf("Einarmig", "Abwechselnd") })
         val done = kotlinx.coroutines.CompletableDeferred<Long>()
         vm.pick(g, row.choices.first { it.limb == "Einarmig" }, de.gymtracker.core.catalog.Grip.NONE) { done.complete(it) }
         val id = done.await()
@@ -146,7 +147,7 @@ class ExercisesViewModelGymFilterTest {
         assertEquals(Equipment.DUMBBELL, created.exercise.equipment)
         val motion = de.gymtracker.data.machines.MachineCatalog(ApplicationProvider.getApplicationContext<android.content.Context>()).motionFor(created.exercise, created.primary)
         assertEquals(de.gymtracker.core.machines.LimbMode.SINGLE, motion.limbMode)
-        val after = vm.optionRows(vm.groups.first { gs -> gs.single().options.size == 2 }.single()).single()
+        val after = vm.optionRows(vm.groups.first { gs -> gs.single().options.size == 2 }.single()).first()
         assertEquals(listOf(null, "Einarmig", "Abwechselnd"), after.choices.map { it.limb })
         assertEquals(id, after.choices[1].preview.exercise.id)
         collector.cancel()
@@ -168,7 +169,7 @@ class ExercisesViewModelGymFilterTest {
         assertEquals(3, upright.choices.first().axes.handles.size)
         // Bankdrücken: eine Zeile je Hantel, Varianten darunter, nichts doppelt.
         val bench = vm.optionRows(groups.first { it.key == "bench" })
-        assertEquals(listOf("Langhantel", "Kurzhantel", "Multipresse", "SZ-Stange"), bench.map { it.title })
+        assertEquals(listOf("Langhantel", "Kurzhantel", "Multipresse", "SZ-Stange", "Kettlebell"), bench.map { it.title })
         assertEquals(listOf("Board Press", "Guillotine", "Ketten", "Pin Press"), bench[0].kinds)
         assertEquals("Langhantel · Ketten", bench[0].withKind("Ketten", bench[0].choices.first())!!.label)
         assertEquals(listOf(de.gymtracker.core.catalog.GripWidth.NARROW), bench[1].choices.first().axes.widths)
@@ -180,6 +181,14 @@ class ExercisesViewModelGymFilterTest {
         // Die gewählte Armführung bleibt beim Wechsel der Variante, wo es sie gibt.
         val press1 = vm.optionRows(groups.first { it.key == "overhead_press" }).first { it.title == "Kurzhantel" }
         assertEquals("Kurzhantel · Stehend · Einarmig", press1.withKind("Stehend", press1.choices.first { it.limb == "Einarmig" })!!.label)
+        // Zusätze, die nur den Normalfall beschreiben, sind keine eigene Variante.
+        assertEquals(listOf("Negativ"), vm.optionRows(groups.first { it.key == "oblique_crunch" }).single().kinds)
+        assertEquals(listOf("Stehend"), press1.kinds)
+        // Der Obergriff ist die normale Haltung: Eine angelegte Obergriff-Übung ist dieselbe Ausführung, ein zweites Mal wird nichts angelegt.
+        val cable = groups.first { it.key == "chest_press" }.let { g -> g to g.options.first { it.label == "Kabelzug" } }
+        val over = kotlinx.coroutines.CompletableDeferred<Long>()
+        vm.pick(cable.first, cable.second, de.gymtracker.core.catalog.Grip(hold = de.gymtracker.core.catalog.GripHold.OVER)) { over.complete(it) }
+        assertEquals(cable.second.members.single().second.exercise.id, over.await())
         // Keine Ausführung und kein Gerät geht verloren oder steht doppelt da.
         for (g in groups) {
             assertTrue(vm.optionRows(g).none { r -> listOf("Einarmig", "Beidarmig", "Abwechselnd", "Einbeinig").any { it in r.title } }, g.name)

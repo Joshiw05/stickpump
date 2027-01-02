@@ -384,7 +384,6 @@ class ExerciseSeederTest {
         val press = groups.single { it.key == "chest_press" }
         assertTrue(press.options.none { !it.isDevice && it.label == "Liegend" })
         assertTrue(press.options.any { "IL-HBP" in it.title })
-        assertTrue("Einarmig" !in vm.addableVariants(press))
         // Beinpresse: keine Griffauswahl.
         assertTrue(groups.single { it.key == "machine:leg_press" }.options.all { it.axes.isEmpty })
         job.coroutineContext[kotlinx.coroutines.Job]?.cancel()

@@ -138,11 +138,11 @@ fun WeekTiles(days: List<Boolean?>, on: Color, off: Color, modifier: Modifier = 
             val gap = 4.dp.toPx()
             val slot = size.width / 7f
             days.forEachIndexed { i, trained ->
-                if (trained == null) return@forEachIndexed
                 val col = i % 7
                 val row = i / 7
                 drawRoundRect(
-                    color = if (trained) on else off,
+                    // Kommende Tage (null) bleiben als leere Kachel stehen.
+                    color = if (trained == true) on else off,
                     topLeft = Offset(col * slot + (slot - t) / 2f, row * (t + gap)),
                     size = Size(t, t),
                     cornerRadius = CornerRadius(3.dp.toPx()),
