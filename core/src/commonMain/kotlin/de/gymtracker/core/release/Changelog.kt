@@ -30,6 +30,10 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.3.11", listOf(
+            tr("Gym-Profil: Die Geräteauswahl ist neu geordnet. Je Hersteller gibt es eine Karte mit seinen Serien, und jedes Gerät zeigt seine Animation.", "Gym profile: the machine selection is reorganised. Each manufacturer has a card with its series, and every machine shows its animation."),
+            tr("Packung aufteilen: Gewicht und Anzahl der Teile werden je Lebensmittel gespeichert. Beim nächsten Scan kannst du die Menge direkt in Stück eintragen.", "Split package: weight and number of pieces are saved per food. On the next scan you can log the amount in pieces right away."),
+        )),
         ReleaseNote("6.3.10", listOf(
             tr("Bankdrücken: Board Press, Guillotine und Pin Press haben eigene Animationen, auch mit gewähltem Griff.", "Bench press: board press, guillotine and pin press have their own animations, also with a chosen grip."),
             tr("Jedes Gerätemodell zeigt in der Auswahl seine Animation.", "Every machine model shows its animation in the list."),

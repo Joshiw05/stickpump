@@ -1402,3 +1402,7 @@ Offen:
 - `ExerciseTypes.SAME_AS` legt Zusätze zusammen, die nur den Normalfall beschreiben. `normalHold`/`normalized`: Die übliche Griffhaltung und "ohne Angabe" sind dieselbe Übung. Doppelte Übungen bleiben sichtbar, wenn sie benutzt wurden.
 - Ausführungen mit anderer Hantel oder anderem Kabelgriff (`newImplements`) entstehen wie "Einarmig" erst bei der Auswahl, `addVariant` ist entfallen.
 - Offen: Rund 40 Varianten anderer Übungen zeigen noch die Animation der Grundübung (z. B. Klimmzug und Latzug zum Nacken, Kniebeuge mit weitem Stand, Kreuzheben mit Defizit, Reverse Fliegende liegend).
+
+## 6.3.11 (2027-01-02)
+- `GymMachinesScreen`: je Hersteller eine Karte (`MakerBadge`/`makerColor`, jetzt in `ui/common/Maker.kt`), darin die Serien zum Aufklappen und je Gerät Animation, Name und Modell. Die Karte besteht aus einzelnen Listeneinträgen, damit nur sichtbare Animationen laufen.
+- `PackageSplitStore` (Ablage "package_split", ein Schlüssel je Lebensmittel, in der Sicherung enthalten): merkt sich „Packung aufteilen“. Das Blatt startet dann in Stück, auch aus Suche und Zuletzt. Entfällt beim Bearbeiten im Tagebuch.

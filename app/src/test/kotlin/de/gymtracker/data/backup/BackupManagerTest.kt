@@ -1,5 +1,10 @@
 package de.gymtracker.data.backup
 
+import de.gymtracker.data.keyValueStore
+import de.gymtracker.core.nutrition.Nutrients
+import de.gymtracker.data.nutrition.FoodItem
+import de.gymtracker.data.nutrition.SavedSplit
+import de.gymtracker.data.nutrition.PackageSplitStore
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
@@ -252,6 +257,26 @@ class BackupManagerTest {
         assertEquals(de.gymtracker.core.i18n.AppLanguage.EN, settings.chosenLanguage)
         assertEquals(mapOf(1 to setOf(kotlinx.datetime.DayOfWeek.TUESDAY, kotlinx.datetime.DayOfWeek.FRIDAY)), days.overrides(7))
         assertTrue(days.overrides(9).isEmpty())
+    }
+
+    @Test
+    fun packageSplitsSurviveRestoreAndOldBackupsKeepThem() {
+        val store = PackageSplitStore(ctx.keyValueStore(PackageSplitStore.PREFS))
+        val cheese = FoodItem("Käse", "", Nutrients(300.0, 20.0, 1.0, 25.0), null, foodId = 4001L)
+        val own = cheese.copy(foodId = null, customFoodId = 7L)
+        store.set(cheese, SavedSplit(750.0, 20))
+        store.copyToCustom(4001L, 7L)
+        val backup = exportBytes()
+        store.set(cheese, null); store.set(own, SavedSplit(100.0, 2))
+        restore(backup)
+        assertEquals(SavedSplit(750.0, 20), store.get(cheese))
+        assertEquals(SavedSplit(750.0, 20), store.get(own))
+        // Je Test ist nur eine echte Wiederherstellung möglich, der Rest läuft über das Format.
+        fun apply(json: String) = BackupFormat.writePreferences(BackupFormat.read(entries(backup).getValue("manifest.json").decodeToString(), json, true).prefs, ctx::keyValueStore)
+        apply("""{"settings":{"unit":"KG"}}""")
+        assertEquals(SavedSplit(750.0, 20), store.get(cheese))
+        apply("""{"package_split":{"4001":"750/0","x":"1/1"}}""")
+        assertEquals(null, store.get(cheese))
     }
 
     @Test
