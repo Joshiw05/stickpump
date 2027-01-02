@@ -122,6 +122,10 @@ data class ExerciseGroup(val key: String, val name: String, val options: List<Ex
 /** So viele zuletzt benutzte Ausführungen stehen im Auswahlblatt. */
 private const val MAX_RECENT = 3
 
+/** So viele zuletzt benutzte Übungen stehen beim Hinzufügen oben. Mehr IDs laden, weil das Gym einige ausblenden kann. */
+private const val RECENT_EXERCISES = 6
+private const val RECENT_IDS = 40
+
 class ExercisesViewModel(
     private val repo: ExerciseRepository,
     gymRepo: GymRepository,
@@ -202,6 +206,12 @@ class ExercisesViewModel(
     val groups: StateFlow<List<ExerciseGroup>> = hits.combine(repo.observeUsedIds()) { h, used -> group(h, used) }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Zuletzt trainierte Übungen für den Anfang der Auswahl, in genau der benutzten Ausführung. */
+    val recentExercises: StateFlow<List<ExerciseWithMuscles>> = combine(groups, repo.observeRecentIds(RECENT_IDS)) { all, ids ->
+        val byId = all.flatMap { g -> g.options.flatMap { o -> o.members.map { it.second } } }.associateBy { it.exercise.id }
+        ids.mapNotNull(byId::get).take(RECENT_EXERCISES)
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val searchCache = de.gymtracker.data.ConcurrentCache<Pair<Long, String>, String>()
 

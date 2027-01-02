@@ -92,6 +92,14 @@ interface ExerciseDao {
     @Query("SELECT exerciseId FROM planned_exercise UNION SELECT exerciseId FROM session_exercise")
     fun observeUsedIds(): Flow<List<Long>>
 
+    /** Übungen beendeter Trainings, zuletzt benutzte zuerst. Was im laufenden Training schon steht, fehlt. */
+    @Query(
+        "SELECT se.exerciseId FROM session_exercise se JOIN workout_session s ON s.id = se.sessionId WHERE s.endedAt IS NOT NULL " +
+            "AND se.exerciseId NOT IN (SELECT r.exerciseId FROM session_exercise r JOIN workout_session w ON w.id = r.sessionId WHERE w.endedAt IS NULL) " +
+            "GROUP BY se.exerciseId ORDER BY MAX(s.startedAt) DESC, MIN(se.position) LIMIT :limit",
+    )
+    fun observeRecentIds(limit: Int): Flow<List<Long>>
+
     @Query("SELECT * FROM exercise WHERE externalId = :externalId")
     suspend fun getByExternalId(externalId: String): ExerciseEntity?
 

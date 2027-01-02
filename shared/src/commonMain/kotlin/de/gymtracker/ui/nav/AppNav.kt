@@ -299,8 +299,8 @@ fun AppNav() {
                         navController.previousBackStackEntry?.savedStateHandle?.set("picked", id)
                         navController.popBackStack()
                     },
-                    onCreate = {},
-                    showCreate = false,
+                    onCreate = { navController.navigate("exercises/edit/0") },
+                    picking = true,
                     onBack = { navController.popBackStack() },
                 )
             }
@@ -361,8 +361,8 @@ fun AppNav() {
                         navController.previousBackStackEntry?.savedStateHandle?.set("picked", id)
                         navController.popBackStack()
                     },
-                    onCreate = {},
-                    showCreate = false,
+                    onCreate = { navController.navigate("exercises/edit/0") },
+                    picking = true,
                     onBack = { navController.popBackStack() },
                 )
             }
@@ -407,6 +407,7 @@ fun AppNav() {
             }
             composable("exercises") {
                 ExercisesScreen(
+                    focusSearch = true,
                     onOpen = { navController.navigate("exercises/detail/$it") },
                     onCreate = { navController.navigate("exercises/edit/0") },
                     onBack = { navController.popBackStack() },
@@ -429,8 +430,12 @@ fun AppNav() {
                     onBack = { navController.popBackStack() },
                     onSaved = { id ->
                         navController.popBackStack()
-                        // Nach dem Anlegen direkt die Detailansicht zeigen.
-                        if (navController.currentDestination?.route?.startsWith("exercises") == true && navController.currentDestination?.route != "exercises/browse") {
+                        if (navController.currentDestination?.route in setOf("today/pick", "plans/pick")) {
+                            // Aus der Auswahl angelegt: gleich ins Training oder in den Plan übernehmen.
+                            navController.previousBackStackEntry?.savedStateHandle?.set("picked", id)
+                            navController.popBackStack()
+                            // Sonst nach dem Anlegen direkt die Detailansicht zeigen.
+                        } else if (navController.currentDestination?.route?.startsWith("exercises") == true && navController.currentDestination?.route != "exercises/browse") {
                             navController.navigate("exercises/detail/$id")
                         }
                     },

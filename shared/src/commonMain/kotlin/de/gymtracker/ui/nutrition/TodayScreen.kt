@@ -184,7 +184,22 @@ class TodayViewModel(private val repo: NutritionRepository) : ViewModel() {
 
     fun update(entry: FoodEntryEntity) = viewModelScope.launch { repo.update(entry) }
     fun deleteAll(ids: List<Long>) = viewModelScope.launch { repo.deleteAll(ids) }
-    fun delete(id: Long) = viewModelScope.launch { repo.delete(id) }
+
+    /** Der zuletzt gelöschte Eintrag, solange "Rückgängig" angeboten wird. */
+    val deleted = MutableStateFlow<FoodEntryEntity?>(null)
+
+    fun delete(entry: FoodEntryEntity) = viewModelScope.launch {
+        repo.delete(entry.id)
+        deleted.value = entry
+    }
+
+    fun undoDelete() {
+        val entry = deleted.value ?: return
+        deleted.value = null
+        viewModelScope.launch { repo.restore(entry) }
+    }
+
+    fun clearDeleted(entry: FoodEntryEntity) { deleted.compareAndSet(entry, null) }
 }
 
 
@@ -207,6 +222,14 @@ fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, onAddWith: (LocalDate, Meal, S
         when (snackbar.showSnackbar(text, undoLabel, duration = SnackbarDuration.Long)) {
             SnackbarResult.ActionPerformed -> viewModel.undoCopy()
             SnackbarResult.Dismissed -> viewModel.clearCopied()
+        }
+    }
+    val deleted by viewModel.deleted.collectAsState()
+    LaunchedEffect(deleted) {
+        val entry = deleted ?: return@LaunchedEffect
+        when (snackbar.showSnackbar(tr("${entry.name} gelöscht", "${entry.name} deleted"), undoLabel, duration = SnackbarDuration.Long)) {
+            SnackbarResult.ActionPerformed -> viewModel.undoDelete()
+            SnackbarResult.Dismissed -> viewModel.clearDeleted(entry)
         }
     }
     LaunchedEffect(logged) {
@@ -251,7 +274,7 @@ fun TodayScreen(onAdd: (LocalDate, Meal) -> Unit, onAddWith: (LocalDate, Meal, S
             name = e.name, brand = "", per100 = e.per100, initialG = e.amountG, choices = emptyList(), confirm = tr("Speichern", "Save"),
             onDismiss = { editing = null },
             onConfirm = { g -> viewModel.update(e.copy(amountG = g)); editing = null },
-            onDelete = { viewModel.delete(e.id); editing = null },
+            onDelete = { viewModel.delete(e); editing = null },
             onCopy = { copying = e; editing = null },
         )
     }

@@ -108,7 +108,7 @@ private fun SummaryRow(label: String, value: String) {
 
 /** Spindnummer eintragen, beim Start des Trainings und über das Menü. */
 @Composable
-fun LockerDialog(initial: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+fun LockerDialog(initial: String, onSave: (String) -> Unit, onDismiss: () -> Unit, onNeverAsk: (() -> Unit)? = null) {
     var text by rememberSaveable { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -124,6 +124,7 @@ fun LockerDialog(initial: String, onSave: (String) -> Unit, onDismiss: () -> Uni
                     keyboardOptions = KeyboardOptions.Default,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
+                if (onNeverAsk != null) TextButton(onClick = onNeverAsk, modifier = Modifier.padding(top = 4.dp)) { Text(tr("Nicht mehr fragen", "Don't ask again")) }
             }
         },
         confirmButton = { TextButton(onClick = { onSave(text) }) { Text(tr("Speichern", "Save")) } },

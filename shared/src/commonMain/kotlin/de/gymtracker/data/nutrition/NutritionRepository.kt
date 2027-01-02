@@ -77,6 +77,9 @@ class NutritionRepository(
 
     suspend fun delete(entryId: Long) = dao.deleteEntry(entryId)
 
+    /** Legt einen gelöschten Eintrag mit seiner alten ID wieder an. */
+    suspend fun restore(entry: FoodEntryEntity) = dao.insertEntry(entry)
+
     /**
      * Kopiert die Einträge der [meals] von [from] auf [to], mit Menge und Nährwerten wie damals.
      * Liefert die neuen IDs, damit "Rückgängig" genau diese Einträge wieder entfernen kann.

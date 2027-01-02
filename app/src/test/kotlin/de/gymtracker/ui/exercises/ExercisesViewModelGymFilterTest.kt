@@ -221,6 +221,12 @@ class ExercisesViewModelGymFilterTest {
         val recent = vm.recentPicks(bench)
         assertEquals(listOf("Langhantel · Ketten" to 95.0, "Kurzhantel" to 36.0, "Langhantel" to 80.0), recent.map { it.option.label to it.day.topSet!!.weightKg })
         assertEquals(de.gymtracker.core.catalog.GripWidth.NARROW, recent[2].grip.width)
+        // Anfang der Auswahl: genau die benutzten Übungen, neueste zuerst, ohne die des laufenden Trainings.
+        train("Bankdrücken mit Kurzhanteln", 6, 36.0, finished = false)
+        assertEquals(
+            listOf("Bankdrücken mit Ketten", "Bankdrücken mit Langhantel – enger Griff"),
+            vm.recentExercises.first { it.size == 2 }.map { it.exercise.name },
+        )
         collector.cancel()
     }
 }

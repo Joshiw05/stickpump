@@ -1381,4 +1381,10 @@ Offen:
 - `startFromDay` merkt sich die berechneten Vorschläge, der Trainings-Bildschirm holt sie einmalig mit `takeProgress`. Die Übungskarte erscheint erst, wenn „Letztes Mal“ und Vorschlag geladen sind (`ready`).
 - `DeletedEntry` und `undoDelete` holen Gelöschtes mit den alten IDs zurück. Verworfene Trainings liegen im Papierkorb; wiederhergestellt laufen sie weiter, wenn sie jünger als 24 Stunden sind und kein anderes läuft, sonst kommen sie als beendet zurück.
 - `StartInfo` ist null, solange Plan und Gym laden. Die Startkarte hält so lange ihren Platz frei.
-- Offen aus der Durchsicht: Punkte 6 bis 17 (Felder markieren, Dezimalkomma, Spindnummer, Suchfelder, Auswahl im Training, Tauschen-Dialog, Pausen-Timer, Bibliothek, Technik).
+
+## 6.3.7 (2027-01-02)
+- `SelectAllOnFocus` markiert den Inhalt der Satzfelder beim Antippen, `rememberInitialFocus` aktiviert Suchfelder einmal beim Öffnen.
+- Eingabefelder für Gewichte nutzen `WeightUnit.display` (Dezimalkomma), `parse` liest Komma und Punkt.
+- Einstellung `askLocker` (in der Sicherung enthalten) und `lockerAskedSessionId`: eine Frage je Training.
+- `ExercisesViewModel.recentExercises` liefert für die Auswahl die zuletzt trainierten Übungen ohne die des laufenden Trainings. Aus der Auswahl angelegte Übungen gehen direkt ins Training oder in den Plan.
+- Offen aus der Durchsicht: Tauschen-Dialog im neuen Stil, größerer Pausen-Timer, Bibliothek außerhalb der Einstellungen, schnellerer Erststart der Web-App, verzögertes Speichern beim Tippen, sparsamere Abfragen für Dashboard und Verlauf.

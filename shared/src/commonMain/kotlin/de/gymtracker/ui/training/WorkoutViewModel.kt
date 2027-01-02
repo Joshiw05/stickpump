@@ -538,6 +538,16 @@ class WorkoutViewModel(
         }
     }
 
+    /** Nur einmal je Training fragen, auch wenn man es verlässt und fortsetzt. */
+    fun shouldAskLocker(sessionId: Long): Boolean = settings.current.askLocker && settings.lockerAskedSessionId != sessionId
+
+    fun lockerAsked(sessionId: Long) { settings.lockerAskedSessionId = sessionId }
+
+    fun stopAskingLocker() {
+        settings.setAskLocker(false)
+        message.value = tr("Spindnummer wird nicht mehr abgefragt. Ändern unter Einstellungen, Training und Timer.", "You will no longer be asked for a locker number. Change this in Settings, Workout and timer.")
+    }
+
     /** Spindnummer des laufenden Trainings setzen; leer löscht sie. */
     fun setLocker(value: String) {
         val s = session.value?.session ?: return

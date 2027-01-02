@@ -81,6 +81,7 @@ object BackupFormat {
             "language" to PrefType.STRING,
             "showRir" to PrefType.BOOL,
             "showRestTimes" to PrefType.BOOL,
+            "askLocker" to PrefType.BOOL,
             "autoUpdateCheck" to PrefType.BOOL,
         ),
         ProfileStore.PREFS to mapOf(
@@ -98,8 +99,8 @@ object BackupFormat {
         ),
     )
 
-    /** Fehlen in Sicherungen bis 6.2.2. Ohne Wert in der Sicherung bleibt deshalb die Einstellung des Geräts. */
-    private val KEEP_IF_MISSING = setOf("language", "showRir", "showRestTimes", "autoUpdateCheck")
+    /** Fehlen in Sicherungen bis 6.2.2 ("askLocker" bis 6.3.6). Ohne Wert in der Sicherung bleibt deshalb die Einstellung des Geräts. */
+    private val KEEP_IF_MISSING = setOf("language", "showRir", "showRestTimes", "autoUpdateCheck", "askLocker")
 
     /** Wochentage der Plantage: ein Schlüssel je Plan und Tag, siehe [WeekdayStore]. */
     private val WEEKDAY_KEY = Regex("p\\d{1,18}_d\\d{1,3}")

@@ -2,6 +2,7 @@
 
 package de.gymtracker.ui.nutrition
 
+import de.gymtracker.core.i18n.localDecimal
 import de.gymtracker.ui.nav.NavMotion
 import de.gymtracker.ui.common.RollingNumber
 import de.gymtracker.core.i18n.tr
@@ -199,7 +200,7 @@ private fun GoalPage(f: NutritionSetup, update: ((NutritionSetup) -> NutritionSe
 private fun BodyPage(f: NutritionSetup, update: ((NutritionSetup) -> NutritionSetup) -> Unit) {
     val unit = LocalWeightUnit.current
     // Eigene Texte, damit halbe Eingaben wie "18" beim Tippen stehen bleiben.
-    var height by rememberSaveable { mutableStateOf(f.heightCm?.let(NumberInput::formatWeight).orEmpty()) }
+    var height by rememberSaveable { mutableStateOf(f.heightCm?.let { NumberInput.formatWeight(it).localDecimal() }.orEmpty()) }
     var weight by rememberSaveable { mutableStateOf(f.weightKg?.let(unit::format).orEmpty()) }
     var year by rememberSaveable { mutableStateOf(f.birthYear?.toString().orEmpty()) }
     val weightKnown = remember { f.weightKg != null }

@@ -288,6 +288,7 @@ fun FoodAddScreen(onBack: () -> Unit, onLogged: (List<Long>) -> Unit = {}, viewM
             onBack = onBack, onMeal = viewModel::setMeal, onQuery = viewModel::search,
             onPick = { picked = it }, onCreate = { creating = true }, onQuick = { quick = true }, onTemplate = { template = it },
             onPhoto = if (photoPicker != null) ({ choosePhoto = true }) else null,
+            focusSearch = viewModel.start.isEmpty(),
         )
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
@@ -403,7 +404,10 @@ fun FoodAddContent(
     canScan: Boolean = false,
     /** Null, solange die Foto-Erkennung aus ist oder ihr Modell fehlt. */
     onPhoto: (() -> Unit)? = null,
+    /** Suchfeld beim ersten Anzeigen aktivieren. */
+    focusSearch: Boolean = false,
 ) {
+    val searchFocus = de.gymtracker.ui.common.rememberInitialFocus(focusSearch)
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         MealHeader(meal, onBack, onMeal)
         OutlinedTextField(
@@ -420,7 +424,7 @@ fun FoodAddContent(
                 }
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(searchFocus),
         )
         val list = state.results ?: state.recent
         Button(onClick = onQuick, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(tr("Nährwerte direkt eintragen", "Enter nutrition values directly")) }

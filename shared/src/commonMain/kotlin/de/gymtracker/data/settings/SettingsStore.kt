@@ -25,6 +25,7 @@ class SettingsStore(private val prefs: KeyValueStore) {
         landmarkOverrides = VolumeLandmarks.decodeOverrides(prefs.getString(KEY_LANDMARKS, null)),
         showRir = prefs.getBoolean(KEY_SHOW_RIR, false),
         showRestTimes = prefs.getBoolean(KEY_SHOW_REST_TIMES, false),
+        askLocker = prefs.getBoolean(KEY_ASK_LOCKER, true),
         restEnabledSessionId = prefs.getLong(KEY_REST_SESSION, -1L).takeIf { it >= 0 },
         startArea = StartArea.entries.firstOrNull { it.name == prefs.getString(KEY_START_AREA, null) } ?: StartArea.WORKOUT,
         autoUpdateCheck = prefs.getBoolean(KEY_AUTO_UPDATE, true),
@@ -63,6 +64,16 @@ class SettingsStore(private val prefs: KeyValueStore) {
         prefs.edit { putBoolean(KEY_SHOW_REST_TIMES, show) }
         state.value = state.value.copy(showRestTimes = show)
     }
+
+    fun setAskLocker(ask: Boolean) {
+        prefs.edit { putBoolean(KEY_ASK_LOCKER, ask) }
+        state.value = state.value.copy(askLocker = ask)
+    }
+
+    /** Training, in dem schon nach der Spindnummer gefragt wurde. */
+    var lockerAskedSessionId: Long
+        get() = prefs.getLong(KEY_LOCKER_SESSION, -1L)
+        set(value) = prefs.edit { putLong(KEY_LOCKER_SESSION, value) }
 
     /** Schaltet den Pausentimer für genau eine Session ein oder aus; neue Trainings starten ohne Pausen. */
     fun setRestEnabled(sessionId: Long, enabled: Boolean) {
@@ -140,6 +151,8 @@ class SettingsStore(private val prefs: KeyValueStore) {
         private const val KEY_AUTO_UPDATE = "autoUpdateCheck"
         private const val KEY_SHOW_RIR = "showRir"
         private const val KEY_SHOW_REST_TIMES = "showRestTimes"
+        private const val KEY_ASK_LOCKER = "askLocker"
+        private const val KEY_LOCKER_SESSION = "lockerAskedSessionId"
         private const val KEY_REST_SESSION = "restEnabledSessionId"
     }
 }
