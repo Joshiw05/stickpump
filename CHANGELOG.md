@@ -6,6 +6,14 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.3.10 Beta (2027-01-02)
+
+- Bankdrücken: Board Press, Guillotine und Pin Press haben eigene Animationen, auch mit gewähltem Griff.
+- Jedes Gerätemodell zeigt in der Auswahl seine Animation.
+- Auswahl aufgeräumt: Bei der Griffhaltung entfällt „Normal“, und Varianten, die dasselbe meinen, stehen nur noch einmal da (z. B. Seitliche Crunches, Kniebeuge, Schulterdrücken). Schon trainierte Übungen bleiben erhalten.
+- Andere Hanteln und Kabelgriffe sind normale Ausführungen, das „+“ zum Hinzufügen gibt es nicht mehr.
+- Startseite: Im Wochenraster stehen auch die kommenden Tage der Woche.
+
 ## 6.3.9 Beta (2027-01-02)
 
 - Körper: Auch Körperfett und Muskelmasse zeigen im Verlauf den 7-Tage-Schnitt, in Kilogramm und in Prozent.

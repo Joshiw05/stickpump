@@ -121,6 +121,8 @@ internal object FreeMotions {
         // Pin Press: die Stange wird unten abgelegt und bleibt dort stehen, bevor es wieder hochgeht.
         l += spec("bench_pin", p(60, 47), 180f, p(45, 37.5f), p(38.5f, 25), footA = p(71, 67), elbowDir = BENCH_ELBOW, shapes = bench, bench = BenchType.FLAT)
             .copy(tempo = Tempo(4200, 0.36f, 0.62f, 0.69f))
+        // Board Press: ein Brett auf der Brust verkürzt den Weg, die Stange stoppt darauf.
+        l += spec("bench_board", p(60, 47), 180f, p(44, 34.5f), p(38.5f, 25), footA = p(71, 67), elbowDir = BENCH_ELBOW, shapes = bench + pad(39, 40.6f, 52, 40.6f, 5.4f).copy(front = true), bench = BenchType.FLAT)
         // Bankdrücken mit Ketten: wie die Langhantel-Bank, die Ketten hängen an der Stange und liegen am Boden; je höher die Stange,
         // desto mehr Kettenglieder heben vom Boden ab (Widerstand steigt nach oben).
         l += spec(

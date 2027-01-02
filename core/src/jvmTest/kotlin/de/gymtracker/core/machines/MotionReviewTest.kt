@@ -140,6 +140,15 @@ class MotionReviewTest {
         // Pin Press: unten (Pose A) deutlich länger als normal.
         fun low(id: String) = (0 until 100).count { MotionEngine.progress(motion(id), it / 100f) < 0.01f }
         assertTrue(low("bench_pin") > 2 * low("bench"))
+        assertEquals("bench_board", id("Board Press"))
+        // Mit jedem Griff sieht jede Variante anders aus.
+        for (w in GripWidth.entries) {
+            val frames = listOf("bench", "bench_board", "bench_guillotine", "bench_pin", "bench_chains").map { b ->
+                val s = GripMotions.apply("bench", MotionResolver.withProp(motion(b), Equipment.BARBELL), Equipment.BARBELL, "", Grip(width = w))
+                (0..10).map { MotionEngine.frame(s, it / 10f) }
+            }
+            assertEquals(frames.size, frames.toSet().size, "$w")
+        }
         // Ketten auch in der Vorderansicht, mit gleichbleibender Gliederzahl.
         val chains = GripMotions.apply("bench", MotionResolver.withProp(motion("bench_chains"), Equipment.BARBELL), Equipment.BARBELL, "Ketten", Grip(width = GripWidth.WIDE))
         assertEquals(2, chains.shapes.count { it.chain || it.kind == ShapeKind.LINK } + chains.shapes.count { it.chain && it.mirror })

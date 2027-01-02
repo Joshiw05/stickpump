@@ -1396,3 +1396,9 @@ Offen:
 
 ## 6.3.9 (2027-01-02)
 - `MassCard` zeichnet den 7-Tage-Schnitt (`BodyTrend.movingAverage`) auch für Körperfett und Muskelmasse, in kg und %.
+
+## 6.3.10 (2027-01-02)
+- `GripMotions.bench` wertet die Variante aus (`BENCH_EXTRAS`, Guillotine, Board Press), neue Bewegung `bench_board`. Test: Je Griffweite sieht jede Bankdrück-Variante anders aus.
+- `ExerciseTypes.SAME_AS` legt Zusätze zusammen, die nur den Normalfall beschreiben. `normalHold`/`normalized`: Die übliche Griffhaltung und "ohne Angabe" sind dieselbe Übung. Doppelte Übungen bleiben sichtbar, wenn sie benutzt wurden.
+- Ausführungen mit anderer Hantel oder anderem Kabelgriff (`newImplements`) entstehen wie "Einarmig" erst bei der Auswahl, `addVariant` ist entfallen.
+- Offen: Rund 40 Varianten anderer Übungen zeigen noch die Animation der Grundübung (z. B. Klimmzug und Latzug zum Nacken, Kniebeuge mit weitem Stand, Kreuzheben mit Defizit, Reverse Fliegende liegend).

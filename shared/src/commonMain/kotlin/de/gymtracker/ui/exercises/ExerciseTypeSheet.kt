@@ -23,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,10 +51,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.gymtracker.core.catalog.ExerciseTypes
 import de.gymtracker.core.catalog.Grip
+import de.gymtracker.core.catalog.GripHandle
 import de.gymtracker.core.catalog.GripWidth
 import de.gymtracker.core.i18n.tr
+import de.gymtracker.core.machines.MotionSpec
 import de.gymtracker.data.machines.MachineCatalog
-import de.gymtracker.ui.common.AssistChip
 import de.gymtracker.ui.common.BottomSheet
 import de.gymtracker.ui.common.ExerciseDemo
 import de.gymtracker.ui.common.LocalWeightUnit
@@ -69,7 +69,7 @@ import de.gymtracker.ui.training.formatDate
 private const val MAX_CHIPS = 6
 
 /** Eine wählbare Zeile auf einer Auswahlseite. */
-private class Choice(val title: String, val on: Boolean, val detail: String? = null, val onSelect: () -> Unit)
+private class Choice(val title: String, val on: Boolean, val detail: String? = null, val motion: (() -> MotionSpec)? = null, val onSelect: () -> Unit)
 
 /** Zusammengehörige Zeilen einer Auswahlseite, bei Geräten mit dem Hersteller als Überschrift. */
 private class ChoiceCard(val maker: String?, val choices: List<Choice>)
@@ -87,21 +87,19 @@ internal fun TypeSheet(
     group: ExerciseGroup,
     rows: List<OptionRow>,
     recent: List<RecentPick>,
-    addable: List<String>,
     catalog: MachineCatalog,
     accent: Color,
     onDismiss: () -> Unit,
     onPick: (ExerciseOption, Grip) -> Unit,
-    onAdd: (String) -> Unit,
 ) {
     val initial = remember(group.key) { group.searched ?: recent.firstOrNull()?.let { it.option to it.grip } ?: group.preselected }
     var option by remember(group.key) { mutableStateOf(initial.first) }
     var grip by remember(group.key) { mutableStateOf(initial.second) }
     var page by remember(group.key) { mutableStateOf<String?>(null) }
     val row = rows.first { r -> (r.choices + r.devices).any { it.key == option.key } }
-    val select = { o: ExerciseOption -> option = o; grip = keepGrip(o, grip) }
+    val select = { o: ExerciseOption -> option = o; grip = ExerciseTypes.normalized(group.key, o.axes, keepGrip(o, grip)) }
     val recentTexts = recent.map { recentText(it) }
-    val sections = optionSections(group, rows.size > 1 || addable.isNotEmpty(), row, option, grip, { o -> recent.indexOfFirst { it.option.key == o.key }.takeIf { it >= 0 }?.let(recentTexts::get) }, select) { grip = it }
+    val sections = optionSections(group, catalog, rows.size > 1, row, option, grip, { o -> recent.indexOfFirst { it.option.key == o.key }.takeIf { it >= 0 }?.let(recentTexts::get) }, select) { grip = it }
     val scroll = rememberScrollState()
     // Das Blatt wächst nur: Fällt eine Option weg, rutscht nichts unter dem Finger weg.
     var tallest by remember(group.key) { mutableStateOf(0) }
@@ -122,10 +120,8 @@ internal fun TypeSheet(
             ) {
                 Column(Modifier.weight(1f, fill = false)) {
                     // Die Animation folgt der Auswahl, auch bevor es die Übung mit diesem Griff gibt.
-                    val member = option.memberFor(grip)
-                        ?: option.create?.let { de.gymtracker.data.machines.MachineVariants.shown(catalog, it) } ?: option.preview
-                    val motion = remember(member.exercise, grip) { catalog.motionFor(member.exercise, member.primary, grip) }
-                    val current = summary(rows, option, grip)
+                    val motion = remember(option, grip) { motionOf(catalog, option, grip) }
+                    val current = summary(group.key, rows, option, grip)
                     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(132.dp, 100.dp).clip(nestedShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
                             ExerciseDemo(motion = motion, modifier = Modifier.fillMaxSize(), animate = true, contentDescription = group.name + ", " + current)
@@ -141,20 +137,13 @@ internal fun TypeSheet(
                             Panel(Modifier.selectableGroup()) {
                                 recent.forEachIndexed { i, r ->
                                     val on = r.option.key == option.key && option.memberFor(grip) == r.option.memberFor(r.grip)
-                                    ChoiceRow(Choice(summary(rows, r.option, r.grip), on, recentTexts[i]) { option = r.option; grip = r.grip }, accent)
+                                    ChoiceRow(Choice(summary(group.key, rows, r.option, r.grip), on, recentTexts[i]) { option = r.option; grip = r.grip }, accent)
                                 }
                             }
                         }
-                        if (rows.size > 1 || addable.isNotEmpty()) Section(tr("Ausführung", "Variation"), accent) {
+                        if (rows.size > 1) Section(tr("Ausführung", "Variation"), accent) {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 rows.forEach { r -> Chip(r.title, r == row, accent) { if (r != row) select(r.choices.firstOrNull() ?: r.devices.first()) } }
-                                addable.forEach { label ->
-                                    AssistChip(
-                                        onClick = { close { onAdd(label) } },
-                                        label = { Text(ExerciseTypes.optionTitle(label, label)) },
-                                        leadingIcon = { Icon(Icons.Filled.Add, contentDescription = tr("Anlegen", "Create"), modifier = Modifier.size(16.dp)) },
-                                    )
-                                }
                             }
                         }
                         sections.forEach { s ->
@@ -179,7 +168,7 @@ internal fun TypeSheet(
 
 /** Die Optionen der gewählten Ausführung. Jede hat immer einen Wert, der Normalfall ist vorgewählt. */
 private fun optionSections(
-    group: ExerciseGroup, hasRows: Boolean, row: OptionRow, option: ExerciseOption, grip: Grip, used: (ExerciseOption) -> String?, select: (ExerciseOption) -> Unit, onGrip: (Grip) -> Unit,
+    group: ExerciseGroup, catalog: MachineCatalog, hasRows: Boolean, row: OptionRow, option: ExerciseOption, grip: Grip, used: (ExerciseOption) -> String?, select: (ExerciseOption) -> Unit, onGrip: (Grip) -> Unit,
 ): List<OptionSection> = buildList {
     val normal = tr("Normal", "Standard")
     /** [standard] ist der Wert des Normalfalls. */
@@ -191,15 +180,15 @@ private fun optionSections(
     // Ein Gerät gehört zur normalen Variante; die Auswahl bleibt dabei sichtbar.
     val kind = if (option.isDevice) null else row.kind(option)
     if (row.kinds.isNotEmpty()) {
-        val base = ExerciseTypes.normalVariant(group.key)?.let { ExerciseTypes.optionTitle(it, it) } ?: normal
+        val base = normalKind(group.key, row) ?: normal
         values(
             if (hasRows) tr("Variante", "Type") else tr("Ausführung", "Variation"),
             row.choices.map(row::kind).distinct(), kind, null, { k -> k?.let { ExerciseTypes.optionTitle(it, it) } ?: base },
         ) { k -> row.withKind(k, option)?.let(select) }
     }
     if (row.devices.isNotEmpty() && kind == null) {
-        val any = row.choices.firstOrNull()?.let { c -> ChoiceCard(null, listOf(Choice(noModel(), !option.isDevice, used(c)) { if (option.isDevice) select(c) })) }
-        val makers = row.devices.groupBy { it.maker }.map { (maker, models) -> ChoiceCard(maker, models.map { m -> Choice(m.model, m.key == option.key, used(m)) { select(m) } }) }
+        val any = row.choices.firstOrNull()?.let { c -> ChoiceCard(null, listOf(Choice(noModel(), !option.isDevice, used(c), { motionOf(catalog, c, c.defaultGrip) }) { if (option.isDevice) select(c) })) }
+        val makers = row.devices.groupBy { it.maker }.map { (maker, models) -> ChoiceCard(maker, models.map { m -> Choice(m.model, m.key == option.key, used(m), { motionOf(catalog, m, m.defaultGrip) }) { select(m) } }) }
         add(OptionSection(tr("Gerätemodell", "Machine model"), if (option.isDevice) option.model else noModel(), option.isDevice, listOfNotNull(any) + makers, tr("Gerätemodell wählen", "Choose a machine model"), option.maker.takeIf { option.isDevice }))
     }
     if (!option.isDevice) {
@@ -207,14 +196,25 @@ private fun optionSections(
         val legs = sameKind.any { it.limb == "Einbeinig" }
         // "Beidarmig" kann auch eine eigene Ausführung sein, dann heißt die ohne Angabe "Normal".
         val both = if (sameKind.any { it.limb == "Beidarmig" }) normal else if (legs) tr("Beidbeinig", "Both legs") else tr("Beidarmig", "Both arms")
-        values(if (legs) tr("Beine", "Legs") else tr("Arme", "Arms"), sameKind, option, sameKind.first(), { o -> o.limb?.let { ExerciseTypes.optionTitle(it, it) } ?: both }, select)
+        values(if (legs) tr("Beine", "Legs") else tr("Arme", "Arms"), sameKind, option, sameKind.first(), { o -> o.limb?.let { ExerciseTypes.optionTitle(it, it) } ?: if (o.key.startsWith("id:")) o.title else both }, select)
     }
     val axes = option.axes
     val medium = GripWidth.MEDIUM.takeIf { it in axes.widths }
     values(tr("Griffweite", "Grip width"), if (medium != null) axes.widths else listOf(null) + axes.widths, grip.width ?: medium, medium, { it?.title ?: normal }) { onGrip(grip.copy(width = it)) }
-    val hold = ExerciseTypes.normalHold(group.key, grip)?.takeIf { h -> h in axes.holds && option.members.none { it.first.hold == h } }
-    values(tr("Griffhaltung", "Hand position"), if (hold != null) axes.holds else listOf(null) + axes.holds, grip.hold ?: hold, hold, { it?.title ?: normal }) { onGrip(grip.copy(hold = it.takeIf { h -> h != hold })) }
-    values(tr("Griff", "Handle"), listOf(null) + axes.handles, grip.handle, null, { it?.title ?: normal }) { onGrip(grip.copy(handle = it)) }
+    val hold = ExerciseTypes.normalHold(group.key, axes, grip.handle)
+    // Am Seil gibt es nur den Neutralgriff.
+    val holds = if (grip.handle == GripHandle.ROPE && grip.hold == null) emptyList() else axes.holds
+    values(tr("Griffhaltung", "Hand position"), holds, grip.hold ?: hold, hold, { it?.title ?: normal }) { onGrip(grip.copy(hold = it.takeIf { h -> h != hold })) }
+    values(tr("Griff", "Handle"), listOf(null) + axes.handles, grip.handle, null, { it?.title ?: normal }) { onGrip(ExerciseTypes.normalized(group.key, axes, grip.copy(handle = it))) }
+}
+
+/** Name der normalen Variante, wo "Normal" nichts sagt. */
+private fun normalKind(typeKey: String, row: OptionRow): String? = ExerciseTypes.normalVariant(typeKey, row.key)?.let { ExerciseTypes.optionTitle(it, it) }
+
+/** Animation einer Ausführung, auch bevor es die Übung mit diesem Griff gibt. */
+private fun motionOf(catalog: MachineCatalog, option: ExerciseOption, grip: Grip): MotionSpec {
+    val member = option.memberFor(grip) ?: option.create?.let { de.gymtracker.data.machines.MachineVariants.shown(catalog, it) } ?: option.preview
+    return catalog.motionFor(member.exercise, member.primary, grip)
 }
 
 private fun noModel() = tr("Ohne bestimmtes Modell", "No specific model")
@@ -258,7 +258,7 @@ private fun ChoicePage(title: String, cards: List<ChoiceCard>, accent: Color, on
                     }
                     card.choices.forEachIndexed { i, c ->
                         if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                        ChoiceRow(Choice(c.title, c.on, c.detail) { c.onSelect(); onBack() }, accent)
+                        ChoiceRow(Choice(c.title, c.on, c.detail, c.motion) { c.onSelect(); onBack() }, accent)
                     }
                 }
             }
@@ -285,10 +285,11 @@ private fun makerColor(maker: String): Color = when (maker) {
 }
 
 /** "Langhantel · Ketten · Eng": was gerade gewählt ist, ohne den mittleren Griff als Normalfall. */
-private fun summary(rows: List<OptionRow>, option: ExerciseOption, grip: Grip): String {
+private fun summary(typeKey: String, rows: List<OptionRow>, option: ExerciseOption, grip: Grip): String {
     val row = rows.firstOrNull { r -> r.choices.any { it.key == option.key } }
     val name = when {
         option.isDevice || option.label.isNotEmpty() -> option.title
+        row != null && row.kinds.isNotEmpty() && normalKind(typeKey, row) != null -> normalKind(typeKey, row)!!
         row != null && row.key.isEmpty() && row.devices.isNotEmpty() -> noModel()
         else -> row?.title ?: option.title
     }
@@ -334,8 +335,12 @@ private fun ChoiceRow(choice: Choice, accent: Color) {
         Modifier.fillMaxWidth().selectable(selected = choice.on, role = Role.RadioButton, onClick = choice.onSelect)
             .background(if (choice.on) accent.copy(alpha = 0.18f) else Color.Transparent)
             .heightIn(min = 52.dp).padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
+        choice.motion?.let { load ->
+            val motion = remember(choice.title) { load() }
+            Box(Modifier.size(80.dp, 60.dp).clip(nestedShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) { ExerciseDemo(motion, Modifier.fillMaxSize()) }
+        }
         Column(Modifier.weight(1f)) {
             Text(choice.title, style = MaterialTheme.typography.bodyLarge)
             if (choice.detail != null) Text(choice.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

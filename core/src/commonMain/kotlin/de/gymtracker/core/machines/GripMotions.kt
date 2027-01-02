@@ -25,7 +25,8 @@ object GripMotions {
             "cable_row" -> cableRow(spec, dx, single)
             "bench", "decline_bench" -> bench(spec, if ("Enger Griff" in option && grip.width == null) (if (grip.hold == GripHold.NEUTRAL) -4.5f else -2.5f) else dx, equipment).let { if (type == "decline_bench") decline(it) else it }
             "incline_bench" -> incline(spec, dx, equipment)
-            "overhead_press" -> overhead(spec, seated = "Sitzend" in option)
+            // Mit Kurzhanteln ist Sitzen der Normalfall.
+            "overhead_press" -> overhead(spec, seated = "Sitzend" in option || equipment == Equipment.DUMBBELL && "Stehend" !in option)
             "curl" -> curl(spec, dx)
             "pushup" -> pushup(spec, dx)
             else -> spec
@@ -120,6 +121,14 @@ object GripMotions {
         MotionShape(ShapeKind.DOT, 78f, FLOOR_Y - 1.2f, width = 1.7f, mirror = true), MotionShape(ShapeKind.DOT, 80.5f, FLOOR_Y - 0.9f, width = 1.3f, mirror = true),
     )
 
+    private val BENCH_EXTRAS = mapOf(
+        "bench_chains" to CHAINS,
+        // Brett auf der Brust, auf dem die Stange stoppt.
+        "bench_board" to listOf(MotionShape(ShapeKind.PAD, 44f, 40.6f, 56f, 40.6f, width = 5.4f, front = true)),
+        // Ständer mit Ablagen, auf denen die Stange unten liegt.
+        "bench_pin" to listOf(line(29.5f, 8f, 29.5f, FLOOR_Y), line(70.5f, 8f, 70.5f, FLOOR_Y), line(29.5f, 43.4f, 34f, 43.4f), line(70.5f, 43.4f, 66f, 43.4f)),
+    )
+
     /** Obere Handposition: An der Stange bleibt die Griffweite gleich, Kurzhanteln kommen oben zusammen. */
     private fun top(dx: Float, e: Equipment) = if (e == Equipment.DUMBBELL || e == Equipment.KETTLEBELL) Pt(minOf(dx, 7f), -20f) else Pt(dx, -19.5f)
 
@@ -135,9 +144,16 @@ object GripMotions {
         spec.front(Pt(50f, 46f), Pt(dx, -5f), top(dx, e), Bend.OUT, Bend.OUT).let {
             // Eng gegriffen bleiben die Ellbogen unten am Körper.
             if (dx < 0f) it.copy(handA = Pt(dx, -4f), elbowA = Pt(2.5f, 5f)) else it
+        }.let {
+            when (spec.id) {
+                // Zum Hals: Ellbogen weit ab auf Schulterhöhe, die Stange kommt tiefer.
+                "bench_guillotine" -> it.copy(handA = Pt(dx, -2.5f), elbowA = Pt(maxOf(dx, 0f) * 0.35f + 11f, 0.5f))
+                "bench_board" -> Pt(dx, -10f).let { a -> it.copy(handA = a, elbowA = if (dx < 0f) Pt(4f, 0.5f) else elbow(a, Bend.OUT)) }
+                else -> it
+            }
         }.copy(
             lying = true, kneeA = Pt(9f, -3f), footA = Pt(13f, 19f), footB = Pt(13f, 19f), stackX = null,
-            shapes = BENCH + (if (e == Equipment.SMITH_MACHINE) RAILS else emptyList()) + if (spec.id == "bench_chains") CHAINS else emptyList(),
+            shapes = BENCH + (if (e == Equipment.SMITH_MACHINE) RAILS else emptyList()) + BENCH_EXTRAS[spec.id].orEmpty(),
             prop = propFor(spec, e), railX = RAIL.takeIf { e == Equipment.SMITH_MACHINE },
         )
 

@@ -6,6 +6,7 @@ import de.gymtracker.core.catalog.ExerciseTypes
 import de.gymtracker.core.catalog.Grip
 import de.gymtracker.core.catalog.GripAxes
 import de.gymtracker.core.catalog.GripWidth
+import de.gymtracker.core.catalog.VariantId
 import de.gymtracker.core.i18n.AppLocale
 import de.gymtracker.core.model.BodyRegion
 import de.gymtracker.data.machines.MachineVariants
@@ -118,6 +119,9 @@ data class ExerciseGroup(val key: String, val name: String, val options: List<Ex
             return hit?.let { it to (grip ?: it.defaultGrip) }
         }
 }
+
+/** Schlüssel von Ausführungen, die es noch nicht als Übung gibt. */
+internal const val NEW = "limb:"
 
 /** So viele zuletzt benutzte Ausführungen stehen im Auswahlblatt. */
 private const val MAX_RECENT = 3
@@ -238,15 +242,16 @@ class ExercisesViewModel(
     }
 
     private fun options(typeName: String, items: List<ExerciseWithMuscles>, used: Set<Long>): List<ExerciseOption> {
-        val placed = items.map { it to catalog.placeOf(it) }
+        val placed = items.map { e -> e to catalog.placeOf(e).let { it.copy(grip = ExerciseTypes.normalized(it.typeKey, it.axes, it.grip)) } }
         val result = mutableListOf<ExerciseOption>()
         for ((bucket, all) in placed.groupBy { it.second.brand to it.second.option }) {
             val (brand, label) = bucket
             // Gleiche Ausführung mit gleichem Griff steht nur einmal da. Was benutzt wird oder selbst angelegt ist, bleibt aber immer erreichbar.
             val extra = mutableListOf<ExerciseWithMuscles>()
             val members = all.groupBy({ it.second.grip }, { it.first }).map { (grip, same) ->
-                val order = same.sortedWith(compareBy({ it.exercise.id !in used }, { !it.exercise.isCustom }, { it.exercise.id }))
-                extra += order.drop(1).filter { it.exercise.id in used || it.exercise.isCustom }
+                val order = same.sortedWith(compareBy({ it.exercise.id !in used }, { !it.exercise.isCustom }, { catalog.placeOf(it).grip.hold != null }, { it.exercise.id }))
+                // Griffvarianten legt die App selbst an; unbenutzt sind sie überflüssig.
+                extra += order.drop(1).filter { it.exercise.id in used || it.exercise.isCustom && VariantId.grip(it.exercise.externalId) == null }
                 grip to order.first()
             }.sortedWith(compareBy({ !it.first.isEmpty }, { it.second.exercise.isCustom }, { it.second.exercise.id }))
             val first = all.first().second
@@ -272,7 +277,7 @@ class ExercisesViewModel(
             viewModelScope.launch { onPicked(repo.save(new.exercise, new.primary.toSet(), new.secondary.toSet())) }
             return
         }
-        val wanted = grip.within(option.axes)
+        val wanted = ExerciseTypes.normalized(group.key, option.axes, grip.within(option.axes))
         val existing = option.memberFor(wanted) ?: option.members.firstOrNull()?.second?.takeIf { option.axes.isEmpty }
         if (existing != null) { onPicked(existing.exercise.id); return }
         viewModelScope.launch {
@@ -297,13 +302,14 @@ class ExercisesViewModel(
     /** Übung, die beim Antippen direkt geöffnet wird, oder null für das Auswahlblatt: nur wenn es nichts zu wählen gibt. */
     fun directPick(group: ExerciseGroup): Long? {
         val only = group.options.singleOrNull() ?: return null
-        if (only.create != null || only.isDevice || !only.axes.isEmpty || addableVariants(group).isNotEmpty() || optionRows(group).single().choices.size > 1) return null
+        if (only.create != null || only.isDevice || !only.axes.isEmpty || optionRows(group).singleOrNull()?.choices?.size != 1) return null
         return only.members.singleOrNull()?.second?.exercise?.id
     }
 
     /** Ausführungen fürs Auswahlblatt: eine Zeile je Hantel oder Station, Varianten und "Einarmig" stehen darunter als Option, Geräte bei ihrer Bauart. */
     fun optionRows(group: ExerciseGroup): List<OptionRow> {
-        val (devices, general) = group.options.partition { it.isDevice }
+        val (devices, known) = group.options.partition { it.isDevice }
+        val general = if (known.isEmpty()) known else known + newImplements(group)
         if (general.isEmpty()) return listOf(OptionRow("", tr("Gerät", "Machine"), emptyList(), devices))
         val plain = general.any { it.base.isEmpty() }
         // Eine Zeile je Hantel oder Station. Ohne Hantel steht die Variante bei der allgemeinen Ausführung, außer sie hat eigene Geräte.
@@ -351,20 +357,29 @@ class ExercisesViewModel(
         return wanted.filter { it !in existing && ExerciseTypes.isOffered(group.key, it) }.mapNotNull { limb ->
             val label = listOf(base, limb).filter { it.isNotEmpty() }.joinToString(" · ")
             // Nur anbieten, was nach dem Anlegen auch wieder in dieser Zeile steht. Den Kabelzug muss der Name nennen, die Hantel nicht.
-            listOf(limb, label).distinct().map { suffix ->
-                source.copy(
-                    exercise = source.exercise.copy(
-                        id = 0, externalId = null, name = "${group.name} – ${ExerciseTypes.optionTitle(suffix, suffix)}",
-                        imagePaths = emptyList(), videoUri = null, notes = "", isArchived = false,
-                    ),
-                )
-            }.firstOrNull { e -> catalog.placeOf(e).let { it.typeKey == group.key && it.option == label } }
-                ?.let { ExerciseOption("limb:$label", label, ExerciseTypes.optionTitle(label, label), false, GripAxes.NONE, listOf(Grip.NONE to it)) }
+            listOf(limb, label).distinct().firstNotNullOfOrNull { newOption(group, source, label, it, equipment) }
+                // Was genauso aussieht, ist keine eigene Variante (z. B. Übungen, die man ohnehin einarmig macht).
+                ?.takeIf { poses(it.preview) != poses(source) }
         }
     }
 
-    /** Ausführungen, die man zusätzlich anlegen kann (deutsche Werte): andere Hantel oder Kabelgriff. */
-    fun addableVariants(group: ExerciseGroup): List<String> {
+    private fun poses(e: ExerciseWithMuscles) =
+        catalog.motionFor(e.exercise, e.primary).let { m -> listOf(0f, 0.3f, 1f).map { de.gymtracker.core.machines.MotionEngine.frame(m, it) } }
+
+    /** Ausführung, die erst bei der Auswahl angelegt wird, oder null, wenn sie danach nicht als [label] einsortiert würde. */
+    private fun newOption(group: ExerciseGroup, source: ExerciseWithMuscles, label: String, suffix: String, equipment: Equipment): ExerciseOption? {
+        val e = source.copy(
+            exercise = source.exercise.copy(
+                id = 0, externalId = null, name = "${group.name} – ${ExerciseTypes.optionTitle(suffix, suffix)}", equipment = equipment,
+                imagePaths = emptyList(), videoUri = null, notes = "", isArchived = false,
+            ),
+        )
+        if (catalog.placeOf(e).let { it.typeKey != group.key || it.option != label }) return null
+        return ExerciseOption("$NEW$label", label, ExerciseTypes.optionTitle(label, label), false, GripAxes.NONE, listOf(Grip.NONE to e))
+    }
+
+    /** Andere Hanteln oder Kabelgriffe, mit denen es die Übung noch nicht gibt. */
+    private fun newImplements(group: ExerciseGroup): List<ExerciseOption> {
         val ex = group.first
         if (ex.exercise.category != ExerciseCategory.STRENGTH) return emptyList()
         val items = group.options.flatMap { o -> o.members.map { it.second } }
@@ -373,41 +388,15 @@ class ExercisesViewModel(
         val legs = BodyRegion.LEGS in regions
         val core = BodyRegion.CORE in regions
         val implements = de.gymtracker.core.catalog.ExerciseGrouping.FREE_IMPLEMENTS
-        val options = buildList {
+        val labels = buildList {
             // Eine andere Hantel passt nur, wo man schon eine in der Hand hat.
             if (equipment.any { it in implements.values }) addAll(implements.keys)
             else if (equipment == setOf(Equipment.CABLE) && !legs && !core && group.options.all { it.axes.isEmpty }) addAll(de.gymtracker.core.catalog.ExerciseGrouping.CABLE_ATTACHMENTS)
         }
         val existing = implements.filterValues { it in equipment }.keys
-        return options.filter { o ->
-            group.options.none { o in it.label } && ExerciseTypes.isOffered(group.key, o, existing) && !(legs && o == "SZ-Stange")
-        }
-    }
-
-    /** Vorlage für eine weitere Ausführung [label]. */
-    fun variantBase(group: ExerciseGroup, label: String): ExerciseWithMuscles {
-        val items = group.options.flatMap { o -> o.members.map { it.second } }.ifEmpty { listOf(group.first) }
-        val free = de.gymtracker.core.catalog.ExerciseGrouping.FREE_IMPLEMENTS
-        return when {
-            label in free -> items.firstOrNull { it.exercise.equipment in free.values }
-            else -> null
-        } ?: items.first()
-    }
-
-    /** Legt den Übungstyp mit einer weiteren Ausführung als eigene Übung an und meldet die ID. */
-    fun addVariant(group: ExerciseGroup, label: String, onCreated: (Long) -> Unit) {
-        val implement = de.gymtracker.core.catalog.ExerciseGrouping.FREE_IMPLEMENTS[label]
-        val base = variantBase(group, label)
-        viewModelScope.launch {
-            val id = repo.save(
-                base.exercise.copy(
-                    id = 0, externalId = null, name = "${group.name} – ${ExerciseTypes.optionTitle(label, label)}", equipment = implement ?: base.exercise.equipment,
-                    imagePaths = emptyList(), videoUri = null, notes = "", isArchived = false,
-                ),
-                base.primary.toSet(),
-                base.secondary.toSet(),
-            )
-            onCreated(id)
+        return labels.filter { l -> group.options.none { l in it.label } && ExerciseTypes.isOffered(group.key, l, existing) && !(legs && l == "SZ-Stange") }.mapNotNull { l ->
+            val source = items.firstOrNull { l in implements && it.exercise.equipment in implements.values } ?: items.first()
+            newOption(group, source, l, l, implements[l] ?: source.exercise.equipment)
         }
     }
 
