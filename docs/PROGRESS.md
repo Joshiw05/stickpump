@@ -1393,3 +1393,6 @@ Offen:
 - Auswahlblatt nach Vorschlag A: feste Kopfzeile mit Animation und Auswahl, Optionen offen als Knöpfe. Mehr als sechs Werte und Gerätemodelle liegen auf einer eigenen Seite im Blatt (`ChoicePage`).
 - Je Hersteller eine Karte mit fester Farbe und Anfangsbuchstaben (`makerColor`), bewusst kein Logo. Neue Hersteller brauchen dort eine Farbe, sonst sind sie grau.
 - `ExerciseTypes.normalVariant` benennt die normale Variante, wo "Normal" nichts sagt (Bauchmaschine: "Sitzend").
+
+## 6.3.9 (2027-01-02)
+- `MassCard` zeichnet den 7-Tage-Schnitt (`BodyTrend.movingAverage`) auch für Körperfett und Muskelmasse, in kg und %.

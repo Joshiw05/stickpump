@@ -281,17 +281,18 @@ private fun MassCard(
     var chosen by rememberSaveable { mutableStateOf(percentFirst) }
     // Ohne Gewicht in der Messung gibt es nur den Anteil.
     val asPercent = chosen || kg.isEmpty()
+    val points = remember(asPercent, kg, percent, unit) { if (asPercent) percent else kg.map { TrendPoint(it.timeMs, unit.fromKg(it.value)) } }
     TrendCard(
         title = title,
         current = if (asPercent) latestPercent?.let { fmtPercent(it) + " %" } else unit.display(kg.last().value) + " " + unit.symbol,
         change = if (asPercent) percentChange?.let { changeText(it) { d -> fmtPercent(kotlin.math.abs(d)) + tr(" %-Pkt.", " pp") } }
         else kgChange?.let { changeText(it) { d -> unit.display(kotlin.math.abs(d)) + " " + unit.symbol } },
-        points = if (asPercent) percent else kg.map { TrendPoint(it.timeMs, unit.fromKg(it.value)) },
-        average = emptyList(),
+        points = points,
+        average = remember(points) { de.gymtracker.core.health.BodyTrend.movingAverage(points) },
         lineColor = color,
-        avgColor = color,
+        avgColor = MaterialTheme.appColors.coral,
         valueText = ::fmtPercent,
-        legend = null,
+        legend = tr("Messungen · 7-Tage-Schnitt", "Measurements · 7-day average"),
         unitSuffix = if (asPercent) " %" else " " + unit.symbol,
         action = if (kg.isEmpty()) null else ({
             de.gymtracker.ui.common.StickFilterChip(selected = !asPercent, onClick = { chosen = false }, label = { Text(unit.symbol) })

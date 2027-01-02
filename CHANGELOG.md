@@ -6,6 +6,10 @@ Alle Versionen in umgekehrter Reihenfolge. Jede Version hat ein Git-Tag (`vX.Y.Z
 - **Alpha** (bis 2.2.0): vor der Signierung, nur Quellcode, keine APK im Release.
 - **Beta** (ab 2.3.0): mit Release-Schlüssel signierte APK am Release. Jede Build-Version ab 2.3.0 wird veröffentlicht.
 
+## 6.3.9 Beta (2027-01-02)
+
+- Körper: Auch Körperfett und Muskelmasse zeigen im Verlauf den 7-Tage-Schnitt, in Kilogramm und in Prozent.
+
 ## 6.3.8 Beta (2027-01-02)
 
 - Auswahlblatt für Übungen neu aufgebaut: Die Animation mit deiner Auswahl bleibt oben stehen, alle Optionen sind sofort sichtbar und nichts klappt mehr auf und zu.

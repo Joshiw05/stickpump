@@ -30,6 +30,9 @@ object Changelog {
 
     /** Neueste zuerst. */
     val releases: List<ReleaseNote> = listOf(
+        ReleaseNote("6.3.9", listOf(
+            tr("Körper: Auch Körperfett und Muskelmasse zeigen im Verlauf den 7-Tage-Schnitt, in Kilogramm und in Prozent.", "Body: body fat and muscle mass now show the 7-day average in their charts too, in kilograms and in percent."),
+        )),
         ReleaseNote("6.3.8", listOf(
             tr("Auswahlblatt für Übungen neu aufgebaut: Die Animation mit deiner Auswahl bleibt oben stehen, alle Optionen sind sofort sichtbar und nichts klappt mehr auf und zu.", "Exercise picker rebuilt: the animation with your selection stays at the top, all options are visible right away and nothing folds open or closed."),
             tr("Gerätemodelle stehen auf einer eigenen Seite, je Hersteller in einer eigenen Karte mit eigener Farbe. Ein Tipp wählt das Modell und führt zurück.", "Machine models have their own page, with a separate card and colour for each manufacturer. One tap picks the model and takes you back."),
