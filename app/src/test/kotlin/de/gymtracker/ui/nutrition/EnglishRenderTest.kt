@@ -168,7 +168,7 @@ class EnglishRenderTest {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 Res.string.nav_dashboard, Res.string.nav_more, Res.string.dash_last_30_days, Res.string.workout_finish,
-                Res.string.workout_finish_title, Res.string.workout_finish_text, Res.string.set_col_set, Res.string.set_col_reps,
+                Res.string.workout_finish_title, Res.string.set_col_set, Res.string.set_col_reps,
                 Res.string.workout_add_set, Res.string.workout_chip_note, Res.string.set_type_working, Res.string.set_type_warmup,
                 Res.string.set_type_drop, Res.string.calendar_today, Res.string.calendar_no_training,
             ).forEach { androidx.compose.material3.Text(stringResource(it)) }

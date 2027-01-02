@@ -27,6 +27,8 @@ import de.gymtracker.data.db.entity.SessionFull
 import de.gymtracker.data.db.entity.SetHistoryRow
 import de.gymtracker.data.repo.FinishResult
 import de.gymtracker.data.repo.PlannedProgress
+import de.gymtracker.data.repo.DeletedEntry
+import de.gymtracker.data.db.entity.SessionExerciseWithSets
 import de.gymtracker.data.repo.ProgressionService
 import de.gymtracker.data.repo.WorkoutRepository
 import de.gymtracker.data.repo.hasMachine
@@ -43,6 +45,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -105,6 +108,12 @@ class WorkoutViewModel(
     /** Progressionsvorschlag je Session-Übung (nur für Übungen aus einem Plan). */
     val suggestions = MutableStateFlow<Map<Long, Suggestion>>(emptyMap())
 
+    /** Session-Übungen, für die "Letztes Mal" und Vorschlag geladen sind. Vorher zeigt der Bildschirm ihre Karte nicht, sonst rutscht die Satztabelle nach. */
+    val ready = MutableStateFlow<Set<Long>>(emptySet())
+
+    /** Beim Start aus dem Plan schon berechnet, siehe [WorkoutRepository.takeProgress]. */
+    private var startProgress: Map<Long, PlannedProgress> = emptyMap()
+
     /** Grundlage für [suggestions], einmal je Übung geladen. */
     private val progress = mutableMapOf<Long, PlannedProgress>()
 
@@ -136,6 +145,8 @@ class WorkoutViewModel(
                     lastSessionId = full?.session?.id
                     previous.value = emptyMap()
                     suggestions.value = emptyMap()
+                    ready.value = emptySet()
+                    startProgress = full?.let { repo.takeProgress(it.session.id) }.orEmpty()
                     progress.clear()
                     cardioTargets.value = emptyMap()
                     recordHistory.clear()
@@ -144,29 +155,38 @@ class WorkoutViewModel(
                     records.value = emptyMap()
                     if (full != null) closing = false
                 }
-                if (full != null) updateRecords(full)
-                // Mit der tatsächlichen Übung fragen: nach einem Tausch gilt ihr Verlauf, nicht der der geplanten Übung.
-                for (se in full?.exercises.orEmpty()) {
+                // Angezeigte Übung zuerst, damit ihre Karte sofort vollständig erscheint.
+                val ordered = full?.exercises.orEmpty().sortedWith(compareBy({ it.sessionExercise.id != selectedId.value }, { it.sessionExercise.position }))
+                for (se in ordered) {
                     val id = se.sessionExercise.id
-                    val exerciseId = se.sessionExercise.exerciseId
-                    val planned = se.sessionExercise.plannedExerciseId ?: continue
-                    if (planLoaded.put(id, exerciseId) == exerciseId) continue
-                    val loaded = progression.progress(planned, full?.session?.gymProfileId, exerciseId)
-                    if (loaded == null) progress.remove(id) else progress[id] = loaded
-                    val minutes = if (se.exercise.isCardio) repo.cardioTarget(planned) else null
-                    cardioTargets.update { if (minutes == null) it - id else it + (id to minutes) }
-                }
-                suggestions.value = full?.exercises.orEmpty().mapNotNull { se ->
+                    loadPlan(se, full?.session?.gymProfileId)
                     val done = se.sets.filter { it.setType == SetType.WORKING && it.isCompleted }.sortedBy { it.position }
-                    progress[se.sessionExercise.id]?.let { se.sessionExercise.id to it.after(done.map { s -> PerformedSet(s.weightKg, s.reps, s.rir) }) }
-                }.toMap()
-                val missing = full?.exercises.orEmpty().map { it.exercise.id }.filter { it !in previous.value }.distinct()
-                if (missing.isNotEmpty()) {
-                    val loaded = missing.associateWith { repo.lastPerformance(it) }
-                    previous.update { it + loaded }
+                    val suggestion = progress[id]?.after(done.map { s -> PerformedSet(s.weightKg, s.reps, s.rir) })
+                    suggestions.update { if (suggestion == null) it - id else it + (id to suggestion) }
+                    val exerciseId = se.exercise.id
+                    if (exerciseId !in previous.value) {
+                        val last = repo.lastPerformance(exerciseId)
+                        previous.update { it + (exerciseId to last) }
+                    }
+                    ready.update { it + id }
                 }
+                val ids = ordered.map { it.sessionExercise.id }.toSet()
+                suggestions.update { it.filterKeys(ids::contains) }
+                if (full != null) updateRecords(full)
             }
         }
+    }
+
+    /** Lädt Vorschlag und Zieldauer einer Übung, einmal je Übung. Nach einem Tausch gilt der Verlauf der neuen, nicht der der geplanten Übung. */
+    private suspend fun loadPlan(se: SessionExerciseWithSets, gymProfileId: Long?) {
+        val id = se.sessionExercise.id
+        val exerciseId = se.sessionExercise.exerciseId
+        val planned = se.sessionExercise.plannedExerciseId ?: return
+        if (planLoaded.put(id, exerciseId) == exerciseId) return
+        val loaded = startProgress[id]?.takeIf { se.sessionExercise.replacedExerciseId == null } ?: progression.progress(planned, gymProfileId, exerciseId)
+        if (loaded == null) progress.remove(id) else progress[id] = loaded
+        val minutes = if (se.exercise.isCardio) repo.cardioTarget(planned) else null
+        cardioTargets.update { if (minutes == null) it - id else it + (id to minutes) }
     }
 
     /**
@@ -263,7 +283,14 @@ class WorkoutViewModel(
     /** Wird hochgezählt, wenn Sätze von außen geändert wurden und die Eingabefelder neu starten müssen. */
     val revisions = MutableStateFlow<Map<Long, Int>>(emptyMap())
 
-    private fun bump(sessionExerciseId: Long) = revisions.update { it + (sessionExerciseId to ((it[sessionExerciseId] ?: 0) + 1)) }
+    /** Erst wenn [session] die geänderten Sätze schon zeigt: Sonst starten die Felder mit den alten Werten neu und behalten sie. */
+    private suspend fun bump(sessionExerciseId: Long) {
+        session.first { full ->
+            full == null || full.exercises.firstOrNull { it.sessionExercise.id == sessionExerciseId }?.sets.orEmpty().sortedBy { it.id } ==
+                repo.setsOf(sessionExerciseId).sortedBy { it.id }
+        }
+        revisions.update { it + (sessionExerciseId to ((it[sessionExerciseId] ?: 0) + 1)) }
+    }
 
     /** Ergebnis der letzten Aktion zum Anzeigen (Snackbar-artige Meldung); wird von der UI konsumiert. */
     val message = MutableStateFlow<String?>(null)
@@ -380,8 +407,8 @@ class WorkoutViewModel(
                 progress.remove(sessionExerciseId)
                 suggestions.update { it - sessionExerciseId }
             }
-            bump(sessionExerciseId); bump(target)
             if (selectedId.value == sessionExerciseId) selectedId.value = target
+            bump(sessionExerciseId); bump(target)
             if (old != null) message.value = tr("${old.exercise.name} getauscht", "${old.exercise.name} swapped")
         }
     }
@@ -416,7 +443,7 @@ class WorkoutViewModel(
     }
 
     fun deleteCardio(log: CardioLogEntity) {
-        viewModelScope.launch { repo.deleteCardio(log) }
+        viewModelScope.launch { deleted.value = repo.deleteCardio(log) }
     }
 
     fun addSet(sessionExerciseId: Long) {
@@ -473,11 +500,23 @@ class WorkoutViewModel(
     }
 
     fun deleteSet(set: LoggedSetEntity) {
-        viewModelScope.launch { repo.deleteSet(set) }
+        viewModelScope.launch { deleted.value = repo.deleteSet(set) }
     }
 
     fun deleteExercise(se: SessionExerciseEntity) {
-        viewModelScope.launch { repo.deleteSessionExercise(se) }
+        viewModelScope.launch { deleted.value = repo.deleteSessionExercise(se) }
+    }
+
+    /** Das zuletzt Gelöschte, solange die UI "Rückgängig" anbietet. */
+    val deleted = MutableStateFlow<DeletedEntry?>(null)
+
+    fun undoDelete() {
+        val d = deleted.value ?: return
+        deleted.value = null
+        viewModelScope.launch {
+            repo.undoDelete(d)
+            d.exercise?.let { selectedId.value = it.id }
+        }
     }
 
     fun updateExerciseNotes(se: SessionExerciseEntity, notes: String) {

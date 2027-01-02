@@ -1,5 +1,6 @@
 package de.gymtracker.data.repo
 
+import kotlinx.coroutines.flow.first
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlin.test.assertEquals
@@ -468,5 +469,67 @@ class SessionToolsRepositoryTest {
 
     private suspend fun assertFailsWithIllegal(block: suspend () -> Unit) {
         try { block(); error("expected IllegalArgumentException") } catch (_: IllegalArgumentException) {}
+    }
+
+    @Test
+    fun deletedSetComesBackWithItsDrops() = runTest {
+        val (_, se) = sessionWith(exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST), 80.0, 8)
+        assertNotNull(repo.addDropSet(sets(se).single().id, se))
+        val before = sets(se)
+        val gone = repo.deleteSet(before.first())
+        assertEquals(emptyList(), sets(se))
+        repo.undoDelete(gone)
+        assertEquals(before, sets(se))
+    }
+
+    @Test
+    fun undoAfterTheWorkoutIsGoneDoesNothing() = runTest {
+        val (s, se) = sessionWith(exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST), 80.0)
+        val gone = repo.deleteSessionExercise(db.sessionDao().getSessionExercise(se)!!)
+        repo.discard(s)
+        repo.undoDelete(gone)
+        assertNull(db.sessionDao().getSessionExercise(se))
+    }
+
+    private suspend fun discardedWithOneDoneSet(start: Instant): Long {
+        val s = repo.startSession("T", start)
+        val se = repo.addExercise(s, exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST))
+        repo.addSet(se)
+        repo.updateSet(sets(se).first().copy(weightKg = 80.0, reps = 5, isCompleted = true, completedAt = start.plus(600.seconds)))
+        repo.discard(s)
+        assertNull(repo.getFull(s))
+        return s
+    }
+
+    @Test
+    fun discardedWorkoutContinuesAfterRestore() = runTest {
+        val s = discardedWithOneDoneSet(t0)
+        db.restoreFromTrash(db.trashDao().observe().first().single().id, t0.plus(900.seconds))
+        assertEquals(s, repo.runningSessionId())
+        assertEquals(2, repo.getFull(s)!!.exercises.single().sets.size)
+    }
+
+    @Test
+    fun discardedWorkoutComesBackFinishedWhenAnotherOneRuns() = runTest {
+        val s = discardedWithOneDoneSet(t0)
+        val running = repo.startSession("Neu", t0.plus(700.seconds))
+        db.restoreFromTrash(db.trashDao().observe().first().single().id, t0.plus(900.seconds))
+        assertEquals(running, repo.runningSessionId())
+        val full = repo.getFull(s)!!
+        assertEquals(t0.plus(600.seconds), full.session.endedAt)
+        assertEquals(1, full.exercises.single().sets.size)
+    }
+
+    @Test
+    fun discardingAnEmptyWorkoutLeavesNothingInTheTrash() = runTest {
+        val (s, _) = sessionWith(exercise("Bankdrücken", Equipment.BARBELL, Mechanic.COMPOUND, Muscle.CHEST), 80.0)
+        repo.discard(s)
+        assertEquals(emptyList(), db.trashDao().observe().first())
+    }
+
+    @Test
+    fun finishTextNamesOpenSets() {
+        assertTrue("2 Sätze" in de.gymtracker.ui.training.finishText(2, anyDone = true))
+        assertFalse("Papierkorb" in de.gymtracker.ui.training.finishText(2, anyDone = false))
     }
 }

@@ -16,6 +16,7 @@ import de.gymtracker.data.db.entity.TrashKind
 import de.gymtracker.data.db.entity.WorkoutSessionEntity
 import de.gymtracker.data.db.withTransaction
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlinx.serialization.Serializable
@@ -86,16 +87,18 @@ suspend fun GymDatabase.trashProgram(programId: Long, now: Instant = Clock.Syste
 }
 
 /** Legt den Eintrag mit den alten IDs wieder an und entfernt ihn aus dem Papierkorb. */
-suspend fun GymDatabase.restoreFromTrash(trashId: Long) = withTransaction {
+suspend fun GymDatabase.restoreFromTrash(trashId: Long, now: Instant = Clock.System.now()) = withTransaction {
     val entry = trashDao().byId(trashId) ?: return@withTransaction
     when (entry.kind) {
-        TrashKind.SESSION -> restoreSession(json.decodeFromString(SessionSnapshot.serializer(), entry.payload))
+        TrashKind.SESSION -> restoreSession(json.decodeFromString(SessionSnapshot.serializer(), entry.payload), now)
         TrashKind.PROGRAM -> restoreProgram(json.decodeFromString(ProgramSnapshot.serializer(), entry.payload))
     }
     trashDao().delete(trashId)
 }
 
-private suspend fun GymDatabase.restoreSession(s: SessionSnapshot) {
+private suspend fun GymDatabase.restoreSession(s: SessionSnapshot, now: Instant) {
+    // Ein verworfenes Training läuft nur weiter, wenn es frisch ist und kein anderes läuft. Sonst kommt es als beendet zurück.
+    val resume = sessionDao().getRunning() == null && now - s.session.startedAt < 24.hours
     // Was es inzwischen nicht mehr gibt (Plantag, Gym, geplante Übung), bleibt leer; fehlende Übungen entfallen.
     val day = s.session.programDayId?.takeIf { programDao().dayExists(it) }
     val gym = s.session.gymProfileId?.takeIf { gymProfileDao().exists(it) }
@@ -112,6 +115,10 @@ private suspend fun GymDatabase.restoreSession(s: SessionSnapshot) {
     s.sets.filter { it.sessionExerciseId in kept }.sortedBy { it.parentSetId != null }.forEach { sessionDao().insertSet(it) }
     s.cardio.forEach { c -> sessionDao().insertCardio(c.copy(exerciseId = c.exerciseId?.takeIf { exerciseDao().exists(it) })) }
     s.vitals?.let { sessionDao().upsertVitals(it) }
+    if (s.session.endedAt == null && !resume) {
+        val end = (s.sets.mapNotNull { it.completedAt } + s.cardio.map { it.performedAt }).maxOrNull() ?: s.session.startedAt
+        sessionDao().closeSession(s.session.id, end)
+    }
 }
 
 private suspend fun GymDatabase.restoreProgram(s: ProgramSnapshot) {

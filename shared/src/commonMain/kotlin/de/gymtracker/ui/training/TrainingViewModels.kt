@@ -51,6 +51,9 @@ data class HistoryItem(
 fun Instant.formatDate(): String = toLocalDateTime(TimeZone.currentSystemDefault()).date.format(LocalizedDate.full)
 fun Instant.formatTime(): String = toLocalDateTime(TimeZone.currentSystemDefault()).format(LocalizedDate.time)
 
+/** Inhalt der Startkarte, erst vorhanden, wenn Plan und Gym geladen sind. */
+class StartInfo(val next: NextDay?, val gymName: String?)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrainingViewModel(
     private val repo: WorkoutRepository,
@@ -65,18 +68,35 @@ class TrainingViewModel(
     fun selectGym(id: Long) = viewModelScope.launch { gyms.setDefault(id) }
 
     /** Nächster Tag des aktiven Plans; aktualisiert sich bei Plan-, Session- und Verlaufsänderungen. */
-    val nextDay: StateFlow<NextDay?> = combine(
+    private val loadedNextDay = combine(
         repo.observeRunning(),
         repo.observeHistory(),
         programs.observePrograms(false),
         weekdayStore.version,
     ) { _, _, _, _ -> }
         .map { programs.nextDay(today(), weekdayStore::overrides) }
+
+    /** null = lädt noch. Ohne diese Unterscheidung stünde beim Laden kurz "Training starten" für ein freies Training da. */
+    val startInfo: StateFlow<StartInfo?> = combine(loadedNextDay, gyms.observeAll()) { next, all -> StartInfo(next, all.firstOrNull { it.profile.isDefault }?.profile?.name) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Ein Start läuft: Der Knopf zeigt es und nimmt keinen zweiten Tipp an. */
+    val starting = MutableStateFlow(false)
 
     /** Startet eine Session aus dem gewählten Plantag. */
     fun startDay(dayId: Long, onStarted: (Long) -> Unit) {
-        viewModelScope.launch { onStarted(repo.startFromDay(dayId, Clock.System.now())) }
+        launchStart { onStarted(repo.startFromDay(dayId, Clock.System.now())) }
+    }
+
+    private fun launchStart(block: suspend () -> Unit) {
+        if (!starting.compareAndSet(false, true)) return
+        viewModelScope.launch {
+            try {
+                block()
+            } finally {
+                starting.value = false
+            }
+        }
     }
 
     val running: StateFlow<WorkoutSessionEntity?> = repo.observeRunning()
@@ -120,7 +140,7 @@ class TrainingViewModel(
 
     /** Startet eine leere Session (oder setzt die laufende fort) und liefert deren ID. */
     fun start(onStarted: (Long) -> Unit) {
-        viewModelScope.launch {
+        launchStart {
             val now = Clock.System.now()
             onStarted(repo.startSession(tr("Training ${now.formatDate()}", "Workout ${now.formatDate()}"), now))
         }

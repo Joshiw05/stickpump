@@ -82,6 +82,7 @@ fun SessionEditScreen(
     var transferFrom by rememberSaveable { mutableStateOf<Long?>(null) }
     var transferTarget by rememberSaveable { mutableStateOf<Long?>(null) }
     val lastTransfer by viewModel.lastTransfer.collectAsState()
+    val deleted by viewModel.deleted.collectAsState()
     val undoLabel = stringResource(Res.string.session_transfer_undo)
     val movedText = stringResource(Res.string.session_transfer_done)
 
@@ -224,6 +225,15 @@ Box(moveItem()) {
                 onUndo = { viewModel.undoTransfer() },
                 onTimeout = { viewModel.lastTransfer.value = null },
                 key = lastTransfer!!,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
+        deleted?.let {
+            UndoToast(
+                it.message, undoLabel,
+                onUndo = viewModel::undoDelete,
+                onTimeout = { viewModel.deleted.value = null },
+                key = it,
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }

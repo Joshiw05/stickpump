@@ -134,7 +134,6 @@ object ResourceTexts {
         "workout_discard" to ("Verwerfen" to "Discard"),
         "workout_empty_day" to ("Noch keine Übung in diesem Training." to "No exercise in this workout yet."),
         "workout_finish" to ("Beenden" to "Finish"),
-        "workout_finish_text" to ("Nicht abgehakte Sätze werden verworfen. Ohne abgehakte Sätze wird das Training nicht gespeichert." to "Sets that are not checked off are discarded. A workout without checked sets is not saved."),
         "workout_finish_title" to ("Training beenden?" to "Finish workout?"),
         "workout_last_time" to ("Letztes Mal:" to "Last time:"),
         "workout_notification_rest" to ("Pause" to "Rest"),
